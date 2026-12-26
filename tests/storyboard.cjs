@@ -288,6 +288,8 @@ async function run() {
     left.on('pageerror', e=>errors.push(e.message));
     left.setDefaultTimeout(10000);
     await left.goto(url+'#AB');
+    // Reproduce a 106px overflow with wider system fonts, even on Windows.
+    await left.addStyleTag({content:'header{min-width:1546px}'});
     await left.click('[data-do="mode"][data-val="1"]');
     await left.click('.launcher',{button:'right'});
     await left.click('#sheet [data-do="fieldLock"]');
@@ -302,7 +304,8 @@ async function run() {
     const before=await tab.boundingBox();
     assert(before.x>0 && before.x<720);
     await tab.click();
-    assert((await left.locator('.edgeGrip.pinned:not(.west)').boundingBox()).x<12);
+    const folded=await left.locator('.edgeGrip.pinned:not(.west)').boundingBox();
+    assert(folded.x>=0 && folded.x<12);
     await tab.click();
     assert.equal((await tab.boundingBox()).x,before.x);
     await left.close();
