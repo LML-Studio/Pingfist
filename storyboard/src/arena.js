@@ -121,7 +121,7 @@ function aimTile(i){
 function introText(){return notes.phrases[m+'-'+side]??startLines[m][side]??startLines[m][0]}
 const message=(a,i=selected,count='',s=shift)=>{
  const t=m?siteName(i):'',n=s?'2':extra;
- return ({inc:`${t} — ${count} incoming${n?', send '+n:''}!`,help:`HELP ${t} — reinforce now!`,clear:t+' clear.',attack:'Attack '+t+'!',defend:'Defend '+t+'!',offense:!canReport(0)?'Go offense — take their flag!':'Go offense — intercept the EFC!',protect:'Protect our flag carrier!',mid:'Take mid — secure the next flag!',cap:'CAP NOW — take the next flag!',hold:'HOLD! Do not cap yet!',open:introText()})[a]
+ return ({inc:`${t} - ${count} incoming${n?', send '+n:''}!`,help:`HELP ${t}! Reinforce now!`,clear:t+' clear.',attack:'Attack '+t+'!',defend:'Defend '+t+'!',offense:!canReport(0)?'Go offense! Take their flag!':'Go offense! Intercept the EFC!',protect:'Protect our flag carrier!',mid:'Take mid! Secure the next flag!',cap:'CAP NOW! Take the next flag!',hold:'HOLD! Do not cap yet!',open:introText()})[a]
 }
 const available=(i=selected)=>m===0?['offense','aimEnemy','aimFriend','protect']:m===3?['inc','help','clear','attack','defend']:m===2&&i===4?['hold','mid','cap']:baseActions[controls[m][i]];
 const disabled=a=>!m&&(a==='protect'&&!canReport(1)||a==='offense'&&!canReport(0)&&(canReport(1)||flags.includes(3)));

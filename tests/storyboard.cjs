@@ -35,6 +35,12 @@ async function run() {
     p.on('response', r=>{if (r.status()>=400) errors.push(r.url().slice(0,90))});
     p.setDefaultTimeout(10000);
     const go = async key => {
+      // Let the last render finish before replacing the document. Edge may otherwise
+      // cancel pending sprite loads as the previous page's object URLs expire.
+      if (p.url() !== 'about:blank') {
+        await p.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+        await p.waitForLoadState('networkidle');
+      }
       await p.goto('about:blank');
       await p.goto(url+'#'+key);
       await p.waitForSelector('html[data-moves][data-roster][data-faces][data-sites][data-ridges]');
@@ -53,7 +59,7 @@ async function run() {
     await p.click('.cmd.inc');
     await gesture('assist','2');
     await gesture('count','x');
-    assert.equal(await p.innerText('#text'),'Farm — 12 incoming, send 2!');
+    assert.equal(await p.innerText('#text'),'Farm - 12 incoming, send 2!');
     await terrain('AB','basin');
     await p.evaluate(()=>{ window.at = 100000; Date.now=()=>window.at });
     const advance = ms=>p.evaluate(t=>{
@@ -66,7 +72,7 @@ async function run() {
     await gesture('assist',1);
     await p.fill('#qty','7');
     await gesture('count','x');
-    assert.equal(await p.innerText('#text'),'Stables — 7 incoming, send 1!');
+    assert.equal(await p.innerText('#text'),'Stables - 7 incoming, send 1!');
     await stock(1);
     await advance(3000);
     await gesture('map',0);
@@ -194,12 +200,12 @@ async function run() {
     await p.click('.cmd.inc');
     await gesture('assist',2);
     await gesture('count','x');
-    assert.equal(await p.innerText('#text'),'Farm — 12 incoming, send 2!');
+    assert.equal(await p.innerText('#text'),'Farm - 12 incoming, send 2!');
     await stock(1);
     await p.click('.cmd.inc');
     await p.click('#picker .ranges button');
     await stock(0);
-    assert.equal(await p.innerText('#text'),'Farm — 1–2 incoming!');
+    assert.equal(await p.innerText('#text'),'Farm - 1–2 incoming!');
 
     // Use Chromium touch input on a separate small device. Dragging away must cancel.
     const phone = await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'});

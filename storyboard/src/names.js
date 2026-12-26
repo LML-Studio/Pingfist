@@ -2,7 +2,7 @@
 let brandAt=0,brandGroup='all',brandPin=-1;
 const brandVote=x=>'brand-'+x.cmd;
 const brandNote=x=>'Identité • '+x.title;
-const brandTitle=x=>x.title+' — PvP Battlegrounds';
+const brandTitle=x=>x.title+' - PvP Battlegrounds';
 const brandStar=x=>notes.votes[brandVote(x)]===0;
 const brandCheck=x=>'https://www.curseforge.com/wow/search?page=1&pageSize=20&sortBy=relevancy&class=addons&search='+encodeURIComponent(x.title);
 const brandReport=()=>brands.items.map((x,i)=>({title:brandTitle(x),concept:x.line,repositoryIdea:x.id,slashIdea:'/'+x.cmd,slugIdea:x.slug,group:brands.labels[Math.floor(i/6)],favorite:brandStar(x),note:notes.notes[brandNote(x)]||''}));

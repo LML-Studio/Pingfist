@@ -4,7 +4,7 @@ Start with the [first call](docs/wiki/First-Call.md). A useful observation names
 
 ## Where feedback belongs
 
-- [Discussions](https://github.com/LML-Studio/Pingfist/discussions) for design tradeoffs and questions.
+- [Share an idea](https://github.com/LML-Studio/Pingfist/discussions/21) or browse [Discussions](https://github.com/LML-Studio/Pingfist/discussions) for design tradeoffs and questions.
 - [Issues](https://github.com/LML-Studio/Pingfist/issues/new/choose) for reproducible native or browser defects and sanitized evidence. Search existing work before opening a duplicate.
 - [Private reporting](SECURITY.md) for vulnerabilities or sensitive material.
 
@@ -39,6 +39,8 @@ node tests/storyboard.cjs --web
 The first test opens a file. The second uses a short-lived loopback server. The builds stay separate under `dist/offline` and `dist/web`. Generated files under `storyboard/dist` stay out of Git. The [workflow](.github/workflows/storyboard.yml) runs both modes before publishing the web output on the default branch.
 
 ## Review expectations
+
+Use short sentences or a keyboard hyphen in callouts and project text. The repository check also catches encoded em dashes.
 
 1. Use a focused branch and a draft pull request. Link the issue. Explain how to reproduce the original problem and what changed.
 2. For a visible change, include before/after evidence at full and compact size. Exercise both factions, reduced motion and keyboard navigation. Keep samples synthetic.

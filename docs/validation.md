@@ -12,8 +12,8 @@ The storyboard lets reviewers test intent, timing and legibility. No browser tes
 
 | Method | Trials | Median time | Actions | Input errors | Interpretation errors | Full agreement |
 | --- | --- | --- | --- | --- | --- | --- |
-| Typed locally | Pending | — | — | — | — | — | — |
-| Pingfist preview | Pending | — | — | — | — | — | — |
+| Typed locally | Pending | - | - | - | - | - | - |
+| Pingfist preview | Pending | - | - | - | - | - | - |
 
 ## Evidence matrix
 

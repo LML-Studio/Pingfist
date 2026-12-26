@@ -16,7 +16,7 @@ local function farm(ui)
             exact = frame
         end
     end
-    local message = "Farm — 12 incoming, send 2!"
+    local message = "Farm - 12 incoming, send 2!"
     local function enterCount()
         ui.press(P.board.row[1])
         ui.press(picker.allies[2])

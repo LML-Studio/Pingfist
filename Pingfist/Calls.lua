@@ -253,9 +253,9 @@ local opening = {
 }
 local localSay = { heal = "Could I get a heal, please?", dispel = "Could I get a dispel, please?" }
 local lines = {
-    help = "HELP %s — reinforce now!", clear = "%s clear.", attack = "Attack %s!", defend = "Defend %s!",
-    hold = "HOLD! Do not cap yet!", mid = "Take mid — secure the next flag!", cap = "CAP NOW — take the next flag!",
-    guard = "Protect our flag carrier!", push = "Go offense — take their flag!",
+    help = "HELP %s! Reinforce now!", clear = "%s clear.", attack = "Attack %s!", defend = "Defend %s!",
+    hold = "HOLD! Do not cap yet!", mid = "Take mid! Secure the next flag!", cap = "CAP NOW! Take the next flag!",
+    guard = "Protect our flag carrier!", push = "Go offense! Take their flag!",
 }
 local bands = { ["1-2"]="1–2", ["3-5"]="3–5", ["5-10"]="5–10", ["10+"]="10+" }
 local function amount(value, exact)
@@ -281,7 +281,7 @@ function P:Describe(action, index, count, reinforcements)
     if map == "WSG" then
         if not knownTeam() then return nil, "Team unknown." end
         if action == "push" then
-            if self:FlagState("efc") == "held" then return "Go offense — intercept the EFC!" end
+            if self:FlagState("efc") == "held" then return "Go offense! Intercept the EFC!" end
             if self:FlagState("ffc") == "base" then return lines.push end
             return "Go offense together!"
         end
@@ -304,7 +304,7 @@ function P:Describe(action, index, count, reinforcements)
             if not n then return nil, "Choose 1–40 reinforcements." end
             extra = ", send " .. n
         end
-        return name .. " — " .. incoming .. " incoming" .. extra .. "!"
+        return name .. " - " .. incoming .. " incoming" .. extra .. "!"
     end
     return lines[action]:format(name)
 end

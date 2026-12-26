@@ -65,7 +65,7 @@ press(P.picker.allies[2])
 local exact
 for _,f in ipairs(frames) do if f.parent==P.picker and f.title and f.title.text=='CALL EXACT' then exact=f end end
 press(exact)
-assert(P.board.message.text=='Farm — 12 incoming, send 2!' and #sends==0)
+assert(P.board.message.text=='Farm - 12 incoming, send 2!' and #sends==0)
 
 advance(5.2)
 assert(P.board.stock.text=='x2')

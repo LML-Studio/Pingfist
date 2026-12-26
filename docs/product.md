@@ -1,6 +1,6 @@
 # Pingfist · Product brief
 
-A solo defender in a pickup team has a few seconds to ask for help. Their teammates should understand the request even if they have never heard of Pingfist. The first design test is **Farm — 12 incoming, send 2!** The second is a carrier moving from a tunnel to the ledge above it.
+A solo defender in a pickup team has a few seconds to ask for help. Their teammates should understand the request even if they have never heard of Pingfist. The first design test is **Farm - 12 incoming, send 2!** The second is a carrier moving from a tunnel to the ledge above it.
 
 [Open the four maps](https://lml-studio.github.io/Pingfist/) · [Interactions by map](wiki/Battlegrounds.md) · [Decision history](decisions.md)
 

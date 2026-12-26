@@ -37,8 +37,12 @@ for (const test of tests) assert(names.has(test),test);
 let links = 0;
 for (const name of names) {
   assert(runtime.has(name) || tests.has(name) || !/\.(toc|lua|wtf|blp|bak|zip)$/i.test(name), name);
-  if (!runtime.has(name) && !tests.has(name) && !/\.(py|md|js|json|css|html|yml|svg|cjs)$/i.test(name)) continue;
+  if (!runtime.has(name) && !tests.has(name) && !/\.(py|md|js|json|css|html|yml|svg|cjs|yaml|txt|xml)$/i.test(name)) continue;
   const data = read(name);
+  // Check literal punctuation and character references that would render the same way.
+  assert(!data.includes(String.fromCodePoint(0x2014)) &&
+         !/&(?:mdash|#0*8212|#x0*2014);|\\u(?:2014|\{2014\})/i.test(data),
+         name + ': use a short sentence or a keyboard hyphen');
   assert(!/file:\/\/\/[a-z]:|[a-z]:[\\/]Users[\\/]|codex-clip[b]oard-|gh[pousr]_[A-Za-z0-9]{24,}|github_pat_[A-Za-z0-9_]{35,}/i.test(data), name + ': check for local data');
   if (!name.endsWith('.md')) continue;
   for (const match of data.matchAll(/\]\(<?([^\s)>]+)>?\)/g)) {
