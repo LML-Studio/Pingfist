@@ -63,7 +63,7 @@ Click the map title to select an objective by name. Check sieges on Alterac, kee
 
 [![The left-side map has a right grip. The right-side map has a left grip. Both restore from a tab at the edge.](docs/media/alpha/Rails.png)](docs/wiki/Arcade-and-Layout.md)
 
-Unlock the map, move it to the side you play on and lock it again. One click folds it away. Drag the tab up or down to keep it clear of your action bars. Click it to get the map back.
+Unlock the map, move it to the side you play on and lock it again. The chevrons face left on the right side of the screen and right on the left. They keep that direction when folded. Click once to tuck the map against its nearest edge. Drag the tab up or down to keep it clear of your action bars. Click it to get the map back.
 
 ## Make the call sound like you
 

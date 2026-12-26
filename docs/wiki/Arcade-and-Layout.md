@@ -11,7 +11,7 @@
 
 ![Both folding directions and the restored map](../media/alpha/Rails.png)
 
-On the left half of your screen, click the arrow on the right of the locked map to fold left. On the right half, the arrow moves to the left and folds right. The folded tab always stays on that side. Drag it vertically even while locked. Dragging the tab never moves the full panel. Click to restore the map. To change edges, restore the map and move its header across screen center with the layout unlocked.
+On the right half of the screen, the handle sits to the left of the map and points left, just like the folded tab. On the left half, both point right. Clicking the handle folds the panel to the nearest edge. Drag it vertically even while locked. Dragging the tab never moves the full panel. Click to restore the map. To change edges, restore the map and move its header across screen center with the layout unlocked.
 
 [![Folded board at the edge of the offline scene](../media/alpha/Dock.jpg)](Controls.md)
 

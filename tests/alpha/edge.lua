@@ -10,6 +10,8 @@ for _,x in ipairs({-410,420}) do
     P:Place(b,x,-100,true)
     assert(not b.fold:IsShown() and b.fold.point[4]==(x<0 and 354 or -26))
     press(b.lock)
+    -- Expanded tile 5 faces right on the left half, tile 4 faces left on the right.
+    assert(b.fold.skin.tc[1]==(x<0 and .25 or 0) and b.fold.skin.tc[3]==.25)
     local beforeX,beforeY=P.db.board.x,P.db.board.y
     P:TestKO()
     assert(P.balloon:GetScript("OnUpdate"))
@@ -17,6 +19,7 @@ for _,x in ipairs({-410,420}) do
     assert(not P.balloon:GetScript("OnUpdate"))
     local side=x<0 and "LEFT" or "RIGHT"
     assert(d:IsVisible() and d.point[1]==side and d.point[4]==0 and not b:IsVisible())
+    assert(d.skin.tc[1]==(x<0 and .5 or .75) and d.skin.tc[3]==.25)
     for _,delta in ipairs({5000,-5000,211}) do
         ui.cursor(0,0)
         d:run("OnMouseDown","LeftButton")

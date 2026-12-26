@@ -828,7 +828,8 @@ function P:Dock(y)
     if d.side~=side then
         d.side=side
         at(b.fold,left and 354 or -26,210,28,74)
-        self.tile(b.fold.skin,"Edge",left and 4 or 5)
+        -- Both states face into the screen. Only the dock side controls travel.
+        self.tile(b.fold.skin,"Edge",left and 5 or 4)
         self.tile(d.skin,"Edge",left and 6 or 7)
         at(d.glyph,left and 4 or 9,6,31,31)
         at(d.title,left and 0 or 6,37,38,22)

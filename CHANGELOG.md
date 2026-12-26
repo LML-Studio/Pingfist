@@ -2,6 +2,8 @@
 
 ## Native alpha · WoW Forever
 
+- **0.1.0-alpha.10 · Handle revision** · The open map now matches the [folded tab](docs/media/alpha/Rails.png). Both point left on the right side of the screen and right on the left. The fold destination, click area and saved positions stay the same.
+
 - **0.1.0-alpha.10** · The portrait, nearby meter, K.O. multiplier and action strip now sit above all four maps. Check the Arathi target, pin a different base or follow a recognized subzone. Losing the reading cancels a pending automatic call.
 - Fold toward the nearest side. The lock disappears after saving. The minimap fist and Blizzard panel lead back to Settings, including visibility, HUD and Team alerts controls.
 - A compatible teammate can see a transient horn banner for an eligible call. Try `/pingfist alert` privately. [Two-player checks](docs/PLAYTEST.md) still require Forever.

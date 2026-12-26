@@ -60,7 +60,7 @@ function playerHUD(){
   (field.locked?'':b('lockHud',0,openLock,'lockHud','Lock the HUD in place'))+
   '<div class="fieldReader"><span id="text" role="status"></span><span id="stocks">'+alive()+'</span></div></section>'
 }
-// Match the actual edge of travel. The folded tab has one axis, regardless of HUD lock.
+// The chevrons face into the screen both before and after folding.
 function edgeControl(){
  if(field.disabled||!active||prepare||!field.locked&&!field.folded)return '';
  const text=field.folded?'Restore map · drag up or down':'Fold map';
@@ -72,8 +72,7 @@ function alignEdge(){
  if(!grip||!hero)return;
  const box=root.getBoundingClientRect(),r=hero.getBoundingClientRect();
  if(!field.folded)field.right=Math.abs((r.left+r.right)-(box.left+box.right))<1?offX>=.5:(r.left+r.right)*.5>=box.left+box.width*.5;
- const flip=field.folded?!field.right:field.right;
- grip.classList.toggle('west',!flip);
+ grip.classList.toggle('west',field.right);
  grip.classList.toggle('pinned',field.folded);
  const room=Math.max(0,box.height-grip.offsetHeight);
  const rail=mode?$('#rig').getBoundingClientRect():r;

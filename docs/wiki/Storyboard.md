@@ -39,7 +39,7 @@ Click the Warsong title to change possession. Select **Unknown** and repeat the 
 
 Open **Settings** with the sliders at the top right. In **Display**, choose **Unlock layout**. Drag the portrait across the screen in **Game size**, then click the open padlock. It disappears once locked.
 
-On the left half of the screen, the right-hand chevrons fold the panel to the left edge. On the right half, the left-hand chevrons fold it to the right. Drag the folded tab vertically or focus it and use the up and down arrow keys. A click restores the panel. The tab moves independently even while the layout is locked.
+On the right half of the screen, look for left-facing chevrons on the left of the map. On the left half, look for right-facing chevrons on the right. The chevrons keep their orientation as the panel folds to the nearest edge. Drag the folded tab vertically or focus it and use the up and down arrow keys. A click restores the panel. The tab moves independently even while the layout is locked.
 
 Use **Display** to fold, hide or disable the HUD, adjust width and opacity, restore the panel or center it. The separate launcher is draggable. Right-click it to reopen Settings. The optional **Demo shortcut** starts unassigned and works in Game size.
 

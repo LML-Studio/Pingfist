@@ -1,5 +1,7 @@
 /* The portrait owns the controls. The map stays free of permanent footers.
    The wide studio places the two views side by side for close inspection. */
+/* Wide navigation labels must not push a folded handle outside the viewport. */
+body.compact{grid-template-columns:minmax(0,1fr)}
 #floor{--stroke:#110718}
 #rig .fieldReader{position:absolute;inset:auto auto 0 0;clip-path:inset(50%);overflow:hidden;width:1px;height:1px;pointer-events:none}
 #rig .heroStrip{position:absolute;inset:0 0 auto;height:34cqw;z-index:3}

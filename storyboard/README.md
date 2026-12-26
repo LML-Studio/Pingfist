@@ -31,7 +31,7 @@ Open `storyboard/dist/offline/index.html` in a modern desktop browser. Keep the 
 In **Studio**, compare the portrait and the map side by side. Switch to **Game size** to see the action row under the portrait and the map beneath it. The objective above the actions can change while **Nearby pressure** stays with the player.
 
 - Press **A** for a simulated allied alert. Press **K** to see the K.O. counter change at five and ten.
-- Open **Settings** → **Unlock layout**. Drag the portrait between screen halves, lock it with the floating padlock, then fold the panel. The tab stays on its edge and slides vertically.
+- Open **Settings** → **Unlock layout**. Drag the portrait between screen halves, lock it with the floating padlock, then fold the panel. The tab stays on its edge and slides vertically. Its chevrons face the center of the screen whether the map is open or folded.
 - In **Settings**, choose **Customize 25 calls** to edit a message. In **Sound & effects**, adjust the three volume groups or reduce motion. All audio samples use public studio effects.
 - Open **Fieldbook** → **Routes** to try a terrain overlay, or **My notes** to export your review.
 
