@@ -35,6 +35,12 @@ async function run() {
     p.on('response', r=>{if (r.status()>=400) errors.push(r.url().slice(0,90))});
     p.setDefaultTimeout(10000);
     const go = async key => {
+      // Let the last render finish before replacing the document. Edge may otherwise
+      // cancel pending sprite loads as the previous page's object URLs expire.
+      if (p.url() !== 'about:blank') {
+        await p.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+        await p.waitForLoadState('networkidle');
+      }
       await p.goto('about:blank');
       await p.goto(url+'#'+key);
       await p.waitForSelector('html[data-moves][data-roster][data-faces][data-sites][data-ridges]');
