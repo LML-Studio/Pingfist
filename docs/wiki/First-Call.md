@@ -1,6 +1,6 @@
 # First call · Farm under pressure
 
-Aim for **Farm - 12 incoming, send 2!** The first number describes the threat. The second asks for exactly the help you want.
+With the default English template, aim for **Farm - 12 incoming, send 2!** The first number describes the threat. The second asks for exactly the help you want.
 
 ## In the client
 

@@ -53,6 +53,7 @@ function P:InitKO()
     b:SetFrameStrata("HIGH")
     b:SetFrameLevel(self.board:GetFrameLevel()+9)
     self.balloon=b
+    b:SetScript("OnHide",function(s) s:SetScript("OnUpdate",nil) end)
     self.art(b,"Hot",0,0,244,55)
     b.tag=self.label(b,"",14,4,216,19,14,C.gold)
     b.line=self.label(b,"",14,20,216,26,15)

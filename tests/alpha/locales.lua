@@ -61,6 +61,8 @@ if code=="enUS" then
     P:InitLanguage()
     assert(P.locale=="enUS")
     UIParent.CreateFontString=make
+    P:RefreshConfig()
+    assert(P.config.language.title:GetText()=="Chinese  /  English active")
 end
 assert(#ui.sends==0)
 print("PASS language "..code.." -> "..selected..", maps, states, editor and report")

@@ -16,6 +16,7 @@ function P.L(key)
 end
 local files={ruRU="Fonts\\FRIZQT___CYR.TTF",zhCN="Fonts\\ARKai_T.ttf",koKR="Fonts\\2002.ttf"}
 function P:InitLanguage()
+    self.fontFallback=nil
     local client=GetLocale and GetLocale() or "enUS"
     if client=="esMX" then client="esES" end
     if not index[self.db.language] then self.db.language=nil end
@@ -26,6 +27,7 @@ function P:InitLanguage()
         if probe:SetFont(files[self.locale],14,"") then self.font=files[self.locale]
         elseif client==self.locale then self.font=STANDARD_TEXT_FONT
         else
+            self.fontFallback=self.locale
             self.locale="enUS"
             self:Print("Language font unavailable. Using English.")
         end

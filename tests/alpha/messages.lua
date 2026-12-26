@@ -95,7 +95,9 @@ assert(f.valid and f.preview:GetText()=="Watch Farm3–5")
 press(f.tokens[1])
 assert(f.valid, "Inserting the same field twice must not duplicate it")
 press(f.revert)
+assert(f.rows[2].incoming:IsShown())
 press(f.tabs[5])
+assert(not f.rows[2].incoming:IsShown())
 assert(f.id=="heal" and not f.tokens[1]:IsVisible())
 for _,line in ipairs({
     "", "  ", "　", "\t","  /say hey", "|Tfoo:12|t", "|Hitem:3|hitem|h", "x\rx",

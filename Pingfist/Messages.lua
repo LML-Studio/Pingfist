@@ -327,6 +327,14 @@ local function showRow(f,group,index)
             b.action = key
             b:Paint(i==index and "Key" or "Plate")
             b:Glyph(item[4] or "Moves",item[3],item[5] and 36 or 26,13)
+            if key=="reinforce" then
+                if not b.incoming then
+                    b.incoming=art(b,nil,11,13,18,18,"OVERLAY")
+                    P.tile(b.incoming,"Moves",0)
+                end
+                at(b.glyph,27,10,24,24)
+            end
+            if b.incoming then b.incoming:SetShown(key=="reinforce") end
             b.mark:SetTextColor(rgb(i==index and C.dark or C.ice))
             b.mark:SetText(drafts[key] and "*" or P:MessageTemplate(key)~=defaults[f.locale][key] and "+" or "")
             fit(b.title,caption(item),17)

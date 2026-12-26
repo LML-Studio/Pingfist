@@ -50,7 +50,9 @@ function P:RefreshConfig()
     fit(f.size,L("Panel %d%%     K.O. %d%%"):format(self.db.board.s*100+.5,self.db.ko.s*100+.5))
     local language=L("Automatic")
     for i,code in ipairs(P.languages) do if self.db.language==code then language=L(P.languageNames[i]) end end
-    fit(f.language.title,L("Language").."  /  "..language)
+    if self.fontFallback and self.fontFallback==self.db.language then
+        fit(f.language.title,language.."  /  English active")
+    else fit(f.language.title,L("Language").."  /  "..language) end
     for _,b in ipairs(f.choices) do b:Paint(self.db.language==b.locale and "Key" or "Plate") end
     f.resume:SetShown(self.demo~=nil and self.mapCode~=nil)
     f.subtitle:SetShown(not f.resume:IsShown())

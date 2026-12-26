@@ -397,6 +397,12 @@ ui.cursor(500,0)
 advance(.016)
 slider:run("OnMouseUp","LeftButton")
 assert(l.goal==100 and not slider:GetScript("OnUpdate"))
+slider:run("OnMouseDown","LeftButton")
+IsMouseButtonDown=function() return false end
+ui.cursor(0,0)
+advance(.016)
+assert(l.goal==100 and not slider:GetScript("OnUpdate"))
+IsMouseButtonDown=nil
 UIParent:SetScale(1)
 expect("2 W   /   0 L")
 press(rep.maps.WSG)

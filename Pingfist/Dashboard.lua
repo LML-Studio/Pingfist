@@ -649,6 +649,10 @@ local function reputation(p)
         at(cursor,l.goal*2.6-12,9,24,24)
     end
     local function drag()
+        if IsMouseButtonDown and not IsMouseButtonDown("LeftButton") then
+            track:SetScript("OnUpdate",nil)
+            return
+        end
         local x=GetCursorPosition()
         local origin=track:GetLeft()
         if not origin then return end

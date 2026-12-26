@@ -42,7 +42,7 @@ In **Settings > Customize messages** choose **Objectives > Incoming + help**. A 
 
 Open [Language](../media/alpha/Languages.png) in Settings and select a language. Use `/reload` outside combat. **Automatic** follows a supported client. English is the source and fallback. Other choices are French, Spanish (also used for Mexico), Russian, German, Simplified Chinese and Korean. These are [WoW locale choices](https://warcraft.wiki.gg/wiki/API%3AGetLocale), selected for this test. They are not a player ranking.
 
-Your choice affects the UI and outgoing defaults together. Saved templates stay separate per language and character. The client still determines native fonts and system messages. When a required font is unavailable, use a matching client or English. Test [native fonts and translated events](https://github.com/LML-Studio/Pingfist/issues/43) before relying on localized observations. Recognition of Warsong system text is limited to known English and French patterns.
+Your choice affects the UI and outgoing defaults together. Saved templates stay separate per language and character. The client still determines native fonts and system messages. When a required font is unavailable for a manual selection, Settings shows **English active** next to the saved choice. In that case the editor saves to the English slot. Use the matching client for that script. Test [native fonts and translated events](https://github.com/LML-Studio/Pingfist/issues/43) before relying on localized observations. Recognition of Warsong system text is limited to known English and French patterns.
 
 ## Who hears what?
 
