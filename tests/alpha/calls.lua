@@ -1,0 +1,229 @@
+-- Tactical calls with synthetic objectives, flag chat and a local message sink.
+local loadCalls = ...
+local sent, now, phase, category, leader, home, real, control = {}, 100, 3, true, false, false, "AB", 33
+local secret, forbidden = {}, setmetatable({}, {__index=function() error("inaccessible") end})
+local P = {mapCode="AB", demo="AB", horde=false, teamKnown=true}
+function P:CurrentMap() return self.demo or self.mapCode or "AB" end
+function P:IsPreview() return self.demo ~= nil or not self.mapCode end
+function P:LiveMap() return real end
+function P:Refresh() assert(not self:IsPreview()) end
+function CreateFrame()
+    return {RegisterEvent=function()end, SetScript=function(f, _, fn) f.receive=fn end}
+end
+function issecretvalue(v) return v==secret end
+function canaccessvalue(v) return v~=secret end
+function canaccesstable(v) return v~=forbidden end
+function GetTime() return now end
+LE_PARTY_CATEGORY_INSTANCE = 1
+LE_PARTY_CATEGORY_HOME = 2
+function IsInGroup(k) if k==1 then return category end return home end
+function IsInRaid(k) return k==1 end
+function UnitIsGroupLeader(unit,k) assert(unit=="player" and k==1) return leader end
+C_PvP = {GetActiveMatchState=function()return phase end}
+C_AreaPoiInfo = {
+    GetAreaPOIForMap=function(m) assert(m==1461 or m==1459) return {1} end,
+    GetAreaPOIInfo=function(m,id)
+        if m==2524 then return {name=({[8773]="Cove",[8772]="Tower",[8768]="Camp",[8771]="Ruins"})[id]} end
+        if control==forbidden then return forbidden end
+        return {name="Icewing Bunker",textureIndex=control}
+    end,
+    GetAreaPOISecondsLeft=function() return 27 end
+}
+C_UIWidgetManager = {
+    GetDoubleStateIconRowVisualizationInfo=function(widget)
+        assert(widget==7860)
+        local function icons(a,b,c,d)
+            local items={}
+            for i,v in ipairs({a,b,c,d}) do
+                items[i]={iconState=v,state2Tooltip="test "..({"Camp","Cove","Ruins","Tower"})[i]}
+            end
+            return items
+        end
+        return {leftIcons=icons(1,2,0,0),rightIcons=icons(0,0,0,2)}
+    end
+}
+local function send(msg,channel)
+    sent[#sent+1] = {msg,channel}
+end
+C_ChatInfo = { SendChatMessage=send }
+loadCalls("Pingfist",P)
+P:InitCalls()
+local frame=P.callObserver
+P:InitCalls()
+assert(P.callObserver==frame)
+local function event(...)frame:receive(...)end
+local function switch(map)
+    event("PLAYER_LEAVING_WORLD")
+    P.mapCode,real,P.demo=map,map,nil
+    event("PLAYER_ENTERING_WORLD")
+end
+local function testCall(expected,channel,...)
+    local n=#sent
+    local ok,text,where=P:Call(...)
+    assert(ok and text==expected and where==channel,tostring(text).." / "..tostring(expected))
+    if channel=="PREVIEW" then assert(n==#sent)
+    else assert(#sent==n+1 and sent[#sent][1]==text and sent[#sent][2]==channel) end
+end
+local function blocked(...)
+    local n=#sent
+    local ok,reason=P:Call(...)
+    assert(not ok and type(reason)=="string" and #sent==n,reason)
+end
+local function wait(n)now=now+n end
+local function budget(a,b)
+    local left,t=P:Budget()
+    assert(left==a and t==b)
+end
+assert(P:Control(5)=="allied")
+testCall("Farm — 12 incoming, send 2!","PREVIEW","inc",5,12,2)
+wait(3)
+P.demo="WSG"
+testCall("EFC in their tunnel!","PREVIEW","efc",2)
+budget(0,2)
+switch("AB")
+budget(2,0)
+testCall("Farm — 3 incoming!","INSTANCE_CHAT","inc",5,3)
+P.demo="WSG"
+budget(0,2)
+P.demo=nil
+wait(2)
+budget(1,0)
+testCall("Farm — 1–2 incoming!","INSTANCE_CHAT","inc",5,"1-2")
+budget(0,3)
+wait(3)
+budget(1,0)
+blocked("inc",5,"5|T")
+blocked("inc",5,1,"3|T")
+blocked("inc",5,0)
+blocked("inc",5,41)
+blocked("inc",5,5,41)
+blocked("inc",5,-1)
+blocked("inc",5,1.5)
+blocked("inc",85,8)
+blocked("inc",5,"2\n")
+blocked("inc",5,1,"/r")
+blocked("attack",5)
+assert(P:Describe("inc",5,"3–5")=="Farm — 3–5 incoming!")
+assert(P:Describe("inc",5,"10+")=="Farm — 10+ incoming!")
+assert(P:Describe("inc",5,"5–10")=="Farm — 5–10 incoming!")
+testCall("Could I get a heal, please?","SAY","heal")
+wait(6)
+testCall("Could I get a dispel, please?","SAY","dispel")
+category=false
+blocked("help",5)
+category,leader=true,true
+testCall("HELP Farm — reinforce now!","RAID_WARNING","help",5)
+wait(5)
+home=true
+testCall("HELP Farm — reinforce now!","INSTANCE_CHAT","help",5)
+leader,home=secret,false
+testCall("HELP Farm — reinforce now!","INSTANCE_CHAT","help",5)
+wait(5)
+leader=false
+P.completed=true
+blocked("heal")
+P.completed=false
+P.preparing=true
+blocked("opening")
+phase=1
+blocked("help",5)
+P.teamKnown=false
+blocked("opening")
+P.teamKnown=true
+P.horde=true
+testCall("1 Farm, 2 Lumber Mill, everyone else Blacksmith!", "INSTANCE_CHAT", "opening")
+P.preparing=false
+phase=5
+blocked("heal")
+phase=3
+blocked("opening")
+real="WSG"
+blocked("heal")
+real=nil
+blocked("dispel")
+wait(6)
+local function poi(icon,ix,expect,remain)
+    control=icon
+    event("AREA_POIS_UPDATED")
+    local state,s=P:Control(ix)
+    assert(state==expect and s==remain,state.." / "..expect)
+end
+real="AB"
+poi(35,5,"allied")
+poi(33,5,"enemy")
+blocked("inc",5,1)
+poi(32,5,"fight",27)
+wait(1)
+assert(select(2,P:Control(5))==26)
+wait(28)
+assert(P:Control(5)=="fight" and select(2,P:Control(5))==nil)
+poi(31,5,"neutral")
+poi(secret,5,"unknown")
+poi(forbidden,5,"unknown")
+switch("AV")
+poi(12,6,"fight",27)
+testCall("Defend Frostwolf Relief Hut!", "INSTANCE_CHAT", "defend",17)
+testCall("Attack Vanndar!", "INSTANCE_CHAT", "attack",20)
+switch("DS")
+wait(6)
+event("UPDATE_UI_WIDGET",forbidden)
+event("UPDATE_UI_WIDGET",{widgetID=7860})
+assert(P:Control(1)=="enemy" and P:Control(2)=="allied")
+assert(P:Control(3)=="fight" and P:Control(4)=="neutral")
+testCall("Take mid — secure the next flag!", "INSTANCE_CHAT", "mid",5)
+blocked("cap",3)
+blocked("inc",5,2)
+testCall("CAP NOW — take the next flag!", "INSTANCE_CHAT", "cap",5)
+wait(6)
+switch("WSG")
+local function flags(msg)
+    event("CHAT_MSG_BG_SYSTEM_NEUTRAL",msg)
+end
+assert(P:FlagState("efc")=="unknown")
+blocked("efc",2)
+wait(4)
+blocked("efc",2)
+blocked("efc",14)
+testCall("EFC on our ToT!", "INSTANCE_CHAT", "efc",14)
+flags("The Alliance Flag was picked up by Stranger!")
+flags("The Horde Flag was dropped by Friend!")
+assert(P:FlagState("efc")=="ground" and P:FlagState("ffc")=="held")
+blocked("efc",2)
+blocked("efc",2)
+testCall("Support our FC near their Berserker Hut!", "INSTANCE_CHAT", "ffc",7)
+wait(6)
+flags("The Horde flag was picked up by Stranger!")
+testCall("EFC in our tunnel!", "INSTANCE_CHAT", "efc",2)
+P.horde=false
+testCall("EFC in their tunnel!", "INSTANCE_CHAT", "efc",2)
+wait(6)
+flags("The Alliance flag was returned to its base by Other!")
+assert(P:FlagState("efc")=="base" and P:FlagState("ffc")=="held")
+blocked("efc",15)
+testCall("Support our FC near our Berserker Hut!","INSTANCE_CHAT","ffc",7)
+flags("Hero captured the Horde flag!")
+assert(P:FlagState("efc")=="base" and P:FlagState("ffc")=="base")
+blocked("guard",5)
+flags(secret)
+assert(P:FlagState("efc")=="unknown" and P:FlagState("ffc")=="unknown")
+P.teamKnown=false
+blocked("efc",15)
+blocked("efc",15)
+P.teamKnown=true
+wait(6)
+switch("AB")
+control=33
+local before=#sent
+C_ChatInfo.SendChatMessage=function() error("blocked") end
+SendChatMessage=function() error("fallback must not run") end
+blocked("inc",5,12)
+budget(1,0)
+C_ChatInfo.SendChatMessage=function() return false end
+blocked("inc",5,12)
+budget(0,5)
+wait(6)
+assert(#sent==before)
+switch(nil)
+testCall("Farm — 12 incoming!","PREVIEW","inc",5,12)
+assert(#sent==before)
+print("Lua 5.1 mocks: four maps, no sends in preview, 5s rolling quota, channel and side checks, POI timers and restricted data OK")

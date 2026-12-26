@@ -32,10 +32,12 @@ for (const f of ['Logo.tga','KO0.tga','KO1.tga','KO2.tga','BarlowCondensed-Bold.
                  ...['AB','AV','DS','WSG'].flatMap(code => ['','A','H'].map(team => code+team+'.tga'))]) {
   assert(names.has('Pingfist/Media/'+f),f);
 }
+const tests = new Set(['run','hud','calls','signals','regressions','surfaces','field','wow'].map(f => 'tests/alpha/'+f+'.lua'));
+for (const test of tests) assert(names.has(test),test);
 let links = 0;
 for (const name of names) {
-  assert(runtime.has(name) || !/\.(toc|lua|wtf|blp|bak|zip)$/i.test(name), name);
-  if (!runtime.has(name) && !/\.(md|js|json|css|html|yml|svg|cjs)$/i.test(name)) continue;
+  assert(runtime.has(name) || tests.has(name) || !/\.(toc|lua|wtf|blp|bak|zip)$/i.test(name), name);
+  if (!runtime.has(name) && !tests.has(name) && !/\.(py|md|js|json|css|html|yml|svg|cjs)$/i.test(name)) continue;
   const data = read(name);
   assert(!/file:\/\/\/[a-z]:|[a-z]:[\\/]Users[\\/]|codex-clip[b]oard-|gh[pousr]_[A-Za-z0-9]{24,}|github_pat_[A-Za-z0-9_]{35,}/i.test(data), name + ': check for local data');
   if (!name.endsWith('.md')) continue;
