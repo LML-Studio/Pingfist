@@ -8,6 +8,8 @@ With the default English template, aim for **Farm - 12 incoming, send 2!** The f
 2. Choose **INC**. Set **SEND** to **2**. Type **12** in **EXACT**. Check the yellow sentence. Enter leaves the field. Click **CALL EXACT** to confirm.
 3. Check the result and remaining charge. Choose **CLEAR** when the point is safe. Try one more immediate call to see the cooldown.
 
+**Still seeing “Ready in 5.0s” after both charges return?** The [last receipt can stay on screen](https://github.com/LML-Studio/Pingfist/issues/26). In practice, select Stables to refresh the banner. Check **PRACTICE / NO CHAT** again before the next drill.
+
 ![Farm with the number picker, two reinforcements, twelve incoming and the resulting sentence](../media/alpha/Count.png)
 
 [Inspect the result at full size](../media/alpha/Result.png)

@@ -1,6 +1,6 @@
 # Pingfist field guide
 
-**Defending Farm against twelve? Ask for two.** The counter for opponents and the request for reinforcements are separate. Your team sees one short line in ordinary chat.
+**Defending Farm against twelve? Ask for two.** Set the two counts separately. Pingfist prepares one short line for ordinary chat. The game handles delivery.
 
 [Try it in a browser](https://lml-studio.github.io/Pingfist/#AB) · [Build the Forever alpha](Installation.md) · [Take the first drill](First-Call.md)
 

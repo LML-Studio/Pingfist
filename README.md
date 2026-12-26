@@ -2,7 +2,7 @@
 
 # Pingfist · PvP Battlegrounds
 
-**“Farm - 12 incoming, send 2!”** Tell your team how many opponents you see and how much help you need. Teammates read a single normal chat line. Only the caller needs Pingfist.
+**“Farm - 12 incoming, send 2!”** Tell your team how many opponents you see and how much help you need in one chat line. Only the caller needs Pingfist. The game handles delivery.
 
 **[Try the map in your browser](https://lml-studio.github.io/Pingfist/#AB)** · [Open the field guide](https://github.com/LML-Studio/Pingfist/wiki) · [Build a test copy](docs/wiki/Installation.md) · [Report a bug](https://github.com/LML-Studio/Pingfist/issues/new/choose)
 
