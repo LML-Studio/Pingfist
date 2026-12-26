@@ -2,6 +2,9 @@
 
 ## Native alpha · WoW Forever
 
+- **0.1.0-alpha.9** · Hear Warhorn for defense and Charge for attacks, including enemy carrier reports. Both share a five-second timer. No delayed playback or extra chat. Customize each cue in the [mixer](docs/wiki/Arcade-and-Layout.md).
+- Restart Forever for the new sounds. The developer kit uses non-vocal studio effects. [Try both cues in practice](docs/PLAYTEST.md).
+
 - **0.1.0-alpha.8** · The portrait speaks your actual call in a private bubble. The eight heroes have separate mouth poses for calls and K.O.s. A tactical line stays readable through a simultaneous K.O.
 - Count personal killing blows in the map header. Hit five for a larger gold badge and ten for flames. The tally resets per battleground and stays separate from short combos, chat limits and practice.
 - Restart Forever for both new texture sheets. [Try the reactions](docs/wiki/Arcade-and-Layout.md) · [Check the match tally](docs/PLAYTEST.md).

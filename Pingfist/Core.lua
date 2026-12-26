@@ -1,6 +1,6 @@
 local _, P = ...
 P.media = "Interface\\AddOns\\Pingfist\\Media\\"
-P.version = "0.1.0-alpha.8"
+P.version = "0.1.0-alpha.9"
 P.mapNames = { AB="Arathi Basin", WSG="Warsong Gulch", DS="Darkspear Islands", AV="Alterac Valley" }
 P.order = { "WSG", "AB", "DS", "AV" }
 P.ink = { paper="fff5df", dark="160925", gold="ffdf28", ice="5ee6ff", rose="ff7cbb", mint="88ffd7", dim="d1bcdf" }
@@ -150,10 +150,19 @@ end
 local cueGroup,active={},{}
 local groups={"keys","calls","ko"}
 local taps={"TapA","TapB","TapC"}
-local lengths={TapA=.08,TapB=.08,TapC=.08,Focus=.17,Call=.22,Shield=.44,Blocked=.13,
+local lengths={TapA=.08,TapB=.08,TapC=.08,Focus=.17,Call=.22,Warhorn=4.85,Charge=1.77,Blocked=.13,
     Mend=.40,Cleanse=.42,KO=2,Double=.83,Surge=.93}
-local routes={help="Shield",defend="Shield",protect="Shield",guard="Shield",heal="Mend",dispel="Cleanse"}
-P.cues={keys={"TapA","TapB","TapC","Focus"},calls={"Call","Shield","Blocked","Mend","Cleanse"},ko={"KO","Double","Surge"}}
+-- Route by intent, never by words in a localized or edited chat line.
+local routes={
+    inc="Warhorn",help="Warhorn",defend="Warhorn",hold="Warhorn",guard="Warhorn",protect="Warhorn",ffc="Warhorn",
+    attack="Charge",mid="Charge",cap="Charge",push="Charge",efc="Charge",
+    heal="Mend",dispel="Cleanse",
+}
+local function rally(id) return id=="Warhorn" or id=="Charge" end
+-- One start-to-start interval across maps, both directions and previews.
+-- It owns no timer. Closing the HUD or stopping a cue cannot grant a replay.
+local nextRally=0
+P.cues={keys={"TapA","TapB","TapC","Focus"},calls={"Warhorn","Charge","Call","Blocked","Mend","Cleanse"},ko={"KO","Double","Surge"}}
 for group,list in pairs(P.cues) do
     for _,id in ipairs(list) do cueGroup[id]=group end
 end
@@ -161,6 +170,11 @@ function P:InitAudio()
     local db=self.db
     if type(db.mix)~="table" then db.mix={} end
     if type(db.muted)~="table" then db.muted={} end
+    if not db.rallyCues then
+        if db.muted.Shield==true then db.muted.Warhorn=true end
+        if db.muted.Call==true then db.muted.Charge=true end
+        db.rallyCues=true
+    end
     for _,group in ipairs(groups) do
         local level=db.mix[group]
         -- The existing voice switch owns the K.O. group's on/off state.
@@ -213,8 +227,13 @@ function P:Audio(id,retry,preview)
     local level=db.mix[group]
     if level==0 or db.muted[id] or (group=="ko" and not db.voice) then return false,"MUTED" end
     local now=GetTime()
+    local isRally=rally(id)
+    if isRally and now<nextRally then
+        return false,self.L("Ready in %.1fs"):format(math.ceil((nextRally-now)*10)/10)
+    end
     local call=active.calls
-    if call and not call.preview and call.untilTime>now and (preview or group~="calls") then
+    -- A rejected third action must not cut off a horn already in progress.
+    if call and call.untilTime>now and (call.rally or not call.preview and (preview or group~="calls")) then
         return false,"Calls first"
     end
     if preview then self:StopPreviews() end
@@ -230,11 +249,14 @@ function P:Audio(id,retry,preview)
     -- existing SFX channel without changing any game or system settings.
     local path=media..id..(level==1 and "Soft.ogg" or ".ogg")
     local ok,playing,handle=pcall(PlaySoundFile,path,"SFX")
-    local accepted=ok and safe(playing) and (not canaccessvalue or canaccessvalue(playing)) and playing==true
+    local known=ok and safe(playing) and (not canaccessvalue or canaccessvalue(playing))
+    local accepted=known and playing==true
+    -- Do not try another rally over an unobservable playback result.
+    if isRally and ok and (not known or playing~=false) then nextRally=now+5 end
     if accepted then
         handle=safe(handle) and (not canaccessvalue or canaccessvalue(handle))
             and type(handle)=="number" and handle>0 and handle<math.huge and handle or nil
-        active[group]={handle=handle,untilTime=now+lengths[id],preview=preview}
+        active[group]={handle=handle,untilTime=now+lengths[id],preview=preview,rally=isRally}
         if group=="ko" then
             self.voiceHandle=handle
             if not preview then self.lastKOAudio=now end

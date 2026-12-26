@@ -6,7 +6,7 @@
 
 **[Try the map in your browser](https://lml-studio.github.io/Pingfist/#AB)** · [Open the field guide](https://github.com/LML-Studio/Pingfist/wiki) · [Build a test copy](docs/wiki/Installation.md) · [Report a bug](https://github.com/LML-Studio/Pingfist/issues/new/choose)
 
-> **WoW Forever · 0.1.0-alpha.8 · testing in progress.** Start in **PRACTICE / NO CHAT**. The [Lua add-on](Pingfist/Pingfist.toc) waits for an active match before ordinary calls. A countdown alone cannot open chat. During preparation you can choose to send an opening. No public game release yet.
+> **WoW Forever · 0.1.0-alpha.9 · testing in progress.** Start in **PRACTICE / NO CHAT**. The [Lua add-on](Pingfist/Pingfist.toc) waits for an active match before ordinary calls. A countdown alone cannot open chat. During preparation you can choose to send an opening. No public game release yet.
 
 [![Three practice frames. Select Farm, choose two defenders and twelve opponents, then check the private result.](docs/media/alpha/first-call.jpg)](docs/wiki/First-Call.md)
 
@@ -23,6 +23,8 @@
 [![Practice at Farm followed by K.O. counts of one, five and ten in the simulated game panel.](docs/media/alpha/Reactions.png)](docs/wiki/Arcade-and-Layout.md)
 
 Your hero repeats the exact call in a private bubble. No extra chat line. If you score a K.O. while the call is visible, the tactical text stays in place. The counter grows at **5** and catches fire at **10**. It lasts for the battleground, even after a short combo ends.
+
+**Listen for the call.** Defense and incoming reports use **Warhorn**. Attacks and enemy carrier sightings use **Charge**. Both share one five-second timer. A second accepted call still reaches your bubble without a second sound. [Try the mixer](docs/wiki/Arcade-and-Layout.md) in the client.
 
 [Watch the portrait and counter](docs/media/alpha/Pingfist-reactions.gif) · In **PRACTICE**, try `/pingfist ko` ten times to see the progression. Practice never adds to your record. [How to test](docs/PLAYTEST.md) · [Motion settings](docs/wiki/Arcade-and-Layout.md)
 
@@ -92,6 +94,6 @@ Open `/pingfist stats` outside a match. Select a ticket for the clock, then a ma
 | Designers | [40 interface studies](https://lml-studio.github.io/Pingfist/#styles) · [Why study 26 won](design/README.md) · [Decisions](docs/decisions.md) · [Storyboard source](storyboard/README.md) |
 | Contributors | [Runtime architecture](docs/wiki/Architecture.md) · [Run the checks](CONTRIBUTING.md) · [Actions](https://github.com/LML-Studio/Pingfist/actions/workflows/storyboard.yml) · [Roadmap](docs/roadmap.md) |
 
-The developer kit uses an original, non-vocal sound. Private recordings stay outside Git. [Credits and permissions](NOTICE.md) · [Privacy and reporting](SECURITY.md) · [Change history](CHANGELOG.md)
+The developer kit uses non-vocal studio effects for tactical calls and K.O.s. Private recordings stay outside Git. [Credits and permissions](NOTICE.md) · [Privacy and reporting](SECURITY.md) · [Change history](CHANGELOG.md)
 
 Independent project by **LML Studio**. Unaffiliated with Blizzard Entertainment.

@@ -47,6 +47,11 @@ def build():
     require(cue.startswith(b"OggS") and hashlib.sha256(cue).hexdigest() == CUE_DIGEST,
             "Unrecognized public effect")
     contents[PREFIX + "Media/KO.ogg"] = cue
+    # Reserve the same playback slots in the public test kit. Personal
+    # recordings never enter Git or this build, even on a developer machine.
+    for slot, original in (("Warhorn", "Shield"), ("Charge", "Call")):
+        for suffix in (".ogg", "Soft.ogg"):
+            contents[PREFIX + "Media/" + slot + suffix] = contents[PREFIX + "Media/" + original + suffix]
     dest = ROOT / "dist" / f"Pingfist-{version}-{sha[:8]}-test.zip"
     dest.parent.mkdir(exist_ok=True)
     with zipfile.ZipFile(dest, "w") as archive:
@@ -60,7 +65,7 @@ def build():
         require(archive.namelist() == sorted(contents), "Unexpected archive layout")
         for name, expected in contents.items():
             require(archive.read(name) == expected, name)
-    print(f"{dest.name} · {len(contents)} files · original non-vocal effect")
+    print(f"{dest.name} · {len(contents)} files · studio effects only")
     print("SHA256", hashlib.sha256(dest.read_bytes()).hexdigest())
 
 

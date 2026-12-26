@@ -20,7 +20,7 @@ git rev-parse HEAD
 python tools/kit.py
 ```
 
-Some systems call Python 3 via `python3`. The kit reads committed files only. Its K.O. effect is an original non-vocal sound. A plain source checkout lacks that final media slot. The **K.O. sound** switch reports **N/A** if a playback attempt fails. [Playback checks](https://github.com/LML-Studio/Pingfist/issues/19)
+Some systems call Python 3 via `python3`. The kit reads committed files only. Build the kit before copying the folder. A plain checkout lacks five audio files. The kit fills K.O., Warhorn and Charge, including both tactical Soft variants, with non-vocal studio effects. Keep personal recordings outside Git. Restart Forever after adding sounds. The **K.O. sound** switch reports **N/A** if a playback attempt fails. [Playback checks](https://github.com/LML-Studio/Pingfist/issues/19)
 
 ## Your first login
 

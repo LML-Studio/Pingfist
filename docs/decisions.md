@@ -52,7 +52,7 @@ A compact fist and signal suggest the deliberate gesture. The descriptor prevent
 | Keep the K.O. independent | A player may move the map to a corner and retain a centered, click-through reaction. Editing holds the mark in place until locked. | [Layout guide](wiki/Arcade-and-Layout.md) |
 | Compare like distances | Friendly plates are optional. When contacts cannot be compared, show two counts and remove the balance estimate. | [Nearby pressure](wiki/Nearby-Pressure.md) |
 | Separate result and scorecard | Final player stats can arrive after the winner. Avoid double counting and give records their own sample size. | [Queue](wiki/Queue.md) |
-| Preserve the audio boundary | Build a developer kit from committed inputs with a short non-vocal cue. The private voice never enters Git or Pages. | [Kit builder](../tools/kit.py) |
+| Preserve the audio boundary | Build the developer kit with non-vocal studio effects. Personal K.O., Warhorn and Charge recordings stay outside Git and Pages. | [Kit builder](../tools/kit.py) |
 
 [Initial alpha defects](qa.md) · [Release criteria](wiki/Release-and-Credits.md)
 

@@ -9,5 +9,9 @@ Thumbs.db
 playwright-report/
 test-results/
 
-# Private playtest announcer. Distribution rights have not been established.
+# Personal playtest sounds stay outside the public source and test kit.
 /Pingfist/Media/KO.ogg
+/Pingfist/Media/Warhorn.ogg
+/Pingfist/Media/WarhornSoft.ogg
+/Pingfist/Media/Charge.ogg
+/Pingfist/Media/ChargeSoft.ogg

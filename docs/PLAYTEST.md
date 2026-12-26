@@ -2,7 +2,7 @@
 
 **Forever only. Start in a safe spot.** Tick a line in your own test notes after seeing the expected result on the identified build. Use **blocked** if the signal, a second player, an account, or the implementation is missing. The [live queue of issues](https://github.com/LML-Studio/Pingfist/issues?q=is%3Aopen%20is%3Aissue) takes precedence over this checklist. A check in a browser or a green build cannot replace a player observation.
 
-**Alpha.8** · Restart Forever before testing. [Find the active review for each original report](V1-REVIEW.md). The links in each drill retain the original reproduction details. File evidence on the active review, or open a new issue for a new failure.
+**Alpha.9** · Restart Forever before testing. [Find the active review for each original report](V1-REVIEW.md). The links in each drill retain the original reproduction details. File evidence on the active review, or open a new issue for a new failure.
 
 **Record once per run** · Add-on version and source revision, Forever build, client language, chosen Pingfist language, resolution, UI scale, faction, map and addons affecting the UI. Record each scenario as **pass**, **fail** or **blocked**, with the exact input, observed screen or channel, expected outcome and an anonymized crop if useful. Keep names, logs, voice recordings and saved profiles private.
 
@@ -62,6 +62,8 @@ Use only true, helpful messages with consenting teammates. Never use live chat t
 - [ ] In Warsong practice switch **Position** and **Heading**. Compare the two carrier rows, the direction and the age. At 30 seconds the observation must expire. Verify the three-second confirmation in the real client only when warranted.
 - [ ] Click the score strip. On Arathi and Darkspear compare four regular gains per side, then a control change, pause or deposit. The estimate must disappear on conflicting information. No forecast should appear in Warsong or Alterac.
 - [ ] Set **HUD size and opacity**. Test both ends, reset and reload. Assign optional keys. Preview, change site or modifier, and confirm the stale preview cannot send. Avoid typing into real chat while testing.
+- [ ] Outside a match, lock the map and enter `/pingfist test DS`. Confirm **PRACTICE / NO CHAT**. Choose **HOLD** then **TAKE MID** within five seconds. Expect Warhorn, a second bubble and no second tactical sound. Wait five seconds and use **TAKE MID** again for Charge. Repeat in reverse. Nothing should replay on its own.
+- [ ] In `/pingfist test WSG`, leave five seconds between reports. Check Charge on a left-click enemy carrier position and Warhorn on right-click support. Compare a heading and a customized call. Confirm that the game countdown alone plays neither cue. The public kit uses non-vocal effects.
 - [ ] Open `/pingfist mix`. Preview each group at all three levels. Mute one cue with right-click, then restore. Check the K.O. chain, tactical priority and reduced motion with a private drill.
 
 Do not sign off missing behavior through a successful demo. Use the review register to find where each observation belongs.

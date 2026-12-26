@@ -23,6 +23,9 @@ P:Config()
 press(P.config.mix)
 local m=P.mixer
 assert(m:IsVisible() and not P.config:IsVisible())
+local function finishRally(id)
+    if id=="Warhorn" or id=="Charge" then advance(5) end
+end
 local seen=0
 for group,cues in pairs(P.cues) do
     for _,id in ipairs(cues) do
@@ -39,17 +42,18 @@ for group,cues in pairs(P.cues) do
         assert(P.db.muted[id] and m.notice.text:find("MUTED"))
         press(b,"RightButton")
         assert(not P.db.muted[id])
+        finishRally(id)
         seen=seen+1
     end
     press(m.levels[group][1])
-    for _,id in ipairs(cues) do press(m.sounds[id]) latest(id.."Soft") end
+    for _,id in ipairs(cues) do press(m.sounds[id]) latest(id.."Soft") finishRally(id) end
     press(m.levels[group][0])
     local before=#audio
     press(m.sounds[cues[1]])
     none(before)
     press(m.levels[group][2])
 end
-assert(seen==12 and P:GetSession().kills==0 and not P.lastHit)
+assert(seen==13 and P:GetSession().kills==0 and not P.lastHit)
 press(m.options.sound)
 local before=#audio
 for _,b in pairs(m.sounds) do press(b) end
@@ -70,12 +74,13 @@ latest("KO")
 local handle=P.voiceHandle
 assert(handle and P.chain==1 and P.ko:IsVisible() and P.balloon:IsVisible())
 assert(P:SendBoardCall("help",5))
-latest("Shield")
+latest("Warhorn")
 assert(stopped[handle] and not P.voiceHandle and not P.ko:IsShown() and P.balloon:IsVisible() and P.balloon.kind=="call")
 local tactical=P.balloon.line:GetText()
 advance(1)
 P:TestKO()
-latest("Double")
+-- The visual double survives, but the active horn owns the sound channel.
+latest("Warhorn")
 assert(P.chain==2 and P.ko.mark.file:find("KO1.tga",1,true) and P.balloon.line:GetText()==tactical and P.balloon.kind=="call")
 advance(3.99)
 P:TestKO()
@@ -95,11 +100,13 @@ press(m.sounds.KO)
 none(before)
 assert(m.notice.text:find("Calls first"))
 m:Hide()
-advance(1)
+advance(5)
 P:Audio("KO")
-for _,action in ipairs({"defend","guard","help","protect","heal","dispel","inc","failed"}) do
+for _,action in ipairs({"defend","guard","help","protect","hold","heal","dispel","inc","failed"}) do
     P:CallCue(action,action~="failed")
-    latest(({heal="Mend",dispel="Cleanse",inc="Call",failed="Blocked"})[action] or "Shield")
+    local id=({heal="Mend",dispel="Cleanse",failed="Blocked"})[action] or "Warhorn"
+    latest(id)
+    finishRally(id)
 end
 advance(1)
 P:TestKO()
@@ -230,7 +237,7 @@ assert(not activeFX(P.board))
 P:ClearEffects()
 local play=PlaySoundFile
 function PlaySoundFile(path,channel) play(path,channel) return true end
-P:Audio("Shield")
+P:Audio("Call")
 before=#audio
 P:Audio("Mend")
 P:Audio("KO")
@@ -257,4 +264,4 @@ function PlaySoundFile() return secret,secret end
 assert(not P:Audio("KO",true) and not P.voiceHandle)
 PlaySoundFile=play
 assert(#ui.sends==0 and P:GetSession().kills==2)
-print("PASS 12 cues, soft levels, priorities, muted and missing audio, #27, reduced motion, placement and duplicate rejection")
+print("PASS 13 cues, soft levels, priorities, muted and missing audio, #27, reduced motion, placement and duplicate rejection")

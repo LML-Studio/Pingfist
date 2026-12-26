@@ -75,7 +75,7 @@ for (const id of ['TapA','TapB','TapC','Focus','Call','Shield','Mend','Cleanse',
     assert(bytes.toString('ascii',0,4)==='OggS' && bytes.toString('ascii',29,35)==='vorbis', file);
   }
 }
-const tests = new Set(['run','hud','calls','signals','regressions','surfaces','field','wow','ledger','dashboard','edge','locales','messages','field7','arcade7','speech8','heat8','tactics7','readings7','recovery'].map(f => 'tests/alpha/'+f+'.lua'));
+const tests = new Set(['run','hud','calls','signals','regressions','surfaces','field','wow','ledger','dashboard','edge','locales','messages','field7','arcade7','speech8','heat8','rally9','tactics7','readings7','recovery'].map(f => 'tests/alpha/'+f+'.lua'));
 for (const test of tests) assert(names.has(test),test);
 let links = 0;
 for (const name of names) {
@@ -111,4 +111,4 @@ assert(!/asset\(|\/\* (theme|body) \*\//.test(html), 'Unresolved build directive
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)];
 assert.equal(scripts.length,1);
 new Script(scripts[0][1], {filename:'index.html'});
-console.log('Checked', links, 'local links, 4 terrains, 12 routes, 40 panel studies, 36 names, 12 sounds and bundle syntax.');
+console.log('Checked', links, 'local links, 4 terrains, 12 routes, 40 panel studies, 36 names, 12 storyboard sounds and bundle syntax.');

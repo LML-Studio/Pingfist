@@ -23,7 +23,20 @@ On the left half of your screen, click the arrow on the right of the locked map 
 
 Open `/pingfist mix`. Choose **Off**, **Soft** or **Full** for interface sounds, tactical calls and K.O. sounds separately. Click a cue to listen and right-click to mute or restore just that cue. A live tactical cue takes priority over celebration audio. Stopping an effect for a call preserves the short streak window. A test cannot extend a live streak.
 
-**Soft** plays quieter versions of the studio effects, including the K.O. Select **Full** for the installed standard K.O. slot. **Streak sounds** enables separate Double and Streak cues. Change glints, impacts, motion and the private bubble here. The mixer leaves game volume alone.
+### Recognize a tactical call
+
+| Cue | Accepted actions |
+| --- | --- |
+| **Warhorn** | Incoming with or without reinforcements, Help, Defend, Hold, Protect and our carrier's position or heading |
+| **Charge** | Attack, Take Mid, Cap Now, Offense, Intercept and the enemy carrier's position or heading |
+
+A call uses the action you picked, even after you edit its text. Opening and Clear keep the standard call sound. Heal and Dispel keep their own cues. No horn or shout plays at the countdown, on a pending confirmation or for a rejected call.
+
+**One sound every five seconds** covers both Warhorn and Charge, across maps, practice and mixer previews. The timer starts when the cue starts. An accepted call inside that window still updates the bubble and uses its normal chat allowance. It never queues a sound. An active tactical cue takes priority over other effects, including K.O. audio. Stopping playback does not reset the timer.
+
+In **PRACTICE / NO CHAT**, try **HOLD**, then **TAKE MID** immediately on Darkspear. You should hear just Warhorn. Wait five seconds and try **TAKE MID** again for Charge. The developer kit plays the studio Shield and Call effects in these two slots. Personal audio stays local.
+
+**Soft** plays quieter versions of the cues, including the studio K.O. Select **Full** for the installed standard K.O. slot. **Streak sounds** enables separate Double and Streak cues. Change glints, impacts, motion and the private bubble here. The mixer leaves game volume alone.
 
 ## Private reactions
 

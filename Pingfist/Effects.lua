@@ -10,7 +10,10 @@ P.RegisterTranslations{
     ["Tap C"]={"Clic C","Clic C","Щелчок C","Klick C","点击 C","클릭 C"},
     ["Aim"]={"Cible","Objetivo","Цель","Ziel","目标","대상"},
     ["Call"]={"Appel","Aviso","Сигнал","Ruf","喊话","알림"},
-    ["Shield"]={"Bouclier","Escudo","Щит","Schild","护盾","방패"},
+    ["Warhorn"]={"Cor","Cuerno","Горн","Horn","战号","나팔"},
+    ["Charge"]={"Charge","Carga","Натиск","Sturm","冲锋","돌격"},
+    ["Defense. Shares a 5s cooldown with Charge."]={"Défense. Délai de 5 s partagé avec Charge.","Defensa. Comparte 5 s con Carga.","Защита. Общая пауза 5 с с натиском.","Abwehr. 5 Sek. gemeinsam mit Sturm.","防守。与冲锋共用5秒冷却。","수비. 돌격과 재사용 대기시간 5초 공유."},
+    ["Offense. Shares a 5s cooldown with Warhorn."]={"Attaque. Délai de 5 s partagé avec le cor.","Ataque. Comparte 5 s con Cuerno.","Атака. Общая пауза 5 с с горном.","Angriff. 5 Sek. gemeinsam mit Horn.","进攻。与战号共用5秒冷却。","공격. 나팔과 재사용 대기시간 5초 공유."},
     ["Blocked"]={"Refus","Bloqueo","Отказ","Blockiert","受阻","차단"},
     ["Mend"]={"Soin","Sanar","Лечение","Heilung","治疗","치유"},
     ["Cleanse"]={"Dissipation","Disipar","Снятие","Bannung","驱散","해제"},
@@ -24,7 +27,7 @@ P.RegisterTranslations{
     ["Impacts"]={"Impacts","Impactos","Удары","Treffer","冲击效果","타격 효과"},
     ["Glints"]={"Reflets","Destellos","Блики","Glanz","闪光","반짝임"},
     ["Click to listen. Right-click to mute or restore a cue."]={"Clique pour écouter. Clic droit pour couper ou rétablir un son.","Clic para oír. Clic derecho para silenciar o activar un sonido.","Клик для пробы. Правый клик выключает и включает звук.","Klick zum Anhören. Rechtsklick schaltet den Ton aus oder ein.","点击试听。右键单独静音或恢复此音效。","클릭해서 듣기. 우클릭으로 음소거하거나 복원하세요."},
-    ["Soft uses quieter studio effects, including the K.O."]={"Le mode doux utilise les effets du studio, même pour le K.O.","Suave usa efectos de estudio más bajos, incluido el K.O.","Тихий режим использует звуки студии, включая K.O.","Leise nutzt gedämpfte Studiotöne, auch für K.O.","轻柔模式使用较轻的工作室音效，包括 K.O.。","작게 설정하면 K.O.도 작은 스튜디오 효과음을 사용합니다."},
+    ["Soft plays quieter cues without changing game volume."]={"Le mode doux réduit les sons sans toucher au volume du jeu.","Suave reduce los avisos sin cambiar el volumen del juego.","Тише без изменения громкости игры.","Leiser, ohne die Spiellautstärke zu ändern.","降低提示音音量，不改变游戏音量。","게임 음량은 그대로 두고 효과음만 줄입니다."},
     ["Use Double and Streak after the first K.O."]={"Jouer Double et Série après le premier K.O.","Usa Doble y Racha tras el primer K.O.","После первого K.O. включать звуки двойного удара и серии.","Nach dem ersten K.O. Doppel und Serie abspielen.","首次 K.O. 后播放双杀和连杀音效。","첫 K.O. 후 더블 및 연속 효과음을 사용합니다."},
     ["QUEUE UP THE REPLAY!"]={"ENVOIE LE RALENTI !","¡QUE PONGAN LA REPETICIÓN!","ПОВТОР В СТУДИЮ!","GLEICH NOCH MAL!","快放回放！","다시 보기 갑시다!"},
     ["DID I JUST CRIT IN CURSIVE?"]={"UN CRIT EN ITALIQUE ?","¿UN CRÍTICO EN CURSIVA?","КРИТ КУРСИВОМ?","EIN KRIT IN KURSIV?","刚才打出了斜体暴击？","방금 필기체 치명타였어?"},
@@ -566,7 +569,7 @@ local groupNames={keys="Interface cues",calls="Tactical calls",ko="K.O. sound"}
 local cueNames={TapA="Tap A",TapB="Tap B",TapC="Tap C",Focus="Aim",KO="K.O.",Surge="Streak"}
 local levels={"OFF","Soft","Full"}
 local listenHint="Click to listen. Right-click to mute or restore a cue."
-local softHint="Soft uses quieter studio effects, including the K.O."
+local softHint="Soft plays quieter cues without changing game volume."
 local function paintMixer(f,notice)
     local db=P.db
     for key,b in pairs(f.options) do
@@ -579,7 +582,11 @@ local function paintMixer(f,notice)
         for _,id in ipairs(P.cues[group]) do
             local b=f.sounds[id]
             b:Paint(db.sound and level>0 and not db.muted[id] and "Sky" or "Plate")
-            fit(b.title,(db.muted[id] and L("OFF").."  " or "")..L(cueNames[id] or id))
+            if b.off then
+                b.off:SetShown(db.muted[id]==true)
+                at(b.title,3,0,b:GetWidth()-6,db.muted[id] and 22 or 34)
+            end
+            fit(b.title,(db.muted[id] and not b.off and L("OFF").."  " or "")..L(cueNames[id] or id))
         end
     end
     fit(f.notice,notice or (db.sound and listenHint or "Enable Game sounds first"))
@@ -638,7 +645,10 @@ local function initMixer()
         local list=P.cues[group]
         local w=418/#list
         for j,id in ipairs(list) do
-            local b=button(f,19+(j-1)*w,y+31,w-2,35,"",listenHint,function(_,key)
+            local cueHint=id=="Warhorn" and "Defense. Shares a 5s cooldown with Charge."
+                or id=="Charge" and "Offense. Shares a 5s cooldown with Warhorn."
+            local tip=cueHint and (L(cueHint).."\n"..L(listenHint)) or listenHint
+            local b=button(f,19+(j-1)*w,y+31,w-2,35,"",tip,function(_,key)
                 if key=="RightButton" then
                     P.db.muted[id]=not P.db.muted[id] or nil
                     P:StopAudio(group)
@@ -650,6 +660,9 @@ local function initMixer()
                 end
             end)
             b.silent,b.right=true,true
+            if group=="calls" then
+                b.off=label(b,"OFF",3,18,w-8,14,11,C.rose)
+            end
             f.sounds[id]=b
         end
     end
