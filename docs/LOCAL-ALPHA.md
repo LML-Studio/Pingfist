@@ -1,6 +1,6 @@
 # Pingfist for Forever · 0.1.0-alpha.3
 
-Private playtest on Forever 1.60.1.71619, Interface 16001. The [browser storyboard](../storyboard/README.md) remains a simulation. The game build can request real chat messages on deliberate clicks. No chat action occurs on login, opening a panel, joining a queue, entering a battleground or scoring a K.O.
+Test target on Forever 1.60.1.71619, Interface 16001. The [browser storyboard](../storyboard/README.md) remains a simulation. The game build can request real chat messages on deliberate clicks. No chat action occurs on login, opening a panel, joining a queue, entering a battleground or scoring a K.O.
 
 ## First sign-in and updates
 
@@ -31,4 +31,4 @@ Hover over the pressure meter or use `/pingfist range` for a private snapshot. *
 
 Only comparable checks can produce a single balance bar. The alpha accepts checked direct distance data up to 80 yards where available. It may instead get a common approximate 40-yard check using group range or known zero-minimum-range spells. The add-on never casts these spells. A group response must be readable and checked. A spell must return a readable boolean for that unit. Instance restrictions, spellbook differences, nameplate range and server visibility may all prevent comparison. The add-on never treats inaccessible contacts as confirmed outside the radius. Map identifiers, flag events, ownership, availability of authenticated match signals and actual message delivery need native checks. The alpha does not automate carrier targeting, time unobserved pickups, forecast final scores or predict matches to Exalted.
 
-The package contains the single [Pingfist runtime](../Pingfist/Pingfist.toc). The supplied voice file is private and excluded from Git. Keep the local package private. See [credits](../NOTICE.md). To stop using the alpha, disable Pingfist. To uninstall, close the client and move only the Pingfist folder out of AddOns. Leave saved variables untouched to preserve preferences.
+The package contains the single [Pingfist runtime](../Pingfist/Pingfist.toc). The supplied voice file is private and excluded from Git. The [developer kit](wiki/Installation.md) substitutes a non-vocal cue. The current voice label can still appear. See the [eight open findings](qa.md), especially the preparation timer. Wait for the actual start before normal calls. See [credits](../NOTICE.md). To stop using the alpha, disable Pingfist. To uninstall, close the client and move only the Pingfist folder out of AddOns. Leave saved variables untouched to preserve preferences.

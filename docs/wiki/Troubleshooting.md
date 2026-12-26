@@ -1,30 +1,23 @@
-# Troubleshooting the preview
+# Troubleshooting
 
-## The panel disappeared
-
-In **À l’échelle**, use **Recentrer** to bring the panel back. **Commande** models a command-based recovery. Open **Réglages et intégration** using the sliders at the upper right. In **Affichage**, enable **Afficher le lanceur**. Check the simulated **SMBHUD** switch if the launcher stays hidden. The reset control also restores the default position, width and opacity.
-
-## A call is missing or blocked
-
-| Symptom | What to try |
+| Symptom | First check |
 | --- | --- |
-| The counter has turned into a timer. | Two calls are still inside the five-second window. Wait for one slot to return, then choose the action again. |
-| Only Attack is shown. | Open the faction button and inspect the base state. An enemy or neutral site only offers Attack. |
-| A Warsong location works for only one button. | Open **Porteurs** and check each flag separately. Choose **Les deux** to rehearse both gestures. |
-| A carrier report works but targeting is unavailable. | Check for **Porté · cible indisponible**. The scenario permits reporting a sighting without a targetable unit. |
-| All channels are blocked. | Under the faction button, change **Canal fictif** from **Bloqué** to **Chat du BG**. |
-| The selected base and pressure gauge disagree. | The gauge always refers to the player. The selected base controls the message destination. |
+| Missing from Esc → AddOns | Close the client. Confirm the manifest sits one folder below AddOns and restart Forever. [Installation](Installation.md) |
+| No first-run card | Lock the layout, leave queues and combat, close settings and use `/pingfist guide`. [Interrupted tutorial](https://github.com/LML-Studio/Pingfist/issues/17) |
+| Minimap fist is missing | Check a collector first. Open Options → AddOns → Pingfist to inspect visibility. The launcher can be parked while SMBHUD is active. |
+| Lost panel or unusable scale | `/pingfist reset` restores the layout. The folded panel also has a small fist at the screen edge. |
+| Command already owned | Try `/pingfistui`, native Options or **Toggle Pingfist** in Key Bindings. |
+| Practice opens but no actions work | Use `/pingfist lock`. Layout mode reserves those gestures. [Issue](https://github.com/LML-Studio/Pingfist/issues/18) |
+| No one saw my call | Check practice, match phase, selected side, charge availability and group eligibility. No automatic retry. Verify with one consenting recipient. |
+| Carrier request asks again | If the flag is unknown, recheck the observation. A drop or return blocks it. Unrelated system text can also reset confirmation. |
+| No nearby balance | [Check the observation method](Nearby-Pressure.md). Friendly plates can stay off. |
+| No K.O. or voice | Lock the board, enable a duration, check the SFX channel and try `/pingfist ko`. The developer kit has an effect only. Restricted attribution may suppress a live reaction. |
+| Queue report or final score seems wrong | Use **VIEW STATS** and compare the native scoreboard. [Open findings](https://github.com/LML-Studio/Pingfist/blob/main/docs/qa.md) |
 
-## There is no sound or no movement
+## One launcher
 
-Use a button to start browser audio, then check the speaker icon and the relevant volume under **Son & effets**. For the KO preview, return to the map, dismiss any picker and press **K** once. Check the bubble and motion controls as well as the system's reduced-motion preference.
+The standalone launcher is visible by default. Pingfist can use LibDataBroker and LibDBIcon when available or create a discoverable standalone button. No collector is required. When SMBHUD is active, its effective collection or suppression takes priority. The saved visibility and orbit return when the suite is inactive. An installed but inactive suite does not trigger suppression.
 
-## My notes did not follow the file
+Test EllesmereUI and ElvUI separately. Check free placement, one collected icon, hidden preference, drag without activation and recovery after reload. Integration with a particular profile still needs a client check. [Track compatibility](https://github.com/LML-Studio/Pingfist/issues/4)
 
-Review notes live in browser storage where available. Before moving the file or changing profiles, use **Mes notes → Exporter la revue**. In the other copy choose **Importer une copie** and inspect the merge prompt. Incoming entries replace matching keys. Keep a separate export of the destination if you want to preserve both versions. Queue histories are temporary examples and are outside that export.
-
-## Report a reproducible problem
-
-Search [existing issues](https://github.com/LML-Studio/Pingfist/issues) first. Include the revision, browser version, viewport, faction, map, mode, relevant state and exact input. Quote the expected and observed confirmation. A tightly cropped image of the control helps. Remove names, personal notes, account data and private chat. Keep exports, game logs and saved variables out of public reports.
-
-[Validation checklist](Validation.md) · [Contribution guide](https://github.com/LML-Studio/Pingfist/blob/main/CONTRIBUTING.md)
+[Report a reproducible problem](https://github.com/LML-Studio/Pingfist/issues/new/choose) · [Keep sensitive evidence private](https://github.com/LML-Studio/Pingfist/blob/main/SECURITY.md)

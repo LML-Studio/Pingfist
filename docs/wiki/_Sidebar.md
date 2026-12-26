@@ -1,16 +1,19 @@
-**[Pingfist](Home.md)**
+**[PINGFIST · FIELD GUIDE](Home.md)**
 
-**Try it**
-
+**Start here**
+- [Install the alpha](Installation.md)
 - [First call](First-Call.md)
-- [Battlegrounds](Battlegrounds.md)
-- [Queue and stats](Queue.md)
-- [Controls](Controls.md)
+- [Controls and channels](Controls.md)
+
+**In play**
+- [Battleground atlas](Battlegrounds.md)
+- [Nearby pressure](Nearby-Pressure.md)
+- [Queue report](Queue.md)
+- [Layout and K.O.](Arcade-and-Layout.md)
+
+**Workshop**
+- [Browser storyboard](Storyboard.md)
 - [Troubleshooting](Troubleshooting.md)
-
-**Review it**
-
-- [Architecture](Architecture.md)
 - [Validation](Validation.md)
+- [Architecture](Architecture.md)
 - [Release and credits](Release-and-Credits.md)
-- [Contributing](https://github.com/LML-Studio/Pingfist/blob/main/CONTRIBUTING.md)

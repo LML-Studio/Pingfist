@@ -1,9 +1,18 @@
-# Design history
+# Pingfist history
 
-**Current · Pingfist, storyboard 13.** Browser preview only. These numbers identify design iterations. No game package, release tag or CurseForge upload exists.
+## Native alpha · WoW Forever
+
+- **0.1.0-alpha.3** · Character greeting, short update card and private practice entry. First source publication with [test kit](docs/wiki/Installation.md), [QA findings](docs/qa.md), [field guide](docs/wiki/Home.md) and a separate public audio effect.
+- **0.1.0-alpha.2** · Versioned onboarding and separate readings for enemy nameplates and group range.
+- **0.1.0-alpha.1** · Four tactical boards, manual call routes, charge budget, queue and match observations, eight portraits, independent layout and private K.O. mark. Added launcher, native Settings and keybinding support.
+
+These milestones describe development builds. The first client release awaits [field validation](docs/validation.md).
+
+## Browser storyboard
 
 | Iteration | What changed |
 | --- | --- |
+| 14 | Simplified the Arathi perimeter and both Blacksmith approaches. Added a private K.O. overlay across all four scenes with adjustable timing and reduced motion. |
 | 13 | Selected Pingfist after the identity review. Added brief mouse and keyboard hints and one to four simultaneous simulated queues, each with its own clock. Prepared the editable preview, project decisions and field guide. |
 | 12 | Added a queue dashboard with session results, record comparisons, win rates and reputation scenarios. |
 | 11 | Added original sound cues, a private portrait reaction and motion controls. |
@@ -13,4 +22,4 @@
 | 05–07 | Tested incoming ranges and interface directions. Replaced the illustration gallery with 40 interactive panel studies. Chose study 26 and rejected a color-only adaptation. |
 | 01–04 | Mapped player observations, elevation and routes. Developed transparent terrain cutouts, smaller targets and compact gestures. |
 
-[Design archive](design/README.md) · [Decision log](docs/decisions.md) · [Plan for the first playable build](docs/roadmap.md)
+[Design archive](design/README.md) · [Decision log](docs/decisions.md) · [Playtest roadmap](docs/roadmap.md)

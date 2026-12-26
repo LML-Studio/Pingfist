@@ -1,8 +1,12 @@
 # Review checklist
 
-Start with a fresh [storyboard](First-Call.md). Use both the workspace and corner views. Repeat faction-dependent cases on Alliance and Horde. Keep the browser result separate from any future WoW test.
+**Source alpha** · Begin with [the private exercise](First-Call.md). Consult the [eight known issues](https://github.com/LML-Studio/Pingfist/blob/main/docs/qa.md) before testing. Start with layout locked. A live call may request a real message. For delivery checks, use a consenting test group.
 
-## Five repeatable scenarios
+## Browser rehearsal
+
+Start with a fresh [storyboard](https://lml-studio.github.io/Pingfist/#AB). Use both the workspace and corner views. Repeat faction-dependent cases on Alliance and Horde. Keep the browser result separate from a WoW test.
+
+### Five repeatable scenarios in the browser
 
 | Scenario | Exercise | Pass condition |
 | --- | --- | --- |
@@ -20,7 +24,7 @@ For each case, record revision, environment, preconditions, input, expected outp
 
 ## Questions for the first Forever test
 
-1. Which channels are available to each role in combat? Confirm one permitted route per gesture, including a chat fallback when central alerts are unavailable. Keep Heal and Dispel local.
+1. Which channels are available to each role in combat? Confirm one permitted route per gesture, including instance chat when the sender lacks warning permission and no retries after a rejected request. Keep Heal and Dispel local.
 2. Can the client reliably identify each carrier through pickup, drop, return and immediate pickup by a new player? Check targeting separately.
 3. Which nearby units can be identified and measured in combat? Record missing or restricted observations before considering a pressure estimate.
 4. Which timers, score changes, queue data and match results can be observed reliably? Verify each battleground independently, including draws and missing data.

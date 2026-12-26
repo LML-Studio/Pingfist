@@ -1,8 +1,8 @@
 # Release criteria and credits
 
-**Current stage** — Interactive design for WoW Forever. The repository contains a browser storyboard and documentation. There is no Pingfist add-on package to install, update or migrate. Keep the source archive outside the game's AddOns directory.
+**Current stage** — Source alpha for WoW Forever. The [developer kit](Installation.md) is available for local evaluation. The [browser storyboard](Storyboard.md) remains entirely simulated. The first [QA pass](https://github.com/LML-Studio/Pingfist/blob/main/docs/qa.md) found eight defects. No public game package has been released.
 
-## Before an installable build
+## Before a public release
 
 | Decision | Evidence needed |
 | --- | --- |
@@ -12,7 +12,11 @@
 | Is the package fit to distribute? | A clean installation trial, reviewed media rights and notices, verified file list, manifest, icon assets, update behavior, rollback instructions and a checksum of the exact archive |
 | Is a release authorized? | A reviewed revision, known limitations, explicit publication approval and a download verified against that revision |
 
-Treat `/pingfist` as a proposed command until conflicts are checked in a loaded client. A GitHub repository name does not reserve a distribution listing.
+Test the command and its fallback with the player’s actual add-on list. A GitHub repository name does not reserve a distribution listing.
+
+## Media boundary
+
+The developer kit uses an original effect converted from the storyboard at 44.1 kHz, mono Vorbis. The player-supplied vocal recording stays private. The font travels with its license. [Credits, rights and permissions](https://github.com/LML-Studio/Pingfist/blob/main/NOTICE.md).
 
 ## Credits
 

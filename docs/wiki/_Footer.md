@@ -1,1 +1,1 @@
-**Pingfist** · Browser simulation for WoW Forever · [Guide home](Home.md) · [Repository](https://github.com/LML-Studio/Pingfist) · [Report an issue](https://github.com/LML-Studio/Pingfist/issues)
+**Pingfist · Forever alpha**  /  [Field guide](Home.md) · [Practice in a browser](https://lml-studio.github.io/Pingfist/#AB) · [Known issues](https://github.com/LML-Studio/Pingfist/issues?q=is%3Aopen+label%3Abug) · [Discuss](https://github.com/LML-Studio/Pingfist/discussions)

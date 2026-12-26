@@ -1,43 +1,27 @@
-# Your first call at Farm
+# First call · Farm under pressure
 
-**Goal** — Report twelve incoming enemies and request exactly two reinforcements. The two numbers are independent.
+Aim for **Farm — 12 incoming, send 2!** The first number describes the threat. The second asks for exactly the help you want.
 
-## Open the preview
+## In the client
 
-[Open Farm in the browser](https://lml-studio.github.io/Pingfist/#AB) and skip to the gestures below.
+1. Outside combat, enter `/pingfist lock` and `/pingfist test AB`. Check **PRACTICE / NO CHAT**. Click Farm if it is not selected.
+2. Choose **INC**. Set **SEND** to **2**. Type **12** in **EXACT**. Check the yellow sentence. Enter leaves the field. Click **CALL EXACT** to confirm.
+3. Check the result and remaining charge. Choose **CLEAR** when the point is safe. Try one more immediate call to see the cooldown.
 
-### Offline alternative
+![Farm with the number picker, two reinforcements, twelve incoming and the resulting sentence](../media/alpha/Count.png)
 
-Download and extract the [repository](https://github.com/LML-Studio/Pingfist) or use a local checkout. With Node.js installed, run this from the repository root.
+[Inspect the result at full size](../media/alpha/Result.png)
 
-```sh
-node storyboard/build.cjs
-```
+Use a band for a quick estimate. **A band confirms immediately**, so choose help first. The choices are 1–2, 3–5, 5–10 and 10+. The two shared boundaries are intentional. Exact counts accept 1 through 40. The dash omits a reinforcement request. Hold Shift on confirmation for two allies.
 
-Open `storyboard/dist/offline/index.html` in a browser. See the [storyboard guide](https://github.com/LML-Studio/Pingfist/blob/main/storyboard/README.md) for build details. No WoW login or game files are required.
+If the base changes hands while the picker is open, cancel with the X and start again. [Why this matters](https://github.com/LML-Studio/Pingfist/issues/13)
 
-## Three gestures
+## In the browser
 
-Select **Arathi Basin** at the top. Farm starts selected and allied in a fresh preview.
+Open [the Farm exercise](https://lml-studio.github.io/Pingfist/#AB). The review controls use French. Choose **INC**, **2** under **Renforts**, **12** under **Nombre exact**, then **Annoncer**. The answer stays in your browser.
 
-| Step | Action | What to check |
-| --- | --- | --- |
-| 1 | Click **INC** on Farm or on its action panel. | The picker names Farm. No call has gone out. |
-| 2 | Choose **2** under **Renforts**. | The exact enemy count under **Nombre exact** stays at **12**. |
-| 3 | Click **Annoncer**. | The confirmation reads **Farm — 12 incoming, send 2!** |
+## Repeat with a different decision
 
-Prefer a rough estimate? Open **INC** again and choose a range. **Choosing a range commits the call immediately.** Choose any reinforcements first, or hold **Shift** while confirming to request two. Press **Esc** before committing to cancel.
+Choose Stables, report seven opponents and request one ally. Look for **Stables — 7 incoming, send 1!** Changing all three fields is a stronger check than accepting the sample. [How to compare with typing](https://github.com/LML-Studio/Pingfist/blob/main/docs/validation.md#can-a-teammate-act-on-the-call)
 
-## Try a different count
-
-Start from Farm again with two calls available. Select **Stables** on the map. Open **INC**, choose **1** under **Renforts**, replace **12** with **7** under **Nombre exact**, then confirm with **Annoncer**. Expect **Stables — 7 incoming, send 1!**
-
-This time you changed the site and both numbers. The [comparison protocol](https://github.com/LML-Studio/Pingfist/blob/main/docs/validation.md#can-a-teammate-act-on-the-call) tests whether that extra work pays off.
-
-## Watch the confirmation
-
-The counter shows how many calls remain in a rolling five-second window. After two calls, it shows the time until the oldest call expires. A blocked third attempt never plays back later.
-
-Try **À l’échelle** to judge the controls at corner size. Hover over an action or focus it with **Tab** to inspect the hint without spending a call.
-
-[Try another battleground](Battlegrounds.md) · [Recover a missing control](Troubleshooting.md)
+**Check PRACTICE / NO CHAT before each drill.** Closing the board or entering a supported battleground ends the current practice session. To leave practice while in a match, use `/pingfist config` → **RETURN TO LIVE MAP**. Before a real call, verify your map, team and the actual game phase. A request to the client never proves another player saw it. [Channels and limits](Controls.md)

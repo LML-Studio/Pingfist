@@ -4,7 +4,9 @@ A solo defender in a pickup team has a few seconds to ask for help. Their teamma
 
 [Open the four maps](https://lml-studio.github.io/Pingfist/) · [Interactions by map](wiki/Battlegrounds.md) · [Decision history](decisions.md)
 
-## What must survive the trip into the client
+## Product goals and player decisions
+
+This brief describes the intended experience. The [native alpha guide](LOCAL-ALPHA.md) and [offline findings](qa.md) define current coverage.
 
 **Tell the team what you observed.** Choose a remote objective without moving there. Keep enemy strength independent of reinforcements requested. The receiver needs no extension or secondary protocol. Aim for a message short enough to read while moving.
 
@@ -34,6 +36,6 @@ A solo defender in a pickup team has a few seconds to ask for help. Their teamma
 
 Keep the baseline quiet. A tactical request takes priority over a celebration. Turning off effects must leave a legible confirmation. A KO bubble never enters team chat. Heal and Dispel are separate portrait controls with a local **Say** preview. A speech bubble is subject to the recipient's preferences.
 
-## What this preview cannot decide
+## Open questions
 
 The [queue guide](wiki/Queue.md) explains the numbers. The [validation matrix](validation.md) covers data availability, channel choice, targeting restrictions and the three native entry surfaces. The [initial milestone](roadmap.md) proposes a deliberately small test. Additional features can wait for evidence without delaying the first useful call.

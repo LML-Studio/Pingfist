@@ -1,50 +1,48 @@
-# Four battlegrounds
+# Battleground atlas
 
-Choose a map at the top. The faction button at the bottom opens the scenario controls. **Départ** lets you edit the opening line and rehearse an eight-second preparation phase. The prompt disappears at zero. Only pressing the call button produces a simulated announcement.
+Four boards offer **48 selectable positions**. The illustrations below use the local test renderer. Each practice command stays private. Lock the layout first. A proposed opening always requires a click. Wait for the actual start before ordinary calls.
 
-## Warsong Gulch
+## Warsong Gulch · 17 positions
 
-Start on Alliance with both flags carried. Left-click the north tunnel to see **EFC in their tunnel!** Right-click the southwest Berserker hut to see **Support our FC near our Berserker Hut!**
+[Open the storyboard](https://lml-studio.github.io/Pingfist/#WSG) · `/pingfist test WSG`
 
-| Input on a location | Meaning |
+![Warsong board with distinct tunnel and ToT points](../media/alpha/WSG.png)
+
+- **Left** reports the enemy flag carrier. **Right** requests support for yours. Point at the same location and change only the mouse button.
+- The Horde end stays north. “Our” and “their” follow your side. At each base, distinguish flag room, second floor, roof, graveyard, ramp, Berserker Hut, tunnel and **ToT**. The last means **top of tunnel**, on the ledge. Midfield is shared.
+- Live calls for a flag known to be home or dropped stop there. Unknown possession asks for a second identical input within three seconds. Recheck the state before repeating. [Confirmation issue](https://github.com/LML-Studio/Pingfist/issues/14)
+- Use **OFFENSE** or **PROTECT** for a team instruction. The opening proposes grouping at midfield. Direct targeting remains a storyboard experiment.
+
+## Arathi Basin · 5 sites
+
+[Open the storyboard](https://lml-studio.github.io/Pingfist/#AB) · `/pingfist test AB`
+
+![Farm and the four other positions around the two approaches to Blacksmith](../media/alpha/Farm.png)
+
+Stables, Mine, Farm and Lumber Mill form the perimeter. Two branches cross the bridges to Blacksmith. Select a base for the large controls or use its adjacent icons. [Practice the twelve-and-two call](First-Call.md).
+
+| Ownership reading | Actions at Arathi and the outer Darkspear bases |
 | --- | --- |
-| Left click, Enter or a tap | Report the enemy carrying your flag (EFC). |
-| Right click, Shift + Enter or a long press | Request support for your ally carrying their flag (Our FC). |
+| Friendly | INC, Help, Clear |
+| Opposing or neutral | Attack |
+| Contested or unavailable | All four actions. Check the actual situation before calling. |
 
-**ToT** means *Top of Tunnel*. A carrier above the entrance is on a different route from one inside the tunnel. Each side also has a flag room, second floor, roof, graveyard, ramp and Berserker hut. Midfield is shared. Horde stays at the top when you switch factions. The words *our* and *their* switch with your team.
+The opening proposes one at Stables and two at Mine for Alliance, or one at Farm and two at Lumber Mill for Horde. The rest go to Blacksmith.
 
-Under **Porteurs**, choose **Sur place** for a sighting or **En route** for a direction of travel. A flag at home, dropped or unknown blocks only the corresponding report. Try **Our FC seul** to see the difference. The two target reticles simulate selection independently of reporting. They never spend a call. A known carrier can still be unavailable as a target.
+## Darkspear Islands · 4 bases and midfield
 
-## Arathi Basin
+[Open the storyboard](https://lml-studio.github.io/Pingfist/#DS) · `/pingfist test DS`
 
-Follow one loop from Stables to Mine, Farm, Lumber Mill and back to Stables. The north turn between Stables and Mine crosses one bridge to Blacksmith. The south turn between Lumber Mill and Farm crosses the other. These lines show connections, not distances.
+![Darkspear mid crossing with Hold, Take Mid and Cap Now](../media/alpha/DS.png)
 
-Use the faction panel to change ownership of Stables, Lumber Mill, Blacksmith, Mine or Farm. The call controls follow the selected site, even when you are defending another one.
+Shipwreck Cove and Abandoned Tower sit across from Camp and Ruins. At the center, **HOLD** asks the carrier to wait, **TAKE MID** requests control of the next spawn and **CAP NOW** calls the capture. None of the three touches the flag. The opening asks the team to secure its bases and then approach mid.
 
-| Control state | Available actions |
-| --- | --- |
-| Allied | INC, Help, Clear |
-| Contested | INC, Help, Clear, Attack |
-| Enemy or neutral | Attack |
+## Alterac Valley · 21 sites
 
-The **1–2**, **3–5**, **5–10** and **10+** bands let the caller choose the wording at shared boundaries. Use the [exact count](First-Call.md) for precision. The score projection is a separate example with fixed assumptions. Changing a site's ownership by hand does not recompute it.
+[Open the storyboard](https://lml-studio.github.io/Pingfist/#AV) · `/pingfist test AV`
 
-## Darkspear Islands
+![Vertical Alterac Valley board with the northern bridge and southern Relief Hut](../media/alpha/AV.png)
 
-Shipwreck Cove, Abandoned Tower, Camp and Ruins use the same ownership rules as Arathi. The center flag has its own controls.
+Select **Dun Baldar North Bunker** in the north or **Frostwolf Relief Hut** in the south. The bridge is a landmark. Hover to confirm the name. The two mines are Irondeep and Coldtooth. The action row offers **INC**, **Help**, **Clear**, **Attack** and **Defend**. Only use siege timing when an observation is available.
 
-| Action | When to use it |
-| --- | --- |
-| **Hold** | Delay the capture while the enemy controls the middle. |
-| **Take mid** | Ask teammates to secure the next flag spawn. |
-| **Cap now** | Signal that the team can score and contest the next flag. |
-
-These are independent decisions. The projection assumes no future flag capture. The two banks each have their own Berserker and regeneration observations.
-
-## Alterac Valley
-
-Choose one of **21 sites** on the terrain or through **Objectifs**. In the compact view use the header grid. Selecting a site is silent. Then choose **INC**, **Help**, **Clear**, **Attack** or **Defend**. Try selecting Frostwolf Relief Hut at the southern tip and compare it with the nearby towers.
-
-Icewing and Tower Point illustrate timers attached to the objectives. The valley has no final score projection. The default openings suggest Galvangar for Alliance and Balinda for Horde. You can edit either suggestion.
-
-[Read the gauges](Controls.md) · [Check the queue](Queue.md)
+The Alliance opening suggests Galv, towers and Relief Hut. Horde gets Balinda, bunkers and Aid Station. These are editable design decisions in the project, with no automatic send. [Location definitions and messages](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Calls.lua)
