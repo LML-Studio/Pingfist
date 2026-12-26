@@ -228,6 +228,36 @@ function P:GuideCheck()
         or self.config:IsShown() or self.lobby:IsShown() or self.board:IsShown() then return end
     self:ShowGuide(not PingfistWelcomeDB.tourSeen or PingfistWelcomeDB.replayTour==self.version,false)
 end
+-- Read the active character at display time. Never persist, print or send it.
+local function guideName()
+    if type(UnitName)~="function" then return "Champ" end
+    local ok,name=pcall(UnitName,"player")
+    if not ok or (issecretvalue and issecretvalue(name)) or (canaccessvalue and not canaccessvalue(name))
+        or type(name)~="string" or name=="" or name==UNKNOWNOBJECT or name==UNKNOWN
+        or #name>64 or name:find("[|%z\1-\31\127]") then return "Champ" end
+    return name:match("^([^%-]+)") or "Champ"
+end
+local function headline(f)
+    local name=guideName()
+    local lead=f.tour and "LET'S GO, " or "BACK FOR MORE, "
+    local tail=f.tour and "!" or "?"
+    local font=name:find("[\196-\255]") and STANDARD_TEXT_FONT or P.media.."BarlowCondensed-Bold.ttf"
+    local title=f.head
+    local function fit(text)
+        title:SetText(text)
+        for size=29,15,-1 do
+            if not title:SetFont(font,size,"") then title:SetFont(STANDARD_TEXT_FONT,size,"") end
+            local w=title.GetUnboundedStringWidth and title:GetUnboundedStringWidth()
+            if (not w or w<=title:GetWidth()-3) and (not title.IsTruncated or not title:IsTruncated()) then return true end
+        end
+    end
+    if not fit(lead..name..tail) then fit(name.."!") end
+    if f.tour then
+        f.sub:SetText(P.db.voice and P.db.sound and "You call the shots. I'll yell K.O." or "You call the shots. Let's take Farm!")
+    else
+        f.sub:SetText("I saved you a few new moves.")
+    end
+end
 function P:ShowGuide(tour,manual)
     if self:GuideBlocked() then
         if manual then self:Print("Lock your layout and leave combat, queues and battlegrounds to open this guide.") end
@@ -249,14 +279,13 @@ function P:ShowGuide(tour,manual)
     f.back:SetSize(396,y+207)
     at(f.news,0,y,416,232)
     P.tile(f.portrait,self.horde and "WSGH" or "WSGA")
-    f.head:SetText(tour and "WELCOME TO PINGFIST" or "FRESH MOVES")
-    f.sub:SetText("PvP BATTLEGROUNDS     /     "..self.version)
     f.try:SetShown(f.tour)
     f.dismiss.title:SetText(tour and "GOT IT" or "LET'S GO")
     at(f.dismiss,f.tour and 27 or 119,168,177,43)
     mark(f)
     self:FitGuide()
     f:Show()
+    headline(f)
     f:Raise()
 end
 function P:InitGuide()
@@ -278,8 +307,8 @@ function P:InitGuide()
     f.back:SetColorTexture(.066,.024,.112,.975)
     art(f,"Portrait",-5,2,426,79)
     f.portrait=art(f,"WSGA",3,-9,91,91)
-    f.head=label(f,"",98,12,268,36,27,C.gold,"LEFT")
-    f.sub=label(f,"",98,45,255,21,15,nil,"LEFT")
+    f.head=label(f,"",98,10,259,36,29,C.gold,"LEFT")
+    f.sub=label(f,"",98,44,259,22,17,nil,"LEFT")
     f.close=button(f,361,25,32,32,"","Close",function() f:Hide() end,"Plate"):Glyph("Keys",4,20)
     local g=CreateFrame("Frame",nil,f)
     f.intro=g
@@ -295,7 +324,8 @@ function P:InitGuide()
     end
     local n=CreateFrame("Frame",nil,f)
     f.news=n
-    label(n,"WHAT'S NEW",30,0,210,22,18,C.rose,"LEFT")
+    label(n,"WHAT'S NEW",30,0,156,22,18,C.rose,"LEFT")
+    label(n,"PINGFIST    /    "..self.version,187,1,198,20,14,C.dim,"RIGHT")
     for i,row in ipairs(highlights) do
         local y=26+(i-1)*32
         local box=art(n,"Plate",23,y,370,32)
@@ -316,7 +346,7 @@ function P:InitGuide()
     local edge=art(n,nil,16,224,384,2)
     edge:SetColorTexture(.85,.17,.62,.88)
     f.dismiss=button(n,27,168,177,43,"","Close",function() f:Hide() end,"Key",21)
-    f.try=button(n,207,168,181,43,"TRY FARM","Practice without chat",function()
+    f.try=button(n,207,168,181,43,"TRY A CALL","Practice without chat",function()
         f:Hide()
         P:Preview("AB")
     end,"Hot",21)

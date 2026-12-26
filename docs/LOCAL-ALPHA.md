@@ -1,10 +1,10 @@
-# Pingfist for Forever · 0.1.0-alpha.2
+# Pingfist for Forever · 0.1.0-alpha.3
 
 Private playtest on Forever 1.60.1.71619, Interface 16001. The [browser storyboard](../storyboard/README.md) remains a simulation. The game build can request real chat messages on deliberate clicks. No chat action occurs on login, opening a panel, joining a queue, entering a battleground or scoring a K.O.
 
 ## First sign-in and updates
 
-The first quiet sign-in shows a short tutorial and three highlights. **TRY FARM** opens practice without sending anything. Keep **Don't show again for this version** checked to dismiss the card across characters. A different version shows the three new lines only. Uncheck it before closing to bring the card back on the next sign-in. Combat, a match, an invitation and queues have priority. Reopen the tutorial with `/pingfist guide` and the release card with `/pingfist news`.
+The portrait greets the current character by name on the first quiet sign-in and on each new release. The name stays in the greeting and is never saved. If unavailable, the portrait calls you Champ. The first visit includes a short tutorial and three highlights. **TRY A CALL** opens practice without sending anything. Keep **Don't show again for this version** checked to dismiss the card across characters. A different version shows the three new lines only. Uncheck it before closing to bring the card back on the next sign-in. Combat, a match, an invitation and queues have priority. Reopen the tutorial with `/pingfist guide` and the release card with `/pingfist news`.
 
 ## First minute
 
