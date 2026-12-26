@@ -6,7 +6,7 @@
 
 **[Try the interactive storyboard](https://lml-studio.github.io/Pingfist/#AB)** · [Field guide](https://github.com/LML-Studio/Pingfist/wiki) · [Roadmap](docs/roadmap.md) · [Discuss the design](https://github.com/LML-Studio/Pingfist/discussions)
 
-> **Design preview for WoW Forever.** The browser simulates calls, targeting, timers and match data. There is no installable add-on yet. Reliable combat data, especially enemy range and flag ownership, remains an open question.
+> **Design preview for WoW Forever.** The browser simulates calls, targeting, timers and match data. The [local alpha](docs/LOCAL-ALPHA.md) is a separate in-game playtest. No game release has been published. Reliable combat data, especially enemy range and flag ownership, remains an open question.
 
 ## Make your first call
 

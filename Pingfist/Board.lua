@@ -1,0 +1,434 @@
+-- Each map owns its silhouettes. Only the visible map receives clicks.
+local _, P=...
+local C,art,label,button,at=P.ink,P.art,P.label,P.button,P.at
+local start={WSG=6,AB=5,DS=5,AV=17}
+local buttons={
+    inc={"INC",0},help={"HELP",1},clear={"CLEAR",2},attack={"ATTACK",3},
+    defend={"DEFEND",4},mid={"TAKE MID",5},hold={"HOLD",6},cap={"CAP NOW",7},
+    push={"OFFENSE",3},guard={"PROTECT",4},opening={"OPENING",11},
+}
+local function background(key)
+    if key=="hold" or key=="help" then return "Hot" end
+    if key=="cap" or key=="clear" then return "Alive" end
+    if key=="mid" or key=="defend" or key=="guard" then return "Sky" end
+    return "Key"
+end
+local function actionTip(b)
+    if b.action=="inc" then return "Incoming at "..P:NodeName(b.index).."  /  Choose count" end
+    local line,err=P:Describe(b.action,b.index)
+    return line or err
+end
+local function clock(s) return ("%d:%02d"):format(math.floor(math.ceil(s)/60),math.ceil(s)%60) end
+local function resetBudget()
+    local n,wait=P:Budget()
+    P.board.stock:SetText(n>0 and ("x"..n) or ("%.1fs"):format(wait))
+    if n==2 or not P.board:IsShown() then return end
+    if not P.recover then
+        P.recover=C_Timer.NewTimer(n==0 and .1 or math.max(.25,wait+.02),function()
+            P.recover=nil
+            if P.board:IsShown() then resetBudget() end
+        end)
+    end
+end
+function P:Feedback(line,kind)
+    local h=self.board
+    h.message:SetText(line)
+    h.source:SetText(kind or (self:IsPreview() and "PRACTICE  /  NO CHAT" or "LIVE  /  "..self:CurrentMap()))
+end
+local function send(action,index,count,extra)
+    if not P.db.locked or not P.board:IsShown() then return end
+    P:ClearEffects()
+    local ok,text,where=P:Call(action,index,count,extra)
+    P:Feedback(text,ok and (where=="PREVIEW" and "PRACTICE  /  NO CHAT" or "REQUEST  /  "..where) or "CHECK")
+    P:Audio(not ok and "Blocked" or action=="help" and "Shield" or action=="heal" and "Mend" or action=="dispel" and "Cleanse" or "Call")
+    resetBudget()
+end
+function P:CancelCount()
+    local b=self.picker
+    if not b then return end
+    b:Hide()
+    b.input:ClearFocus()
+    b.map,b.selected,b.extra,b.hover=nil,nil,nil,nil
+end
+local function extra()
+    return IsShiftKeyDown() and 2 or P.picker.extra
+end
+local function previewAmount()
+    local b=P.picker
+    if not b:IsShown() then return end
+    local v=b.hover or b.input:GetText()
+    local txt,reason=P:Describe("inc",b.selected,v,extra())
+    b.out:SetText(txt or reason or "Choose incoming count")
+    for i=0,4 do b.allies[i]:Paint(i==extra() and "Hot" or "Plate") end
+end
+local function commit(amount)
+    local b=P.picker
+    if not b:IsShown() or b.map~=P:CurrentMap() or b.selected~=P.chosen or b.demo~=P:IsPreview() then P:CancelCount() return end
+    local v=amount or b.input:GetText()
+    local e,i=extra(),b.selected
+    if not P:Describe("inc",i,v,e) then previewAmount() return end
+    P:CancelCount()
+    send("inc",i,v,e)
+end
+local function picker(board)
+    local b=CreateFrame("Frame","PingfistIncoming",board)
+    P.picker=b
+    b:Hide()
+    b:SetFrameLevel(board:GetFrameLevel()+12)
+    at(b,0,321,356,226)
+    b:EnableMouse(true)
+    art(b,"Call",-4,-2,364,231,"BACKGROUND")
+    b.name=label(b,"",27,17,259,23,21,C.gold,"LEFT")
+    button(b,298,15,30,28,"","Cancel",function() P:CancelCount() end):Glyph("Keys",4,20)
+    for i,v in ipairs({"1-2","3-5","5-10","10+"}) do
+        local a=button(b,21+(i-1)*79,46,78,40,v,nil,function() commit(v) end,"Key",21)
+        a.silent=true
+        a:HookScript("OnEnter",function() b.hover=v previewAmount() end)
+        a:HookScript("OnLeave",function() b.hover=nil previewAmount() end)
+    end
+    label(b,"SEND",23,92,52,31,16,C.ice)
+    b.allies={}
+    for i=0,4 do
+        local v=i
+        b.allies[v]=button(b,79+i*50,90,49,34,i==0 and "-" or tostring(i),"Reinforcements",function() b.extra=v previewAmount() end)
+    end
+    label(b,"EXACT",26,133,55,32,16,C.paper)
+    local t=CreateFrame("EditBox",nil,b,"InputBoxTemplate")
+    b.input=t
+    t:SetAutoFocus(false)
+    t:SetMaxLetters(2)
+    t:SetNumeric(true)
+    at(t,93,135,38,28)
+    t:SetScript("OnTextChanged",function() b.hover=nil previewAmount() end)
+    t:SetScript("OnEscapePressed",function() P:CancelCount() end)
+    -- Enter never sends a call while editing the number.
+    t:SetScript("OnEnterPressed",function(s) s:ClearFocus() end)
+    button(b,140,131,188,36,"CALL EXACT","1-40 enemies  /  Shift adds 2 allies",function() commit() end,"Hot",17).silent=true
+    b.out=label(b,"",20,170,316,39,15,C.gold)
+    b.out:SetWordWrap(true)
+    b:SetScript("OnShow",function(s) s:RegisterEvent("MODIFIER_STATE_CHANGED") end)
+    b:SetScript("OnEvent",previewAmount)
+    b:SetScript("OnHide",function(s) s:UnregisterEvent("MODIFIER_STATE_CHANGED") t:ClearFocus() end)
+    table.insert(UISpecialFrames,"PingfistIncoming")
+end
+local function perform(b)
+    if not P.db.locked or b.code~=P:CurrentMap() then return end
+    local i,key=b.index,b.action
+    if i~=P.chosen then P:Choose(i) else P:CancelCount() end
+    if key~="inc" then send(key,i) return end
+    P:ClearEffects()
+    local q=P.picker
+    q.map,q.selected,q.extra,q.demo=b.code,i,0,P:IsPreview()
+    q.name:SetText(P:NodeName(i):upper().."   /   INC")
+    q.input:SetText("")
+    q:Show()
+    previewAmount()
+end
+local function row(parent,count)
+    local r={}
+    for j=1,count do
+        local b=button(parent,0,0,22,22,"",actionTip,perform)
+        b.silent=true
+        b:Glyph("Moves",0,21)
+        r[j]=b
+    end
+    return r
+end
+local function fill(r,list,index,cx,y,small)
+    local n=#list
+    for j,b in ipairs(r) do
+        local key=list[j]
+        b:SetShown(key~=nil)
+        if key then
+            local w=small and 26 or math.floor(348/n)
+            local h=small and 26 or 42
+            local a=buttons[key]
+            b.index,b.action,b.code=index,key,P:CurrentMap()
+            at(b,math.floor(cx-n*w*.5+(j-1)*w),y,w-1,h)
+            at(b.skin,0,0,w-1,h)
+            b:Paint(background(key))
+            local inline=n<=3 and not small
+            local sz=small and 19 or inline and 27 or 20
+            b:Glyph("Moves",a[2],sz,inline and (w*.5-40) or nil)
+            b.glyph:ClearAllPoints()
+            b.glyph:SetPoint("CENTER",b,"CENTER",inline and -28 or 0,n>=4 and not small and 7 or 0)
+            b.title:SetText(not small and a[1] or "")
+            if inline then at(b.title,w*.5-14,2,w*.5+3,h-5)
+            else at(b.title,3,19,w-7,20) end
+        end
+    end
+end
+local shades={allied="Sky",enemy="Hot",fight="Key",neutral="Plate",unknown="Plate"}
+local spotTypes={Roof=8,Tunnel=9,Ramp=10,Flag=11,["2F"]=12,ToT=13}
+local function pointTip(b)
+    if b.code=="WSG" then
+        return P:NodeName(b.index).."\nLeft: EFC  /  Right: our FC"
+    end
+    local owner=P:Control(b.index)
+    return P:NodeName(b.index).."  /  "..owner.."  /  Select"
+end
+local function onPoint(b,key)
+    if not P.db.locked or b.code~=P:CurrentMap() then return end
+    P:Choose(b.index)
+    if b.code=="WSG" then send(key=="RightButton" and "ffc" or "efc",b.index) end
+end
+local function addMap(code)
+    local h=P.board
+    local pane=CreateFrame("Frame",nil,h)
+    pane:Hide()
+    local valley=code=="AV"
+    local w,height=valley and 226 or 340,340
+    at(pane,(356-w)/2,100,w,height)
+    art(pane,code,0,0,w,height,"BACKGROUND")
+    pane.points={}
+    if code=="WSG" then
+        for _,xy in ipairs({{.24,.38},{.76,.62}}) do
+            P.tile(art(pane,nil,w*xy[1]-10,height*xy[2]-10,20,20),"Moves",9)
+        end
+    end
+    for i,node in ipairs(P.nodes[code]) do
+        local x,y=math.floor(w*node.x),math.floor(height*node.y)
+        local ws=code=="WSG"
+        local bw=ws and ((node.short=="Berserk" or node.short=="Tunnel") and 40 or 37) or valley and 25 or 84
+        local bh=ws and 36 or valley and 25 or 53
+        local b=button(pane,x-bw/2,y-bh/2,bw,bh,"",pointTip,onPoint,"Plate",ws and 12 or 14)
+        b.code,b.index,b.right,b.silent=code,i,ws,ws
+        if ws then
+            local sym=spotTypes[node.short]
+            if sym then b:Glyph("Keys",sym,19)
+            elseif node.short=="GY" then b:Glyph("Sites",14,19)
+            else b:Glyph("Moves",i==6 and 3 or 8,19) end
+            at(b.glyph,(bw-19)/2,2,19,19)
+            at(b.title,0,18,bw,16)
+            b.title:SetText(node.short)
+        elseif valley then
+            b:Glyph("Sites",node.icon,22)
+            local left=(i==17 and 24 or i==21 and -60 or -20)
+            local top=(i==17 or i==21) and 4 or 22
+            b.back=art(b,"Plate",left-2,top-1,69,18,"ARTWORK")
+            b.name=label(b,node.short,left,top,65,15,12,C.gold)
+            b.name:SetShadowColor(0,0,0,1)
+            b.name:SetShadowOffset(1,-1)
+            if i>17 then label(b,"*",16,-5,12,14,18,C.gold) end
+            b.avClock=label(b,"",22,4,34,16,13,C.gold)
+            b.avClock:SetShadowColor(0,0,0,1)
+            b.avClock:SetShadowOffset(1,-1)
+        else
+            b:Glyph("Sites",node.icon,39)
+            at(b.glyph,23,0,39,39)
+            at(b.skin,0,31,84,21)
+            at(b.title,0,31,84,20)
+            b.title:SetText((code=="DS" and i==1 and "SHIPWRECK" or code=="DS" and i==2 and "TOWER" or node.name):upper())
+            b.quick=row(pane,4)
+            b.stopwatch=label(b,"",61,2,33,17,14,C.gold)
+            b.stopwatch:SetShadowColor(0,0,0,1)
+            b.stopwatch:SetShadowOffset(1,-1)
+        end
+        pane.points[i]=b
+    end
+    h.maps[code]=pane
+    return pane
+end
+function P:Choose(i)
+    self:CancelCount()
+    self.chosen=i
+    self:Refresh()
+    self:Feedback(self:NodeName(i).." selected")
+end
+local function status(h,code)
+    local score=P.scores
+    local preview=P:IsPreview()
+    local st=preview and "|cffffe441PRACTICE   /   NO CHAT|r" or P.completed and "MATCH OVER" or P.preparing and "PREPARATION" or "LIVE"
+    if not P.db.locked then st="DRAG THE HEADER   /   SCROLL TO RESIZE" end
+    if preview or not P.db.locked then h.score:SetText(st)
+    elseif score then h.score:SetText("|cff6ee6ffA  "..score.alliance.."|r   "..st.."   |cffff79b6H  "..score.horde.."|r")
+    elseif code=="WSG" then h.score:SetText("EFC  "..P:FlagState("efc"):upper().."    /    OUR FC  "..P:FlagState("ffc"):upper())
+    else h.score:SetText(st.."    /    "..P.mapNames[code]:upper()) end
+    local pressure=not preview and P.pressure
+    local n=0
+    if pressure then n=math.max(1,math.ceil(8*pressure.enemies/(pressure.allies+pressure.enemies))) end
+    h.near:SetText(pressure and ("NEARBY   "..pressure.allies.." vs "..pressure.enemies.."   ~80 yd") or "NEARBY   /   UNKNOWN")
+    for i,seg in ipairs(h.segments) do
+        if i<=n then seg:SetColorTexture(P.rgb(n<4 and C.mint or n<6 and C.gold or "ff425b"))
+        else seg:SetColorTexture(.20,.10,.29,1) end
+    end
+    resetBudget()
+end
+function P:Refresh()
+    local h=self.board
+    if not h or not h:IsShown() then return end
+    local code=self:CurrentMap()
+    if code~=self.drawn then
+        self:CancelCount()
+        self.chosen=start[code]
+        self.drawn=code
+        self:Feedback(code=="WSG" and "Left: EFC   /   Right: our flag carrier" or "Select an objective or use its shortcuts.")
+    end
+    local pane=h.maps[code] or addMap(code)
+    local counting=false
+    for key,f in pairs(h.maps) do f:SetShown(code==key) end
+    self.tile(h.portrait,code..(self.horde and "H" or "A"))
+    h.map:SetText(self.mapNames[code]:upper())
+    local site=self.nodes[code][self.chosen]
+    local title=self:NodeName(self.chosen)
+    if #title>15 then title=site.short end
+    if code=="WSG" and site.name=="Berserker Hut" then title=site.north==self.horde and "Our Berserker" or "Their Berserker" end
+    h.place:SetText(title:upper())
+    for i,b in ipairs(pane.points) do
+        local n=self.nodes[code][i]
+        local selected=i==self.chosen
+        if code=="WSG" then
+            b:Paint(selected and "Key" or n.north==nil and "Plate" or n.north==self.horde and "Sky" or "Hot")
+        else
+            local state,t=self:Control(i)
+            b:Paint(selected and "Key" or shades[state] or "Plate")
+            if t then counting=true end
+            if b.name then
+                local named=i==4 or i==13 or i==17 or i==20 or i==21
+                b.name:SetShown(named)
+                b.back:SetShown(named)
+                b.avClock:SetText(t and clock(t) or "")
+            end
+            if b.quick then
+                b.stopwatch:SetText(t and clock(t) or "")
+                fill(b.quick,self:Actions(i),i,math.floor(340*n.x),math.floor(340*n.y)+27,true)
+            end
+        end
+    end
+    fill(h.row,self.preparing and not self:IsPreview() and {"opening"} or self:Actions(self.chosen),self.chosen,178,451,false)
+    status(h,code)
+    if counting and not h.counting then
+        h.counting=C_Timer.NewTimer(1,function() h.counting=nil P:Refresh() end)
+    end
+    h.fold:SetShown(self.db.locked)
+    self.tile(h.lock.glyph,"Keys",self.db.locked and 0 or 1)
+    h.grip:EnableMouse(not self.db.locked)
+    h.grip:EnableMouseWheel(not self.db.locked)
+end
+
+function P:InitBoard()
+    local h=self:Panel("board",356,548,"PingfistBoard")
+    self.board=h
+    h.maps={}
+    art(h,"Portrait",1,6,354,67,"BACKGROUND")
+    h.portrait=art(h,"ABA",6,-3,70,70)
+    h.map=label(h,"",80,16,153,15,13,C.gold,"LEFT")
+    h.place=label(h,"",80,29,145,26,18,C.paper,"LEFT")
+    h.grip=CreateFrame("Frame",nil,h)
+    at(h.grip,3,1,225,67)
+    self:Grip(h,h.grip)
+    local function icon(x,y,tile,tip,fn,skin)
+        local a=button(h,x,y,28,28,"",tip,fn,skin or "Plate")
+        return a:Glyph("Keys",tile,19)
+    end
+    h.lock=icon(229,20,0,function() return P.db.locked and "Unlock HUD and K.O." or "Lock layout" end,function() P:SetLocked(not P.db.locked) end)
+    h.fold=icon(257,20,2,"Collapse to screen edge",function() P:Collapse(true) end)
+    icon(285,20,3,"Settings",function() P:Config() end)
+    icon(313,20,4,"Hide panel",function() P:Close() end)
+    h.near=label(h,"",80,54,149,16,12,C.ice,"LEFT")
+    h.segments={}
+    for i=1,8 do h.segments[i]=art(h,nil,217+(i-1)*14,58,12,7) end
+    for j,k in ipairs({"heal","dispel"}) do
+        local a=icon(9+(j-1)*29,53,4+j,"/say  •  "..self:Describe(k,1),function() send(k) end,j==1 and "Alive" or "Sky")
+        a.silent=true
+    end
+    art(h,"Plate",72,70,270,23,"BACKGROUND")
+    h.score=label(h,"",77,70,260,22,13)
+    h.row=row(h,5)
+    art(h,"Call",0,495,356,52,"BACKGROUND")
+    h.source=label(h,"",19,500,265,14,13,C.gold,"LEFT")
+    h.message=label(h,"",19,514,284,27,14,C.paper,"LEFT")
+    h.message:SetWordWrap(true)
+    h.stock=label(h,"",298,502,42,31,18,C.gold)
+    picker(h)
+    h:SetScript("OnHide",function()
+        P:CancelConfirm()
+        P:CancelCount()
+        if P.balloon then P.balloon:Hide() end
+        if h.counting then h.counting:Cancel() h.counting=nil end
+        if P.recover then P.recover:Cancel() P.recover=nil end
+    end)
+    local d=button(UIParent,0,0,52,63,"","Expand Pingfist",function() P:Collapse(false) end,"Plate")
+    d:Hide()
+    d:SetFrameStrata("HIGH")
+    d:Glyph("Logo",nil,35)
+    at(d.glyph,8,4,35,35)
+    at(d.title,0,37,52,20)
+    self.dock=d
+end
+function P:Dock()
+    local d=self.dock
+    local side=self.db.board.x<0 and "LEFT" or "RIGHT"
+    d:ClearAllPoints()
+    d:SetPoint(side,UIParent,side,0,self.db.board.y*UIParent:GetHeight())
+    d:SetClampedToScreen(true)
+    d.title:SetText(self:CurrentMap())
+end
+function P:Collapse(on)
+    if not self.db.locked then return end
+    self:CancelConfirm()
+    self.db.collapsed=not not on
+    self:CancelCount()
+    self:Dock()
+    self.board:SetShown(not on)
+    self.dock:SetShown(on)
+    if not on then
+        self:Place(self.board)
+        self:Refresh()
+        self:Feedback("Panel restored.")
+    end
+end
+function P:Open(resume)
+    self:CancelConfirm()
+    self:CancelCount()
+    self:Place(self.board)
+    self.board:SetFrameStrata(SettingsPanel and SettingsPanel:IsShown() and "DIALOG" or "HIGH")
+    if not resume then self.db.collapsed=false end
+    self:Dock()
+    self.dock:SetShown(self.db.collapsed)
+    self.board:SetShown(not self.db.collapsed)
+    self:Refresh()
+    if self.board:IsShown() and self.board.source:GetText()=="CHECK" then self:Feedback("Select a location.") end
+end
+function P:Close()
+    if not self.db.locked then self:SetLocked(true) end
+    self:CancelCount()
+    self.board:Hide()
+    self.dock:Hide()
+    self.demo=nil
+    self.drawn=nil
+end
+function P:Toggle()
+    if self.dock:IsShown() then self:Collapse(false)
+    elseif self.board:IsShown() then self:Close()
+    else self:Open() end
+end
+function P:SetLocked(locked)
+    self.db.locked=not not locked
+    self:CancelCount()
+    self:Open()
+    self:EditKO()
+    self:Feedback(locked and "Layout saved." or "Drag the header and K.O. separately.","LAYOUT")
+    if self.config then self:RefreshConfig() end
+    if self.lobby and self.lobby:IsShown() then self.lobby:Raise() end
+end
+function P:Preview(code)
+    if not self.nodes[code] then return end
+    self:CancelConfirm()
+    self:ClearEffects()
+    self.demo=code
+    self.drawn=nil
+    self:Open()
+end
+function P:Reset()
+    for _,key in ipairs({"board","lobby","settings","ko"}) do
+        local d=self.db[key]
+        d.x,d.y,d.s=key=="board" and .345 or key=="settings" and -.24 or 0,0,1
+    end
+    self:SetLocked(true)
+    self:Reflow()
+end
+function P:Reflow()
+    for _,f in ipairs({self.board,self.ko,self.config,self.lobby}) do self:Place(f) end
+    self:Dock()
+end
