@@ -1,10 +1,10 @@
-# Pingfist for Forever · 0.1.0-alpha.9
+# Pingfist for Forever · 0.1.0-alpha.10
 
 Test target on Forever 1.60.1.71619, Interface 16001. The [browser storyboard](../storyboard/README.md) remains a simulation. The game build can request real chat messages on deliberate clicks. No chat action occurs on login, opening a panel, joining a queue, entering a battleground or scoring a K.O.
 
 ## New controls
 
-Restart Forever to load both animation sheets. Use the locked practice board to check that the portrait repeats your call in a private bubble. The badge in the upper right counts personal K.O.s for this match. The call limiter still shows a countdown after a blocked attempt. In practice, run `/pingfist ko` ten times to see the higher tiers without changing live statistics.
+Reload outside combat. If the new alert test or edge artwork is missing, restart Forever to load the new module and textures. Use the locked practice board to check that the portrait repeats your call in a private bubble. The multiplier in the upper right counts personal K.O.s for this match. The call limiter still shows a countdown after a blocked attempt. In practice, run `/pingfist ko` ten times to see the higher tiers without changing live statistics.
 
 [Full field checklist](PLAYTEST.md) · [Map controls](wiki/Arcade-and-Layout.md) · [Call editor](wiki/Controls.md) · [Report sizing](wiki/Queue.md)
 
@@ -19,7 +19,7 @@ The portrait greets the current character by name on the first quiet sign-in and
 1. Check **Esc → AddOns** for the fist emblem and the searchable pink, purple and blue title. Enable Pingfist. Use **Esc → Options → AddOns → Pingfist** to open its own controls. You can also assign **Toggle Pingfist** under Key Bindings.
 2. Use `/pingfist test AB`. Confirm **PRACTICE / NO CHAT**. At Farm choose **INC**, set **SEND** to 2 and **EXACT** to 12, then **CALL EXACT**. With the English default, expect “Farm - 12 incoming, send 2!” in the panel. Enter alone leaves the number field. Shift held when confirming requests two reinforcements. Practice has its own rolling two-in-five-second budget.
 3. Lock the panel and enter `/pingfist ko`. Look at the center of the screen for three seconds and listen on the game's SFX channel. Try `/pingfist config` for motion, K.O. sound, portrait bubble and 3/4/5 s or Off. Turning off the central mark leaves separate sound and bubble preferences intact.
-4. Unlock with the padlock or `/pingfist unlock`. Drag the HUD, settings header and persistent K.O. separately. The report has its own padlock. Scroll over their handles to resize. `/pingfist lock` saves and dismisses the mark. Fold the tactical panel toward the closest side with its arrow and click the fist tab to reopen. Check positions after a reload and login.
+4. Unlock in Settings or `/pingfist unlock`. Drag the HUD, settings header and persistent K.O. separately. The report has its own padlock. Scroll over their handles to resize. `/pingfist lock` saves and dismisses the mark. Fold the tactical panel toward the closest side with its arrow and click the fist tab to reopen. Check positions after a reload and login.
 5. `/pingfist reset` restores position, size and lock. `/pingfist icon` toggles the launcher. If the primary command is taken, look for `/pingfistui` or use the native Options page. The launcher toggles the panel on left click and opens preferences on right click.
 
 ## Playtest matrix
@@ -30,6 +30,7 @@ The portrait greets the current character by name on the first quiet sign-in and
 | Map title | Open the index, pick a name privately and try **Opening**. Use **Sieges** at Alterac and **Pickups** elsewhere. |
 | Score and pressure | Click each strip to inspect the two sources and the conditions behind a reading. |
 | `/pingfist mix` | Listen privately, adjust levels or right-click to mute one cue. Warhorn and Charge share a five-second timer. |
+| `/pingfist alert` | Try a private alert on an expanded locked HUD. Check the sender with a teammate during a match. |
 | `/pingfist messages` | Preview, edit and restore tactical lines, faction openings and personal requests. No automatic chat. |
 | `/pingfist stats` | [Four-view report](wiki/Queue.md) outside a match or invitation. Choose a clock and an independent map filter. |
 | `/pingfist stats demo` | Disposable sample results, four simulated queues, invitation rehearsal and manual scorecards. |

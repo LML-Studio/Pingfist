@@ -6,7 +6,7 @@ Pingfist is an independent LML Studio design project. World of Warcraft, its bat
 
 - The illustrated combat scene, portrait and symbol sheets and interface studies are project artwork created with generative tools and iterated through design reviews. The terrain diagrams and browser controls were built for this storyboard. The banner composes the project portraits with new lettering and graphic elements.
 - The browser audio study uses original generated sound effects edited and mixed for the prototype. The repository includes effect masters, playback copies and a sampler. There is no music track or sampled commercial game announcer.
-- The gallery and walkthroughs are captures of a simulated interface. The old videos preserve earlier design labels. Queue histories and performance figures are examples.
+- The gallery and walkthroughs are captures of a simulated interface. Queue histories and performance figures are examples.
 - User-supplied maps and third-party game screenshots were references. The public notebook uses Pingfist's own terrain diagrams in their place. The external references remain linked for comparison.
 - The browser requests installed fonts through CSS. The native alpha bundles Barlow Condensed Bold with its [SIL Open Font License](Pingfist/Media/BarlowCondensed-OFL.txt). Third-party game clients and add-on libraries are not bundled. Development tools retain their own terms.
 

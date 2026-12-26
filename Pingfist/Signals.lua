@@ -394,7 +394,7 @@ function P:PressureText()
     if self:EnemyPlatesOff() then
         return L("Enable enemy plates"),L("Enable enemy nameplates in Options. Friendly plates can stay off.")
     end
-    if self:IsPreview() then return L("NEARBY   /   PRACTICE"),L("Pressure uses live battleground contacts only.") end
+    if self:IsPreview() then return L("Nearby"),L("Pressure uses live battleground contacts only.") end
     if not r or r.mode=="off" or self.phase~=3 or self:MatchPhase()~=3 then
         return L("NEARBY   /   UNKNOWN"),L("No current contact sample.")
     end

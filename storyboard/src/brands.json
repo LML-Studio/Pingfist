@@ -1,11 +1,11 @@
 {
   "labels": [
-    "Mes 6 recommandations",
-    "Appels tactiques",
-    "Expressions de BG",
-    "Bannières et conquête",
-    "Voix de l’équipe",
-    "Jeu collectif"
+    "Top six",
+    "Tactical calls",
+    "BG expressions",
+    "Flags and captures",
+    "Team voices",
+    "Team play"
   ],
   "items": [
     {
@@ -14,8 +14,8 @@
       "id": "Pingfist",
       "cmd": "pingfist",
       "line": "Make every ping hit.",
-      "why": "Un poing qui jaillit d’une bulle de carte. Le geste de signaler et l’impact du style Contre-attaque tiennent en huit lettres.",
-      "risk": "Le mot « ping » peut faire penser à la latence. Le sous-titre précise l’usage.",
+      "why": "A fist bursts out of a map bubble. Eight letters pair the ping with the punch of Counterattack.",
+      "risk": "“Ping” also means latency. Keep the PvP subtitle in search results.",
       "icon": 1
     },
     {
@@ -24,8 +24,8 @@
       "id": "SendTwo",
       "cmd": "sendtwo",
       "line": "Twelve at Farm. Send two.",
-      "why": "Le nom vient du tout premier appel du projet. Deux chevrons de renfort dans une bulle forment un signe reconnaissable sans texte.",
-      "risk": "Deux est un clin d’œil. On peut toujours demander un autre effectif.",
+      "why": "The very first call inspired this name. Two chevrons in a speech bubble tell the story without a label.",
+      "risk": "Two is a nod to that call. Players can ask for any available count.",
       "icon": 0
     },
     {
@@ -34,8 +34,8 @@
       "id": "Bannerbeat",
       "cmd": "bannerbeat",
       "line": "Feel the shift.",
-      "why": "Une bannière dont l’ourlet dessine un battement. Le même motif relie la pression locale pendant la partie et les courbes de la file.",
-      "risk": "On devine le suivi du combat avant de deviner les appels.",
+      "why": "A banner hem traces a heartbeat. The same line can mark nearby pressure in combat and trends while queued.",
+      "risk": "Suggests live tracking more readily than calls.",
       "icon": 5
     },
     {
@@ -44,8 +44,8 @@
       "id": "HoldMyFlag",
       "cmd": "holdmyflag",
       "line": "I’ve got this. Probably.",
-      "why": "Une main qui passe le drapeau à une autre. Une blague de coéquipier qui donne tout de suite un ton au portrait et à ses répliques.",
-      "risk": "Évoque surtout Warsong. Le sous-titre doit garder les autres cartes visibles.",
+      "why": "Two hands pass a flag. A teammate’s joke gives the portrait and its lines an instant personality.",
+      "risk": "Sounds specific to Warsong. The subtitle needs to include the other maps.",
       "icon": 4
     },
     {
@@ -54,8 +54,8 @@
       "id": "RallyRiot",
       "cmd": "rallyriot",
       "line": "Turn the fight around.",
-      "why": "Le portrait prend la tête d’une foule de fanions. Deux R inclinés deviennent un cri de rassemblement en lettres d’arcade.",
-      "risk": "Énergique, mais moins explicite pour les gens qui veulent surtout des statistiques.",
+      "why": "A portrait leads a crowd of pennants. Two slanted R shapes turn a rallying cry into arcade lettering.",
+      "risk": "Strong energy, weaker connection to the stats panel.",
       "icon": 11
     },
     {
@@ -64,8 +64,8 @@
       "id": "WhoLeftFarm",
       "cmd": "wholeftfarm",
       "line": "Someone check the cows.",
-      "why": "La question que tout le monde finit par poser à Arathi. Une barrière ouverte et un point d’interrogation en guise de signature.",
-      "risk": "Drôle pour les habitués, très lié à Farm et potentiellement accusateur à l’oral.",
+      "why": "The question everyone asks at Arathi. Picture an open gate with a question mark on the latch.",
+      "risk": "An inside joke about Farm can sound accusatory in voice chat.",
       "icon": 103
     },
     {
@@ -74,8 +74,8 @@
       "id": "Callsmith",
       "cmd": "callsmith",
       "line": "Forge the call.",
-      "why": "Un coup de marteau sur l’enclume de Blacksmith transforme un signal brut en consigne précise. Un vrai lien avec le vocabulaire de WoW.",
-      "risk": "Un service téléphonique utilise déjà ce nom hors du jeu. Prudence pour une marque durable.",
+      "why": "A hammer strikes the anvil at Blacksmith. A rough ping becomes a clear instruction, with a familiar WoW location in the name.",
+      "risk": "A phone service already uses the name outside the game.",
       "icon": 102
     },
     {
@@ -84,8 +84,8 @@
       "id": "Flagwire",
       "cmd": "flagwire",
       "line": "From flag to front line.",
-      "why": "Le mât se prolonge en fil de transmission. La position du porteur et les appels reçus se lisent comme des dépêches de terrain.",
-      "risk": "Le nom a déjà servi dans l’hébergement web et privilégie le drapeau.",
+      "why": "A flagpole feeds a wire. Carrier reports and incoming calls read like field dispatches.",
+      "risk": "A hosting company has used this name. It favors flags over other objectives.",
       "icon": 5
     },
     {
@@ -94,8 +94,8 @@
       "id": "ClutchCall",
       "cmd": "clutchcall",
       "line": "Right call. Right now.",
-      "why": "Un sablier coincé entre deux gants. Le concept tient à la seconde où une consigne change le cours du match.",
-      "risk": "« Clutch » se comprend surtout chez les joueurs anglophones.",
+      "why": "Two gloves catch an hourglass. The name captures the second a single call turns the match.",
+      "risk": "“Clutch” lands best with English-speaking players.",
       "icon": 6
     },
     {
@@ -104,8 +104,8 @@
       "id": "Callburst",
       "cmd": "callburst",
       "line": "One tap. Loud and clear.",
-      "why": "Une bulle qui éclate en trois traits, comme les effets d’impact du panneau. Idéal pour les appels brefs et les réactions du portrait.",
-      "risk": "Le mot « burst » peut suggérer trop de messages. Garder la limite d’envoi visible.",
+      "why": "Three sharp strokes burst out of a speech bubble, echoing the portrait’s reactions and quick calls.",
+      "risk": "“Burst” might suggest message spam. Explain the rate limit.",
       "icon": 1
     },
     {
@@ -114,8 +114,8 @@
       "id": "Rallymark",
       "cmd": "rallymark",
       "line": "Mark it. Move together.",
-      "why": "Un point de ralliement entouré de deux ailes. On nomme un objectif, on voit où se retrouver, on s’y dirige.",
-      "risk": "Peut faire croire qu’un nouveau marqueur sera posé sur le terrain.",
+      "why": "Two wings frame a rally point. Name the objective, find the meeting spot and move together.",
+      "risk": "Could imply that the add-on places new world markers.",
       "icon": 0
     },
     {
@@ -124,8 +124,8 @@
       "id": "Flarepoint",
       "cmd": "flarepoint",
       "line": "Light up the objective.",
-      "why": "Une fusée éclaire un seul lieu sur la carte. L’emblème s’applique aussi bien à une tour qu’à un cimetière ou au milieu.",
-      "risk": "Évoque davantage l’alerte que l’analyse après le match.",
+      "why": "A flare lights one place on the map. It works equally well over a tower, graveyard or midfield.",
+      "risk": "Alerts stand out more than match analysis.",
       "icon": 3
     },
     {
@@ -134,8 +134,8 @@
       "id": "MeetatMid",
       "cmd": "meetatmid",
       "line": "First stop, midfield.",
-      "why": "Les deux moitiés du terrain se rejoignent dans une bulle. C’est déjà une phrase de préparation qu’on pourrait dire aux autres.",
-      "risk": "L’ouverture au milieu ne convient pas à toutes les stratégies.",
+      "why": "Two halves of the battlefield meet inside a bubble. Players already say it before the gates open.",
+      "risk": "A midfield start does not suit every plan.",
       "icon": 5
     },
     {
@@ -144,8 +144,8 @@
       "id": "NotonMyNode",
       "cmd": "notonmynode",
       "line": "You picked the wrong base.",
-      "why": "Un bouclier marqué d’une croix barre la route. La voix du défenseur est celle d’un héros de jeu de combat.",
-      "risk": "Plus défensif qu’offensif. Le terme « node » vise surtout les habitués.",
+      "why": "A shield stamped with a cross blocks the road. Give the defender the voice of a fighting game hero.",
+      "risk": "Leans defensive. Experienced players are most likely to use “node”.",
       "icon": 4
     },
     {
@@ -154,8 +154,8 @@
       "id": "EyesonMid",
       "cmd": "eyesonmid",
       "line": "Watch the crossing.",
-      "why": "Deux yeux découpés dans un fanion surveillent le passage central. Le nom rappelle la décision de retenir le drapeau à Darkspear.",
-      "risk": "Peut évoquer une surveillance automatique que le produit ne promet pas.",
+      "why": "Two eyes cut into a pennant watch the center crossing. Think of holding the flag at Darkspear.",
+      "risk": "Could imply automatic tracking.",
       "icon": 5
     },
     {
@@ -164,8 +164,8 @@
       "id": "BaseInvaders",
       "cmd": "baseinvaders",
       "line": "They’re at the gate.",
-      "why": "Une petite escouade déborde du cadre d’une tour. Le jeu de mots met les annonces d’arrivée au premier plan.",
-      "risk": "Référence arcade très appuyée et moins personnelle qu’un nom inventé.",
+      "why": "A small squad pours out of a tower frame. The pun puts incoming reports first.",
+      "risk": "An obvious arcade reference makes it harder to establish a distinct identity.",
       "icon": 106
     },
     {
@@ -174,8 +174,8 @@
       "id": "NodePatrol",
       "cmd": "nodepatrol",
       "line": "Every post counts.",
-      "why": "Un écusson de patrouille avec trois fanions. Les objectifs tenus, menacés ou perdus ont chacun leur signe distinctif.",
-      "risk": "Le mot « node » peut aussi évoquer la collecte de ressources.",
+      "why": "Three pennants on a patrol badge distinguish held, contested and lost objectives.",
+      "risk": "“Node” can also mean a gathering spot.",
       "icon": 4
     },
     {
@@ -184,8 +184,8 @@
       "id": "ReinforceMe",
       "cmd": "reinforceme",
       "line": "A little help here?",
-      "why": "Une main levée au-dessus du décor, avec deux silhouettes en approche. On comprend le besoin avant même de lire la fiche.",
-      "risk": "Le nom paraît centré sur le joueur qui demande de l’aide.",
+      "why": "A raised hand breaks the skyline as two teammates approach. The image conveys the request on its own.",
+      "risk": "Focuses on the player asking for help.",
       "icon": 1
     },
     {
@@ -194,8 +194,8 @@
       "id": "FlagAndFlare",
       "cmd": "flagandflare",
       "line": "Hold the flag. Send the signal.",
-      "why": "Deux objets croisés, l’étendard pour l’objectif et la fusée pour le signal. Un blason clair pour un lanceur rond.",
-      "risk": "Il faut écrire « and » dans la commande et le dossier.",
+      "why": "Cross a flag for the objective with a flare for the call. A clean crest fits a round launcher.",
+      "risk": "The command and folder need “and” spelled out.",
       "icon": 5
     },
     {
@@ -204,8 +204,8 @@
       "id": "BannerBlitz",
       "cmd": "bannerblitz",
       "line": "Every flag. Full speed.",
-      "why": "Trois coups de pinceau derrière un étendard. Les deux B se prêtent à un monogramme compact dans le bouton de minicarte.",
-      "risk": "« Blitz » risque de faire penser à un format PvP particulier.",
+      "why": "Three speed lines behind a banner. The two Bs form a compact mark for the minimap.",
+      "risk": "“Blitz” may suggest a specific PvP format.",
       "icon": 3
     },
     {
@@ -214,8 +214,8 @@
       "id": "FlashOrders",
       "cmd": "flashorders",
       "line": "Fast calls for close games.",
-      "why": "Un ordre de bataille plié en éclair. Les décisions de départ et les renforts partagent le même motif.",
-      "risk": "« Orders » sonne assez directif pour une équipe improvisée.",
+      "why": "A battle plan folds into a lightning bolt. The same icon suits opening calls and requests for help.",
+      "risk": "“Orders” can sound bossy in a pickup group.",
       "icon": 11
     },
     {
@@ -224,8 +224,8 @@
       "id": "CaptureCrew",
       "cmd": "capturecrew",
       "line": "Nobody caps alone.",
-      "why": "Trois mains autour d’un mât. Le groupe fait le succès de la capture, du soutien au porteur jusqu’à la défense du prochain point.",
-      "risk": "La communication ressort moins dans le nom seul.",
+      "why": "Three hands grip a flagpole. Supporting the carrier and defending the next point both contribute to the capture.",
+      "risk": "Says less about communication.",
       "icon": 7
     },
     {
@@ -234,8 +234,8 @@
       "id": "FlagFever",
       "cmd": "flagfever",
       "line": "Catch the rush.",
-      "why": "Une flamme sort du tissu d’un drapeau. Le portrait peut reprendre le motif à chaque moment décisif.",
-      "risk": "Ton volontairement exubérant, centré sur les matchs à drapeau.",
+      "why": "A flame rises from a flag. The portrait can echo it at key moments.",
+      "risk": "An exuberant tone with a narrow focus on flags.",
       "icon": 8
     },
     {
@@ -244,8 +244,8 @@
       "id": "CalltoFlags",
       "cmd": "calltoflags",
       "line": "Answer the banner.",
-      "why": "Un cor et deux fanions qui se répondent. Une formule de ralliement qui peut couvrir les deux factions sans favoriser l’une d’elles.",
-      "risk": "Proche à l’oreille de Call to Arms, déjà utilisé. À classer avec réserve.",
+      "why": "A horn and two pennants answer each other. A shared rallying cry works for either faction.",
+      "risk": "Sounds close to the existing Call to Arms name.",
       "icon": 5
     },
     {
@@ -254,8 +254,8 @@
       "id": "RumbleRelay",
       "cmd": "rumblerelay",
       "line": "Pass it down the line.",
-      "why": "Un poing passe un éclair à un autre. Le relais entre le défenseur et les renforts donne une raison aux animations du panneau.",
-      "risk": "« Relay » pourrait suggérer un serveur ou un partage automatique.",
+      "why": "One fist passes a lightning bolt to another. The handoff from defender to reinforcements gives the panel motion a purpose.",
+      "risk": "“Relay” may imply a server or automatic sharing.",
       "icon": 1
     },
     {
@@ -264,8 +264,8 @@
       "id": "RallyDrum",
       "cmd": "rallydrum",
       "line": "Set the pace.",
-      "why": "Deux baguettes se croisent sur un tambour de guerre. Les rythmes différents des alertes et des confirmations prolongent le nom.",
-      "risk": "Le son pourrait sembler obligatoire. Préserver une expérience silencieuse complète.",
+      "why": "Two sticks cross on a war drum. Alerts and confirmations can each have a distinct rhythm.",
+      "risk": "May suggest audio is mandatory. Preserve every action when muted.",
       "icon": 11
     },
     {
@@ -274,8 +274,8 @@
       "id": "SiegeRadio",
       "cmd": "siegeradio",
       "line": "You’re on the air.",
-      "why": "Un émetteur posé sur une tour. Les nouvelles du front, les consignes et le bilan s’organisent comme une émission de match.",
-      "risk": "« Radio » peut faire attendre de la voix ou un canal audio.",
+      "why": "A radio sits on top of a tower. Calls, reports and the recap make up a match broadcast.",
+      "risk": "Players may expect voice chat or a live channel.",
       "icon": 106
     },
     {
@@ -284,8 +284,8 @@
       "id": "Brawlcast",
       "cmd": "brawlcast",
       "line": "Call it like an announcer.",
-      "why": "Une bulle de commentateur aux dents de combattant. L’annonce d’un coup décisif et l’appel tactique partagent un vocabulaire de ring.",
-      "risk": "Le suffixe « cast » peut évoquer la diffusion vidéo ou les sorts.",
+      "why": "A commentator’s bubble flashes a fighter’s grin. Tactical calls and K.O. reactions share one ring announcer.",
+      "risk": "“Cast” can evoke spells or video streams.",
       "icon": 8
     },
     {
@@ -294,8 +294,8 @@
       "id": "PugHorn",
       "cmd": "pughorn",
       "line": "Strangers, one signal.",
-      "why": "Un cor cabossé pour rallier une équipe formée sur le pouce. La mascotte peut jouer sur le double sens du mot PUG.",
-      "risk": "Le jeu de mots se perd pour ceux qui ne connaissent pas ce sigle.",
+      "why": "A dented horn rallies a pickup group. A pug mascot adds a second reading.",
+      "risk": "The joke depends on knowing the acronym PUG.",
       "icon": 1
     },
     {
@@ -304,8 +304,8 @@
       "id": "Warwhistle",
       "cmd": "warwhistle",
       "line": "One whistle. Regroup.",
-      "why": "Un sifflet de coach accroché à une épaulière. Sa silhouette distingue les rappels tactiques du reste des commandes.",
-      "risk": "Promet presque un son aigu. Éviter de le prendre au pied de la lettre.",
+      "why": "A coach’s whistle hangs from a shoulder plate. The silhouette sets tactical cues apart.",
+      "risk": "Players may brace for a shrill sound. Keep the whistle visual.",
       "icon": 0
     },
     {
@@ -314,8 +314,8 @@
       "id": "PlaythePoint",
       "cmd": "playthepoint",
       "line": "Objectives win games.",
-      "why": "Un réticule autour d’un drapeau. La promesse est de jouer les objectifs, même si les coups décisifs sont plus spectaculaires.",
-      "risk": "Expression courante, moins facile à isoler dans une recherche générale.",
+      "why": "A reticle surrounds a flag. The name encourages playing objectives even when a K.O. steals the show.",
+      "risk": "A common phrase makes search results harder to narrow.",
       "icon": 7
     },
     {
@@ -324,8 +324,8 @@
       "id": "PushtoRally",
       "cmd": "pushtorally",
       "line": "One press. One team.",
-      "why": "La touche d’un clavier se transforme en fanion. Le nom fait penser au geste de parler en groupe, mais avec un appel écrit.",
-      "risk": "Évoque le vocal. Le sous-titre doit préciser qu’il s’agit de messages.",
+      "why": "A keyboard key turns into a pennant. Press to send a team call in text.",
+      "risk": "The voice chat reference needs a subtitle explaining text calls.",
       "icon": 0
     },
     {
@@ -334,8 +334,8 @@
       "id": "OneTapTactics",
       "cmd": "onetaptactics",
       "line": "Less typing. More playing.",
-      "why": "Un doigt frappe une touche gravée d’une tour. La promesse se comprend immédiatement quand on voit les raccourcis.",
-      "risk": "Les appels chiffrés demandent parfois deux gestes. À garder en tête pour la description.",
+      "why": "A finger hits a key engraved with a tower. Seeing the shortcuts makes the idea immediate.",
+      "risk": "Some counted calls need a second action. Be precise in the description.",
       "icon": 106
     },
     {
@@ -344,8 +344,8 @@
       "id": "Rallycast",
       "cmd": "rallycast",
       "line": "Call the next move.",
-      "why": "Un petit émetteur et des arcs en éventail. On peut l’utiliser avant l’ouverture des portes et pendant la bataille.",
-      "risk": "« Cast » est polysémique dans WoW. La fiche doit montrer la carte en premier.",
+      "why": "Signal arcs fan out from a transmitter. It works before the gates open and during the fight.",
+      "risk": "“Cast” has several meanings in WoW. Show the map first.",
       "icon": 11
     },
     {
@@ -354,8 +354,8 @@
       "id": "TeamonTap",
       "cmd": "teamontap",
       "line": "Your team, a tap away.",
-      "why": "Une touche unique entourée d’alliés. Le nom s’applique aux demandes de soins, de renforts et de dissipation.",
-      "risk": "Une expression familière en anglais qui perd un peu de sa force en français.",
+      "why": "A single key sits in a ring of allies. Ask for healing, help or a dispel.",
+      "risk": "An English idiom loses some punch in translation.",
       "icon": 4
     },
     {
@@ -364,8 +364,8 @@
       "id": "BattleCadence",
       "cmd": "battlecadence",
       "line": "Find your winning rhythm.",
-      "why": "Une ligne de temps traversée par des impacts. Elle relie compteurs de capture, rythme de jeu et progression sur plusieurs parties.",
-      "risk": "La statistique ressort davantage que les appels instantanés.",
+      "why": "A timeline marked by impacts connects capture timers, match pace and long-term progress.",
+      "risk": "Stats stand out more than quick calls.",
       "icon": 2
     }
   ],

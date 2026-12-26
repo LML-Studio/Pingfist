@@ -7,7 +7,7 @@
 1. Open `/pingfist unlock`. The K.O. stays visible for placement. The first anchor is at screen center, independent of the board.
 2. Drag the map header, settings header or the mark. The [PvP report](Queue.md) has a separate lock. Scroll over a handle to change size. Keep the center of your character visible.
 3. Use the padlock or `/pingfist lock`. The persistent preview disappears and actions become available again. If you lose a panel, `/pingfist reset` restores sizes, positions and the lock.
-4. The gold padlock saves placement. The blue gear opens options. The red X hides the map. Use the launcher or `/pingfist` to recover it.
+4. The corner lock disappears when saved. Right-click the minimap fist or open **Esc → Options → AddOns → Pingfist** for Settings. Show, hide, fold or restore the map there. **HUD** disables the tactical panel until re-enabled. **Team alerts** controls the optional [teammate banner](Controls.md).
 
 ![Both folding directions and the restored map](../media/alpha/Rails.png)
 
@@ -46,7 +46,7 @@ In **PRACTICE / NO CHAT**, try **HOLD**, then **TAKE MID** immediately on Darksp
 
 **Call once.** The portrait repeats the exact line from the board, including customized text and requests for local help. Practice remains private. During a match, the bubble shows a local request. Only a teammate can confirm receipt. A pending confirmation, hover, rejected input or blocked call cannot speak. The newest valid line wins, even during a K.O.
 
-**Count the whole match.** The K.O. badge beside the lock shows the player's personal tally. It replaces the old call counter. From one through four, watch the blue pulse. At five the digits grow and turn gold. At ten the badge ignites. Flames settle to a still emblem after each burst. Death and a broken combo leave this tally intact. Completion or leaving the match clears it.
+**Count the whole match.** The upper-right K.O. multiplier shows the player's personal tally. It replaces the old call counter. From one through four, watch the blue pulse. At five the digits grow and turn gold. At ten the multiplier ignites. Flames settle to a still emblem after each burst. Death and a broken combo leave this tally intact. Completion or leaving the match clears it.
 
 A readable scorecard for your character and side can restore a mid-match count. The scoreboard and direct observations are reconciled without adding both totals. A score update on its own never plays a voice or invents a combo. When the game hides data the tally can lag or be incomplete.
 

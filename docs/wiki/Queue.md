@@ -6,7 +6,7 @@ Use `/pingfist stats` or **View Stats** in `/pingfist config` outside a battlegr
 
 ![Offline Lua demo with four tickets, the Alliance sample and the last twelve matches](../media/alpha/Lobby.png)
 
-All illustrations on this page show the Lua layout rendered offline. The example matches are fictional. **Local** reads the current character. **Demo** uses a temporary profile for the player's faction.
+The Lua screenshots were rendered offline. The linked design reference comes from the English browser storyboard. All example matches are fictional. **Local** reads the current character. **Demo** uses a temporary profile for the player's faction.
 
 ## Fit the report to your screen
 
@@ -54,14 +54,22 @@ The model looks back at most 20 recorded matches on this map. It counts measured
 
 Compare wins only, observed pace and losses only. Drag the slider, use the wheel or choose **+** and **-** to try another win rate. The scenario combines the two measured averages and excludes draws. It shows an approximate split into wins and losses. Without a required sample or a positive gain the estimate stays unavailable. Exalted needs zero additional matches.
 
-## Try it without a queue
+## Try the Lua demo without a queue
 
 1. Open `/pingfist stats demo`. Select **+ BG** then **All four**. Pick Arathi's ticket and Warsong's history.
 2. Choose **Mock invite**. Restore the report from the small clock. Only the invited example ticket is removed.
 3. Use **+ Demo result**. Cycle map and outcome, enter 24 killing blows and zero deaths, then choose **Add to session**. Check **Records** for a deathless game. The draft survives minimization.
 4. Close the demo and open **View Stats** again. The real profile should be unchanged. No demo action sends chat or changes matchmaking.
 
-## What survives a reload
+## Compare the browser demo
+
+Open the [queue storyboard](https://lml-studio.github.io/Pingfist/#queue). On desktop, unlock the report using the padlock on the portrait. Drag the heading to move it. Scroll over the heading or drag the lower-right grip to resize. The tactical panel stays put. On smaller screens the report adjusts to the available space.
+
+Choose **+ Queue** → **All 4 BGs**, select a ticket, then choose **Simulate invite**. Reopen the report from the small clock to see the other three waits continue. In the browser, the report's cross ends the simulated queues. Closing the report in the game only hides it.
+
+[Watch the four views](../media/queue.mp4) · [Explore the browser controls](Storyboard.md)
+
+## What survives a reload in Forever
 
 Per-character totals and records persist. The detailed history retains up to 64 results per map. The session keeps at most 256 detail rows in memory and continues accumulating totals. Earlier versions stored aggregates only. The chart cannot infer the old scores or their order. Pingfist does not import a lifetime match history, character names or opponent lists.
 

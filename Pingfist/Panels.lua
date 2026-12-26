@@ -54,6 +54,8 @@ function P:RefreshConfig()
         fit(f.language.title,language.."  /  English active")
     else fit(f.language.title,L("Language").."  /  "..language) end
     for _,b in ipairs(f.choices) do b:Paint(self.db.language==b.locale and "Key" or "Plate") end
+    fit(f.visibility.title,(self.board:IsShown() or self.dock:IsShown()) and "Hide" or "Show")
+    fit(f.fold.title,self.dock:IsShown() and "Expand" or "Fold")
     f.resume:SetShown(self.demo~=nil and self.mapCode~=nil)
     f.subtitle:SetShown(not f.resume:IsShown())
 end
@@ -70,10 +72,11 @@ function P:Config()
     self.config:Raise()
 end
 function P:InitSettings()
-    local f=shell("settings","PingfistOptions",L("PvP BATTLEGROUNDS").."   /   "..self.version,560)
+    local f=shell("settings","PingfistOptions",L("PvP BATTLEGROUNDS").."   /   "..self.version,639)
     self.config=f
     f.switches,f.durations={},{}
     f.layout=button(f,22,68,163,36,"","Move panels and K.O.",function()
+        if not P.db.hudEnabled then P:Print(L("Enable tactical panel")) return end
         P:SetLocked(not P.db.locked)
         f:Hide()
     end,"Hot",16)
@@ -93,6 +96,7 @@ function P:InitSettings()
             else P.db[k]=not P.db[k] end
             if k=="queue" then P:QueueUpdate(true) end
             if k=="bubble" or k=="reduce" then P:ClearEffects() end
+            if k=="reduce" and P.board:IsVisible() then P:RefreshReadings() end
             if (k=="voice" or k=="sound") and P.db[k] then P.koPlayable=nil end
             if (k=="voice" or k=="sound") and not P.db[k] then
                 if P.StopAudio then P:StopAudio(k=="voice" and "ko" or nil)
@@ -123,6 +127,44 @@ function P:InitSettings()
         local k=v
         button(f,21+(i-1)*84,356,83,36,k,self.mapNames[k],function() f:Hide() P:Preview(k) end,"Key",17)
     end
+    -- Hiding lasts until the next open. HUD Off survives a new battleground.
+    local function switch(k,text,x,y,tip)
+        local b=button(f,x,y,167,32,"",tip,function()
+            if k=="hudEnabled" and P.db[k] and not P.db.locked then P:SetLocked(true) end
+            P.db[k]=not P.db[k]
+            if k=="hudEnabled" then
+                if P.db[k] then P:Open() else P:Close() end
+            elseif not P.db[k] and P.ClearAlert then P:ClearAlert() end
+            P:RefreshConfig()
+        end)
+        b.copy=text
+        f.switches[k]=b
+    end
+    switch("hudEnabled","HUD",21,546,"Enable tactical panel")
+    switch("alerts","Team alerts",190,546,"Send and receive team alerts")
+    f.visibility=button(f,21,582,110,33,"","HUD",function()
+        if not P.db.hudEnabled then P.db.hudEnabled=true P:Open()
+        elseif P.board:IsShown() or P.dock:IsShown() then P:Close()
+        else P:Open() end
+        P:RefreshConfig()
+    end,"Sky")
+    f.fold=button(f,133,582,110,33,"","Collapse to screen edge",function()
+        if not P.db.hudEnabled then P.db.hudEnabled=true end
+        if not P.db.locked then P:SetLocked(true) end
+        if not P.board:IsShown() and not P.dock:IsShown() then P:Open() end
+        P:Collapse(not P.dock:IsShown())
+        P:RefreshConfig()
+    end,"Key")
+    f.alertTest=button(f,245,582,112,33,"ALERT TEST","Team alerts",function()
+        if not P.db.hudEnabled or not P.db.locked or not P.TestAlert then
+            P:Print(L(not P.db.hudEnabled and "Enable tactical panel" or "Lock layout"))
+            return
+        end
+        if not P.board:IsVisible() then P:Open() end
+        f:Hide()
+        P:TestAlert()
+    end,"Hot",14)
+    f.alertTest.silent=true
     f.editor=button(f,21,503,167,35,"Customize messages","Customize messages",function() P:OpenMessages() end,"Hot",16)
     self:FieldSettings(f)
     local menu=CreateFrame("Frame",nil,f)
@@ -191,14 +233,16 @@ end
 -- One compact, account-wide introduction. Opening a guide never sends a call.
 -- Keep exactly three release highlights. The tutorial is independent of them.
 P.RegisterTranslations{
-    ["Hold, defend or call for help."]={"Défense, arrivées et renforts.","Defensa, llegadas y refuerzos.","Оборона и помощь.","Halten, verteidigen oder Hilfe rufen.","坚守、防守或求援。","거점 수비 및 지원 요청."},
-    ["Attack or report their carrier."]={"Attaque et position du porteur ennemi.","Ataca o ubica al portador rival.","Атака и отметка врага с флагом.","Angriff und feindlicher Flaggenträger.","进攻或报告敌方旗手位置。","공격 및 적 기수 위치 알림."},
-    ["One cue every five seconds."]={"Un son toutes les cinq secondes.","Un aviso cada cinco segundos.","Один сигнал за пять секунд.","Ein Signal alle fünf Sekunden.","每五秒一次提示音。","5초에 한 번만 재생합니다."},
+    ["Clean HUD"]={"Interface","Panel PvP","Панель","Anzeige","界面","인터페이스"},
+    ["Target above the map. More room."]={"Cible visible au-dessus de la carte.","Objetivo encima del mapa.","Цель над картой.","Ziel über der Karte.","目标显示在地图上方。","지도 위에서 목표 확인."},
+    ["See calls from Pingfist allies."]={"Vois les appels de tes alliés Pingfist.","Avisos de aliados con Pingfist.","Сигналы союзников с Pingfist.","Rufe von Pingfist-Verbündeten.","显示队友的 Pingfist 呼叫。","아군 Pingfist 알림 표시."},
+    ["Arathi"]={"Arathi","Arathi","Арати","Arathi","阿拉希","아라시"},
+    ["Follow the base or pick your own."]={"Suis la base locale ou choisis-la.","Sigue tu base o elige otra.","Своя база или выбор на карте.","Basis folgen oder selbst wählen.","跟随当地据点或自行选择。","현재 거점을 따르거나 직접 선택."},
 }
 local highlights={
-    {"Moves",4,"Warhorn","Hold, defend or call for help."},
-    {"Moves",3,"Charge","Attack or report their carrier."},
-    {"Moves",1,"Tactical calls","One cue every five seconds."},
+    {"Moves",1,"Team alerts","See calls from Pingfist allies."},
+    {"Sites",0,"Arathi","Follow the base or pick your own."},
+    {"Moves",2,"Clean HUD","Target above the map. More room."},
 }
 local function mark(f)
     f.check.glyph:SetShown(f.suppress)

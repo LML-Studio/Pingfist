@@ -27,147 +27,147 @@
   },
   "ideas": [
     [
-      "J’arrive à Farm",
-      "Une réponse volontaire indique qui se déplace. Un joueur qui reste sur place ne confirme rien.",
-      "Éviter de vider un autre objectif quand deux renforts suffisent.",
+      "On my way to Farm",
+      "A volunteer confirms that they are moving to Farm. Players staying put need not reply.",
+      "If two reinforcements are enough, keep the others at their posts.",
       "BattleCall",
       "cf3"
     ],
     [
-      "Regrouper les appels du chat",
-      "Montrer « LM 2 » reçu dans le canal d’équipe, ignorer une répétition, actualiser sur « LM 4 ».",
-      "Lecture locale seulement si le texte est accessible. Aucun renvoi.",
+      "Group repeated chat calls",
+      "Show “LM 2” from team chat once. Suppress a duplicate and update the count on “LM 4”.",
+      "Read only accessible text locally. Never rebroadcast it.",
       "Battleground PVP Calls",
       "cf4"
     ],
     [
-      "Combien de bases pour gagner ?",
-      "En survolant le score projeté, lire par exemple « Hold 3 of 5 ».",
-      "Ne l’afficher que si les cadences et le score courant permettent de le calculer.",
+      "How many bases to win?",
+      "Hover over the forecast to see a target like “Hold 3 of 5”.",
+      "Only show it when scoring rates and the current score support the calculation.",
       "BG Commander",
       "cf5"
     ],
     [
-      "Relire avant le clic",
-      "Montrer la phrase et le canal au survol. Le clic reste direct.",
-      "Comparer ce retour discret à une interface sans aperçu.",
+      "Read before you click",
+      "Preview the message and channel on hover. Keep a single click to call.",
+      "Compare this with an interface that has no preview.",
       "BG Callouts",
       "cf2"
     ],
     [
-      "Tester en privé",
-      "Hors BG, ouvrir une carte de démonstration qui interdit tout envoi.",
-      "Pour apprendre les gestes, sans partie simulée ni cours de stratégie.",
+      "Practice privately",
+      "Outside a battleground, open a practice map that cannot send chat.",
+      "Let players learn the controls without sitting through a strategy tutorial.",
       "Banzai",
       "cf6"
     ],
     [
-      "Partager un décompte",
-      "Un geste sur l’anneau annonce le temps restant à cet endroit.",
-      "Seulement avec une mesure fraîche et un canal permis. Même limite de débit.",
+      "Share a timer",
+      "Click a timer ring to report the time remaining at that site.",
+      "Require a fresh reading and a permitted channel. Keep the usual message limit.",
       "CallMap",
       "cf0"
     ],
     [
-      "Prochaine résurrection",
-      "Une pulsation près du cimetière indique le temps estimé avant la prochaine vague alliée.",
-      "Attendre une observation fiable. Ne pas déduire la cadence des autres cimetières.",
+      "Next resurrection",
+      "A pulse near the graveyard shows the estimated wait for the next friendly wave.",
+      "Wait for a reliable reading. Never infer the timing at another graveyard.",
       "Battleground Map Forever",
       "cf1"
     ],
     [
-      "Retour du drapeau central",
-      "Après un dépôt à Darkspear, montrer un retour probable puis « À confirmer » au centre.",
-      "Éviter de faire croire que le drapeau est disponible sans preuve.",
+      "Center flag return",
+      "After a capture at Darkspear, estimate the return and then mark the center “Unconfirmed”.",
+      "Keep the flag status uncertain until someone sees it.",
       "Battleground Map Forever",
       "cf1"
     ],
     [
-      "Dégager la carte",
-      "Une touche maintenue écarte les marqueurs alliés et laisse lire les objectifs.",
-      "Inspiration sur un autre client. Utile seulement si on retient les marqueurs de joueurs.",
+      "Clear the map",
+      "Hold a key to hide friendly player markers and reveal the objectives.",
+      "A pattern from a different client. Only useful if player markers make the cut.",
       "REPorter",
       "reporter"
     ],
     [
-      "Compter les soutiens proches",
-      "Afficher le nombre d’alliés observables à portée pour aider à choisir le nombre de renforts.",
-      "La demande reste manuelle. Les joueurs hors de portée ne sont pas comptés comme absents.",
+      "Count nearby support",
+      "Show observable allies in range to help players judge how many reinforcements to request.",
+      "Keep requests manual. Out of range does not mean absent.",
       "BGCount",
       "cf7"
     ]
   ],
   "sources": [
     [
-      "Règles de Darkspear",
-      "Quatre bases, drapeau central et victoire à 2 000 points. La carte de conception ne fixe aucune cadence.",
+      "Darkspear rules",
+      "Four bases, one center flag and 2,000 points to win. The diagram assumes no fixed scoring rate.",
       "Blizzard",
       "dsRule"
     ],
     [
-      "Objectifs et noms des îles",
-      "Le dessin suit le plan fourni par le joueur. Les données de bêta servent de comparaison. Vérifier les noms et les emplacements dans Forever.",
-      "1MW · bêta",
+      "Island locations and names",
+      "The image uses the player’s plan. Compare beta data, then confirm names and positions in Forever.",
+      "1MW · beta",
       "ml"
     ],
     [
-      "Priorités à Alterac",
-      "Blizzard a renforcé le rôle des objectifs. Le texte de départ reste une proposition.",
-      "Blizzard · 25 novembre",
+      "Alterac priorities",
+      "Blizzard increased the importance of objectives. The opening plan remains a suggestion.",
+      "Blizzard · November 25",
       "av"
     ],
     [
-      "Capitaines et positions",
-      "Repères des deux factions, tours, bunkers, mines et cimetières.",
+      "Captains and positions",
+      "Landmarks for both factions, including towers, bunkers, mines and graveyards.",
       "Wowhead Forever",
       "av3"
     ],
     [
-      "Ouverture côté Alliance",
-      "Retour communautaire sur Relief Hut et les itinéraires. Il existe plusieurs stratégies selon la partie.",
-      "Discussion de joueurs",
+      "Alliance opening",
+      "Player feedback on Relief Hut and route choices. Other strategies may suit a particular match.",
+      "Player discussion",
       "av2"
     ],
     [
-      "Phase de match",
-      "Étudier préparation, engagement, entrée tardive et rechargement avant de faire disparaître le menu.",
-      "Source Forever · PvP",
+      "Match phase",
+      "Test preparation, combat, late entry and reloads before relying on automatic panel dismissal.",
+      "Forever source · PvP",
       "pvp"
     ],
     [
-      "Canaux et permissions",
-      "Tester équipe, rôle de chef et avertissement central. Le statut seul ne garantit pas l’autorisation.",
-      "Source Forever · chat",
+      "Channels and permissions",
+      "Check team chat, leadership and raid warning separately. Role alone does not guarantee permission.",
+      "Forever source · chat",
       "chat"
     ],
     [
-      "Porter et cibler",
-      "Une classification visible ou une position ne suffit pas à prouver qu’une unité peut être ciblée.",
-      "Source Forever · unités",
+      "Carriers and targeting",
+      "A visible classification or location cannot establish whether a unit is targetable.",
+      "Forever source · units",
       "unit"
     ],
     [
-      "Prise de bonus",
-      "Une aura du joueur ne constitue pas une horloge globale des huttes. Aucune preuve de la prochaine apparition.",
-      "Source Forever · auras",
+      "Pickup timing",
+      "A personal aura cannot serve as a global hut timer or guarantee the next spawn.",
+      "Forever source · auras",
       "aura"
     ],
     [
-      "Mesure incomplète",
-      "Minuteries après arrivée tardive, changement de langue et recalage de la projection.",
+      "Incomplete readings",
+      "Check late joins, language changes and score forecast adjustments.",
       "Forever Simple BG Timers",
       "cf8"
     ],
     [
-      "Point d’entrée",
-      "Catégories de réglages du client à vérifier sur le build visé.",
-      "Source Forever · Settings",
+      "Entry point",
+      "Check the settings categories available in the target build.",
+      "Forever source · Settings",
       "settings"
     ],
     [
-      "Liste des extensions",
-      "Icône à gauche, titre et états d’activation à vérifier séparément des Options.",
-      "Source Forever · AddOns",
+      "Add-on list",
+      "Check the icon, title and activation states separately from the Options page.",
+      "Forever source · AddOns",
       "icons"
     ]
   ]

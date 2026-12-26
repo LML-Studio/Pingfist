@@ -17,7 +17,7 @@ P:Preview("AB")
 local h=P.board.heat
 local function shown(n)
     local tier=n>=10 and 3 or n>=5 and 2 or n>0 and 1 or 0
-    assert(h:IsVisible() and h.number:GetText()==tostring(n),"Expected visible count "..n)
+    assert(h:IsVisible() and h.number:GetText()=="x"..n,"Expected visible count "..n)
     assert(h.tier==tier,"Wrong heat tier at "..n)
 end
 local function liveCount(n)
@@ -43,9 +43,9 @@ for i=1,10 do
     assert(h.fire:IsVisible()==(i>=10))
 end
 assert(peak[10]>peak[5] and peak[5]>peak[4] and peak[4]>1)
-local firstCel=h.shield.tc
+local firstWidth=h.fire:GetWidth()
 advance(.12)
-assert(h.shield.tc[1]~=firstCel[1] or h.shield.tc[3]~=firstCel[3])
+assert(h.fire:GetWidth()~=firstWidth and h.shield.tc[1]==.25 and h.shield.tc[3]==.75)
 advance(4.1)
 idle()
 assert(h.stamp:GetScale()==1 and h.fire:IsVisible() and not h.halo:IsVisible())

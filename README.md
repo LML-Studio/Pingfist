@@ -2,21 +2,31 @@
 
 # Pingfist · PvP Battlegrounds
 
-**“Farm - 12 incoming, send 2!”** Tell your team how many opponents you see and how much help you need in one chat line. Only the caller needs Pingfist. The game handles delivery.
+**“Farm - 12 incoming, send 2!”** Tell your team how many opponents you see and how much help you need in one chat line. Anyone on the channel can read the call. Teammates running Pingfist can also see a brief alert.
 
 **[Try the map in your browser](https://lml-studio.github.io/Pingfist/#AB)** · [Open the field guide](https://github.com/LML-Studio/Pingfist/wiki) · [Build a test copy](docs/wiki/Installation.md) · [Report a bug](https://github.com/LML-Studio/Pingfist/issues/new/choose)
 
-> **WoW Forever · 0.1.0-alpha.9 · testing in progress.** Start in **PRACTICE / NO CHAT**. The [Lua add-on](Pingfist/Pingfist.toc) waits for an active match before ordinary calls. A countdown alone cannot open chat. During preparation you can choose to send an opening. No public game release yet.
+> **WoW Forever · 0.1.0-alpha.10 · testing in progress.** Start in **PRACTICE / NO CHAT**. The [Lua add-on](Pingfist/Pingfist.toc) waits for an active match before ordinary calls. A countdown alone cannot open chat. During preparation you can choose to send an opening. No public game release yet.
 
 [![Three practice frames. Select Farm, choose two defenders and twelve opponents, then check the private result.](docs/media/alpha/first-call.jpg)](docs/wiki/First-Call.md)
 
 ## Make your first call
 
-1. **Browser** · Open [Farm](https://lml-studio.github.io/Pingfist/#AB) and choose **INC**. Choose **2** under **Renforts**, enter **12** under **Nombre exact** and click **Annoncer**.
+1. **Browser** · Open [Farm](https://lml-studio.github.io/Pingfist/#AB) and choose **INC**. Choose **2** under **Send help**, enter **12** under **Exact count** and click **Call exact**.
 2. **Client** · Lock the layout, enter `/pingfist test AB` and verify **PRACTICE / NO CHAT**. At Farm choose **INC**, **SEND 2**, **EXACT 12**, then **CALL EXACT**.
 3. Read the result. Try Stables with seven opponents and one reinforcement. When using a range, set reinforcements first. A range commits immediately.
 
 [Inspect the number picker](docs/media/alpha/Count.png) · [Watch the browser walkthrough](docs/media/farm-call.gif) · [Learn the controls](docs/wiki/Controls.md)
+
+## Know which base you are calling
+
+| Follow the fight | Catch a teammate’s call |
+| :---: | :---: |
+| [![Stables marked Local above the action keys](docs/media/alpha/LocalBase.png)](docs/wiki/Battlegrounds.md) | [![Private preview of the horn and Attack Mine alert](docs/media/alpha/Ally.png)](docs/wiki/Controls.md) |
+
+**At Stables, calling Farm?** Select Farm. The strip above the keys changes to **Farm · Selected**. Click that name to follow the local base again. **Local** requires a recognized Arathi subzone. **Last** and **Default** are fallback targets. The pressure meter always describes your surroundings. [See a pinned call](docs/media/alpha/Pinned.png).
+
+**Hear the horn.** With the panel open and locked, try `/pingfist alert` privately. In a match, teammates with **Team alerts** enabled can share short banners through the game's logged add-on channel where available. A banner never sends a second chat line. [Check delivery with a teammate](docs/PLAYTEST.md).
 
 ## Your hero speaks up
 

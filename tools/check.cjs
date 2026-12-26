@@ -31,7 +31,7 @@ const toc = read('Pingfist/Pingfist.toc');
 const modules = toc.split(/\r?\n/).filter(x => x && !x.startsWith('#'));
 const loadOrder = read('docs/wiki/Architecture.md').split('## Load order')[1].split('## Browser architecture')[0];
 assert.deepEqual(Array.from(loadOrder.matchAll(/\/Pingfist\/(\w+\.lua)\)/g), m => m[1]), modules, 'Wiki module order differs from TOC');
-assert.deepEqual(modules, ['Language.lua','Locales.lua','ReportLocales.lua','Core.lua','Calls.lua','Messages.lua','Ledger.lua','Signals.lua','Readings.lua','Effects.lua','Field.lua','Board.lua','Dashboard.lua','Panels.lua','Integration.lua','Main.lua']);
+assert.deepEqual(modules, ['Language.lua','Locales.lua','ReportLocales.lua','Core.lua','Calls.lua','Messages.lua','Ledger.lua','Signals.lua','Readings.lua','Effects.lua','Field.lua','Board.lua','Dashboard.lua','Panels.lua','Integration.lua','Alerts.lua','Main.lua']);
 const runtime = new Set(['Pingfist/Pingfist.toc', 'Pingfist/Bindings.xml', ...modules.map(f => 'Pingfist/'+f)]);
 for (const file of runtime) assert(names.has(file), file);
 assert.match(toc, /^## Interface: 16001\r?$/m);
@@ -75,7 +75,7 @@ for (const id of ['TapA','TapB','TapC','Focus','Call','Shield','Mend','Cleanse',
     assert(bytes.toString('ascii',0,4)==='OggS' && bytes.toString('ascii',29,35)==='vorbis', file);
   }
 }
-const tests = new Set(['run','hud','calls','signals','regressions','surfaces','field','wow','ledger','dashboard','edge','locales','messages','field7','arcade7','speech8','heat8','rally9','tactics7','readings7','recovery'].map(f => 'tests/alpha/'+f+'.lua'));
+const tests = new Set(['run','hud','calls','signals','regressions','surfaces','field','wow','ledger','dashboard','edge','locales','messages','field7','arcade7','speech8','heat8','rally9','hud10','alerts10','tactics7','readings7','recovery'].map(f => 'tests/alpha/'+f+'.lua'));
 for (const test of tests) assert(names.has(test),test);
 let links = 0;
 for (const name of names) {

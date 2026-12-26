@@ -13,45 +13,45 @@
   const {do:a,val:v,q,i,tip:custom}=el.dataset;
   if(custom)return custom;
   if(q){
-   if(q==='filter')return +i<0?'Tous les champs de bataille':names[+i];
+   if(q==='filter')return +i<0?'All battlegrounds':names[+i];
    if(q==='faction')return qFactions[side][+i];
-   if(q==='metric')return i==='rep'?'Réputation':i==='k'?'Coups décisifs':qFields[i];
+   if(q==='metric')return i==='rep'?'Reputation':i==='k'?'Killing blows':qFields[i];
    if(q==='pick'){
     const [map,...stats]=el.getAttribute('aria-label').split(' · ');
     return [ids[names.indexOf(map)]||map,...stats].join(' · ')
    }
    if(q==='queue')return 'Invitation · '+names[+i];
-   if(q==='queues'&&el.getAttribute('aria-expanded')==='true')return 'Fermer le choix des files';
-   const hint={log:'Ajouter un match fictif',detail:'Projection vers Exalté',new:'Remettre la session à zéro'}[q];
+   if(q==='queues'&&el.getAttribute('aria-expanded')==='true')return 'Close queue selection';
+   const hint={log:'Add a sample match',detail:'Estimate matches to Exalted',new:'Reset session'}[q];
    if(hint)return hint
   }
   switch(a){
    case 'move':{
     const [k,n]=v.split(':');
-    if(k==='open')return el.disabled?'Phrase de départ vide':'Appel de départ';
-    if(k==='protect')return el.disabled?noCarrier(1):'Protect · Our FC';
-    if(k==='offense')return el.disabled?'Offense indisponible':canReport(0)?'Offense · EFC':'Offense · Drapeau';
+    if(k==='open')return el.disabled?'Opening message is empty':'Opening call';
+    if(k==='protect')return el.disabled?noCarrier(1):flags[1]===3?'Protect · Confirm Our FC':'Protect · Our FC';
+    if(k==='offense')return el.disabled?'Offense unavailable':canReport(0)?'Offense · EFC':flags[1]===1?'Offense · Flag':'Go offense together';
     if(['hold','mid','cap'].includes(k))return acts[k][0];
     return acts[k][0]+' · '+siteName(+n)
    }
-   case 'aim':return canTarget(+v)?'Cibler '+carrierNames[+v]+' · sans appel':noCarrier(+v);
+   case 'aim':return canTarget(+v)?'Target '+carrierNames[+v]+' · No call':noCarrier(+v);
    case 'local':return (v==='heal'?'Heal':'Dispel')+' · /say';
-   case 'node':return siteName(+v)+(m===1||m===2&&+v!==4?' · '+stateNames[controls[m][+v]]:'');
-   case 'boost':return 'Bonus · '+boosts[m][+v].n;
-   case 'count':return v==='x'?'Annoncer le nombre exact':v+' ennemis';
-   case 'assist':return v?v+' renfort'+(v==='1'?'':'s'):'Sans renfort';
-   case 'snd':return quiet?'Activer le son':'Couper le son';
-   case 'launch':return (active?'Fermer':'Ouvrir')+' · Glisser pour déplacer';
-   case 'slash':return 'Ouvrir par commande simulée';
-   case 'mode':return +v?'Vue en coin d’écran':'Vue d’ensemble';
-   case 'lineup':return el.disabled?'Départ en cours':qSession?el.getAttribute('aria-label'):'Simuler une file PvP';
-   case 'path':if(+v<0)return 'Retirer le tracé';break;
+   case 'node':return siteName(+v)+(m===1||m===2&&+v!==4?' · '+stateNames[controls[m][+v]]+' · Select':' · Select');
+   case 'boost':return 'Pickup · '+boosts[m][+v].n;
+   case 'count':return v==='x'?'Call exact count':v+' enemies';
+   case 'assist':return v?v+' reinforcement'+(v==='1'?'':'s'):'No reinforcements';
+   case 'snd':return quiet?'Enable sound':'Mute sound';
+   case 'launch':return (active?'Close':'Open')+' · Drag to move';
+   case 'slash':return 'Open with a simulated command';
+   case 'mode':return +v?'Game size':'Studio view';
+   case 'lineup':return el.disabled?'Match starting':qSession?el.getAttribute('aria-label'):'Simulate a PvP queue';
+   case 'path':if(+v<0)return 'Hide route';break;
    case 'open':
     if(v==='nearby'){
      const {a,e,tier}=localBalance();
-     return tier<4?a+' alliés · '+e+' ennemis':tier===4?'Observation partielle':'Effectifs inconnus'
+     return tier<4?a+' allies · '+e+' enemies':tier===4?'Partial count':'Unknown counts'
     }
-    if(v==='score'&&m===3)return 'Sièges en cours';
+    if(v==='score'&&m===3)return 'Active sieges';
     break
   }
   const field=el.labels?.[0]||el.closest('label');
@@ -72,11 +72,11 @@
    return
   }
   const place=spotName(+el.dataset.val).replace('ToT','Top of Tunnel');
-  label(direction?'Vers '+place:place[0].toUpperCase()+place.slice(1),'hintPlace');
+  label(direction?'Heading to '+place:place[0].toUpperCase()+place.slice(1),'hintPlace');
   for(const who of [0,1]){
-   const ready=canReport(who);
-   const gesture=who?'Droit · Our FC':'Gauche · EFC';
-   const state=ready?(keyboard?(who?'Maj + Entrée':'Entrée'):''):flagStates[flags[who]];
+   const ready=canAttempt(who);
+   const gesture=who?'Right · Our FC':'Left · EFC';
+   const state=flags[who]===3?'Confirm twice':ready?(keyboard?(who?'Shift + Enter':'Enter'):''):flagStates[flags[who]];
    const color=ready?(who?'hintAlly':'hintEnemy'):'hintOff';
    label(gesture,color);
    label(state,ready?'hintKey':'hintOff')

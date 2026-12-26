@@ -40,12 +40,13 @@ function artwork(file) {
   if (process.argv.includes('--web') || file.endsWith('.svg') || file === 'arena.png') return include('art/'+file);
   return 'data:image/png;base64,'+fs.readFileSync(path.join(root,'art',file),'base64');
 }
-const css = ['ink','fx','queue','names','tips'].map(n=>read(n+'.css')).join('\n')
+const css = ['ink','fx','queue','names','tips','field'].map(n=>read(n+'.css')).join('\n')
   .replaceAll(/asset\(([a-z]+\.[a-z]+)\)/g, (_,s)=>'url("'+artwork(s)+'")');
 const body = [
   'const {brands,book,styles,docs,sheets}='+embed({brands,book,styles,docs,sheets})+';',
   read('arena.js'), 'const fxBank='+embed(bank)+';',
-  ...['arcade','queue','names','tools','tips'].map(n=>read(n+'.js'))
+  ...['arcade','queue','names','tools','tips','field'].map(n=>read(n+'.js')),
+  "window.addEventListener('hashchange',deep); scene();deep();"
 ].join('\n');
 const html = read('index.html').replace('<!-- graphics -->',()=>graphics)
   .replace('/* theme */',()=>css).replace('/* body */',()=>body);

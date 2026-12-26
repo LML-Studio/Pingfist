@@ -2,6 +2,11 @@
 
 ## Native alpha · WoW Forever
 
+- **0.1.0-alpha.10** · The portrait, nearby meter, K.O. multiplier and action strip now sit above all four maps. Check the Arathi target, pin a different base or follow a recognized subzone. Losing the reading cancels a pending automatic call.
+- Fold toward the nearest side. The lock disappears after saving. The minimap fist and Blizzard panel lead back to Settings, including visibility, HUD and Team alerts controls.
+- A compatible teammate can see a transient horn banner for an eligible call. Try `/pingfist alert` privately. [Two-player checks](docs/PLAYTEST.md) still require Forever.
+- Explore the [English storyboard](https://lml-studio.github.io/Pingfist/#AB), refreshed map previews and the [first call walkthrough](docs/wiki/First-Call.md).
+
 - **0.1.0-alpha.9** · Hear Warhorn for defense and Charge for attacks, including enemy carrier reports. Both share a five-second timer. No delayed playback or extra chat. Customize each cue in the [mixer](docs/wiki/Arcade-and-Layout.md).
 - Restart Forever for the new sounds. The developer kit uses non-vocal studio effects. [Try both cues in practice](docs/PLAYTEST.md).
 

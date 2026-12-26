@@ -6,6 +6,7 @@ function P:OnSignals()
     local code=self.mapCode
     if self.guide and self.guide:IsShown() then self:GuideCheck() end
     if code~=previous then
+        if self.ClearAlert then self:ClearAlert() end
         self:ForgetFieldNotes()
         self:ClearEffects()
         self:CancelCount()
@@ -39,6 +40,7 @@ local function login()
     P:InitCalls()
     P:InitSignals()
     P:InitIntegration()
+    if P.InitAlerts then P:InitAlerts() end
     P:RefreshConfig()
     if not P.db.locked then P:Open() end
     P:InitGuide()
@@ -56,6 +58,7 @@ bus:SetScript("OnEvent",function(_,event)
     elseif event=="PLAYER_REGEN_DISABLED" then
         P:ClearFocusAction()
     elseif event=="PLAYER_LEAVING_WORLD" then
+        if P.ClearAlert then P:ClearAlert() end
         P.entered=false
         P:ForgetFieldNotes()
         P:CancelConfirm()

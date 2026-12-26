@@ -1,9 +1,9 @@
 {
   "items": [
     [
-      "Ailes d’or",
-      "Score d’arène",
-      "Le temps se niche sous le score et les portraits ferment le cadre. Essaie de prendre un côté pour repère sans détourner le regard des chiffres.",
+      "Golden Wings",
+      "Arena scoreboard",
+      "The timer sits under the score between two portraits. Can you orient yourself by team without looking away from the numbers?",
       4,
       "L",
       0,
@@ -19,7 +19,7 @@
         "#98172a",
         "#101c34"
       ],
-      "Héraldique",
+      "Heraldry",
       [
         [
           "Alliance",
@@ -38,9 +38,9 @@
       ]
     ],
     [
-      "Canal ouvert",
-      "Groupe vocal",
-      "Le halo désigne la personne qui parle. Compare la place donnée à la voix et aux commandes du micro, surtout sur un fond clair.",
+      "Open Channel",
+      "Party voice",
+      "The halo identifies the speaker. Compare how quickly you can spot the speaker and the mic controls on a bright background.",
       4,
       "D",
       2,
@@ -56,17 +56,17 @@
         "#293641",
         "#b3ccd2"
       ],
-      "Verre fumé",
+      "Smoked glass",
       [
         [
-          "Micro",
+          "Mic",
           26.21,
           86.18,
           40.21,
           14.94
         ],
         [
-          "Casque",
+          "Headset",
           71.82,
           86.18,
           40.21,
@@ -75,9 +75,9 @@
       ]
     ],
     [
-      "Sceau impérial",
-      "Progression de saison",
-      "La forme et le symbole distinguent un palier acquis, celui en cours et le suivant. Le rouge reste en bordure de la zone de lecture.",
+      "Imperial Seal",
+      "Season progress",
+      "Symbols distinguish completed, current and upcoming ranks. Red stays near the edges of the reading area.",
       1,
       "M",
       3,
@@ -93,7 +93,7 @@
         "#fff5e2",
         "#252022"
       ],
-      "Ivoire",
+      "Ivory",
       [
         [
           "Lotus",
@@ -103,14 +103,14 @@
           35.06
         ],
         [
-          "Grue",
+          "Crane",
           50.05,
           55.65,
           19.54,
           39.67
         ],
         [
-          "Éventail",
+          "Fan",
           79.59,
           56.57,
           17.27,
@@ -119,9 +119,9 @@
       ]
     ],
     [
-      "Garde royale",
-      "Portrait et ressources",
-      "La plume prolonge le portrait sans empiéter sur les sorts. Les contours dorés suffisent-ils à relier les deux rangées en petit format ?",
+      "Royal Guard",
+      "Portrait and resources",
+      "The plume extends past the portrait and clears the spells. Do the gold outlines still connect both rows at game size?",
       3,
       "A",
       0,
@@ -137,24 +137,24 @@
         "#59da4f",
         "#192a51"
       ],
-      "Émail",
+      "Enamel",
       [
         [
-          "Marteau",
+          "Hammer",
           51.34,
           76.16,
           15.08,
           23.56
         ],
         [
-          "Bouclier",
+          "Shield",
           68.25,
           76.16,
           15.08,
           23.56
         ],
         [
-          "Flamme",
+          "Flame",
           85.61,
           76.16,
           15.08,
@@ -163,9 +163,9 @@
       ]
     ],
     [
-      "Réacteur",
-      "Puissance et poussée",
-      "Le cercle porte la valeur à lire, la base porte la commande. Observe si les jauges latérales aident encore une fois le panneau réduit.",
+      "Reactor",
+      "Power and thrust",
+      "The ring displays power. The base holds the control. Do the side gauges add useful information at a smaller scale?",
       1,
       "F",
       2,
@@ -181,10 +181,10 @@
         "#dc4404",
         "#382b37"
       ],
-      "Céramique",
+      "Ceramic",
       [
         [
-          "Poussée",
+          "Thrust",
           49.19,
           83.05,
           51.47,
@@ -193,9 +193,9 @@
       ]
     ],
     [
-      "Étoile polaire",
-      "Suivi des objectifs",
-      "Les deux lignes partagent un axe et une marge. La coche et l’étoile guident l’œil même si le fond bleu se confond avec le décor.",
+      "North Star",
+      "Objective tracker",
+      "Both rows share an axis and margin. The check and star should stand out even when blue blends into the scene.",
       2,
       "M",
       0,
@@ -211,17 +211,17 @@
         "#d7f8ff",
         "#0a2434"
       ],
-      "Cristal",
+      "Crystal",
       [
         [
-          "Balise",
+          "Beacon",
           47.92,
           49.73,
           60.24,
           18.05
         ],
         [
-          "Escorte",
+          "Escort",
           47.92,
           72.71,
           60.24,
@@ -230,9 +230,9 @@
       ]
     ],
     [
-      "Fonderie",
-      "Réparation",
-      "L’aiguille, le casque et le marteau expliquent chacun une chose. Le bouton en relief paraît-il pressable avant le survol ?",
+      "Foundry",
+      "Repair",
+      "The needle, helmet and hammer each tell part of the story. Does the raised button look clickable before you hover?",
       2,
       "B",
       0,
@@ -248,10 +248,10 @@
         "#986436",
         "#2c1916"
       ],
-      "Cuivre",
+      "Copper",
       [
         [
-          "Réparer",
+          "Repair",
           63.8,
           72.52,
           40.37,
@@ -260,9 +260,9 @@
       ]
     ],
     [
-      "Équipe prête",
-      "Choix du rôle",
-      "Le blanc réserve de la place autour des trois symboles. La coche ajoute un repère à la couleur du rôle courant.",
+      "Team Ready",
+      "Role selection",
+      "White space separates the three symbols. A check mark identifies the current role independently of color.",
       1,
       "E",
       3,
@@ -278,31 +278,31 @@
         "#337fea",
         "#a52b47"
       ],
-      "Porcelaine",
+      "Porcelain",
       [
         [
-          "Protection",
+          "Tank",
           17.77,
           47.01,
           21.33,
           35.69
         ],
         [
-          "Soin",
+          "Heal",
           49.3,
           47.01,
           24.58,
           39.41
         ],
         [
-          "Attaque",
+          "Damage",
           81.3,
           47.01,
           21.8,
           34.95
         ],
         [
-          "Confirmer",
+          "Confirm",
           51.16,
           83.45,
           64.93,
@@ -311,9 +311,9 @@
       ]
     ],
     [
-      "Veille lunaire",
-      "Incantation",
-      "Une seule barre, un nom et un temps court. Compare la surface du médaillon à celle des petites commandes du bas.",
+      "Moon Watch",
+      "Spell cast",
+      "A single bar, one name and a short timer. Compare the size of the medallion with the controls below it.",
       3,
       "H",
       0,
@@ -329,17 +329,17 @@
         "#c7bfb6",
         "#161a28"
       ],
-      "Argent",
+      "Silver",
       [
         [
-          "Sort",
+          "Spell",
           62.95,
           52.94,
           50.17,
           11.59
         ],
         [
-          "Temps",
+          "Time",
           88.48,
           36.9,
           11.65,
@@ -348,9 +348,9 @@
       ]
     ],
     [
-      "Quart de cœur",
-      "Énergie et inventaire",
-      "Les touches numérotées relient le geste au raccourci. Vérifie si la séparation en cases reste lisible à faible opacité.",
+      "Quarter Heart",
+      "Energy and inventory",
+      "Numbered slots reveal the matching hotkeys. Can you still tell the slots apart at low opacity?",
       2,
       "G",
       1,
@@ -369,7 +369,7 @@
       "Pixel",
       [
         [
-          "Épée",
+          "Sword",
           49.76,
           74.43,
           14.57,
@@ -383,7 +383,7 @@
           23.05
         ],
         [
-          "Feuille",
+          "Leaf",
           83.15,
           74.43,
           14.57,
@@ -392,9 +392,9 @@
       ]
     ],
     [
-      "Face au choc",
-      "Score de duel",
-      "Deux diagonales convergent sur le score. À comparer avec Ailes d’or pour juger si l’expression des portraits aide à distinguer les camps.",
+      "Face Off",
+      "Duel score",
+      "Two diagonals meet at the score. Compare with Golden Wings. Do the facial expressions help you tell the teams apart?",
       4,
       "D",
       0,
@@ -410,24 +410,24 @@
         "#fbeacb",
         "#15182b"
       ],
-      "Arène",
+      "Arena",
       [
         [
-          "Équipe bleue",
+          "Blue team",
           18.7,
           42.06,
           27.02,
           59.16
         ],
         [
-          "Équipe rouge",
+          "Red team",
           82.2,
           42.06,
           27.02,
           59.16
         ],
         [
-          "Chrono",
+          "Timer",
           50.23,
           79.23,
           29.72,
@@ -436,9 +436,9 @@
       ]
     ],
     [
-      "Grue rouge",
-      "Sélecteur radial",
-      "Les six silhouettes se lisent par direction. Le métal du centre sert de point de retour et le secteur rouge attire le premier geste.",
+      "Red Crane",
+      "Radial selector",
+      "Six silhouettes correspond to six directions. The metal center marks the way back. The red wedge invites the first click.",
       2,
       "L",
       2,
@@ -454,45 +454,45 @@
         "#a69b90",
         "#252324"
       ],
-      "Laque",
+      "Lacquer",
       [
         [
-          "Grue",
+          "Crane",
           49.65,
           19.92,
           24.98,
           24.72
         ],
         [
-          "Lapin",
+          "Rabbit",
           78.1,
           35.71,
           24.28,
           24.04
         ],
         [
-          "Chat",
+          "Cat",
           78.79,
           66.62,
           24.28,
           24.04
         ],
         [
-          "Cerf",
+          "Deer",
           49.65,
           83.79,
           23.59,
           23.35
         ],
         [
-          "Tortue",
+          "Turtle",
           21.21,
           67.31,
           23.59,
           23.35
         ],
         [
-          "Renard",
+          "Fox",
           21.21,
           35.03,
           23.59,
@@ -501,9 +501,9 @@
       ]
     ],
     [
-      "Cornes de guerre",
-      "Rage et attaques",
-      "Le chiffre et la jauge partagent le même axe. Regarde si les pointes d’os détournent ton attention des trois frappes.",
+      "War Horns",
+      "Rage and attacks",
+      "The number and meter share an axis. Do the bone spikes draw attention away from the three strikes?",
       3,
       "A",
       1,
@@ -519,24 +519,24 @@
         "#e4c495",
         "#30181a"
       ],
-      "Acier noir",
+      "Black steel",
       [
         [
-          "Hache",
+          "Axe",
           28.34,
           72.41,
           19.53,
           26.47
         ],
         [
-          "Griffes",
+          "Claws",
           49.34,
           72.41,
           19.53,
           26.47
         ],
         [
-          "Cri",
+          "Shout",
           69.85,
           72.41,
           19.04,
@@ -545,9 +545,9 @@
       ]
     ],
     [
-      "Impulsion",
-      "Consommable",
-      "Les obliques du bandeau reprennent celles du bouton. La réserve, le nom et le geste se lisent sur trois plans courts.",
+      "Impulse",
+      "Consumable",
+      "The banner and button share an angle. Look for the amount left, item name and action across three short layers.",
       1,
       "M",
       2,
@@ -563,10 +563,10 @@
         "#f6f2ea",
         "#20242b"
       ],
-      "Découpe",
+      "Cutout",
       [
         [
-          "Utiliser",
+          "Use",
           77.2,
           73.37,
           30.9,
@@ -575,9 +575,9 @@
       ]
     ],
     [
-      "Écurie d’améthyste",
-      "Carrousel de montures",
-      "La taille du cadre et son filet chaud signalent la sélection. Regarde si l’on peut anticiper le prochain choix sans lire le compteur.",
+      "Amethyst Stable",
+      "Mount carousel",
+      "Size and a warm outline identify the selected mount. Can you predict the next choice without reading the counter?",
       2,
       "E",
       1,
@@ -593,31 +593,31 @@
         "#cd883a",
         "#231735"
       ],
-      "Facettes",
+      "Faceted",
       [
         [
-          "Monture gauche",
+          "Left mount",
           24.33,
           43.84,
           19.89,
           42.67
         ],
         [
-          "Monture centrale",
+          "Center mount",
           49.31,
           43.15,
           21.28,
           44.73
         ],
         [
-          "Monture droite",
+          "Right mount",
           73.36,
           43.15,
           20.35,
           43.35
         ],
         [
-          "Invoquer",
+          "Summon",
           49.31,
           84.44,
           43.94,
@@ -626,9 +626,9 @@
       ]
     ],
     [
-      "Sève vive",
-      "Durée des effets",
-      "Les icônes changent, les extrémités des jauges se déplacent et la colonne des durées reste fixe. Quelle ligne lis-tu d’abord ?",
+      "Lifeblood",
+      "Effect durations",
+      "Icons change and bar ends move while the timer column holds still. Which row catches your eye first?",
       0,
       "L",
       1,
@@ -644,31 +644,31 @@
         "#d9bf80",
         "#0b1915"
       ],
-      "Émeraude",
+      "Emerald",
       [
         [
-          "Feuille",
+          "Leaf",
           49.36,
           31.41,
           86.4,
           11.65
         ],
         [
-          "Bouclier",
+          "Shield",
           49.36,
           46.49,
           86.4,
           11.65
         ],
         [
-          "Cœur",
+          "Heart",
           49.36,
           61.57,
           86.4,
           11.65
         ],
         [
-          "Épée",
+          "Sword",
           49.36,
           76.65,
           86.4,
@@ -677,9 +677,9 @@
       ]
     ],
     [
-      "Hublot",
-      "Minuterie",
-      "Le cadran rond et ses crans séparent la progression du temps exact. Le bouton de pause doit rester distinct de la remise à zéro.",
+      "Porthole",
+      "Timer",
+      "Ticks on the round dial separate progress from exact time. Pause and Reset need distinct shapes.",
       2,
       "H",
       3,
@@ -695,7 +695,7 @@
         "#dff998",
         "#112b27"
       ],
-      "Laiton",
+      "Brass",
       [
         [
           "Pause",
@@ -705,7 +705,7 @@
           19
         ],
         [
-          "Remise à zéro",
+          "Reset",
           62.55,
           75.95,
           14.48,
@@ -714,9 +714,9 @@
       ]
     ],
     [
-      "Rang serré",
-      "Cadres de groupe",
-      "Les barres et les portraits partagent une grille stricte. Essaie en gris pour voir ce que les icônes de droite expliquent à elles seules.",
+      "Tight Ranks",
+      "Party frames",
+      "Portraits and bars follow a tight grid. In grayscale, how much do the icons on the right explain on their own?",
       4,
       "D",
       1,
@@ -735,35 +735,35 @@
       "Graphite",
       [
         [
-          "Protection",
+          "Tank",
           49.31,
           25.04,
           84.18,
           12.44
         ],
         [
-          "Distance",
+          "Ranged",
           49.31,
           40.6,
           84.18,
           12.44
         ],
         [
-          "Magie",
+          "Magic",
           49.31,
           56.15,
           84.18,
           12.44
         ],
         [
-          "Mêlée",
+          "Melee",
           49.31,
           71.7,
           84.18,
           12.44
         ],
         [
-          "Soin",
+          "Heal",
           49.31,
           87.25,
           84.18,
@@ -772,9 +772,9 @@
       ]
     ],
     [
-      "Butin royal",
-      "Récompenses",
-      "Les trois objets reposent dans des logements profonds. Une seule commande verte concentre le geste sous la rangée.",
+      "Royal Loot",
+      "Rewards",
+      "Three items sit in deep slots above a single green action button. Does the button get your first click?",
       2,
       "G",
       0,
@@ -790,10 +790,10 @@
         "#57bf2d",
         "#0f1749"
       ],
-      "Émail",
+      "Enamel",
       [
         [
-          "Gemme",
+          "Gem",
           23.93,
           53.43,
           19.94,
@@ -807,14 +807,14 @@
           28.94
         ],
         [
-          "Or",
+          "Gold",
           75.88,
           53.43,
           19.94,
           28.94
         ],
         [
-          "Récupérer",
+          "Collect",
           50.37,
           77.11,
           44.06,
@@ -823,9 +823,9 @@
       ]
     ],
     [
-      "Poste de pilotage",
+      "Cockpit",
       "Navigation",
-      "Le cadran s’ouvre vers les commandes du bas. Compare le temps nécessaire pour localiser la vitesse puis la batterie.",
+      "The dial opens toward the lower controls. Compare how long it takes to find speed and then battery level.",
       1,
       "F",
       0,
@@ -844,21 +844,21 @@
       "Projection",
       [
         [
-          "Poussée",
+          "Thrust",
           22,
           74.67,
           18.84,
           24.87
         ],
         [
-          "Vaisseau",
+          "Ship",
           50.03,
           74.67,
           28.48,
           27.64
         ],
         [
-          "Batterie",
+          "Battery",
           78.97,
           74.67,
           18.38,
@@ -867,9 +867,9 @@
       ]
     ],
     [
-      "Sylve argentée",
-      "Soins de groupe",
-      "Les lianes isolent le portrait, la liste et le soin. La commande de droite reste volontairement plus grande qu’une ligne de vie.",
+      "Silver Grove",
+      "Party healing",
+      "Vines separate the portrait, list and healing action. The button on the right is deliberately larger than a health bar.",
       4,
       "A",
       2,
@@ -885,31 +885,31 @@
         "#eee5cc",
         "#143d32"
       ],
-      "Filigrane",
+      "Filigree",
       [
         [
-          "Premier allié",
+          "First ally",
           55.26,
           34.71,
           29.72,
           11.25
         ],
         [
-          "Deuxième allié",
+          "Second ally",
           55.26,
           48.6,
           29.72,
           11.25
         ],
         [
-          "Troisième allié",
+          "Third ally",
           55.26,
           62.49,
           29.72,
           11.25
         ],
         [
-          "Soigner",
+          "Heal",
           84.08,
           47.94,
           22.07,
@@ -918,9 +918,9 @@
       ]
     ],
     [
-      "Givre",
-      "Charges de sorts",
-      "Le compteur surplombe les sorts et une recharge recouvre une icône. Le bleu unifie l’ensemble, au risque de masquer le sort disponible.",
+      "Frost",
+      "Spell charges",
+      "The counter sits above the spells and a cooldown covers one icon. Can you pick out the available spell in a field of blue?",
       0,
       "B",
       1,
@@ -936,31 +936,31 @@
         "#e7f9ff",
         "#071c48"
       ],
-      "Glace",
+      "Ice",
       [
         [
-          "Flocon",
+          "Snowflake",
           16.91,
           61.4,
           19.74,
           31.16
         ],
         [
-          "Armure",
+          "Armor",
           38.44,
           61.4,
           19.74,
           31.16
         ],
         [
-          "Glace",
+          "Ice",
           60.42,
           61.4,
           19.74,
           31.16
         ],
         [
-          "Comète",
+          "Comet",
           81.5,
           61.4,
           19.74,
@@ -969,9 +969,9 @@
       ]
     ],
     [
-      "Aigue-marine",
-      "Réglages rapides",
-      "Les reflets donnent du volume aux poignées. Compare la lecture des deux lignes et le contraste du pouce sur un décor clair.",
+      "Aquamarine",
+      "Quick settings",
+      "Highlights give the handles depth. Compare both rows and check slider contrast against a bright background.",
       1,
       "E",
       0,
@@ -987,7 +987,7 @@
         "#4b939b",
         "#14353c"
       ],
-      "Verre poli",
+      "Polished glass",
       [
         [
           "Volume",
@@ -997,7 +997,7 @@
           11.9
         ],
         [
-          "Éclat",
+          "Brightness",
           55.17,
           57.55,
           64.72,
@@ -1006,9 +1006,9 @@
       ]
     ],
     [
-      "Vision thermique",
-      "Ciblage",
-      "La silhouette indique la cible, le viseur isole la zone et le bouton rouge reste en périphérie. Observe si la distance demeure lisible.",
+      "Thermal Vision",
+      "Targeting",
+      "The silhouette identifies the target, the reticle isolates a zone and the red button stays off to the side. Is range still legible?",
       2,
       "F",
       3,
@@ -1024,17 +1024,17 @@
         "#9d2118",
         "#211a1c"
       ],
-      "Infrarouge",
+      "Infrared",
       [
         [
-          "Visée",
+          "Aim",
           44.46,
           46.73,
           17.49,
           27.22
         ],
         [
-          "Verrouiller",
+          "Lock",
           80.79,
           49.52,
           21.08,
@@ -1043,9 +1043,9 @@
       ]
     ],
     [
-      "Dernier appel",
-      "Confirmation de groupe",
-      "Deux coches et un sablier permettent de compter sans lire. Le temps et la confirmation partagent un accent vert.",
+      "Last Call",
+      "Ready check",
+      "Two checks and an hourglass give a count at a glance. Time and confirmation share a green accent.",
       4,
       "M",
       1,
@@ -1061,31 +1061,31 @@
         "#e0ba5c",
         "#11211d"
       ],
-      "Carbone",
+      "Carbon",
       [
         [
-          "Premier membre",
+          "First member",
           19.98,
           35.34,
           23.52,
           43.5
         ],
         [
-          "Deuxième membre",
+          "Second member",
           49.75,
           35.34,
           23.52,
           43.5
         ],
         [
-          "Troisième membre",
+          "Third member",
           79.03,
           35.34,
           23.52,
           43.5
         ],
         [
-          "Prêt",
+          "Ready",
           49.75,
           84.73,
           76.81,
@@ -1094,9 +1094,9 @@
       ]
     ],
     [
-      "Contre-attaque",
-      "Enchaînement",
-      "La diagonale guide la lecture du multiplicateur vers la frappe en surbrillance. Compare la force du jaune et le besoin d’espace entre les coups.",
+      "Counterattack",
+      "Combo",
+      "Follow the diagonal from the multiplier to the highlighted strike. How much yellow makes the strike stand out without crowding its neighbors?",
       2,
       "G",
       3,
@@ -1115,14 +1115,14 @@
       "Arcade",
       [
         [
-          "Gauche",
+          "Left hook",
           18.02,
           76.65,
           20.91,
           27.28
         ],
         [
-          "Direct",
+          "Jab",
           47.11,
           77.39,
           24.09,
@@ -1138,9 +1138,9 @@
       ]
     ],
     [
-      "Âmes captives",
-      "Réserve de charges",
-      "Les gemmes montrent le stock sans unité de temps. L’action violette se sépare nettement de la réserve verte.",
+      "Captured Souls",
+      "Stored charges",
+      "Gems show how many charges remain. Purple separates the action from the green reserve.",
       1,
       "B",
       2,
@@ -1156,17 +1156,17 @@
         "#aa41dd",
         "#200c29"
       ],
-      "Obsidienne",
+      "Obsidian",
       [
         [
-          "Réserve",
+          "Charges",
           49.7,
           58.92,
           48.44,
           13.75
         ],
         [
-          "Dépenser",
+          "Spend",
           49.7,
           82.68,
           37.47,
@@ -1175,9 +1175,9 @@
       ]
     ],
     [
-      "Ceinture d’atelier",
-      "Barre d’outils",
-      "Les cinq alvéoles jouent sur la profondeur. Compare le centre rétroéclairé et le signet de droite pour repérer une concurrence visuelle.",
+      "Tool Belt",
+      "Toolbar",
+      "Five recessed slots add depth. Do the illuminated center and the tab on the right compete for your attention?",
       0,
       "L",
       3,
@@ -1193,38 +1193,38 @@
         "#e5d0a7",
         "#381e16"
       ],
-      "Cuir",
+      "Leather",
       [
         [
-          "Marteau",
+          "Hammer",
           15.06,
           47.55,
           13.85,
           31.48
         ],
         [
-          "Dague",
+          "Dagger",
           32.48,
           47.55,
           13.85,
           31.48
         ],
         [
-          "Clé",
+          "Key",
           49.91,
           47.55,
           14.74,
           33.44
         ],
         [
-          "Parchemin",
+          "Scroll",
           67.78,
           47.55,
           14.3,
           31.48
         ],
         [
-          "Poudre",
+          "Powder",
           85.2,
           47.55,
           13.85,
@@ -1233,9 +1233,9 @@
       ]
     ],
     [
-      "Lame d’azur",
-      "Fiche d’équipement",
-      "L’objet occupe le côté gauche et le gain précède l’action. Le bleu de la lame et l’or du bouton créent deux priorités distinctes.",
+      "Azure Blade",
+      "Equipment card",
+      "The item sits on the left. The improvement appears before the action. The blue blade and gold button have different priorities.",
       0,
       "D",
       3,
@@ -1251,17 +1251,17 @@
         "#152469",
         "#141227"
       ],
-      "Or ciselé",
+      "Engraved gold",
       [
         [
-          "Arme",
+          "Weapon",
           22.54,
           48.49,
           31.77,
           62.57
         ],
         [
-          "Équiper",
+          "Equip",
           67.02,
           77,
           46.75,
@@ -1270,9 +1270,9 @@
       ]
     ],
     [
-      "Chargeur",
-      "Réserve et recharge",
-      "Les hachures et le plat du bouton partagent le même jaune. La jauge segmentée indique une réserve et le nombre donne le total précis.",
+      "Magazine",
+      "Ammo and reload",
+      "The stripes and button face share the same yellow. Segments give a rough count and the number gives an exact total.",
       1,
       "F",
       1,
@@ -1288,10 +1288,10 @@
         "#606978",
         "#1a1b1d"
       ],
-      "Industriel",
+      "Industrial",
       [
         [
-          "Recharger",
+          "Reload",
           76.17,
           74.06,
           34.77,
@@ -1300,9 +1300,9 @@
       ]
     ],
     [
-      "Égide",
-      "Bouclier",
-      "Le chiffre reste mat au milieu des arêtes lumineuses. Compare les trois petites touches au médaillon de protection.",
+      "Aegis",
+      "Shield",
+      "A matte number stands between luminous edges. Compare the three small buttons with the shield medallion.",
       5,
       "I",
       0,
@@ -1318,24 +1318,24 @@
         "#93fbff",
         "#092742"
       ],
-      "Néon holographique",
+      "Holographic neon",
       [
         [
-          "Bouclier",
+          "Shield",
           50.83,
           77.95,
           12.34,
           21.44
         ],
         [
-          "Énergie",
+          "Power",
           64.08,
           77.95,
           11.88,
           21.44
         ],
         [
-          "Outils",
+          "Tools",
           77.79,
           77.95,
           11.42,
@@ -1344,9 +1344,9 @@
       ]
     ],
     [
-      "Double tube",
-      "Mixage audio",
-      "Deux tubes suivent les coins et leur couleur revient sur les pictos. Le contour lumineux laisse le centre des réglages sombre.",
+      "Twin Tubes",
+      "Audio mixer",
+      "Two tubes wrap around the corners. Their colors return on the icons. The glowing frame keeps the center dark.",
       5,
       "J",
       0,
@@ -1362,17 +1362,17 @@
         "#9c9dab",
         "#191921"
       ],
-      "Néon tubulaire",
+      "Tube neon",
       [
         [
-          "Musique",
+          "Music",
           73.08,
           28.82,
           21.74,
           15.37
         ],
         [
-          "Sons",
+          "Sound",
           73.08,
           50.65,
           21.74,
@@ -1388,9 +1388,9 @@
       ]
     ],
     [
-      "Déphasage",
-      "Portrait et équipement",
-      "La visière et les boutons reprennent les mêmes accents. Que reste-t-il de la différence entre visée et équipement en niveaux de gris ?",
+      "Phase Shift",
+      "Portrait and gear",
+      "The visor and buttons share the same accents. Can you distinguish aim from gear in grayscale?",
       1,
       "K",
       0,
@@ -1406,17 +1406,17 @@
         "#b79ca8",
         "#221b27"
       ],
-      "Néon acide",
+      "Acid neon",
       [
         [
-          "Visée",
+          "Aim",
           56.27,
           75.7,
           22.97,
           23.88
         ],
         [
-          "Sac",
+          "Bag",
           77.37,
           75.7,
           17.82,
@@ -1425,9 +1425,9 @@
       ]
     ],
     [
-      "Floraison",
-      "Vie et soin",
-      "La tige devient une jauge, la fleur devient une commande. Regarde si le point d’action se détache assez des feuilles en périphérie.",
+      "Bloom",
+      "Health and healing",
+      "The stem forms the meter and the flower becomes a button. Does the action stand out against the outer leaves?",
       5,
       "J",
       3,
@@ -1446,14 +1446,14 @@
       "Bioluminescence",
       [
         [
-          "Vie",
+          "Health",
           62.04,
           40.06,
           51.77,
           15.8
         ],
         [
-          "Soin",
+          "Heal",
           49.67,
           68.9,
           48.57,
@@ -1462,9 +1462,9 @@
       ]
     ],
     [
-      "Dernier tour",
-      "Chrono de course",
-      "Le dégradé du soleil se prolonge en trajectoire sous le temps. La ligne sépare les commandes du chronomètre sans fond supplémentaire.",
+      "Final Lap",
+      "Race timer",
+      "The sunset gradient continues as a track beneath the time. A single line separates the controls from the timer.",
       5,
       "I",
       1,
@@ -1480,17 +1480,17 @@
         "#bb35df",
         "#220d39"
       ],
-      "Néon rétro",
+      "Retro neon",
       [
         [
-          "Lecture",
+          "Play",
           57.69,
           79.82,
           16.91,
           19.71
         ],
         [
-          "Arrivée",
+          "Finish",
           75.94,
           79.82,
           16.47,
@@ -1499,9 +1499,9 @@
       ]
     ],
     [
-      "Fréquence",
-      "Canal radio",
-      "Une seule lumière verte anime l’afficheur et les boutons physiques. Vérifie si la position du sélecteur reste claire sur un décor sombre.",
+      "Frequency",
+      "Radio channel",
+      "One green glow lights the display and physical buttons. Is the dial position clear against a dark background?",
       5,
       "I",
       2,
@@ -1517,24 +1517,24 @@
         "#76804a",
         "#1e2818"
       ],
-      "Phosphore",
+      "Phosphor",
       [
         [
-          "Antenne",
+          "Antenna",
           31.49,
           81.53,
           13.07,
           17.37
         ],
         [
-          "Écoute",
+          "Listen",
           47.36,
           81.53,
           13.07,
           17.37
         ],
         [
-          "Micro",
+          "Mic",
           63.24,
           81.53,
           13.07,
@@ -1543,9 +1543,9 @@
       ]
     ],
     [
-      "Fil de lumière",
-      "Chronomètre",
-      "Le tube blanc découpe trois touches sur fond noir. L’arc du cadran et les chiffres restent indépendants de toute couleur.",
+      "Light Thread",
+      "Stopwatch",
+      "White tubing outlines three keys on black. The arc and digits convey time independently of color.",
       5,
       "K",
       2,
@@ -1561,10 +1561,10 @@
         "#5b5a65",
         "#201f27"
       ],
-      "Néon blanc",
+      "White neon",
       [
         [
-          "Départ",
+          "Start",
           28.33,
           76.64,
           18.94,
@@ -1578,7 +1578,7 @@
           29.87
         ],
         [
-          "Remise à zéro",
+          "Reset",
           71.41,
           76.64,
           18.94,
@@ -1587,9 +1587,9 @@
       ]
     ],
     [
-      "Faille",
-      "Roue de portails",
-      "Le cœur attire l’œil et les destinations se rangent sur le pourtour. Compare cette roue avec Grue rouge en petit format.",
+      "Rift",
+      "Portal wheel",
+      "The center draws attention while destinations line the rim. Compare this wheel with Red Crane at game size.",
       5,
       "J",
       2,
@@ -1605,17 +1605,17 @@
         "#edbf80",
         "#270f37"
       ],
-      "Néon arcanique",
+      "Arcane neon",
       [
         [
-          "Château",
+          "Castle",
           24.76,
           28.8,
           20.04,
           20.48
         ],
         [
-          "Fontaine",
+          "Fountain",
           71.92,
           28.8,
           20.04,
@@ -1629,14 +1629,14 @@
           18.62
         ],
         [
-          "Navire",
+          "Ship",
           80.17,
           56.73,
           18.28,
           18.62
         ],
         [
-          "Portail",
+          "Portal",
           48.93,
           73.48,
           40.09,
@@ -1645,9 +1645,9 @@
       ]
     ],
     [
-      "Surchauffe",
-      "Décharge d’énergie",
-      "Chaque segment s’allume avant le grand bouton de droite. Repère la limite où le halo envahit la jauge lorsque le panneau rétrécit.",
+      "Overheat",
+      "Energy release",
+      "Each segment lights before the large button on the right. At what size does the glow overtake the meter?",
       5,
       "I",
       3,
@@ -1663,10 +1663,10 @@
         "#ea3d0d",
         "#2a1617"
       ],
-      "Incandescence",
+      "Incandescent",
       [
         [
-          "Décharge",
+          "Release",
           77.88,
           51.42,
           26.22,
@@ -1675,9 +1675,9 @@
       ]
     ],
     [
-      "Pulsation",
-      "Séquenceur",
-      "Le tempo reste dans sa sphère, les pas de la séquence sur la ligne et le transport en dessous. Observe le coût visuel de ces trois rythmes.",
+      "Pulse",
+      "Sequencer",
+      "The orb sets the tempo, the row shows steps and the bottom controls playback. How easy is it to follow all three at once?",
       5,
       "K",
       1,
@@ -1696,21 +1696,21 @@
       "Ultraviolet",
       [
         [
-          "Précédent",
+          "Previous",
           25.3,
           80.51,
           13.86,
           23.49
         ],
         [
-          "Lecture",
+          "Play",
           45.62,
           80.51,
           18.94,
           27.16
         ],
         [
-          "Suivant",
+          "Next",
           66.41,
           80.51,
           14.32,
@@ -1721,33 +1721,33 @@
   ],
   "sources": [
     [
-      "Blizzard · panneaux et barres d’action",
-      "Comparer la place des portraits, des boutons, des minuteries et du groupe dans le champ de vision. Référence de conception issue de Dragonflight, sans conclusion sur les fonctions de Forever.",
+      "Blizzard · panels and action bars",
+      "Compare portraits, buttons, timers and group placement. This Dragonflight design reference does not establish available features in Forever.",
       "https://worldofwarcraft.blizzard.com/en-us/news/23841481/world-of-warcraft-dragonflight-hud-and-ui-revamp"
     ],
     [
-      "Microsoft · contraste visuel dans les jeux",
-      "Tester les chiffres et les contours des boutons sur un décor clair et un décor sombre. L’essai en gris ne vaut pas audit d’accessibilité.",
+      "Microsoft · visual contrast in games",
+      "Test digits and control edges on bright and dark scenes. A grayscale check covers only part of an accessibility review.",
       "https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/102"
     ],
     [
-      "Microsoft · repères de navigation",
-      "Repérer au clavier la sélection en cours. Comparer les états de repos, de survol, de focus et d’activation.",
+      "Microsoft · navigation cues",
+      "Find your selection with a keyboard. Compare idle, hover, focus and activation states.",
       "https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/114"
     ],
     [
-      "Lightforge Frame · cadres d’unité",
-      "Examiner comment alléger un cadre sans perdre le nom, la ressource ou le portrait du personnage.",
+      "Lightforge Frame · unit frames",
+      "Study how to simplify a frame while keeping the name, resource and character portrait.",
       "https://www.curseforge.com/wow/addons/lightforge-frame"
     ],
     [
-      "Exquisite UI · portraits et groupe",
-      "Distinguer les changements de silhouette et les informations qui méritent de rester présentes en combat.",
+      "Exquisite UI · portraits and parties",
+      "Distinguish changes in silhouette from information players need throughout combat.",
       "https://www.curseforge.com/wow/addons/exquisite-ui-exui/files/10325741"
     ],
     [
-      "The Neon Museum · lumière et lisibilité",
-      "Comparer l’épaisseur du trait et le halo. Vérifier si l’état actif se distingue d’un contour décoratif.",
+      "The Neon Museum · light and legibility",
+      "Compare line weight with glow. Can you tell an active state from a decorative outline?",
       "https://neonmuseum.org/news/what-todays-led-signs-borrow-from-vintage-neon/"
     ]
   ]

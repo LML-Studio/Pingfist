@@ -4,17 +4,17 @@
 
 ## A fist, a glance, a call
 
-[![The chosen interface study, Contre-attaque, with a portrait breaking the frame and angled controls](../docs/media/style-26.png)](../docs/media/style-26.png)
+[![The chosen interface study, Counterattack, with a portrait breaking the frame and angled controls](../docs/media/style-26.png)](../docs/media/style-26.png)
 
-**Study 26, Contre-attaque.** The portrait anchors the panel. The pressure strip leads the eye to the active commands. Its color describes the situation around the player, even when the selected objective is on the other side of the map. The message counter has its own visual space. Heal and Dispel belong to the portrait because they address players nearby.
+**Study 26, Counterattack.** The portrait anchors the panel. The pressure strip leads the eye to the active commands. Its color describes the situation around the player, even when the selected objective is on the other side of the map. The upper corner now counts personal K.O.s. The two-call limit still applies in the background. Heal and Dispel belong to the portrait because they address players nearby.
 
-The early comparison explored illustration styles. The useful question was how fast a player could read the interface. The next gallery compared 40 working panel studies, including ten neon directions. After a recolor failed the player review, each terrain and the surrounding controls were rebuilt from the chosen panel's geometry. The study is a reference for composition. The [current portrait and map](../docs/media/sent.jpg) show what survived play-throughs.
+The early comparison explored illustration styles. The useful question was how fast a player could read the interface. The next gallery compared 40 working panel studies, including ten neon directions. After a recolor failed the player review, each terrain and the surrounding controls were rebuilt from the chosen panel's geometry. The study is a reference for composition. The [current portrait and map](../docs/media/sent.jpg) show the selected base, its actions and the player's own call. A [teammate's alert](../docs/media/arcade.mp4) gets a separate horn card.
 
 ## Review at corner size
 
-1. Hide explanatory text and identify the objectives by silhouette. Compare both factions against the same terrain.
+1. Compare **Studio** and **Game size** on [Arathi](https://lml-studio.github.io/Pingfist/#AB). Identify objectives by silhouette. Compare both factions against the same terrain.
 2. Trace the three approaches on each map in the [route viewer](https://lml-studio.github.io/Pingfist/#relief). Check the elevation change at the mine, the overhead ledge at the tunnel, the sand crossing and the single northern bridge.
-3. Try the compact view over the combat scene. Check nearby actions for overlapping targets. Inspect the preview, cancel, then repeat with the keyboard.
+3. In **Game size**, unlock the layout in **Settings** and drag the portrait to the opposite half of the screen. Lock it with the floating padlock. Fold the panel with the chevrons, move the edge tab vertically and restore it. Check that the map follows the actions without a duplicate footer.
 4. Turn sound and movement off. An accepted call, a refusal and an unknown observation still need distinct readable outcomes.
 
 ## Follow the revisions
