@@ -57,6 +57,12 @@ The first command runs the smoke suite. Both regression modes fail the run on an
 
 [Match and queue tests](../tests/alpha/regressions.lua) · [Field controls](../tests/alpha/field.lua) · [Guide and audio](../tests/alpha/surfaces.lua)
 
+## Check the public sound bank
+
+With FFmpeg on the path, run `python tools/check-audio.py` from a committed revision. The check reads all 12 pairs from Git, using the studio effect for the public K.O. It checks decoded samples for silence and clipping, compares the two durations and measures the quieter copy against the full cue. It never opens an installed recording or plays sound.
+
+The original full K.O. conversion produced 13 samples over full scale on a float decode. Limiting the transient before encoding the public replacement kept all 28,005 samples and left about 0.9 dB of sample headroom. This check cannot establish native mix priority, game volume or perceived loudness.
+
 ## Record field evidence
 
 For each report include the source revision, Forever build, locale, battleground, side, combat state, steps and sanitized result. Begin with [private practice](wiki/First-Call.md). Only check live delivery with consenting teammates. [Field milestone](https://github.com/LML-Studio/Pingfist/milestone/1) · [Report a finding](https://github.com/LML-Studio/Pingfist/issues/new/choose).

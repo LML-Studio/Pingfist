@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PREFIX = "Pingfist/"
 PUBLIC_CUE = "tools/assets/Knockout.ogg"
-CUE_DIGEST = "fac3f4bdedeba353901f6da43e3f94c49fa055b05e307c4c446cedd0f0fa0636"
+CUE_DIGEST = "13c1d986864a48755568692c3388329dd7eaba4177cf4b4fc10aa5ba0b8c78d9"
 
 
 def git(*args):
