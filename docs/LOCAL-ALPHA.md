@@ -1,6 +1,10 @@
-# Pingfist for Forever · 0.1.0-alpha.1
+# Pingfist for Forever · 0.1.0-alpha.2
 
 Private playtest on Forever 1.60.1.71619, Interface 16001. The [browser storyboard](../storyboard/README.md) remains a simulation. The game build can request real chat messages on deliberate clicks. No chat action occurs on login, opening a panel, joining a queue, entering a battleground or scoring a K.O.
+
+## First sign-in and updates
+
+The first quiet sign-in shows a short tutorial and three highlights. **TRY FARM** opens practice without sending anything. Keep **Don't show again for this version** checked to dismiss the card across characters. A different version shows the three new lines only. Uncheck it before closing to bring the card back on the next sign-in. Combat, a match, an invitation and queues have priority. Reopen the tutorial with `/pingfist guide` and the release card with `/pingfist news`.
 
 ## First minute
 
@@ -23,6 +27,8 @@ Private playtest on Forever 1.60.1.71619, Interface 16001. The [browser storyboa
 
 ## Boundaries
 
-The combat signal for nearby pressure samples measurable contacts only. Unknown is a valid reading. It cannot establish complete coverage at 80 yards. Map identifiers, flag events, ownership, availability of authenticated match signals and actual message delivery need native checks. The alpha does not automate carrier targeting, time unobserved pickups, forecast final scores or predict matches to Exalted.
+Hover over the pressure meter or use `/pingfist range` for a private snapshot. **Enable enemy plates** reports a disabled setting without changing it. Friendly nameplates are optional. Allies include you and nearby party or raid members. A plus indicates a lower bound. Blue and pink blocks are separate observed counts capped at four blocks per side, with the numbers above that cap still shown in text. **Seen** counts enemy players with readable living enemy nameplate tokens, regardless of distance. Zero observations do not establish safety.
+
+Only comparable checks can produce a single balance bar. The alpha accepts checked direct distance data up to 80 yards where available. It may instead get a common approximate 40-yard check using group range or known zero-minimum-range spells. The add-on never casts these spells. A group response must be readable and checked. A spell must return a readable boolean for that unit. Instance restrictions, spellbook differences, nameplate range and server visibility may all prevent comparison. The add-on never treats inaccessible contacts as confirmed outside the radius. Map identifiers, flag events, ownership, availability of authenticated match signals and actual message delivery need native checks. The alpha does not automate carrier targeting, time unobserved pickups, forecast final scores or predict matches to Exalted.
 
 The package contains the single [Pingfist runtime](../Pingfist/Pingfist.toc). The supplied voice file is private and excluded from Git. Keep the local package private. See [credits](../NOTICE.md). To stop using the alpha, disable Pingfist. To uninstall, close the client and move only the Pingfist folder out of AddOns. Leave saved variables untouched to preserve preferences.

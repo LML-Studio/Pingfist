@@ -244,12 +244,17 @@ local function status(h,code)
     elseif score then h.score:SetText("|cff6ee6ffA  "..score.alliance.."|r   "..st.."   |cffff79b6H  "..score.horde.."|r")
     elseif code=="WSG" then h.score:SetText("EFC  "..P:FlagState("efc"):upper().."    /    OUR FC  "..P:FlagState("ffc"):upper())
     else h.score:SetText(st.."    /    "..P.mapNames[code]:upper()) end
-    local pressure=not preview and P.pressure
+    local line,hint,pressure,split=P:PressureText()
     local n=0
-    if pressure then n=math.max(1,math.ceil(8*pressure.enemies/(pressure.allies+pressure.enemies))) end
-    h.near:SetText(pressure and ("NEARBY   "..pressure.allies.." vs "..pressure.enemies.."   ~80 yd") or "NEARBY   /   UNKNOWN")
+    if pressure and pressure.enemies>0 then n=math.ceil(8*pressure.enemies/(pressure.allies+pressure.enemies)) end
+    h.near:SetText(line)
+    h.near:SetTextColor(P.rgb(P:EnemyPlatesOff() and C.gold or C.ice))
+    h.details.tip=hint
+    h.details:EnableMouse(P.db.locked)
     for i,seg in ipairs(h.segments) do
-        if i<=n then seg:SetColorTexture(P.rgb(n<4 and C.mint or n<6 and C.gold or "ff425b"))
+        if split and i<=4 and i<=split.allies then seg:SetColorTexture(P.rgb(C.ice))
+        elseif split and i>=5 and i-4<=split.plates then seg:SetColorTexture(P.rgb(C.rose))
+        elseif i<=n then seg:SetColorTexture(P.rgb(n<4 and C.mint or n<6 and C.gold or "ff425b"))
         else seg:SetColorTexture(.20,.10,.29,1) end
     end
     resetBudget()
@@ -326,8 +331,12 @@ function P:InitBoard()
     icon(285,20,3,"Settings",function() P:Config() end)
     icon(313,20,4,"Hide panel",function() P:Close() end)
     h.near=label(h,"",80,54,149,16,12,C.ice,"LEFT")
+    h.details=CreateFrame("Frame",nil,h)
+    at(h.details,80,52,254,18)
+    h.details:SetScript("OnEnter",function(f) P:Tip(f) end)
+    h.details:SetScript("OnLeave",function(f) if GameTooltip:IsOwned(f) then GameTooltip:Hide() end end)
     h.segments={}
-    for i=1,8 do h.segments[i]=art(h,nil,217+(i-1)*14,58,12,7) end
+    for i=1,8 do h.segments[i]=art(h,nil,218+(i-1)*13+(i>4 and 5 or 0),58,11,7) end
     for j,k in ipairs({"heal","dispel"}) do
         local a=icon(9+(j-1)*29,53,4+j,"/say  •  "..self:Describe(k,1),function() send(k) end,j==1 and "Alive" or "Sky")
         a.silent=true
@@ -379,6 +388,7 @@ function P:Collapse(on)
     end
 end
 function P:Open(resume)
+    if self.guide then self.guide:Hide() end
     self:CancelConfirm()
     self:CancelCount()
     self:Place(self.board)
@@ -431,4 +441,5 @@ end
 function P:Reflow()
     for _,f in ipairs({self.board,self.ko,self.config,self.lobby}) do self:Place(f) end
     self:Dock()
+    if self.guide then self:FitGuide() end
 end

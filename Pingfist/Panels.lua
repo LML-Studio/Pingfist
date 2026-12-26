@@ -48,6 +48,7 @@ function P:RefreshConfig()
     f.subtitle:SetShown(not f.resume:IsShown())
 end
 function P:Config()
+    if self.guide then self.guide:Hide() end
     self:CancelConfirm()
     self:CancelCount()
     self:RefreshConfig()
@@ -177,6 +178,7 @@ function P:RefreshLobby()
     l.foot:SetText(("%s    %d draws    /    %d scorecards    /    Best KO  %s"):format(code,r.draws,r.rated,r.rated>0 and r.bestKills or "--"))
 end
 function P:ShowLobby()
+    if self.guide then self.guide:Hide() end
     if self.invited then return end
     lockArt(self.lobby)
     self:Place(self.lobby)
@@ -193,4 +195,151 @@ function P:QueueUpdate(changed)
     end
     self.wasQueued=n>0
     self:RefreshLobby()
+end
+
+-- One compact, account-wide introduction. Opening a guide never sends a call.
+-- Keep exactly three release highlights. The tutorial is independent of them.
+local highlights={
+    {"Keys",0,"YOUR LAYOUT","Move the HUD and K.O. separately."},
+    {"Moves",1,"NEARBY","Read enemy plates and nearby allies."},
+    {"KO0",nil,"PRIVATE K.O.","Your own finish, with a voice cue."},
+}
+local function mark(f)
+    f.check.glyph:SetShown(f.suppress)
+    f.check:Paint(f.suppress and "Alive" or "Plate")
+end
+function P:FitGuide()
+    local f=self.guide
+    f:SetScale(math.min(1,(UIParent:GetHeight()-14)/f:GetHeight(),(UIParent:GetWidth()-14)/f:GetWidth()))
+end
+function P:GuideBlocked()
+    local inInstance,kind=IsInInstance()
+    return InCombatLockdown() or (inInstance and (kind=="pvp" or kind=="arena")) or self.mapCode or self.invited or #self.queues>0 or not self.db.locked
+end
+function P:GuideCheck()
+    local f=self.guide
+    if not f then return end
+    if self:GuideBlocked() and f:IsShown() then
+        f.interrupted=true
+        f:Hide()
+        return
+    end
+    if not self.entered or not f.pending or f:IsShown() or self:GuideBlocked()
+        or self.config:IsShown() or self.lobby:IsShown() or self.board:IsShown() then return end
+    self:ShowGuide(not PingfistWelcomeDB.tourSeen or PingfistWelcomeDB.replayTour==self.version,false)
+end
+function P:ShowGuide(tour,manual)
+    if self:GuideBlocked() then
+        if manual then self:Print("Lock your layout and leave combat, queues and battlegrounds to open this guide.") end
+        return
+    end
+    local f=self.guide
+    if not f then return end
+    self:CancelConfirm()
+    self:CancelCount()
+    self:ClearEffects()
+    self.config:Hide()
+    self.lobby:Hide()
+    f.tour=not not tour
+    f.interrupted=false
+    f.suppress=PingfistWelcomeDB.remind~=self.version
+    f.intro:SetShown(f.tour)
+    local y=f.tour and 203 or 84
+    f:SetSize(416,y+237)
+    f.back:SetSize(396,y+207)
+    at(f.news,0,y,416,232)
+    P.tile(f.portrait,self.horde and "WSGH" or "WSGA")
+    f.head:SetText(tour and "WELCOME TO PINGFIST" or "FRESH MOVES")
+    f.sub:SetText("PvP BATTLEGROUNDS     /     "..self.version)
+    f.try:SetShown(f.tour)
+    f.dismiss.title:SetText(tour and "GOT IT" or "LET'S GO")
+    at(f.dismiss,f.tour and 27 or 119,168,177,43)
+    mark(f)
+    self:FitGuide()
+    f:Show()
+    f:Raise()
+end
+function P:InitGuide()
+    if type(PingfistWelcomeDB)~="table" then PingfistWelcomeDB={} end
+    local db=PingfistWelcomeDB
+    if self.db.welcome and db.tourSeen==nil then db.tourSeen=true end
+    local f=CreateFrame("Frame","PingfistWelcome",UIParent)
+    self.guide=f
+    f:Hide()
+    f:SetSize(416,440)
+    f:SetPoint("CENTER",UIParent,"CENTER")
+    f:SetFrameStrata("DIALOG")
+    f:SetFrameLevel(50)
+    f:EnableMouse(true)
+    f:SetClampedToScreen(true)
+    table.insert(UISpecialFrames,"PingfistWelcome")
+    f.pending=db.version~=self.version or db.remind==self.version
+    f.back=art(f,nil,10,18,396,411,"BACKGROUND")
+    f.back:SetColorTexture(.066,.024,.112,.975)
+    art(f,"Portrait",-5,2,426,79)
+    f.portrait=art(f,"WSGA",3,-9,91,91)
+    f.head=label(f,"",98,12,268,36,27,C.gold,"LEFT")
+    f.sub=label(f,"",98,45,255,21,15,nil,"LEFT")
+    f.close=button(f,361,25,32,32,"","Close",function() f:Hide() end,"Plate"):Glyph("Keys",4,20)
+    local g=CreateFrame("Frame",nil,f)
+    f.intro=g
+    at(g,0,82,416,120)
+    label(g,"MAKE YOUR FIRST CALL",29,0,351,24,19,C.ice,"LEFT")
+    for i,line in ipairs({"Pick a base on the map and hit INC.",
+        "Choose support, then the enemy count.",
+        "Practice is private. LIVE uses chat."}) do
+        local y=25+(i-1)*28
+        art(g,"Key",29,y,32,25)
+        label(g,tostring(i),29,y,32,25,17,C.dark)
+        label(g,line,69,y,321,24,16,nil,"LEFT")
+    end
+    local n=CreateFrame("Frame",nil,f)
+    f.news=n
+    label(n,"WHAT'S NEW",30,0,210,22,18,C.rose,"LEFT")
+    for i,row in ipairs(highlights) do
+        local y=26+(i-1)*32
+        local box=art(n,"Plate",23,y,370,32)
+        box:SetAlpha(.92)
+        local icon=art(n,nil,34,y+5,22,22)
+        if not row[2] then at(icon,30,y+6,30,18) end
+        P.tile(icon,row[1],row[2])
+        label(n,row[3],62,y+1,99,28,15,C.gold,"LEFT")
+        label(n,row[4],164,y+1,221,28,14,nil,"LEFT")
+    end
+    local function flip()
+        f.suppress=not f.suppress
+        mark(f)
+    end
+    f.check=button(n,32,133,25,25,"","Only show new releases",flip,"Alive",18):Glyph("Moves",7,18)
+    local caption=button(n,64,131,312,29,"Don't show again for this version","Uncheck to see it again at login",flip,false,15)
+    caption.title:SetJustifyH("LEFT")
+    local edge=art(n,nil,16,224,384,2)
+    edge:SetColorTexture(.85,.17,.62,.88)
+    f.dismiss=button(n,27,168,177,43,"","Close",function() f:Hide() end,"Key",21)
+    f.try=button(n,207,168,181,43,"TRY FARM","Practice without chat",function()
+        f:Hide()
+        P:Preview("AB")
+    end,"Hot",21)
+    f:SetScript("OnHide",function()
+        if f.interrupted then f.interrupted=false return end
+        if f.tour then db.tourSeen=true end
+        db.version=P.version
+        db.remind,db.replayTour=nil,nil
+        if not f.suppress then
+            db.remind=P.version
+            if f.tour then db.replayTour=P.version end
+        end
+        f.pending=false
+    end)
+    f:RegisterEvent("PLAYER_ENTERING_WORLD")
+    f:RegisterEvent("PLAYER_REGEN_DISABLED")
+    f:RegisterEvent("PLAYER_REGEN_ENABLED")
+    f:SetScript("OnEvent",function(_,event)
+        if event=="PLAYER_ENTERING_WORLD" then P.entered=true end
+        if event=="PLAYER_REGEN_DISABLED" then
+            if f:IsShown() then f.interrupted=true f:Hide() end
+        else
+            C_Timer.After(0,function() P:GuideCheck() end)
+        end
+    end)
 end

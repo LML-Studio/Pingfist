@@ -228,6 +228,10 @@ local function command(text)
     local cmd, extra = text:lower():match("^%s*(%S*)%s*(.-)%s*$")
     if cmd == "" then P:Toggle()
     elseif cmd == "config" then P:Config()
+    elseif cmd == "guide" or cmd == "news" then P:ShowGuide(cmd=="guide",true)
+    elseif cmd == "range" then
+        local title,detail=P:PressureText()
+        P:Print(title.."    /    "..detail)
     elseif cmd == "ko" then P:TestKO()
     elseif cmd == "reset" then P:Reset()
     elseif cmd == "lock" or cmd == "unlock" then P:SetLocked(cmd == "lock")
@@ -239,7 +243,7 @@ local function command(text)
     elseif cmd == "test" and (extra == "" or extra == "ab" or extra == "wsg" or extra == "ds" or extra == "av") then
         P:Preview(extra == "" and "AB" or extra:upper())
     else
-        P:Print(slash .. "  config | lock | unlock | reset | icon | ko | test [AB, WSG, DS, AV]")
+        P:Print(slash .. "  config | guide | news | range | lock | unlock | reset | icon | ko | test [AB, WSG, DS, AV]")
     end
 end
 

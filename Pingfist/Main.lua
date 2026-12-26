@@ -4,6 +4,7 @@ local previous,previousWarmup
 
 function P:OnSignals()
     local code=self.mapCode
+    if self.guide and self.guide:IsShown() then self:GuideCheck() end
     if code~=previous then
         self:ClearEffects()
         self:CancelCount()
@@ -24,6 +25,7 @@ function P:OnSignals()
     end
     self:Refresh()
     self:QueueUpdate()
+    if self.guide and self.guide.pending and not self.guide:IsShown() then self:GuideCheck() end
     if self.config:IsShown() then self:RefreshConfig() end
 end
 
@@ -38,10 +40,7 @@ local function login()
     P:InitIntegration()
     P:RefreshConfig()
     if not P.db.locked then P:Open() end
-    if not P.db.welcome then
-        P.db.welcome=true
-        P:Print(P.slash and ("Alpha   /   "..P.slash.." test AB for practice, "..P.slash.." ko for your sound.") or "Open Options > AddOns > Pingfist for practice.")
-    end
+    P:InitGuide()
 end
 
 bus:RegisterEvent("PLAYER_LOGIN")

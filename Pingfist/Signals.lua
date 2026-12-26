@@ -182,51 +182,150 @@ local function queues()
     return changed
 end
 
--- A detected contact is not proof of full enemy coverage. Never infer safety
--- from an empty set, mix a spell range with yards or add a target twice.
-local function within80(token)
-    local sq, valid = read(UnitDistanceSquared, token)
-    if valid == true and number(sq) and sq > 0 then return sq <= 6400 end
+-- A plate is an observation, not proof of a distance or a clear area.
+-- No frame scans, friendly nameplates, targets, casts or settings changes.
+local function setting(key)
+    return read(C_CVar and C_CVar.GetCVar or GetCVar, key)
 end
-local function pressure()
-    if not P.mapCode or P.preparing or P.completed or not UnitDistanceSquared
-        or read(UnitIsDeadOrGhost,"player") ~= false then return nil end
-    local allies, enemies = 1, 0
-    for n=1,40 do
-        local unit = "nameplate"..n
-        local exists = read(UnitExists,unit)
-        if exists == nil then return nil end
-        if exists then
-            local player = read(UnitIsPlayer, unit)
-            if player == nil then return nil end
-            if player then
-                local enemy = read(UnitIsEnemy,"player",unit)
-                local gone = read(UnitIsDeadOrGhost,unit)
-                if enemy == nil or gone == nil then return nil end
-                if enemy and not gone then
-                    local near = within80(unit)
-                    if near == nil then return nil end
-                    if near then enemies = enemies+1 end
+function P:EnemyPlatesOff()
+    for _,key in ipairs({"nameplateShowEnemies","nameplateShowEnemyPlayers"}) do
+        local v=setting(key)
+        if v=="0" or v==0 or v==false then return true end
+    end
+    return false
+end
+
+-- Pick learned, targeted, zero-minimum 40 yd spells as optional yes/no
+-- probes. Spell range may differ from a geometric measurement. Never cast.
+local probes
+local function learnProbes()
+    if probes or read(InCombatLockdown) then return end
+    local b,s=C_SpellBook,C_Spell
+    local bank=Enum and Enum.SpellBookSpellBank and Enum.SpellBookSpellBank.Player
+    if not (b and s and bank and s.IsSpellInRange) then return end
+    local lines=read(b.GetNumSpellBookSkillLines)
+    if not count(lines) or lines==0 then return end
+    probes={}
+    local left=320
+    for i=1,math.min(lines,20) do
+        local line=read(b.GetSpellBookSkillLineInfo,i)
+        local off,n=get(line,"itemIndexOffset"),get(line,"numSpellBookItems")
+        if count(off) and count(n) then
+            for slot=off+1,off+math.min(left,n) do
+                left=left-1
+                local item=read(b.GetSpellBookItemInfo,slot,bank)
+                local id=get(item,"spellID")
+                if count(id) and id>0 and get(item,"isPassive")~=true and read(s.SpellHasRange,id)==true then
+                    local info=read(s.GetSpellInfo,id)
+                    if get(info,"minRange")==0 and get(info,"maxRange")==40 then
+                        if read(s.IsSpellHelpful,id)==true then probes.friend=probes.friend or id end
+                        if read(s.IsSpellHarmful,id)==true then probes.enemy=probes.enemy or id end
+                    end
                 end
+                if left==0 or probes.friend and probes.enemy then return end
             end
         end
     end
-    if enemies == 0 then return nil end
-    local raid, size = read(IsInRaid), read(GetNumGroupMembers)
-    if raid == nil or not count(size) or size < 2 or size > 40 then return nil end
-    for n=1,raid and size or size-1 do
-        local unit = (raid and "raid" or "party")..n
-        if not read(UnitExists,unit) then return nil end
-        local me = read(UnitIsUnit,unit,"player")
-        local online, gone = read(UnitIsConnected,unit), read(UnitIsDeadOrGhost,unit)
-        if me == nil or online == nil or gone == nil then return nil end
-        if not me and online and not gone then
-            local near = within80(unit)
-            if near == nil then return nil end
-            if near then allies = allies+1 end
+end
+local function contacts()
+    return {seen=0,direct=0,near=0,checked=0,short=0,missing=false}
+end
+local function observe(row,unit,limit,ally)
+    row.seen=row.seen+1
+    local sq,valid=read(UnitDistanceSquared,unit)
+    if valid==true and number(sq) and sq>0 then
+        row.direct=row.direct+1
+        if sq<=limit*limit then row.near=row.near+1 end
+        row.checked=row.checked+1
+        if sq<=1600 then row.short=row.short+1 end
+        return
+    end
+    local near,checked
+    if ally then near,checked=read(UnitInRange,unit) end
+    if checked~=true or type(near)~="boolean" then
+        local id=probes and probes[ally and "friend" or "enemy"]
+        near=nil
+        if id and C_Spell then near=read(C_Spell.IsSpellInRange,id,unit) end
+        if type(near)=="boolean" then row.spell=true end
+    else row.group=true end
+    if type(near)=="boolean" then
+        row.checked=row.checked+1
+        if near then row.short=row.short+1 end
+    end
+end
+local function measureGroup(a,limit)
+    local cat=LE_PARTY_CATEGORY_INSTANCE
+    local raid,n
+    if cat and read(IsInGroup,cat)==true then
+        raid,n=read(IsInRaid,cat),read(GetNumGroupMembers,cat)
+    else
+        raid,n=read(IsInRaid),read(GetNumGroupMembers)
+    end
+    if type(raid)~="boolean" or not count(n) or n<1 or n>(raid and 40 or 5) then a.missing=true return end
+    local selfSeen=not raid
+    for i=1,raid and n or n-1 do
+        local unit=(raid and "raid" or "party")..i
+        local me=read(UnitIsUnit,unit,"player")
+        if me==true then selfSeen=true
+        elseif me==nil or read(UnitExists,unit)~=true then a.missing=true
+        else
+            local online,dead=read(UnitIsConnected,unit),read(UnitIsDeadOrGhost,unit)
+            if online==true and dead==false then observe(a,unit,limit,true)
+            elseif online~=false and dead~=true then a.missing=true end
         end
     end
-    return {allies=allies,enemies=enemies,range=80,observed=true}
+    if not selfSeen then a.missing=true end
+end
+local function pressure()
+    if not P.mapCode or P.preparing or P.completed or read(UnitIsDeadOrGhost,"player")~=false then return nil end
+    if P:EnemyPlatesOff() then return {mode="off"} end
+    learnProbes()
+    local radius=tonumber((setting("nameplateMaxDistance")))
+    local limit=number(radius) and radius>=1 and math.min(80,math.floor(radius)) or 80
+    local e,a=contacts(),contacts()
+    for i=1,40 do
+        local u="nameplate"..i
+        local exists=read(UnitExists,u)
+        if exists==true then
+            local player=read(UnitIsPlayer,u)
+            if player==true then
+                local hostile,dead=read(UnitIsEnemy,"player",u),read(UnitIsDeadOrGhost,u)
+                if hostile==true and dead==false then observe(e,u,limit,false)
+                elseif hostile~=false and dead~=true then e.missing=true end
+            elseif player==nil then e.missing=true end
+        elseif exists==nil then e.missing=true end
+    end
+    measureGroup(a,limit)
+    local r={mode="split",plates=e.seen,partialEnemy=e.missing,partialAlly=a.missing or a.checked<a.seen,
+        allies=1+a.short,enemies=e.seen,source=a.group and "group" or a.spell and "spell" or "distance",
+        checked=a.checked,group=a.seen,spell=e.spell or a.spell}
+    if not e.missing and not a.missing and e.seen>0 then
+        if e.direct==e.seen and a.direct==a.seen then
+            r.mode,r.range,r.allies,r.enemies="direct",limit,1+a.near,e.near
+        elseif limit>=40 and e.checked==e.seen and a.checked==a.seen then
+            r.mode,r.range,r.enemies="approx",40,e.short
+        end
+    end
+    return r
+end
+function P:PressureText()
+    local r=self.pressure
+    if self:EnemyPlatesOff() then
+        return "Enable enemy plates","Enable enemy nameplates in Options. Friendly plates can stay off."
+    end
+    if self:IsPreview() then return "NEARBY   /   PRACTICE","Pressure uses live battleground contacts only." end
+    if not r or r.mode=="off" then return "NEARBY   /   UNKNOWN","No current contact sample." end
+    if r.range then
+        local units=(r.mode=="approx" and "~" or "")..r.range.." yd"
+        local label=("A %d   /   E %d    %s"):format(r.allies,r.enemies,units)
+        local method=r.mode=="direct" and "checked distances" or r.spell and "spell / group estimates" or "group range estimate"
+        return label,("Allies include you. Enemy plates only. %s, %s."):format(units,method),r
+    end
+    local foes=r.plates==0 and (r.partialEnemy and "?" or "0") or r.plates..(r.partialEnemy and "+" or "")
+    local allies=r.allies..(r.partialAlly and "+" or "")
+    local label=("A %s ~40 yd   /   E %s seen"):format(allies,foes)
+    local hint=("You + nearby teammates (%s/%s checked, %s). %s enemy plates."):format(r.checked,r.group,r.checked==0 and "no reading" or r.source,foes)
+    return label,hint.." Separate counts (4+ per side). No balance estimate.",nil,r
 end
 
 local function scoreText(id)
@@ -277,6 +376,7 @@ local function refresh(force)
     P.horde, P.teamKnown = side == "Horde", known
     if code ~= P.mapCode then newMatch(code); changed = true end
     if code and not P.completed then
+        learnProbes()
         local now = GetTime()
         local phase = read(C_PvP and C_PvP.GetActiveMatchState)
         -- A reload into the results screen must not record the same result again.
@@ -292,9 +392,13 @@ local function refresh(force)
             P.scores, changed = nextScore, true
         end
         if not lastSample or now - lastSample >= 1.9 or warmup or P.completed then
-            local old, current = P.pressure, pressure()
-            if (old == nil) ~= (current == nil) or old and current and
-                (old.allies ~= current.allies or old.enemies ~= current.enemies) then changed = true end
+            local current=pressure()
+            local old=P.pressure
+            if (old==nil)~=(current==nil) then changed=true
+            elseif current then
+                for k,v in pairs(current) do if old[k]~=v then changed=true break end end
+                if old.range~=current.range or old.spell~=current.spell then changed=true end
+            end
             P.pressure, lastSample = current, now
         end
     end
@@ -314,6 +418,17 @@ local function dispatch(_, event, first, second)
     elseif event == "PLAYER_ENTERING_WORLD" then
         loading = false
     elseif loading then return
+    elseif event == "SPELLS_CHANGED" then
+        probes=nil
+        return
+    elseif event == "CVAR_UPDATE" then
+        local key=plain(first)
+        if type(key)~="string" then return end
+        key=key:lower()
+        if key~="nameplateshowenemies" and key~="nameplateshowenemyplayers" and key~="nameplatemaxdistance" then return end
+        lastSample=nil
+        refresh(true)
+        return
     elseif event == "PARTY_KILL" then
         personalHit(first, second)
         return
@@ -352,7 +467,7 @@ function P:InitSignals()
     for _, event in ipairs({"PLAYER_ENTERING_WORLD","PLAYER_LEAVING_WORLD","ZONE_CHANGED_NEW_AREA","LOADING_SCREEN_DISABLED",
         "UPDATE_BATTLEFIELD_STATUS","PVP_MATCH_STATE_CHANGED","PVP_MATCH_ACTIVE","START_TIMER",
         "PVP_MATCH_COMPLETE","UPDATE_BATTLEFIELD_SCORE","PARTY_KILL","PLAYER_DEAD",
-        "PLAYER_ALIVE","PLAYER_UNGHOST","UPDATE_FACTION"}) do
+        "PLAYER_ALIVE","PLAYER_UNGHOST","UPDATE_FACTION","CVAR_UPDATE","SPELLS_CHANGED"}) do
         pcall(frame.RegisterEvent,frame,event)
     end
     frame:SetScript("OnEvent",dispatch)
