@@ -1,6 +1,8 @@
 # Pingfist storyboard audit
 
-**Current status** · Use the [Alpha.7 review register](V1-REVIEW.md) for changes, offline evidence and remaining checks across all 35 original reports. Each outstanding check has an owner. Compare the latest [battleground controls](wiki/Battlegrounds.md) and [audio options](wiki/Arcade-and-Layout.md) with the [field checklist](PLAYTEST.md).
+**Alpha.10 update** · The tables below preserve the original comparison. The [current field guide](wiki/Battlegrounds.md) covers the site index, pickup notes, score details, two timed Warsong observations and Heading mode. Mouse hints live on hover. The portrait and action strip now lead into the map. Arathi uses named local zones with an explicit pin and fallback, while [team alerts](wiki/Controls.md) have a separate live delivery check.
+
+**Current status** · Use the [current review register](V1-REVIEW.md) for changes, offline evidence and remaining checks across all 35 original reports. Each outstanding check has an owner. Compare the latest [battleground controls](wiki/Battlegrounds.md) and [audio options](wiki/Arcade-and-Layout.md) with the [field checklist](PLAYTEST.md).
 
 ## Original alpha.4 comparison
 

@@ -1,10 +1,10 @@
-// Atelier 11. All effects stay local. A single sound is chosen for each completed action.
+// Studio 11. All effects stay local. A single sound is chosen for each completed action.
 const catalog={
- TapA:['Clic A','keys'],TapB:['Clic B','keys'],TapC:['Clic C','keys'],Focus:['Ciblage','keys'],
- Call:['Appel','calls'],Shield:['Aide','calls'],Blocked:['Refus','calls'],Mend:['Heal','calls'],Cleanse:['Dispel','calls'],
- Knockout:['Killing blow','ko'],Double:['Double','ko'],Surge:['Série','ko']
+ TapA:['Tap A','keys'],TapB:['Tap B','keys'],TapC:['Tap C','keys'],Focus:['Aim','keys'],
+ Charge:['Charge','calls'],Call:['Call','calls'],Shield:['Warhorn','calls'],Blocked:['Blocked','calls'],Mend:['Heal','calls'],Cleanse:['Dispel','calls'],
+ Knockout:['Killing blow','ko'],Double:['Double','ko'],Surge:['Streak','ko']
 };
-const mixNames={keys:'Interface',calls:'Appels tactiques',ko:'Coups décisifs'};
+const mixNames={keys:'Interface',calls:'Tactical calls',ko:'Killing blows'};
 const mix={keys:limit(prefs.keys,0,1,.53),calls:limit(prefs.calls,0,1,.9),ko:limit(prefs.ko,0,1,.82)};
 let arcadeOn=prefs.arcade!==false,ambient=prefs.ambient!==false,bubbles=prefs.bubbles!==false;
 let stamp=0,ac=null,master=null,activeCues={},nextPlay={},niceTry=false,lastCall=-1e6,lastKO=-1e6;
@@ -24,7 +24,7 @@ function unlock(){
    master=ac.createGain();master.gain.value=volume;master.connect(ac.destination);
    for(const k in mix){bus[k]=ac.createGain();bus[k].gain.value=mix[k];bus[k].connect(master)}
    for(const name in catalog){
-    const bytes=Uint8Array.from(atob(fxBank[name]),c=>c.charCodeAt(0));
+    const bytes=Uint8Array.from(atob(fxBank[name==='Charge'?'Call':name]),c=>c.charCodeAt(0));
     buffers[name]=ac.decodeAudioData(bytes.buffer).catch(()=>null)
    }
   }catch{ac=null;return}
@@ -61,8 +61,12 @@ function play(name){
  }
  const group=catalog[name]?.[1];if(!group||!mix[group])return;
  unlock();
- if(!ac||!buffers[name]){if(!niceTry)toast('Audio indisponible. Les repères visuels restent actifs.');niceTry=true;return}
+ if(!ac||!buffers[name]){if(!niceTry)toast('Audio unavailable. Visual cues are still on.');niceTry=true;return}
  const when=performance.now();
+ if(name==='Shield'||name==='Charge'){
+  if(when<field.gate){if($('#mixNotice'))$('#mixNotice').textContent='Tactical sound ready in '+Math.ceil((field.gate-when)/1000)+'s';return}
+  field.gate=when+5000
+ }
  if(group==='ko'&&when-lastKO<175)return;
  if(group==='ko')lastKO=when;
  if(group==='calls')lastCall=when;
@@ -70,7 +74,7 @@ function play(name){
  const seq=nextPlay[group];
  buffers[name].then(data=>{
   if(seq!==nextPlay[group]||quiet||document.hidden||!mix[group]||!volume)return;
-  if(!data){if(!niceTry)toast('Son non décodé.');niceTry=true;return}
+  if(!data){if(!niceTry)toast('Could not decode sound.');niceTry=true;return}
   const src=ac.createBufferSource(),gain=ac.createGain(),t=ac.currentTime;
   src.buffer=data;
   const level=({TapB:1.38,Blocked:.68,Shield:.86,Surge:.86})[name]||1;
@@ -144,7 +148,7 @@ function clearStamp(){
 function fitStamp(stamp){
  const w=stamp.getBoundingClientRect().width;
  const cx=innerWidth/2,cy=innerHeight/2;
- const avoid=all('#rig button,#receipt,.charges,#koBalloon,#top,#bottom,.miniTop,.recovery,.launcher')
+ const avoid=all('#rig button,.heatMark,.edgeGrip,#allyAlert,#callSpeech,#koBalloon,#top,#bottom,.miniTop,.recovery,.launcher')
    .map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height);
  let best=Infinity, fit;
  for(const scale of [.66,.56,.46,.38,.31,.24]){
@@ -180,30 +184,30 @@ function showStamp(tier){
  stamp.innerHTML=koDrawing;
  koStamp=stamp;
  document.body.append(stamp);
- if(!bubbles)fitStamp(stamp);
+ if(!bubbles||fieldSpeaking())fitStamp(stamp);
  koExpiry=setTimeout(clearStamp,koDuration*1000);
 }
 
 function audioMenu(){
  const check=(id,ok,label)=>'<label><input type="checkbox" id="'+id+'" '+(ok?'checked':'')+'> '+label+'</label>';
  const slider=(k,val,label)=>'<label>'+label+' <output>'+Math.round(val*100)+' %</output><input id="'+k+'" type="range" min="0" max="100" value="'+Math.round(val*100)+'"></label>';
- return h('Mixage',check('sound',!quiet,'Activer le son')+slider('volume',volume,'Volume général')+
- '<p class="explain" id="mixNotice" role="status">Le survol reste silencieux. Un appel atténue la célébration.</p>')+
+ return h('Mixer',check('sound',!quiet,'Enable sound')+slider('volume',volume,'Master volume')+
+ '<p class="explain" id="mixNotice" role="status">Silent hover. Warhorn and Charge share a five-second cooldown. The storyboard uses public effects.</p>')+
  Object.keys(mix).map(g=>h(mixNames[g],slider('mix-'+g,mix[g],'Volume')+
- line(Object.entries(catalog).filter(([,v])=>v[1]===g).map(([name,v])=>b('listen',name,svg('sound')+v[0],'','Écouter · '+v[0])).join('')))).join('')+
- h('Animations','<div class="selector"><label for="koDuration">K.O. au centre</label><select id="koDuration">'+
- [0,3,4,5].map(sec=>'<option value="'+sec+'" '+(sec===koDuration?'selected':'')+'>'+(sec?sec+' s':'Masqué')+'</option>').join('')+
- '</select></div>'+check('bubbles',bubbles,'Bulle personnelle pour les coups décisifs')+check('arcade',arcadeOn,'Éclats et impacts')+check('ambient',ambient,'Flammes, bonus et reflets')+check('quiet',mutedMotion,'Réduire les mouvements')+
- help('La touche K simule un coup décisif privé. Répète-la dans les quatre secondes pour la série. Sans appel ni changement du score. Les animations respectent aussi les préférences du système.')+
- line(b('tryko',0,'Essayer sur la carte','go')+(m===3?'':b('tryfire',0,'Simuler un Berserker prêt'))))+
- line(b('close',0,'Retour au terrain'))
+ line(Object.entries(catalog).filter(([,v])=>v[1]===g).map(([name,v])=>b('listen',name,svg('sound')+v[0],'','Listen · '+v[0])).join('')))).join('')+
+ h('Animations','<div class="selector"><label for="koDuration">Center K.O.</label><select id="koDuration">'+
+ [0,3,4,5].map(sec=>'<option value="'+sec+'" '+(sec===koDuration?'selected':'')+'>'+(sec?sec+' s':'Off')+'</option>').join('')+
+ '</select></div>'+check('bubbles',bubbles,'Portrait bubbles for calls and K.O.s')+check('arcade',arcadeOn,'Sparks and impacts')+check('ambient',ambient,'Flames, pickups and glints')+check('quiet',mutedMotion,'Reduce motion')+
+ help('Press K to try a private K.O. Press again within four seconds to start a streak. This demo sends no chat and leaves match scores alone. System motion preferences apply.')+
+ line(b('tryko',0,'Try on map','go')+(m===3?'':b('tryfire',0,'Show a ready Berserker buff'))))+
+ line(b('close',0,'Back to map'))
 }
 function previewCue(name){
  if(!Object.hasOwn(catalog,name))return;
  if(quiet||!volume||!mix[catalog[name][1]]){
-  const label=$('#mixNotice');if(label)label.textContent='Son coupé ou volume à zéro. Vérifie le mixage.';return
+  const label=$('#mixNotice');if(label)label.textContent='Sound is muted or volume is at zero. Check the mixer.';return
  }
- if($('#mixNotice'))$('#mixNotice').textContent=catalog[name][0]+' · écoute locale';
+ if($('#mixNotice'))$('#mixNotice').textContent=catalog[name][0]+' · preview';
  play(name)
 }
 const mediaReduce=matchMedia('(prefers-reduced-motion: reduce)');
@@ -261,7 +265,7 @@ function readyBonus(){
  sheet.close();adjust(true);
  const target=$('[data-tick="'+i+'"]')?.parentElement;
  if(target){const r=target.getBoundingClientRect();sparks(r.left+r.width*.5,r.top+r.height*.35,12,'#ff8c09',.85)}
- toast('Berserker disponible · simulation')
+ toast('Berserker ready · simulation')
 }
 
 // The scoreboard, Nearby Pressure and the shared chat quota never generate a celebration.
@@ -275,7 +279,7 @@ const turns=[0,0,0];
 let comboAt=-1e6,comboCount=0,kTimer,kBubble=null;
 const kBadge='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 0L2 9H7L5 16L15 6H9Z"/></svg>';
 function koButton(){
- return b('ko',0,kBadge+'<span>KO</span>','testKO','Simuler un Killing Blow · K','aria-keyshortcuts="K" '+(prepare>Date.now()||mode&&!active?'disabled':''))
+ return b('ko',0,kBadge+'<span>KO</span>','testKO','Test a killing blow · K','aria-keyshortcuts="K" '+(prepare>Date.now()||!fieldVisible()?'disabled':''))
 }
 function endKo(reset=false){
  clearTimeout(kTimer);kBubble?.remove();kBubble=null;
@@ -310,16 +314,16 @@ function placeKo(){
  if(koStamp)fitStamp(koStamp);
 }
 function knockout(){
- if(document.hidden||sheet.open||qBoard.open||prepare||fan||mode&&!active||holding?.drag)return;
+ if(document.hidden||sheet.open||qBoard.open||prepare||fan||!fieldVisible()||holding?.drag)return;
  const now=performance.now();
  comboCount=now-comboAt<4000?comboCount+1:1;comboAt=now;
  const tier=Math.min(2,comboCount-1);
  const lines=[quips.concat([regional[m]]),doubles,runs][tier],idx=turns[tier]++%lines.length;
  const [a,z]=lines[idx],tag=['Killing blow','Double KO','Combo ×'+comboCount][tier];
- endKo(false);
+ endKo(false);fieldHit();accent($('.visual .face'),'heroHit');
  play(['Knockout','Double','Surge'][tier]);
  showStamp(tier);
- if(!bubbles)return;
+ if(!bubbles||fieldSpeaking())return;
  const el=document.createElement('div');kBubble=el;
  el.id='koBalloon';el.className='level'+tier;el.setAttribute('role','status');
  el.innerHTML='<div class="koArt"><div class="koShell"><i>'+kBadge+tag+'</i><span>'+a+'</span><strong>'+z+'</strong><em>'+(tier===0?'!!':tier===1?'×2':'×'+comboCount)+'</em></div></div>';

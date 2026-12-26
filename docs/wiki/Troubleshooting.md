@@ -14,6 +14,9 @@
 | No one saw my call | Check practice, match phase, selected side, charge availability and group eligibility. No automatic retry. Verify with one consenting recipient. |
 | Carrier request asks again | If the flag is unknown, recheck the observation. A drop or return blocks it. A fresh input is required after three seconds. |
 | No nearby balance | [Check the observation method](Nearby-Pressure.md). Friendly plates can stay off. |
+| No teammate banner | First try `/pingfist alert` with the panel expanded and locked. Check both players' Team alerts, instance group and match phase. The client may restrict logged messages even when ordinary chat works. |
+| Wrong base at Arathi | Check the label above the action keys. Choose the base directly to pin it. Click the name to follow recognized local readings. Last and Default do not establish proximity. |
+| Missing padlock | While locked the multiplier occupies the corner. Right-click the minimap fist and choose Unlock Layout. If HUD is off, enable it first. |
 | No K.O. or sound | Lock the board, enable a duration, check the SFX channel and try `/pingfist ko`. The developer kit has an effect only. Restricted attribution may suppress a live reaction. |
 | Queue report or final score seems wrong | Use **VIEW STATS** and compare the native scoreboard. [Field checks](https://github.com/LML-Studio/Pingfist/blob/main/docs/qa.md) |
 

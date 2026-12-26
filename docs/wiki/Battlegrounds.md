@@ -32,7 +32,18 @@ Click the map title for **Map index**. Choosing a name changes the selection pri
 
 ![Farm and the four other positions around the two approaches to Blacksmith](../media/alpha/Farm.png)
 
-Stables, Mine, Farm and Lumber Mill form the perimeter. Two branches cross the bridges to Blacksmith. Select a base for the large controls or use its adjacent icons. [Practice the twelve-and-two call](First-Call.md).
+Stables, Mine, Farm and Lumber Mill form the perimeter. Two branches cross the bridges to Blacksmith. The strip above the actions shows where the next call will go. The target and the Nearby gauge can describe different places.
+
+| Label | Which objective receives the call? |
+| --- | --- |
+| **Local** | A recognized base from the game’s subzone or minimap text. Distance to the nearest flag is unknown. |
+| **Selected** | Pick a map point, shortcut or index entry to keep calling that base as you move. Click the name above the keys to follow the local base again. Practice uses manual selection. |
+| **Last** | Between bases, when readings conflict or when data is hidden, the last known target stays visible. |
+| **Default** | No local reading or prior choice. Verify the starting objective before calling. |
+
+[Follow Stables](../media/alpha/LocalBase.png) · [Keep Farm selected](../media/alpha/Pinned.png)
+
+Changing or losing an automatic target cancels pending input. Check the new label and click again. A local reading cannot replace an explicit selection. [Practice the twelve-and-two call](First-Call.md).
 
 | Ownership reading | Actions at Arathi and the outer Darkspear bases |
 | --- | --- |

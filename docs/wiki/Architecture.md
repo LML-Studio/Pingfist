@@ -14,6 +14,9 @@ flowchart TD
     Rules -->|Allowed| Channel{"Eligible destination?"}
     Channel -->|No| Feedback
     Channel -->|Yes| Attempt["One request, one live charge, no automatic retry"]
+    Attempt -->|Eligible team call| Relay["Optional logged group message"]
+    Relay --> Roster["Check sender, map, phase, freshness and rate"]
+    Roster -->|Valid| Banner["Transient horn alert with no reply"]
 ```
 
 The diagram describes the decision boundaries. A request can still be rejected by the client. The HUD and send path both check preparation. An active phase or current match-active signal is required for ordinary calls. An expired clock, an unreadable phase on entry or an ending phase cannot authorize a send. [Timing checks](https://github.com/LML-Studio/Pingfist/issues/12).
@@ -35,6 +38,7 @@ The diagram describes the decision boundaries. A request can still be rejected b
 | [Dashboard](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Dashboard.lua) | Four report views, ticket selection, mini clock, independent drag and size, isolated demo and motion |
 | [Panels](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Panels.lua) | Settings, lobby, tutorial and update highlights |
 | [Integration](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Integration.lua) | One minimap launcher, recovery commands and native Settings |
+| [Alerts](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Alerts.lua) | Optional team channel checks, payload validation and transient alerts |
 | [Main](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Main.lua) | Initialization and synchronization between surfaces |
 
 **Persistent scope** · `PingfistWelcomeDB` stores account-wide guide state. `PingfistDB` stores character preferences, anchors, aggregate results and the last 64 detailed results for each supported map. The current session keeps at most 256 rows in memory. [Data coverage](Queue.md). Character greeting text is read for display. Temporary queues, cooldowns and recent-victim deduplication stay in memory. Inputs from restricted APIs can be absent. Use the [pressure interpretation guide](Nearby-Pressure.md).

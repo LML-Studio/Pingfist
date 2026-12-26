@@ -2,7 +2,7 @@
 
 **[Play in a browser](https://lml-studio.github.io/Pingfist/#AB)** · [First call](../docs/wiki/First-Call.md) · [Controls](../docs/wiki/Controls.md) · [Build and test](../CONTRIBUTING.md)
 
-This is an interactive browser preview of Pingfist for WoW Forever. It needs no login, client files or game connection. The French review tools preserve the original workshop. Tactical messages are in English. Every in-game action and every match is simulated.
+This is an interactive browser preview of Pingfist for WoW Forever. It needs no login, client files or game connection. The review tools, match scenarios, captions and calls are in English. Imported notes keep their original text. Every in-game action and every match is simulated.
 
 ## Try it offline
 
@@ -18,13 +18,24 @@ Open `storyboard/dist/offline/index.html` in a modern desktop browser. Keep the 
 
 | Preview | Try this |
 | --- | --- |
-| [Farm](https://lml-studio.github.io/Pingfist/#AB) | INC → Renforts 2 → Annoncer. Check for **Farm - 12 incoming, send 2!** |
+| [Farm](https://lml-studio.github.io/Pingfist/#AB) | INC → Send help 2 → Call exact. Check for **Farm - 12 incoming, send 2!** |
 | [Warsong](https://lml-studio.github.io/Pingfist/#WSG) | Hover ToT, then use each mouse button. Change the simulated flag state. |
 | [Darkspear](https://lml-studio.github.io/Pingfist/#DS) | Compare the two bridges with the central crossing. Inspect each flag action. |
-| [Alterac](https://lml-studio.github.io/Pingfist/#AV) | Locate Relief Hut. Try a site by its name and by its symbol. |
-| [Queues](https://lml-studio.github.io/Pingfist/#queue) | Add four queues, then simulate one invitation. |
-| [Design studies](https://lml-studio.github.io/Pingfist/#styles) | Compare study 26 in the small and large formats. |
+| [Alterac](https://lml-studio.github.io/Pingfist/#AV) | Locate Relief Hut. Pick a site by name, then click its symbol. The actions under the portrait follow the selected site. |
+| [Queues](https://lml-studio.github.io/Pingfist/#queue) | Choose **+ Queue** → **All 4 BGs**, then **Simulate invite**. Restore from the clock to see three waits. |
+| [Design studies](https://lml-studio.github.io/Pingfist/#styles) | Compare study 26, Counterattack, with another panel. |
 | [Name archive](https://lml-studio.github.io/Pingfist/#names) | Inspect why the shortlist led to Pingfist. The shortlist is historical. |
+
+## Review the panel
+
+In **Studio**, compare the portrait and the map side by side. Switch to **Game size** to see the action row under the portrait and the map beneath it. The objective above the actions can change while **Nearby pressure** stays with the player.
+
+- Press **A** for a simulated allied alert. Press **K** to see the K.O. counter change at five and ten.
+- Open **Settings** → **Unlock layout**. Drag the portrait between screen halves, lock it with the floating padlock, then fold the panel. The tab stays on its edge and slides vertically.
+- In **Settings**, choose **Customize 25 calls** to edit a message. In **Sound & effects**, adjust the three volume groups or reduce motion. All audio samples use public studio effects.
+- Open **Fieldbook** → **Routes** to try a terrain overlay, or **My notes** to export your review.
+
+[Complete browser guide](../docs/wiki/Storyboard.md) · [Portrait and alert demo](../docs/media/arcade.mp4) · [Queue demo](../docs/media/queue.mp4)
 
 Preferences and design notes are local to the browser and origin. File and web copies have separate storage. Keep your exported review private. Do not import untrusted files. No review is automatically posted to GitHub.
 

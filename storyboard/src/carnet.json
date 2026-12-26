@@ -1,272 +1,276 @@
 {
   "maps": [
     {
-      "title": "Les niveaux du goulet",
+      "title": "Levels of Warsong Gulch",
       "slug": "warsong-gulch",
-      "aspect": "La Horde est en haut. Le plan fourni montre l’Alliance en haut. Le dessin a donc pivoté de 180°, sans effet miroir.",
-      "intro": "Depuis la terrasse de l’Alliance, l’entrée basse est cachée derrière le talus. Le dessus du tunnel reste à l’air libre, au niveau de la clôture. La galerie remonte vers la salle du drapeau.",
+      "aspect": "Horde is at the top. The supplied reference put Alliance at the top, so the drawing rotates 180° without mirroring the terrain.",
+      "intro": "From the Alliance terrace, the embankment hides the lower entrance. The top of the tunnel runs outdoors along the fence. The tunnel itself climbs to the flag room.",
       "trace": [
         [
-          "Rampe et parvis",
-          "Chaque rampe forme une seule courbe. Au sud, elle passe entre la hutte Berserker et la base, longe la clôture et rejoint le cimetière.",
+          "Ramp and courtyard",
+          "Each ramp follows a single curve. At the south base it runs between the Berserker Hut and the base, follows the fence and reaches the graveyard.",
           "M104 108L394 108C550 95 553 157 413 188 M496 492L206 492C50 505 47 443 187 412"
         ],
         [
-          "Tunnel en montée",
-          "Le trajet souterrain est en pointillé. Au sud, l’entrée basse est masquée par le relief. Seul le tracé de lecture révèle la montée depuis le pied de la base. Il s’arrête avant le milieu.",
+          "Uphill tunnel",
+          "The dotted line reveals the climb from the foot of the base. Terrain hides the lower entrance on the south side. The tunnel stops short of midfield.",
           "M299 190V95 M299 410V505"
         ],
         [
-          "Dessus du tunnel",
-          "La clôture traverse le parvis à l’air libre. Un joueur sur le dessus du tunnel peut y être signalé sans conduire ses alliés à l’intérieur.",
+          "Top of Tunnel",
+          "The fence crosses the open courtyard. Mark a carrier on the roof of the tunnel without sending teammates inside.",
           "M212 140H386 M214 460H388"
         ]
       ],
-      "limit": "Les deux entrées basses restent séparées du milieu. On signale une observation, sans pistage automatique.",
+      "limit": "Neither lower entrance reaches midfield. A sighting records a single observation. There is no automatic tracking.",
       "refs": [
         [
-          "Forever · emplacements des bonus et lexique",
+          "Forever · pickup locations and terminology",
           "https://www.wowhead.com/forever/guide/pvp/warsong-gulch-overview-guide"
         ],
         [
-          "Classic · vues des deux rampes, de la clôture et des entrées",
+          "Classic · both ramps, the fence and the tunnel mouths",
           "https://www.wowhead.com/classic/guide/classic-wow-warsong-gulch-advanced-map-strategies-wsg"
         ],
         [
-          "John Staats · création des deux bases",
+          "John Staats · designing both bases",
           "https://www.wowhead.com/classic/news/making-warsong-gulch-learn-more-on-classic-development-in-the-wow-diary-286918"
         ],
         [
-          "ArchiveCraft · niveaux et sens de la pente",
+          "ArchiveCraft · elevation and slope direction",
           "https://archivecraft.com/townhall/world/interactive-maps/warsong-gulch/"
         ],
         [
-          "Vidéo à consulter · entrée à Silverwing",
+          "Video reference · entering Silverwing",
           "https://www.youtube.com/watch?v=bHAnJiRcTwg&t=225s"
         ],
         [
-          "Repères au sol · feuille et crâne",
+          "Ground markers · leaf and skull",
           "https://warcraft.wiki.gg/wiki/Battleground"
         ],
         [
-          "Effet Berserking · Forever",
+          "Berserking buff · Forever",
           "https://www.wowhead.com/forever/spell=23505/berserking"
         ],
         [
-          "Effet Restoration · Forever",
+          "Restoration buff · Forever",
           "https://www.wowhead.com/forever/spell=23493/restoration"
         ],
         [
-          "WSGForever · identification des deux porteurs",
+          "WSGForever · identifying both carriers",
           "https://github.com/lichuu/WSGForever/blob/main/Carriers.lua#L35-L100"
         ],
         [
-          "WSGForever · reprise de drapeau pendant le combat",
+          "WSGForever · flag pickup during combat",
           "https://www.curseforge.com/wow/addons/wsgforever/files/10516383"
         ],
         [
-          "Forever · action de ciblage sécurisée",
+          "Forever · secure targeting action",
           "https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_FrameXML/SecureTemplates.lua#L473-L486"
         ]
       ],
       "ref": "art/gulch.svg",
       "revisions": [
-        "La première version donnait le ton artistique. Elle oubliait deux huttes et confondait les côtés de la rampe et du cimetière.",
-        "Les quatre huttes et les deux cimetières sont rétablis. La route doit encore passer devant la base, au-dessus du tunnel.",
-        "Le relief revient, mais la bouche basse de l’Alliance apparaît à tort face au joueur. Les lacets et les troncs surchargent le milieu.",
-        "Une courbe en C, une seule souche et quatre grandes huttes. Deux séries de huit lieux et le milieu. Salle, étage et toit sont distincts. Deux commandes séparent la galerie de son dessus.",
-        "Préserver la lisibilité de la V4. À la prochaine reconstruction, mieux intégrer la courbe de la rampe à la terrasse de l’Alliance. La V5 conserve le terrain existant.",
-        "Les 40 études d’interface remplacent les essais de peinture. Le joueur retient Contre-attaque, panneau 26.",
-        "Deux terrasses et deux triplets de boutons. Le tunnel sud est caché. Le chemin en C se prolonge sur le parvis jusqu’au cimetière.",
-        "Deux panoramas séparés, terrasses et touches de hauteur. La rampe et le dessus du tunnel sont des cibles distinctes.",
-        "Deux portraits de faction, Heal et Dispel intégrés au portrait, pression locale et recharge séparées.",
-        "Gauche sur un lieu pour l’EFC, droit pour soutenir notre FC. Aucun changement de porteur à faire. Deux commandes de ciblage indépendantes gardent les appels disponibles. Un drapeau à la base, au sol ou incertain bloque le geste associé."
+        "The first drawing set the style but missed two huts and swapped the ramp and graveyard.",
+        "All four huts and both graveyards returned. The road still needed to cross the front of the base above the tunnel.",
+        "The relief returned, but the Alliance entrance faced the player. Switchbacks and large tree trunks cluttered midfield.",
+        "One C-shaped bend, a single stump and four large huts. Each side has eight locations, plus a shared midfield. The flag room, second floor and roof are distinct. Tunnel and ToT use separate buttons.",
+        "V5 kept the V4 terrain. Preserve its clarity and connect the Alliance ramp to the terrace more naturally on the next redraw.",
+        "Forty interface studies replaced the painting studies. Panel 26, Counterattack, set the visual direction.",
+        "Two terraces and two sets of three controls. The southern tunnel is hidden. The C-shaped road crosses the courtyard to the graveyard.",
+        "Separate views of each terrace use height markers. The ramp and ToT remain distinct targets.",
+        "Both factions have portraits with integrated Heal and Dispel. Nearby pressure and the call cooldown are independent.",
+        "Left-click a location for the enemy carrier. Right-click to support ours. Two separate targeting shortcuts leave both reports available. Flags at base, on the ground or in an unknown state block the corresponding report in the storyboard.",
+        "Group the actions under the portrait and give Nearby more room. Keep the map at the bottom. Show hints on hover and brief alerts for allied calls."
       ],
-      "brief": "Horde en haut, Alliance en bas. Rampe Alliance à gauche, cimetière à droite. Lecture inverse au nord. Les deux rampes reviennent vers le milieu par une seule courbe. Hutte Berserker du côté de la rampe, régénération du côté du cimetière. Bâtiment elfe violet vu de dos. Aucune porte noire au sud ni galerie sous le milieu. En haut, une seule ouverture au pied du mur. Le crâne et la feuille représentent les bonus au sol. Clic gauche pour l’EFC et clic droit pour Our FC, directement sur le repère. ToT désigne le dessus du tunnel. Préserver la lisibilité de la V4. À la prochaine reconstruction, mieux intégrer la courbe de la rampe à la terrasse de l’Alliance. La V5 conserve le terrain existant.",
-      "next": "Vérifier la lecture de la clôture, du passage caché et des deux rampes à la taille de jeu."
+      "brief": "Horde north, Alliance south. Put the Alliance ramp on the left and graveyard on the right, reversed in the north. Draw a single bend from each ramp toward midfield. Put the Berserker Hut by the ramp and Restoration Hut by the graveyard. Show the back of the purple elven building. Keep the southern entrance out of sight. Draw a single opening at the foot of the northern wall. Use a skull and leaf for the two pickups.",
+      "next": "Test the fence, hidden passage and both ramps at game size. Can a teammate tell Tunnel and ToT apart on the first click?"
     },
     {
-      "title": "La crête et la carrière",
+      "title": "The ridge and the quarry",
       "slug": "arathi-basin",
-      "aspect": "Le nord est en haut. La route Stables–Mine passe au nord de la forge. La liaison Lumber Mill–Farm passe au sud.",
-      "intro": "La scierie domine le bassin et la mine s’enfonce dans une cuvette. La route de la crête passe nettement au-dessus du fond de la carrière. Deux ponts desservent la forge.",
+      "aspect": "North is up. The Stables to Mine road passes north of Blacksmith. The Lumber Mill to Farm road passes south.",
+      "intro": "Lumber Mill overlooks the basin. Mine sits deep in a quarry below the ridge road. Two bridges lead to Blacksmith.",
       "trace": [
         [
-          "Boucle des quatre bases",
-          "Stables, Mine, Farm, Lumber Mill, puis retour à Stables. Un seul trait relie chaque paire voisine.",
+          "Four-base loop",
+          "Stables, Mine, Farm, Lumber Mill and back to Stables. A single line connects each neighboring pair.",
           "M126 126C185 118 240 139 303 139C369 139 414 140 480 156C395 230 397 355 468 438C415 439 369 446 320 446C244 446 187 449 120 432C71 345 72 221 126 126Z"
         ],
         [
-          "Deux ponts à Blacksmith",
-          "Au nord, quitter la route Stables–Mine au pont. Au sud, quitter la route Lumber Mill–Farm au second pont. Les deux chemins se terminent à la forge.",
+          "Two bridges to Blacksmith",
+          "Turn off the Stables to Mine road at the north bridge. Turn off the Lumber Mill to Farm road at the south bridge. Both paths end at Blacksmith.",
           "M303 139L295 231Q293 257 288 288M320 446L313 359Q310 323 288 288"
         ],
         [
           "Mine → Farm",
-          "Le chemin de la rive est relie directement Mine à Farm. La crête sépare la carrière du bassin.",
+          "The east bank path links Mine and Farm directly. The ridge separates the quarry from the basin.",
           "M480 156C395 230 397 355 468 438"
         ]
       ],
-      "limit": "La carrière est en contrebas. Les dénivelés sont schématiques. Les deux ponts de la forge ne donnent pas une distance mesurée.",
+      "limit": "The quarry lies below the road. Elevation and bridge lengths are schematic.",
       "refs": [
         [
-          "Forever · cinq objectifs et carte",
+          "Forever · five objectives and map",
           "https://www.wowhead.com/forever/guide/pvp/arathi-basin-overview-guide"
         ],
         [
-          "Classic · plateau de la scierie et mine en retrait",
+          "Classic · Lumber Mill plateau and recessed mine",
           "https://us.millenium.gg/guide/13926.html"
         ],
         [
-          "Classic · positions, hauteurs et départs",
+          "Classic · positions, elevation and starting points",
           "https://www.icy-veins.com/wow-classic/arathi-basin-pvp-battleground-guide"
         ],
         [
-          "Vue du plateau · figure 2, étude de Cambridge",
+          "The plateau · Cambridge study, figure 2",
           "https://www.cst.cam.ac.uk/techreports/UCAM-CL-TR-809.pdf#page=28"
         ],
         [
-          "Blacksmith · ponts nord et sud",
+          "Blacksmith · north and south bridges",
           "https://warcraft.wiki.gg/wiki/Blacksmith_%28Arathi_Basin%29"
         ],
         [
-          "Étude visuelle · remaster de 2019 par Sara Wons",
+          "Visual study · Sara Wons, 2019 remaster",
           "https://saralwons.artstation.com/projects/baDJrE"
         ]
       ],
       "ref": "art/basin.svg",
       "revisions": [
-        "Garder les détails qui identifient une base, comme le cheval à l’étable et la vache à la ferme. Les ponts et les routes étaient mal distribués.",
-        "La boucle extérieure rejoint les quatre bases, avec des accès vers la forge.",
-        "La forge sur son île et la scierie haute fonctionnent. La mine doit être beaucoup plus basse que la route. Alléger le réalisme.",
-        "Cinq sites lisibles sur un contour découpé, deux ponts et une grande carrière encaissée. Une seule rangée de symboles suit l’état de chaque base.",
-        "Le décompte précis ralentit la décision. Quatre tranches manuelles remplacent les quinze nombres. Garder le nombre exact en option et les renforts indépendants.",
-        "Les 40 études d’interface remplacent les essais de peinture. Le joueur retient Contre-attaque, panneau 26.",
-        "La route longe la carrière en crête. Deux ponts rejoignent l’île. Le nombre exact reste disponible en plus des quatre tranches.",
-        "Les cinq lieux deviennent des emblèmes. Le chemin côté carrière reste sur la crête et deux ponts courts mènent à la forge.",
-        "Arathi · La boucle extérieure relie les quatre bases sans diagonale ni doublon. Chaque pont rejoint sa route par un seul embranchement en T."
+        "The horse at Stables and the cow at Farm gave the bases recognizable silhouettes. The bridges and roads still needed work.",
+        "An outer loop connected the four bases, with roads to Blacksmith.",
+        "The central island and raised Lumber Mill worked. Mine needed to sit lower. Reduce realistic surface detail.",
+        "Five sites stand out against a cutout silhouette with two bridges and a deep quarry. The row of actions follows base ownership.",
+        "Four manual ranges replaced fifteen buttons to make estimates faster. Exact counts remain optional. Reinforcement requests are independent.",
+        "Forty interface studies replaced the painting studies. Panel 26, Counterattack, set the visual direction.",
+        "The road follows the ridge above the quarry. Two bridges reach the island. All four ranges and exact counts are available.",
+        "Emblems identify the five locations. The quarry road stays high and two short bridges lead to Blacksmith.",
+        "The four outer bases form a loop without diagonals or repeated lines. Each bridge meets its road at one T-junction.",
+        "Group the actions under the portrait and give Nearby more room. Keep the map at the bottom. Show hints on hover and brief alerts for allied calls."
       ],
-      "brief": "Étable au nord-ouest, mine au nord-est, ferme au sud-est et scierie au sud-ouest. Conserver l’îlot central avec le four et deux ponts courts au nord et au sud. Relier chaque base extérieure à ses deux voisines. Les seuls embranchements mènent à la forge en passant par les ponts. Conserver la crête à l’est du bassin. Faire lire la rupture de pente sans texte. Aucun pont ajouté. Le décompte précis ralentit la décision. Quatre tranches manuelles remplacent les quinze nombres. Garder le nombre exact en option et les renforts indépendants.",
-      "next": "À Farm, comparer l’appel 10+ et deux renforts avec l’appel exact 12 et deux renforts. Aux seuils 5 et 10, choisir librement l’une des deux tranches qui se recouvrent."
+      "brief": "Stables northwest, Mine northeast, Farm southeast and Lumber Mill southwest. Preserve the central island, furnace and two short bridges to the north and south. Connect each outer base to both neighbors. Only the bridge approaches branch off toward Blacksmith. Make the drop below the eastern ridge visible without a label. Avoid extra bridges.",
+      "next": "At Farm, compare 10+ incoming with two defenders requested against exactly 12 incoming with the same request. At 5 and 10, either overlapping range should be available."
     },
     {
-      "title": "Trois passages entre les deux rives",
+      "title": "Three crossings between two shores",
       "slug": "darkspear-islands",
-      "aspect": "La carte fournie comprend une grande étendue de mer. L’étude agrandit l’île en conservant le nord en haut et le drapeau sur le sable.",
-      "intro": "Le milieu est une langue de sable entre deux ponts de bois. L’épave au nord et le camp au sud partagent l’axe ouest. La tour et les ruines encadrent le pont à l’est.",
+      "aspect": "The reference includes a wide stretch of sea. This study crops closer with north up and the flag on the sand.",
+      "intro": "A narrow sandbar runs between two wooden bridges. Shipwreck Cove and Camp share the west lane. The tower and Ruins flank the eastern crossing.",
       "trace": [
         [
-          "Le milieu à pied",
-          "Le sable relie les deux rives au niveau de l’eau. Le drapeau se trouve sur ce passage étroit. Deux sentiers rejoignent les pentes des départs.",
+          "Walk through mid",
+          "The sand joins both shores at water level. The flag sits on this narrow crossing. Two paths climb toward the starting slopes.",
           "M298 62L300 532"
         ],
         [
-          "Deux ponts latéraux",
-          "Côté ouest, on passe de l’épave à la hutte troll. Côté est, le pont descend du tertre de la tour vers la plage des ruines.",
+          "Outer bridges",
+          "The west bridge connects the wreck to the troll hut. The east bridge descends from the tower mound to the beach at Ruins.",
           "M114 144L103 300 114 456 M486 144L497 300 486 456"
         ],
         [
-          "Quatre sites, deux départs",
-          "Les routes relient les deux objectifs de chaque rive. Les portes au nord et au sud marquent les départs.",
+          "Four bases, two starts",
+          "Roads link the two objectives along each shore. The northern and southern gates mark the starts.",
           "M114 144L300 60 486 144M114 456L300 540 486 456"
         ]
       ],
-      "limit": "L’emplacement des bonus est indicatif. Aucun délai de réapparition n’est certifié.",
+      "limit": "Pickup positions are approximate. Respawn intervals still need confirmation.",
       "refs": [
         [
-          "Blizzard · objectifs et vues du champ de bataille",
+          "Blizzard · objectives and battlefield views",
           "https://news.blizzard.com/en-gb/article/24307308/battle-for-the-darkspear-islands-in-world-of-warcraft-forever"
         ],
         [
-          "Galerie · vue aérienne, ponts et littoral",
+          "Gallery · aerial view, bridges and shoreline",
           "https://wowforeverinfo.com/guides/darkspear-islands/"
         ],
         [
-          "Hearthproof · relevé du relief, section 02",
+          "Hearthproof · terrain study, section 02",
           "https://hearthproof.com/battlegrounds/darkspear-islands/"
         ],
         [
-          "1MW · points et coordonnées de bêta",
+          "1MW · beta locations and coordinates",
           "https://1mw.io/en/pvp/battlegrounds/darkspear-islands"
         ]
       ],
       "ref": "art/isles.svg",
       "revisions": [
-        "Le drapeau flottait sur une île. Les quatre bases et les deux départs devaient retrouver leur place.",
-        "Rétablir la bande de sable traversante et les deux ponts de bois. Les rives doivent rester continues.",
-        "Les trois passages sont présents mais les commandes flottent, surtout à l’ouest. Deux minuteries manquent.",
-        "Les commandes suivent deux axes et deux rangées. Les quatre minuteries se règlent séparément. Les trois appels centraux se lisent de gauche à droite.",
-        "Les deux bonus du nord sont à gauche de la route et ceux du sud à droite. Les crânes sont près des accès. Les feuilles se rapprochent du rivage sur la terre ferme.",
-        "Les 40 études d’interface remplacent les essais de peinture. Le joueur retient Contre-attaque, panneau 26.",
-        "Les bonus se lisent directement sur les rives. Les quatre icônes se règlent séparément. Les trois consignes se retrouvent sur le sable.",
-        "Trois touches sur le sable central. Îles reliées par des ponts extérieurs. Les quatre observations de bonus sont indépendantes."
+        "The flag floated on an island. Four bases and two starting areas needed repositioning.",
+        "Restore the continuous sandbar and two wooden bridges. Keep the shorelines intact.",
+        "All three crossings appeared. Controls drifted away from the terrain, especially to the west, and two timers were missing.",
+        "The controls lined up with the two lanes and two shores. Four timers work independently. The three central actions read left to right.",
+        "Both northern pickups sit left of the road. Both southern pickups sit right. Skulls sit near each entrance and leaves sit on land near the water.",
+        "Forty interface studies replaced the painting studies. Panel 26, Counterattack, set the visual direction.",
+        "Shoreline icons show the four independent pickups. Three directions sit on the sand.",
+        "Three buttons on the central sandbar, two bridges on the outside and four separate pickup observations.",
+        "Group the actions under the portrait and give Nearby more room. Keep the map at the bottom. Show hints on hover and brief alerts for allied calls."
       ],
-      "brief": "Épave nord-ouest et ruines sud-est au ras de l’eau. Tour nord-est et camp sud-ouest surélevés. Chemins entre les bases de chaque rive. Drapeau sur du sable continu, encadré de deux ponts aux extrémités raccordées. Départs nord et sud en retrait. Aucune île satellite. Une régénération et un Berserker par rive, sans déduire de durée d’une autre carte. Les deux bonus du nord sont à gauche de la route et ceux du sud à droite. Les crânes sont près des accès. Les feuilles se rapprochent du rivage sur la terre ferme.",
-      "next": "Activer un bonus au nord et garder le même type inconnu au sud. Tester la croix, le drapeau puis la coche pour temporiser, reprendre le milieu et capturer."
+      "brief": "Draw the northwest wreck and southeast ruins at water level. Raise the northeast tower and southwest camp above them. Connect the bases on each shore. Place the flag on unbroken sand between two bridges that reach the shore at both ends. Set the starts back to the north and south. Avoid detached islands. Show one Restoration and one Berserker pickup per shore. Do not infer timing from other battlegrounds.",
+      "next": "Set a northern pickup timer and leave its southern counterpart unknown. Test the cross, flag and check mark in turn to hold, take mid and capture."
     },
     {
-      "title": "Du ravin au village fortifié",
+      "title": "From the ravine to the fortified village",
       "slug": "alterac-valley",
-      "aspect": "Comme sur le plan de référence, Dun Baldar occupe le nord-ouest. Les 21 points interactifs restent sélectionnables sur le terrain et depuis leurs légendes.",
-      "intro": "Le pont du nord franchit le ravin de Dun Baldar. Deux haches croisées repèrent le champ central. Au sud, le fort de Drek est sous les tours jumelles et la hutte de secours termine le trajet.",
+      "aspect": "Dun Baldar occupies the northwest, as on the reference. Select any of the 21 sites on the map or by name.",
+      "intro": "The northern bridge crosses the Dun Baldar ravine. Crossed axes mark the Field of Strife. Drek sits below the twin towers in the south. Relief Hut ends the route.",
       "trace": [
         [
-          "Dun Baldar et Icewing",
-          "Entre le cimetière de Stormpike et les deux bunkers, le pont franchit un ravin. Plus au sud, la route contourne le petit lac puis le bunker surélevé.",
+          "Dun Baldar and Icewing",
+          "The bridge spans a ravine between Stormpike Graveyard and the two bunkers. To the south, the road bends around the pond and the elevated bunker.",
           "M68 48L130 84H268L244 144 324 192"
         ],
         [
-          "Snowfall et le champ ouvert",
-          "Snowfall surplombe le bord ouest. Le milieu doit laisser voir le vide entre les deux fronts. En bas du champ, Galvangar est à gauche de la tour et le cimetière à droite.",
+          "Snowfall and the field",
+          "Snowfall overlooks the western flank. Leave open space between the fronts. At the foot of the field, Galvangar is left of the tower and the graveyard is right.",
           "M324 192L260 234 72 246 188 300 304 312"
         ],
         [
-          "Iceblood vers Frostwolf",
-          "La voie passe à l’ouest du cimetière d’Iceblood, longe Tower Point et descend vers le village. Les mines restent à l’écart, Irondeep au nord-est et Coldtooth au sud-ouest.",
+          "Iceblood to Frostwolf",
+          "The road passes west of Iceblood Graveyard and follows Tower Point downhill to the village. The two mines sit off the road, Irondeep in the northeast and Coldtooth in the southwest.",
           "M92 318L188 300 224 366 292 414 236 468 144 522 204 570"
         ]
       ],
-      "limit": "La position des bâtiments et les distances sont schématiques. Les accès au fort sont simplifiés.",
+      "limit": "Buildings and distances are schematic. Approaches to the fort are simplified.",
       "refs": [
         [
-          "Forever · objectifs, forts, capitaines et mines",
+          "Forever · objectives, forts, captains and mines",
           "https://www.wowhead.com/forever/guide/pvp/alterac-valley-overview-guide"
         ],
         [
-          "Approches des deux forts · captures historiques",
+          "Approaches to both forts · historical screenshots",
           "https://postmasterinterest.blogspot.com/2014/06/wow-analysis-problems-with-alterac.html"
         ],
         [
-          "Passage d’Icewing · relief",
+          "Icewing Pass · terrain",
           "https://warcraft.wiki.gg/wiki/Icewing_Pass"
         ],
         [
-          "Frostwolf · village et pente du fort",
+          "Frostwolf · village and approach to the fort",
           "https://warcraft.wiki.gg/wiki/Frostwolf_Village"
         ],
         [
-          "Visite Classic · Dun Baldar",
+          "Classic tour · Dun Baldar",
           "https://www.youtube.com/watch?v=LLys1Vi3aF4&t=493s"
         ],
         [
-          "Visite Classic · Field of Strife",
+          "Classic tour · Field of Strife",
           "https://www.youtube.com/watch?v=LLys1Vi3aF4&t=3069s"
         ]
       ],
       "ref": "art/pass.svg",
       "revisions": [
-        "Des tours répétitives et trop d’entrées de mine brouillaient le relief.",
-        "La vallée en portrait et les légendes latérales séparent les 21 sites. Irondeep et Coldtooth sont les deux seules mines.",
-        "Garder le pont nord et les deux colonnes. Le centre est trop vide et la hutte est décalée vers la droite.",
-        "Les haches marquent le champ central. Drek apparaît sous les tours et la Relief Hut au bout sud. Les noms restent sur les côtés en grand format et au survol en miniature.",
-        "La V4 est la référence de lisibilité retenue par le joueur. Préserver ses repères, son contour, le pont et la séparation des points. La comparaison des styles reste ouverte.",
-        "Les 40 études d’interface remplacent les essais de peinture. Le joueur retient Contre-attaque, panneau 26.",
-        "Le nouveau dessin présente 21 sites. La hutte termine la route, au sud de Drek. Les mêmes actions suivent la sélection par nom ou sur le dessin.",
-        "Vallée d’encre, vingt et un repères typés et sélection par nom. Les chefs sont distincts des bâtiments."
+        "Repeated towers and extra mine entrances obscured the terrain.",
+        "A vertical valley and two columns of labels separated all 21 sites. Irondeep and Coldtooth are the only mines.",
+        "Keep the northern bridge and both columns. Midfield looked too empty and Relief Hut sat too far right.",
+        "Crossed axes marked midfield. Drek moved below the towers and Relief Hut to the southern tip. Labels stayed along the sides at full size and appeared on hover in compact mode.",
+        "V4 became the benchmark for readability. Preserve its landmarks, silhouette, bridge and spacing through the next design studies.",
+        "Forty interface studies replaced the painting studies. Panel 26, Counterattack, set the visual direction.",
+        "All 21 locations appear on the new map. The road ends at Relief Hut, south of Drek. Selecting by name or on the terrain offers the same actions.",
+        "An inked valley with 21 distinct landmarks and selection by name. Commanders stand out from buildings.",
+        "Group the actions under the portrait and give Nearby more room. Keep the map at the bottom. Show hints on hover and brief alerts for allied calls."
       ],
-      "brief": "Portrait étroit, contour déchiqueté, gros bâtiments typés. Dun Baldar et ses deux bunkers à l’ouest d’un pont de bois sur ravin. Irondeep au nord-est, Coldtooth au sud-ouest. Petit étang et passe d’Icewing, Snowfall à l’ouest du champ de lutte. Une seule composition centrale. Drek sous les tours, plus à gauche que la hutte de secours tout au sud. La V4 est la référence de lisibilité retenue par le joueur. Préserver ses repères, son contour, le pont et la séparation des points. La comparaison des styles reste ouverte.",
-      "next": "Comparer les futurs essais à cette planche sur le décor autour de 350 px, en conservant la lisibilité des clics."
+      "brief": "Use a narrow, irregular silhouette with large, distinct buildings. Dun Baldar and its two bunkers lie west of a wooden bridge over the ravine. Keep Irondeep northeast, Coldtooth southwest, the small pond at Icewing Pass and Snowfall west of the field. Draw one central landmark. Place Drek below the towers, left of the southernmost Relief Hut.",
+      "next": "Compare future designs against this view over a game scene at about 350 px. Check that every button remains easy to identify."
     }
   ],
-  "rules": "À chaque nouvelle génération, repartir d’une feuille blanche. Transmettre les contraintes écrites, les relations entre lieux et les références du joueur. Ne jamais prendre une ancienne peinture comme image de départ. Préserver les archives. Juger les repères en coin d’écran, autour de 350 px, d’abord sans texte, ensuite avec les commandes. Privilégier les grandes silhouettes dessinées, les aplats colorés et les bords transparents. Éviter les grandes étiquettes, les formes rectangulaires opaques, les détails réalistes et les animations qui gênent le clic. L’interface vient se superposer au terrain après sa création."
+  "rules": "Start each new terrain drawing from a blank canvas. Pass on the written requirements, landmarks and player references. Keep earlier paintings in the archive. Review the silhouettes at about 350 px in a corner of the game scene, first without text and then with controls. Favor bold shapes, flat colors and transparent edges. Avoid opaque rectangles, oversized labels, realistic clutter and movement that gets in the way of clicks. Add the controls as a separate layer."
 }

@@ -15,7 +15,7 @@
 | Storage and keybinding | Character `PingfistDB`, account `PingfistWelcomeDB` | Toggle Pingfist, initially unbound |
 | Distribution | `pingfist` candidate slug | No storefront release or reservation |
 
-A compact fist and signal suggest the deliberate gesture. The descriptor prevents confusion with network latency. **Send Two** lives on in the Farm example. **Contre-attaque** is the visual direction. The browser's [identity archive](https://lml-studio.github.io/Pingfist/#names) retains the 36 finalists from 116 candidates.
+A compact fist and signal suggest the deliberate gesture. The descriptor prevents confusion with network latency. **Send Two** lives on in the Farm example. **Counterattack** is the visual direction. The browser's [identity archive](https://lml-studio.github.io/Pingfist/#names) retains the 36 finalists from 116 candidates.
 
 ## Decision trail
 
@@ -28,7 +28,7 @@ A compact fist and signal suggest the deliberate gesture. The descriptor prevent
 | Which route? | Validate approaches and elevation before adding visual details. | A ground-level drawing hid the difference between tunnel and ledge. Paths are qualitative, never range measurements. |
 | How much detail? | Keep transparent cutouts, large objective silhouettes and short icon hints. | The map has to stay usable in the corner. A painted panorama took too much attention. |
 | Which visual system? | Build the panel around the portrait, angled actions and the input result from study 26. | Recoloring an existing map did not change how it read. A new composition worked better. |
-| What does the gauge mean? | Nearby pressure follows the player. Remaining messages have their own counter. | Clicking a remote base does not give vision there. Incomplete range evidence must be visible. |
+| What does the gauge mean? | Nearby pressure follows the player. A blocked call briefly shows its wait. The upper-right multiplier counts personal K.O.s. | Clicking a remote base does not give vision there. Incomplete range evidence must be visible. |
 | Who hears each request? | Team calls, local Say requests and private reactions have separate destinations. | Heal and Dispel are personal. KO reactions never message a team. |
 | What gets automated? | Timers can expire and panels can dismiss. Sending always requires player action. | A simulated queue invitation never accepts a match. A blocked call never retries later. |
 | What about waiting? | Data to review while queued, with independent clocks for up to four simulated slots. | Players asked to compare results, records and reputation. An average cannot promise an invitation. |
@@ -61,3 +61,9 @@ A compact fist and signal suggest the deliberate gesture. The descriptor prevent
 A folded map should leave the player a predictable way back. Its tab uses the nearer vertical edge and keeps a separate height. Changing that height leaves the expanded layout untouched. The report has a separate lock because moving a large queue report should never disarm the tactical panel.
 
 Message templates belong to a character and language. The editor previews text locally. The caller still owns eligibility, side, quota, confirmation and channel. A changed intent cancels a held press. English remains the reference language for defaults and internal identifiers. The [native checklist](PLAYTEST.md) tracks remaining evidence.
+
+## Which base will my call use?
+
+Keep the target visible immediately above the action keys on every map. At Arathi a recognized local subzone can drive those keys. The [map position API](https://warcraft.wiki.gg/wiki/GetPlayerMapPosition) documents an instance restriction. [Subzone-based callouts](https://www.curseforge.com/wow/addons/bgbuttoncallouts) provide a precedent. We still need to verify which names Forever exposes. A stylized map is also a poor distance reference. Use the reported zone name, keep the last target between readings, and allow a deliberate manual selection to win. If the local reading changes during a gesture, discard the gesture.
+
+A teammate running Pingfist may see a temporary banner. Use the logged instance channel for eligible team calls. Leave ordinary chat independent, show no permanent footer and never echo a received report. The [delivery drill](PLAYTEST.md) checks both channels separately.

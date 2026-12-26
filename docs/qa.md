@@ -1,8 +1,14 @@
-# Pingfist regression checks · 0.1.0-alpha.9
+# Pingfist regression checks · 0.1.0-alpha.10
 
 **Thirteen cases fixed in the Lua simulation. Native verification is pending.** The [initial alpha](https://github.com/LML-Studio/Pingfist/tree/1711592f4d5fa42cbe26b14f5218bd061cc1ae22) exposed the first eight cases below. The [review register](V1-REVIEW.md) assigns outstanding field checks to an open review. Never record a simulated send as proof a teammate received anything.
 
 The [storyboard audit](PARITY.md) also names five cases outside those eight checks. The [RC check](roadmap.md) stays separate from normal build checks.
+
+## Compact HUD and incoming calls
+
+- [HUD tests](../tests/alpha/hud10.lua) exercise the action strip, automatic subzones, pinning, lost zone information, changed targets during input and panel recovery.
+- [Alert tests](../tests/alpha/alerts10.lua) use simulated logged messages and party identities. They cover blocked traffic, team filtering, bounded fragments, throttling and a local test.
+- Offline previews use simulated data. Confirm subzone names in each locale and delivery between two consenting clients in the [field checklist](PLAYTEST.md).
 
 ## Speaking portraits and match totals
 

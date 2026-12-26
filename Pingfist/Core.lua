@@ -1,6 +1,6 @@
 local _, P = ...
 P.media = "Interface\\AddOns\\Pingfist\\Media\\"
-P.version = "0.1.0-alpha.9"
+P.version = "0.1.0-alpha.10"
 P.mapNames = { AB="Arathi Basin", WSG="Warsong Gulch", DS="Darkspear Islands", AV="Alterac Valley" }
 P.order = { "WSG", "AB", "DS", "AV" }
 P.ink = { paper="fff5df", dark="160925", gold="ffdf28", ice="5ee6ff", rose="ff7cbb", mint="88ffd7", dim="d1bcdf" }
@@ -28,9 +28,10 @@ function P:LoadDB()
     self:InitLanguage()
     self:InitAudio()
     if db.dockY~=nil then db.dockY=clamp(db.dockY,-.5,.5,nil) end
-    for key,value in pairs({locked=true,reportLocked=true,collapsed=false,auto=true,queue=true,sound=true,voice=true,bubble=true,reduce=false}) do
+    for key,value in pairs({alerts=true,hudEnabled=true,locked=true,reportLocked=true,collapsed=false,auto=true,queue=true,sound=true,voice=true,bubble=true,reduce=false}) do
         if type(db[key])~="boolean" then db[key]=value end
     end
+    if not db.hudEnabled then db.locked=true end
     if not db.locked then db.collapsed=false end
     if db.duration~=0 and db.duration~=4 and db.duration~=5 then db.duration=3 end
     for _,id in ipairs({"board","ko","lobby","settings"}) do
@@ -123,10 +124,10 @@ function P.button(parent,x,y,w,h,txt,tip,click,bg,size)
         s.title:SetShadowOffset(0,0)
         if GameTooltip and GameTooltip:IsOwned(s) then GameTooltip:Hide() end
     end)
-    b:SetScript("OnMouseDown",function(s)
+    b:SetScript("OnMouseDown",function(s,key)
         if P.ClearFocusAction then P:ClearFocusAction() end
         s:SetAlpha(.72)
-        s.press={generation=P.callGeneration,preview=s.intent and s.intent(s),map=P:CurrentMap(),practice=P:IsPreview(),action=s.action,index=s.index,locked=P.db.locked}
+        s.press={key=key,generation=P.callGeneration,preview=s.intent and s.intent(s),map=P:CurrentMap(),practice=P:IsPreview(),action=s.action,index=s.index,locked=P.db.locked}
     end)
     b:SetScript("OnMouseUp",function(s) s:SetAlpha(1) end)
     b:SetScript("OnHide",function(s)
@@ -137,6 +138,7 @@ function P.button(parent,x,y,w,h,txt,tip,click,bg,size)
     b:SetScript("OnClick",function(s,key)
         local p=s.press
         s.press=nil
+        if s.tactical and (not p or p.key~=key) then return end
         if p and (p.cancelled or (s.tactical and p.generation~=P.callGeneration) or (s.intent and p.preview~=s.intent(s))
             or p.locked~=P.db.locked or p.action~=s.action or p.index~=s.index or p.map~=P:CurrentMap() or p.practice~=P:IsPreview()) then return end
         if key~="LeftButton" and not s.right then return end

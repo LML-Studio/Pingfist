@@ -5,104 +5,121 @@ const buttons=(a,items,value)=>line(items.map((t,i)=>bit(a,i,t,i===value)).join(
 const help=s=>'<p class="explain">'+s+'</p>';
 const tabs=(list)=>line(list.map(([id,str])=>bit('open',id,str,tab===id)).join(''));
 const link=(n,href)=>/^https:\/\//.test(href)?`<a target="_blank" rel="noopener noreferrer" href="${esc(href)}">${esc(n)} ↗</a>`:'';
-const topic=()=>names[m]+' • '+(mode?'Coin':'Atelier')+' • 13';
+const topic=()=>names[m]+' • '+(mode?'Game size':'Studio');
+// The first review export used translated labels as keys. Keep the author's
+// text verbatim and recognize those keys in saved and imported notebooks.
+function migrateReview(copy) {
+ const memo=copy.notes;
+ for(const key of Object.keys(memo)){
+   const study=key.match(/^Interface (\d\d) · /);
+   let updated=key;
+   if(study&&styles.items[+study[1]-1])updated=styleNote(+study[1]);
+   else if(/^Identit. • /.test(key))updated=key.replace(/^Identit. • /,'Identity • ');
+   else if(names.some(s=>key.startsWith(s+' • '))&&key.endsWith(' • 13')){
+     updated=key.split(' • ')[0]+' • '+(key.includes(' • Coin • ')?'Game size':'Studio')
+   }
+   if(updated!==key&&!Object.hasOwn(memo,updated)){memo[updated]=memo[key];delete memo[key]}
+ }
+ return copy
+}
 function noteView(){
- return help('Notes pour '+topic())+`<textarea id="memo" maxlength="10000" rows="5" aria-label="Notes" placeholder="Ce qui fonctionne, ce qu’il reste à essayer…">${esc(notes.notes[topic()])}</textarea>`+line(b('export',0,'Exporter la revue','go')+b('import',0,'Importer une copie'))+help('Sauvegarde locale dans ce navigateur. Exporte une copie avant de changer d’appareil ou de déplacer le fichier.')+Object.entries(notes.notes).filter(([k])=>k!==topic()).map(([k,t])=>h(esc(k),'<p class="pre">'+esc(t)+'</p>')).join('')
+ return help('Notes for '+topic())+`<textarea id="memo" maxlength="10000" rows="5" aria-label="Notes" placeholder="What works? What still needs testing?">${esc(notes.notes[topic()])}</textarea>`+line(b('export',0,'Export review','go')+b('import',0,'Import a copy'))+help('Saved in this browser. Export a copy before moving the file or switching devices.')+Object.entries(notes.notes).filter(([k])=>k!==topic()).map(([k,t])=>h(esc(k),'<p class="pre">'+esc(t)+'</p>')).join('')
 }
 function setupView(){
  const point=selected===4&&m===2?0:selected;
- return h('Je joue',buttons('team',teams,side)+line(b('open','nearby','Nearby pressure · effectifs')))+
- (m===1||m===2?h('Contrôle des bases',targets[m].slice(0,m===1?5:4).map((n,i)=>`<div class="selector"><b>${esc(n)}</b><select aria-label="Contrôle de ${esc(n)}" data-base="${i}">${stateNames.map((v,j)=>`<option value="${j}" ${j===controls[m][i]?'selected':''}>${v}</option>`).join('')}</select></div>`).join('')+help('Un point contesté ouvre les quatre commandes. À l’ennemi, seule l’attaque est proposée.')):m===0?h('Porteurs',b('open','flags','Situation des drapeaux','go')):h('Vallée',b('open','sites','Choisir un objectif','go')))+h('Canal fictif',buttons('rights',['Chat du BG','Alerte centrale','Repli chat','Bloqué'],role)+help('Un seul canal par geste. Deux messages en cinq secondes pour les quatre cartes réunies. Heal et Dispel passent uniquement par Dire. Le mode Bloqué simule l’indisponibilité de tous les canaux. Le routage est à vérifier dans Forever.'))+line(b('close',0,'Retour au terrain','go')+b('open','intro','Préparation'))
+ return h('My faction',buttons('team',teams,side)+line(b('open','nearby','Nearby pressure · set counts')))+
+ (m===1||m===2?h('Base control',targets[m].slice(0,m===1?5:4).map((n,i)=>`<div class="selector"><b>${esc(n)}</b><select aria-label="Control of ${esc(n)}" data-base="${i}">${stateNames.map((v,j)=>`<option value="${j}" ${j===controls[m][i]?'selected':''}>${v}</option>`).join('')}</select></div>`).join('')+help('Contested bases offer four actions. Enemy bases offer Attack only.')):m===0?h('Carriers',b('open','flags','Flag status','go')):h('Valley',b('open','sites','Select an objective','go')))+h('Simulated channel',buttons('rights',['BG chat','Raid warning','Chat fallback','Blocked'],role)+help('One channel per action. All maps share two calls per five seconds. Heal and Dispel use Say only. Choose Blocked to simulate channel failure. Channel access still needs testing in Forever.'))+line(b('close',0,'Back to map','go')+b('open','intro','Preparation'))
 }
 function flagView(){
  const match=presets.findIndex(pair=>pair.every((v,i)=>flags[i]===v));
- return h('Drapeaux portés · simulation',buttons('situation',['Les deux','Our FC seul','EFC seul','Aucun','Inconnu'],match))+
+ return h('Flag carriers · simulation',buttons('situation',['Both','Our FC only','EFC only','None','Unknown'],match))+
  [0,1].map(i=>{
-  const r=reports[i],name=i?'Our FC · notre porteur':'EFC · porteur adverse';
-  const field='<div class="selector"><strong>'+(i?'Leur drapeau':'Notre drapeau')+'</strong><select aria-label="'+name+'" data-flag="'+i+'">'+flagStates.map((k,j)=>'<option value="'+j+'" '+(j===flags[i]?'selected':'')+'>'+k+'</option>').join('')+'</select></div>';
-  const last=canReport(i)?r?(r.moving?'En route vers ':'Dernier signalement · ')+spotName(r.i)+' · '+Math.floor((Date.now()-r.at)/1000)+' s au moment de l’ouverture.':'Aucune position signalée.':noCarrier(i)+' · clic bloqué.';
-  return h(name,field+help(last)+line(b('aim',i,svg('target')+' Cibler '+carrierNames[i]+' sans annonce','',canTarget(i)?'Cibler '+carrierNames[i]+' sans annonce':noCarrier(i),canTarget(i)?'':'disabled')))
+  const r=reports[i],name=i?'Our FC · allied carrier':'EFC · enemy carrier';
+  const field='<div class="selector"><strong>'+(i?'Their flag':'Our flag')+'</strong><select aria-label="'+name+'" data-flag="'+i+'">'+flagStates.map((k,j)=>'<option value="'+j+'" '+(j===flags[i]?'selected':'')+'>'+k+'</option>').join('')+'</select></div>';
+  const last=canAttempt(i)?r?(r.moving?'Heading to ':'Last report · ')+spotName(r.i)+' · '+Math.floor((Date.now()-r.at)/1000)+' s ago when opened.':flags[i]===3?'Unknown state. Repeat the same report within three seconds to confirm.':'No sightings yet.':noCarrier(i)+' · Click disabled.';
+  return h(name,field+help(last)+line(b('aim',i,svg('target')+' Target '+carrierNames[i]+' without a call','',canTarget(i)?'Target '+carrierNames[i]+' without a call':noCarrier(i),canTarget(i)?'':'disabled')))
  }).join('')+
- h('Message sur la carte',buttons('direction',['Sur place','En route'],direction)+help('Clic gauche pour signaler l’EFC, clic droit pour soutenir notre FC. Au clavier, Entrée ou Maj + Entrée. Sur écran tactile, touche brièvement ou maintiens une demi-seconde puis relâche.')+
- help('ToT signifie Top of Tunnel, au-dessus de la galerie. Tunnel désigne son intérieur. La Horde reste au nord. Les deux feuilles sont des repères.')+
- help('Le scénario simule les porteurs. Le ciblage et la reconnaissance des reprises en combat restent à valider dans Forever.'))+line(b('close',0,'Retour au terrain','go'))
+ h('Position report',buttons('direction',['At location','Moving'],direction)+help('Left-click to report the enemy carrier or right-click to support ours. Use Enter or Shift + Enter on a keyboard. On a touchscreen, tap or hold for half a second and release.')+
+ help('ToT means Top of Tunnel. Use Tunnel for the passage itself. Horde stays north. Leaves mark restoration huts.')+
+ help('Sightings expire after 30 seconds. These carrier states are simulated. Targeting and changes of carrier in combat still need testing in Forever.'))+line(b('close',0,'Back to map','go'))
 }
 function bonusView(){
  const list=boosts[m],p=list[currentBoost]||list[0];
- return buttons('boost',list.map((o,i)=>o.n+' · '+clockText(o)),currentBoost)+h(esc(p.n),buttons('evidence',['Inconnu','Pris par moi','Estimation','Vu disponible'],p.state)+
- (m===1?line([8,9,10].map((n,i)=>bit('kind',n,move(n)+['Berserker','Régénération','Vitesse'][i],p.icon===n)).join('')):'')+
- (p.state===1||p.state===2?`<div class="selector"><label for="sec">Durée fictive en secondes</label><input id="sec" type="number" value="${p.sec}" min="1" max="600"></div>`+line(b('restart',0,'Lancer le décompte','go')):'')+
- help('Chaque relevé est indépendant. Le symbole ~ indique une estimation. Une fois le délai écoulé, le point revient à « ? » en attendant une observation.'))+line(b('close',0,'Voir sur la carte','go'))
+ return buttons('boost',list.map((o,i)=>o.n+' · '+clockText(o)),currentBoost)+h(esc(p.n),buttons('evidence',['Unknown','I took it','Estimate','Seen ready'],p.state)+
+ (m===1?line([8,9,10].map((n,i)=>bit('kind',n,move(n)+['Berserker','Restoration','Speed'][i],p.icon===n)).join('')):'')+
+ (p.state===1||p.state===2?`<div class="selector"><label for="sec">Simulated seconds</label><input id="sec" type="number" value="${p.sec}" min="1" max="600"></div>`+line(b('restart',0,'Start timer','go')):'')+
+ help('Each pickup has its own timer. A tilde (~) marks an estimate. Once the clock expires, the marker shows “?” until someone checks it again.'))+line(b('close',0,'Show on map','go'))
 }
 function scoreView(){
- if(m===3)return h('Objectifs en cours',line(b('node',5,'Icewing · 1:42')+b('node',11,'Tower Point · 0:35'))+help('Temps fictifs affichés directement sur les deux positions. Pas de projection de score dans la vallée.'))+line(b('open','sites','Les 21 objectifs'))
- const ds=m===2;return h('Score affiché',`<div class="stat">${ds?'940 – 860':'1 430 – 1 290'}</div>`+help('Alliance et Horde · données de démonstration'))+h('Si le contrôle reste stable',buttons('flow',['Stable','En évolution','Inconnu'],forecast)+`<div class="stat">${forecast===2?'-':forecast===1?'Recalcul…':ds?'≈ 2 000 – 1 920 · 8:50':'≈ 2 000 – 1 752 · 3:00'}</div>`+help(forecast?'La projection est suspendue.':(ds?'Deux bases contre deux, sans dépôt futur.':'Trois bases contre deux.')+' Scénario indépendant des changements manuels de la carte. Rythmes et score à valider sur Forever.'))
+ if(m===3)return h('Active objectives',line(b('node',5,'Icewing · 1:42')+b('node',11,'Tower Point · 0:35'))+help('Both sites show sample timers. The valley has no projected score.'))+line(b('open','sites','All 21 objectives'))
+ const ds=m===2;return h('Current score',`<div class="stat">${ds?'940 – 860':'1,430 – 1,290'}</div>`+help('Alliance and Horde · sample data'))+h('If control holds',buttons('flow',['Stable','Changing','Unknown'],forecast)+`<div class="stat">${forecast===2?'-':forecast===1?'Updating…':ds?'≈ 2,000 – 1,920 · 8:50':'≈ 2,000 – 1,752 · 3:00'}</div>`+help(forecast?'Forecast paused.':(ds?'Two bases each, assuming no further flag captures.':'Three bases to two.')+' This scenario runs independently of your base selections. Scoring rates and totals need verification in Forever.'))
 }
 function openerView(){
- return buttons('team',teams,side)+h('Appel d’ouverture',`<textarea id="opener" aria-label="Appel de départ" maxlength="200" rows="3">${esc(introText())}</textarea>`+line(b('begin',0,'Tester le départ · 8 s','go')+b('restore',0,'Phrase initiale'))+help('La fiche se retire au départ. Seul un clic sur la commande de la fiche produit un appel simulé.'))
+ return buttons('team',teams,side)+h('Opening call',`<textarea id="opener" aria-label="Opening call" maxlength="200" rows="3">${esc(introText())}</textarea>`+line(b('begin',0,'Test opening · 8 s','go')+b('restore',0,'Restore default'))+help('The opening card closes when the match starts. Only the call button sends a simulated message.'))
 }
 function siteView(){
- return `<div class="find">${targets[m].map((t,i)=>b('node',i,mark(layout[m][i][2])+esc(t),selected===i?'on':'')).join('')}</div>`+help('Sélectionner un lieu ne produit aucun appel.')
+ return `<div class="find">${targets[m].map((t,i)=>b('node',i,mark(layout[m][i][2])+esc(t),selected===i?'on':'')).join('')}</div>`+help('Selecting a location sends nothing.')
 }
 function configView(){
- return tabs([['config','Affichage'],['arcade','Son & effets'],['options','Options'],['installed','AddOns']])+
+ return tabs([['config','Display'],['arcade','Sound & effects'],['options','Options'],['installed','AddOns']])+
  (tab==='arcade'?audioMenu():
- (tab==='options'?h('Échap → Options → AddOns',help('Pingfist · page native légère, simulée.')+line(b('showPanel',0,'Ouvrir le panneau','go')+b('recoverDemo',0,'Recentrer'))):tab==='installed'?
- h('Échap → AddOns',`<input type="search" aria-label="Recherche" placeholder="Rechercher…" id="search"><div id="item">${move(1)}<b>Ping<em>fist</em></b> <span id="itemState">Enabled</span></div><p id="miss" hidden>Aucun résultat</p><select id="stateDemo" aria-label="État"><option>Enabled</option><option>Disabled</option><option>Unavailable</option></select>`+help('Aperçu du titre. Un seul emblème de 20 px. Les états, les couleurs et la recherche native restent à confirmer.')) :
- h('En coin d’écran',`<label>Largeur <output>${scale} px</output><input type="range" id="size" min="304" max="480" step="2" value="${scale}"></label>
- <label>Opacité <output>${opacity} %</output><input type="range" id="alpha" min="60" max="100" value="${opacity}"></label>`+help('Fais glisser la poignée du panneau pour le déplacer. Le format s’ajuste si la fenêtre est étroite.')+line(b('showPanel',0,'Vue à l’échelle','go')+b('recoverDemo',0,'Recentrer')))+
- h('Accès',`<label><input type="checkbox" id="displayLauncher" ${visible?'checked':''}> Afficher le lanceur</label><label><input id="smb" type="checkbox" ${smb?'checked':''}> SMBHUD actif dans cette session</label>`+
- help('Lanceur déplacé par glissement, suspendu uniquement quand SMBHUD est actif. Les autres accès restent disponibles.')+
- `<div class="selector"><label for="binding">Raccourci de démonstration</label><select id="binding">${['','F6','F7','F8'].map(k=>`<option value="${k}" ${k===binding?'selected':''}>${k||'Aucun'}</option>`).join('')}</select></div>`+help('Le raccourci agit dans la vue à l’échelle. Commande proposée pour le jeu · /pingfist.'))+
- h('Son et effets',line(b('open','arcade',svg('sound')+' Mixage et animations','go'))+help('Règle les volumes, écoute les sons, teste les bonus ou la bulle de coup décisif.'))))
+ (tab==='options'?h('Esc → Options → AddOns',help('Pingfist · sample Blizzard settings page.')+line(b('showPanel',0,'Open panel','go')+b('recoverDemo',0,'Center'))):tab==='installed'?
+ h('Esc → AddOns',`<input type="search" aria-label="Search" placeholder="Search…" id="search"><div id="item">${move(1)}<b>Ping<em>fist</em></b> <span id="itemState">Enabled</span></div><p id="miss" hidden>No matches</p><select id="stateDemo" aria-label="Status"><option>Enabled</option><option>Disabled</option><option>Unavailable</option></select>`+help('Title preview with one 20 px icon. Verify states, colors and search in the game.')) :
+ h('Game size',`<label>Width <output>${scale} px</output><input type="range" id="size" min="304" max="480" step="2" value="${scale}"></label>
+ <label>Opacity <output>${opacity} %</output><input type="range" id="alpha" min="60" max="100" value="${opacity}"></label>`+help('Unlock the layout and drag the portrait to move the panel. It scales down in narrow windows.')+line(b('showPanel',0,'Game size','go')+b('recoverDemo',0,'Center')))+
+ h('Access',`<label><input type="checkbox" id="displayLauncher" ${visible?'checked':''}> Show launcher</label><label><input id="smb" type="checkbox" ${smb?'checked':''}> SMBHUD active this session</label>`+
+ help('Drag to move the launcher. It disappears while SMBHUD is active. Other ways to open Pingfist remain available.')+
+ `<div class="selector"><label for="binding">Demo shortcut</label><select id="binding">${['','F6','F7','F8'].map(k=>`<option value="${k}" ${k===binding?'selected':''}>${k||'None'}</option>`).join('')}</select></div>`+help('The shortcut works in Game size. In the game, type /pingfist.'))+
+ h('Sound and effects',line(b('open','arcade',svg('sound')+' Mixer and animation','go'))+help('Adjust volume, listen to cues, or try a pickup and portrait reaction.'))))
 }
 function bookView(){
  const v=book.maps[m];
- let nav=tabs([['book','Terrain'],['trail','Parcours'],['ideas','10 idées'],['docs','Sources']]);
+ let nav=tabs([['book','Terrain'],['trail','Routes'],['ideas','10 ideas'],['docs','Sources']]);
  if(tab==='ideas')return nav+docs.ideas.map(([name,txt,d,s,u],i)=>h(esc(name),help(esc(txt)+' '+esc(d)) + line(choices.map((v,j)=>bit('vote',i+'-'+j,v,notes.votes[i]===j)).join(''))+link(s,docs.urls[u]))).join('');
- if(tab==='docs')return nav+h('Pour cette carte',v.refs.map(([t,s])=>link(t,s)).join(''))+docs.sources.map(r=>h(esc(r[0]),help(esc(r[1]))+link(r[2],docs.urls[r[3]]))).join('');
- if(tab==='trail')return nav+h('Tracés de principe',v.trace.map(([k,t],i)=>line(b('path',i,esc(k),'go'))+help(esc(t))).join('')+b('path',-1,'Sans tracé'))+help('Les traits indiquent les connexions. Les distances et les temps en jeu ne sont pas mesurés.');
- return nav+h(esc(v.title),help(esc(v.aspect))+'<img class="plan" alt="Schéma tactique de Pingfist" src="'+$('#ref'+m).src+'">'+help(esc(v.brief)))+h('Limites',help(esc(v.limit)))+h('Décisions de conception',v.revisions.map((p,i)=>help('<b>'+String(i+1).padStart(2,'0')+'</b> · '+esc(p))).reverse().join(''))
+ if(tab==='docs')return nav+h('This map',v.refs.map(([t,s])=>link(t,s)).join(''))+docs.sources.map(r=>h(esc(r[0]),help(esc(r[1]))+link(r[2],docs.urls[r[3]]))).join('');
+ if(tab==='trail')return nav+h('Route overlays',v.trace.map(([k,t],i)=>line(b('path',i,esc(k),'go'))+help(esc(t))).join('')+b('path',-1,'Hide routes'))+help('Lines show connections. They do not measure distance or travel time.');
+ return nav+h(esc(v.title),help(esc(v.aspect))+help(esc(v.intro))+'<img class="plan" alt="Pingfist tactical diagram" src="'+$('#ref'+m).src+'">'+help(esc(v.brief)))+h('Limitations',help(esc(v.limit)))+h('Next review',help(esc(v.next)))+h('Art direction',help(esc(book.rules)))+h('Design decisions',v.revisions.map((p,i)=>help('<b>'+String(i+1).padStart(2,'0')+'</b> · '+esc(p))).reverse().join(''))
 }
-const styleLabels=['Couleurs','Cadre','Typographie','Lumière','Gestes'];
+const styleLabels=['Colors','Frame','Type','Light','Controls'];
 const styleNote=n=>'Interface '+String(n).padStart(2,'0')+' · '+styles.items[n-1][0];
-const styleReport=()=>styles.items.map(([name,subject,,,,,,colors,material],i)=>({number:i+1,name,material,subject,colors,keep:styleLabels.filter((_,j)=>notes.parts[i+1]&(1<<j)),choice:['Favori','À creuser','Écarter'][notes.votes['u'+(i+1)]]||'Sans avis',note:notes.notes[styleNote(i+1)]||''}));
+migrateReview(notes);
+const styleReport=()=>styles.items.map(([name,subject,,,,,,colors,material],i)=>({number:i+1,name,material,subject,colors,keep:styleLabels.filter((_,j)=>notes.parts[i+1]&(1<<j)),choice:['Favorite','Explore','Pass'][notes.votes['u'+(i+1)]]||'Undecided',note:notes.notes[styleNote(i+1)]||''}));
 let duo=0;
 function looksView(){
  function panel(n){
   const [t,,desc,,img,,[x,y,w,h]]=styles.items[n-1];
-  return `<figure><div class="tester" style="aspect-ratio:${w}/${h};width:min(100%,${Math.round(300*w/h)}px)"><svg role="img" aria-label="${esc(t)}" viewBox="${x} ${y} ${w} ${h}"><image width="${sheets[img][0]}" height="${sheets[img][1]}" href="styles/${img}.png"/></svg>${styles.items[n-1][9].map(([t,x,y,w,h],i)=>b('demo',i,'','demo',t,'style="'+at(x,y)+';width:'+w+'%;height:'+h+'%"')).join('')}</div><figcaption>${n} · ${esc(t)}</figcaption>${help(esc(desc))}${line(['Favori','À creuser','Écarter'].map((t,i)=>bit('vote','u'+n+'-'+i,t,notes.votes['u'+n]===i)).join(''))}${line(styleLabels.map((t,i)=>bit('part',n+'-'+i,t,!!(notes.parts[n]&(1<<i)))).join(''))}<textarea data-stylenote="${n}" maxlength="10000" rows="2" aria-label="Note pour ${esc(t)}" placeholder="À retenir de ce panneau…">${esc(notes.notes[styleNote(n)])}</textarea></figure>`
+  return `<figure><div class="tester" style="aspect-ratio:${w}/${h};width:min(100%,${Math.round(300*w/h)}px)"><svg role="img" aria-label="${esc(t)}" viewBox="${x} ${y} ${w} ${h}"><image width="${sheets[img][0]}" height="${sheets[img][1]}" href="styles/${img}.png"/></svg>${styles.items[n-1][9].map(([t,x,y,w,h],i)=>b('demo',i,'','demo',t,'style="'+at(x,y)+';width:'+w+'%;height:'+h+'%"')).join('')}</div><figcaption>${n} · ${esc(t)}</figcaption>${help(esc(desc))}${line(['Favorite','Explore','Pass'].map((t,i)=>bit('vote','u'+n+'-'+i,t,notes.votes['u'+n]===i)).join(''))}${line(styleLabels.map((t,i)=>bit('part',n+'-'+i,t,!!(notes.parts[n]&(1<<i)))).join(''))}<textarea data-stylenote="${n}" maxlength="10000" rows="2" aria-label="Notes for ${esc(t)}" placeholder="What should we keep from this panel?">${esc(notes.notes[styleNote(n)])}</textarea></figure>`
  }
- return line(b('look',26,'26 · Contre-attaque','go')+b('compare',0,duo?'Fermer le duo':'Comparer avec le 26'))+
+ return line(b('look',26,'26 · Counterattack','go')+b('compare',0,duo?'End comparison':'Compare with 26'))+
  `<div class="duo">${duo&&selectedStyle!==26?panel(26):''}${panel(selectedStyle)}</div>`+
- `<select id="lookSel" aria-label="Direction">${styles.items.map(([s],i)=>`<option value="${i+1}" ${i===selectedStyle-1?'selected':''}>${notes.votes['u'+(i+1)]===0?'★ ':''}${i+1} · ${esc(s)}</option>`).join('')}</select>`+
+ `<select id="lookSel" aria-label="Design direction">${styles.items.map(([s],i)=>`<option value="${i+1}" ${i===selectedStyle-1?'selected':''}>${notes.votes['u'+(i+1)]===0?'★ ':''}${i+1} · ${esc(s)}</option>`).join('')}</select>`+
  line(styles.items.map(([n],i)=>bit('look',i+1,''+(i+1),i+1===selectedStyle,n)).join(''))
 }
 
 // All samples are fictional. Observation quality gates the entire display.
 function nearbyView(){
  const {a,e,tier}=localBalance();
- const display=nearby.quality?'Effectifs non comparables':a+' alliés · '+e+' ennemis';
- return h('Autour de moi',help('Scénario de démonstration · rayon souhaité de 80 verges. La jauge suit ta position, même si ton appel vise un objectif éloigné.')+
+ const display=nearby.quality?'Counts cannot be compared':a+' allies · '+e+' enemies';
+ return h('Near me',help('Sample data. Our original target was 80 yards. This meter follows your position even when you call a distant objective.')+
  '<div class="compareLocal">'+nearbyBar()+'</div><div id="nearRead" aria-live="polite">'+display+'</div>'+
- buttons('sample',['Avantage','Égalité','Danger','Critique'],nearby.quality?-1:samples.findIndex(v=>v[0]===a&&v[1]===e))+
- '<div class="sliders">'+['Alliés, toi compris','Ennemis'].map((t,i)=>'<label>'+t+' <output>'+(i?e:a)+'</output><input type="range" min="'+(i?0:1)+'" max="40" step="1" id="'+(i?'foes':'friends')+'" value="'+(i?e:a)+'" '+(nearby.quality?'disabled':'')+'></label>').join('')+'</div>'+
- buttons('coverage',['Simulation','Partiel','Indisponible'],nearby.quality)+
- help('L’avantage est en vert, l’équilibre en jaune, le danger en orange. Au double d’ennemis, la barre rouge pulse doucement. Une observation incomplète reste grise. Aucun appel automatique.'))+
- h('Ce que Forever permet de tester',help('Les plaques visibles ne garantissent pas un décompte complet. Les distances en champ de bataille sont à vérifier. Le prototype ne lit aucune donnée du jeu.')+
- help('Heal et Dispel demandent de l’aide dans le canal Dire uniquement. Une bulle dépend des réglages des joueurs proches. Les deux demandes partagent la limite des appels tactiques.')+line(b('close',0,'Retour au terrain','go')))
+ buttons('sample',['Ahead','Even','Danger','Critical'],nearby.quality?-1:samples.findIndex(v=>v[0]===a&&v[1]===e))+
+ '<div class="sliders">'+['Allies, including you','Enemies'].map((t,i)=>'<label>'+t+' <output>'+(i?e:a)+'</output><input type="range" min="'+(i?0:1)+'" max="40" step="1" id="'+(i?'foes':'friends')+'" value="'+(i?e:a)+'" '+(nearby.quality?'disabled':'')+'></label>').join('')+'</div>'+
+ buttons('coverage',['Simulation','Partial','Unavailable'],nearby.quality)+
+ help('Green means the odds favor your side. Yellow is even. Orange warns of danger. Red pulses when enemies outnumber allies two to one. Partial readings stay gray. The meter never sends a call.'))+
+ h('What to test in Forever',help('Enemy nameplates can miss players. Check the actual range on a battleground. The browser has no game data.')+
+ help('Heal and Dispel use Say only. Nearby players see speech bubbles if their settings allow it. Both actions share the tactical call limit.')+line(b('close',0,'Back to map','go')))
 }
 function pressureInputs(){
  const bar=$('#sheet .compareLocal');if(!bar)return;
  bar.innerHTML=nearbyBar();bar.firstElementChild.disabled=true;bar.firstElementChild.removeAttribute('title');
 }
-const texts={names:'Pingfist · Identité',arcade:'Son & effets',nearby:'Nearby pressure',notes:'Mes notes',setup:'Scénario',flags:'Porteurs',buffs:'Bonus',score:'Chrono',intro:'Départ',sites:'Objectifs',config:'Réglages',options:'Options',installed:'AddOns',book:'Carnet',trail:'Parcours',ideas:'Idées',docs:'Sources',looks:'Styles'};
+const texts={names:'Pingfist · Identity',arcade:'Sound & effects',nearby:'Nearby pressure',notes:'My notes',setup:'Scenario',flags:'Carriers',buffs:'Pickups',score:'Score',intro:'Opening',sites:'Objectives',config:'Settings',options:'Options',installed:'AddOns',book:'Fieldbook',trail:'Routes',ideas:'Ideas',docs:'Sources',looks:'Styles'};
 const writers={names:brandView,arcade:configView,nearby:nearbyView,notes:noteView,setup:setupView,flags:flagView,buffs:bonusView,score:scoreView,intro:openerView,sites:siteView,config:configView,options:configView,installed:configView,book:bookView,trail:bookView,ideas:bookView,docs:bookView,looks:looksView};
 function openSheet(k,keep=false){
  if(!sheet.open){endKo(true);stageFX.replaceChildren()}
  tab=k;const y=keep?sheet.scrollTop:0;if(k==='buffs'&&!boosts[m][currentBoost])currentBoost=0;
  sheet.className=k==='looks'?'folio':k==='names'?'nameLab':'';
- sheet.innerHTML=`<div class="crest">${face(m)}<div><small>${k==='names'?'PINGFIST · 36 PISTES ÉTUDIÉES':names[m]+' · SIMULATION'}</small><h2 id="sheetTitle">${texts[k]}</h2></div>${b('close',0,svg('close'),'','Fermer')}</div><article>${writers[k]()}</article>`;
+ sheet.innerHTML=`<div class="crest">${face(m)}<div><small>${k==='names'?'PINGFIST · 36 NAME IDEAS':names[m]+' · SIMULATION'}</small><h2 id="sheetTitle">${texts[k]}</h2></div>${b('close',0,svg('close'),'','Close')}</div><article>${writers[k]()}</article>`;
  if(k==='nearby')pressureInputs();if(k==='names')brandScroll();if(!sheet.open)sheet.showModal();sheet.scrollTop=y
 }
 sheet.addEventListener('click',e=>{if(e.target===sheet&&e.offsetX<0)sheet.close()});
@@ -110,7 +127,7 @@ sheet.addEventListener('input',e=>{
  const v=e.target,id=v.id;
  if(id==='friends'||id==='foes'){
   nearby[id]=+v.value;v.parentElement.querySelector('output').textContent=v.value;
-  pressureInputs();$('#nearRead').textContent=nearby.friends+' alliés · '+nearby.foes+' ennemis';
+  pressureInputs();$('#nearRead').textContent=nearby.friends+' allies · '+nearby.foes+' enemies';
   all('[data-do=sample]').forEach((el,i)=>{const on=samples[i][0]===nearby.friends&&samples[i][1]===nearby.foes;el.classList.toggle('on',on);el.setAttribute('aria-pressed',String(on))});
   $('#rig .balance').outerHTML=nearbyBar();return
  }
@@ -175,7 +192,7 @@ function toolEvent(a,v,source){
  case 'look':selectedStyle=i;openSheet(tab);return;
  case 'demo':{const f=source.closest('figure');f.querySelectorAll('.demo').forEach(el=>el.classList.remove('touched'));source.classList.add('touched');f.querySelector('figcaption').dataset.demo=' · '+source.title;return}
  case 'compare':duo=1-duo;openSheet(tab);return;
- case 'export':{const url=URL.createObjectURL(new Blob([JSON.stringify({...notes,identity:brandReport(),styles:styleReport(),choices:docs.ideas.map(([idea],i)=>({idea,choice:choices[notes.votes[i]]||'Sans avis'}))},null,2)],{type:'application/json'})),l=document.createElement('a');l.href=url;l.download='Pingfist-review.json';l.click();setTimeout(()=>URL.revokeObjectURL(url),5000);return}
+ case 'export':{const url=URL.createObjectURL(new Blob([JSON.stringify({...notes,identity:brandReport(),styles:styleReport(),choices:docs.ideas.map(([idea],i)=>({idea,choice:choices[notes.votes[i]]||'Undecided'}))},null,2)],{type:'application/json'})),l=document.createElement('a');l.href=url;l.download='Pingfist-review.json';l.click();setTimeout(()=>URL.revokeObjectURL(url),5000);return}
  case 'import':$('#file').click();return;
  default:return
  }
@@ -183,11 +200,10 @@ function toolEvent(a,v,source){
 }
 $('#file').addEventListener('change',async e=>{
  let f=e.target.files[0];if(!f)return;
- try{if(f.size>2000000)throw Error();const obj=JSON.parse(await f.text());if(!obj?.notes||!obj?.votes||!obj?.phrases)throw Error();const copy=sanitize(obj);if(confirm('Fusionner la copie ? Ses entrées remplaceront les doublons.')){for(const k of Object.keys(copy))Object.assign(notes[k],copy[k]);save();openSheet('notes')}}catch{alert('Format de revue non reconnu.')}finally{e.target.value=''}
+ try{if(f.size>2000000)throw Error();const obj=JSON.parse(await f.text());if(!obj?.notes||!obj?.votes||!obj?.phrases)throw Error();const copy=migrateReview(sanitize(obj));if(confirm('Import review? Matching entries will be replaced.')){for(const k of Object.keys(copy))Object.assign(notes[k],copy[k]);save();scene();openSheet('notes')}}catch{alert('Unrecognized review file.')}finally{e.target.value=''}
 });
 function deep(){const k=location.hash.slice(1);let i=ids.indexOf(k.toUpperCase());if(i!==-1)setMap(i);if(k==='queue'&&!sheet.open)startQueue();if(k==='noms'||k==='names')openSheet('names');if(k==='styles')openSheet('looks');if(k==='relief')openSheet('book')}
-window.addEventListener('hashchange',deep);
-scene();deep();
+
 // Keep the original sheets intact. Select an appropriate texture resolution
 // for each sprite group so the ink survives subpixel rendering at HUD scale.
 async function sampleSheet(name,dimensions) {

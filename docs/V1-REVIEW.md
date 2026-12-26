@@ -1,8 +1,8 @@
 # Pingfist V1 verification register
 
-**Forever alpha.9** · [Live issue list](https://github.com/LML-Studio/Pingfist/issues?q=is%3Aissue%20is%3Aopen) · [In-game checklist](PLAYTEST.md) · [Run tests](qa.md) · [Storyboard](../storyboard/README.md)
+**Forever alpha.10** · [Live issue list](https://github.com/LML-Studio/Pingfist/issues?q=is%3Aissue%20is%3Aopen) · [In-game checklist](PLAYTEST.md) · [Run tests](qa.md) · [Storyboard](../storyboard/README.md)
 
-The original 35 reports included 13 defects. Eight fixes from earlier builds have been replayed. Five are new fixes in this build. The other reports cover feature work, reviews, evidence and a protected-action decision. This register preserves all 35 links. A closed implementation report means that its reproducer passed in the stated environment. The field check stays with its linked owner.
+The original 35 reports included 13 defects. Eight fixes from earlier builds have been replayed. Five more were fixed in alpha.7. The other reports cover feature work, reviews, evidence and a protected-action decision. This register preserves all 35 links. A closed implementation report means that its reproducer passed in the stated environment. The field check stays with its linked owner.
 
 | Review | Related reports | What still needs proof |
 | --- | --- | --- |
@@ -63,3 +63,12 @@ The tests below use simulated events and memory-only chat sinks. Evidence for la
 - **Observations** · Return times are voluntary notes with player-entered seconds. Unknown stays unknown on expiry. A projection models a steady observed pace only. Real pickup signals, widget identities and localized names need field evidence.
 - **Audio and visuals** · Softer copies are separately rendered effects. The personal K.O. remains local at full level. The letters move together with an ink echo. Impacts and glints react to events. Check these choices in motion before signing off.
 - **Publication** · [Run the repository-wide check](roadmap.md). Review every remaining issue and every new defect, including issues outside the milestone. No candidate while any issue is open. Closing a report does not approve packaging or distribution.
+
+## Alpha.10 field checks
+
+| Concern | Offline coverage | What still requires Forever |
+| --- | --- | --- |
+| Teammate banners | [Simulated packets, mixed groups and quiet modes](../tests/alpha/alerts10.lua) | [Delivery and logged channel availability](https://github.com/LML-Studio/Pingfist/issues/1) |
+| Arathi target | [Zone changes, fallbacks and manual pin](../tests/alpha/hud10.lua) | [Actual subzone names and availability](https://github.com/LML-Studio/Pingfist/issues/3) |
+| Field controls | [Gestures, focus and recovery](../tests/alpha/hud10.lua) | [Edge fit, recovery and hand placement](https://github.com/LML-Studio/Pingfist/issues/4) |
+| Readability | [Seven-language UI checks](../tests/alpha/locales.lua) | [Font coverage and localized call text](https://github.com/LML-Studio/Pingfist/issues/43) |

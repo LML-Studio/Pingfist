@@ -8,11 +8,22 @@
 - **Native menus** · Esc → AddOns controls activation. Esc → Options → AddOns → Pingfist offers Open, settings, position recovery and launcher visibility.
 - **Keyboard** · Assign **Toggle Pingfist** under Key Bindings. No key is assigned by default. If another add-on owns the command, try `/pingfistui`. If both are occupied, use Options or the binding.
 
+## Team alerts
+
+![Horn and simulated attack call](../media/alpha/Ally.png)
+
+A brief banner names the teammate and repeats the requested call. It fades after 3.5 to 6 seconds. The newest alert takes its place. **Less motion** keeps the text still. Warhorn shares a five-second cooldown with local rally sounds. A silent banner is still readable.
+
+- Right-click the minimap fist or use **Esc → Options → AddOns → Pingfist** to open Settings. **Team alerts** controls both sending and receiving. **Alert test** stays local even when sharing is off.
+- Both players need compatible versions, an expanded locked HUD, the same battleground group, an eligible phase and access to logged add-on messages. Delivery of ordinary game chat and receipt of the banner are independent.
+- An eligible call can share the actual line, including custom wording. Heal, Dispel, practice, hover and rejected calls never broadcast an alert. There is no automatic reply or resend.
+
 ## Command card
 
 | Command | Action |
 | --- | --- |
 | `/pingfist` | Toggle the board |
+| `/pingfist alert` | Preview a team banner locally on the open, locked HUD |
 | `/pingfist messages` | Edit a call with a sample preview |
 | `/pingfist index` | Select a site without a message. Click the title for the same view. |
 | `/pingfist opening` | Read or edit a plan for this map and faction |
@@ -63,7 +74,7 @@ Your choice affects the UI and outgoing defaults together. Saved templates stay 
 | Portrait Heal and Dispel | Local Say. For example, “Could I get a heal, please?” Speech bubbles depend on recipient settings. |
 | K.O., welcome, opening the map or joining a queue | Private interface only |
 
-The number beside the lock counts your [personal K.O.s](Arcade-and-Layout.md). After a blocked call, check the countdown below the actions.
+The upper-right multiplier counts your [personal K.O.s](Arcade-and-Layout.md). A blocked call shows a brief countdown over the meter.
 
 The rolling budget permits **two attempts in five seconds** across maps and actions. An attempted send costs a charge even if the client rejects it. A blocked request is never replayed automatically. Practice has an independent budget. An opening, quick estimate or carrier call can commit immediately.
 

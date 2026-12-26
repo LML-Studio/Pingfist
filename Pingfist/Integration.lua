@@ -227,6 +227,10 @@ end
 local function command(text)
     local cmd, extra = text:lower():match("^%s*(%S*)%s*(.-)%s*$")
     if cmd == "" then P:Toggle()
+    elseif cmd == "alert" and P.TestAlert then
+        if not P.db.hudEnabled then P:Config() return end
+        if not P.board:IsVisible() then P:Open() end
+        P:TestAlert()
     elseif cmd == "config" then P:Config()
     elseif cmd == "messages" then P:OpenMessages()
     elseif cmd=="index" or cmd=="pickups" or cmd=="opening" then
@@ -251,7 +255,7 @@ local function command(text)
     elseif cmd == "test" and (extra == "" or extra == "ab" or extra == "wsg" or extra == "ds" or extra == "av") then
         P:Preview(extra == "" and "AB" or extra:upper())
     else
-        P:Print(slash .. "  config | messages | stats [demo] | index | pickups | opening | mix | guide | news | range | lock | unlock | reset | icon | ko | test [AB, WSG, DS, AV]")
+        P:Print(slash .. "  config | alert | messages | stats [demo] | index | pickups | opening | mix | guide | news | range | lock | unlock | reset | icon | ko | test [AB, WSG, DS, AV]")
     end
 end
 

@@ -81,7 +81,7 @@
 @media(max-width:635px){
  .duoPitch{grid-template-columns:1fr}
  .duoPitch .npPitch+.npPitch{padding-top:14px;border-top:2px dashed #fff3}
- .duoPitch .npPitch:first-child:before{content:'RÉFÉRENCE';font:800 10px var(--copy);color:#fbd54a}
+ .duoPitch .npPitch:first-child:before{content:'REFERENCE';font:800 10px var(--copy);color:#fbd54a}
  .brand{gap:7px}.brand .toNames{font-size:15px;min-height:34px;padding:3px 10px}
  #sheet button.npItem{padding:5px;font-size:13px;gap:4px}
  .nameLab .crest .face{width:46px}

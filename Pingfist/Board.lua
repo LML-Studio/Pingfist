@@ -3,6 +3,25 @@ local _, P=...
 local C,art,label,button,at=P.ink,P.art,P.label,P.button,P.at
 local L,fit=P.L,P.Fit
 if P.RegisterTranslations then P.RegisterTranslations{
+    ["Local"]={"Ici","Local","Здесь","Hier","当地","현지"},
+    ["Selected"]={"Choix","Elegido","Выбор","Auswahl","已选","선택"},
+    ["Last"]={"Dernier","Último","Прошлая","Zuletzt","上次","이전"},
+    ["Default"]={"Défaut","Inicial","Начало","Vorgabe","默认","기본"},
+    ["Follow local base"]={"Suivre la base locale","Seguir base local","Местная база","Basis folgen","跟随当前位置","현재 거점 따라가기"},
+    ["Pin this base"]={"Fixer la base","Fijar esta base","Закрепить базу","Basis merken","固定该据点","거점 고정"},
+    ["Calls for %s"]={"Appels pour %s","Avisos para %s","Сигналы: %s","Rufe für %s","呼叫目标 %s","%s 알림"},
+    ["Local base unavailable. Last selection kept."]={"Base locale inconnue. Choix conservé.","Base local desconocida. Se mantiene la selección.","База неизвестна. Выбор сохранён.","Keine Basis erkannt. Auswahl bleibt.","未识别当地据点，保留选择。","거점 미확인. 선택 유지."},
+    ["Team alerts"]={"Alertes alliées","Avisos aliados","Команда","Teamalarme","队友警报","아군 경보"},
+    ["Send and receive team alerts"]={"Envoyer et recevoir les alertes alliées","Enviar y recibir avisos de equipo","Отправлять и получать сигналы","Teamrufe senden und empfangen","发送和接收队友警报","아군 알림 송수신"},
+    ["HUD"]={"Interface","Panel","Панель","Anzeige","界面","화면"},
+    ["Hide"]={"Masquer","Ocultar","Скрыть","Ausblenden","隐藏","숨기기"},
+    ["Show"]={"Afficher","Mostrar","Показать","Anzeigen","显示","표시"},
+    ["Fold"]={"Replier","Plegar","Свернуть","Einklappen","收起","접기"},
+    ["Expand"]={"Déplier","Expandir","Раскрыть","Ausklappen","展开","펼치기"},
+    ["Enable tactical panel"]={"Activer le panneau tactique","Activar panel táctico","Включить панель","Taktikanzeige aktivieren","启用战术面板","전술 패널 사용"},
+    ["Nearby"]={"Proximité","Cerca","Рядом","Nähe","附近","주변"},
+    ["Our FC"]={"Notre FC","Nuestro FC","Наш ФК","Unser FT","我方持旗","아군 기수"},
+    ["EFC"]={"EFC","EFC","Их ФК","EFC","敌方持旗","적 기수"},
     ["Position"]={"Position","Posición","Позиция","Position","位置","위치"},
     ["Heading"]={"En route","En ruta","Направление","Unterwegs","移动方向","이동 방향"},
     ["Switch between position and destination."]={"Alterner entre position et destination.","Alterna entre ubicación y destino.","Переключить позицию и направление.","Zwischen Standort und Ziel wechseln.","切换当前位置与目的地。","현재 위치와 목적지 간 전환."},
@@ -50,8 +69,7 @@ end
 local function clock(s) return ("%d:%02d"):format(math.floor(math.ceil(s)/60),math.ceil(s)%60) end
 local function display(line,source)
     local h=P.board
-    local tile=h.hover and 4 or h.receipt and h.receipt.icon or 4
-    if h.voiceIndex~=tile then P.tile(h.voice,"Heat",tile) h.voiceIndex=tile end
+    if h.hover then h.notice:Hide() end
     h.message:SetText(line)
     fit(h.source,source)
 end
@@ -61,17 +79,24 @@ function P:Feedback(line,kind,raw)
     h.receipt={line=raw and line or L(line),source=kind or (self:IsPreview() and "PRACTICE  /  NO CHAT" or self:CurrentMap())}
     h.receipt.icon=raw and 5 or kind=="CHECK" and 6 or 4
     display(h.receipt.line,h.receipt.source)
+    if h.noticeTimer then h.noticeTimer:Cancel() h.noticeTimer=nil end
+    if h:IsShown() and (kind=="CHECK" or raw and not self.db.bubble) then
+        h.notice:Show()
+        h.noticeTimer=C_Timer.NewTimer(3,function() h.noticeTimer=nil h.notice:Hide() end)
+    else h.notice:Hide() end
 end
 function P:PreviewBoardIntent(b,key)
     local h=self.board
     if not self.db.locked or not b or not b:IsVisible() or not b.preview then return end
     local text=b.preview(b,key)
     if not text then return end
+    local changed=h.hover~=b or h.hoverKey~=key
     h.hover,h.hoverKey=b,key
     local caption=L("Call preview")
     if b.code=="WSG" and b.right then
         local friendly=key=="RightButton" or not key and IsShiftKeyDown()
         caption=caption.."  /  "..L(friendly and "Right · Our FC" or "Left · EFC")
+        if changed and GameTooltip and GameTooltip:IsShown() and GameTooltip:IsOwned(b) then self:Tip(b) end
     end
     display(text,caption)
 end
@@ -144,7 +169,12 @@ function P:SendBoardCall(action,index,count,extra,owner)
             P:Refresh()
         end
     end
-    if ok then P:SpeakCall(text,where,where=="PREVIEW") end
+    if ok then
+        self:SpeakCall(text,where,where=="PREVIEW")
+        if where~="PREVIEW" and where~="SAY" and self.db.alerts and self.RelayCall then
+            self:RelayCall(action,text,where,index)
+        end
+    end
     P:CallCue(action,ok)
     resetBudget()
     return ok,text,where
@@ -178,9 +208,18 @@ local function previewAmount()
     fit(b.out,txt or L(reason or "Choose incoming count"),true)
     for i,control in pairs(b.allies) do control:Paint(i==support and "Hot" or "Plate") end
 end
+-- Input may finish before a new subzone event arrives. Never retarget a held gesture.
+local function changedTarget(code)
+    if code~="AB" or P.pinSite or P:IsPreview() or P.localSite==P:LocalBase() then return false end
+    P:CancelCount()
+    P:CancelConfirm()
+    P:ClearFocusAction()
+    P:Refresh()
+    return true
+end
 local function commit(amount)
     local b=P.picker
-    if not validateCount() then return end
+    if not validateCount() or changedTarget(b.map) then return end
     local v=amount or b.input:GetText()
     local e,i,owner=extra(),b.selected,b.owner
     if not P:Describe("inc",i,v,e) then previewAmount() return end
@@ -202,7 +241,7 @@ local function picker(board)
     P.picker=b
     b:Hide()
     b:SetFrameLevel(board:GetFrameLevel()+12)
-    at(b,0,321,356,226)
+    at(b,0,213,356,226)
     b:EnableMouse(true)
     art(b,"Call",-4,-2,364,231,"BACKGROUND")
     b.name=label(b,"",27,17,259,23,21,C.gold,"LEFT")
@@ -263,6 +302,7 @@ local function picker(board)
 end
 local function perform(b)
     if not P.db.locked or not b:IsVisible() or b.code~=P:CurrentMap() then return end
+    if not b.quick and changedTarget(b.code) then return end
     local i,key,control=b.index,b.action,b.control
     if key=="direction" then
         if b.code~="WSG" or P:CallPhase()~=3 then return end
@@ -272,7 +312,7 @@ local function perform(b)
         guidance()
         return
     end
-    if i~=P.chosen then P:Choose(i) else P:CancelCount() end
+    if (b.quick and b.code=="AB") or i~=P.chosen then P:Choose(i) else P:CancelCount() end
     if key~="inc" then P:SendBoardCall(key,i) return end
     local ok,owner=P:CheckIncoming(i,control)
     if not ok then P:Refresh() P:Feedback(owner,"CHECK") return end
@@ -311,6 +351,7 @@ local function fill(r,list,index,cx,y,small)
         local key=list[j]
         b:SetShown(key~=nil)
         if key then
+            b.quick=small
             local w=small and 26 or math.floor(348/n)
             local h=small and 26 or 42
             local a=buttons[key]
@@ -351,12 +392,14 @@ local function carrierPreview(b,key)
     if not text then return err end
     return state=="unknown" and ("?  "..text) or text
 end
-local function pointTip(b)
+local function pointTip(b,key)
     if b.code=="WSG" then
         local name=titleCase(P:NodeName(b.index))
         local note=P.nodes.WSG[b.index].short=="ToT" and ("\n"..L("Top of Tunnel, above the passage.")) or ""
-        return name..note.."\n"..L("Left · EFC").."  /  "..carrierPreview(b,"LeftButton")
-            .."\n"..L("Right · Our FC").."  /  "..carrierPreview(b,"RightButton")
+        local left=key=="LeftButton" and "> " or ""
+        local right=key=="RightButton" and "> " or ""
+        return name..note.."\n"..left..L("Left · EFC").."  /  "..carrierPreview(b,"LeftButton")
+            .."\n"..right..L("Right · Our FC").."  /  "..carrierPreview(b,"RightButton")
     end
     local owner=P:Control(b.index)
     return initial(P:NodeName(b.index)).."  /  "..L(initial(owner)).."  /  "..L("Select")
@@ -366,13 +409,13 @@ local function onPoint(b,key)
     if b.code=="WSG" then P:SendBoardCall(key=="RightButton" and "ffc" or "efc",b.index)
     else P:Choose(b.index) P:Audio("Focus") end
 end
-local function carrierLine(pane,top,caption,color)
-    art(pane,"Plate",0,top,340,31)
+local function carrierLine(pane,x,caption,color)
     return {
-        guide=label(pane,caption,10,top+2,102,26,14,color,"LEFT"),
-        state=label(pane,"",114,top+2,70,26,14,C.gold),
-        place=label(pane,"",186,top+2,144,14,13,C.paper,"RIGHT"),
-        age=label(pane,"",186,top+15,144,14,12,C.dim,"RIGHT"),
+        x=x,plate=art(pane,"Plate",x,0,169,32),
+        guide=label(pane,caption,x+7,0,50,16,13,color,"LEFT"),
+        state=label(pane,"",x+60,0,100,16,13,C.gold,"RIGHT"),
+        place=label(pane,"",x+7,15,76,15,12,C.paper,"LEFT"),
+        age=label(pane,"",x+83,15,78,15,11,C.dim,"RIGHT"),
     }
 end
 local function refreshCarriers(h,pane,phase)
@@ -382,6 +425,13 @@ local function refreshCarriers(h,pane,phase)
         local prefix=(state=="ground" or state=="base") and "x  " or state=="unknown" and "?  " or ""
         fit(line.state,prefix..L(initial(state)))
         local sighting,age=P:LastSighting(key,phase)
+        local two=sighting~=nil
+        if line.two~=two then
+            line.two=two
+            at(line.plate,line.x,0,169,two and 32 or 21)
+            at(line.guide,line.x+7,0,50,two and 16 or 21)
+            at(line.state,line.x+60,0,100,two and 16 or 21)
+        end
         if sighting then
             if not latest or sighting.at>latest.at then latest=sighting end
             if sighting==h.selectedReport then selected=true end
@@ -408,12 +458,12 @@ local function addMap(code)
     pane:Hide()
     local valley=code=="AV"
     local w,height=valley and 226 or 340,340
-    at(pane,(356-w)/2,100,w,height)
+    at(pane,(356-w)/2,161,w,height)
     art(pane,code,0,0,w,height,"BACKGROUND")
     pane.points={}
     if code=="WSG" then
         pane.direction=h.row[3]
-        pane.carriers={efc=carrierLine(pane,0,"Left · EFC",C.rose),ffc=carrierLine(pane,309,"Right · Our FC",C.ice)}
+        pane.carriers={efc=carrierLine(pane,0,"EFC",C.rose),ffc=carrierLine(pane,171,"Our FC",C.ice)}
         for _,xy in ipairs({{.24,.38},{.76,.62}}) do
             P.tile(art(pane,nil,w*xy[1]-10,height*xy[2]-10,20,20),"Moves",9)
         end
@@ -426,10 +476,16 @@ local function addMap(code)
         local b=button(pane,x-bw/2,y-bh/2,bw,bh,"",pointTip,onPoint,"Plate",ws and 12 or 14)
         b.code,b.index,b.right,b.silent,b.tactical=code,i,ws,true,ws
         if ws then
+            -- Only the tooltip gets a focus marker. Moving it must never
+            -- change the tactical signature captured on mouse-down.
             b.intent=pointTip
+            b.tip=function(s) return pointTip(s,h.hover==s and h.hoverKey) end
             b.rawTip=true
             previewOnHover(b,carrierPreview)
             b:HookScript("OnMouseDown",function(s,key) P:PreviewBoardIntent(s,key) end)
+            b:HookScript("OnMouseUp",function(s)
+                if h.hover==s and h.hoverKey then P:PreviewBoardIntent(s) end
+            end)
             local sym=spotTypes[node.short]
             if sym then b:Glyph("Keys",sym,19)
             elseif node.short=="GY" then b:Glyph("Sites",14,19)
@@ -477,12 +533,55 @@ local function addMap(code)
     h.maps[code]=pane
     return pane
 end
+-- The game reports a subzone, not distance to a flag. Only exact, unambiguous
+-- local names are actionable. Artwork coordinates are deliberately never used.
+local localSites={}
+local function register(index,name)
+    if name and name~="" then localSites[name]=index end
+end
+for i,node in ipairs(P.nodes.AB) do
+    register(i,node.name)
+    for _,name in ipairs(P.translations[node.name] or {}) do register(i,name) end
+end
+for i,values in ipairs({
+    {"The Stables","Les écuries","Écurie","Establo","Los Establos","Ställe","Der Stall","Стойла"},
+    {"The Lumber Mill","La scierie","El aserradero","Das Sägewerk"},
+    {"The Blacksmith","Forge","La forge","La herrería","Die Schmiede","Schmiede"},
+    {"Gold Mine","The Gold Mine","Mine d'or","Mine d’or","La mine d'or","Mina de oro","Goldmine","Золотой рудник","金矿","금광"},
+    {"The Farm","La ferme","La granja","Der Bauernhof","Bauernhof"}
+}) do for _,name in ipairs(values) do register(i,name) end end
+local function safeName(fn)
+    if type(fn)~="function" then return end
+    local ok,name=pcall(fn)
+    if not ok or issecretvalue and issecretvalue(name) or canaccessvalue and not canaccessvalue(name) then return end
+    if type(name)=="string" then return localSites[name] end
+end
+function P:LocalBase()
+    if self.mapCode~="AB" or self:IsPreview() then return end
+    local a,b=safeName(GetSubZoneText),safeName(GetMinimapZoneText)
+    if a and b and a~=b then return end
+    return a or b
+end
+local function resolveTarget(self,code)
+    if code~="AB" then return end
+    local site=self:LocalBase()
+    local changed=site~=self.localSite
+    self.localSite=site
+    if self.pinSite then return end
+    if changed or (site and self.chosen~=site) then
+        self:CancelCount()
+        self:CancelConfirm()
+        self:ClearFocusAction()
+    end
+    if site then self.chosen,self.lastSite=site,site end
+end
 function P:Choose(i)
     if not self.nodes[self:CurrentMap()][i] then return end
     self:CancelCount()
     self:CancelConfirm()
     self.board.selectedReport=nil
     self.chosen=i
+    if self:CurrentMap()=="AB" then self.pinSite,self.lastSite=i,i end
     self:Refresh()
     self:Feedback(L("%s selected"):format(self:NodeName(i)))
 end
@@ -501,14 +600,17 @@ function P:Refresh()
         self:CancelCount()
         self:ClearSightings()
         self:ClearSpeech()
+        if self.ClearAlert then self:ClearAlert() end
         h.horde,h.teamKnown,h.phase,h.practice=self.horde,self.teamKnown,phase,practice
         guidance()
     end
     if code~=self.drawn then
         self:CancelCount()
+        self.pinSite,self.lastSite,self.localSite=nil,nil,nil
         self.chosen=start[code]
         self.drawn=code
     end
+    resolveTarget(self,code)
     local pane=h.maps[code] or addMap(code)
     validateCount()
     local counting=code=="WSG" and refreshCarriers(h,pane,phase)
@@ -523,6 +625,19 @@ function P:Refresh()
     local title=self:NodeName(self.chosen)
     if P.locale=="enUS" and #title>15 then title=site.short end
     if code=="WSG" and site.name=="Berserker Hut" then title=site.north==self.horde and "Our Berserker" or "Their Berserker" end
+    local ab=code=="AB"
+    local localTarget=ab and not self.pinSite and self.localSite==self.chosen
+    local origin=localTarget and "Local" or (self.pinSite or practice) and "Selected" or self.lastSite and "Last" or "Default"
+    h.origin:SetShown(ab)
+    if ab then
+        fit(h.origin,origin)
+        h.origin:SetTextColor(P.rgb(localTarget and C.mint or C.ice))
+    end
+    at(h.place,35,88,ab and 90 or 148,24)
+    self.tile(h.voice,"Edge",localTarget and 15 or 14)
+    h.target.index=self.chosen
+    h.target:SetShown(self.db.locked)
+    if GameTooltip and GameTooltip:IsOwned(h.target) then self:Tip(h.target) end
     fit(h.place,code=="WSG" and titleCase(L(title)) or upper(L(title)))
     if h.place.GetUnboundedStringWidth and h.place:GetUnboundedStringWidth()>h.place:GetWidth() then fit(h.place,site.short) end
     for i,b in ipairs(pane.points) do
@@ -549,7 +664,7 @@ function P:Refresh()
         end
     end
     local actions=preparing and openingActions or not active and noActions or code=="WSG" and warsongActions or self:Actions(self.chosen)
-    fill(h.row,actions,self.chosen,178,451,false)
+    fill(h.row,actions,self.chosen,178,115,false)
     for _,control in pairs(h.support) do control:SetShown(active) end
     if h.hover then
         if h.hover:IsVisible() then self:PreviewBoardIntent(h.hover,h.hoverKey) else self:ClearBoardIntent() end
@@ -560,67 +675,108 @@ function P:Refresh()
         h.counting=C_Timer.NewTimer(1,function() h.counting=nil P:Refresh() end)
     end
     h.fold:SetShown(self.db.locked)
-    self.tile(h.lock.glyph,"Edge",self.db.locked and 0 or 1)
+    h.lock:SetShown(not self.db.locked)
+    h.heat:SetShown(self.db.locked)
     h.grip:EnableMouse(not self.db.locked)
     h.grip:EnableMouseWheel(not self.db.locked)
     if self.RefreshBoardExtras then self:RefreshBoardExtras(h,code,pane) end
 end
 
 function P:InitBoard()
-    local h=self:Panel("board",356,548,"PingfistBoard")
+    local h=self:Panel("board",356,502,"PingfistBoard")
     self.board=h
     h.maps={}
-    art(h,"Portrait",1,6,354,67,"BACKGROUND")
-    h.portrait=art(h,"ABA",6,-3,70,70)
+    -- A single cap with a full-width title, live meter and match multiplier.
+    art(h,"Portrait",0,2,356,86,"BACKGROUND")
+    h.portrait=art(h,"ABA",5,-4,76,76)
     self:InitReactions(h)
-    h.map=label(h,"",80,16,119,15,13,C.gold,"LEFT")
-    h.place=label(h,"",80,29,113,26,18,C.paper,"LEFT")
+    h.map=label(h,"",83,11,169,21,18,C.gold,"LEFT")
     h.grip=CreateFrame("Frame",nil,h)
-    at(h.grip,3,1,247,67)
+    at(h.grip,3,1,299,79)
     self:Grip(h,h.grip)
-    local function icon(x,y,tile,tip,fn,skin)
-        local a=button(h,x,y,28,28,"",tip,fn,skin or "Plate")
-        return a:Glyph("Keys",tile,19)
-    end
-    -- The fold follows the inside edge. Keep the header clear for dragging.
-    h.lock=button(h,251,17,30,34,"",function() return P.db.locked and "Unlock HUD and K.O." or "Lock layout" end,
-        function() P:SetLocked(not P.db.locked) end,false):Glyph("Edge",0,29)
-    h.gear=button(h,282,17,30,34,"","Settings",function() P:Config() end,false):Glyph("Edge",2,29)
-    h.close=button(h,313,14,33,36,"","Hide panel",function() P:Close() end,false):Glyph("Edge",3,33)
-    h.fold=button(h,-26,231,28,74,"","Collapse to screen edge",function() P:Collapse(true) end,false)
+    h.lock=button(h,309,6,42,42,"","Lock layout",function() P:SetLocked(true) end,"Plate"):Glyph("Edge",1,31)
+    h.lock:SetFrameLevel(h:GetFrameLevel()+6)
+    h.fold=button(h,-26,210,28,74,"","Collapse to screen edge",function() P:Collapse(true) end,false)
     h.fold.skin:Show()
-    h.near=label(h,"",80,54,135,16,12,C.ice,"LEFT")
+    h.near=label(h,"",83,32,187,19,15,C.ice,"LEFT")
     h.details=CreateFrame("Button",nil,h)
-    at(h.details,80,52,254,18)
+    at(h.details,79,32,255,47)
     h.details:SetScript("OnEnter",function(f) P:Tip(f) end)
     h.details:SetScript("OnLeave",function(f) if GameTooltip:IsOwned(f) then GameTooltip:Hide() end end)
     h.segments={}
-    for i=1,8 do h.segments[i]=art(h,nil,218+(i-1)*13+(i>4 and 5 or 0),58,11,7) end
+    P.tile(art(h,nil,76,50,261,28,"BORDER"),"Edge",8)
+    for i=1,8 do
+        local x=84+(i-1)*29+(i>4 and 5 or 0)
+        h.segments[i]=art(h,nil,x,56,26,15)
+        P.tile(art(h,nil,x,56,26,15,"OVERLAY"),"Edge",9)
+    end
     h.support={}
     for j,k in ipairs({"heal","dispel"}) do
-        local a=icon(9+(j-1)*29,53,4+j,function(s) return "/say  •  "..actionTip(s) end,function() P:SendBoardCall(k) end,j==1 and "Alive" or "Sky")
+        local a=button(h,7+(j-1)*34,55,35,32,"",function(s) return "/say  •  "..actionTip(s) end,
+            function() P:SendBoardCall(k) end,j==1 and "Alive" or "Sky"):Glyph("Keys",4+j,23)
         a.silent,a.tactical=true,true
         a.action,a.intent,a.rawTip=k,actionTip,true
         previewOnHover(a,actionTip)
         h.support[k]=a
     end
-    art(h,"Plate",72,70,270,23,"BACKGROUND")
-    h.score=label(h,"",77,70,260,22,13)
+    -- Name the objective on the same rail as the actions. Clicking the
+    -- objective on Arathi alternates manual selection and local tracking.
+    art(h,"Plate",4,86,348,29,"BACKGROUND")
+    h.target=button(h,8,86,180,29,"",function()
+        local line=L("Calls for %s"):format(P:NodeName(P.chosen))
+        if P:CurrentMap()=="AB" and not P:IsPreview() then
+            return line.."\n"..L(P.pinSite and "Follow local base" or "Pin this base")
+        end
+        return line
+    end,function()
+        if P:CurrentMap()~="AB" or P:IsPreview() or changedTarget("AB") then return end
+        if not P.pinSite then P:Choose(P.chosen) return end
+        P:CancelConfirm()
+        P:CancelCount()
+        P.pinSite=nil
+        P:Refresh()
+        if not P.localSite then P:Feedback("Local base unavailable. Last selection kept.","CHECK") end
+    end,false)
+    h.target.rawTip,h.target.tactical=true,true
+    h.voice=art(h,nil,13,91,18,18)
+    P.tile(h.voice,"Edge",14)
+    h.place=label(h,"",35,88,148,24,16,C.gold,"LEFT")
+    h.origin=label(h,"",127,88,56,24,13,C.mint,"CENTER")
+    h.score=label(h,"",194,88,143,24,13)
     h.row=row(h,5)
-    art(h,"Call",0,495,356,52,"BACKGROUND")
-    h.source=label(h,"",19,500,265,14,13,C.gold,"LEFT")
-    h.message=label(h,"",19,514,284,27,14,C.paper,"LEFT")
+    -- No permanent footer. Refusals and confirmation prompts occupy a
+    -- short-lived notice. Keep it off the objective, score and support buttons.
+    local notice=CreateFrame("Frame",nil,h)
+    h.notice=notice
+    notice:Hide()
+    at(notice,77,17,273,66)
+    notice:EnableMouse(true)
+    notice:SetScript("OnMouseDown",function(s) s:Hide() end)
+    notice:SetFrameLevel(h:GetFrameLevel()+9)
+    art(notice,"Call",0,0,273,66,"BACKGROUND")
+    h.source=label(notice,"",15,5,244,15,13,C.gold,"LEFT")
+    h.message=label(notice,"",15,19,244,42,14,C.paper,"LEFT")
     h.message:SetWordWrap(true)
-    fullLine(h,h.message,19,514,277,27)
-    h.voice=art(h,"Heat",304,505,29,29)
-    self.tile(h.voice,"Heat",4)
-    picker(h)
-    h:SetScript("OnShow",function(s) s:RegisterEvent("MODIFIER_STATE_CHANGED") end)
-    h:SetScript("OnEvent",function(s)
-        if s.hover and s.hover.code=="WSG" then P:PreviewBoardIntent(s.hover,s.hoverKey) end
+    h:SetScript("OnShow",function(s)
+        s:RegisterEvent("MODIFIER_STATE_CHANGED")
+        s:RegisterEvent("ZONE_CHANGED")
+        s:RegisterEvent("ZONE_CHANGED_INDOORS")
+        s:RegisterEvent("ZONE_CHANGED_NEW_AREA")
     end)
+    h:SetScript("OnEvent",function(s,event)
+        if event~="MODIFIER_STATE_CHANGED" then
+            if P:CurrentMap()=="AB" then P:Refresh() end
+        elseif s.hover and s.hover.code=="WSG" then P:PreviewBoardIntent(s.hover,s.hoverKey) end
+    end)
+    picker(h)
     h:SetScript("OnHide",function()
         h:UnregisterEvent("MODIFIER_STATE_CHANGED")
+        h:UnregisterEvent("ZONE_CHANGED")
+        h:UnregisterEvent("ZONE_CHANGED_INDOORS")
+        h:UnregisterEvent("ZONE_CHANGED_NEW_AREA")
+        h.notice:Hide()
+        if h.noticeTimer then h.noticeTimer:Cancel() h.noticeTimer=nil end
+        if P.ClearAlert then P:ClearAlert() end
         P:ClearBoardIntent()
         P:CancelConfirm()
         P:CancelCount()
@@ -671,10 +827,10 @@ function P:Dock(y)
     if not d or H<=0 then return end
     if d.side~=side then
         d.side=side
-        at(b.fold,left and 354 or -26,231,28,74)
+        at(b.fold,left and 354 or -26,210,28,74)
         self.tile(b.fold.skin,"Edge",left and 4 or 5)
         self.tile(d.skin,"Edge",left and 6 or 7)
-        at(d.glyph,left and 3 or 10,7,31,31)
+        at(d.glyph,left and 4 or 9,6,31,31)
         at(d.title,left and 0 or 6,37,38,22)
     end
     local limit=math.max(0,(H-d:GetHeight())/2-2)
@@ -685,7 +841,7 @@ function P:Dock(y)
     d.title:SetText(self:CurrentMap())
 end
 function P:Collapse(on)
-    if not self.db.locked then return end
+    if not self.db.hudEnabled or not self.db.locked then return end
     self:CancelConfirm()
     self.db.collapsed=not not on
     self:CancelCount()
@@ -698,8 +854,13 @@ function P:Collapse(on)
         self:Feedback("Panel restored.")
     end
     self:RefreshKO()
+    if self.config and self.config:IsShown() then self:RefreshConfig() end
 end
 function P:Open(resume)
+    if not self.db.hudEnabled then
+        if not resume then self:Config() end
+        return
+    end
     if self.guide then self.guide:Hide() end
     self:CancelConfirm()
     self:CancelCount()
@@ -710,6 +871,7 @@ function P:Open(resume)
     self.dock:SetShown(self.db.collapsed)
     self.board:SetShown(not self.db.collapsed)
     self:Refresh()
+    if self.config and self.config:IsShown() then self:RefreshConfig() end
     if self.board:IsShown() and self.board.source:GetText()==L("CHECK") then self:Feedback("Select a location.") end
 end
 function P:Close()
@@ -718,9 +880,10 @@ function P:Close()
     self:CancelCount()
     self.board:Hide()
     self.dock:Hide()
+    if self.demo or not self.mapCode then self.drawn=nil end
     self.demo=nil
     self.practiceKills=0
-    self.drawn=nil
+    if self.config and self.config:IsShown() then self:RefreshConfig() end
 end
 function P:Toggle()
     if self.dock:IsShown() then self:Collapse(false)
@@ -728,6 +891,8 @@ function P:Toggle()
     else self:Open() end
 end
 function P:SetLocked(locked)
+    if not self.db.hudEnabled and not locked then self:Config() return end
+    if not locked and self.ClearAlert then self:ClearAlert() end
     self.db.locked=not not locked
     self:CancelCount()
     self:Open()
@@ -738,6 +903,7 @@ function P:SetLocked(locked)
     if self.lobby and self.lobby:IsShown() then self.lobby:Raise() end
 end
 function P:Preview(code)
+    if not self.db.hudEnabled then self:Config() self:Print(L("Enable tactical panel")) return end
     if not self.nodes[code] then return end
     self:CancelConfirm()
     self:ClearEffects()

@@ -4,11 +4,11 @@ With the default English template, aim for **Farm - 12 incoming, send 2!** The f
 
 ## In the client
 
-1. Outside combat, enter `/pingfist lock` and `/pingfist test AB`. Check **PRACTICE / NO CHAT**. Click Farm if it is not selected.
+1. Outside combat and away from a live battleground, enter `/pingfist lock` and `/pingfist test AB`. Check **PRACTICE / NO CHAT** on the score strip. Click Farm if it is not selected.
 2. Choose **INC**. Set **SEND** to **2**. Type **12** in **EXACT**. Check the yellow sentence. Enter leaves the field. Click **CALL EXACT** to confirm.
-3. Compare the private bubble with the result at the bottom of the board. The K.O. tally stays at zero. Choose **CLEAR** when the point is safe. Try one more immediate call to see the cooldown.
+3. Compare the private portrait bubble with the preview. If comic bubbles are off, look for a brief notice instead. The K.O. tally stays at zero. Choose **CLEAR** when the point is safe. Try one more immediate call to see the cooldown.
 
-The blocked countdown clears when the first charge returns. The last valid bubble can finish while the refusal appears below. The blocked call must never be sent later. [Recovery test](https://github.com/LML-Studio/Pingfist/issues/26)
+The blocked countdown clears when the first charge returns. A blocked request gets a short warning. The blocked call must never be sent later. [Recovery test](https://github.com/LML-Studio/Pingfist/issues/26)
 
 ![Farm with the number picker, two reinforcements, twelve incoming and the resulting sentence](../media/alpha/Count.png)
 
@@ -20,7 +20,11 @@ When control changes, start a fresh count with the actions now available. Your o
 
 ## In the browser
 
-Open [the Farm exercise](https://lml-studio.github.io/Pingfist/#AB). The review controls use French. Choose **INC**, **2** under **Renforts**, **12** under **Nombre exact**, then **Annoncer**. The answer stays in your browser.
+Open [the Farm exercise](https://lml-studio.github.io/Pingfist/#AB). Check that Farm is the **Selected** objective. Choose **INC**, **2** under **Send help**, **12** under **Exact count**, then **Call exact**. Only the browser demo also accepts Enter in the count field. Press **A** for a separate ally alert. Both messages stay in your browser.
+
+[![Browser count picker for Farm with 12 incoming and 2 requested](../media/farm-picker.png)](../media/farm-call.gif)
+
+In **Game size**, the action row sits directly under the portrait. Select Stables on the map and check the objective above the actions. In a live Arathi match, **Local** follows a recognized nearby base. Selecting a base manually pins it. The pressure meter always describes your surroundings.
 
 ## Repeat with a different decision
 

@@ -22,7 +22,7 @@ P.RegisterTranslations({
     ["Skip"]={"Passer","Omitir","Пропустить","Überspringen","跳过","건너뛰기"},
     ["Edit plan"]={"Modifier","Editar","Изменить","Bearbeiten","编辑方案","작전 편집"},
     ["Start time unknown"]={"Départ inconnu","Inicio sin confirmar","Время неизвестно","Startzeit unbekannt","开始时间未知","시작 시간 미정"},
-    ["Use Opening below to call."]={"Utilise Départ en bas pour annoncer.","Usa Inicio abajo para avisar.","Кнопка старта внизу.","Unten mit Start ansagen.","点击下方开场按钮发送。","아래 시작 버튼으로 알리세요."},
+    ["Press Opening to send the plan."]={"Utilise Départ pour annoncer le plan.","Pulsa Inicio para enviar el plan.","Нажми Старт для отправки плана.","Mit Start den Plan senden.","点击开场发送计划。","시작 버튼으로 계획을 알리세요."},
     ["HUD size and opacity"]={"Taille et opacité","Tamaño y opacidad","Размер и прозрачность","Größe und Deckkraft","大小和不透明度","크기 및 불투명도"},
     ["Width"]={"Largeur","Ancho","Ширина","Breite","宽度","너비"},
     ["Opacity"]={"Opacité","Opacidad","Непрозрачность","Deckkraft","不透明度","불투명도"},
@@ -233,7 +233,7 @@ local function buildPanel(h)
     f:Hide()
     f:EnableMouse(true)
     f:SetFrameLevel(h:GetFrameLevel()+18)
-    at(f,1,99,354,342)
+    at(f,1,160,354,342)
     table.insert(UISpecialFrames,"PingfistField")
     tint(art(f,nil,6,0,342,342,"BACKGROUND"),"dd9b42")
     tint(art(f,nil,7,1,340,340,"BORDER"),"211134")
@@ -266,7 +266,7 @@ local function buildPanel(h)
         f:Hide()
     end,"Sky",17)
     intro.skip=button(intro,179,250,159,36,"Skip",nil,function() f:Hide() end,"Plate",17)
-    intro.use=label(intro,"Use Opening below to call.",16,297,322,24,16,C.gold)
+    intro.use=label(intro,"Press Opening to send the plan.",16,297,322,24,16,C.gold)
     f:SetScript("OnHide",function()
         f.page=nil
         clearNote(f)
@@ -342,12 +342,10 @@ function P:InitBoardExtras(h)
     self.field=buildPanel(h)
     if self.readings then self.readings:HookScript("OnShow",function() self.field:Hide() self:ClearFocusAction() end) end
     -- The title remains a drag surface when editing the layout.
-    h.index=button(h,75,12,130,40,"","Map index",function()
+    h.index=button(h,78,7,188,25,"","Map index",function()
         if P.field:IsShown() then P.field:Hide() else P:ShowField() end
     end,false)
-    h.index.arrow=label(h.index,">",115,9,12,21,17,C.gold)
-    at(h.place,80,29,109,26)
-    at(h.map,80,16,109,15)
+    h.index.arrow=label(h.index,">",174,1,12,21,17,C.gold)
     self.picker:HookScript("OnShow",function() self.field:Hide() end)
 end
 function P:HideBoardExtras(h)

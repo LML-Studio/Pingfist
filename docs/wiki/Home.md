@@ -10,6 +10,12 @@
 
 [![Editable calls in the offline Lua interface](../media/alpha/Messages.png)](Controls.md)
 
+## Read the fight
+
+[![Local Stables target in the compact HUD](../media/alpha/LocalBase.png)](Battlegrounds.md)
+
+Check the objective above the keys. Select a base for a remote call or click its name to resume local tracking on Arathi. Right-click the minimap fist to open Settings. Try [a private horn alert](Controls.md) with `/pingfist alert` on a locked, expanded map.
+
 ## Choose your next move
 
 | I want to… | Read |
@@ -30,6 +36,6 @@
 
 [**Warhorn or Charge?**](Arcade-and-Layout.md) · Learn the two tactical cues and try the shared five-second timer without sending chat.
 
-**Testing status** · 0.1.0-alpha.9 targets WoW Forever. Try `/pingfist stats demo` for all four views of the [PvP report](Queue.md). [Field checks and fixes](https://github.com/LML-Studio/Pingfist/blob/main/docs/V1-REVIEW.md). The [thirteen regression checks](https://github.com/LML-Studio/Pingfist/blob/main/docs/qa.md) cover simulated events. Real delivery, character data and client behavior still need field testing.
+**Testing status** · 0.1.0-alpha.10 targets WoW Forever. Try `/pingfist stats demo` for all four views of the [PvP report](Queue.md). [Field checks and fixes](https://github.com/LML-Studio/Pingfist/blob/main/docs/V1-REVIEW.md). The [thirteen regression checks](https://github.com/LML-Studio/Pingfist/blob/main/docs/qa.md) cover simulated events. Real delivery, character data and client behavior still need field testing.
 
 The client images in this guide use the alpha's layouts and artwork in an offline renderer. Sample characters, queues and scores are fictional. The browser has a separate set of design studies. [See the project](https://github.com/LML-Studio/Pingfist) · [Decisions](https://github.com/LML-Studio/Pingfist/blob/main/docs/decisions.md)

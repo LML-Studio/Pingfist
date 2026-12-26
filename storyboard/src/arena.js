@@ -1,4 +1,4 @@
-// Atelier PvP 13. All observations and actions are local examples.
+// Pingfist studio. All observations and actions are local examples.
 const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
 const esc=v=>String(v??'').replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
 const names=['Warsong Gulch','Arathi Basin','Darkspear Islands','Alterac Valley'];
@@ -18,11 +18,11 @@ const layout=[
 [[13,18,14],[37,7,13],[34,18,13],[84,7,1],[67,14,14],[61,24,13],[81,32,14],[65,39,13],[18,41,14],[47,50,12],[76,52,14],[56,61,12],[16,65,1],[73,69,14],[59,78,12],[32,76,12],[51,95,15],[35,31,11],[23,53,10],[17,8,11],[36,87,10]]];
 const spots=['Roof','Tunnel','Ramp','GY','Berserk','Mid','Berserk','GY','Ramp','Tunnel','Roof','Flag','2F','ToT','Flag','2F','ToT'];
 const acts={inc:['Inc',0],help:['Help',1],clear:['Clear',2],attack:['Attack',3],defend:['Defend',4],mid:['Take mid',5],hold:['Hold',6],cap:['Cap now',7],protect:['Protect',4],offense:['Offense',3],efc:['EFC',8],fc:['Our FC',4],target:['Target',5],open:['Go!',11]};
-const stateNames=['Allié','Contesté','Ennemi','Neutre'], sides=['allied','fight','enemy','neutral'];
+const stateNames=['Allied','Contested','Enemy','Neutral'], sides=['allied','fight','enemy','neutral'];
 const bands=['1–2','3–5','5–10','10+'];
 const controls=[[],[0,0,1,2,0],[0,2,0,1,0],[]];
 const baseActions=[['inc','help','clear'],['inc','help','clear','attack'],['attack'],['attack']];
-const choices=['Garder','À tester','Écarter'];
+const choices=['Keep','Test','Pass'];
 const keyStore='pingfist-review-v1',prefsKey='pingfist-controls-v1';
 const get=(key)=>{try{return JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{return {}}};
 function sanitize(v){
@@ -31,7 +31,7 @@ function sanitize(v){
   for(const [k,x] of Object.entries(v?.[kind]||{}).slice(0,400)){
    if(k.length>120||['constructor','prototype','__proto__'].includes(k))continue;
    if(kind==='parts'||kind==='votes'){if(Number.isInteger(x)&&x>=0&&x<=(kind==='parts'?31:2))result[kind][k]=x}
-   else if(typeof x==='string')result[kind][k]=x.slice(0,kind==='notes'?10000:200)
+   else if(typeof x==='string')result[kind][k]=x.slice(0,kind==='notes'?10000:255)
   }
  }
  return result
@@ -44,9 +44,9 @@ let scale=limit(prefs.size,304,480,350),opacity=limit(prefs.alpha,60,100,100),vi
 let limits=[],reports=[null,null],forecast=0,tab='',currentBoost=0,called='',warn='',lock=0,showList=false,track=-1,prepare=0,fan=false,extra='',origin='',shift=false,currentTip=null,toastHandle,selectedStyle=26,routeId=0,controlsHidden=false;
 let runtime=null,holding=null,dragged=0,muting=false,ideaFilter=-1;
 const root=$('#floor'),sheet=$('#sheet'),start=[-1,4,4,9];
-const boostNames=[['Berserker · Horde','Berserker · Alliance'],targets[1],['Régénération · Alliance','Berserker · Alliance','Régénération · Horde','Berserker · Horde'],[]];
+const boostNames=[['Berserker · Horde','Berserker · Alliance'],targets[1],['Restoration · Alliance','Berserker · Alliance','Restoration · Horde','Berserker · Horde'],[]];
 const boosts=boostNames.map((set,k)=>set.map((n,i)=>({n,icon:k===2?(i%2?8:9):k===1?[9,8,10,9,8][i]:8,state:k===1?0:i===1?0:1,sec:k===0?43:k===2?[19,0,37,63][i]:31,until:0})));
-function save(){try{localStorage.setItem(keyStore,JSON.stringify(notes));localStorage.setItem(prefsKey,JSON.stringify({volume,size:scale,show:visible,alpha:opacity,x:offX,y:offY,lx,ly,binding,quiet:mutedMotion,silent:quiet,...mix,bubbles,koDuration,arcade:arcadeOn,ambient}))}catch{toast('Stockage indisponible. Exporte tes notes avant de quitter.')}}
+function save(){try{localStorage.setItem(keyStore,JSON.stringify(notes));localStorage.setItem(prefsKey,JSON.stringify({volume,size:scale,show:visible,alpha:opacity,x:offX,y:offY,lx,ly,binding,quiet:mutedMotion,silent:quiet,...mix,bubbles,koDuration,arcade:arcadeOn,ambient}))}catch{toast('Storage unavailable. Export your notes before leaving.')}}
 function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;el.classList.add('show');clearTimeout(toastHandle);toastHandle=setTimeout(()=>el.classList.remove('show'),2700)}
 const at=(x,y)=>`left:${x}%;top:${y}%`;
 const attr=(t)=>`aria-label="${esc(t)}" title="${esc(t)}"`;
@@ -66,65 +66,59 @@ function spotName(i){return i===-1?'Warsong Gulch':i===5?'Midfield':targets[0][i
 // A location never owns a carrier. The input decides which independent flag to check.
 // Order: our flag in enemy hands (EFC), then their flag in friendly hands (Our FC).
 const carrierNames=['EFC','Our FC'];
-const flagStates=['Porté','À la base','Au sol','Inconnu','Porté · cible indisponible'];
+const flagStates=['Carried','At base','Dropped','Unknown','Carried · unavailable to target'];
 const presets=[[0,0],[1,0],[0,1],[1,1],[3,3]];
 let flags=[0,0];
 const canReport=i=>flags[i]===0||flags[i]===4;
 const canTarget=i=>flags[i]===0;
+const canAttempt=i=>canReport(i)||flags[i]===3;
 const carrierCount=()=>Number(canReport(0))+Number(canReport(1));
-const flagSummary=()=>carrierCount()===2?'2 porteurs':carrierCount()?canReport(0)?'EFC seul':'Our FC seul':flags.includes(3)?'État inconnu':'Aucun porteur';
-const noCarrier=i=>carrierNames[i]+' · '+['','drapeau à la base','drapeau au sol','état inconnu','cible indisponible'][flags[i]];
+const flagSummary=()=>carrierCount()===2?'2 carriers':carrierCount()?canReport(0)?'EFC only':'Our FC only':flags.includes(3)?'Unknown state':'No carriers';
+const noCarrier=i=>carrierNames[i]+' · '+['','Flag at base','Flag dropped','Unknown state','Target unavailable'][flags[i]];
 const latestReport=()=>reports[0]&&(!reports[1]||reports[0].at>reports[1].at)?reports[0]:reports[1];
 function changeFlags(next){
  flags=next.slice();
- for(let i=0;i<2;i++)if(!canReport(i))reports[i]=null;
+ for(let i=0;i<2;i++)if(!canAttempt(i))reports[i]=null;
  selected=latestReport()?.i??-1;
 }
 function speakSpot(i,who){
  const n=spotName(i),pre=direction?'heading to':i===5?'at':[1,9,11,14].includes(i)?'in':[3,4,6,7].includes(i)?'near':'on';
- return (who?'Support our FC ':'EFC ')+pre+' '+n+'!'
+ return fieldText(who?'ffc':'efc',{position:pre+' '+n})
 }
 function reportHelp(i){
- return [0,1].map(k=>(k?'Droit · ':'Gauche · ')+(canReport(k)?speakSpot(i,k):noCarrier(k))).join('\n')+
-  '\nEntrée ou Maj + Entrée · Tactile : toucher ou maintenir'+([13,16].includes(i)?'\nToT · Top of Tunnel · au-dessus de la galerie':'')
-}
-function mouseLegend(){
- return '<div class="clickGuide" aria-label="Gestes sur la carte">'+[0,1].map(i=>{
-  const ready=canReport(i);
-  const name=i?'Droit':'Gauche',touch=i?'Maintenir':'Toucher';
-  return '<span class="'+(i?'friend':'foe')+(ready?'':' offline')+'" data-tip="'+esc(ready?(i?'Appel de soutien · Maj + Entrée':'Position ennemie · Entrée'):noCarrier(i))+'">'+
-    '<svg viewBox="0 0 22 28" aria-hidden="true"><rect x="2" y="1.5" width="18" height="25" rx="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path fill="currentColor" d="'+(i?'M12 3 Q19 4 19 12H12Z':'M10 3 Q3 4 3 12H10Z')+'"/></svg>'+
-    '<span class="desk">'+name+'</span><span class="touch">'+touch+'</span><b>'+carrierNames[i]+'</b>'+(ready?'':'<em>'+(flags[i]===3?'?':'×')+'</em>')+'</span>'
- }).join('')+'</div>'
+ return [0,1].map(k=>(k?'Right · ':'Left · ')+(canReport(k)?speakSpot(i,k):noCarrier(k))).join('\n')+
+  '\nEnter or Shift + Enter · Tap or hold on touchscreens'+([13,16].includes(i)?'\nToT · Top of Tunnel · above the tunnel entrance':'')
 }
 function aim(i){
  if(m||!canTarget(i)||prepare)return;
  if(sheet.open)sheet.close();
- play('Focus');called='Cible simulée · '+carrierNames[i];route='Ciblage seul · sans annonce';warn='';lock=performance.now()+1200;currentTip=null;
- showReceipt();
+ play('Focus');called='Simulated target · '+carrierNames[i];route='Target only · no call';warn='';lock=performance.now()+1200;currentTip=null;
+ showReceipt();toast(called);
 }
 function reportSpot(i,who){
  clearStamp();
  if(m||sheet.open||prepare||mode&&!active||!Number.isInteger(i)||!spots[i])return;
- if(!canReport(who)){
-  play('Blocked');called=noCarrier(who);route='Aucun appel · simulation';warn='stop';lock=performance.now()+1100;currentTip=null;showReceipt();return
+ if(!checkCarrier('report',i,who))return;
+ if(!canAttempt(who)){
+  play('Blocked');called=noCarrier(who);route='No call · simulation';warn='stop';lock=performance.now()+1100;currentTip=null;showReceipt();toast(called);return
  }
  send(speakSpot(i,who),who?'fc':'efc',i,who);
  if(warn!=='stop')markClick($('.spot[data-val="'+i+'"]'))
 }
 function aimTile(i){
- const ready=canTarget(i),title=ready?'Cibler '+carrierNames[i]+' sans annonce':noCarrier(i);
+ const ready=canTarget(i),title=ready?'Target '+carrierNames[i]+' without a call':noCarrier(i);
  const reticle=svg('target').replace('</svg>',i?'<path d="M10 12h4m-2-2v4"/></svg>':'<path d="M10 11l2 2 2-2"/></svg>');
  return b('aim',i,'<span class="color">'+reticle+'<b><span>Target </span>'+carrierNames[i]+'</b></span>',
  'cmd aim hot '+(i?'friend':'foe'),title,ready?'':'disabled')
 }
 function introText(){return notes.phrases[m+'-'+side]??startLines[m][side]??startLines[m][0]}
-const message=(a,i=selected,count='',s=shift)=>{
- const t=m?siteName(i):'',n=s?'2':extra;
- return ({inc:`${t} - ${count} incoming${n?', send '+n:''}!`,help:`HELP ${t}! Reinforce now!`,clear:t+' clear.',attack:'Attack '+t+'!',defend:'Defend '+t+'!',offense:!canReport(0)?'Go offense! Take their flag!':'Go offense! Intercept the EFC!',protect:'Protect our flag carrier!',mid:'Take mid! Secure the next flag!',cap:'CAP NOW! Take the next flag!',hold:'HOLD! Do not cap yet!',open:introText()})[a]
+function message(a,i=selected,count='',s=shift){
+ const support=s?'2':extra;
+ const type=a==='inc'&&support?'reinforce':a==='offense'?(canReport(0)?'intercept':flags[1]===1?'push':'offense'):a;
+ return a==='open'?introText():fieldText(type,{site:m?siteName(i):'',count,support})
 }
 const available=(i=selected)=>m===0?['offense','aimEnemy','aimFriend','protect']:m===3?['inc','help','clear','attack','defend']:m===2&&i===4?['hold','mid','cap']:baseActions[controls[m][i]];
-const disabled=a=>!m&&(a==='protect'&&!canReport(1)||a==='offense'&&!canReport(0)&&(canReport(1)||flags.includes(3)));
+const disabled=a=>!m&&a==='protect'&&!canAttempt(1);
 const clipTime=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const clockText=k=>k.state===0?'?':k.state===3?'OK':(k.state===2?'~':'')+(k.until?Date.now()<k.until?clipTime(Math.ceil((k.until-Date.now())/1000)):'?':clipTime(k.sec));
 const controlStyle=(i)=>m===3?i===8?'neutral':(i<8||i===17||i===19)!==!!side?'allied':'enemy':sides[controls[m][i]];
@@ -133,19 +127,19 @@ function alive(){
 }
 
 function stageTop(){
- $('#top').innerHTML=`<div class="brand"><i>Pingfist</i>${b('open','names','<strong>NOMS</strong><small>ARCHIVE</small>','toNames','Explorer les noms de l’add-on')}</div><nav aria-label="Champs de bataille">${names.map((n,i)=>b('map',i,face(i)+`<strong>${n}</strong><abbr>${ids[i]}</abbr>`,i===m?'chosen':'',n,`aria-pressed="${m===i}"`)).join('')}</nav><div class="utilities">${koButton()}${b('snd','',svg(quiet?'mute':'sound'),'','Son '+(quiet?'désactivé':'activé'))}${b('open','notes',svg('note'),'','Mes notes')}${b('open','config',svg('cfg'),'','Réglages et intégration')}</div>`;
- $('#bottom').innerHTML=`<div class="footgroup">${queueLaunch()}${b('open','book',svg('book')+'<span>Carnet</span>','','Étude, idées et sources')}${b('open','looks',svg('grid')+'<span>Styles</span>','','40 styles • Contre-attaque 26')}</div><div class="modes">${bit('mode',0,'Atelier',!mode)}${bit('mode',1,svg('corner')+'À l’échelle',mode)}</div><div class="footgroup">${b('open','setup',svg('flag')+`<span>${teams[side]}</span>`,'','Scénario et faction')}${b('open','intro',svg('time')+'<span>Départ</span>','','Préparation du match')}</div>`
+ $('#top').innerHTML=`<div class="brand"><i>Pingfist</i>${b('open','names','<strong>NAMES</strong><small>ARCHIVE</small>','toNames','Explore the name archive')}</div><nav aria-label="Battlegrounds">${names.map((n,i)=>b('map',i,face(i)+`<strong>${n}</strong><abbr>${ids[i]}</abbr>`,i===m?'chosen':'',n,`aria-pressed="${m===i}"`)).join('')}</nav><div class="utilities">${alarmButton()}${koButton()}${b('snd','',svg(quiet?'mute':'sound'),'','Sound '+(quiet?'off':'on'))}${b('open','notes',svg('note'),'','My notes')}${b('open','config',svg('cfg'),'','Settings and integration')}</div>`;
+ $('#bottom').innerHTML=`<div class="footgroup">${queueLaunch()}${b('open','book',svg('book')+'<span>Fieldbook</span>','','Research, ideas and sources')}${b('open','looks',svg('grid')+'<span>Styles</span>','','40 styles • Counterattack 26')}</div><div class="modes">${bit('mode',0,'Studio',!mode)}${bit('mode',1,svg('corner')+'Game size',mode)}</div><div class="footgroup">${b('open','setup',svg('flag')+`<span>${teams[side]}</span>`,'','Scenario and faction')}${b('open','intro',svg('time')+'<span>Opening</span>','','Match preparation')}</div>`
 }
 function boostPin(i,x,y,small=false){
  const p=boosts[m][i];
- return b('boost',i,(m===1&&!p.state?'<i>?</i>':move(p.icon))+`<small data-tick="${i}">${clockText(p)}</small>`,'pickup '+(small?'slim ':'')+(p.icon===9?'regen':''),p.n+' · Observation du bonus',`style="${at(x,y)}"`)
+ return b('boost',i,(m===1&&!p.state?'<i>?</i>':move(p.icon))+`<small data-tick="${i}">${clockText(p)}</small>`,'pickup '+(small?'slim ':'')+(p.icon===9?'regen':''),p.n+' · Record pickup',`style="${at(x,y)}"`)
 }
 function flagMap(){
  return ridge(0)+ridge(1)+layout[0].map(([x,y],i)=>{
  const home=our(i),slot=spots[i],h=i===4||i===6,r=h?boosts[0][i===4?0:1]:null;
  let pic=h?move(8):slot==='GY'?mark(14):slot==='2F'?svg('stairs'):slot==='Mid'?move(3):svg(slot==='ToT'?'top':slot.toLowerCase());
- return b('report',i,pic+'<span>'+slot+'</span>'+(h?`<small data-tick="${i===4?0:1}">${clockText(r)}</small>`:''),'spot '+(i===5?'center':home?'allied':'enemy')+' '+(i===selected?'lit ':'')+slot.toLowerCase(),reportHelp(i),`style="${at(x,y)}" aria-keyshortcuts="Enter Shift+Enter" ${!carrierCount()?'disabled':''}`)
- }).join('')+[[24,38],[76,62]].map(([x,y])=>`<span class="leaf" role="img" aria-label="Hutte de régénération" data-tip="Régénération · ${y<50?'Horde':'Alliance'}" style="${at(x,y)}">${move(9)}</span>`).join('')
+ return b('report',i,pic+'<span>'+slot+'</span>'+(h?`<small data-tick="${i===4?0:1}">${clockText(r)}</small>`:''),'spot '+(i===5?'center':home?'allied':'enemy')+' '+(i===selected?'lit ':'')+slot.toLowerCase(),reportHelp(i),`style="${at(x,y)}" aria-keyshortcuts="Enter Shift+Enter" ${!canAttempt(0)&&!canAttempt(1)?'disabled':''}`)
+ }).join('')+[[24,38],[76,62]].map(([x,y])=>`<span class="leaf" role="img" aria-label="Restoration Hut" data-tip="Restoration · ${y<50?'Horde':'Alliance'}" style="${at(x,y)}">${move(9)}</span>`).join('')
 }
 function miniMove(a,i){
  return b('move',a+':'+i,move(acts[a][1]),'fast '+a,acts[a][0]+' · '+siteName(i))
@@ -172,14 +166,14 @@ function avMap(){
  }).join('')
 }
 function dial(){
- if(m===3)return b('open','sites',svg('grid')+'21 objectifs '+svg('more'),'tableSelect','Choisir un site');
+ if(m===3)return b('open','sites',svg('grid')+'21 objectives '+svg('more'),'tableSelect','Select a site');
  if(m===0)return `<div class="scores"><b>ALLIANCE</b><i>1</i><span>VS</span><i>2</i><b>HORDE</b></div>`;
  const scores=m===1?[1430,1290]:[940,860];
- return b('open','score',`<b>ALLIANCE</b><i>${scores[0]}</i><span>VS</span><i>${scores[1]}</i><b>HORDE</b>`,'scores','Score et projection')
+ return b('open','score',`<b>ALLIANCE</b><i>${scores[0]}</i><span>VS</span><i>${scores[1]}</i><b>HORDE</b>`,'scores','Score and forecast')
 }
 function mapPlate(){
  const art=m===0?flagMap():m===3?avMap():nodeMap();
- return `<section class="plate" aria-label="${names[m]}">${dial()}<div class="inkMap ${zone[m]}"><div class="ground"></div>${art}${track<0?'':`<svg class="track" viewBox="0 0 ${m===3?400:600} 600"><path d="${book.maps[m].trace[track][2]}"/></svg>`}</div>${track<0?'':b('path',-1,'× '+book.maps[m].trace[track][0],'trackLabel')}</section>`
+ return `<section class="plate" aria-label="${names[m]}"><div class="inkMap ${zone[m]}"><div class="ground"></div>${art}${track<0?'':`<svg class="track" viewBox="0 0 ${m===3?400:600} 600"><path d="${book.maps[m].trace[track][2]}"/></svg>`}</div>${track<0?'':b('path',-1,'× '+book.maps[m].trace[track][0],'trackLabel')}</section>`
 }
 
 // Observations belong to the player. No selection, mouseover, call or timer updates this model.
@@ -194,133 +188,76 @@ function localBalance(){
 }
 function nearbyBar(){
  const {tier,segments,a,e}=localBalance(),known=tier<4;
- const help=known?a+' alliés, toi compris, et '+e+' ennemis. '+['Avantage allié','Équilibre','Pression élevée','Pression critique'][tier]+'.':'Pression '+(tier===4?'partielle':'inconnue')+'.';
- return b('open','nearby','<span class="balanceLabel">Nearby pressure <em>'+tiers[tier]+'</em></span><span class="trackPower" aria-hidden="true">'+Array.from({length:8},(_,k)=>'<s class="'+(k<segments?'fill':'')+'"></s>').join('')+'</span>','balance t'+tier,'Autour de toi · '+help+' Scénario simulé. Cliquer pour régler les effectifs.')
+ const help=known?a+' allies, including you, and '+e+' enemies. '+['Allied advantage','Even','High pressure','Critical pressure'][tier]+'.':'Pressure '+(tier===4?'partially known':'unknown')+'.';
+ return b('open','nearby','<span class="balanceLabel">Nearby pressure <em>'+tiers[tier]+'</em></span><span class="trackPower" aria-hidden="true">'+Array.from({length:8},(_,k)=>'<s class="'+(k<segments?'fill':'')+'"></s>').join('')+'</span>','balance t'+tier,'Near you · '+help+' Sample data. Click to adjust the counts.')
 }
 const localArt={heal:'<path fill="currentColor" d="M8 3h8v5h5v8h-5v5H8v-5H3V8h5z"/><path stroke="#064631" d="M6 12h3l2-3 2 6 2-3h3"/>',dispel:'<path fill="currentColor" d="M13 2l2.6 7 6.5 3-6.5 2.1L13 22l-2.3-7.9L4 12l6.7-3z"/><path d="M4 2v5M1.5 4.5h5M20 17v5M17.5 19.5h5"/>'};
 const careArt=kind=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+localArt[kind]+'</svg>';
 function portraitCalls(){
- return '<div class="selfCare" role="group" aria-label="Demandes de proximité dans le canal Dire">'+['heal','dispel'].map(k=>b('local',k,careArt(k)+'<span>'+(k==='heal'?'Heal':'Dispel')+'</span>',k,'/say · '+requestText[k])).join('')+'</div>'
-}
-function refreshCalls(n){
- const el=$('.charges');if(!el)return;
- const secs=n?0:Math.max(0,limits[0]+5000-Date.now());
- el.classList.toggle('restoring',n===0);
- const t=n?'':(Math.ceil(secs/100)/10).toFixed(1)+'s';
- if(!n){
-  if($('#readyIn').textContent!==t)$('#readyIn').textContent=t;
-  el.style.setProperty('--elapsed',(1-secs/5000)*360+'deg')
- }
- const label=n?n+' appel'+(n===1?'':'s')+' disponible'+(n===1?'':'s'):'Retour du prochain appel dans '+t;
- if(el.title!==label)el.title=label;
- const compact=$('#cool');if(!compact)return;
- const val=mode?(n?'×'+n:t):'';
- if(compact.textContent!==val)compact.textContent=val;
- compact.classList.toggle('waiting',!n);compact.title=label
+ return '<div class="selfCare" role="group" aria-label="Nearby requests in Say">'+['heal','dispel'].map(k=>b('local',k,careArt(k)+'<span>'+(k==='heal'?'Heal':'Dispel')+'</span>',k,'/say · '+requestText[k])).join('')+'</div>'
 }
 function actionTile(a,index,total){
  if(a==='aimEnemy'||a==='aimFriend')return aimTile(Number(a==='aimFriend'));
  const [t,i]=acts[a],primary=total===1||index===1;
- return b('move',a+':'+selected,`<span class="color">${move(i)}<b>${t}</b></span>`,'cmd '+a+(primary?' hot':''),a==='inc'?'Choisir le nombre d’ennemis':message(a),' '+(disabled(a)?'disabled':''))
-}
-function combo(){
- const list=available(),special=m===2&&selected===4,txt=m===0?'Warsong':brief(selected),charges=alive();
- return `<section class="combo" aria-label="Panneau de commandes">
- <div class="case">
- <div class="bolt"></div><div class="burst"></div>
- <div class="sash"></div>
- <div class="visual"><i></i>${face(m)}</div>
- ${mode?'':portraitCalls()}
- <div class="headword">
- <button data-do="open" data-val="${m?'sites':'flags'}" class="titlepin" ${attr(m?'Choisir un autre lieu':'État des porteurs')}><small>${m===0?flagSummary()+(direction?' · en route':''):m===3?'Objectif · '+(selected+1):special?'Drapeau central':'Objectif · '+stateNames[controls[m][selected]]}</small><strong style="--title:${Math.min(10,72/(txt.length||1))}cqw">${txt}</strong></button>
- </div>
- <div class="charges" data-tip="Appels disponibles sur cinq secondes"><b>×</b><i id="stocks">${charges}</i><span>APPELS</span><time id="readyIn"></time></div>
- ${mode?'':nearbyBar()}
- <div class="punches" data-n="${list.length}">${list.map((k,i)=>actionTile(k,i,list.length)).join('')}</div>
- </div>
- ${m===0?mouseLegend():''}
- <div id="receipt" role="status" aria-live="polite"><i id="stamp"></i><div><small id="channel"></small><div id="text"></div></div><b id="cool"></b></div>
- <div class="minor">${m===0?b('open','flags',svg('target')+'Porteurs'):m===3?b('open','sites',svg('grid')+'Objectifs'):b('open','setup',svg('flag')+'Contrôle')}${m===3?b('open','score',svg('time')+'Sièges'):b('open','buffs',move(8)+'Bonus')}${m===1||m===2?b('open','score',svg('time')+'Projection'):''}${b('open','config',svg('cfg'),'','Options')}</div>
- </section>`
-}
-function miniature(){
- return `<div class="miniTop">${face(m)}<div><small>${names[m]}</small><b>${m?brief(selected):direction?'En route':flagSummary()}</b></div>${portraitCalls()}${nearbyBar()}${b('open',m?'sites':'flags',svg('grid'),'',m?'Choisir un lieu':'État des porteurs')}${b('open','config',svg('cfg'),'','Réglages')}${b('hide',0,svg('close'),'','Fermer la carte')}</div>`
+ return b('move',a+':'+selected,`<span class="color">${move(i)}<b>${t}</b></span>`,'cmd '+a+(primary?' hot':''),a==='inc'?'Choose enemy count':message(a),' '+(disabled(a)?'disabled':''))
 }
 function scene(){
  const st=mode?'compact':'full',time=Number(prepare>Date.now());
- stageTop();
+ clearLocalSpeech();closeAlarm();clearConfirmation();stageTop();
  document.body.className=(mutedMotion?'quiet ':'')+st;
- root.innerHTML=`<div class="stage ${zone[m]}" id="rig" style="--alpha:${mode?opacity/100:1};--size:${scale}px" ${mode&&!active?'hidden':''}>
- ${mode?miniature():''}${mapPlate()}${combo()}${time?`<div class="briefing"><h2>${teams[side]} <small id="timer"></small></h2><p>${esc(introText())}</p>${b('move','open:0',move(11)+' Appel de départ','send',introText(),introText().trim()?'':'disabled')}${b('skip',0,'Terminer','')}<span id="result"></span></div>`:''}</div>
- ${mode?`${visible&&!smb?b('launch',0,move(1),'launcher','Clic pour ouvrir ou fermer. Glisser pour déplacer.'):''}
- <div class="recovery">${b('recover',0,'Recentrer')}${b('open','config','Options')}${b('slash',0,'Commande')}${b('reset',0,svg('reset'),'','Rétablir le lanceur et le panneau')}</div>`:''}`;
+ root.innerHTML=`<div class="stage ${zone[m]}" id="rig" style="--alpha:${mode?opacity/100:1};--size:${scale}px" ${!fieldVisible()?'hidden':''}>
+ ${playerHUD()}${mapPlate()}${time?`<div class="briefing"><h2>${teams[side]} <small id="timer"></small></h2><p>${esc(introText())}</p>${b('move','open:0',move(11)+' Opening call','send',introText(),introText().trim()?'':'disabled')}${b('skip',0,'Skip','')}<span id="result"></span></div>`:''}</div>
+ ${edgeControl()}${mode?`${visible&&!smb?b('launch',0,move(1),'launcher','Left · Toggle   Right · Settings   Drag · Move','data-tip="Left · Toggle   Right · Settings   Drag · Move"'):''}
+ <div class="recovery">${b('recover',0,'Center')}${b('open','config','Options')}${b('slash',0,'Command')}${b('reset',0,svg('reset'),'','Reset launcher and panel')}</div>`:''}`;
  if(time)all('#rig > :not(.briefing)').forEach(el=>el.inert=true);
  currentTip=null;refreshFx();decorateBonus();setPos();placeKo();showReceipt();tick();
  if(time)$('#rig .send')?.focus({preventScroll:true})
 }
 function dockLauncher(){
- const rig=$('#rig'),ball=$('.launcher');if(!mode||!ball||!active||!rig)return;
+ const rig=$('#rig'),ball=$('.launcher');if(!mode||!ball||!fieldVisible()||!rig)return;
  const r=rig.getBoundingClientRect(),f=root.getBoundingClientRect(),l=ball.getBoundingClientRect();
  const top=f.width<=750?$('#rig .miniTop').getBoundingClientRect().top:r.top;
  if(l.top<r.bottom+9&&l.bottom>top-9&&l.left<r.right+13&&l.right>r.left-13){
-  if(r.left>=f.left+l.width+18)ball.style.left=(r.left-f.left-l.width-16)+'px';
-  else if(r.right+l.width+18<f.right)ball.style.left=(r.right-f.left+14)+'px';
+  if(r.left>=f.left+l.width+52)ball.style.left=(r.left-f.left-l.width-48)+'px';
+  else if(r.right+l.width+52<f.right)ball.style.left=(r.right-f.left+46)+'px';
   else ball.style.top='4px'
  }
 }
 function setPos(){
- if(!mode)return;
+ if(!mode){alignEdge();return}
  const r=root.getBoundingClientRect(),pad=6;
  for(const [el,x,y] of [[$('#rig'),offX,offY],[$('.launcher'),lx,ly]]){
   if(!el)continue;
   el.style.left=pad+x*Math.max(0,r.width-el.offsetWidth-pad*2)+'px';
   el.style.top=pad+y*Math.max(0,r.height-el.offsetHeight-pad*2)+'px';
  }
- dockLauncher();placeKo();
+ alignEdge();dockLauncher();placeKo();
 }
-function statusText(){
- if(!m){
-  const r=latestReport();
-  if(!carrierCount())return flags.includes(3)?'État incertain · appels suspendus.':'Aucun drapeau porté.';
-  return r?carrierNames[r.who]+' · '+(r.moving?'Vers ':'')+spotName(r.i)+' · '+Math.floor((Date.now()-r.at)/1000)+'\u00a0s':direction?'Indique la direction du porteur.':'Signale une position sur la carte.'
- }
- return [null,'Choisis une base ou lance un appel.',selected===4?'Take mid, Hold ou Cap now.':'Sélectionne un site ou vise le drapeau.','Choisis un site puis une commande.'][m]
-}
-function showReceipt(text='',cap='',kind=''){
- const node=$('#text');if(!node)return;
- const actual=!!text,t=actual?text:called||statusText(),k=actual?kind:warn;
- const line=cap||(!actual&&called?route:'Aperçu · simulation');
- if(node.textContent!==t)node.textContent=t;
- if($('#channel').textContent!==line)$('#channel').textContent=line;
- if($('#stamp').dataset.kind!==k){
- $('#stamp').dataset.kind=k;
- $('#stamp').innerHTML=k==='stop'?'!':requestText[k]?careArt(k):k&&acts[k]?move(acts[k][1]):svg('arrow')
- }
- $('#receipt').className=k==='stop'?'blockade':actual?'previewing':'';
- $('#receipt').classList.toggle('speech',!!requestText[k]);
+// The call result stays available to assistive technology. Tips belong to tips.js.
+function showReceipt(){
+ const node=$('#text');if(node&&node.textContent!==called)node.textContent=called;
  if($('#result'))$('#result').textContent=called
 }
 let route='',qleft=2,frame=0;
 function tick(){
  clearTimeout(runtime);
  if(document.hidden)return;
- if(prepare&&Date.now()>=prepare){prepare=0;called='Départ · fiche retirée sans appel.';route='Simulation';warn='';scene();return}
+ expireSightings();
+ if(prepare&&Date.now()>=prepare){prepare=0;called='Match started · no opening sent.';route='Simulation';warn='';scene();return}
  if(prepare&&$('#timer'))$('#timer').textContent=clipTime(Math.ceil((prepare-Date.now())/1000));
  const n=alive();
  if($('#stocks')&&$('#stocks').textContent!==String(n))$('#stocks').textContent=String(n);
  if(n!==qleft){
-  if(n>qleft&&(!mode||active))accent($(mode?'#cool':'.charges'),'gainStock');
   qleft=n;
   if(n&&warn==='stop'){called='';warn='';showReceipt()}
  }
- refreshCalls(n);
- const onScreen=!mode||active;
+
+ const onScreen=fieldVisible();
  if(onScreen){
   all('[data-tick]').forEach(x=>{let t=clockText(boosts[m][+x.dataset.tick]);if(x.textContent!==t){x.textContent=t;x.parentElement.dataset.heat=touchBonus(boosts[m][+x.dataset.tick])}});
-  if(!m&&latestReport()&&!called&&!currentTip)showReceipt()
  }
- if(prepare||limits.length||onScreen&&(!m&&reports.some(Boolean)||boosts[m].some(p=>p.until>Date.now()))){
- const wait=limits.length===2?100:Math.min(1000,...limits.map(t=>t+5000-Date.now()),prepare?Math.max(1,(prepare-Date.now()-1)%1000+1):1000);
+ if(prepare||limits.length||onScreen&&!m&&reports.some(Boolean)||onScreen&&boosts[m].some(p=>p.until>Date.now())){
+ const wait=Math.min(1000,...limits.map(t=>t+5000-Date.now()),prepare?Math.max(1,(prepare-Date.now()-1)%1000+1):1000);
  runtime=setTimeout(tick,Math.max(1,wait))}
 }
 document.addEventListener('visibilitychange',tick);
@@ -330,51 +267,40 @@ function cancel(){
  fan=false;extra='';$('#picker')?.remove();currentTip=null;showReceipt();
 }
 function setMap(i){
- endKo(true);
+ endKo(true);startField(i);
  cancel();selected=start[i];currentBoost=0;m=i;track=-1;warn=called='';prepare=0;reports=[null,null];scene()
 }
 function nFocus(key){const el=all('[data-do]').find(x=>x.dataset.do+':'+x.dataset.val+':'+x.classList[0]===key);if(el&&!el.disabled)el.focus({preventScroll:true})}
 function select(i){
- cancel();selected=i;called=warn='';scene()
+ cancel();if(m===1)field.manual=true;selected=i;called=warn='';scene()
 }
 function send(msg,a,i=null,who=null){
- if(!msg?.trim())return;
+ if(!msg?.trim()||!fieldVisible())return;
  const n=alive(),personal=Object.hasOwn(requestText,a);
- if(!n||role===3){called=n?'Canal indisponible · aucun envoi.':'Deux appels en cinq secondes. Réessaie dans un instant.';route=personal?'Dire · /say bloqué · simulation':'Bloqué · simulation';warn='stop'}
+ if(!n||role===3){called=n?'Channel unavailable · nothing sent.':'Two calls in five seconds. Try again shortly.';route=personal?'Say · /say blocked · simulation':'Blocked · simulation';warn='stop'}
  else{
   limits.push(Date.now());
-  called=msg;route=personal?'Dire · /say · simulation':(role===1?'Alerte centrale':role===2?'Chat du BG · repli':'Chat du BG')+' · simulation';warn=a;
+  called=msg;route=personal?'Say · /say · simulation':(role===1?'Raid warning':role===2?'BG chat · fallback':'BG chat')+' · simulation';warn=a;
   if(i!==null){
    reports[who]={i,who,at:Date.now(),moving:direction};selected=i;
-   all('.spot').forEach(el=>el.classList.toggle('lit',+el.dataset.val===i))
+   drawSightings()
   }
-  play(({help:'Shield',defend:'Shield',protect:'Shield',heal:'Mend',dispel:'Cleanse'})[a]||'Call')
+  fieldCue(a)
  }
  if(warn==='stop')play('Blocked');
  lock=performance.now()+1200;currentTip=null;
  showReceipt();tick()
- const el=$('#receipt');el.classList.remove('kick','refuse');void el.offsetWidth;el.classList.add(warn==='stop'?'refuse':'kick');
- if(warn!=='stop'&&canFx()){
- for(let j=0;j<8;j++){const star=document.createElement('u');star.className='speck';star.style.cssText=`--deg:${j*45}deg;--delta:${24+j*2}px`;el.append(star);setTimeout(()=>star.remove(),470)}
- }
- if(mode&&!active)toast(called);
- $('#localBubble')?.remove();
- if(personal&&mode&&warn!=='stop'&&active&&innerWidth>850){
-  const bubble=document.createElement('div');bubble.id='localBubble';bubble.setAttribute('aria-hidden','true');bubble.textContent=msg;
-  root.append(bubble);
-  const me=bubble.getBoundingClientRect(),hud=$('#rig').getBoundingClientRect(),btn=$('.launcher')?.getBoundingClientRect();
-  if([hud,btn].some(r=>r&&r.left<me.right&&r.right>me.left&&r.top<me.bottom+23&&r.bottom>me.top))bubble.remove();
-  else setTimeout(()=>bubble.remove(),2700)
- }
+ if(warn==='stop')toast(called);
+ else fieldSpeak(msg,a);
 }
 function pickOpen(i,source){
- cancel();selected=i;origin=source.dataset.do+':'+source.dataset.val+':'+source.classList[0];called=warn='';scene();
+ cancel();if(m===1&&selected!==i)field.manual=true;selected=i;origin=source.dataset.do+':'+source.dataset.val+':'+source.classList[0];called=warn='';scene();
  $('.testKO').disabled=true;
  fan=true;extra='';lock=0;
- const gui=`<div id="picker" role="dialog" aria-label="Nombre d’ennemis"><div class="label"><b>${esc(brief(i))} <em>INC</em></b>${b('cancel',0,svg('close'),'','Annuler')}</div>
+ const gui=`<div id="picker" role="dialog" aria-label="Enemy count"><div class="label"><b>${esc(brief(i))} <em>INC</em></b>${b('cancel',0,svg('close'),'','Cancel')}</div>
  <div class="ranges">${(m===1?bands:['1–2','3–5','6–9','10+']).map(k=>b('count',k,k)).join('')}</div>
- <div class="label"><strong>Renforts</strong><small>Maj = 2</small></div><div class="choices">${['','1','2','1–2','3','4'].map(n=>bit('assist',n,n||'Sans',!n)).join('')}</div>
- <div class="exact"><label>Nombre exact <input type="number" id="qty" min="1" max="${m===3?40:15}" value="12"></label>${b('count','x','Annoncer')}</div><p id="say"></p></div>`;
+ <div class="label"><strong>Send help</strong><small>Shift = 2</small></div><div class="choices">${['','1','2','1–2','3','4'].map(n=>bit('assist',n,n||'None',!n)).join('')}</div>
+ <div class="exact"><label>Exact count <input type="number" id="qty" min="1" max="${m===3?40:15}" value="12"></label>${b('count','x','Call exact')}</div><p id="say"></p></div>`;
  $('.combo').insertAdjacentHTML('beforeend',gui);$('#picker .ranges button').focus({preventScroll:true});if($('#picker').getBoundingClientRect().bottom>innerHeight-40)$('#picker').scrollIntoView({block:'center'});
 }
 function pickMsg(v){
@@ -391,30 +317,15 @@ function hint(el,keys=false){
   if(a==='count')priorCount=v;
   if(a==='assist')priorCount='x';
   if(!priorCount)priorCount='x';
-  $('#say').textContent=pickMsg(priorCount)||'Choisis un nombre valide.';
+  $('#say').textContent=pickMsg(priorCount)||'Choose a valid number.';
   return
  }
- if(performance.now()<lock)return;
- let text='',kind='';
- if(a==='local'&&requestText[v]){showReceipt(requestText[v],'Aperçu · /say · local',v);return}
- if(a==='report'){
-  const who=Number(keys?shift:!canReport(0)&&canReport(1));
-  showReceipt(canReport(who)?speakSpot(+v,who):noCarrier(who),who?'Droit · Soutien allié':'Gauche · Position adverse',who?'fc':'efc');return
- }
- if(a==='aim')text='Cibler '+carrierNames[+v]+' sans annonce.';
- if(a==='move'){
-  let [k,i]=v.split(':');kind=k;
-  text=k==='inc'?siteName(+i)+' · Choisir l’effectif':message(k,+i)
- }
- if(a==='node')text=siteName(+v)+' · Sélection sans annonce';
- if(a==='boost')text=boosts[m][+v].n+' · '+clockText(boosts[m][+v]);
- if(text)showReceipt(text,'Aperçu · simulation',kind)
 }
 function modifier(next){
  if(shift===next)return;
  shift=next;
  if(currentTip?.dataset.do==='report'&&currentTip===document.activeElement&&currentTip.matches(':focus-visible'))hint(currentTip,true);
- if(fan&&$('#say'))$('#say').textContent=pickMsg(priorCount||'x')||'Choisis un nombre valide.'
+ if(fan&&$('#say'))$('#say').textContent=pickMsg(priorCount||'x')||'Choose a valid number.'
 }
 for(const kind of ['pointerover','focusin'])document.addEventListener(kind,e=>{
  const el=e.target.closest('[data-do]');if(!el||el.contains(e.relatedTarget))return;
@@ -425,16 +336,19 @@ for(const kind of ['pointerout','focusout'])document.addEventListener(kind,e=>{
  if(currentTip&&currentTip.contains(e.target)&&!currentTip.contains(e.relatedTarget)){currentTip=null;if(!fan)showReceipt()}
 });
 window.addEventListener('blur',()=>modifier(false));
-document.addEventListener('input',e=>{if(e.target.id==='qty'){priorCount='x';$('#say').textContent=pickMsg('x')||'Nombre invalide.'}});
+document.addEventListener('input',e=>{if(e.target.id==='qty'){priorCount='x';$('#say').textContent=pickMsg('x')||'Invalid number.'}});
 function exitFan(){
- const k=origin;cancel();nFocus(k);called='Appel annulé.';warn='';route='Simulation';showReceipt()
+ const k=origin;cancel();nFocus(k);called='Call canceled.';warn='';route='Simulation';showReceipt()
 }
 function adjust(z){
  if(!z)endKo(true);
+ field.folded=false;
  cancel();active=z;prepare=0;called=warn='';scene()
 }
 function go(a,v,control,e){
  if(a!=='ko'&&a!=='tryko')clearStamp();
+ if(a!=='report'&&!(a==='move'&&v.startsWith('protect:')))clearConfirmation();
+ if(fieldAction(a,v,control,e))return;
  const i=Number(v);
  if(a==='count'){
   if(!fan)return;shift=e.shiftKey;const t=pickMsg(v);if(!t){$('#qty').focus();return}
@@ -446,6 +360,7 @@ function go(a,v,control,e){
  if(a==='cancel'){exitFan();return}
  if(a==='move'){
   const [k,d]=v.split(':'),point=+d;if(disabled(k)||k!=='open'&&!available(point).includes(k))return;
+  if(k==='protect'&&!checkCarrier('protect',point,1))return;
   if(k==='inc'){priorCount='';pickOpen(point,control);return}
 
   if(point!==selected&&k!=='open')select(point);else cancel();
@@ -462,15 +377,15 @@ function go(a,v,control,e){
  case 'mode':mode=!!i;adjust(true);return;
  case 'hide':adjust(false);return;
  case 'recover':case 'reset':offX=.97;offY=.4;if(a==='reset'){visible=true;lx=.97;ly=.02;scale=350;opacity=100}save();adjust(true);return;
- case 'launch':if(e.detail&&performance.now()<dragged)return;play('Tap');adjust(!active);return;
- case 'slash':adjust(true);toast('/pingfist · simulation sans envoi');return;
- case 'snd':soundSwitch(quiet);toast(quiet?'Son coupé':'Son activé');return;
+ case 'launch':if(e.detail&&performance.now()<dragged)return;play('Tap');if(field.disabled)openSheet('config');else adjust(!fieldVisible());return;
+ case 'slash':adjust(true);toast('/pingfist · simulation only');return;
+ case 'snd':soundSwitch(quiet);toast(quiet?'Sound off':'Sound on');return;
  case 'lineup':startQueue();return;
  case 'ko':knockout();return;
  case 'tryko':sheet.close();if(mode&&!active)adjust(true);knockout();return;
  case 'tryfire':readyBonus();return;
  case 'skip':prepare=0;scene();return;
- case 'open':$('#localBubble')?.remove();openSheet(v);return;
+ case 'open':clearLocalSpeech();openSheet(v);return;
  case 'path':track=i;if(sheet.open)sheet.close();scene();return;
  default:toolEvent(a,v,control,e)
  }
@@ -490,6 +405,8 @@ root.addEventListener('pointerdown',e=>{
 });
 function abortSpot(){spotPress=null}
 window.addEventListener('blur',abortSpot);
+window.addEventListener('blur',clearConfirmation);
+document.addEventListener('visibilitychange',clearConfirmation);
 document.addEventListener('visibilitychange',abortSpot);
 document.addEventListener('pointercancel',abortSpot);
 document.addEventListener('pointerup',e=>{
@@ -536,7 +453,7 @@ document.addEventListener('keyup',e=>modifier(e.shiftKey));
 root.addEventListener('pointerdown',e=>{
  if(!mode||e.button!==0||fan)return;
  const launcher=e.target.closest('.launcher'),grip=e.target.closest('.miniTop');
- if(!launcher&&(!grip||e.target.closest('button')))return;
+ if(!launcher&&(field.locked||!grip||e.target.closest('button')))return;
  const el=launcher||grip;el.setPointerCapture(e.pointerId);
  holding={el,launcher:!!launcher,sx:e.clientX,sy:e.clientY,x:launcher?lx:offX,y:launcher?ly:offY}
 });

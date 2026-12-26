@@ -50,7 +50,7 @@ local function meter(h,line,hint,r,split)
     local level,n=P:PressureLevel(r or split)
     local summary=line
     if r or split then
-        summary=line:gsub(" +"," ")
+        summary=L("Nearby").."   "..line:gsub(" +"," ")
         if split then summary=L("Partial").."  "..summary end
     end
     fit(h.near,summary,true)
@@ -68,8 +68,10 @@ local function meter(h,line,hint,r,split)
         if split then
             if i<=4 and i<=split.allies then color=C.ice
             elseif i>4 and i-4<=split.plates then color=C.rose end
-        elseif i<=n then color=colors[level] end
-        t:SetColorTexture(P.rgb(color or "331a4a"))
+        elseif P:IsPreview() and not P:EnemyPlatesOff() then
+            color=i<=3 and "3cbaca" or nil
+        elseif i<=n then color=i<=2 and C.mint or i<=4 and C.gold or i<=6 and colors.High or colors.Critical end
+        t:SetColorTexture(P.rgb(color or "3c2251"))
     end
     motion(h,level=="Critical")
     return level
@@ -127,10 +129,10 @@ function P:RefreshReadings()
     local practice=self:IsPreview()
     local score=not practice and self.phase>=3 and self.scores
     local caption=practice and "|cffffe441"..L("PRACTICE   /   NO CHAT").."|r" or self:PhaseLabel()
-    if not self.db.locked then caption=L("DRAG THE HEADER   /   SCROLL TO RESIZE")
+    if not self.db.locked then caption=L("Lock layout")
     elseif score then
         caption="|cff6ee6ffA  "..score.alliance.."|r   "..caption.."   |cffff79b6H  "..score.horde.."|r"
-    elseif not practice then caption=caption.."    /    "..L(self.mapNames[self:CurrentMap()]) end
+    end
     fit(h.score,caption,true)
     h.scoreDetails:SetShown(self.db.locked)
     h.more:SetShown(self.db.locked)
@@ -148,7 +150,7 @@ function P:InitReadings(h)
     f:Hide()
     f:EnableMouse(true)
     f:SetFrameLevel(h:GetFrameLevel()+10)
-    P.at(f,8,100,340,340)
+    P.at(f,8,161,340,340)
     art(f,nil,0,0,340,340,"BACKGROUND"):SetColorTexture(.09,.025,.16,1)
     art(f,"DashPane",0,0,340,340,"BORDER")
     art(f,"Portrait",0,0,340,51)
@@ -181,9 +183,9 @@ function P:InitReadings(h)
     h.details.rawTip=true
     h.details:RegisterForClicks("LeftButtonUp")
     h.details:SetScript("OnClick",function() toggle("pressure") end)
-    h.more=label(h,"+",327,53,10,16,13,C.gold)
-    h.scoreDetails=button(h,73,70,269,23,"","Score details",function() toggle("score") end,false)
-    label(h.scoreDetails,"+",253,4,12,15,13,C.gold)
+    h.more=label(h,"+",321,55,10,16,14,C.gold)
+    h.scoreDetails=button(h,188,86,158,28,"","Score details",function() toggle("score") end,false)
+    label(h.scoreDetails,"+",146,6,12,15,13,C.gold)
     h:HookScript("OnHide",function() f:Hide() motion(h,false) end)
     if P.picker then P.picker:HookScript("OnShow",function() f:Hide() end) end
 end

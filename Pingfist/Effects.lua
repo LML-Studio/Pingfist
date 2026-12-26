@@ -274,11 +274,12 @@ end
 local function restHeat(f)
     f:SetScript("OnUpdate",nil)
     f.stamp:SetScale(1)
+    f.shield:SetVertexColor(1,1,1)
     f.fire:SetShown(f.tier==3)
     f.fire:SetSize(42,28)
     cel(f.fire,7)
     f.halo:Hide()
-    cel(f.shield,f.tier==3 and 8 or f.tier)
+    P.tile(f.shield,"Edge",10+f.tier)
 end
 local function burn(f,dt)
     f.age=f.age+dt
@@ -293,7 +294,7 @@ local function burn(f,dt)
     else f.halo:Hide() end
     if tier==3 then
         local frame=math.floor(t*14)
-        cel(f.shield,8+frame%8)
+        f.shield:SetVertexColor(1,.85+.15*math.cos(17*t),1)
         cel(f.fire,math.floor(frame/3)%2==0 and 7 or 3)
         local wave=(.5+.5*math.sin(t*18))*(1-t/f.life)
         f.fire:SetSize(42+wave*3,28+wave*16)
@@ -307,9 +308,9 @@ function P:UpdateHeat(hit)
         f.total,f.practice=n,preview
         f.tier=n>=10 and 3 or n>=5 and 2 or n>0 and 1 or 0
         restHeat(f)
-        f.number.pfSize=f.tier==0 and 18 or f.tier==1 and 21 or f.tier==2 and 25 or 27
+        f.number.pfSize=f.tier==0 and 25 or f.tier==1 and 28 or f.tier==2 and 31 or 33
         f.number:SetFont(f.number.pfFont,f.number.pfSize,"")
-        fit(f.number,tostring(n),true)
+        fit(f.number,"x"..n,true)
         f.number:SetTextColor(P.rgb(f.tier==0 and C.dim or f.tier==1 and C.ice or f.tier==2 and C.gold or C.paper))
         fit(f.name,"K.O.",true)
     end
@@ -322,16 +323,16 @@ function P:UpdateHeat(hit)
 end
 function P:InitReactions(h)
     local s=CreateFrame("Frame",nil,h)
-    at(s,6,-3,70,70)
+    at(s,5,-4,76,76)
     s:EnableMouse(false)
-    s.cel=art(s,"Speech",0,0,70,70)
+    s.cel=art(s,"Speech",0,0,76,76)
     s.cel:Hide()
     s:SetScript("OnHide",calm)
     h.speaker,h.expression=s,s.cel
     local f=CreateFrame("Frame",nil,h)
     h.heat=f
     f.tier=0
-    at(f,204,0,46,55)
+    at(f,266,0,84,57)
     f:EnableMouse(false)
     f.halo=art(f,"Heat",0,0,48,53)
     f.halo:ClearAllPoints()
@@ -341,14 +342,14 @@ function P:InitReactions(h)
     f.fire:ClearAllPoints()
     f.fire:SetPoint("BOTTOM",f,"TOP",0,-22)
     f.stamp=CreateFrame("Frame",nil,f)
-    f.stamp:SetSize(46,55)
+    f.stamp:SetSize(84,57)
     f.stamp:SetPoint("CENTER",f,"CENTER")
     f.stamp:EnableMouse(false)
-    f.shield=art(f.stamp,"Heat",0,0,46,55)
-    f.number=label(f.stamp,"0",6,13,34,26,20,C.paper)
+    f.shield=art(f.stamp,"Edge",0,0,84,57)
+    f.number=label(f.stamp,"x0",14,16,55,33,25,C.paper)
     f.number:SetShadowColor(.06,.02,.12,1)
     f.number:SetShadowOffset(1,-1)
-    f.name=label(f.stamp,"K.O.",8,36,30,13,11,C.paper)
+    f.name=label(f.stamp,"K.O.",19,7,47,14,12,C.paper)
     f:SetScript("OnHide",restHeat)
     self:UpdateHeat()
 end

@@ -175,6 +175,7 @@ local function plain(text)
     return visible
 end
 
+P.PlainCallText=plain
 local tooLong = "Keep it under 256 bytes."
 local function check(id, text)
     local required = fields[id]
