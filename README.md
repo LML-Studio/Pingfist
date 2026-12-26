@@ -6,7 +6,7 @@
 
 **[Try the map in your browser](https://lml-studio.github.io/Pingfist/#AB)** · [Open the field guide](https://github.com/LML-Studio/Pingfist/wiki) · [Build a test copy](docs/wiki/Installation.md) · [Report a bug](https://github.com/LML-Studio/Pingfist/issues/new/choose)
 
-> **WoW Forever · 0.1.0-alpha.4 · testing in progress.** Begin in **PRACTICE / NO CHAT**. The [Lua add-on](Pingfist/Pingfist.toc) can request real messages during a match. This update addresses [eight reproducible defects](docs/qa.md), including call timing and stale previews. In-game validation is still pending. No public game release yet.
+> **WoW Forever · 0.1.0-alpha.5 · testing in progress.** Begin in **PRACTICE / NO CHAT**. The [Lua add-on](Pingfist/Pingfist.toc) can request real messages during a match. This build restores the four-view PvP report. Wait for the actual start before calling. A [missing phase](https://github.com/LML-Studio/Pingfist/issues/23) can still make the map look live too early. No public game release yet.
 
 [![Three practice frames. Select Farm, choose two defenders and twelve opponents, then check the private result.](docs/media/alpha/first-call.jpg)](docs/wiki/First-Call.md)
 
@@ -29,7 +29,15 @@
 | `DS` | Hold the flag while the team takes mid. Call the capture when ready. | [Darkspear Islands](https://lml-studio.github.io/Pingfist/#DS) |
 | `AV` | Pick one of 21 locations and request an attack or defense. | [Alterac Valley](https://lml-studio.github.io/Pingfist/#AV) |
 
-These are **offline renders** of the Lua layouts with sample data. Select a map in the [atlas](docs/wiki/Battlegrounds.md) for a full-size panel. The browser storyboard simulates a wider design, including carrier targeting and projections.
+These are **offline renders** of the Lua layouts with sample data. Select a map in the [atlas](docs/wiki/Battlegrounds.md) for a full-size panel. The browser storyboard simulates a wider design, including carrier targeting and projected match scores.
+
+## Your last twelve matches, while you wait
+
+[![Offline Lua demo of four simultaneous queues, the selected session, recent results and the route to Exalted.](docs/media/alpha/Lobby.png)](docs/wiki/Queue.md)
+
+Open `/pingfist stats` outside a match. Select a ticket for the clock, then a map for the chart. To try the whole panel before your first recorded match, use `/pingfist stats demo`. The example data stays separate.
+
+[Session](docs/media/alpha/LobbySession.png) · [Personal records](docs/media/alpha/LobbyRecords.png) · [Road to Exalted](docs/media/alpha/LobbyRep.png) · [What changed since the storyboard](docs/PARITY.md)
 
 ## From queue to finish
 
@@ -38,6 +46,10 @@ These are **offline renders** of the Lua layouts with sample data. Select a map 
 - **[When the fight ends](docs/wiki/Arcade-and-Layout.md)** · Move the private K.O. independently of the map. Turn down motion, hide the mark or turn off sounds. Personal reactions never request chat.
 
 [![Private K.O. at screen center with the tactical panel off to the side. Simulated game scene.](docs/media/alpha/Impact.jpg)](docs/wiki/Arcade-and-Layout.md)
+
+## Before a release candidate
+
+[All open issues](https://github.com/LML-Studio/Pingfist/issues?q=is%3Aissue%20is%3Aopen) count, including new reports outside the milestone. Each omission and unverified behavior needs an issue and a reviewed outcome. [Check RC eligibility](docs/roadmap.md) only after the count reaches zero.
 
 ## Explore the work
 

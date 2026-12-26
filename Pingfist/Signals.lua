@@ -30,9 +30,13 @@ local maps = { [30]="AV", [489]="WSG", [2106]="WSG", [529]="AB",
     [2107]="AB", [1681]="AB", [2177]="AB", [2997]="DS" }
 local names = { ["Warsong Gulch"]="WSG", ["Arathi Basin"]="AB",
     ["Darkspear Islands"]="DS", ["Darkspear Island"]="DS", ["Alterac Valley"]="AV" }
+-- Tickets carry localized labels. An unrecognized queue keeps its own clock.
+names["Goulet des Chanteguerres"]="WSG"
+names["Bassin d'Arathi"]="AB"
+names["Vallée d'Alterac"]="AV"
 local reps = { AB={509,510}, WSG={890,889}, DS={2799,2798}, AV={730,729} }
 local session = { wins=0, losses=0, draws=0, kills=0, deaths=0 }
-local frame, timer, loading, dead, gateEnd, lastSample, finalTeam, result, recorded, observed
+local frame, timer, loading, dead, gateEnd, lastSample, finalTeam, result, entryRep, observed
 local recent = {} -- ephemeral duplicate filter, never saved
 P.queues = {}
 P.preparing, P.completed = false, false
@@ -51,19 +55,14 @@ function P:LiveMap()
     return byName
 end
 
-function P:GetStats(code)
-    if not reps[code] then return nil end
-    local stats = self.db.stats
-    if type(stats[code]) ~= "table" then stats[code] = {} end
-    local row = stats[code]
-    for _, key in ipairs({"wins","losses","draws","kills","deaths","rated","bestKills","deathless"}) do
-        if not count(row[key]) then row[key] = 0 end
-    end
-    if not number(row.bestKD) or row.bestKD < 0 then row.bestKD = nil end
-    return row
-end
+-- Immediate effects track confirmed personal events. Dashboard totals come
+-- from completed scorecards, so these counters are never added to a card.
 function P:GetSession()
     return session
+end
+function P:ResetObservedSession()
+    for k in pairs(session) do session[k]=0 end
+    if result then result.careerOnly=true end
 end
 function P:GetReputation(code)
     if not reps[code] or not self.teamKnown then return nil end
@@ -72,13 +71,13 @@ function P:GetReputation(code)
     local name, rank = get(info,"name"), get(info,"reaction")
     local lo, hi = get(info,"currentReactionThreshold"), get(info,"nextReactionThreshold")
     local value = get(info,"currentStanding")
-    if get(info,"factionID") ~= id or type(name) ~= "string" or not count(rank)
+    if get(info,"factionID") ~= id or type(name) ~= "string" or name=="" or not count(rank)
         or rank < 1 or rank > 8 or not number(value) or not number(lo) or not number(hi) then return nil end
     if rank == 8 then
-        return {name=name, rank=rank, current=1, total=1, remaining=0}
+        return {id=id, name=name, rank=rank, current=1, total=1, remaining=0}
     end
-    if hi <= lo or value < lo or value > hi or value > 42000 then return nil end
-    return {name=name, rank=rank, current=value-lo, total=hi-lo, remaining=42000-value}
+    if hi <= lo or value < lo or value > hi or value < -42000 or value > 42000 then return nil end
+    return {id=id, name=name, rank=rank, current=value-lo, total=hi-lo, remaining=42000-value}
 end
 
 local function factionIndex()
@@ -125,30 +124,42 @@ local function personalHit(attacker, victim)
     P:KillingBlow()
 end
 
--- Commit at most one result and one final score row per observed match.
--- The scoreboard may still be restricted at the instant of completion.
+local function duration(v)
+    if count(v) and v>0 and v<=86400 then return v end
+end
+
+-- One outcome, possibly several reads. Never substitute time spent in queue,
+-- time since login, an assist, or a faction's total standing for match data.
 local function recordResult()
-    if not result or not P.mapCode or recorded then return false end
-    local side = finalTeam or factionIndex()
-    if side == nil then return false end
-    local row = P:GetStats(P.mapCode)
-    local changed = false
-    if not result.saved then
-        local outcome = result.winner == 2 and "draws" or result.winner == side and "wins" or "losses"
-        row[outcome], session[outcome] = row[outcome]+1, session[outcome]+1
-        result.saved, changed = true, true
-    end
+    if not result or not P.mapCode then return false end
+    finalTeam = finalTeam or factionIndex()
+    if finalTeam==nil then return false end
+    local outcome = result.winner==2 and 2 or result.winner==finalTeam and 1 or 0
+    local row = {code=P.mapCode, result=outcome, ended=result.ended}
+    result.seconds = result.seconds or duration(read(C_PvP and C_PvP.GetActiveMatchDuration))
+    row.seconds = result.seconds
     local me = playerRow(read(UnitGUID,"player"))
-    local kills, deaths = get(me,"killingBlows"), get(me,"deaths")
-    if get(me,"faction") ~= side or not count(kills) or not count(deaths) then return changed end
-    row.rated, row.kills, row.deaths = row.rated+1, row.kills+kills, row.deaths+deaths
-    row.bestKills = math.max(row.bestKills, kills)
-    if deaths > 0 then
-        row.bestKD = math.max(row.bestKD or 0, kills / deaths)
-    else
-        row.deathless = math.max(row.deathless, kills)
+    if get(me,"faction")==finalTeam then
+        row.k,row.honor = get(me,"killingBlows"),get(me,"honorGained")
+        if not C_PvP.CanDisplayDeaths or read(C_PvP.CanDisplayDeaths)==true then
+            row.d=get(me,"deaths")
+        end
+        if not C_PvP.CanDisplayHonorableKills or read(C_PvP.CanDisplayHonorableKills)==true then
+            row.hk=get(me,"honorableKills")
+        end
     end
-    recorded = true
+    if entryRep and entryRep.remaining>0 then
+        row.repID = entryRep.id
+        local rep = P:GetReputation(P.mapCode)
+        if rep and rep.id==entryRep.id then row.rep=entryRep.remaining-rep.remaining end
+    end
+    local ledger=P:Dashboard()
+    if result.saved then return ledger:Amend(result.saved,row) end
+    result.saved=ledger:Add(row,result.careerOnly)
+    if not result.careerOnly then
+        local key = outcome==2 and "draws" or outcome==1 and "wins" or "losses"
+        session[key] = session[key]+1
+    end
     return true
 end
 
@@ -392,11 +403,11 @@ end
 local function newMatch(code)
     P.mapCode, P.completed, P.preparing = code, false, false
     P.scores, P.pressure = nil, nil
-    gateEnd, lastSample, finalTeam, result, recorded, observed = nil, nil, nil, nil, false, false
+    gateEnd, lastSample, finalTeam, result, entryRep, observed = nil, nil, nil, nil, nil, false
     recent = {}
     dead = read(UnitIsDeadOrGhost,"player")
 end
-local function refresh(force)
+local function refresh(force,event)
     if loading then return end
     local changed = queues() or force
     local code = P:LiveMap()
@@ -405,12 +416,22 @@ local function refresh(force)
     if known ~= P.teamKnown or (side=="Horde") ~= P.horde then changed = true end
     P.horde, P.teamKnown = side == "Horde", known
     if code ~= P.mapCode then newMatch(code); changed = true end
+    if code and P.completed and (event=="PLAYER_ENTERING_WORLD" or event=="PVP_MATCH_ACTIVE") then
+        local phase=read(C_PvP and C_PvP.GetActiveMatchState)
+        if phase==1 or phase==2 or phase==3 then newMatch(code); changed=true end
+    end
     if code and not P.completed then
         learnProbes()
         local now = GetTime()
         local phase = read(C_PvP and C_PvP.GetActiveMatchState)
         -- A reload into the results screen must not record the same result again.
-        if phase ~= 4 and phase ~= 5 then observed = true end
+        if phase==1 or phase==2 or phase==3 or event=="PVP_MATCH_ACTIVE" then
+            -- An unreadable entry standing must not become a zero-gain result.
+            if not observed or not entryRep and (phase==1 or phase==2) then
+                entryRep=P:GetReputation(code)
+            end
+            observed=true
+        end
         if phase == 3 or gateEnd and gateEnd <= now then gateEnd = nil end
         local warmup = phase == 1 or phase == 2 or gateEnd ~= nil
         if P.preparing ~= warmup then P.preparing = warmup; changed = true end
@@ -428,6 +449,9 @@ local function refresh(force)
             end
             P.pressure, lastSample = current, now
         end
+    end
+    if result and (event=="UPDATE_FACTION" or event=="PVP_MATCH_STATE_CHANGED") and recordResult() then
+        changed=true
     end
     if code and updateScore() then changed = true end
     local running = (code and not P.completed) or #P.queues > 0
@@ -478,11 +502,16 @@ local function dispatch(_, event, first, second)
         local winner = plain(first)
         if not P.mapCode or P:LiveMap() ~= P.mapCode then return end
         if result then
-            if updateScore() then P:OnSignals() end
+            local changed=updateScore()
+            if winner==result.winner then
+                result.seconds=duration(plain(second)) or result.seconds
+                if recordResult() then changed=true end
+            end
+            if changed then P:OnSignals() end
             return
         end
         if observed and (winner == 0 or winner == 1 or winner == 2) then
-            result, finalTeam = {winner=winner}, factionIndex()
+            result = {winner=winner, seconds=duration(plain(second)), ended=read(GetServerTime)}
             recordResult()
         end
         finishMatch()
@@ -499,11 +528,11 @@ local function dispatch(_, event, first, second)
         if changed then P:OnSignals() end
         return
     end
-    refresh(event == "PVP_MATCH_COMPLETE" or event == "UPDATE_FACTION")
+    refresh(event == "PVP_MATCH_COMPLETE" or event == "UPDATE_FACTION",event)
 end
 function P:InitSignals()
     if frame then return end
-    if type(self.db.stats) ~= "table" then self.db.stats = {} end
+    self:Dashboard()
     frame = CreateFrame("Frame")
     for _, event in ipairs({"PLAYER_ENTERING_WORLD","PLAYER_LEAVING_WORLD","ZONE_CHANGED_NEW_AREA","LOADING_SCREEN_DISABLED",
         "UPDATE_BATTLEFIELD_STATUS","PVP_MATCH_STATE_CHANGED","PVP_MATCH_ACTIVE","START_TIMER",

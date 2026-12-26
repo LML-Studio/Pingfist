@@ -120,8 +120,16 @@ function API:EnableMouse(v)self.mouse=v end
 function API:EnableMouseWheel(v)self.wheel=v end
 function API:UnregisterEvent(k)self.events[k]=nil end
 function API:CreateTexture(_,l) local t=CreateFrame('Texture',nil,self);t.layer=l;return t end
+function API:CreateLine(_,l) local t=CreateFrame("Line",nil,self);t.layer=l;return t end
+function API:SetStartPoint(...) self.startPoint={...} end
+function API:SetEndPoint(...) self.endPoint={...} end
+function API:SetThickness(n) self.thickness=n end
+local focus
+function API:SetFocus() if focus then focus:ClearFocus() end;focus=self;self.focused=true end
+function API:ClearFocus() if focus==self then focus=nil end;self.focused=false;self.highlighted=false end
+function API:HighlightText() self.highlighted=true end
 function API:IsVisible() return self.shown and (not self.parent or self.parent:IsVisible()) end
-for _,k in ipairs({'SetAutoFocus','SetNumeric','ClearFocus','SetMaxLetters','SetShadowColor','SetShadowOffset','SetJustifyV','SetClampedToScreen','Raise'})do API[k]=nop end
+for _,k in ipairs({'SetAutoFocus','SetNumeric','SetMaxLetters','SetShadowColor','SetShadowOffset','SetJustifyV','SetClampedToScreen','Raise'})do API[k]=nop end
 local time,cx,cy=121,200,300
 local tickers={}
 function GetTime()return time end

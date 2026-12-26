@@ -2,6 +2,10 @@
 
 **Current stage** - Source alpha for WoW Forever. The [developer kit](Installation.md) is available for local evaluation. The [browser storyboard](Storyboard.md) remains entirely simulated. The first [QA pass](https://github.com/LML-Studio/Pingfist/blob/main/docs/qa.md) found eight defects. The next build added fixes and strict regression checks. Field verification remains open. No public game package has been released.
 
+## Before an RC
+
+Compare the [approved design and the running build](https://github.com/LML-Studio/Pingfist/blob/main/docs/PARITY.md). File an issue for every difference, unknown or proposed change. Review each outcome with the owner. Keep native checks open until tested on the relevant client. The [repository-wide issue count](https://github.com/LML-Studio/Pingfist/issues?q=is%3Aissue%20is%3Aopen) must be zero. [Check eligibility](https://github.com/LML-Studio/Pingfist/blob/main/docs/roadmap.md) again on the exact revision.
+
 ## Before a public release
 
 | Decision | Evidence needed |

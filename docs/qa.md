@@ -1,14 +1,18 @@
-# Pingfist regression checks · 0.1.0-alpha.4
+# Pingfist regression checks · 0.1.0-alpha.5
 
 **Eight cases fixed in the Lua simulation. Native verification is pending.** The [initial alpha](https://github.com/LML-Studio/Pingfist/tree/1711592f4d5fa42cbe26b14f5218bd061cc1ae22) exposed the cases below. Keep the reports open for follow-up on WoW Forever. Never record a simulated send as proof a teammate received anything.
+
+The [storyboard audit](PARITY.md) also names five cases outside those eight checks. The [RC check](roadmap.md) stays separate from normal build checks.
 
 ## How to read the checks
 
 | Layer | What the check establishes | What it cannot establish |
 | --- | --- | --- |
 | [Lua smoke suite](../tests/alpha/run.lua) | The TOC loads in order against synthetic frames. Four maps, channel selection, separate budgets, layout recovery, queue samples, range guards and personal effects run through their ordinary paths. | Whether a live client exposes a particular unit, callback or channel. |
+| [Queue interactions](../tests/alpha/dashboard.lua) | Four independent tickets, four views, empty and partial data, minimized clock, editable demo, reset confirmation, invitation recovery and no queue or chat requests. | [Actual pacing, art, input and scale on Forever](https://github.com/LML-Studio/Pingfist/issues/39). |
+| [Local history](../tests/alpha/ledger.lua) | Migration, bounded storage, corrections, forecasts and demo isolation. | [Actual coverage, units and timing of native readings](https://github.com/LML-Studio/Pingfist/issues/5). |
 | [Browser checks](../tests/storyboard.cjs) | File and HTTP builds, simulated gestures and rendering of the design. | Native combat behavior or timing. |
-| [Developer kit](../tools/kit.py) | One root, 45 committed runtime files and one public non-vocal cue. Each extracted byte matches its declared input. | Audio routing on a player's system or distribution approval. |
+| [Developer kit](../tools/kit.py) | One root, 57 committed runtime files and one public non-vocal cue. Each extracted byte matches its declared input. | Audio routing on a player's system or distribution approval. |
 | [Field validation](validation.md) | A repeatable protocol with an actual build, faction and scenario. | Pending until someone reports a real run. |
 
 ## What changed and what to check in Forever

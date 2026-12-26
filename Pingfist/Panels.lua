@@ -1,9 +1,5 @@
 local _,P=...
 local C,art,at,label,button=P.ink,P.art,P.at,P.label,P.button
-local function clock(s)
-    if not s then return "--:--" end
-    return ("%d:%02d"):format(math.floor(s/60),math.floor(s%60))
-end
 local function shell(key,name,title,height)
     local f=P:Panel(key,380,height,name)
     table.insert(UISpecialFrames,name)
@@ -124,82 +120,23 @@ function P:InitSettings()
         f:Hide() P.demo=nil P.drawn=nil P:Open()
     end,"Hot")
 end
-local function bar(parent,x,y,w,h)
-    local strip=art(parent,nil,x,y,w,h)
-    strip:SetColorTexture(.25,.12,.33,1)
-    local fill=art(parent,nil,x,y,w,h,"OVERLAY")
-    fill:SetColorTexture(.16,.86,.97,1)
-    return function(ratio)
-        fill:SetShown(ratio>0)
-        if ratio>0 then fill:SetWidth(math.max(1,w*math.min(ratio,1))) end
-    end
-end
-function P:InitLobby()
-    local l=shell("lobby","PingfistLobby","BATTLEGROUND   /   SESSION",449)
-    self.lobby=l
-    l.tickets={}
-    label(l,"QUEUES",24,66,114,18,14,C.gold,"LEFT")
-    label(l,"ELAPSED   /   AVG",200,66,151,18,14,C.gold,"RIGHT")
-    for j=1,4 do
-        local y=87+(j-1)*22
-        l.tickets[j]={label(l,"",24,y,198,21,14,nil,"LEFT"),label(l,"",213,y,138,21,15,C.ice,"RIGHT")}
-    end
-    l.session=label(l,"",20,180,340,23,17,C.gold)
-    l.rows={}
-    label(l,"OBSERVED MATCHES",23,210,182,18,13,C.dim,"LEFT")
-    label(l,"W  /  L      WIN %       BEST K/D",161,210,191,18,13,C.dim,"RIGHT")
-    for i,v in ipairs(self.order) do
-        local k=v
-        local y=231+(i-1)*33
-        local b=button(l,18,y,340,32,"",self.mapNames[k].." reputation",function() l.map=k P:RefreshLobby() end)
-        b.map=k
-        at(b.title,12,2,55,25)
-        b.rate=label(b,"",155,1,171,27,15,nil,"RIGHT")
-        b.track=bar(b,64,15,89,4)
-        l.rows[k]=b
-    end
-    l.rep=label(l,"",20,369,340,24,15,C.mint)
-    l.progress=bar(l,35,397,310,5)
-    l.foot=label(l,"",20,407,340,22,13,C.dim)
-end
-function P:RefreshLobby()
-    local l=self.lobby
-    if not l:IsShown() then return end
-    local queues=self.queues
-    for j,row in ipairs(l.tickets) do
-        local q=queues[j]
-        row[1]:SetText(q and q.name or j==1 and "No active queue" or "")
-        row[2]:SetText(q and (q.suspended and "PAUSED" or clock(q.seconds).."    /    "..clock(q.average)) or "")
-    end
-    local s=self:GetSession()
-    l.session:SetText(("SESSION    %d W   %d L      /      %d KO   %d D"):format(s.wins,s.losses,s.kills,s.deaths))
-    local code=l.map or queues[1] and queues[1].code or "AB"
-    for k,b in pairs(l.rows) do
-        local r=self:GetStats(k)
-        local total=r.wins+r.losses+r.draws
-        local rate=total>0 and r.wins/total or 0
-        b:Paint(k==code and "Sky" or "Plate")
-        b.title:SetText(k)
-        b.rate:SetText(("%d / %d      %s      %s"):format(r.wins,r.losses,total>0 and ("%.0f%%"):format(rate*100) or "--",r.bestKD and ("%.2f"):format(r.bestKD) or "--"))
-        b.track(rate)
-    end
-    local rep=self:GetReputation(code)
-    local r=self:GetStats(code)
-    l.rep:SetText(rep and (rep.name.."   /   "..(rep.rank==8 and "EXALTED" or rep.remaining.." to Exalted")) or self.mapNames[code].."   /   Reputation unavailable")
-    l.progress(rep and rep.current/rep.total or 0)
-    l.foot:SetText(("%s    %d draws    /    %d scorecards    /    Best KO  %s"):format(code,r.draws,r.rated,r.rated>0 and r.bestKills or "--"))
-end
 function P:ShowLobby()
     if self.guide then self.guide:Hide() end
     if self.invited then return end
+    if self.mapCode or self.activeBattlefield then
+        self:Print("Open the report after leaving the battleground.")
+        return
+    end
     lockArt(self.lobby)
     self:Place(self.lobby)
+    self:RestoreReport()
     self.lobby:Show()
     self:RefreshLobby()
 end
 function P:QueueUpdate(settingChanged)
     local queued=#self.queues>0
     local active=self.activeBattlefield or self.mapCode
+    self:ReportQueueState(queued,active,settingChanged)
     local visible=self.lobby:IsShown()
     -- Remember the report only when an invitation actually hid it.
     if active or not self.db.queue then self.resumeQueue=nil
@@ -221,9 +158,9 @@ end
 -- One compact, account-wide introduction. Opening a guide never sends a call.
 -- Keep exactly three release highlights. The tutorial is independent of them.
 local highlights={
-    {"Keys",0,"PRACTICE","Pick a map to lock and try a call."},
-    {"Moves",1,"QUEUES","Back in line? Your stats return."},
-    {"KO0",nil,"K.O. SOUND","Try your local cue in Settings."},
+    {"Moves",1,"PVP REPORT","Follow four queues and recent form."},
+    {"KO0",nil,"RECORDS","Compare your best games by map."},
+    {"Moves",2,"EXALTED","Plan the climb with measured gains."},
 }
 local function mark(f)
     f.check.glyph:SetShown(f.suppress)

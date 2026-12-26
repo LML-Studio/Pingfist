@@ -2,6 +2,8 @@
 
 ## Native alpha · WoW Forever
 
+- **0.1.0-alpha.5** · Restored [Overview, Session, Records and Reputations](docs/wiki/Queue.md). Track four waits, filter the 12-match chart, compare personal bests and estimate progress toward Exalted. Retained earlier totals without inventing missing matches. Added a private demo with editable results, the [full storyboard audit](docs/PARITY.md) and a separate [RC check](docs/roadmap.md).
+
 - **0.1.0-alpha.4** · The reported match phase takes priority over an expired timer. A change of control clears outdated calls. Unrelated chat no longer cancels a Warsong confirmation. Final scores can refresh after completion. Queue reports and interrupted guides return when appropriate. Practice locks the layout and the K.O. switch reports playback availability. [Eight regression checks](docs/qa.md) are now mandatory.
 
 - **0.1.0-alpha.3** · Character greeting, short update card and private practice entry. First source publication with [test kit](docs/wiki/Installation.md), [QA findings](docs/qa.md), [field guide](docs/wiki/Home.md) and a separate public audio effect.

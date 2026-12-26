@@ -4,9 +4,15 @@
 
 **Now · native source alpha.** The first playtest contains four maps, private practice, a player-triggered chat route, layout editing, queue reports, pressure and local K.O. feedback. The [browser storyboard](https://lml-studio.github.io/Pingfist/) remains a safe way to explore the wider concept.
 
+## Release candidate rule
+
+Every missing behavior, platform limit, design revision or unverified acceptance check needs an issue with expected behavior, evidence, and a way to verify it. Link the [storyboard comparison](PARITY.md). Use the **rc-review** label and [milestone](https://github.com/LML-Studio/Pingfist/milestone/1). Review the evidence with the owner. Document a scope change in its issue before treating it as resolved. A passing mock test alone cannot close a field check.
+
+**Zero open issues across the repository** is required before considering an RC. Run [Check RC eligibility](https://github.com/LML-Studio/Pingfist/actions/workflows/rc-review.yml) on main or run `node tools/rc-review.cjs` with the authenticated GitHub CLI. The check reads the full open issue count, including reports without a label or milestone. An incomplete response or any open issue blocks the check. It never creates a tag or publishes a build.
+
 ## In order of risk
 
-1. **Protect calls.** Verify the corrections for [the early start](https://github.com/LML-Studio/Pingfist/issues/12), [stale Farm preview](https://github.com/LML-Studio/Pingfist/issues/13) and [interrupted flag confirmation](https://github.com/LML-Studio/Pingfist/issues/14). Prove one intended message per activation, recovery after a blocked send and the rolling quota with [consenting teammates](https://github.com/LML-Studio/Pingfist/issues/1).
+1. **Protect calls.** First resolve [unreadable match phase](https://github.com/LML-Studio/Pingfist/issues/23), [stale shortcuts](https://github.com/LML-Studio/Pingfist/issues/24) and [Warsong confirmations](https://github.com/LML-Studio/Pingfist/issues/25). Verify the corrections for [the early start](https://github.com/LML-Studio/Pingfist/issues/12), [stale Farm preview](https://github.com/LML-Studio/Pingfist/issues/13) and [interrupted flag confirmation](https://github.com/LML-Studio/Pingfist/issues/14). Prove one intended message per activation, recovery after a blocked send and the rolling quota with [consenting teammates](https://github.com/LML-Studio/Pingfist/issues/1).
 2. **Trust the map.** Check [carrier transitions](https://github.com/LML-Studio/Pingfist/issues/2), contested sites, final scores, timers and [nearby coverage](https://github.com/LML-Studio/Pingfist/issues/3). Repeat on both factions with incomplete information.
 3. **Trust the session.** Check [simultaneous queues](https://github.com/LML-Studio/Pingfist/issues/5), invitations, scorecards, missing reputation and persistence. Compare a personal finishing event with an assist and a teammate's event.
 4. **Recover gracefully.** Check [the launcher and native settings](https://github.com/LML-Studio/Pingfist/issues/4), the guide, dock, reduced motion and [compact input](https://github.com/LML-Studio/Pingfist/issues/6). Test fresh and existing profiles.
@@ -17,7 +23,7 @@
 | --- | --- |
 | Direct carrier targeting | Reliable unit identity, supported secure interaction and combat tests |
 | Buff return clocks | An observable pickup tied to a specific site and a verified interval for that map |
-| Score and reputation forecasts | Scoring rules, enough complete records and a clear statement of uncertainty |
+| Final score forecasts | Confirm scoring rules and rates. The [reputation planner](wiki/Queue.md) is already available for testing |
 | Other minimap collectors | One working launcher with saved preferences across reloads and profile changes |
 
 ## Before a public game package

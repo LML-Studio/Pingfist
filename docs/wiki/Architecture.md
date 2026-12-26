@@ -24,14 +24,16 @@ The diagram describes the decision boundaries. A request can still be rejected b
 | --- | --- |
 | [Core](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Core.lua) | Shared controls, fonts, safe reads, settings and media playback |
 | [Calls](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Calls.lua) | 48 anchors, ownership, flag observations, composition, budget and dispatch |
+| [Ledger](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Ledger.lua) | Per-character outcomes, late scorecard updates, session totals, records and reputation projections |
 | [Signals](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Signals.lua) | Queue tickets, match state, reputation, contact sampling and personal outcomes |
 | [Effects](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Effects.lua) | Local K.O., test mode, portrait reaction, placement and timing |
 | [Board](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Board.lua) | Tactical scene, input, picker, fold and restore |
+| [Dashboard](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Dashboard.lua) | Four report views, ticket selection, mini clock, isolated demo and motion |
 | [Panels](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Panels.lua) | Settings, lobby, tutorial and update highlights |
 | [Integration](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Integration.lua) | One minimap launcher, recovery commands and native Settings |
 | [Main](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Main.lua) | Initialization and synchronization between surfaces |
 
-**Persistent scope** · `PingfistWelcomeDB` stores account-wide guide state. `PingfistDB` stores character preferences, anchors and aggregate results. Character greeting text is read for display. Temporary queues, cooldowns and recent-victim deduplication stay in memory. Inputs from restricted APIs can be absent. Use the [pressure interpretation guide](Nearby-Pressure.md).
+**Persistent scope** · `PingfistWelcomeDB` stores account-wide guide state. `PingfistDB` stores character preferences, anchors, aggregate results and the last 64 detailed results for each supported map. The current session keeps at most 256 rows in memory. [Data coverage](Queue.md). Character greeting text is read for display. Temporary queues, cooldowns and recent-victim deduplication stay in memory. Inputs from restricted APIs can be absent. Use the [pressure interpretation guide](Nearby-Pressure.md).
 
 ## Browser architecture
 

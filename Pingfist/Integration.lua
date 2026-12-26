@@ -229,6 +229,8 @@ local function command(text)
     if cmd == "" then P:Toggle()
     elseif cmd == "config" then P:Config()
     elseif cmd == "guide" or cmd == "news" then P:ShowGuide(cmd=="guide",true)
+    elseif cmd == "stats" then
+        if extra == "demo" then P:DemoReport() else P:ShowLobby() end
     elseif cmd == "range" then
         local title,detail=P:PressureText()
         P:Print(title.."    /    "..detail)
@@ -243,7 +245,7 @@ local function command(text)
     elseif cmd == "test" and (extra == "" or extra == "ab" or extra == "wsg" or extra == "ds" or extra == "av") then
         P:Preview(extra == "" and "AB" or extra:upper())
     else
-        P:Print(slash .. "  config | guide | news | range | lock | unlock | reset | icon | ko | test [AB, WSG, DS, AV]")
+        P:Print(slash .. "  config | stats [demo] | guide | news | range | lock | unlock | reset | icon | ko | test [AB, WSG, DS, AV]")
     end
 end
 

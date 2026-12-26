@@ -20,6 +20,6 @@
 
 [Tell us what would make a call easier](https://github.com/LML-Studio/Pingfist/discussions/21) or [report a bug](https://github.com/LML-Studio/Pingfist/issues/new/choose). Please keep character names and private chat out of screenshots.
 
-**Testing status** · 0.1.0-alpha.4 targets WoW Forever. The [eight regression checks](https://github.com/LML-Studio/Pingfist/blob/main/docs/qa.md) cover simulated events. Real delivery, character data and client behavior still need field testing.
+**Testing status** · 0.1.0-alpha.5 targets WoW Forever. Try `/pingfist stats demo` for all four views of the [PvP report](Queue.md). [Storyboard coverage and open issues](https://github.com/LML-Studio/Pingfist/blob/main/docs/PARITY.md). The [eight regression checks](https://github.com/LML-Studio/Pingfist/blob/main/docs/qa.md) cover simulated events. Real delivery, character data and client behavior still need field testing.
 
 The client images in this guide use the alpha's layouts and artwork in an offline renderer. Sample characters, queues and scores are fictional. The browser has a separate set of design studies. [See the project](https://github.com/LML-Studio/Pingfist) · [Decisions](https://github.com/LML-Studio/Pingfist/blob/main/docs/decisions.md)

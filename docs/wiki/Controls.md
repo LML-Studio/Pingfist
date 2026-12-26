@@ -14,6 +14,8 @@
 | --- | --- |
 | `/pingfist` | Toggle the board |
 | `/pingfist config` | Open preferences, stats and practice maps |
+| `/pingfist stats` | [Open the character's report](Queue.md) outside a match or invitation |
+| `/pingfist stats demo` | Try four queues and log example matches privately |
 | `/pingfist guide` · `/pingfist news` | Review onboarding or three update highlights |
 | `/pingfist test AB` | Private practice. Substitute WSG, DS or AV. |
 | `/pingfist range` | Print the current local measurement method privately |

@@ -1,0 +1,19 @@
+name: Check RC eligibility
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: read
+jobs:
+  issues:
+    name: Require zero open issues in the entire repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Count all open issues including untriaged reports
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/rc-review.cjs

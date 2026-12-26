@@ -30,8 +30,9 @@ def build():
     toc = blob(PREFIX + "Pingfist.toc").decode("utf-8-sig")
     version = re.search(r"^## Version: ([\w.-]+)$", toc, re.M)[1]
     modules = re.findall(r"^\w+\.lua$", toc, re.M)
-    require(len(modules) == 8, "Review module inventory")
+    require(len(modules) == 10, "Review module inventory")
     textures = "Alive Call Hot KO0 KO1 KO2 Key Keys Logo Moves Plate Portrait Sites Sky".split()
+    textures.extend("Dash" + part for part in "Frame Pane Tab Selected Flash Gauge Ring Glyphs Slices Heroes".split())
     textures.extend(code + faction for code in ("AB", "AV", "DS", "WSG") for faction in ("", "A", "H"))
     sounds = "Blocked Call Cleanse Mend Shield TapA TapB".split()
     media = [f"{name}.tga" for name in textures] + [f"{name}.ogg" for name in sounds]

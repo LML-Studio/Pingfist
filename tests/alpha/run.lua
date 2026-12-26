@@ -29,7 +29,10 @@ end
 
 local function unit(test, module)
     local env = environment()
-    chunk(env, tests .. test)(chunk(env, runtime .. module))
+    chunk(env, tests .. test)(function(...)
+        if module == "Signals.lua" then chunk(env, runtime .. "Ledger.lua")(...) end
+        chunk(env, runtime .. module)(...)
+    end)
 end
 
 local function client()
@@ -46,6 +49,10 @@ if not mode then
     unit("signals.lua", "Signals.lua")
     local env, ui = client()
     chunk(env, tests .. "hud.lua")(ui, version)
+    for _, suite in ipairs({"ledger", "dashboard"}) do
+        local fresh, view = client()
+        chunk(fresh, tests .. suite .. ".lua")(view)
+    end
     print(("PASS Pingfist %s, %d Lua modules, offline fixtures"):format(version, #modules))
     return
 end
