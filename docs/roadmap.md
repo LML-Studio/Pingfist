@@ -12,9 +12,11 @@ Every missing behavior, platform limit, design revision or unverified acceptance
 
 **Zero open issues across the repository** is required before considering an RC. Run [Check RC eligibility](https://github.com/LML-Studio/Pingfist/actions/workflows/rc-review.yml) on main or run `node tools/rc-review.cjs` with the authenticated GitHub CLI. The check reads the full open issue count, including reports without a label or milestone. An incomplete response or any open issue blocks the check. It never creates a tag or publishes a build.
 
+The [verification register](V1-REVIEW.md) maps the original reports to active reviews. Close a reproducible code defect after replaying it. Transfer any outstanding native acceptance criteria to the linked review first. A consolidated issue does not count as a native pass.
+
 ## In order of risk
 
-1. **Protect calls.** First resolve [unreadable match phase](https://github.com/LML-Studio/Pingfist/issues/23), [stale shortcuts](https://github.com/LML-Studio/Pingfist/issues/24) and [Warsong confirmations](https://github.com/LML-Studio/Pingfist/issues/25). Verify the corrections for [the early start](https://github.com/LML-Studio/Pingfist/issues/12), [stale Farm preview](https://github.com/LML-Studio/Pingfist/issues/13) and [interrupted flag confirmation](https://github.com/LML-Studio/Pingfist/issues/14). Prove one intended message per activation, recovery after a blocked send and the rolling quota with [consenting teammates](https://github.com/LML-Studio/Pingfist/issues/1).
+1. **Protect calls.** Verify the new handling of [unreadable match phase](https://github.com/LML-Studio/Pingfist/issues/23), [stale shortcuts](https://github.com/LML-Studio/Pingfist/issues/24) and [Warsong confirmations](https://github.com/LML-Studio/Pingfist/issues/25). Replay [the early start](https://github.com/LML-Studio/Pingfist/issues/12), [stale Farm preview](https://github.com/LML-Studio/Pingfist/issues/13) and [interrupted flag confirmation](https://github.com/LML-Studio/Pingfist/issues/14). Prove one intended message per activation, recovery after a blocked send and the rolling quota with [consenting teammates](https://github.com/LML-Studio/Pingfist/issues/1).
 2. **Trust the map.** Check [carrier transitions](https://github.com/LML-Studio/Pingfist/issues/2), contested sites, final scores, timers and [nearby coverage](https://github.com/LML-Studio/Pingfist/issues/3). Repeat on both factions with incomplete information.
 3. **Trust the session.** Check [simultaneous queues](https://github.com/LML-Studio/Pingfist/issues/5), invitations, scorecards, missing reputation and persistence. Compare a personal finishing event with an assist and a teammate's event.
 4. **Recover gracefully.** Check [the launcher and native settings](https://github.com/LML-Studio/Pingfist/issues/4), the guide, dock, reduced motion and [compact input](https://github.com/LML-Studio/Pingfist/issues/6). Test fresh and existing profiles.
@@ -24,8 +26,8 @@ Every missing behavior, platform limit, design revision or unverified acceptance
 | Candidate | Evidence needed |
 | --- | --- |
 | Direct carrier targeting | Reliable unit identity, supported secure interaction and combat tests |
-| Buff return clocks | An observable pickup tied to a specific site and a verified interval for that map |
-| Final score forecasts | Confirm scoring rules and rates. The [reputation planner](wiki/Queue.md) is already available for testing |
+| Automatic pickup clocks | Manual notes are available. Automatic timing would require an observable pickup tied to a specific site and a verified interval for that map |
+| Final score forecasts | Test the conditional Arathi and Darkspear estimates against actual rates, captures and deposits. The [reputation planner](wiki/Queue.md) is already available for testing |
 | Other minimap collectors | One working launcher with saved preferences across reloads and profile changes |
 
 ## Before a public game package

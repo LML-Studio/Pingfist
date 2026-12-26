@@ -22,8 +22,10 @@
 | Restore the launcher or a missing panel | [Troubleshooting](Troubleshooting.md) |
 | Reproduce a defect or inspect the implementation | [Field checks](Validation.md) · [Architecture](Architecture.md) · [Credits](Release-and-Credits.md) |
 
+**New on the map** · Click the title to find a site by name, the score strip for the match outlook or the nearby meter for local contacts. Keep private pickup notes, follow Alterac sieges or try [the sound mixer](Arcade-and-Layout.md).
+
 [Tell us what would make a call easier](https://github.com/LML-Studio/Pingfist/discussions/21) or [report a bug](https://github.com/LML-Studio/Pingfist/issues/new/choose). Please keep character names and private chat out of screenshots.
 
-**Testing status** · 0.1.0-alpha.6 targets WoW Forever. Try `/pingfist stats demo` for all four views of the [PvP report](Queue.md). [Storyboard coverage and open issues](https://github.com/LML-Studio/Pingfist/blob/main/docs/PARITY.md). The [eight regression checks](https://github.com/LML-Studio/Pingfist/blob/main/docs/qa.md) cover simulated events. Real delivery, character data and client behavior still need field testing.
+**Testing status** · 0.1.0-alpha.7 targets WoW Forever. Try `/pingfist stats demo` for all four views of the [PvP report](Queue.md). [Field checks and fixes](https://github.com/LML-Studio/Pingfist/blob/main/docs/V1-REVIEW.md). The [thirteen regression checks](https://github.com/LML-Studio/Pingfist/blob/main/docs/qa.md) cover simulated events. Real delivery, character data and client behavior still need field testing.
 
 The client images in this guide use the alpha's layouts and artwork in an offline renderer. Sample characters, queues and scores are fictional. The browser has a separate set of design studies. [See the project](https://github.com/LML-Studio/Pingfist) · [Decisions](https://github.com/LML-Studio/Pingfist/blob/main/docs/decisions.md)

@@ -14,6 +14,10 @@
 | --- | --- |
 | `/pingfist` | Toggle the board |
 | `/pingfist messages` | Edit a call with a sample preview |
+| `/pingfist index` | Select a site without a message. Click the title for the same view. |
+| `/pingfist opening` | Read or edit a plan for this map and faction |
+| `/pingfist pickups` | Enter a local note, or review sieges in Alterac |
+| `/pingfist mix` | [Preview effects, mute a sound or change a group level](Arcade-and-Layout.md) |
 | `/pingfist config` | Open preferences, stats and practice maps |
 | `/pingfist stats` | [Open the character's report](Queue.md) outside a match or invitation |
 | `/pingfist stats demo` | Try four queues and log example matches privately |
@@ -24,6 +28,12 @@
 | `/pingfist unlock` · `/pingfist lock` | Enter or leave layout editing |
 | `/pingfist reset` | Restore panel positions, sizes and lock |
 | `/pingfist icon` | Toggle the minimap preference |
+
+## Optional keyboard controls
+
+Assign keys under Pingfist in the game bindings. Use **Map index**, **Next objective** and **Previous objective** for private navigation. **Preview next action** cycles the available actions, including both carrier reports on Warsong. **Use previewed action** triggers only the current, unchanged preview within eight seconds. A changed site, modified intent or changed Shift state requires a fresh preview. **Cancel preview** clears pending input. **Next report tab** cycles the four main report views.
+
+These extra bindings are inactive during combat lockdown and text entry. They do not capture normal navigation keys or replay a request later. Check the mode before pressing a confirmation key. In an active match this can request real chat.
 
 ## Write a call
 

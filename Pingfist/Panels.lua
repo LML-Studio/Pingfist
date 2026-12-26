@@ -35,10 +35,10 @@ function P:RefreshConfig()
         if k=="launcher" then yes=self:LauncherVisible() end
         local state=yes and "|cff6dffc1"..L("ON").."|r" or "|cffcdb5d7"..L("OFF").."|r"
         if k=="voice" and yes then
-            if not self.db.sound then state=L("MUTED")
+            if not self.db.sound or (self.db.muted.KO and not self.db.streakSounds) then state=L("MUTED")
             elseif self.koPlayable==false then state="|cffffdf28"..L("N/A").."|r"
             elseif self.koPlayable==nil then state=L("AUTO") end
-            yes=self.db.sound and self.koPlayable~=false
+            yes=self.db.sound and self.koPlayable~=false and (not self.db.muted.KO or self.db.streakSounds)
         end
         b:Paint(yes and "Sky" or "Plate")
         fit(b.title,state.."   "..L(b.copy))
@@ -58,6 +58,8 @@ function P:RefreshConfig()
     f.subtitle:SetShown(not f.resume:IsShown())
 end
 function P:Config()
+    if self.mixer then self.mixer:Hide() end
+    if self.field then self.field:Hide() end
     if self.messages then self.messages:Hide() end
     if self.guide then self.guide:Hide() end
     self:CancelConfirm()
@@ -68,7 +70,7 @@ function P:Config()
     self.config:Raise()
 end
 function P:InitSettings()
-    local f=shell("settings","PingfistOptions",L("PvP BATTLEGROUNDS").."   /   "..self.version,518)
+    local f=shell("settings","PingfistOptions",L("PvP BATTLEGROUNDS").."   /   "..self.version,560)
     self.config=f
     f.switches,f.durations={},{}
     f.layout=button(f,22,68,163,36,"","Move panels and K.O.",function()
@@ -92,9 +94,9 @@ function P:InitSettings()
             if k=="queue" then P:QueueUpdate(true) end
             if k=="bubble" or k=="reduce" then P:ClearEffects() end
             if (k=="voice" or k=="sound") and P.db[k] then P.koPlayable=nil end
-            if (k=="voice" or k=="sound") and not P.db[k] and P.voiceHandle and StopSound then
-                pcall(StopSound,P.voiceHandle,60)
-                P.voiceHandle=nil
+            if (k=="voice" or k=="sound") and not P.db[k] then
+                if P.StopAudio then P:StopAudio(k=="voice" and "ko" or nil)
+                elseif P.voiceHandle and StopSound then pcall(StopSound,P.voiceHandle,60) P.voiceHandle=nil end
             end
             P:RefreshConfig()
         end)
@@ -121,12 +123,15 @@ function P:InitSettings()
         local k=v
         button(f,21+(i-1)*84,356,83,36,k,self.mapNames[k],function() f:Hide() P:Preview(k) end,"Key",17)
     end
-    f.editor=button(f,21,462,167,35,"Customize messages","Customize messages",function() P:OpenMessages() end,"Hot",16)
+    f.editor=button(f,21,503,167,35,"Customize messages","Customize messages",function() P:OpenMessages() end,"Hot",16)
+    self:FieldSettings(f)
     local menu=CreateFrame("Frame",nil,f)
-    f.language=button(f,190,462,167,35,"","Change language after /reload",function() menu:SetShown(not menu:IsShown()) end,"Sky",15)
+    f.language=button(f,190,503,167,35,"","Change language after /reload",function() menu:SetShown(not menu:IsShown()) end,"Sky",15)
+    menu:SetScript("OnShow",function() f.tuneBox:Hide() end)
+    f.tuneBox:HookScript("OnShow",function() menu:Hide() end)
     menu:Hide()
     menu:SetFrameLevel(f:GetFrameLevel()+15)
-    at(menu,15,266,350,195)
+    at(menu,15,307,350,195)
     menu:EnableMouse(true)
     art(menu,nil,0,0,350,195,"BACKGROUND"):SetColorTexture(.09,.025,.16,.99)
     label(menu,"Language after /reload",10,4,330,25,17,C.gold)
@@ -146,7 +151,7 @@ function P:InitSettings()
     f.status=label(f,"",19,397,342,22,14,C.dim)
     f.subtitle=label(f,"Unlock, then drag a header or scroll to resize.",19,424,342,27,14,C.paper)
     f.resume=button(f,24,423,332,34,"RETURN TO LIVE MAP","Leave practice",function()
-        f:Hide() P.demo=nil P.drawn=nil P:Open()
+        f:Hide() P:ClearEffects() P.demo=nil P.drawn=nil P:Open()
     end,"Hot")
 end
 function P:ShowLobby()
@@ -186,9 +191,9 @@ end
 -- One compact, account-wide introduction. Opening a guide never sends a call.
 -- Keep exactly three release highlights. The tutorial is independent of them.
 local highlights={
-    {"Edge",4,"SCREEN EDGE","Slide the tab along the edge."},
-    {"Moves",1,"YOUR WORDS","Write your own calls in Settings."},
-    {"Moves",2,"PvP REPORT","Unlock the report to move or resize."},
+    {"Sites",2,"Map index","Select by name. No chat."},
+    {"Moves",9,"Pickups","Local observation only"},
+    {"Moves",1,"Settings","Sound & effects"},
 }
 local function mark(f)
     f.check.glyph:SetShown(f.suppress)
@@ -200,7 +205,7 @@ function P:FitGuide()
 end
 function P:GuideBlocked()
     local inInstance,kind=IsInInstance()
-    return InCombatLockdown() or (inInstance and (kind=="pvp" or kind=="arena")) or self.mapCode
+    return InCombatLockdown() or (self.mixer and self.mixer:IsShown()) or (inInstance and (kind=="pvp" or kind=="arena")) or self.mapCode
         or self.activeBattlefield or self.invited or #self.queues>0 or not self.db.locked
 end
 function P:GuideCheck()

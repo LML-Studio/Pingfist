@@ -188,6 +188,7 @@ test("Choosing any practice map locks the layout and keeps calls private", funct
         end
         assert(P.board.source.text:find("PRACTICE") and P:Budget() == 1 and #ui.sends == 0)
     end
+    C_PvP = { GetActiveMatchState=function() return 3 end }
     live = true
     fire("PLAYER_ENTERING_WORLD")
     cmd("unlock")

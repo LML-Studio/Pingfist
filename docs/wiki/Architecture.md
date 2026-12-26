@@ -16,7 +16,7 @@ flowchart TD
     Channel -->|Yes| Attempt["One request, one live charge, no automatic retry"]
 ```
 
-The diagram describes the decision boundaries. A request can still be rejected by the client. The HUD and send path both check preparation. A readable phase takes precedence over the clock. [Timing checks](https://github.com/LML-Studio/Pingfist/issues/12).
+The diagram describes the decision boundaries. A request can still be rejected by the client. The HUD and send path both check preparation. An active phase or current match-active signal is required for ordinary calls. An expired clock, an unreadable phase on entry or an ending phase cannot authorize a send. [Timing checks](https://github.com/LML-Studio/Pingfist/issues/12).
 
 ## Load order
 
@@ -28,7 +28,9 @@ The diagram describes the decision boundaries. A request can still be rejected b
 | [Messages](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Messages.lua) | Validated templates, drafts, character and language preferences. Only Calls can request chat. |
 | [Ledger](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Ledger.lua) | Per-character outcomes, late scorecard updates, session totals, records and reputation projections |
 | [Signals](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Signals.lua) | Queue tickets, match state, reputation, contact sampling and personal outcomes |
+| [Readings](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Readings.lua) | Local pressure breakdown and conditional score details |
 | [Effects](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Effects.lua) | Local K.O., test mode, portrait reaction, placement and timing |
+| [Field](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Field.lua) | Named selection, siege index, private pickup notes, briefing, layout and opt-in shortcuts |
 | [Board](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Board.lua) | Tactical scene, input, picker, fold and restore |
 | [Dashboard](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Dashboard.lua) | Four report views, ticket selection, mini clock, independent drag and size, isolated demo and motion |
 | [Panels](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Panels.lua) | Settings, lobby, tutorial and update highlights |

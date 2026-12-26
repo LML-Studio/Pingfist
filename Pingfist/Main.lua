@@ -6,6 +6,7 @@ function P:OnSignals()
     local code=self.mapCode
     if self.guide and self.guide:IsShown() then self:GuideCheck() end
     if code~=previous then
+        self:ForgetFieldNotes()
         self:ClearEffects()
         self:CancelCount()
         self.demo=nil
@@ -51,8 +52,12 @@ bus:SetScript("OnEvent",function(_,event)
         bus:RegisterEvent("UI_SCALE_CHANGED")
         bus:RegisterEvent("DISPLAY_SIZE_CHANGED")
         bus:RegisterEvent("PLAYER_LEAVING_WORLD")
+        bus:RegisterEvent("PLAYER_REGEN_DISABLED")
+    elseif event=="PLAYER_REGEN_DISABLED" then
+        P:ClearFocusAction()
     elseif event=="PLAYER_LEAVING_WORLD" then
         P.entered=false
+        P:ForgetFieldNotes()
         P:CancelConfirm()
         P:CancelCount()
         P:ClearEffects()

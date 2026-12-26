@@ -1,4 +1,4 @@
-# Pingfist for Forever · 0.1.0-alpha.6
+# Pingfist for Forever · 0.1.0-alpha.7
 
 Test target on Forever 1.60.1.71619, Interface 16001. The [browser storyboard](../storyboard/README.md) remains a simulation. The game build can request real chat messages on deliberate clicks. No chat action occurs on login, opening a panel, joining a queue, entering a battleground or scoring a K.O.
 
@@ -6,7 +6,7 @@ Test target on Forever 1.60.1.71619, Interface 16001. The [browser storyboard](.
 
 [Full field checklist](PLAYTEST.md) · [Map controls](wiki/Arcade-and-Layout.md) · [Call editor](wiki/Controls.md) · [Report sizing](wiki/Queue.md)
 
-The default language follows the client where supported. This guide uses the English defaults. Choose a language in Settings and use `/reload` outside combat. Restart the client after adding the new modules and texture. Check the version under the Pingfist heading.
+The default language follows the client where supported. This guide uses the English defaults. Choose a language in Settings and use `/reload` outside combat. Restart the client after adding the new modules, bindings and media. Check the version under the Pingfist heading.
 
 ## First sign-in and updates
 
@@ -25,6 +25,9 @@ The portrait greets the current character by name on the first quiet sign-in and
 | Mode | Evidence to collect on the actual client |
 | --- | --- |
 | Practice | Try `/pingfist test WSG`, `/pingfist test DS` and `/pingfist test AV`. Hover each icon. At Warsong compare left for their carrier and right to support ours on both ramps, tunnel and ToT. |
+| Map title | Open the index, pick a name privately and try **Opening**. Use **Sieges** at Alterac and **Pickups** elsewhere. |
+| Score and pressure | Click each strip to inspect the two sources and the conditions behind a reading. |
+| `/pingfist mix` | Listen privately, change a group level or right-click a cue to mute. |
 | `/pingfist messages` | Preview, edit and restore tactical lines, faction openings and personal requests. No automatic chat. |
 | `/pingfist stats` | [Four-view report](wiki/Queue.md) outside a match or invitation. Choose a clock and an independent map filter. |
 | `/pingfist stats demo` | Disposable sample results, four simulated queues, invitation rehearsal and manual scorecards. |
@@ -38,6 +41,6 @@ The portrait greets the current character by name on the first quiet sign-in and
 
 Hover over the pressure meter or use `/pingfist range` for a private snapshot. **Enable enemy plates** reports a disabled setting without changing it. Friendly nameplates are optional. Allies include you and nearby party or raid members. A plus indicates a lower bound. Blue and pink blocks are separate observed counts capped at four blocks per side, with the numbers above that cap still shown in text. **Seen** counts enemy players with readable living enemy nameplate tokens, regardless of distance. Zero observations do not establish safety.
 
-Only comparable checks can produce a single balance bar. The alpha accepts checked direct distance data up to 80 yards where available. It may instead get a common approximate 40-yard check using group range or known zero-minimum-range spells. The add-on never casts these spells. A group response must be readable and checked. A spell must return a readable boolean for that unit. Instance restrictions, spellbook differences, nameplate range and server visibility may all prevent comparison. The add-on never treats inaccessible contacts as confirmed outside the radius. Map identifiers, flag events, ownership, availability of authenticated match signals and actual message delivery need native checks. The alpha does not automate carrier targeting, time unobserved pickups or forecast final scores. The reputation planner uses the last 20 tracked results per map where standing changes are available. [Review the remaining gaps](PARITY.md).
+Only comparable checks can produce a single balance bar. The alpha accepts checked direct distance data up to 80 yards where available. It may instead get a common approximate 40-yard check using group range or known zero-minimum-range spells. The add-on never casts these spells. A group response must be readable and checked. A spell must return a readable boolean for that unit. Instance restrictions, spellbook differences, nameplate range and server visibility may all prevent comparison. The add-on never treats inaccessible contacts as confirmed outside the radius. Map identifiers, flag events, ownership, availability of authenticated match signals and actual message delivery need native checks. Targets remain manual. The eleven pickup notes use your own observations. Conditional score projections require stable observed gains at Arathi or Darkspear. See the [limits and remaining decisions](V1-REVIEW.md). The reputation planner uses the last 20 tracked results per map where standing changes are available. [Review the remaining gaps](PARITY.md).
 
-The package contains the single [Pingfist runtime](../Pingfist/Pingfist.toc). The supplied voice file is private and excluded from Git. The [developer kit](wiki/Installation.md) substitutes a non-vocal cue. The sound control reports availability after a playback attempt. See [the eight regression checks](qa.md) and confirm behavior in Forever. Wait for the actual start before normal calls. See [credits](../NOTICE.md). To stop using the alpha, disable Pingfist. To uninstall, close the client and move only the Pingfist folder out of AddOns. Leave saved variables untouched to preserve preferences.
+The package contains the single [Pingfist runtime](../Pingfist/Pingfist.toc). The supplied voice file is private and excluded from Git. The [developer kit](wiki/Installation.md) substitutes a non-vocal cue. The sound control reports availability after a playback attempt. See [the thirteen regression checks](qa.md) and confirm behavior in Forever. Wait for the actual start before normal calls. See [credits](../NOTICE.md). To stop using the alpha, disable Pingfist. To uninstall, close the client and move only the Pingfist folder out of AddOns. Leave saved variables untouched to preserve preferences.

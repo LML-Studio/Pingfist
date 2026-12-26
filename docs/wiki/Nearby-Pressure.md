@@ -11,6 +11,10 @@
 | **A 2 / E 4 ~40 yd** | The available short-range checks are comparable. The colored balance can be shown. |
 | **UNKNOWN**, a plus or a question mark | A reading is missing, partial or restricted. A blank sample cannot establish that an area is safe. |
 
+Click the meter to see the method and the two counts. With comparable readings, **No contact** means zero observed opponents. **Low** is below 0.8 opponents per ally, **Even** covers 0.8 through 1.2, **High** is above 1.2 and below 2, and **Critical** starts at 2. Less motion keeps the warning steady. Partial coverage never gets this ratio.
+
+![A critical local sample with two allies and four enemies](../media/alpha/PressureDetail.png)
+
 ## What counts
 
 - **You** count as one ally. The add-on samples eligible group or raid members without requiring friendly plates.

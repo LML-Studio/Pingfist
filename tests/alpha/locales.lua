@@ -18,6 +18,18 @@ assert(P.guide:IsShown())
 P.guide:Hide()
 for _,map in ipairs(P.order) do
     P:Preview(map)
+    ui.press(P.board.index)
+    local labels={}
+    for i in ipairs(P.nodes[map]) do
+        local row=P.field.rows[i]
+        local name=row.title:GetText():gsub("^> *","")
+        assert(row:IsVisible() and not labels[name] and #name>0,code.." / "..map.." / "..name)
+        labels[name]=true
+    end
+    ui.press(P.field.close)
+    ui.press(P.board.scoreDetails)
+    assert(P.readings:IsVisible())
+    ui.press(P.readings.close)
     for i,b in ipairs(P.board.maps[map].points) do
         P:Choose(i)
         for _,state in ipairs({"allied","enemy","fight","neutral","unknown"}) do

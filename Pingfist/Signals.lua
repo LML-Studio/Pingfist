@@ -40,9 +40,10 @@ names["Vallée d'Alterac"]="AV"
 local reps = { AB={509,510}, WSG={890,889}, DS={2799,2798}, AV={730,729} }
 local session = { wins=0, losses=0, draws=0, kills=0, deaths=0 }
 local frame, timer, loading, dead, gateEnd, lastSample, finalTeam, result, entryRep, observed
+local eventStart, ending, countdown
 local recent = {} -- ephemeral duplicate filter, never saved
 P.queues = {}
-P.preparing, P.completed = false, false
+P.phase, P.preparing, P.completed = 0, false, false
 
 function P:LiveMap()
     if loading or read(C_Commentator and C_Commentator.IsSpectating) == true then return nil end
@@ -56,6 +57,38 @@ function P:LiveMap()
         return maps[id]
     end
     return byName
+end
+
+-- Re-read at the gesture, even if the last display tick was recent. Only
+-- the active event can stand in for a missing state on an event-only client.
+-- The end of a countdown is never evidence that the gates actually opened.
+local function phaseNow(raw)
+    if loading or not P.mapCode then return 0 end
+    if raw~=nil then eventStart=nil end
+    if raw==4 or raw==5 then ending=true end
+    if P.completed or raw==5 then return 5 end
+    if ending then return 4 end
+    if raw==1 or raw==2 or raw==3 then return raw end
+    if raw~=nil and raw~=0 then return 0 end
+    if gateEnd and gateEnd>GetTime() then return 2 end
+    return eventStart and 3 or 0
+end
+function P:MatchPhase()
+    return phaseNow(read(C_PvP and C_PvP.GetActiveMatchState))
+end
+function P:PreparationSeconds()
+    if not gateEnd or not self.preparing then return nil end
+    local phase=self:MatchPhase()
+    if phase~=1 and phase~=2 then return nil end
+    local left=math.ceil(gateEnd-GetTime())
+    if left>0 then return left end
+end
+local phaseNames={[0]="PHASE UNKNOWN","PREPARATION","PREPARATION","LIVE","ENDING","MATCH OVER"}
+function P:PhaseLabel()
+    local caption=self.L(phaseNames[self:MatchPhase()])
+    local left=self:PreparationSeconds()
+    if left then return ("%s  %d:%02d"):format(caption,math.floor(left/60),left%60) end
+    return caption
 end
 
 -- Immediate effects track confirmed personal events. Dashboard totals come
@@ -114,8 +147,7 @@ local function personalHit(attacker, victim)
     if not P.mapCode or P.completed or P.preparing or not playerGuid(attacker) or not playerGuid(victim)
         or attacker == victim or attacker ~= read(UnitGUID, "player")
         or P:LiveMap() ~= P.mapCode or not isOpponent(victim) then return end
-    local phase = read(C_PvP and C_PvP.GetActiveMatchState)
-    if phase == 1 or phase == 2 or phase == 4 or phase == 5 then return end
+    if P:MatchPhase()~=3 then return end
     local now = GetTime()
     for guid, t in pairs(recent) do
         if now - t > 3 then recent[guid] = nil end
@@ -292,7 +324,7 @@ local function measureGroup(a,limit)
     if not selfSeen then a.missing=true end
 end
 local function pressure()
-    if not P.mapCode or P.preparing or P.completed or read(UnitIsDeadOrGhost,"player")~=false then return nil end
+    if P.phase~=3 or read(UnitIsDeadOrGhost,"player")~=false then return nil end
     if P:EnemyPlatesOff() then return {mode="off"} end
     learnProbes()
     local radius=tonumber((setting("nameplateMaxDistance")))
@@ -323,6 +355,19 @@ local function pressure()
     end
     return r
 end
+
+-- The segmented balance only applies to a common range. A plate outside
+-- that range is still an observation, never an assertion of a safe area.
+function P:PressureLevel(r)
+    if not r or not r.range or r.partialAlly or r.partialEnemy or
+        (r.mode~="direct" and r.mode~="approx") or not count(r.allies) or r.allies<1
+        or not count(r.enemies) then return r and r.mode=="split" and "Partial" or "Unknown",0 end
+    local a,e=r.allies,r.enemies
+    if e==0 then return "No contact",0 end
+    if e>=2*a then return "Critical",8 end
+    local level=e*5>a*6 and "High" or e*5>=a*4 and "Even" or "Low"
+    return level,math.max(1,math.min(7,math.floor(.5+8*e/(a+e))))
+end
 function P:PressureText()
     local L=self.L
     local r=self.pressure
@@ -330,12 +375,15 @@ function P:PressureText()
         return L("Enable enemy plates"),L("Enable enemy nameplates in Options. Friendly plates can stay off.")
     end
     if self:IsPreview() then return L("NEARBY   /   PRACTICE"),L("Pressure uses live battleground contacts only.") end
-    if not r or r.mode=="off" then return L("NEARBY   /   UNKNOWN"),L("No current contact sample.") end
+    if not r or r.mode=="off" or self.phase~=3 or self:MatchPhase()~=3 then
+        return L("NEARBY   /   UNKNOWN"),L("No current contact sample.")
+    end
     if r.range then
         local units=(r.mode=="approx" and "~" or "")..r.range..L(" yd")
         local label = L("A %d   /   E %d    %s"):format(r.allies,r.enemies,units)
         local method=r.mode=="direct" and "checked distances" or r.spell and "spell / group estimates" or "group range estimate"
-        return label,L("Allies include you. Enemy plates only. %s, %s."):format(units,L(method)),r
+        local level=L(self:PressureLevel(r))
+        return level.."  "..label,L("Allies include you. Enemy plates only. %s, %s."):format(units,L(method)),r
     end
     local foes=r.plates==0 and (r.partialEnemy and "?" or "0") or r.plates..(r.partialEnemy and "+" or "")
     local allies=r.allies..(r.partialAlly and "+" or "")
@@ -348,9 +396,12 @@ local function scoreText(id)
     local info = read(C_UIWidgetManager.GetIconAndTextWidgetVisualizationInfo,id)
     if get(info,"shownState") ~= 1 then return nil end
     local text = get(info,"text")
-    if type(text) == "string" then
-        local v,m = text:match("(%d+)%s*/%s*(%d+)")
-        return tonumber(v), tonumber(m)
+    if type(text) == "string" and #text<=1024 then
+        local before,v,m,after=text:match("^(.-)(%d+)%s*/%s*(%d+)(.*)$")
+        if v and not before:match("[-+.,%d]$") and not before:match("%d%s+$") and not after:match("^[.,]%d")
+            and not after:match("%d%s*/%s*%d") then
+            return tonumber(v),tonumber(m)
+        end
     end
 end
 local scoreBars = {DS=7467, AB=1671, WSG=1681}
@@ -366,23 +417,91 @@ end
 local function scoreboard()
     local code, w = P.mapCode, C_UIWidgetManager
     if not code or not w or code=="AV" then return nil end
+    local pair
     if code=="AB" then
         local a,m1 = scoreText(1893)
         local h,m2 = scoreText(1894)
-        if a and h and m1 == m2 and m1 >= 100 and a <= m1 and h <= m1 and fitsMatch(a,h,m1) then
-            return {alliance=a,horde=h,goal=m1}
+        if count(a) and count(h) and count(m1) and m1 == m2 and m1 >= 100 and a <= m1 and h <= m1 and fitsMatch(a,h,m1) then
+            pair={alliance=a,horde=h,goal=m1,source=1893}
+            if P.phase~=3 then return pair end
         end
     end
     local widget = scoreBars[code]
     if not widget then return nil end
     local bar = read(w.GetDoubleStatusBarWidgetVisualizationInfo,widget)
-    if get(bar,"shownState") ~= 1 then return nil end
+    if get(bar,"shownState") ~= 1 then return pair end
     local a,h,max = get(bar,"leftBarValue"),get(bar,"rightBarValue"),get(bar,"leftBarMax")
-    if not count(max) or get(bar,"rightBarMax") ~= max then return nil end
-    if code=="WSG" and max ~= 3 or code~="WSG" and max < 100 then return nil end
+    if not count(max) or get(bar,"rightBarMax") ~= max then return pair end
+    if code=="WSG" and max ~= 3 or code~="WSG" and max < 100 then return pair end
     if count(a) and count(h) and a <= max and h <= max and fitsMatch(a,h,max) then
-        return {alliance=a,horde=h,goal=max}
+        -- Independent visible sources sometimes update on separate frames.
+        if pair and (pair.alliance~=a or pair.horde~=h or pair.goal~=max) then return nil end
+        return pair or {alliance=a,horde=h,goal=max,source=widget}
     end
+    return pair
+end
+
+-- A conditional estimate of resource ticks, never a predicted match result.
+-- Keep only a running sample per side. Do not import a scoring table from
+-- another client, infer ownership from scores or extrapolate flag captures.
+local pace
+local function ownership()
+    if not P.teamKnown or not P.Control or P.demo then return end
+    local key,alliance="",0
+    local total=P.mapCode=="AB" and 5 or 4
+    for i=1,total do
+        local owner=P:Control(i)
+        if owner~="allied" and owner~="enemy" then return end
+        local a=(owner=="enemy")==P.horde
+        key=key..(a and "A" or "H")
+        if a then alliance=alliance+1 end
+    end
+    if alliance>0 and alliance<total then return key,alliance,total-alliance end
+end
+local function step(row,value,now)
+    local gain=value-row.value
+    local elapsed=row.last and now-row.last
+    if gain==0 then return not elapsed or elapsed<=(row.period and row.period+.75 or 20) end
+    if gain<0 or row.gain and gain~=row.gain then return false end
+    if elapsed then
+        if elapsed<.5 or elapsed>20 or row.period and math.abs(elapsed-row.period)>.75 then return false end
+        row.period=row.period and (.75*row.period+.25*elapsed) or elapsed
+    end
+    row.value,row.last,row.gain,row.ticks=value,now,gain,row.ticks+1
+    return true
+end
+local function sampleScore()
+    local s=P.scores
+    if not s or P.phase~=3 or (P.mapCode~="AB" and P.mapCode~="DS") or
+        s.alliance>=s.goal or s.horde>=s.goal then pace=nil return end
+    local key,a,h=ownership()
+    if not key then pace=nil return end
+    local now=GetTime()
+    -- Invalidate on *which* bases changed, even if their totals did not.
+    -- A Darkspear deposit or skipped tick must start a fresh sample.
+    if not pace or key~=pace.key or s.goal~=pace.goal or s.source~=pace.source or
+        not step(pace.a,s.alliance,now) or not step(pace.h,s.horde,now) then
+        pace={key=key,goal=s.goal,source=s.source,a={value=s.alliance,ticks=0,bases=a},
+            h={value=s.horde,ticks=0,bases=h}}
+    end
+end
+local function finishTime(row,now)
+    if row.ticks<4 or now-row.last>row.period+.75 then return end
+    return row.last+row.period*math.ceil((pace.goal-row.value)/row.gain)
+end
+function P:ScoreProjection()
+    if not pace or self.phase~=3 or self:MatchPhase()~=3 or pace.key~=ownership() then return nil,"Unknown" end
+    local now=GetTime()
+    local a,h=finishTime(pace.a,now),finishTime(pace.h,now)
+    if not a or not h then return nil,"Changing" end
+    local finish=math.min(a,h)
+    if finish<=now or finish-now>7200 then return nil,"Unknown" end
+    local function estimate(row)
+        local ticks=math.floor((finish-row.last)/row.period+.00001)
+        return math.min(pace.goal,row.value+ticks*row.gain)
+    end
+    return {alliance=estimate(pace.a),horde=estimate(pace.h),seconds=math.ceil(finish-now),
+        basesA=pace.a.bases,basesH=pace.h.bases},"Stable"
 end
 
 -- Match completion, the final widgets and the player's scorecard can arrive
@@ -390,14 +509,18 @@ end
 local function finishMatch()
     local prev = P.scores
     if not P.completed or prev and not fitsMatch(prev.alliance,prev.horde,prev.goal) then P.scores = nil end
-    P.completed, P.preparing, P.pressure = true, false, nil
+    P.phase, P.completed, P.preparing, P.pressure = 5, true, false, nil
+    gateEnd,countdown,eventStart,pace=nil,nil,nil,nil
+    if P.CancelConfirm then P:CancelConfirm() end
+    if P.CancelCount then P:CancelCount() end
 end
 local function updateScore()
     local prev = P.scores
     if P.completed and prev then return false end
     local nextScore = scoreboard()
     if (prev == nil) ~= (nextScore == nil) or prev and nextScore and
-        (prev.alliance ~= nextScore.alliance or prev.horde ~= nextScore.horde or prev.goal ~= nextScore.goal) then
+        (prev.alliance ~= nextScore.alliance or prev.horde ~= nextScore.horde or prev.goal ~= nextScore.goal or
+         prev.source ~= nextScore.source) then
         P.scores = nextScore
         return true
     end
@@ -405,8 +528,11 @@ local function updateScore()
 end
 
 local function newMatch(code)
-    P.mapCode, P.completed, P.preparing = code, false, false
+    if P.ForgetFieldNotes then P:ForgetFieldNotes() end
+    if P.readings then P.readings:Hide() end
+    P.mapCode, P.completed, P.preparing, P.phase = code, false, false, 0
     P.scores, P.pressure = nil, nil
+    eventStart, ending, countdown, pace = nil, nil, nil, nil
     gateEnd, lastSample, finalTeam, result, entryRep, observed = nil, nil, nil, nil, nil, false
     recent = {}
     dead = read(UnitIsDeadOrGhost,"player")
@@ -419,31 +545,41 @@ local function refresh(force,event)
     local known = side == "Horde" or side == "Alliance"
     if known ~= P.teamKnown or (side=="Horde") ~= P.horde then changed = true end
     P.horde, P.teamKnown = side == "Horde", known
-    if code ~= P.mapCode then newMatch(code); changed = true end
-    if code and P.completed and (event=="PLAYER_ENTERING_WORLD" or event=="PVP_MATCH_ACTIVE") then
-        local phase=read(C_PvP and C_PvP.GetActiveMatchState)
-        if phase==1 or phase==2 or phase==3 then newMatch(code); changed=true end
+    local raw=code and read(C_PvP and C_PvP.GetActiveMatchState)
+    if code ~= P.mapCode or code and event=="PLAYER_ENTERING_WORLD" or
+        code and P.completed and event=="PVP_MATCH_ACTIVE" and raw==3 then
+        newMatch(code)
+        changed = true
     end
     if code and not P.completed then
         learnProbes()
         local now = GetTime()
-        local phase = read(C_PvP and C_PvP.GetActiveMatchState)
+        if event=="PVP_MATCH_ACTIVE" and raw==nil and not ending then eventStart=true end
+        if raw~=nil then eventStart=nil end
+        if raw==3 or raw==4 or raw==5 or eventStart or gateEnd and gateEnd<=now then gateEnd=nil end
+        local phase=phaseNow(raw)
+        if P.phase~=phase then
+            if P.CancelConfirm then P:CancelConfirm() end
+            if P.CancelCount then P:CancelCount() end
+            P.phase, P.preparing = phase, phase==1 or phase==2
+            if P.preparing and P.readings then P.readings:Hide() end
+            lastSample, changed=nil,true
+        end
+        local left=P:PreparationSeconds()
+        if left~=countdown then countdown,changed=left,true end
         -- A reload into the results screen must not record the same result again.
-        if phase==1 or phase==2 or phase==3 or event=="PVP_MATCH_ACTIVE" then
+        if phase==1 or phase==2 or phase==3 then
             -- An unreadable entry standing must not become a zero-gain result.
             if not observed or not entryRep and (phase==1 or phase==2) then
                 entryRep=P:GetReputation(code)
             end
             observed=true
         end
-        if phase == 3 or gateEnd and gateEnd <= now then gateEnd = nil end
-        local warmup = phase == 1 or phase == 2 or gateEnd ~= nil
-        if P.preparing ~= warmup then P.preparing = warmup; changed = true end
         if phase == 5 then
             finishMatch()
             changed = true
         end
-        if not lastSample or now - lastSample >= 1.9 or warmup or P.completed then
+        if not lastSample or now - lastSample >= 1.9 then
             local current=pressure()
             local old=P.pressure
             if (old==nil)~=(current==nil) then changed=true
@@ -458,17 +594,25 @@ local function refresh(force,event)
         changed=true
     end
     if code and updateScore() then changed = true end
+    local previous=pace
+    sampleScore()
+    if previous~=pace then changed=true end
     local running = (code and not P.completed) or #P.queues > 0
     if timer and not running then timer:Cancel(); timer = nil
     elseif running and not timer and C_Timer and C_Timer.NewTicker then
         timer = C_Timer.NewTicker(1, function() refresh(false) end)
     end
-    if changed then P:OnSignals() end
+    if changed then P:OnSignals()
+    elseif pace and P.readings and P.readings.view=="score" and P.readings:IsVisible() then
+        P:RefreshReadings()
+    end
 end
 
 local function dispatch(_, event, first, second)
     if event == "PLAYER_LEAVING_WORLD" then
         loading = true
+        eventStart,gateEnd,pace=nil,nil,nil
+        P.phase,P.preparing,P.pressure=0,false,nil
         if timer then timer:Cancel(); timer = nil end
         return
     elseif event == "PLAYER_ENTERING_WORLD" then
@@ -489,7 +633,7 @@ local function dispatch(_, event, first, second)
         personalHit(first, second)
         return
     elseif event == "PLAYER_DEAD" then
-        if P.mapCode and not P.completed and not P.preparing and not dead then
+        if P:MatchPhase()==3 and not dead then
             session.deaths = session.deaths + 1
             dead, P.pressure = true, nil
             P:OnSignals()
@@ -500,8 +644,9 @@ local function dispatch(_, event, first, second)
         return
     elseif event == "START_TIMER" then
         local kind, left = plain(first), plain(second)
-        if kind ~= 0 or not number(left) or not P.mapCode then return end
-        gateEnd = GetTime() + math.max(0,left)
+        if kind~=0 or not number(left) or left<0 or left>600 or not P.mapCode or
+            P.completed or ending or P:LiveMap()~=P.mapCode then return end
+        gateEnd,eventStart=GetTime()+left,nil
     elseif event == "PVP_MATCH_COMPLETE" then
         local winner = plain(first)
         if not P.mapCode or P:LiveMap() ~= P.mapCode then return end
@@ -519,13 +664,17 @@ local function dispatch(_, event, first, second)
             recordResult()
         end
         finishMatch()
+    elseif event=="AREA_POIS_UPDATED" then
+        if P.completed or (P.mapCode~="AB" and P.mapCode~="DS") then return end
     elseif event == "UPDATE_BATTLEFIELD_SCORE" or event == "UPDATE_UI_WIDGET" then
-        if not P.completed then return end
         if event == "UPDATE_UI_WIDGET" then
-            if P.scores or not scoreBars[P.mapCode] then return end
+            if P.completed and P.scores or not scoreBars[P.mapCode] then return end
             local id = get(plain(first),"widgetID")
-            if id ~= scoreBars[P.mapCode] and not (P.mapCode == "AB" and (id == 1893 or id == 1894)) then return end
+            if id ~= scoreBars[P.mapCode] and not (P.mapCode == "AB" and (id == 1893 or id == 1894))
+                and not (P.mapCode=="DS" and id==7860 and not P.completed) then return end
+            if not P.completed then refresh(false,event) return end
         end
+        if not P.completed then return end
         if P:LiveMap() ~= P.mapCode then return end
         local changed = updateScore()
         if event == "UPDATE_BATTLEFIELD_SCORE" and recordResult() then changed = true end
@@ -541,7 +690,7 @@ function P:InitSignals()
     for _, event in ipairs({"PLAYER_ENTERING_WORLD","PLAYER_LEAVING_WORLD","ZONE_CHANGED_NEW_AREA","LOADING_SCREEN_DISABLED",
         "UPDATE_BATTLEFIELD_STATUS","PVP_MATCH_STATE_CHANGED","PVP_MATCH_ACTIVE","START_TIMER",
         "PVP_MATCH_COMPLETE","UPDATE_BATTLEFIELD_SCORE","UPDATE_UI_WIDGET","PARTY_KILL","PLAYER_DEAD",
-        "PLAYER_ALIVE","PLAYER_UNGHOST","UPDATE_FACTION","CVAR_UPDATE","SPELLS_CHANGED"}) do
+        "PLAYER_ALIVE","PLAYER_UNGHOST","UPDATE_FACTION","CVAR_UPDATE","SPELLS_CHANGED","AREA_POIS_UPDATED"}) do
         pcall(frame.RegisterEvent,frame,event)
     end
     frame:SetScript("OnEvent",dispatch)

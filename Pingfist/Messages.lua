@@ -128,11 +128,13 @@ local widths = {}
 local function maxBytes()
     local locale = language()
     if widths[locale] then return widths[locale] end
-    local w = {site=0, position=0, count=#"5–10", support=2}
+    local w = {site=0, position=0, count=#"5–10", support=#"1–2"}
     for code, nodes in pairs(P.nodes) do
         for i in ipairs(nodes) do
             if code=="WSG" then
-                w.position = math.max(w.position, #P:CallLocation(code,i,true,true), #P:CallLocation(code,i,false,true))
+                for _,side in ipairs({true,false}) do
+                    w.position=math.max(w.position,#P:CallLocation(code,i,side,true,false),#P:CallLocation(code,i,side,true,true))
+                end
             else
                 w.site = math.max(w.site, #P:CallLocation(code,i))
             end
@@ -497,13 +499,18 @@ local function createEditor()
     return f
 end
 
-function P:OpenMessages()
+function P:OpenMessages(opening)
     if self.guide then self.guide:Hide() end
     self:CancelCount()
     self:CancelConfirm()
     if not self.messages then self.messages = createEditor() end
     self:FitMessages()
     self:RefreshMessages()
+    if opening then
+        for i,row in ipairs(groups[4][2]) do
+            if row[1]==opening then showRow(self.messages,4,i) break end
+        end
+    end
     self.messages:Show()
     self.messages:Raise()
     self.config:Hide()

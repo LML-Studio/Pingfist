@@ -1,6 +1,10 @@
 # Pingfist storyboard audit
 
-**All 48 positions made it into the four Lua boards.** The largest gaps are in what a player can tell before clicking and what stays on screen afterward. Warsong lacks direction and timed sightings. Preparation lacks the editable plan and visible countdown. The sound and motion controls cover only part of the design.
+**Current status** · Use the [Alpha.7 review register](V1-REVIEW.md) for changes, offline evidence and remaining checks across all 35 original reports. Each outstanding check has an owner. Compare the latest [battleground controls](wiki/Battlegrounds.md) and [audio options](wiki/Arcade-and-Layout.md) with the [field checklist](PLAYTEST.md).
+
+## Original alpha.4 comparison
+
+This historical comparison explains the scope that led to the backlog. Subsequent changes supersede the original gaps below. For the exact screenshots at the time of the audit, see the [archived revision](https://github.com/LML-Studio/Pingfist/tree/0a1b0a854d3ea2a94e8c203c086d38deaaa228c8/docs/media/alpha).
 
 This compares [storyboard 14](../storyboard/README.md) with [Forever alpha.4 at 0a1b0a85](https://github.com/LML-Studio/Pingfist/tree/0a1b0a854d3ea2a94e8c203c086d38deaaa228c8). **Present** means implemented in Lua. **Partial** identifies the difference. **Missing** means no corresponding player control or behavior. The browser simulates every match, observation and chat action. All in-game acceptance is pending.
 
@@ -69,7 +73,7 @@ This is the audit snapshot, not a live counter. Use the linked issues to capture
 | [#42 Editable calls](https://github.com/LML-Studio/Pingfist/issues/42) | Editing, per-character isolation, template dispatch and channel checks |
 | [#43 Seven languages](https://github.com/LML-Studio/Pingfist/issues/43) | Native fonts, translated events, vocabulary and layout |
 
-## Fix first
+## Original reproduction steps before the alpha.7 fixes
 
 These cases reproduced against the [mock client](../tests/alpha/wow.lua) at the audited revision. A mock chat request ends in memory. The [eight existing regressions](qa.md) and the smoke suite passed separately.
 

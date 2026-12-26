@@ -2,13 +2,31 @@
 local _, P=...
 local C,art,label,button,at=P.ink,P.art,P.label,P.button,P.at
 local L,fit=P.L,P.Fit
+if P.RegisterTranslations then P.RegisterTranslations{
+    ["Position"]={"Position","Posición","Позиция","Position","位置","위치"},
+    ["Heading"]={"En route","En ruta","Направление","Unterwegs","移动方向","이동 방향"},
+    ["Switch between position and destination."]={"Alterner entre position et destination.","Alterna entre ubicación y destino.","Переключить позицию и направление.","Zwischen Standort und Ziel wechseln.","切换当前位置与目的地。","현재 위치와 목적지 간 전환."},
+    ["Left · EFC"]={"Gauche · Ennemi","Izq. · Rival","ЛКМ · Их ФК","Links · Gegner","左键 · 敌旗手","왼쪽 · 적 기수"},
+    ["Right · Our FC"]={"Droit · Allié","Der. · Aliado","ПКМ · Наш ФК","Rechts · Unser","右键 · 我方旗手","오른쪽 · 아군 기수"},
+    ["Top of Tunnel, above the passage."]={"Toit du tunnel, au-dessus du passage.","Parte superior del túnel, sobre el paso.","Над тоннелем, не внутри.","Über dem Tunnel, oberhalb des Durchgangs.","隧道顶部，位于通道上方。","터널 위쪽, 통로의 위."},
+    ["Shift = 2"]={"Maj = 2","Mayús = 2","Shift = 2","Umschalt = 2","Shift = 2","Shift = 2"},
+    ["1-15 enemies  /  Shift adds 2 allies"]={"1-15 ennemis  /  Maj demande 2 renforts","1-15 enemigos  /  Mayús pide 2 aliados","1-15 врагов  /  Shift просит двух союзников","1-15 Gegner  /  Umschalt ruft 2 Helfer","1-15 名敌人  /  按住 Shift 请求 2 人增援","적 1-15명  /  Shift로 아군 2명 지원 요청"},
+    ["Call preview"]={"Aperçu de l’appel","Vista del aviso","Текст сообщения","Vorschau","喊话预览","알림 미리 보기"},
+    ["%ds ago"]={"il y a %d s","hace %d s","%d с назад","vor %d s","%d秒前","%d초 전"},
+} end
 local function initial(s) return (s:gsub("^[a-z]",string.upper)) end
+local function titleCase(name)
+    if P.locale=="enUS" then return (name:gsub("%f[%a][a-z]",string.upper)) end
+    return initial(name)
+end
+P.PlaceTitle=titleCase
 local function upper(s) return P.locale=="enUS" and s:upper() or s end
 local start={WSG=6,AB=5,DS=5,AV=17}
 local buttons={
     inc={"INC",0},help={"HELP",1},clear={"CLEAR",2},attack={"ATTACK",3},
     defend={"DEFEND",4},mid={"TAKE MID",5},hold={"HOLD",6},cap={"CAP NOW",7},
     push={"OFFENSE",3},guard={"PROTECT",4},opening={"OPENING",11},
+    direction={"Position",0},
 }
 local function background(key)
     if key=="hold" or key=="help" then return "Hot" end
@@ -17,35 +35,115 @@ local function background(key)
     return "Key"
 end
 local function actionTip(b)
+    if b.action=="direction" then return L("Switch between position and destination.") end
+    local ok,reason,phase=P:CallAvailability(b.action)
+    if not ok then return reason end
+    if b.action=="guard" then
+        local state=P:FlagState("ffc",phase)
+        if state=="base" or state=="ground" then return L(state=="base" and "Flag at base." or "Flag on ground.") end
+    end
     if b.action=="inc" then return L("Incoming at %s  /  Choose count"):format(P:NodeName(b.index)) end
-    local line,err=P:Describe(b.action,b.index)
+    local line,err=P:Describe(b.action,b.index,nil,nil,phase)
     return line or err
 end
 local function clock(s) return ("%d:%02d"):format(math.floor(math.ceil(s)/60),math.ceil(s)%60) end
-local function resetBudget()
-    local n,wait=P:Budget()
-    P.board.stock:SetText(n>0 and ("x"..n) or L("%.1fs"):format(wait))
-    if n==2 or not P.board:IsShown() then return end
-    if not P.recover then
-        P.recover=C_Timer.NewTimer(n==0 and .1 or math.max(.25,wait+.02),function()
-            P.recover=nil
-            if P.board:IsShown() then resetBudget() end
-        end)
-    end
+local function display(line,source)
+    local h=P.board
+    h.message:SetText(line)
+    fit(h.source,source)
 end
 function P:Feedback(line,kind,raw)
     local h=self.board
-    h.message:SetText(raw and line or L(line))
-    fit(h.source,kind or (self:IsPreview() and "PRACTICE  /  NO CHAT" or L("LIVE").."  /  "..self:CurrentMap()))
+    h.hover,h.hoverKey=nil,nil
+    h.receipt={line=raw and line or L(line),source=kind or (self:IsPreview() and "PRACTICE  /  NO CHAT" or self:CurrentMap())}
+    display(h.receipt.line,h.receipt.source)
 end
-local function send(action,index,count,extra,owner)
+function P:PreviewBoardIntent(b,key)
+    local h=self.board
+    if not self.db.locked or not b or not b:IsVisible() or not b.preview then return end
+    local text=b.preview(b,key)
+    if not text then return end
+    h.hover,h.hoverKey=b,key
+    local caption=L("Call preview")
+    if b.code=="WSG" and b.right then
+        local friendly=key=="RightButton" or not key and IsShiftKeyDown()
+        caption=caption.."  /  "..L(friendly and "Right · Our FC" or "Left · EFC")
+    end
+    display(text,caption)
+end
+function P:ClearBoardIntent(b)
+    local h=self.board
+    if not h.hover or (b and h.hover~=b) then return end
+    h.hover,h.hoverKey=nil,nil
+    if h.receipt then display(h.receipt.line,h.receipt.source) end
+end
+local function previewOnHover(b,fn)
+    b.preview=fn
+    b:HookScript("OnEnter",function(s) P:PreviewBoardIntent(s) end)
+    b:HookScript("OnLeave",function(s) P:ClearBoardIntent(s) end)
+end
+local function guidance(keepHover)
+    local hovered,key=P.board.hover,P.board.hoverKey
+    P:Feedback(P:CurrentMap()=="WSG" and "Left: EFC   /   Right: our flag carrier" or "Select an objective or use its shortcuts.")
+    if keepHover and hovered then P:PreviewBoardIntent(hovered,key) end
+end
+function P:RetirePrompt()
+    local h=self.board
+    if not h then return end
+    if h.promptTimer then h.promptTimer:Cancel() h.promptTimer=nil end
+    if h.receipt and h.receipt.confirm then guidance(true) end
+end
+local function resetBudget()
+    local h=P.board
+    local n,wait,nextCharge=P:Budget()
+    P:ChargeFX(n)
+    local seconds=math.ceil(wait*10)/10
+    h.stock:SetText(n>0 and ("x"..n) or L("%.1fs"):format(seconds))
+    if h.receipt and h.receipt.budget then
+        if n>0 then
+            guidance(true)
+        else
+            h.receipt.line=L("Ready in %.1fs"):format(seconds)
+            if not h.hover then display(h.receipt.line,h.receipt.source) end
+        end
+    end
+    if P.recover then P.recover:Cancel() P.recover=nil end
+    if n==2 or not h:IsShown() then return end
+    P.recover=C_Timer.NewTimer(math.max(.01,n==0 and math.min(.1,wait) or nextCharge),function()
+        P.recover=nil
+        if h:IsShown() then resetBudget() end
+    end)
+end
+function P:SendBoardCall(action,index,count,extra,owner)
     if not P.db.locked or not P.board:IsShown() then return end
-    P:ClearEffects()
-    local ok,text,where=P:Call(action,index,count,extra,owner)
+    P:CancelCount()
+    P:InterruptKO()
+    local h=P.board
+    local ok,text,where,notice=P:Call(action,index,count,extra,owner)
     if not ok and owner then P:Refresh() end
     P:Feedback(text,ok and (where=="PREVIEW" and "PRACTICE  /  NO CHAT" or L("REQUEST").."  /  "..L(where)) or "CHECK",ok)
-    P:Audio(not ok and "Blocked" or action=="help" and "Shield" or action=="heal" and "Mend" or action=="dispel" and "Cleanse" or "Call")
+    if h.promptTimer then h.promptTimer:Cancel() h.promptTimer=nil end
+    if notice=="confirm" then
+        local prompt=P:PendingCall()
+        h.receipt.confirm=prompt
+        h.promptTimer=C_Timer.NewTimer(3,function()
+            h.promptTimer=nil
+            if P:PendingCall()==prompt then P:CancelConfirm() end
+        end)
+    elseif notice=="budget" then h.receipt.budget=true
+    elseif (action=="efc" or action=="ffc" or action=="guard") then
+        local carrier=action=="efc" and "efc" or "ffc"
+        h.receipt.carrier,h.receipt.state=carrier,P:FlagState(carrier)
+        if ok and action~="guard" then
+            h.receipt.report=P:LastSighting(carrier)
+            h.selectedReport=h.receipt.report
+            P.chosen=index
+            P:Refresh()
+        end
+    end
+    P:CallCue(action,ok)
     resetBudget()
+    return ok,text,where
 end
 function P:CancelCount()
     if self.picker then self.picker:Hide() end
@@ -53,8 +151,8 @@ end
 local function validateCount()
     local b=P.picker
     if not b:IsShown() then return false end
-    if b.map~=P:CurrentMap() or b.selected~=P.chosen or b.demo~=P:IsPreview()
-        or b.owner~=P:Control(b.selected) or (not b.demo and P.completed) then
+    if not P.db.locked or not b:IsVisible() or b.map~=P:CurrentMap() or b.selected~=P.chosen or b.demo~=P:IsPreview()
+        or b.horde~=P.horde or b.teamKnown~=P.teamKnown or b.owner~=P:Control(b.selected) or P:CallPhase()~=3 then
         P:CancelCount()
         return false
     end
@@ -63,13 +161,18 @@ end
 local function extra()
     return IsShiftKeyDown() and 2 or P.picker.extra
 end
+local function countIntent(a)
+    local b=P.picker
+    return table.concat({a.amount or b.input:GetText(),extra() or 0,b.selected or 0},"/")
+end
 local function previewAmount()
     local b=P.picker
     if not b:IsVisible() then return end
     local v=b.hover or b.input:GetText()
-    local txt,reason=P:Describe("inc",b.selected,v,extra())
+    local support=IsShiftKeyDown() and 2 or b.suggest or b.extra
+    local txt,reason=P:Describe("inc",b.selected,v,support)
     fit(b.out,txt or L(reason or "Choose incoming count"),true)
-    for i=0,4 do b.allies[i]:Paint(i==extra() and "Hot" or "Plate") end
+    for i,control in pairs(b.allies) do control:Paint(i==support and "Hot" or "Plate") end
 end
 local function commit(amount)
     local b=P.picker
@@ -77,8 +180,7 @@ local function commit(amount)
     local v=amount or b.input:GetText()
     local e,i,owner=extra(),b.selected,b.owner
     if not P:Describe("inc",i,v,e) then previewAmount() return end
-    P:CancelCount()
-    send("inc",i,v,e,owner)
+    P:SendBoardCall("inc",i,v,e,owner)
 end
 local function fullLine(parent,text,x,y,w,h)
     local region=CreateFrame("Frame",nil,parent)
@@ -101,30 +203,42 @@ local function picker(board)
     art(b,"Call",-4,-2,364,231,"BACKGROUND")
     b.name=label(b,"",27,17,259,23,21,C.gold,"LEFT")
     button(b,298,15,30,28,"","Cancel",function() P:CancelCount() end):Glyph("Keys",4,20)
-    for i,v in ipairs({"1-2","3-5","5-10","10+"}) do
-        local a=button(b,21+(i-1)*79,46,78,40,v,nil,function() commit(v) end,"Key",21)
+    b.bands={}
+    for i=1,4 do
+        local a=button(b,21+(i-1)*79,46,78,40,"",nil,function(s) commit(s.amount) end,"Key",21)
+        b.bands[i]=a
+        a.intent=countIntent
         a.silent,a.tactical=true,true
-        a:HookScript("OnEnter",function() b.hover=v previewAmount() end)
+        a:HookScript("OnEnter",function(s) b.hover=s.amount previewAmount() end)
         a:HookScript("OnLeave",function() b.hover=nil previewAmount() end)
     end
-    label(b,"SEND",23,92,52,31,16,C.ice)
+    label(b,"SEND",21,88,61,18,15,C.ice)
+    label(b,"Shift = 2",21,105,61,17,13,C.ice)
     b.allies={}
-    for i=0,4 do
-        local v=i
-        b.allies[v]=button(b,79+i*50,90,49,34,i==0 and "-" or tostring(i),"Reinforcements",function() b.extra=v previewAmount() end)
+    for i,v in ipairs(P.supportChoices) do
+        b.allies[v]=button(b,84+(i-1)*41,90,40,34,v==0 and "-" or tostring(v),"Reinforcements",function()
+            if validateCount() then b.extra=v previewAmount() end
+        end)
+        b.allies[v].tactical=true
+        b.allies[v]:HookScript("OnEnter",function() b.suggest=v previewAmount() end)
+        b.allies[v]:HookScript("OnLeave",function() b.suggest=nil previewAmount() end)
     end
-    label(b,"EXACT",26,133,55,32,16,C.paper)
+    label(b,"EXACT",26,129,55,19,15,C.paper)
+    b.limit=label(b,"",26,147,55,17,14,C.gold)
     local t=CreateFrame("EditBox",nil,b,"InputBoxTemplate")
     b.input=t
     t:SetAutoFocus(false)
-    t:SetMaxLetters(2)
+    -- A third digit must produce an error, never silently turn 100 into 10.
+    t:SetMaxLetters(3)
     t:SetNumeric(true)
     at(t,93,135,38,28)
     t:SetScript("OnTextChanged",function() b.hover=nil previewAmount() end)
     t:SetScript("OnEscapePressed",function() P:CancelCount() end)
     -- Enter never sends a call while editing the number.
     t:SetScript("OnEnterPressed",function(s) s:ClearFocus() end)
-    local exact=button(b,140,131,188,36,"CALL EXACT","1-40 enemies  /  Shift adds 2 allies",function() commit() end,"Hot",17)
+    local exact=button(b,140,131,188,36,"CALL EXACT",nil,function() commit() end,"Hot",17)
+    b.exact=exact
+    exact.intent=countIntent
     exact.silent,exact.tactical=true,true
     b.out=label(b,"",20,170,316,39,15,C.gold)
     b.out:SetWordWrap(true)
@@ -132,9 +246,11 @@ local function picker(board)
     b:SetScript("OnShow",function(s) s:RegisterEvent("MODIFIER_STATE_CHANGED") end)
     b:SetScript("OnEvent",previewAmount)
     b:SetScript("OnHide",function(s)
+        P:CancelConfirm()
         s:UnregisterEvent("MODIFIER_STATE_CHANGED")
         s.map,s.selected,s.demo,s.owner=nil,nil,nil,nil
-        s.extra,s.hover=nil,nil
+        s.horde,s.teamKnown=nil,nil
+        s.extra,s.hover,s.suggest=nil,nil,nil
         t:ClearFocus()
         t:SetText("")
         s.out:SetText("")
@@ -142,14 +258,31 @@ local function picker(board)
     table.insert(UISpecialFrames,"PingfistIncoming")
 end
 local function perform(b)
-    if not P.db.locked or b.code~=P:CurrentMap() then return end
-    local i,key=b.index,b.action
+    if not P.db.locked or not b:IsVisible() or b.code~=P:CurrentMap() then return end
+    local i,key,control=b.index,b.action,b.control
+    if key=="direction" then
+        if b.code~="WSG" or P:CallPhase()~=3 then return end
+        P:CancelConfirm()
+        P.heading=not P.heading
+        P:Refresh()
+        guidance()
+        return
+    end
     if i~=P.chosen then P:Choose(i) else P:CancelCount() end
-    if key~="inc" then send(key,i) return end
-    P:ClearEffects()
+    if key~="inc" then P:SendBoardCall(key,i) return end
+    local ok,owner=P:CheckIncoming(i,control)
+    if not ok then P:Refresh() P:Feedback(owner,"CHECK") return end
+    P:CancelConfirm()
+    P:ClearBoardIntent()
+    P:InterruptKO()
+    if P.readings then P.readings:Hide() end
     local q=P.picker
     q.map,q.selected,q.extra,q.demo=b.code,i,0,P:IsPreview()
-    q.owner=P:Control(i)
+    q.owner,q.horde,q.teamKnown=owner,P.horde,P.teamKnown
+    local bands,limit=P:CountRules()
+    for j,a in ipairs(q.bands) do a.amount=bands[j] fit(a.title,a.amount) end
+    fit(q.limit,"1-"..limit)
+    q.exact.tip=limit==15 and "1-15 enemies  /  Shift adds 2 allies" or "1-40 enemies  /  Shift adds 2 allies"
     fit(q.name,upper(P:NodeName(i)).."   /   "..L("INC"))
     q.input:SetText("")
     q:Show()
@@ -161,7 +294,8 @@ local function row(parent,count)
         local b=button(parent,0,0,22,22,"",actionTip,perform)
         b.silent,b.tactical=true,true
         b.rawTip=true
-        b.intent=actionTip
+        b.intent=function(s) return actionTip(s).."/"..(s.control or "") end
+        previewOnHover(b,actionTip)
         b:Glyph("Moves",0,21)
         r[j]=b
     end
@@ -176,37 +310,93 @@ local function fill(r,list,index,cx,y,small)
             local w=small and 26 or math.floor(348/n)
             local h=small and 26 or 42
             local a=buttons[key]
-            b.index,b.action,b.code=index,key,P:CurrentMap()
+            local control=key=="inc" and P:Control(index) or nil
+            if b.control~=control or b.index~=index or b.action~=key then
+                if b.press then b.press.cancelled=true end
+                if P.board.hover==b and P.ClearFocusAction then P:ClearFocusAction() end
+            end
+            b.index,b.action,b.code,b.control=index,key,P:CurrentMap(),control
             at(b,math.floor(cx-n*w*.5+(j-1)*w),y,w-1,h)
             at(b.skin,0,0,w-1,h)
-            b:Paint(background(key))
+            b:Paint(key=="direction" and P.heading and "Sky" or background(key))
             local inline=n<=3 and not small
             local sz=small and 19 or inline and 27 or 20
             b:Glyph("Moves",a[2],sz,inline and (w*.5-40) or nil)
+            b.glyph:SetShown(key~="direction")
             b.glyph:ClearAllPoints()
             b.glyph:SetPoint("CENTER",b,"CENTER",inline and -28 or 0,n>=4 and not small and 7 or 0)
             if inline then at(b.title,w*.5-14,2,w*.5+3,h-5)
             else at(b.title,3,19,w-7,20) end
-            fit(b.title,not small and a[1] or "")
+            if key=="direction" then
+                at(b.title,3,2,w-7,h-5)
+                fit(b.title,P.heading and "Heading" or "Position")
+            else fit(b.title,not small and a[1] or "") end
             if GameTooltip and GameTooltip:IsShown() and GameTooltip:IsOwned(b) then P:Tip(b) end
         end
     end
 end
 local shades={allied="Sky",enemy="Hot",fight="Key",neutral="Plate",unknown="Plate"}
 local spotTypes={Roof=8,Tunnel=9,Ramp=10,Flag=11,["2F"]=12,ToT=13}
+local function carrierPreview(b,key)
+    local action=(key=="RightButton" or not key and IsShiftKeyDown()) and "ffc" or "efc"
+    local ok,why,phase=P:CallAvailability(action)
+    if not ok then return why end
+    local state=P:FlagState(action,phase)
+    if state=="base" or state=="ground" then return L(state=="base" and "Flag at base." or "Flag on ground.") end
+    local text,err=P:Describe(action,b.index,nil,nil,phase)
+    if not text then return err end
+    return state=="unknown" and ("?  "..text) or text
+end
 local function pointTip(b)
     if b.code=="WSG" then
-        local name=P:NodeName(b.index)
-        if P.locale=="enUS" then name=name:gsub("%f[%a][a-z]",string.upper) end
-        return initial(name).."\n"..L("Left: EFC  /  Right: our FC")
+        local name=titleCase(P:NodeName(b.index))
+        local note=P.nodes.WSG[b.index].short=="ToT" and ("\n"..L("Top of Tunnel, above the passage.")) or ""
+        return name..note.."\n"..L("Left · EFC").."  /  "..carrierPreview(b,"LeftButton")
+            .."\n"..L("Right · Our FC").."  /  "..carrierPreview(b,"RightButton")
     end
     local owner=P:Control(b.index)
     return initial(P:NodeName(b.index)).."  /  "..L(initial(owner)).."  /  "..L("Select")
 end
 local function onPoint(b,key)
-    if not P.db.locked or b.code~=P:CurrentMap() then return end
-    P:Choose(b.index)
-    if b.code=="WSG" then send(key=="RightButton" and "ffc" or "efc",b.index) end
+    if not P.db.locked or not b:IsVisible() or b.code~=P:CurrentMap() then return end
+    if b.code=="WSG" then P:SendBoardCall(key=="RightButton" and "ffc" or "efc",b.index)
+    else P:Choose(b.index) P:Audio("Focus") end
+end
+local function carrierLine(pane,top,caption,color)
+    art(pane,"Plate",0,top,340,31)
+    return {
+        guide=label(pane,caption,10,top+2,102,26,14,color,"LEFT"),
+        state=label(pane,"",114,top+2,70,26,14,C.gold),
+        place=label(pane,"",186,top+2,144,14,13,C.paper,"RIGHT"),
+        age=label(pane,"",186,top+15,144,14,12,C.dim,"RIGHT"),
+    }
+end
+local function refreshCarriers(h,pane,phase)
+    local latest,selected
+    for key,line in pairs(pane.carriers) do
+        local state=P:FlagState(key,phase)
+        local prefix=(state=="ground" or state=="base") and "x  " or state=="unknown" and "?  " or ""
+        fit(line.state,prefix..L(initial(state)))
+        local sighting,age=P:LastSighting(key,phase)
+        if sighting then
+            if not latest or sighting.at>latest.at then latest=sighting end
+            if sighting==h.selectedReport then selected=true end
+            fit(line.place,titleCase(P:NodeName(sighting.index)))
+            fit(line.age,L(sighting.heading and "Heading" or "Position").."  /  "..L("%ds ago"):format(age))
+        else
+            fit(line.place,"")
+            fit(line.age,"")
+        end
+        local receipt=h.receipt
+        if receipt and receipt.carrier==key and (receipt.state~=state or receipt.report and receipt.report~=sighting) then
+            guidance(true)
+        end
+    end
+    if h.selectedReport and not selected then
+        h.selectedReport=latest
+        P.chosen=latest and latest.index or start.WSG
+    end
+    return latest~=nil
 end
 local function addMap(code)
     local h=P.board
@@ -218,6 +408,8 @@ local function addMap(code)
     art(pane,code,0,0,w,height,"BACKGROUND")
     pane.points={}
     if code=="WSG" then
+        pane.direction=h.row[3]
+        pane.carriers={efc=carrierLine(pane,0,"Left · EFC",C.rose),ffc=carrierLine(pane,309,"Right · Our FC",C.ice)}
         for _,xy in ipairs({{.24,.38},{.76,.62}}) do
             P.tile(art(pane,nil,w*xy[1]-10,height*xy[2]-10,20,20),"Moves",9)
         end
@@ -228,8 +420,12 @@ local function addMap(code)
         local bw=ws and ((node.short=="Berserk" or node.short=="Tunnel") and 40 or 37) or valley and 25 or 84
         local bh=ws and 36 or valley and 25 or 53
         local b=button(pane,x-bw/2,y-bh/2,bw,bh,"",pointTip,onPoint,"Plate",ws and 12 or 14)
-        b.code,b.index,b.right,b.silent,b.tactical=code,i,ws,ws,ws
+        b.code,b.index,b.right,b.silent,b.tactical=code,i,ws,true,ws
         if ws then
+            b.intent=pointTip
+            b.rawTip=true
+            previewOnHover(b,carrierPreview)
+            b:HookScript("OnMouseDown",function(s,key) P:PreviewBoardIntent(s,key) end)
             local sym=spotTypes[node.short]
             if sym then b:Glyph("Keys",sym,19)
             elseif node.short=="GY" then b:Glyph("Sites",14,19)
@@ -245,8 +441,20 @@ local function addMap(code)
             b.name=label(b,node.short,left,top,65,15,12,C.gold)
             b.name:SetShadowColor(0,0,0,1)
             b.name:SetShadowOffset(1,-1)
-            if i>17 then label(b,"*",16,-5,12,14,18,C.gold) end
-            b.avClock=label(b,"",22,4,34,16,13,C.gold)
+            if i>17 then
+                -- Keep the four commanders recognizable even with a font that lacks symbols.
+                local crown=art(b,nil,5,-8,16,10,"OVERLAY")
+                crown:SetColorTexture(P.rgb(C.dark))
+                for _,r in ipairs({{7,-3,12,3},{7,-6,2,3},{12,-7,2,4},{17,-6,2,3}}) do
+                    art(b,nil,r[1],r[2],r[3],r[4],"OVERLAY"):SetColorTexture(P.rgb(C.gold))
+                end
+            end
+            -- Separate time readouts from adjacent targets on the crowded north bridge.
+            local leftClock=i==1 or i==5 or i==8 or i==9 or i==13 or i==16 or i==17
+            local clockX=i==17 and -52 or leftClock and -42 or 25
+            local clockY=i==5 and -3 or i==10 and -1 or 4
+            b.clockBack=art(b,"Plate",clockX-2,clockY,38,16,"ARTWORK")
+            b.avClock=label(b,"",clockX,clockY,34,16,13,C.gold)
             b.avClock:SetShadowColor(0,0,0,1)
             b.avClock:SetShadowOffset(1,-1)
         else
@@ -266,53 +474,39 @@ local function addMap(code)
     return pane
 end
 function P:Choose(i)
+    if not self.nodes[self:CurrentMap()][i] then return end
     self:CancelCount()
+    self:CancelConfirm()
+    self.board.selectedReport=nil
     self.chosen=i
     self:Refresh()
     self:Feedback(L("%s selected"):format(self:NodeName(i)))
 end
-local function status(h,code)
-    local score=P.scores
-    local preview=P:IsPreview()
-    local st=preview and "|cffffe441"..L("PRACTICE   /   NO CHAT").."|r" or P.completed and "MATCH OVER" or P.preparing and "PREPARATION" or "LIVE"
-    if not P.db.locked then st="DRAG THE HEADER   /   SCROLL TO RESIZE" end
-    st=L(st)
-    if preview or not P.db.locked then fit(h.score,st)
-    elseif score then fit(h.score,"|cff6ee6ffA  "..score.alliance.."|r   "..st.."   |cffff79b6H  "..score.horde.."|r")
-    elseif code=="WSG" then fit(h.score,L("EFC").."  "..upper(L(initial(P:FlagState("efc")))).."    /    "..L("OUR FC").."  "..upper(L(initial(P:FlagState("ffc")))))
-    else fit(h.score,st.."    /    "..L(P.mapNames[code]:upper())) end
-    local line,hint,pressure,split=P:PressureText()
-    local n=0
-    if pressure and pressure.enemies>0 then n=math.ceil(8*pressure.enemies/(pressure.allies+pressure.enemies)) end
-    fit(h.near,line)
-    h.near:SetTextColor(P.rgb(P:EnemyPlatesOff() and C.gold or C.ice))
-    h.details.tip=hint
-    h.details:EnableMouse(P.db.locked)
-    for i,seg in ipairs(h.segments) do
-        if split and i<=4 and i<=split.allies then seg:SetColorTexture(P.rgb(C.ice))
-        elseif split and i>=5 and i-4<=split.plates then seg:SetColorTexture(P.rgb(C.rose))
-        elseif i<=n then seg:SetColorTexture(P.rgb(n<4 and C.mint or n<6 and C.gold or "ff425b"))
-        else seg:SetColorTexture(.20,.10,.29,1) end
-    end
-    resetBudget()
-end
+local warsongActions={"push","guard","direction"}
+local openingActions={"opening"}
+local noActions={}
 function P:Refresh()
     local h=self.board
     if not h or not h:IsShown() then return end
-    local code=self:CurrentMap()
-    if h.horde~=self.horde or h.teamKnown~=self.teamKnown then
+    local code,phase=self:CurrentMap(),self:CallPhase()
+    local active=phase==3
+    local preparing=phase==1 or phase==2
+    local practice=self:IsPreview()
+    if h.horde~=self.horde or h.teamKnown~=self.teamKnown or h.phase~=phase or h.practice~=practice or code~=self.drawn then
         self:CancelConfirm()
-        h.horde,h.teamKnown=self.horde,self.teamKnown
+        self:CancelCount()
+        self:ClearSightings()
+        h.horde,h.teamKnown,h.phase,h.practice=self.horde,self.teamKnown,phase,practice
+        guidance()
     end
     if code~=self.drawn then
         self:CancelCount()
         self.chosen=start[code]
         self.drawn=code
-        self:Feedback(code=="WSG" and "Left: EFC   /   Right: our flag carrier" or "Select an objective or use its shortcuts.")
     end
     local pane=h.maps[code] or addMap(code)
     validateCount()
-    local counting=false
+    local counting=code=="WSG" and refreshCarriers(h,pane,phase)
     for key,f in pairs(h.maps) do f:SetShown(code==key) end
     self.tile(h.portrait,code..(self.horde and "H" or "A"))
     fit(h.map,self.mapNames[code]:upper())
@@ -320,7 +514,7 @@ function P:Refresh()
     local title=self:NodeName(self.chosen)
     if P.locale=="enUS" and #title>15 then title=site.short end
     if code=="WSG" and site.name=="Berserker Hut" then title=site.north==self.horde and "Our Berserker" or "Their Berserker" end
-    fit(h.place,upper(L(title)))
+    fit(h.place,code=="WSG" and titleCase(L(title)) or upper(L(title)))
     if h.place.GetUnboundedStringWidth and h.place:GetUnboundedStringWidth()>h.place:GetWidth() then fit(h.place,site.short) end
     for i,b in ipairs(pane.points) do
         local n=self.nodes[code][i]
@@ -336,16 +530,23 @@ function P:Refresh()
                 local named=i==4 or i==13 or i==17 or i==20 or i==21
                 b.name:SetShown(named)
                 b.back:SetShown(named)
+                b.clockBack:SetShown(t~=nil)
                 b.avClock:SetText(t and clock(t) or "")
             end
             if b.quick then
                 b.stopwatch:SetText(t and clock(t) or "")
-                fill(b.quick,self:Actions(i),i,math.floor(340*n.x),math.floor(340*n.y)+27,true)
+                fill(b.quick,active and self:Actions(i) or noActions,i,math.floor(340*n.x),math.floor(340*n.y)+27,true)
             end
         end
     end
-    fill(h.row,self.preparing and not self:IsPreview() and {"opening"} or self:Actions(self.chosen),self.chosen,178,451,false)
-    status(h,code)
+    local actions=preparing and openingActions or not active and noActions or code=="WSG" and warsongActions or self:Actions(self.chosen)
+    fill(h.row,actions,self.chosen,178,451,false)
+    for _,control in pairs(h.support) do control:SetShown(active) end
+    if h.hover then
+        if h.hover:IsVisible() then self:PreviewBoardIntent(h.hover,h.hoverKey) else self:ClearBoardIntent() end
+    end
+    self:RefreshReadings()
+    resetBudget()
     if counting and not h.counting then
         h.counting=C_Timer.NewTimer(1,function() h.counting=nil P:Refresh() end)
     end
@@ -353,6 +554,7 @@ function P:Refresh()
     self.tile(h.lock.glyph,"Edge",self.db.locked and 0 or 1)
     h.grip:EnableMouse(not self.db.locked)
     h.grip:EnableMouseWheel(not self.db.locked)
+    if self.RefreshBoardExtras then self:RefreshBoardExtras(h,code,pane) end
 end
 
 function P:InitBoard()
@@ -378,15 +580,19 @@ function P:InitBoard()
     h.fold=button(h,-26,231,28,74,"","Collapse to screen edge",function() P:Collapse(true) end,false)
     h.fold.skin:Show()
     h.near=label(h,"",80,54,135,16,12,C.ice,"LEFT")
-    h.details=CreateFrame("Frame",nil,h)
+    h.details=CreateFrame("Button",nil,h)
     at(h.details,80,52,254,18)
     h.details:SetScript("OnEnter",function(f) P:Tip(f) end)
     h.details:SetScript("OnLeave",function(f) if GameTooltip:IsOwned(f) then GameTooltip:Hide() end end)
     h.segments={}
     for i=1,8 do h.segments[i]=art(h,nil,218+(i-1)*13+(i>4 and 5 or 0),58,11,7) end
+    h.support={}
     for j,k in ipairs({"heal","dispel"}) do
-        local a=icon(9+(j-1)*29,53,4+j,function() return "/say  •  "..(self:Describe(k,1) or L("Chat unavailable.")) end,function() send(k) end,j==1 and "Alive" or "Sky")
+        local a=icon(9+(j-1)*29,53,4+j,function(s) return "/say  •  "..actionTip(s) end,function() P:SendBoardCall(k) end,j==1 and "Alive" or "Sky")
         a.silent,a.tactical=true,true
+        a.action,a.intent,a.rawTip=k,actionTip,true
+        previewOnHover(a,actionTip)
+        h.support[k]=a
     end
     art(h,"Plate",72,70,270,23,"BACKGROUND")
     h.score=label(h,"",77,70,260,22,13)
@@ -398,9 +604,16 @@ function P:InitBoard()
     fullLine(h,h.message,19,514,277,27)
     h.stock=label(h,"",298,502,42,31,18,C.gold)
     picker(h)
+    h:SetScript("OnShow",function(s) s:RegisterEvent("MODIFIER_STATE_CHANGED") end)
+    h:SetScript("OnEvent",function(s)
+        if s.hover and s.hover.code=="WSG" then P:PreviewBoardIntent(s.hover,s.hoverKey) end
+    end)
     h:SetScript("OnHide",function()
+        h:UnregisterEvent("MODIFIER_STATE_CHANGED")
+        P:ClearBoardIntent()
         P:CancelConfirm()
         P:CancelCount()
+        if P.HideBoardExtras then P:HideBoardExtras(h) end
         if P.balloon then P.balloon:Hide() end
         if h.counting then h.counting:Cancel() h.counting=nil end
         if P.recover then P.recover:Cancel() P.recover=nil end
@@ -436,6 +649,8 @@ function P:InitBoard()
     d:HookScript("OnHide",stop)
     self.dock=d
     self:Dock()
+    self:InitReadings(h)
+    if self.InitBoardExtras then self:InitBoardExtras(h) end
 end
 function P:Dock(y)
     local d,b=self.dock,self.board
@@ -471,6 +686,7 @@ function P:Collapse(on)
         self:Refresh()
         self:Feedback("Panel restored.")
     end
+    self:RefreshKO()
 end
 function P:Open(resume)
     if self.guide then self.guide:Hide() end
@@ -487,6 +703,7 @@ function P:Open(resume)
 end
 function P:Close()
     if not self.db.locked then self:SetLocked(true) end
+    self:ClearEffects()
     self:CancelCount()
     self.board:Hide()
     self.dock:Hide()
@@ -517,17 +734,20 @@ function P:Preview(code)
     if self.db.locked then self:Open() else self:SetLocked(true) end
 end
 function P:Reset()
+    self.db.opacity=1
     self.db.dockY=nil
     self:SetReportLocked(true)
-    for _,key in ipairs({"board","lobby","settings","ko"}) do
+    for _,key in ipairs({"board","lobby","settings","ko","mixer"}) do
         local d=self.db[key]
-        d.x,d.y,d.s=key=="board" and .345 or key=="settings" and -.24 or 0,0,1
+        if d then d.x,d.y,d.s=key=="board" and .345 or key=="settings" and -.24 or 0,0,1 end
     end
     self:SetLocked(true)
     self:Reflow()
 end
 function P:Reflow()
     for _,f in ipairs({self.board,self.ko,self.config,self.lobby}) do self:Place(f) end
+    if self.mixer then self:Place(self.mixer) end
     self:Dock()
     if self.guide then self:FitGuide() end
+    self:RefreshKO()
 end

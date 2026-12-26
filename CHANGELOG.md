@@ -2,6 +2,10 @@
 
 ## Native alpha · WoW Forever
 
+- **0.1.0-alpha.7** · Confirm the actual start before ordinary calls. Cancel stale counts and expired carrier confirmations, retire spent cooldown messages and preserve the live K.O. chain through a tactical interruption.
+- Select objectives by name, inspect Alterac sieges and keep independent local pickup notes. Read the score and nearby samples separately. Edit faction openings from the map and distinguish where a carrier is from where they are heading.
+- Set HUD width and opacity, assign optional keys and mix twelve cues. [Controls](docs/wiki/Controls.md) · [Evidence for all 35 reports](docs/V1-REVIEW.md) · [Forever checks](docs/PLAYTEST.md). Restart Forever to load the new modules, bindings and sound files.
+
 - **0.1.0-alpha.6** · Fold the map toward its nearest screen edge, drag the tab vertically and click to restore. New lock, gear and close controls. [Move and resize the report](docs/wiki/Queue.md) independently, including at small UI scales.
 - [Edit 25 calls](docs/wiki/Controls.md) per character and language. English, French, Spanish, Russian, German, Simplified Chinese and Korean are available. Objective states use consistent capitalization. A held gesture cannot silently change its message when a flag changes.
 - [Test in Forever](docs/PLAYTEST.md). The native language, layout and chat checks remain open. The source update does not authorize a public release.

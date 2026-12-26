@@ -6,6 +6,10 @@ local P = {mapCode="AB", demo="AB", horde=false, teamKnown=true}
 function P:CurrentMap() return self.demo or self.mapCode or "AB" end
 function P:IsPreview() return self.demo ~= nil or not self.mapCode end
 function P:LiveMap() return real end
+function P:MatchPhase()
+    if phase==secret then return self.preparing and 2 or 0 end
+    return phase or 0
+end
 function P:Refresh() assert(not self:IsPreview()) end
 function CreateFrame()
     return {RegisterEvent=function()end, SetScript=function(f, _, fn) f.receive=fn end}
@@ -156,7 +160,8 @@ blocked("dispel")
 testCall("1 Farm, 2 Lumber Mill, everyone else Blacksmith!", "INSTANCE_CHAT", "opening")
 phase,P.preparing=0,false
 blocked("opening")
-testCall("Could I get a dispel, please?","SAY","dispel")
+blocked("dispel")
+budget(1,0)
 wait(5)
 phase=3
 blocked("opening")

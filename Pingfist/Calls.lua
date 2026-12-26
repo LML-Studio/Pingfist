@@ -1,6 +1,11 @@
 -- Pingfist: map vocabulary, guarded observations and one explicit dispatch per gesture.
 local _, P = ...
 local function L(key) return P.L and P.L(key) or key end
+if P.RegisterTranslations then P.RegisterTranslations{
+    ["heading to %s"]={"en route vers %s","dirección a %s","направление к цели %s","unterwegs zu %s","前往%s的路上","%s 방향으로 이동 중"},
+    ["Choose a range or 1–15 enemies."]={"Choisis une tranche ou saisis 1 à 15 ennemis.","Elige un intervalo o indica de 1 a 15 enemigos.","Выбери диапазон или укажи от 1 до 15 врагов.","Wähle eine Spanne oder 1 bis 15 Gegner.","选择人数范围或输入 1 至 15 名敌人。","범위를 고르거나 적 1~15명을 입력하세요."},
+    ["Choose 1–4 or 1–2 reinforcements."]={"Choisis 1 à 4 renforts ou la tranche 1–2.","Elige de 1 a 4 refuerzos o el intervalo 1–2.","Выбери от 1 до 4 союзников или диапазон 1–2.","Wähle 1 bis 4 Helfer oder die Spanne 1–2.","选择 1 至 4 人或 1–2 人增援。","지원군 1~4명 또는 1~2명 범위를 선택하세요."},
+} end
 
 -- The site atlas starts at zero. Positions are fractions of the drawn map,
 -- not world coordinates. The Horde end of Warsong is always at the top.
@@ -79,7 +84,7 @@ end
 
 -- Reuse the same map vocabulary for chat, the HUD and sample messages.
 -- The editor can preview either side without changing the active match.
-function P:CallLocation(map, index, horde, position)
+function P:CallLocation(map, index, horde, position, heading)
     local list = self.nodes[map]
     local n = list and list[index]
     if not n then return "" end
@@ -90,6 +95,7 @@ function P:CallLocation(map, index, horde, position)
         else side = n.north == horde and "our %s" or "their %s" end
         name = L(side):format(name)
     end
+    if position and heading and n.preposition then return L("heading to %s"):format(name) end
     if position and n.preposition and (not self.locale or self.locale == "enUS") then
         return n.preposition .. " " .. name
     end
@@ -214,13 +220,32 @@ end
 
 -- Index by flag owner. A carrier's faction is the opposite of its flag.
 -- Keep neither the system text nor a player name. Never infer an arena token.
-local flags, confirm = {}, nil
+local flags, confirm, sightings = {}, nil, {}
 function P:CancelConfirm()
     self.callGeneration=(self.callGeneration or 0)+1
     confirm=nil
+    if self.RetirePrompt then self:RetirePrompt() end
+end
+function P:PendingCall()
+    if confirm and confirm.untilTime <= GetTime() then self:CancelConfirm() end
+    return confirm
+end
+function P:ClearSightings()
+    sightings = {}
+    self.heading = false
+end
+local function flagOwner(action, horde)
+    return ((action == "efc") == horde) and "Horde" or "Alliance"
+end
+local function invalidate(owner)
+    for key, record in pairs(sightings) do
+        if not record.practice and (not owner or owner == flagOwner(key, record.horde)) then
+            sightings[key] = nil
+        end
+    end
 end
 local function flagUpdate(text)
-    if not readable(text) or type(text) ~= "string" then flags={} P:CancelConfirm() return end
+    if not readable(text) or type(text) ~= "string" then flags={} invalidate() P:CancelConfirm() return end
     -- Locale-sensitive lowercasing of individual UTF-8 bytes can corrupt accents.
     local msg = text:gsub("[A-Z]+", string.lower)
     local reset = msg:find("placed at their bases",1,true)
@@ -228,12 +253,15 @@ local function flagUpdate(text)
     P:CancelConfirm()
     if reset or msg:find("captured the",1,true) or msg:find("capturé le drapeau",1,true) then
         flags = { Alliance = "base", Horde = "base" }
+        invalidate()
         return
     end
-    local owner
-    if msg:find("alliance flag",1,true) or msg:find("drapeau de l'alliance",1,true) then owner = "Alliance"
-    elseif msg:find("horde flag",1,true) or msg:find("drapeau de la horde",1,true) then owner = "Horde" end
-    if not owner then flags = {} return end
+    local a = msg:find("alliance flag",1,true) or msg:find("drapeau de l'alliance",1,true)
+    local h = msg:find("horde flag",1,true) or msg:find("drapeau de la horde",1,true)
+    if (a and h) or not (a or h) then flags = {} invalidate() return end
+    local owner = a and "Alliance" or "Horde"
+    -- A second pickup can represent a different carrier even when still "held".
+    invalidate(owner)
     local state
     if msg:find("picked up",1,true) or msg:find("a été pris",1,true) then state = "held"
     elseif msg:find("dropped",1,true) or msg:find("lâché",1,true) then state = "ground"
@@ -242,17 +270,54 @@ local function flagUpdate(text)
 end
 
 -- The click can arrive before the next signal refresh. Prefer its live phase
--- and keep the timer-based state when the client has no usable phase.
-local function preparing(phase)
-    return phase == 1 or phase == 2 or (phase ~= 3 and P.preparing)
+-- and never use a countdown to authorize ordinary calls.
+function P:CallPhase()
+    if self:IsPreview() then return 3 end
+    if self.completed then return 5 end
+    if self.MatchPhase then return self:MatchPhase() or 0 end
+    local phase = read(C_PvP and C_PvP.GetActiveMatchState)
+    if phase == 1 or phase == 2 or phase == 3 or phase == 4 or phase == 5 then return phase end
+    return self.preparing and 2 or 0
+end
+
+function P:CallAvailability(action)
+    if self:IsPreview() then return true, nil, 3 end
+    if not self.mapCode or self:LiveMap() ~= self.mapCode then return false, L("No active battleground.") end
+    local phase = self:CallPhase()
+    if phase >= 4 then return false, L("Match has ended.") end
+    if phase == 0 then return false, L("Wait for the start.") end
+    if action == "opening" then
+        if phase ~= 1 and phase ~= 2 then return false, L("Opening has ended.") end
+    elseif phase ~= 3 then return false, L("Wait for the start.") end
+    return true, nil, phase
 end
 
 function P:FlagState(action, phase)
     if self:CurrentMap() ~= "WSG" or (action ~= "efc" and action ~= "ffc") then return "unknown" end
     if self:IsPreview() then return "held" end
     if self.mapCode ~= "WSG" or not knownTeam() then return "unknown" end
-    if preparing(phase) then return "base" end
-    return flags[((action == "efc") == self.horde) and "Horde" or "Alliance"] or "unknown"
+    phase = phase or self:CallPhase()
+    if phase == 1 or phase == 2 then return "base" end
+    if phase ~= 3 then return "unknown" end
+    return flags[flagOwner(action, self.horde)] or "unknown"
+end
+
+-- Only local observations. A report never upgrades the client's possession
+-- evidence or supplies a target. Forget positions after 30 seconds.
+local function remember(action,index)
+    if action ~= "efc" and action ~= "ffc" then return end
+    sightings[action] = {index=index, at=GetTime(), heading=P.heading, horde=P.horde, practice=P:IsPreview()}
+end
+function P:LastSighting(action,phase)
+    local record = sightings[action]
+    if not record then return end
+    local now = GetTime()
+    if now < record.at or now >= record.at+30 or self:CurrentMap() ~= "WSG" or record.practice ~= self:IsPreview()
+        or not knownTeam() or self.horde ~= record.horde or (phase or self:CallPhase()) ~= 3 then
+        sightings[action]=nil
+        return
+    end
+    return record, math.floor(now-record.at)
 end
 
 local actions = {
@@ -271,6 +336,19 @@ function P:Actions(index)
     if map == "DS" and index == 5 then return actions.mid end
     -- With no reliable ownership observation, leave the decision to the caller.
     return actions[self:Control(index)] or actions.fight
+end
+
+function P:CheckIncoming(index, owner)
+    local ok, reason = self:CallAvailability("inc")
+    if not ok then return false, reason end
+    dirty = true
+    local state = self:Control(index)
+    if not owner or owner == state then
+        for _,key in ipairs(self:Actions(index)) do
+            if key == "inc" then return true, state end
+        end
+    end
+    return false, L("Check the selected objective.")
 end
 
 -- Keep routing independent of editable text. These defaults also serve
@@ -307,17 +385,24 @@ local function message(id, ...)
     return text
 end
 
-local bands = { ["1-2"]="1–2", ["3-5"]="3–5", ["5-10"]="5–10", ["10+"]="10+" }
-local function amount(value, exact)
+local arathiBands = {"1-2","3-5","5-10","10+"}
+local commonBands = {"1-2","3-5","6-9","10+"}
+local supportBand = {"1-2"}
+P.supportChoices = {0,1,2,"1-2",3,4}
+function P:CountRules()
+    local map = self:CurrentMap()
+    return map == "AB" and arathiBands or commonBands, map == "AV" and 40 or 15
+end
+local function amount(value, bands, limit)
     if type(value) == "string" then
-        if not exact then
-            local band = bands[(value:gsub("–","-"))]
-            if band then return band end
+        value = value:gsub("–","-")
+        for _,band in ipairs(bands) do
+            if value == band then return (band:gsub("-","–")) end
         end
-        if not value:match("^%d%d?$") then return end
+        if not value:match("^[1-9]%d?$") then return end
         value = tonumber(value)
     end
-    if type(value) == "number" and value >= 1 and value <= 40 and value % 1 == 0 then return tostring(value) end
+    if type(value) == "number" and value >= 1 and value <= limit and value % 1 == 0 then return tostring(value) end
 end
 
 function P:Describe(action, index, count, reinforcements, phase)
@@ -342,7 +427,7 @@ function P:Describe(action, index, count, reinforcements, phase)
         if action == "guard" then return message("guard") end
         local node = self.nodes.WSG[index]
         if (action == "efc" or action == "ffc") and node then
-            return message(action, self:CallLocation("WSG", index, self.horde, true))
+            return message(action, self:CallLocation("WSG", index, self.horde, true, self.heading))
         end
         return nil, L("Choose a flag position.")
     end
@@ -351,11 +436,12 @@ function P:Describe(action, index, count, reinforcements, phase)
     if not allowed then return nil, L("Check the selected objective.") end
     local name = self:NodeName(index)
     if action == "inc" then
-        local incoming = amount(count)
-        if not incoming then return nil, L("Choose a range or 1–40 enemies.") end
+        local bands, limit = self:CountRules()
+        local incoming = amount(count, bands, limit)
+        if not incoming then return nil, L(limit == 15 and "Choose a range or 1–15 enemies." or "Choose a range or 1–40 enemies.") end
         if reinforcements ~= nil and reinforcements ~= "" and reinforcements ~= 0 and reinforcements ~= "0" then
-            local n = amount(reinforcements, true)
-            if not n then return nil, L("Choose 1–40 reinforcements.") end
+            local n = amount(reinforcements, supportBand, 4)
+            if not n then return nil, L("Choose 1–4 or 1–2 reinforcements.") end
             return message("reinforce", name, incoming, n)
         end
         return message("inc", name, incoming)
@@ -369,7 +455,8 @@ function P:Budget()
     local used = self:IsPreview() and practice or live
     local now = GetTime()
     while used[1] and now >= used[1] do table.remove(used, 1) end
-    return 2 - #used, #used >= 2 and used[1] - now or 0
+    local nextCharge = used[1] and used[1] - now or 0
+    return 2 - #used, #used >= 2 and nextCharge or 0, nextCharge
 end
 
 local function teamChannel(action)
@@ -387,20 +474,14 @@ end
 -- Only a current user action enters this function. No event, delayed dispatch,
 -- automatic resend or fallback to party/guild chat.
 function P:Call(action, index, count, reinforcements, owner)
-    local map, rehearsal = self:CurrentMap(), self:IsPreview()
+    local rehearsal = self:IsPreview()
     local used = rehearsal and practice or live
     local previous = confirm
-    confirm = nil
-    local phase
+    -- A different explicit input retires any mouse press still in flight.
+    self:CancelConfirm()
+    local available, reason, phase = self:CallAvailability(action)
+    if not available then return false, reason end
     if not rehearsal then
-        if not map or map ~= self.mapCode or self:LiveMap() ~= map or self.completed then
-            return false, L("No active battleground.")
-        end
-        phase = read(C_PvP and C_PvP.GetActiveMatchState)
-        if phase == 4 or phase == 5 then return false, L("Match has ended.") end
-        local warmup = preparing(phase)
-        if action == "opening" and not warmup then return false, L("Opening has ended.") end
-        if warmup and action ~= "opening" then return false, L("Wait for the start.") end
         dirty = true
         if action == "inc" and owner and owner ~= self:Control(index) then
             return false, L("Check the selected objective.")
@@ -409,9 +490,10 @@ function P:Call(action, index, count, reinforcements, owner)
     local text, reason = self:Describe(action, index, count, reinforcements, phase)
     if not text then return false, reason end
     local left, wait = self:Budget()
-    if left <= 0 then return false, L("Ready in %.1fs"):format(wait) end
+    if left <= 0 then return false, L("Ready in %.1fs"):format(wait), nil, "budget" end
     if rehearsal then
         used[#used+1] = GetTime() + 5
+        remember(action,index)
         return true, text, "PREVIEW"
     end
     if action == "efc" or action == "ffc" or action == "guard" then
@@ -420,9 +502,9 @@ function P:Call(action, index, count, reinforcements, owner)
         if state == "base" then return false, L("Flag at base.") end
         if state == "ground" then return false, L("Flag on ground.") end
         if state == "unknown" and not (previous and previous.action == action and previous.index == index
-            and previous.horde == self.horde and previous.untilTime > GetTime()) then
-            confirm = { action = action, index = index, horde = self.horde, untilTime = GetTime()+3 }
-            return false, L(key == "efc" and "EFC seen? Click again." or "Our FC seen? Click again.")
+            and previous.horde == self.horde and previous.heading == self.heading and previous.untilTime > GetTime()) then
+            confirm = { action = action, index = index, horde = self.horde, heading=self.heading, untilTime = GetTime()+3 }
+            return false, L(key == "efc" and "EFC seen? Click again." or "Our FC seen? Click again."), nil, "confirm"
         end
     end
     local channel = localSay[action] and "SAY" or teamChannel(action)
@@ -433,6 +515,7 @@ function P:Call(action, index, count, reinforcements, owner)
     used[#used+1] = GetTime()+5
     local ok, result = pcall(send, text, channel)
     if not ok or not readable(result) or result == false then return false, L("Chat blocked. No retry.") end
+    remember(action,index)
     return true, text, channel
 end
 
@@ -458,7 +541,10 @@ function P:InitCalls()
                 or not readable(value.widgetID) or value.widgetID ~= 7860 then return end
             dirty = true
         else
-            flags, confirm, dirty = {}, nil, true
+            flags, dirty = {}, true
+            P:CancelConfirm()
+            P:ClearSightings()
+            if P.CancelCount then P:CancelCount() end
             return
         end
         if not P:IsPreview() then P:Refresh() end

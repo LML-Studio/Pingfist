@@ -2,4 +2,11 @@
     <Binding name="PINGFIST_TOGGLE" header="PINGFIST">
         Pingfist_Toggle()
     </Binding>
+    <Binding name="PINGFIST_INDEX">Pingfist_FieldKey("INDEX")</Binding>
+    <Binding name="PINGFIST_NEXT">Pingfist_FieldKey("NEXT")</Binding>
+    <Binding name="PINGFIST_PREV">Pingfist_FieldKey("PREV")</Binding>
+    <Binding name="PINGFIST_FOCUS">Pingfist_FieldKey("FOCUS")</Binding>
+    <Binding name="PINGFIST_USE">Pingfist_FieldKey("USE")</Binding>
+    <Binding name="PINGFIST_BACK">Pingfist_FieldKey("BACK")</Binding>
+    <Binding name="PINGFIST_REPORT">Pingfist_FieldKey("REPORT")</Binding>
 </Bindings>

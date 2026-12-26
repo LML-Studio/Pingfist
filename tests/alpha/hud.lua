@@ -144,6 +144,7 @@ P.lobby:Hide() advance(1.1) assert(not P.lobby:IsShown())
 ticket=nil fire('UPDATE_BATTLEFIELD_STATUS')
 cmd('test AB')
 inc:run('OnMouseDown','LeftButton')
+C_PvP={GetActiveMatchState=function() return 3 end}
 live=true fire('PLAYER_ENTERING_WORLD')
 assert(not P:IsPreview())
 inc:run('OnMouseUp','LeftButton'); inc:run('OnClick','LeftButton')

@@ -50,7 +50,7 @@ if not mode then
     unit("signals.lua", "Signals.lua")
     local env, ui = client()
     chunk(env, tests .. "hud.lua")(ui, version)
-    for _, suite in ipairs({"ledger", "dashboard", "edge", "messages"}) do
+    for _, suite in ipairs({"ledger", "dashboard", "edge", "messages", "readings7", "field7", "tactics7", "arcade7"}) do
         local fresh, view = client()
         chunk(fresh, tests .. suite .. ".lua")(view)
     end
@@ -66,13 +66,13 @@ end
 -- Regressions assert intended behavior. Report every failure before returning a
 -- failing status so a single known issue cannot mask an unrelated one.
 local cases = {}
-for _, suite in ipairs({"regressions", "field", "surfaces"}) do
+for _, suite in ipairs({"regressions", "field", "surfaces", "recovery"}) do
     for _, case in ipairs(dofile(tests .. suite .. ".lua")) do
         cases[#cases+1] = case
     end
 end
 -- Both modes must fail on regressions. Audit adds the issue number for triage.
-local issues = {12, 15, 16, 13, 14, 19, 17, 18}
+local issues = {12, 15, 16, 13, 14, 19, 17, 18, 23, 24, 25, 26, 27}
 assert(#cases == #issues, "Update the field inventory")
 local failures = 0
 for index, case in ipairs(cases) do

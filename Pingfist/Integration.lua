@@ -229,6 +229,11 @@ local function command(text)
     if cmd == "" then P:Toggle()
     elseif cmd == "config" then P:Config()
     elseif cmd == "messages" then P:OpenMessages()
+    elseif cmd=="index" or cmd=="pickups" or cmd=="opening" then
+        if not P.board:IsVisible() then P:Open() end
+        if P.db.locked then P:ShowField(cmd=="pickups" and "bonus" or cmd=="opening" and "plan" or "names")
+        else P:Print("Lock layout") end
+    elseif cmd=="mix" then P:ShowMixer()
     elseif cmd == "guide" or cmd == "news" then P:ShowGuide(cmd=="guide",true)
     elseif cmd == "stats" then
         if extra == "demo" then P:DemoReport() else P:ShowLobby() end
@@ -246,7 +251,7 @@ local function command(text)
     elseif cmd == "test" and (extra == "" or extra == "ab" or extra == "wsg" or extra == "ds" or extra == "av") then
         P:Preview(extra == "" and "AB" or extra:upper())
     else
-        P:Print(slash .. "  config | messages | stats [demo] | guide | news | range | lock | unlock | reset | icon | ko | test [AB, WSG, DS, AV]")
+        P:Print(slash .. "  config | messages | stats [demo] | index | pickups | opening | mix | guide | news | range | lock | unlock | reset | icon | ko | test [AB, WSG, DS, AV]")
     end
 end
 
@@ -308,6 +313,7 @@ function P:InitIntegration()
     if started then return end
     started = true
     BINDING_NAME_PINGFIST_TOGGLE=P.L("Toggle Pingfist")
+    self:FieldBindings()
     title=title:gsub("Battlegrounds",P.L("Battlegrounds"))
     installSlash()
     installLauncher()

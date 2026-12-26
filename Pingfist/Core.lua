@@ -1,6 +1,6 @@
 local _, P = ...
 P.media = "Interface\\AddOns\\Pingfist\\Media\\"
-P.version = "0.1.0-alpha.6"
+P.version = "0.1.0-alpha.7"
 P.mapNames = { AB="Arathi Basin", WSG="Warsong Gulch", DS="Darkspear Islands", AV="Alterac Valley" }
 P.order = { "WSG", "AB", "DS", "AV" }
 P.ink = { paper="fff5df", dark="160925", gold="ffdf28", ice="5ee6ff", rose="ff7cbb", mint="88ffd7", dim="d1bcdf" }
@@ -23,8 +23,10 @@ function P:LoadDB()
     if type(PingfistDB)~="table" then PingfistDB={} end
     local db=PingfistDB
     self.db=db
+    db.opacity=clamp(db.opacity,.6,1,1)
     db.schema=1
     self:InitLanguage()
+    self:InitAudio()
     if db.dockY~=nil then db.dockY=clamp(db.dockY,-.5,.5,nil) end
     for key,value in pairs({locked=true,reportLocked=true,collapsed=false,auto=true,queue=true,sound=true,voice=true,bubble=true,reduce=false}) do
         if type(db[key])~="boolean" then db[key]=value end
@@ -108,6 +110,7 @@ function P.button(parent,x,y,w,h,txt,tip,click,bg,size)
         return self
     end
     b:SetScript("OnEnter",function(s)
+        if P.ClearFocusAction then P:ClearFocusAction() end
         s.skin:SetVertexColor(.92,1,.78)
         if s.glyph then s.glyph:SetAlpha(.83) end
         s.title:SetShadowColor(.75,.04,.45,.65)
@@ -121,6 +124,7 @@ function P.button(parent,x,y,w,h,txt,tip,click,bg,size)
         if GameTooltip and GameTooltip:IsOwned(s) then GameTooltip:Hide() end
     end)
     b:SetScript("OnMouseDown",function(s)
+        if P.ClearFocusAction then P:ClearFocusAction() end
         s:SetAlpha(.72)
         s.press={generation=P.callGeneration,preview=s.intent and s.intent(s),map=P:CurrentMap(),practice=P:IsPreview(),action=s.action,index=s.index,locked=P.db.locked}
     end)
@@ -136,26 +140,116 @@ function P.button(parent,x,y,w,h,txt,tip,click,bg,size)
         if p and (p.cancelled or (s.tactical and p.generation~=P.callGeneration) or (s.intent and p.preview~=s.intent(s))
             or p.locked~=P.db.locked or p.action~=s.action or p.index~=s.index or p.map~=P:CurrentMap() or p.practice~=P:IsPreview()) then return end
         if key~="LeftButton" and not s.right then return end
-        if not s.silent then P:Audio("TapA") end
+        if not s.silent then P:Audio("Tap") end
         click(s,key)
     end)
     return b
 end
-function P:Audio(id, retry)
-    if not self.db.sound or (id=="KO" and not self.db.voice) then return end
-    -- A rejected cue may be missing or temporarily muted. Keep the player's
-    -- preference and let TEST K.O. check again without retrying on every kill.
-    if id=="KO" and self.koPlayable==false and not retry then return end
-    if id=="KO" and self.voiceHandle and StopSound then pcall(StopSound,self.voiceHandle,60) end
-    local ok,playing,handle=pcall(PlaySoundFile,media..id..".ogg","SFX")
-    if id~="KO" then return end
-    local accepted=ok and safe(playing) and playing==true
-    self.voiceHandle=accepted and safe(handle) and type(handle)=="number" and handle or nil
-    self.koPlayable=accepted
-    if self.config and self.config:IsShown() then self:RefreshConfig() end
+-- Only bundled IDs can become file paths. The local KO slot may have a
+-- different duration. Its quiet alternative is always the studio effect.
+local cueGroup,active={},{}
+local groups={"keys","calls","ko"}
+local taps={"TapA","TapB","TapC"}
+local lengths={TapA=.08,TapB=.08,TapC=.08,Focus=.17,Call=.22,Shield=.44,Blocked=.13,
+    Mend=.40,Cleanse=.42,KO=2,Double=.83,Surge=.93}
+local routes={help="Shield",defend="Shield",protect="Shield",guard="Shield",heal="Mend",dispel="Cleanse"}
+P.cues={keys={"TapA","TapB","TapC","Focus"},calls={"Call","Shield","Blocked","Mend","Cleanse"},ko={"KO","Double","Surge"}}
+for group,list in pairs(P.cues) do
+    for _,id in ipairs(list) do cueGroup[id]=group end
+end
+function P:InitAudio()
+    local db=self.db
+    if type(db.mix)~="table" then db.mix={} end
+    if type(db.muted)~="table" then db.muted={} end
+    for _,group in ipairs(groups) do
+        local level=db.mix[group]
+        -- The existing voice switch owns the K.O. group's on/off state.
+        if level~=1 and (group=="ko" or level~=0) then db.mix[group]=2 end
+        for _,id in ipairs(self.cues[group]) do
+            if db.muted[id]~=true then db.muted[id]=nil end
+        end
+    end
+    if type(db.streakSounds)~="boolean" then db.streakSounds=false end
+end
+local function stopGroup(group,now)
+    local current=active[group]
+    if not current then return true end
+    if current.untilTime>now then
+        -- A missing handle cannot be replaced safely. Wait out this cue.
+        if not current.handle or type(StopSound)~="function" then return false end
+        local ok,result=pcall(StopSound,current.handle,25)
+        if not ok or not safe(result) or (canaccessvalue and not canaccessvalue(result)) or result==false then return false end
+    end
+    active[group]=nil
+    if group=="ko" then P.voiceHandle=nil end
+    return true
+end
+function P:StopAudio(group)
+    local now=GetTime()
+    if group then return stopGroup(group,now) end
+    for _,key in ipairs(groups) do stopGroup(key,now) end
+end
+function P:StopPreviews()
+    for _,group in ipairs(groups) do
+        if active[group] and active[group].preview then self:StopAudio(group) end
+    end
+end
+function P:CallCue(action,ok)
+    self:Audio(ok and (routes[action] or "Call") or "Blocked")
+    if self.CallFX then self:CallFX(action,ok) end
+end
+function P:Audio(id,retry,preview)
+    local db=self.db
+    if not db.sound then return false,"MUTED" end
+    if id=="Tap" then
+        for _=1,#taps do
+            self.tapIndex=(self.tapIndex or 0)%#taps+1
+            id=taps[self.tapIndex]
+            if not db.muted[id] then break end
+        end
+    end
+    local group=cueGroup[id]
+    if not group then return false,"N/A" end
+    local level=db.mix[group]
+    if level==0 or db.muted[id] or (group=="ko" and not db.voice) then return false,"MUTED" end
+    local now=GetTime()
+    local call=active.calls
+    if call and not call.preview and call.untilTime>now and (preview or group~="calls") then
+        return false,"Calls first"
+    end
+    if preview then self:StopPreviews() end
+    if group=="calls" then
+        stopGroup("ko",now)
+        stopGroup("keys",now)
+    elseif group=="ko" then
+        if not preview and active.ko and not active.ko.preview and now-(self.lastKOAudio or -1)<.175 then return false,"Busy" end
+        if id=="KO" and self.koPlayable==false and not retry then return false,"N/A" end
+    end
+    if not stopGroup(group,now) then return false,"Busy" end
+    -- PlaySoundFile has no per-file gain. Both assets use the player's
+    -- existing SFX channel without changing any game or system settings.
+    local path=media..id..(level==1 and "Soft.ogg" or ".ogg")
+    local ok,playing,handle=pcall(PlaySoundFile,path,"SFX")
+    local accepted=ok and safe(playing) and (not canaccessvalue or canaccessvalue(playing)) and playing==true
+    if accepted then
+        handle=safe(handle) and (not canaccessvalue or canaccessvalue(handle))
+            and type(handle)=="number" and handle>0 and handle<math.huge and handle or nil
+        active[group]={handle=handle,untilTime=now+lengths[id],preview=preview}
+        if group=="ko" then
+            self.voiceHandle=handle
+            if not preview then self.lastKOAudio=now end
+        end
+    end
+    if id=="KO" then
+        self.koPlayable=accepted
+        if self.config and self.config:IsShown() then self:RefreshConfig() end
+    end
+    if not accepted then return false,"N/A" end
+    return true
 end
 function P:Place(f,px,py,remember)
     local d=self.db[f.placeId]
+    if f.placeId=="board" then f:SetAlpha(self.db.opacity) end
     local W,H=UIParent:GetWidth(),UIParent:GetHeight()
     if W<=0 or H<=0 then return end
     local span=f:GetWidth()+(f.placeId=="board" and 52 or 0)

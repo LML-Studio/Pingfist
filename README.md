@@ -6,7 +6,7 @@
 
 **[Try the map in your browser](https://lml-studio.github.io/Pingfist/#AB)** · [Open the field guide](https://github.com/LML-Studio/Pingfist/wiki) · [Build a test copy](docs/wiki/Installation.md) · [Report a bug](https://github.com/LML-Studio/Pingfist/issues/new/choose)
 
-> **WoW Forever · 0.1.0-alpha.6 · testing in progress.** Begin in **PRACTICE / NO CHAT**. The [Lua add-on](Pingfist/Pingfist.toc) can request real messages during a match. Customize 25 calls, park your map at either edge and resize the PvP report independently. Wait for the actual start before calling. A [missing phase](https://github.com/LML-Studio/Pingfist/issues/23) can still make the map look live too early. No public game release yet.
+> **WoW Forever · 0.1.0-alpha.7 · testing in progress.** Start in **PRACTICE / NO CHAT**. The [Lua add-on](Pingfist/Pingfist.toc) waits for an active match before ordinary calls. A countdown alone cannot open chat. During preparation you can choose to send an opening. No public game release yet.
 
 [![Three practice frames. Select Farm, choose two defenders and twelve opponents, then check the private result.](docs/media/alpha/first-call.jpg)](docs/wiki/First-Call.md)
 
@@ -30,6 +30,14 @@
 | `AV` | Pick one of 21 locations and request an attack or defense. | [Alterac Valley](https://lml-studio.github.io/Pingfist/#AV) |
 
 These are **offline renders** of the Lua layouts with sample data. Select a map in the [atlas](docs/wiki/Battlegrounds.md) for a full-size panel. The browser storyboard simulates a wider design, including carrier targeting and projected match scores.
+
+## Find a site without calling it
+
+Click the map title to select an objective by name. Check sieges on Alterac, keep independent pickup notes on the other maps, or edit a plan for your faction. Click the pressure meter to see what was actually measured around you.
+
+| [21 Alterac sites](docs/wiki/Battlegrounds.md) | [A local pickup note](docs/wiki/Battlegrounds.md) | [What the meter saw](docs/wiki/Nearby-Pressure.md) |
+| --- | --- | --- |
+| ![Named Alterac selector](docs/media/alpha/Index.png) | ![Darkspear pickup controls](docs/media/alpha/Pickups.png) | ![Pressure detail for a simulated fight](docs/media/alpha/PressureDetail.png) |
 
 ## Put the map within thumb reach
 
@@ -63,7 +71,7 @@ Open `/pingfist stats` outside a match. Select a ticket for the clock, then a ma
 
 ## Before a release candidate
 
-**[Run the in-game checklist](docs/PLAYTEST.md)** · Start with the solo checks. Live chat tests require consenting teammates. Images here are offline renders from the Lua frames, including sample data and simulated fonts. The browser remains the design reference.
+**[See the fixes and open decisions](docs/V1-REVIEW.md)** · **[Run the in-game checklist](docs/PLAYTEST.md)** · Start with the solo checks. Live chat tests require consenting teammates. Images here are offline renders from the Lua frames, including sample data and simulated fonts. The browser remains the design reference.
 
 [All open issues](https://github.com/LML-Studio/Pingfist/issues?q=is%3Aissue%20is%3Aopen) count, including new reports outside the milestone. Each omission and unverified behavior needs an issue and a reviewed outcome. [Check RC eligibility](docs/roadmap.md) only after the count reaches zero.
 

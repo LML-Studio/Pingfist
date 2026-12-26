@@ -2,6 +2,8 @@
 
 **Forever only. Start in a safe spot.** Tick a line in your own test notes after seeing the expected result on the identified build. Use **blocked** if the signal, a second player, an account, or the implementation is missing. The [live queue of issues](https://github.com/LML-Studio/Pingfist/issues?q=is%3Aopen%20is%3Aissue) takes precedence over this checklist. A check in a browser or a green build cannot replace a player observation.
 
+**Alpha.7** · Restart Forever before testing. [Find the active review for each original report](V1-REVIEW.md). The links in each drill retain the original reproduction details. File evidence on the active review, or open a new issue for a new failure.
+
 **Record once per run** · Add-on version and source revision, Forever build, client language, chosen Pingfist language, resolution, UI scale, faction, map and addons affecting the UI. Record each scenario as **pass**, **fail** or **blocked**, with the exact input, observed screen or channel, expected outcome and an anonymized crop if useful. Keep names, logs, voice recordings and saved profiles private.
 
 ## 1. Solo, outside combat and queues
@@ -50,13 +52,21 @@ Use only true, helpful messages with consenting teammates. Never use live chat t
 - [ ] [Pressure](https://github.com/LML-Studio/Pingfist/issues/3) · Compare the gauge with enemy plates on and off, friendly plates off, another group member at the range boundary, then in combat. Use `/pingfist range`. Unknown coverage must stay distinct from a measured zero. Review [critical feedback](https://github.com/LML-Studio/Pingfist/issues/35).
 - [ ] [Personal K.O.](https://github.com/LML-Studio/Pingfist/issues/38) · Distinguish your own finishing event from an assist, teammate event and duplicate. Record behavior during an interrupting call, fast streak, muted sounds and folded or hidden HUD. Compare [chain continuity](https://github.com/LML-Studio/Pingfist/issues/27) and [cue priority](https://github.com/LML-Studio/Pingfist/issues/37).
 
-## 4. Work still needing a fix, evidence or a product decision
+## 4. New field controls and final decisions
 
-Do not sign off missing behavior through a successful demo. The linked issues own each remaining decision. Repeat each relevant check after the changes land.
+- [ ] In practice use the title or `/pingfist index`. Select a named point on each map with no chat. At Alterac check all 21 names and four crowns. In a match open **Sieges**, watch sorting during a capture and check that an expired clock does not declare a winner.
+- [ ] Open **Pickups**. Set an estimate of ten seconds at one site and mark another ready. Verify only the first becomes unknown after ten seconds. Check all eleven locations. On Arathi switch a pickup type. On Warsong the healing huts remain landmarks. Reload and verify local notes clear.
+- [ ] During preparation open **Opening**, edit a plan, save it and skip. Verify the side and timer. Ordinary actions must wait for an active match even if the timer expires. Compare a known and unknown match start.
+- [ ] In Warsong practice switch **Position** and **Heading**. Compare the two carrier rows, the direction and the age. At 30 seconds the observation must expire. Verify the three-second confirmation in the real client only when warranted.
+- [ ] Click the score strip. On Arathi and Darkspear compare four regular gains per side, then a control change, pause or deposit. The estimate must disappear on conflicting information. No forecast should appear in Warsong or Alterac.
+- [ ] Set **HUD size and opacity**. Test both ends, reset and reload. Assign optional keys. Preview, change site or modifier, and confirm the stale preview cannot send. Avoid typing into real chat while testing.
+- [ ] Open `/pingfist mix`. Preview each group at all three levels. Mute one cue with right-click, then restore. Check the K.O. chain, tactical priority and reduced motion with a private drill.
+
+Do not sign off missing behavior through a successful demo. Use the review register to find where each observation belongs.
 
 | Area | Required before acceptance |
 | --- | --- |
-| Calls | [Phase uncertainty](https://github.com/LML-Studio/Pingfist/issues/23), [stale INC](https://github.com/LML-Studio/Pingfist/issues/24), [confirmation expiry](https://github.com/LML-Studio/Pingfist/issues/25), [charge recovery](https://github.com/LML-Studio/Pingfist/issues/26) and [streak continuity](https://github.com/LML-Studio/Pingfist/issues/27) need regression and field evidence. |
+| Calls | [Phase uncertainty](https://github.com/LML-Studio/Pingfist/issues/23), [stale INC](https://github.com/LML-Studio/Pingfist/issues/24), [confirmation expiry](https://github.com/LML-Studio/Pingfist/issues/25), [charge recovery](https://github.com/LML-Studio/Pingfist/issues/26) and [streak continuity](https://github.com/LML-Studio/Pingfist/issues/27) have reproducible tests. Confirm in Forever. |
 | Opening | [Opening control](https://github.com/LML-Studio/Pingfist/issues/28) now has eight editable faction/map templates. Preparation timing and live availability still need review. |
 | Warsong | [Two independent sightings and direction](https://github.com/LML-Studio/Pingfist/issues/29) and [safe carrier targeting](https://github.com/LML-Studio/Pingfist/issues/30) require evidence or a documented scope decision. |
 | Map controls | Review [objective list and ownership](https://github.com/LML-Studio/Pingfist/issues/31), [per-map counts](https://github.com/LML-Studio/Pingfist/issues/32), [pickup timers](https://github.com/LML-Studio/Pingfist/issues/33), [score projections](https://github.com/LML-Studio/Pingfist/issues/34) and [pressure](https://github.com/LML-Studio/Pingfist/issues/35). Generic ranges are not proof of map-specific behavior. |
