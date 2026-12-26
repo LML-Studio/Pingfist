@@ -101,6 +101,7 @@ for _,line in ipairs({
     "", "  ", "　", "\t","  /say hey", "|Tfoo:12|t", "|Hitem:3|hitem|h", "x\rx",
     "x\0x", "x\226\128\168x", "x\226\128\174x", "\239\187\191", "\192\175",
     "\245\128\128\128", "\237\160\128", "\226\128", "hello {position}", "{rt1}",
+    "\226\128\175", "\226\128\175/say hi", "\225\154\128", "\226\129\159", "\216\156", "\194\173",
     ("x"):rep(256), ("好"):rep(86),
 }) do
     f.input:SetText(line)
@@ -194,6 +195,22 @@ assert(P:Budget()==0 and #ui.sends==2)
 advance(5.1)
 assert(P:Call("dispel") and ui.sends[3]=="SAY:Dispel me!")
 assert(P:Call("inc",5,12,2) and ui.sends[4]=="INSTANCE_CHAT:Farm! Need 2 vs 12 (100% sure)")
+local function held(button,between)
+    local before=#ui.sends
+    button:run("OnMouseDown","LeftButton")
+    between()
+    button:run("OnMouseUp","LeftButton")
+    button:run("OnClick","LeftButton")
+    assert(#ui.sends==before)
+end
+advance(5.1)
+P:Open()
+local help=P.board.row[2]
+assert(help.action=="help")
+held(help,function() P:OpenMessages() press(P.messages.close) end)
+held(help,function() Pingfist_Toggle() Pingfist_Toggle() end)
+held(help,function() assert(P:SetMessage("help","Support {site}!")) end)
+assert(P:Budget()==2)
 wsg=true
 fire("PLAYER_ENTERING_WORLD")
 advance(5.1)
@@ -202,6 +219,13 @@ P:OpenMessages()
 press(f.close)
 assert(not P:Call("efc",2) and #ui.sends==4)
 assert(P:Call("efc",2) and ui.sends[5]=="INSTANCE_CHAT:Enemy in their tunnel!")
+local push=P.board.row[1]
+assert(P:SetMessage("offense","Take middle"))
+push:run("OnEnter")
+assert(GameTooltip.text=="Take middle",GameTooltip.text)
+held(push,function() fire("CHAT_MSG_BG_SYSTEM_ALLIANCE","The Alliance flag was picked up by Enemy!") end)
+assert(GameTooltip.text=="Catch the enemy carrier!",GameTooltip.text)
+push:run("OnLeave")
 P.teamKnown=false
 assert(not P:Describe("opening") and not P:Describe("ffc",2))
 assert(#ui.sends==5 and P:Budget()==1)

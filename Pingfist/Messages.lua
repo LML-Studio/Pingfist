@@ -160,9 +160,11 @@ local function plain(text)
             cp = cp*64 + b-128
         end
         if cp<minimum or (cp>=128 and cp<160) or (cp>=0xD800 and cp<=0xDFFF) or cp>0x10FFFF
-            or cp==0x2014 or cp==0xFEFF or (cp>=0x200B and cp<=0x200F) or (cp>=0x2028 and cp<=0x202E)
+            or cp==0xAD or cp==0x61C or cp==0x2014 or cp==0xFEFF or (cp>=0x200B and cp<=0x200F) or (cp>=0x2028 and cp<=0x202E)
             or (cp>=0x2060 and cp<=0x206F) then return false end
-        if not visible and cp~=32 and cp~=160 and cp~=0x3000 and (cp<0x2000 or cp>0x200A) then
+        local space=cp==32 or cp==160 or cp==0x1680 or cp==0x202F or cp==0x205F or cp==0x3000
+            or (cp>=0x2000 and cp<=0x200A)
+        if not visible and not space then
             if cp==47 then return false end -- no slash commands
             visible=true
         end

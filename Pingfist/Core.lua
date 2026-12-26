@@ -80,8 +80,11 @@ function P:Tip(b)
     local tip=b.tip
     if type(tip)=="function" then tip=tip(b) end
     if not tip or not GameTooltip then return end
+    tip=b.rawTip and tip or P.L(tip)
+    if GameTooltip:IsOwned(b) and GameTooltip:IsShown() and b.shownTip==tip then return end
+    b.shownTip=tip
     GameTooltip:SetOwner(b,"ANCHOR_TOP")
-    GameTooltip:SetText(b.rawTip and tip or P.L(tip),1,.94,.77)
+    GameTooltip:SetText(tip,1,.94,.77)
     GameTooltip:Show()
 end
 function P.button(parent,x,y,w,h,txt,tip,click,bg,size)
@@ -119,17 +122,19 @@ function P.button(parent,x,y,w,h,txt,tip,click,bg,size)
     end)
     b:SetScript("OnMouseDown",function(s)
         s:SetAlpha(.72)
-        s.press={map=P:CurrentMap(),practice=P:IsPreview(),action=s.action,index=s.index,locked=P.db.locked}
+        s.press={generation=P.callGeneration,preview=s.intent and s.intent(s),map=P:CurrentMap(),practice=P:IsPreview(),action=s.action,index=s.index,locked=P.db.locked}
     end)
     b:SetScript("OnMouseUp",function(s) s:SetAlpha(1) end)
     b:SetScript("OnHide",function(s)
         s:SetAlpha(1)
+        if s.press then s.press.cancelled=true end
         s:GetScript("OnLeave")(s)
     end)
     b:SetScript("OnClick",function(s,key)
         local p=s.press
         s.press=nil
-        if p and (p.locked~=P.db.locked or p.action~=s.action or p.index~=s.index or p.map~=P:CurrentMap() or p.practice~=P:IsPreview()) then return end
+        if p and (p.cancelled or p.generation~=P.callGeneration or (s.intent and p.preview~=s.intent(s))
+            or p.locked~=P.db.locked or p.action~=s.action or p.index~=s.index or p.map~=P:CurrentMap() or p.practice~=P:IsPreview()) then return end
         if key~="LeftButton" and not s.right then return end
         if not s.silent then P:Audio("TapA") end
         click(s,key)
@@ -167,7 +172,10 @@ end
 function P:SizePanel(f,step)
     local d=self.db[f.placeId]
     local k=f.placeId=="ko"
-    d.s=clamp(d.s+step,k and .45 or f.placeId=="lobby" and .5 or .75,k and 1.8 or 1.35,1)
+    local hi=k and 1.8 or 1.35
+    local span=f:GetWidth()+(f.placeId=="board" and 52 or 0)
+    local visible=math.min(hi,(UIParent:GetWidth()-8)/span,(UIParent:GetHeight()-8)/f:GetHeight())
+    d.s=clamp(f:GetScale()+step,k and .45 or f.placeId=="lobby" and .5 or .75,visible,1)
     self:Place(f)
 end
 local function cursor()

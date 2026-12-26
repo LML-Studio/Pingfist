@@ -216,15 +216,16 @@ end
 -- Keep neither the system text nor a player name. Never infer an arena token.
 local flags, confirm = {}, nil
 function P:CancelConfirm()
+    self.callGeneration=(self.callGeneration or 0)+1
     confirm=nil
 end
 local function flagUpdate(text)
-    if not readable(text) or type(text) ~= "string" then flags, confirm = {}, nil return end
+    if not readable(text) or type(text) ~= "string" then flags={} P:CancelConfirm() return end
     -- Locale-sensitive lowercasing of individual UTF-8 bytes can corrupt accents.
     local msg = text:gsub("[A-Z]+", string.lower)
     local reset = msg:find("placed at their bases",1,true)
     if not reset and not msg:find("%f[%a]flags?%f[%A]") and not msg:find("%f[%a]drapeaux?%f[%A]") then return end
-    confirm = nil
+    P:CancelConfirm()
     if reset or msg:find("captured the",1,true) or msg:find("capturé le drapeau",1,true) then
         flags = { Alliance = "base", Horde = "base" }
         return

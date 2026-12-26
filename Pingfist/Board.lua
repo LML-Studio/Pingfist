@@ -160,6 +160,7 @@ local function row(parent,count)
         local b=button(parent,0,0,22,22,"",actionTip,perform)
         b.silent=true
         b.rawTip=true
+        b.intent=actionTip
         b:Glyph("Moves",0,21)
         r[j]=b
     end
@@ -186,6 +187,7 @@ local function fill(r,list,index,cx,y,small)
             if inline then at(b.title,w*.5-14,2,w*.5+3,h-5)
             else at(b.title,3,19,w-7,20) end
             fit(b.title,not small and a[1] or "")
+            if GameTooltip and GameTooltip:IsShown() and GameTooltip:IsOwned(b) then P:Tip(b) end
         end
     end
 end
@@ -322,6 +324,7 @@ function P:Refresh()
     for i,b in ipairs(pane.points) do
         local n=self.nodes[code][i]
         local selected=i==self.chosen
+        if GameTooltip and GameTooltip:IsShown() and GameTooltip:IsOwned(b) then self:Tip(b) end
         if code=="WSG" then
             b:Paint(selected and "Key" or n.north==nil and "Plate" or n.north==self.horde and "Sky" or "Hot")
         else
