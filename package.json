@@ -1,0 +1,16 @@
+{
+  "name": "pingfist-storyboard",
+  "private": true,
+  "description": "Interactive design preview and project documentation for Pingfist",
+  "scripts": {
+    "build": "node storyboard/build.cjs",
+    "check": "node tools/check.cjs",
+    "test": "node tests/storyboard.cjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "playwright-core": "1.62.1"
+  }
+}

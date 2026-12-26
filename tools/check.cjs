@@ -1,0 +1,51 @@
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const {Script} = require('node:vm');
+const root = path.resolve(__dirname, '..');
+const dirs = new Set(['.git', 'node_modules', 'dist', 'test-results', 'playwright-report']);
+const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+const json = name => JSON.parse(read('storyboard/src/' + name + '.json'));
+const names = new Set();
+function visit(dir) {
+  for (const f of fs.readdirSync(path.join(root, dir), {withFileTypes:true})) {
+    if (dirs.has(f.name)) continue;
+    const rel = path.posix.join(dir, f.name);
+    assert(!f.isSymbolicLink(), rel);
+    names.add(rel);
+    if (f.isDirectory()) visit(rel);
+  }
+}
+visit('');
+let links = 0;
+for (const name of names) {
+  assert(!/\.(toc|lua|wtf|blp|bak|zip)$/i.test(name), name);
+  if (!/\.(md|js|json|css|html|yml|svg|cjs)$/i.test(name)) continue;
+  const data = read(name);
+  assert(!/file:\/\/\/[a-z]:|[a-z]:[\\/]Users[\\/]|codex-clip[b]oard-|gh[pousr]_[A-Za-z0-9]{24,}|github_pat_[A-Za-z0-9_]{35,}/i.test(data), name + ': check for local data');
+  if (!name.endsWith('.md')) continue;
+  for (const match of data.matchAll(/\]\(<?([^\s)>]+)>?\)/g)) {
+    let p = match[1].replace(/^https:\/\/github.com\/LML-Studio\/Pingfist\/(?:tree|blob)\/main\//,'');
+    if (/^(https?:|#)/.test(p)) continue;
+    const dir = p === match[1] ? path.posix.dirname(name) : '';
+    p = path.posix.normalize(path.posix.join(dir, decodeURIComponent(p.split('#')[0]))).replace(/\/$/,'');
+    assert(names.has(p), name+' → '+p);
+    links++;
+  }
+}
+const maps = json('carnet').maps;
+assert.equal(maps.length,4);
+for (const item of maps) {
+  assert.equal(item.trace.length,3);
+  assert(names.has('storyboard/'+item.ref));
+}
+assert.equal(json('brands').items.length,36);
+assert.equal(json('styles').items.length,40);
+assert.equal(fs.readdirSync(path.join(root,'storyboard/audio')).filter(x=>x.endsWith('.mp3')).length,12);
+const html = read('storyboard/dist/offline/index.html');
+assert(!/asset\(|\/\* (theme|body) \*\//.test(html), 'Unresolved build directive');
+const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)];
+assert.equal(scripts.length,1);
+new Script(scripts[0][1], {filename:'index.html'});
+console.log('Checked', links, 'local links, 4 terrains, 12 routes, 40 panel studies, 36 names, 12 sounds and bundle syntax.');

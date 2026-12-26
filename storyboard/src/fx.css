@@ -1,0 +1,94 @@
+/* Edition 11 • combat feedback, independent of every control's hit area */
+.utilities .testKO{position:relative;transform:skew(-9deg);color:#1a0610;gap:.18em;letter-spacing:.045em;font:italic 19px/1 var(--head);padding:0 10px;border:2px solid #120720;box-shadow:inset 0 2px #fff698,inset 0 -3px #fa7a03,0 2px #130517,0 0 0 1px #ffcd36;border-radius:6px 2px;background:radial-gradient(#9b350e27 23%,transparent 27%) -3px 0/5px 5px,linear-gradient(106deg,#ff9905,#ffec3b)}
+.testKO svg,.koShell i svg{fill:currentColor;stroke:none;width:1em;height:1em}
+.utilities .testKO:hover{filter:brightness(1.15) drop-shadow(0 0 5px #ea4b8b)}
+.utilities .testKO:active{transform:skew(-9deg) translateY(2px)}
+@media(max-width:1250px){.brand span{display:none}.utilities{gap:5px}.utilities .testKO{font-size:16px;padding-inline:6px}.utilities button{padding-inline:6px;min-width:32px}}
+@media(max-width:1080px){nav strong{display:none}nav abbr{display:block}nav button{min-width:92px}.utilities .testKO{font-size:15px}}
+@media(max-width:790px){.utilities .testKO{font-size:14px;padding-inline:4px}.utilities{gap:4px}.utilities button{padding:4px;min-width:29px}}
+@media(max-width:750px){.brand span{display:block}}
+@media(max-width:350px){.brand span{display:none}.utilities .testKO svg{display:none}}
+#stageFx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:16}
+.comicBurst,.comicBurst i{position:absolute;pointer-events:none}
+.comicBurst{width:1px;height:1px;isolation:isolate}
+.comicBurst i{background:var(--tone);width:var(--size);aspect-ratio:1;transform-origin:50% 50%;filter:drop-shadow(1px 2px 0 #1b002c);animation:inkPop var(--life) cubic-bezier(.14,.76,.35,1) both}
+.comicBurst .popStar{clip-path:polygon(50% 0,60% 39%,100% 50%,62% 61%,50% 100%,38% 61%,0 50%,40% 39%);background:white}
+.comicBurst .popDot{border-radius:50%;width:calc(var(--size)*.53);box-shadow:0 0 5px var(--tone)}
+.comicBurst .popLine{width:calc(var(--size)*1.97);aspect-ratio:4.5;clip-path:polygon(0 40%,100% 0,86% 100%);background:linear-gradient(90deg,#ff337d,var(--tone) 68%)}
+.comicBurst:after{content:'';position:absolute;inset:-15px;border-radius:50%;border:2px solid var(--tone);animation:jumpRing .33s ease-out both}
+@keyframes inkPop{0%{transform:rotate(var(--angle)) translateX(10px) scale(.55);opacity:.35}19%{opacity:1}62%{opacity:.95}100%{transform:rotate(var(--angle)) translateX(var(--reach)) scale(.38);opacity:0}}
+@keyframes jumpRing{from{transform:scale(.2);opacity:.86}to{transform:scale(1.85);opacity:0}}
+#koBalloon{position:fixed;pointer-events:none;width:var(--kw);aspect-ratio:2.24;z-index:17;container-type:inline-size;--pop:#d00c6c;--chip:#ffe922;--flare:#ff198a;--ball:#fff9e8;--tar:#170621}
+#koBalloon.level1{--pop:#135ac8;--chip:#69ffff;--flare:#42dfff;--ball:#efffff}
+#koBalloon.level2{--pop:#a80571;--chip:#fff661;--flare:#ff6c11;--ball:#ffef74}
+.koArt{position:absolute;inset:0;animation:comicHead 2.15s ease-out both;transform-origin:16% 85%;filter:drop-shadow(-2px 4px #13051b) drop-shadow(2px -2px #17051b)}
+.koShell{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;transform:rotate(var(--tilt)) skew(-4deg);font:italic 10.55cqw/.98 var(--head);color:var(--tar);letter-spacing:.008em;text-transform:uppercase;isolation:isolate}
+.koShell:before{content:'';position:absolute;inset:0;border:2cqw solid var(--tar);border-radius:56% 42% 52% 46%/52% 51% 45% 51%;background:radial-gradient(ellipse at 50% 50%,var(--ball) 47%,transparent 74%),radial-gradient(#e6ae5b 22%,transparent 27%) 0 0/2.2cqw 2.2cqw,var(--ball);z-index:-1;box-shadow:inset 0 -2cqw #ffd935,-1.65cqw 1.4cqw var(--flare),1cqw 1cqw var(--flare)}
+.koShell:after{content:'';position:absolute;width:23%;height:50%;left:-7%;bottom:-10%;background:var(--ball);clip-path:polygon(64% 0,100% 33%,0 100%,46% 40%);z-index:-1}
+[data-tail=side] .koShell:after{left:auto;right:-11%;bottom:19%;transform:scaleX(-1) rotate(20deg)}
+[data-tail=other] .koShell:after{bottom:18%;transform:rotate(19deg)}
+[data-tail=free] .koShell:after{display:none}
+.koShell i{font:italic 6.35cqw var(--head);letter-spacing:.06em;display:flex;align-items:center;gap:2cqw;position:absolute;top:-5%;left:21%;background:#15061a;color:var(--chip);padding:1.55cqw 5cqw;transform:skew(-10deg);box-shadow:1cqw 1cqw var(--flare)}
+.koShell strong{color:var(--pop);font-weight:400;-webkit-text-stroke:.18cqw currentColor}
+.koShell span{margin-top:2cqw}
+.koShell span,.koShell strong{white-space:nowrap}
+.koShell em{color:var(--chip);position:absolute;right:-7%;top:0;font:italic 16cqw/.9 var(--head);transform:rotate(14deg);-webkit-text-stroke:.72cqw var(--tar);text-shadow:.5cqw 1.2cqw var(--flare)}
+#koBalloon:not(.level0) .koShell em{font-size:14cqw;right:-8%;top:-8%}
+@keyframes comicHead{0%{transform:scale(.54) rotate(6deg);opacity:0}5%{transform:scale(1.09) rotate(-2deg);opacity:1}10%{transform:scale(.97)}14%,84%{transform:scale(1);opacity:1}94%{opacity:1}100%{transform:translateY(-10px) scale(.9);opacity:0}}
+.heroHit{animation:heroJab .38s cubic-bezier(.27,.71,.42,1)}
+@keyframes heroJab{0%,100%{scale:1}36%{scale:1.088;filter:drop-shadow(0 0 6px #ffe35a) brightness(1.16)}}
+.gainStock{animation:restoreFlash .47s ease-out}
+@keyframes restoreFlash{25%{filter:brightness(1.38) drop-shadow(0 0 5px #ffeb51);scale:1.11}}
+/* Custom ink flame shapes. Timer and label always paint in front. */
+.powerFire .auraFire{position:absolute;left:9%;top:-56%;width:82%;height:100%;isolation:isolate;pointer-events:none;filter:drop-shadow(0 0 3px #ff6611);transform-origin:50% 85%}
+.powerFire .auraFire i,.powerFire .auraFire b{position:absolute;pointer-events:none;display:block;transform-origin:50% 94%}
+.auraFire i{bottom:0;left:13%;height:96%;width:75%;background:linear-gradient(12deg,#ffdf34 15%,#ff9c03 44%,#ff3924 68%,#db0068 92%);clip-path:polygon(20% 100%,3% 67%,19% 34%,25% 56%,39% 42%,51% 0,72% 37%,72% 60%,95% 34%,98% 74%,76% 99%);animation:fireWave .86s ease-in-out infinite alternate}
+.auraFire i:nth-child(2){width:60%;left:2%;bottom:-4%;height:77%;animation-duration:.64s;animation-delay:-.52s;background:linear-gradient(#ff6122,#ffd91d 62%,#ffe66a)}
+.auraFire i:nth-child(3){height:70%;width:54%;left:32%;animation-duration:.54s;animation-delay:-.24s;background:linear-gradient(#ffbc19,#fff43b,#fffde7)}
+.auraFire b{width:10%;aspect-ratio:.65;left:19%;bottom:21%;background:#fff97a;animation:ember 1.57s linear infinite}
+.auraFire b:nth-child(5){left:78%;animation-delay:-.63s;background:#ff8a0a}
+.auraFire b:nth-child(6){left:50%;animation-delay:-1.1s}
+.powerFire .ink,.powerLeaf .ink,.powerFire span{position:relative;z-index:1}
+.powerFire .ink{filter:drop-shadow(0 1px 1px #11021a)}
+.powerFire small,.powerLeaf small{z-index:2}
+.spot.powerFire .auraFire{width:73%;left:14%;top:-45%}
+.pickup.powerFire .auraFire{width:119%;left:-10%;height:135%;top:-75%}
+.powerFire[data-heat=spent] .auraFire{scale:.83 .65;opacity:.85;filter:drop-shadow(0 0 2px #fa4617)}
+.powerFire[data-heat=spent] .auraFire i{animation-duration:1.35s}
+.powerFire[data-heat=unknown] .auraFire{display:none}
+.powerFire[data-heat=ready] .ink,.powerLeaf[data-heat=ready] .ink{animation:levitate 1.85s ease-in-out infinite alternate}
+.powerLeaf:not([data-heat=unknown]):after,.leaf:after{content:'';position:absolute;pointer-events:none;inset:-6%;border-radius:50%;border:2px solid #a8ff66;animation:leafRing 3.2s ease-out infinite}
+.leaf:last-child:after{animation-delay:-1.5s}
+.powerLeaf[data-heat=spent]:after{animation-duration:4s}
+.powerLeaf[data-heat=spent]:after,.leaf:after{border-width:1px}
+@keyframes fireWave{from{transform:skewX(-9deg) scaleY(.8)}42%{transform:skewX(5deg) scaleY(1.08)}to{transform:skewX(-3deg) scaleY(.94)}}
+@keyframes ember{0%{opacity:0;transform:translate(0,0)}23%{opacity:.95}100%{opacity:0;transform:translate(50%,-530%) rotate(94deg) scale(.45)}}
+@keyframes leafRing{0%,54%{opacity:0;scale:.9}58%{opacity:.87}96%,100%{opacity:0;scale:1.47}}
+@keyframes levitate{to{translate:0 -6%;filter:brightness(1.16) drop-shadow(0 1px 3px #fdeb76)}}
+#rig .station.fight .place small,#rig .avkey small{animation:seize 2.25s ease-in-out infinite alternate}
+@keyframes seize{to{box-shadow:0 0 6px #ff811c8a;color:#ffe892}}
+.case .sash:after{background-image:linear-gradient(105deg,transparent 30%,#fffde58a 49%,transparent 59%),radial-gradient(#130622 24%,transparent 26%);background-size:46% 100%,1.35cqw 1.35cqw;background-repeat:no-repeat,repeat;animation:inkSheen 7.25s ease-in-out infinite}
+@keyframes inkSheen{0%,75%{background-position:-98% 0,0 0}99%,100%{background-position:190% 0,0 0}}
+.noIdle .auraFire,.noIdle .leaf:after,.noIdle .powerLeaf:after,.noIdle .sash:after{display:none}
+body.noIdle #rig :is(.avkey small,.place small,.powerLeaf .ink,.powerFire .ink),body.noHits #rig :is(.heroHit,.gainStock,#receipt){animation:none!important}
+body:has(#sheet[open]) #rig *,body:has(#sheet[open]) #rig *:after,.pausedFx *,.pausedFx *:after{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.auraFire b,.leaf:after,.powerLeaf:after{display:none}}
+.quiet .auraFire b,.quiet .leaf:after,.quiet .powerLeaf:after{display:none}
+#sheet article button[data-do=listen]{padding:6px 9px}
+#sheet article button[data-do=listen] svg{color:#85e5ff}
+#sheet section:has(#mixNotice){margin-top:14px}
+
+/* Keep the marker, flame, and timer visually separate. */
+#rig .pickup.slim.powerFire small{display:block}
+.spot.powerFire[data-heat=ready] .auraFire{top:-50%;width:84%;left:9%;height:110%}
+.powerFire[data-heat=ready]{outline:1px solid #fff39e;box-shadow:0 0 0 2px #26041d,0 0 10px 2px #ff7a05}
+.powerFire:not([data-heat=ready]) .auraFire b{display:none}
+.powerFire[data-heat=unknown] .auraFire,.noIdle .auraFire,#rig[hidden] .auraFire{display:none}
+.powerRush[data-heat=ready] .ink{animation:levitate 1.2s ease-in-out infinite alternate}
+body.noIdle .powerRush .ink{animation:none}
+.noIdle .case .sash:after{display:block;animation:none;background-image:radial-gradient(#130622 24%,transparent 26%);background-size:1.35cqw 1.35cqw;background-repeat:repeat}
+@media(max-width:750px){header{grid-template-columns:minmax(0,1fr) auto}nav button{min-width:0}nav{min-width:0}nav abbr{text-decoration:none}.compact .stage{padding-top:82px}.compact #floor{min-height:726px}}
+@media(max-width:360px){nav button{padding-left:2.12em}nav button .face{width:2.36em}.compact .stage{padding-top:72px}.compact #floor{min-height:680px}}
+@media(max-width:340px){.modes button{min-width:65px;padding-inline:4px;font-size:12px}}
+@media(max-height:720px) and (min-width:751px){#koBalloon[data-tail="name"] .koShell em{display:none}}
+#koBalloon[data-tail=name] .koShell:after{bottom:18%;transform:rotate(19deg)}

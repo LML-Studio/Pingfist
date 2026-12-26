@@ -1,0 +1,192 @@
+'use strict';
+const { chromium } = require('playwright-core');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const http = require('node:http');
+const { pathToFileURL } = require('node:url');
+const web = process.argv.includes('--web');
+const dist = path.resolve(__dirname, '../storyboard/dist', web?'web':'offline');
+const html = fs.readFileSync(path.join(dist,'index.html'),'utf8');
+for (const name of ['fighters','moves','ridges','roster','sites']) {
+  assert.equal(html.includes('url("art/'+name+'.png")'),web,'Unexpected asset mode for '+name);
+  assert.equal(fs.existsSync(path.join(dist,'art',name+'.png')),web,'Unexpected file set for '+name);
+}
+const server = http.createServer((req, res) => {
+  const file = req.url === '/' ? 'index.html' : req.url.slice(1);
+  if (!/^(index\.html|(styles|art)\/[\w-]+\.(svg|png))$/.test(file) ||
+      !fs.existsSync(path.join(dist,file))) return res.writeHead(404).end();
+  res.setHeader('Content-Type', file.endsWith('.svg')?'image/svg+xml':file.endsWith('.png')?'image/png':'text/html; charset=utf-8');
+  fs.createReadStream(path.join(dist, file)).pipe(res);
+});
+async function run() {
+  let url = pathToFileURL(path.join(dist,'index.html')).href;
+  if (web) {
+    await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+    url = 'http://127.0.0.1:'+server.address().port+'/';
+  }
+  const channel = process.env.PF_BROWSER || (process.platform==='win32'?'msedge':'chrome');
+  const browser = await chromium.launch({channel, headless:true});
+  try {
+    const errors = [];
+    const p = await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
+    p.on('pageerror', e=>errors.push(e.message));
+    p.on('requestfailed', r=>errors.push(r.url().slice(0,90)));
+    p.on('response', r=>{if (r.status()>=400) errors.push(r.url().slice(0,90))});
+    p.setDefaultTimeout(10000);
+    const go = async key => {
+      await p.goto('about:blank');
+      await p.goto(url+'#'+key);
+      await p.waitForSelector('html[data-moves][data-roster][data-faces][data-sites][data-ridges]');
+    };
+    const gesture = (a,b) => p.click('[data-do="'+a+'"][data-val="'+b+'"]');
+    async function terrain(key, cls) {
+      await go(key);
+      await p.locator('.'+cls+' .ground').evaluate(async el=>{
+        const im = new Image();
+        im.src = getComputedStyle(el).backgroundImage.slice(5,-2);
+        await im.decode();
+        if (!im.naturalWidth) throw Error('Blank terrain');
+      });
+    }
+    await terrain('AB','basin');
+    await p.click('.cmd.inc');
+    await gesture('assist','2');
+    await gesture('count','x');
+    assert.equal(await p.innerText('#text'),'Farm — 12 incoming, send 2!');
+    await terrain('AB','basin');
+    await p.evaluate(()=>{ window.at = 100000; Date.now=()=>window.at });
+    const advance = ms=>p.evaluate(t=>{
+      window.at = 100000+t;
+      document.dispatchEvent(new Event('visibilitychange'));
+    },ms);
+    const stock = async n=>assert.equal(await p.textContent('#stocks'),String(n));
+    await gesture('node',0);
+    await p.click('.cmd.inc');
+    await gesture('assist',1);
+    await p.fill('#qty','7');
+    await gesture('count','x');
+    assert.equal(await p.innerText('#text'),'Stables — 7 incoming, send 1!');
+    await stock(1);
+    await advance(3000);
+    await gesture('map',0);
+    const north = '.spot[data-val="1"]';
+    await p.click(north);
+    assert.equal(await p.innerText('#text'),'EFC in their tunnel!');
+    await stock(0);
+    await advance(4000);
+    await p.click(north,{button:'right'});
+    assert.match(await p.innerText('#text'),/Deux appels/);
+    await advance(4999); await stock(0);
+    await advance(5000); await stock(1);
+    await advance(7999); await stock(1);
+    await advance(8000); await stock(2);
+    assert.doesNotMatch(await p.innerText('#text'),/Support our FC/);
+    await terrain('WSG','gulch');
+    assert.equal(await p.locator('.spot').count(),17);
+    const tot = p.locator('.spot.tot').first();
+    await tot.hover();
+    await p.waitForSelector('#microTip .hintAlly');
+    const hint = await p.innerText('#microTip');
+    for (const s of ['Top of Tunnel','Gauche · EFC','Droit · Our FC']) assert(hint.includes(s),hint);
+    await tot.click();
+    assert.match(await p.innerText('#text'),/^EFC .*ToT/);
+    await tot.click({button:'right'});
+    assert.match(await p.innerText('#text'),/^Support our FC .*ToT/);
+    await stock(0);
+    await terrain('WSG','gulch');
+    await p.click('footer [data-val=setup]');
+    await gesture('team',1);
+    await p.keyboard.press('Escape');
+    await p.click('.titlepin');
+    await p.selectOption('select[data-flag="0"]','3');
+    await p.keyboard.press('Escape');
+    await p.click(north);
+    assert.match(await p.innerText('#text'),/inconnu/);
+    await stock(2);
+    await p.click(north,{button:'right'});
+    assert.equal(await p.innerText('#text'),'Support our FC in our tunnel!');
+    await stock(1);
+    await go('WSG');
+    await p.click('footer [data-val=setup]');
+    await gesture('team',1);
+    await p.keyboard.press('Escape');
+    await p.click('.titlepin');
+    await p.selectOption('select[data-flag="0"]','0');
+    await p.keyboard.press('Escape');
+    await p.click(north);
+    assert.equal(await p.innerText('#text'),'EFC in our tunnel!');
+    await p.click('.spot[data-val="13"]',{button:'right'});
+    assert.equal(await p.innerText('#text'),'Support our FC on our ToT!');
+    await go('AB');
+    await gesture('mode',1);
+    for (const show of [false,true]) {
+      await p.click('header [data-val=config]');
+      await p.setChecked('#displayLauncher',show);
+      await p.keyboard.press('Escape');
+      assert.equal(await p.locator('.launcher').count(),Number(show));
+    }
+    await gesture('mode',0);
+    await terrain('DS','isles');
+    assert.equal(await p.locator('.river button').count(),3);
+    await terrain('AV','pass');
+    assert.equal(await p.locator('.avkey').count(),21);
+    await go('queue');
+    const clocks = () => p.locator('#qBoard [data-clock]').evaluateAll(xs=>new Set(xs.map(x=>x.dataset.clock)).size);
+    assert.equal(await clocks(),1);
+    await p.click('[data-q=queues]');
+    await p.click('[data-q=all]');
+    assert.equal(await clocks(),4);
+    await p.click('[data-q=invite]');
+    await p.click('.lineup');
+    assert.equal(await clocks(),3);
+    await go('styles');
+    await p.waitForSelector('figure .demo');
+    await go('relief');
+    await p.waitForSelector('img.plan');
+    await p.setViewportSize({width:390,height:844});
+    await terrain('AB','basin');
+    await p.locator('.cmd.inc').click();
+    await p.keyboard.press('Escape');
+    assert.equal(await p.locator('[data-do=count]').count(),0);
+    await stock(2);
+    await p.click('.cmd.inc');
+    await gesture('assist',2);
+    await gesture('count','x');
+    assert.equal(await p.innerText('#text'),'Farm — 12 incoming, send 2!');
+    await stock(1);
+    await p.click('.cmd.inc');
+    await p.click('#picker .ranges button');
+    await stock(0);
+    assert.equal(await p.innerText('#text'),'Farm — 1–2 incoming!');
+
+    // Use Chromium touch input on a separate small device. Dragging away must cancel.
+    const phone = await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+    phone.on('pageerror', e=>errors.push(e.message));
+    phone.setDefaultTimeout(10000);
+    await phone.goto(url+'#WSG');
+    await phone.waitForSelector('html[data-moves]');
+    const spot = phone.locator(north);
+    await spot.scrollIntoViewIfNeeded();
+    const rect = await spot.boundingBox();
+    const finger = {x:rect.x+rect.width/2,y:rect.y+rect.height/2};
+    const cdp = await phone.context().newCDPSession(phone);
+    const touch = (type, ...touchPoints) => cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
+    await touch('touchStart',finger);
+    await touch('touchMove',{x:finger.x+55,y:finger.y});
+    await touch('touchEnd');
+    assert.equal(await phone.textContent('#stocks'),'2');
+    await touch('touchStart',finger);
+    await phone.waitForTimeout(550);
+    await touch('touchEnd');
+    assert.equal(await phone.innerText('#text'),'Support our FC in their tunnel!');
+    assert.equal(await phone.textContent('#stocks'),'1');
+    await spot.tap();
+    assert.equal(await phone.innerText('#text'),'EFC in their tunnel!');
+    assert.equal(await phone.textContent('#stocks'),'0');
+    await phone.close();
+    assert.deepEqual(errors,[]);
+    console.log(channel,web?'http':'file','OK · Farm, Stables, 0/3/4/5/8s, both factions, hidden launcher, two carrier gestures, hints, four terrains, 21 AV sites, queues 1→4→3, design, mobile and three touch gestures');
+  } finally { await browser.close() }
+}
+run().catch(e=>{ console.error(e);process.exitCode=1 }).finally(()=>server.close());

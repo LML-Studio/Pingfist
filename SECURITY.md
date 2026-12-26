@@ -1,0 +1,12 @@
+# Security and privacy
+
+The supported surface today is the current browser preview and its build tooling. No installable client add-on has been released.
+
+Use [Report a vulnerability](https://github.com/LML-Studio/Pingfist/security/advisories/new) for a private report. Include the preview revision or link, browser, reproducible steps, expected behavior and impact. Use synthetic data. Keep sensitive findings out of public issues, discussions, recordings and pull requests.
+
+- Never send credentials, authentication tokens, account identifiers, player names, chat logs, saved game settings or unfiltered exports.
+- Review notes and preferences can be stored locally in the browser. Review exports may contain your own words. Only import files you trust.
+- The preview does not require game access, a login, a browser extension or an executable download. It cannot send an in-game message.
+- External research links open third-party sites. Their content, permissions and data practices are independent.
+
+The maintainer can triage reports privately and coordinate a fix before sharing a sanitized explanation. No response time is guaranteed.

@@ -1,0 +1,174 @@
+{
+  "urls": {
+    "db": "https://worldofwarcraft.blizzard.com/en-us/news/24307308/battle-for-the-darkspear-islands-in-world-of-warcraft-forever",
+    "av": "https://us.forums.blizzard.com/en/wow/t/alterac-valley-adjustments-november-25/2429074/1",
+    "av2": "https://www.reddit.com/r/wowforever/comments/1ymlqla/is_there_any_strategy_for_alliance_that_wins_in/",
+    "ml": "https://1mw.io/en/pvp/battlegrounds/darkspear-islands",
+    "ds": "https://us.forums.blizzard.com/en/wow/t/darkspear-islands-feedback/2374592",
+    "av3": "https://www.wowhead.com/forever/guide/pvp/alterac-valley-overview-guide",
+    "reporter": "https://www.wowinterface.com/downloads/info21089-REPorter-BattlegroundMap.html",
+    "cf0": "https://www.curseforge.com/wow/addons/callmap-battleground-map-and-quick-calls",
+    "cf1": "https://www.curseforge.com/wow/addons/battleground-map-forever",
+    "cf2": "https://www.curseforge.com/wow/addons/bg-callouts",
+    "cf3": "https://www.curseforge.com/wow/addons/battlecall",
+    "cf4": "https://www.curseforge.com/wow/addons/battlegroundpvpcalls",
+    "cf5": "https://www.curseforge.com/wow/addons/battleground-commander-all-inclusive-bg-helper",
+    "cf6": "https://www.curseforge.com/wow/addons/banzai-bg-callout",
+    "cf7": "https://www.curseforge.com/wow/addons/bgcount",
+    "cf8": "https://www.curseforge.com/wow/addons/forever-simple-battleground-timers",
+    "cf9": "https://www.curseforge.com/wow/addons/forever-bg",
+    "pvp": "https://github.com/Gethe/wow-ui-source/blob/2b3f09328bec9bc7ccc08aa3a15090d0307d86ac/Interface/AddOns/Blizzard_APIDocumentationGenerated/PvpInfoDocumentation.lua#L1416-L1443",
+    "chat": "https://github.com/Gethe/wow-ui-source/blob/2b3f09328bec9bc7ccc08aa3a15090d0307d86ac/Interface/AddOns/Blizzard_APIDocumentationGenerated/ChatInfoDocumentation.lua#L485-L577",
+    "unit": "https://github.com/Gethe/wow-ui-source/blob/2b3f09328bec9bc7ccc08aa3a15090d0307d86ac/Interface/AddOns/Blizzard_APIDocumentationGenerated/UnitDocumentation.lua#L2880-L2893",
+    "aura": "https://github.com/Gethe/wow-ui-source/blob/2b3f09328bec9bc7ccc08aa3a15090d0307d86ac/Interface/AddOns/Blizzard_APIDocumentationGenerated/UnitAuraDocumentation.lua#L397-L412",
+    "dsRule": "https://worldofwarcraft.blizzard.com/en-us/news/24315643/return-to-azeroth-in-world-of-warcraft-forever",
+    "settings": "https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_Settings_Shared/Blizzard_Settings.lua#L126-L158",
+    "icons": "https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_AddOnList/AddonList.lua#L355-L436"
+  },
+  "ideas": [
+    [
+      "J’arrive à Farm",
+      "Une réponse volontaire indique qui se déplace. Un joueur qui reste sur place ne confirme rien.",
+      "Éviter de vider un autre objectif quand deux renforts suffisent.",
+      "BattleCall",
+      "cf3"
+    ],
+    [
+      "Regrouper les appels du chat",
+      "Montrer « LM 2 » reçu dans le canal d’équipe, ignorer une répétition, actualiser sur « LM 4 ».",
+      "Lecture locale seulement si le texte est accessible. Aucun renvoi.",
+      "Battleground PVP Calls",
+      "cf4"
+    ],
+    [
+      "Combien de bases pour gagner ?",
+      "En survolant le score projeté, lire par exemple « Hold 3 of 5 ».",
+      "Ne l’afficher que si les cadences et le score courant permettent de le calculer.",
+      "BG Commander",
+      "cf5"
+    ],
+    [
+      "Relire avant le clic",
+      "Montrer la phrase et le canal au survol. Le clic reste direct.",
+      "Comparer ce retour discret à une interface sans aperçu.",
+      "BG Callouts",
+      "cf2"
+    ],
+    [
+      "Tester en privé",
+      "Hors BG, ouvrir une carte de démonstration qui interdit tout envoi.",
+      "Pour apprendre les gestes, sans partie simulée ni cours de stratégie.",
+      "Banzai",
+      "cf6"
+    ],
+    [
+      "Partager un décompte",
+      "Un geste sur l’anneau annonce le temps restant à cet endroit.",
+      "Seulement avec une mesure fraîche et un canal permis. Même limite de débit.",
+      "CallMap",
+      "cf0"
+    ],
+    [
+      "Prochaine résurrection",
+      "Une pulsation près du cimetière indique le temps estimé avant la prochaine vague alliée.",
+      "Attendre une observation fiable. Ne pas déduire la cadence des autres cimetières.",
+      "Battleground Map Forever",
+      "cf1"
+    ],
+    [
+      "Retour du drapeau central",
+      "Après un dépôt à Darkspear, montrer un retour probable puis « À confirmer » au centre.",
+      "Éviter de faire croire que le drapeau est disponible sans preuve.",
+      "Battleground Map Forever",
+      "cf1"
+    ],
+    [
+      "Dégager la carte",
+      "Une touche maintenue écarte les marqueurs alliés et laisse lire les objectifs.",
+      "Inspiration sur un autre client. Utile seulement si on retient les marqueurs de joueurs.",
+      "REPorter",
+      "reporter"
+    ],
+    [
+      "Compter les soutiens proches",
+      "Afficher le nombre d’alliés observables à portée pour aider à choisir le nombre de renforts.",
+      "La demande reste manuelle. Les joueurs hors de portée ne sont pas comptés comme absents.",
+      "BGCount",
+      "cf7"
+    ]
+  ],
+  "sources": [
+    [
+      "Règles de Darkspear",
+      "Quatre bases, drapeau central et victoire à 2 000 points. La carte de conception ne fixe aucune cadence.",
+      "Blizzard",
+      "dsRule"
+    ],
+    [
+      "Objectifs et noms des îles",
+      "Le dessin suit le plan fourni par le joueur. Les données de bêta servent de comparaison. Vérifier les noms et les emplacements dans Forever.",
+      "1MW · bêta",
+      "ml"
+    ],
+    [
+      "Priorités à Alterac",
+      "Blizzard a renforcé le rôle des objectifs. Le texte de départ reste une proposition.",
+      "Blizzard · 25 novembre",
+      "av"
+    ],
+    [
+      "Capitaines et positions",
+      "Repères des deux factions, tours, bunkers, mines et cimetières.",
+      "Wowhead Forever",
+      "av3"
+    ],
+    [
+      "Ouverture côté Alliance",
+      "Retour communautaire sur Relief Hut et les itinéraires. Il existe plusieurs stratégies selon la partie.",
+      "Discussion de joueurs",
+      "av2"
+    ],
+    [
+      "Phase de match",
+      "Étudier préparation, engagement, entrée tardive et rechargement avant de faire disparaître le menu.",
+      "Source Forever · PvP",
+      "pvp"
+    ],
+    [
+      "Canaux et permissions",
+      "Tester équipe, rôle de chef et avertissement central. Le statut seul ne garantit pas l’autorisation.",
+      "Source Forever · chat",
+      "chat"
+    ],
+    [
+      "Porter et cibler",
+      "Une classification visible ou une position ne suffit pas à prouver qu’une unité peut être ciblée.",
+      "Source Forever · unités",
+      "unit"
+    ],
+    [
+      "Prise de bonus",
+      "Une aura du joueur ne constitue pas une horloge globale des huttes. Aucune preuve de la prochaine apparition.",
+      "Source Forever · auras",
+      "aura"
+    ],
+    [
+      "Mesure incomplète",
+      "Minuteries après arrivée tardive, changement de langue et recalage de la projection.",
+      "Forever Simple BG Timers",
+      "cf8"
+    ],
+    [
+      "Point d’entrée",
+      "Catégories de réglages du client à vérifier sur le build visé.",
+      "Source Forever · Settings",
+      "settings"
+    ],
+    [
+      "Liste des extensions",
+      "Icône à gauche, titre et états d’activation à vérifier séparément des Options.",
+      "Source Forever · AddOns",
+      "icons"
+    ]
+  ]
+}

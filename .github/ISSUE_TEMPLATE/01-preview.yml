@@ -1,0 +1,43 @@
+name: Preview defect
+description: Reproduce a problem in the browser storyboard
+title: "[Preview] "
+labels: [storyboard, bug]
+body:
+  - type: markdown
+    attributes:
+      value: Use simulated data. Do not attach chat logs, private exports or account information.
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Where did this happen?
+      options:
+        - Warsong Gulch
+        - Arathi Basin
+        - Darkspear Islands
+        - Alterac Valley
+        - Queue or statistics
+        - Controls or accessibility
+        - Design studies or other
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Browser, screen size and preview URL or revision
+      placeholder: "Edge, 1440 × 900, Pages, corner mode"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Smallest steps to reproduce
+      description: Include faction, selected site, input method and any simulated state.
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Expected and actual result
+      description: What would you have told the team? What happened instead?
+    validations:
+      required: true

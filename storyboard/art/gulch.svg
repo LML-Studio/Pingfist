@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 600 600" width="600" height="600">
+ <defs>
+  <linearGradient id="basin" x2="0" y2="1">
+   <stop stop-color="#b60d65"/>
+   <stop offset=".29" stop-color="#612266"/>
+   <stop offset=".5" stop-color="#41215f"/>
+   <stop offset=".72" stop-color="#30396e"/>
+   <stop offset="1" stop-color="#087d8b"/>
+  </linearGradient>
+  <linearGradient id="lit" x2="0" y2="1">
+   <stop stop-color="#ffe4a6"/>
+   <stop offset=".48" stop-color="#f6ad41"/>
+   <stop offset="1" stop-color="#d46228"/>
+  </linearGradient>
+  <pattern id="tone" patternUnits="userSpaceOnUse" width="9" height="9" patternTransform="rotate(32)">
+   <circle cx="4.5" cy="4.5" r="2.3" fill="#100720"/>
+  </pattern>
+  <pattern id="stipple" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(32)">
+   <circle cx="3.5" cy="3.5" r="1.45" fill="#fff4ce"/>
+  </pattern>
+  <pattern id="cut" patternUnits="userSpaceOnUse" width="7" height="8" patternTransform="rotate(33)">
+   <path fill="#0b0718" d="M0 0h3v8H0z"/>
+  </pattern>
+  <path id="edge" d="M135 59 161 35 226 38 251 23 307 31 331 26 416 38 444 57 477 59 523 82 532 109 548 118 536 152 553 145 528 186 532 219 517 247 527 268 508 287 538 295 508 318 530 365 520 383 526 412 553 441 538 448 556 486 524 483 528 503 493 533 455 542 422 561 367 558 347 574 286 566 264 573 190 563 159 540 115 537 68 506 67 482 48 473 61 439 39 445 68 402 58 379 76 350 62 331 95 302 56 300 85 261 60 221 75 210 56 181 70 162 37 122 59 124 51 99 87 69z"/>
+  <clipPath id="border"><use xlink:href="#edge"/></clipPath>
+  <g id="shale" stroke-linejoin="round">
+   <path d="M-6 17 9 -4 35 -8 49 2 44 16 31 25 8 25z" fill="#10091f" stroke="#0d0717" stroke-width="4"/>
+   <path d="M-3 15 11 -3 34 -7 23 7 8 9 3 17z" fill="currentColor"/>
+   <path d="M30 18 25 8 35 -5 47 3 42 14zM9 21 12 11 21 10 25 20z" fill="#4a2c68"/>
+   <path d="m11 -2 18 -3 -13 4 -12 11z" fill="#fff1ce"/>
+   <path d="M32 15 46 3 41 14zM10 20 20 12 23 19z" fill="url(#cut)"/>
+  </g>
+  <g id="ridge">
+   <path d="M9 58 93 35 119 42 120 68 73 89 51 151 117 167 92 185 128 200 97 221 116 241 96 257 141 271 86 301 161 301 112 325 128 348 99 378 19 365z" fill="#14091f"/>
+   <path d="M43 119 72 167 103 169 79 180 105 200 68 203 84 219 51 210zM63 315 132 305 92 320 109 347 78 356 96 334z" fill="currentColor" opacity=".8"/>
+   <path d="M46 146 84 187 67 187 72 207 46 193zM35 344 97 324 67 346z" fill="url(#cut)"/>
+   <use xlink:href="#shale" transform="translate(88 64) rotate(-27) scale(1.35)"/>
+   <use xlink:href="#shale" transform="translate(71 144) rotate(28) scale(.8)"/>
+   <use xlink:href="#shale" transform="translate(67 204) rotate(-11) scale(1.08)"/>
+   <use xlink:href="#shale" transform="translate(88 235) rotate(17) scale(.69)"/>
+   <use xlink:href="#shale" transform="translate(79 280) rotate(-22) scale(1.22)"/>
+   <use xlink:href="#shale" transform="translate(92 338) rotate(-36) scale(.7)"/>
+   <path d="M98 192 145 204 114 203zM131 262 194 277 139 273zM116 290 163 278 134 293zM118 331 157 311 139 328z" fill="#100820"/>
+   <path d="M107 248 177 274 131 267zM129 291 148 289 113 298zM130 319 181 309 146 320z" fill="currentColor"/>
+  </g>
+  <g id="country">
+   <path d="M75 94 113 74 427 40 505 83 526 119 513 164 454 203 495 215 435 245 346 257 295 291 258 266 163 248 89 171z" fill="currentColor" opacity=".29"/>
+   <path d="M46 119 143 112 239 217 206 215 255 265 125 256 83 216zM373 209 487 161 526 216 487 249 403 276 434 240 365 252z" fill="url(#tone)" opacity=".62"/>
+   <path d="M151 186 178 194 169 181 217 215 180 209zM215 194 252 207 270 235 239 227zM352 231 402 199 384 223zM422 189 491 151 460 187z" fill="#261033"/>
+   <path d="M77 66 483 43 540 93 562 147 502 178 462 172 491 135 514 116 453 90 108 96 87 129z" fill="url(#stipple)" opacity=".66"/>
+   <path d="M111 137 152 164 123 158zM181 176 211 199 193 194zM246 251 255 259 245 257zM362 219 386 201 376 213zM457 181 480 175 464 182zM400 265 451 245 427 263zM213 274 234 277 221 281z" fill="currentColor"/>
+   <use xlink:href="#shale" transform="translate(124 178) rotate(12) scale(.64)"/>
+   <use xlink:href="#shale" transform="translate(373 215) rotate(-20) scale(.68)"/>
+   <use xlink:href="#shale" transform="translate(246 245) rotate(-155) scale(.55)"/>
+   <use xlink:href="#shale" transform="translate(460 269) rotate(-38) scale(.64)"/>
+  </g>
+  <g id="high">
+   <path d="M104 62 160 20 395 15 474 50 469 89 457 127 418 148 365 154 341 164 239 161 211 151 170 147 132 127 126 107 101 100z" fill="#11081d" stroke="#0b0514" stroke-width="6"/>
+   <path d="M130 87 165 99 198 128 254 120 341 130 390 110 450 81 467 88 451 123 416 143 361 149 336 158 240 154 210 145 177 142 138 122z" fill="#44204c"/>
+   <path d="M129 94 152 104 162 129 139 120zM165 111 194 125 209 145 187 139zM213 128 243 132 251 149 229 141zM358 129 386 117 380 144 357 149zM400 111 431 100 423 134 399 142zM441 104 460 84 450 120 437 125z" fill="currentColor" opacity=".52"/>
+   <path d="M150 112 169 104 177 140 165 132zM191 135 184 112 215 110 226 150 211 143zM241 138 234 123 256 119 261 158zM375 145 384 108 398 105 387 146zM426 141 433 88 448 94 434 135z" fill="#150821"/>
+   <path d="M113 60 169 20 394 12 474 54 465 91 438 108 395 115 381 125 349 123 324 133 240 127 224 118 169 114 136 95 108 94z" fill="#552859" stroke="#0d0716" stroke-width="6"/>
+   <path d="M115 62 174 21 388 16 470 53 462 88 436 103 391 110 376 120 347 118 323 127 242 122 226 114 170 109 137 90 112 89z" fill="currentColor" opacity=".72"/>
+   <path d="M119 65 357 27 441 42 455 84 397 107 303 119 246 108 193 110 148 85z" fill="url(#tone)" opacity=".64"/>
+   <path d="M116 87 138 88 171 107 225 111 242 119 301 123 239 123 222 115 169 112 135 93 114 91zM316 128 347 116 375 118 390 108 435 101 450 94 438 105 393 112 380 122 347 121z" fill="#fff0cb"/>
+   <path d="M168 130 155 105 199 126 190 126 197 136zM389 140 404 114 419 114 414 136z" fill="url(#cut)"/>
+  </g>
+  <path id="loop" d="M406 76C462 67 523 95 494 145C465 194 352 186 301 187C220 189 124 177 96 107"/>
+  <path id="arms" d="M139 226 Q214 266 276 268 L298 300 M459 226 Q377 252 349 272 L302 298 M150 227 Q147 189 172 171 M459 228 Q432 204 433 177"/>
+  <path id="field" d="M303 180 292 218 313 253 298 300 289 340 307 379 297 420"/>
+  <g id="trail">
+   <use xlink:href="#arms" fill="none" stroke="#170b21" stroke-width="15"/>
+   <use xlink:href="#arms" fill="none" stroke="#bb613d" stroke-width="9"/>
+   <use xlink:href="#arms" fill="none" stroke="#ffdb82" stroke-width="5.5"/>
+   <path d="M169 234 209 246 199 248zM229 262 248 261 254 265zM368 256 408 240 405 244zM414 247 454 224 438 237z" fill="#fff6dd"/>
+  </g>
+  <g id="ramp">
+   <use xlink:href="#loop" transform="translate(1 3)" fill="none" stroke="#0c0716" stroke-width="31"/>
+   <use xlink:href="#loop" fill="none" stroke="#180e1e" stroke-width="30"/>
+   <use xlink:href="#loop" fill="none" stroke="#b75626" stroke-width="25"/>
+   <use xlink:href="#loop" fill="none" stroke="url(#lit)" stroke-width="21"/>
+   <use xlink:href="#loop" transform="translate(-1 -2)" fill="none" stroke="#ffdf8c" stroke-width="12"/>
+   <path d="M430 71 Q479 70 497 99 L469 83 475 83zM502 109 Q506 157 452 171 Q500 147 502 109M400 179 349 180 378 177zM276 181Q186 181 142 153L194 172 183 165 215 175zM100 114 125 142 112 134z" fill="#fffad8"/>
+   <path d="m473 126 15 -15 -4 13zM467 145 483 141 474 147zM443 159 452 154 448 160zM194 182 214 181 216 185zM134 146 151 152 145 153zM418 185 436 180 429 184z" fill="#a34720"/>
+   <path d="M500 157 488 173 469 184 451 190 472 172zM94 140 107 148 130 165 123 168zM174 187 181 190 170 190zM385 202 420 197 396 206z" fill="currentColor"/>
+   <path d="M124 141 137 147 136 149 160 161 131 150zM194 178 211 179 207 181 235 188 219 187zM249 189 278 188 272 192 293 194 255 193zM373 188 387 185 391 187 425 179 407 186zM456 165 464 158 473 156 491 139 481 154zM458 81 486 87 498 106 487 95 483 95z" fill="#c8782d"/>
+   <path d="m179 176 -6 4 7 1zM211 176l10 1 -5 3zM232 180l8 -1 -5 3zM267 184l8 -1 -3 3zM354 188l9 -4 -13 1zM416 175l9 -1 -5 4zM477 150l4 -6 -6 3zM498 118l4 4 -6 5zM444 76l7 1 -2 3z" fill="#995421"/>
+   <path d="M270 190 313 185 326 188 306 196 298 220 283 217 291 199zM144 163 178 169 153 201 147 199 151 179zM414 177 448 171 433 183 445 205 437 210 425 188z" fill="#cb7633"/>
+   <path d="M282 190 315 186 304 194 295 217 286 214 294 195zM147 165 172 168 155 187 150 194 154 179 159 172zM422 177 444 171 429 181 438 200 435 204 426 188z" fill="#ffdc89"/>
+   <path d="M280 183 312 182 300 191 291 210 295 191zM166 166 155 185 160 169 150 163zM422 176 440 171 426 179 432 194z" fill="#ffefbb"/>
+   <path d="m221 223 20 9 -3 -5 38 28 -26 -12 4 5zM318 227l30 -18 -23 21 14 -4 -13 10zM383 285l38 -11 -20 11 54 -11 -51 18 7 -6zM147 307l39 5 -29 3 5 -3z" fill="currentColor"/>
+   <path d="M252 233 270 243 261 233 283 258zM345 269l-19 7 9 -10 -1 5zM200 283l44 7 -17 2 -2 -3z" fill="#fff5c5"/>
+  </g>
+  <g id="speed">
+   <path d="M44 219 12 163 41 181 17 102 67 157 47 150 61 194 38 180zM41 261 9 284 41 236 44 246 72 226 38 273zM105 343 45 380 50 364 20 388 39 345 40 356z" fill="#10071a" stroke="#0d0614" stroke-width="7"/>
+   <path d="M45 208 21 173 46 189 26 119 60 154 43 145 56 188 32 174zM41 254 21 272 39 245 43 251 59 237 41 265zM80 352 49 371 54 356 28 379 37 357 36 365z" fill="currentColor"/>
+   <path d="M22 145 10 113 19 124zM22 223 13 211 19 225zM46 283 21 296 36 284zM34 414 16 429 24 406z" fill="currentColor"/>
+  </g>
+ </defs>
+ <g stroke-linejoin="round">
+  <use xlink:href="#edge" fill="#090513" stroke="#090513" stroke-width="12" transform="translate(7 10)"/>
+  <use xlink:href="#edge" fill="url(#basin)" stroke="#090512" stroke-width="11"/>
+  <g clip-path="url(#border)">
+   <path fill="#582975" d="M112 228 240 262 192 208 291 243 292 175 325 246 426 202 383 248 498 228 432 282 494 303 388 318 482 376 372 342 394 382 318 352 289 440 270 358 171 396 225 348 112 369 176 315 113 290 199 277z"/>
+   <path fill="url(#tone)" opacity=".65" d="M141 299 242 271 220 213 276 242 310 218 346 265 471 298 355 328 386 380 326 355 279 386 263 327z"/>
+   <path fill="#39184f" d="M131 292 211 282 161 253 271 286 363 262 337 282 435 298 370 305 449 343 323 312 247 338 261 317 163 328 217 301z"/>
+   <use xlink:href="#country" color="#ff187c"/>
+   <use xlink:href="#country" color="#0ddfe6" transform="rotate(180 300 300)"/>
+   <use xlink:href="#ridge" color="#ff357f"/>
+   <use xlink:href="#ridge" color="#18d7df" transform="rotate(180 300 300)"/>
+   <use xlink:href="#high" color="#ff256d"/>
+   <use xlink:href="#high" color="#02d4d9" transform="rotate(180 300 300)"/>
+   <g stroke-linecap="round">
+    <use xlink:href="#trail"/>
+    <use xlink:href="#trail" transform="rotate(180 300 300)"/>
+    <g fill="none">
+     <use xlink:href="#field" stroke="#180b1c" stroke-width="26"/>
+     <use xlink:href="#field" stroke="#b66331" stroke-width="19"/>
+     <use xlink:href="#field" stroke="#ffce6d" stroke-width="14"/>
+     <use xlink:href="#field" stroke="#fff3bb" stroke-width="7"/>
+    </g>
+    <use xlink:href="#ramp" color="#ff3175"/>
+    <use xlink:href="#ramp" color="#32eff4" transform="rotate(180 300 300)"/>
+   </g>
+   <path fill="#e89b46" d="M271 269 286 274 296 286 329 278 311 294 315 303 329 322 309 314 302 310 283 322 286 315 272 321 290 301 286 289z"/>
+   <path fill="#ffedb2" d="M288 279 298 291 313 285 305 297 318 315 299 307 282 316 293 298z"/>
+   <path fill="#0d0716" d="M267 161 270 139 284 125 313 125 329 139 332 162 314 167 280 166z"/>
+   <path fill="#eb4273" d="m274 158 2 -16 11 -12 23 -1 13 12 2 17 -9 1 -3 -15 -8 -6 -13 1 -8 6 -2 14z"/>
+   <path fill="#ffdb93" d="M277 142 286 130 312 129 319 136 307 132 290 133z"/>
+   <path fill="#160816" d="M279 159 288 146 312 146 322 161 321 175 279 174z"/>
+   <path fill="#ee9452" d="M286 171 296 150 306 150 315 172 322 178 282 178z"/>
+   <path fill="#ffe2a2" d="m291 172 9 -17 6 14 11 10 -32 2z"/>
+   <path fill="#fcbd53" d="m278 424 39 -4 -10 12 -4 8 -10 1 -4 -10z"/>
+   <path fill="#fff3c1" d="m284 419 30 2 -18 16 1 -9z"/>
+   <path fill="#0f0719" d="m270 445 19 -8 19 -1 18 6 -29 -1z"/>
+   <path fill="#1af5ec" d="m273 449 19 -7 19 1 13 4 -24 -1z"/>
+   <path fill="url(#cut)" d="m137 290 69 -11 35 18 -46 -9zM365 311l93 -9 -39 11 7 -6zM338 383l68 -26 -48 31zM181 220l53 -12 26 17 -34 -10z"/>
+  </g>
+  <use xlink:href="#edge" fill="none" stroke="#fff2cb" stroke-width="3"/>
+  <use xlink:href="#speed" color="#ff2074"/>
+  <use xlink:href="#speed" color="#20f3ea" transform="rotate(180 300 300)"/>
+ </g>
+</svg>

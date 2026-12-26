@@ -1,0 +1,38 @@
+name: Evidence or design question
+description: Track a capability, an observation or a missing state
+title: "[Evidence] "
+labels: [evidence]
+body:
+  - type: markdown
+    attributes:
+      value: Check existing validation issues first. Public reports must omit real names, identifiers and unfiltered logs.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Source
+      options:
+        - Design hypothesis
+        - Browser simulation
+        - Public documentation
+        - Observed in a named WoW Forever build
+    validations:
+      required: true
+  - type: input
+    id: reference
+    attributes:
+      label: Revision, client build or public reference
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: Which player decision depends on this?
+      description: Include map, faction, combat state and a repeatable scenario.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What is known, what remains unknown and how should it fail safely?
+    validations:
+      required: true
