@@ -70,7 +70,7 @@ async function run() {
     assert.equal(await p.textContent('.heatMark strong'),'1');
     assert.equal(await p.textContent('#callSpeech strong'),'HELP Stables! Reinforce now!');
     await gesture('mode',1);
-    assert.equal(await p.locator('.edgeGrip.west').count(),0);
+    assert.equal(await p.locator('.edgeGrip.west:not(.pinned)').count(),1);
     await p.click('.edgeGrip');
     assert.equal(await p.isVisible('#rig'),false);
     const grip=p.locator('.edgeGrip.pinned.west');
@@ -80,6 +80,7 @@ async function run() {
     assert(movedGrip.y<rectGrip.y && movedGrip.x===rectGrip.x);
     await grip.click();
     assert.equal(await p.isVisible('#rig'),true);
+    assert.equal(await p.locator('.edgeGrip.west:not(.pinned)').count(),1);
     await p.click('.launcher',{button:'right'});
     await p.click('[data-do=fieldEditor]');
     assert.equal(await p.locator('#fieldChoice option').count(),25);
@@ -281,6 +282,30 @@ async function run() {
     assert.equal(await phone.innerText('#text'),'EFC in their tunnel!');
     assert.equal(await phone.textContent('#stocks'),'0');
     await phone.close();
+
+    // Move a fresh HUD to the opposite half without disturbing the other exercises.
+    const left=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
+    left.on('pageerror', e=>errors.push(e.message));
+    left.setDefaultTimeout(10000);
+    await left.goto(url+'#AB');
+    await left.click('[data-do="mode"][data-val="1"]');
+    await left.click('.launcher',{button:'right'});
+    await left.click('#sheet [data-do="fieldLock"]');
+    const portrait=await left.locator('.heroStrip .visual').boundingBox();
+    const start=portrait.x+portrait.width/2, y=portrait.y+portrait.height/2;
+    await left.mouse.move(start,y);
+    await left.mouse.down();
+    await left.mouse.move(start-810,y,{steps:12});
+    await left.mouse.up();
+    await left.click('.lockHud');
+    const tab=left.locator('.edgeGrip:not(.west)');
+    const before=await tab.boundingBox();
+    assert(before.x>0 && before.x<720);
+    await tab.click();
+    assert((await left.locator('.edgeGrip.pinned:not(.west)').boundingBox()).x<12);
+    await tab.click();
+    assert.equal((await tab.boundingBox()).x,before.x);
+    await left.close();
     assert.deepEqual(errors,[]);
     console.log(channel,web?'http':'file','OK · Farm, Stables, 0/3/4/5/8s, both factions, hidden launcher, two carrier gestures, hints, four terrains, 21 AV sites, queues 1→4→3, design, mobile and three touch gestures, routes and private K.O.');
   } finally { await browser.close() }

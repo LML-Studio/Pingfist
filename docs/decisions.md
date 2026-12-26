@@ -58,7 +58,7 @@ A compact fist and signal suggest the deliberate gesture. The descriptor prevent
 
 ## Panel and message controls
 
-A folded map should leave the player a predictable way back. Its tab uses the nearer vertical edge and keeps a separate height. Changing that height leaves the expanded layout untouched. The report has a separate lock because moving a large queue report should never disarm the tactical panel.
+The handle and the folded tab share one orientation on each side of the screen. Both face the center so the same shape marks the control before and after a click. Its tab uses the nearer vertical edge and keeps a separate height. Changing that height leaves the expanded layout untouched. The report has a separate lock because moving a large queue report should never disarm the tactical panel.
 
 Message templates belong to a character and language. The editor previews text locally. The caller still owns eligibility, side, quota, confirmation and channel. A changed intent cancels a held press. English remains the reference language for defaults and internal identifiers. The [native checklist](PLAYTEST.md) tracks remaining evidence.
 
