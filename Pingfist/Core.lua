@@ -133,7 +133,7 @@ function P.button(parent,x,y,w,h,txt,tip,click,bg,size)
     b:SetScript("OnClick",function(s,key)
         local p=s.press
         s.press=nil
-        if p and (p.cancelled or p.generation~=P.callGeneration or (s.intent and p.preview~=s.intent(s))
+        if p and (p.cancelled or (s.tactical and p.generation~=P.callGeneration) or (s.intent and p.preview~=s.intent(s))
             or p.locked~=P.db.locked or p.action~=s.action or p.index~=s.index or p.map~=P:CurrentMap() or p.practice~=P:IsPreview()) then return end
         if key~="LeftButton" and not s.right then return end
         if not s.silent then P:Audio("TapA") end

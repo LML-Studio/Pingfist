@@ -1,6 +1,12 @@
-# Pingfist for Forever · 0.1.0-alpha.5
+# Pingfist for Forever · 0.1.0-alpha.6
 
 Test target on Forever 1.60.1.71619, Interface 16001. The [browser storyboard](../storyboard/README.md) remains a simulation. The game build can request real chat messages on deliberate clicks. No chat action occurs on login, opening a panel, joining a queue, entering a battleground or scoring a K.O.
+
+## New controls
+
+[Full field checklist](PLAYTEST.md) · [Map controls](wiki/Arcade-and-Layout.md) · [Call editor](wiki/Controls.md) · [Report sizing](wiki/Queue.md)
+
+The default language follows the client where supported. This guide uses the English defaults. Choose a language in Settings and use `/reload` outside combat. Restart the client after adding the new modules and texture. Check the version under the Pingfist heading.
 
 ## First sign-in and updates
 
@@ -11,7 +17,7 @@ The portrait greets the current character by name on the first quiet sign-in and
 1. Check **Esc → AddOns** for the fist emblem and the searchable pink, purple and blue title. Enable Pingfist. Use **Esc → Options → AddOns → Pingfist** to open its own controls. You can also assign **Toggle Pingfist** under Key Bindings.
 2. Use `/pingfist test AB`. Confirm **PRACTICE / NO CHAT**. At Farm choose **INC**, set **SEND** to 2 and **EXACT** to 12, then **CALL EXACT**. Expect “Farm - 12 incoming, send 2!” in the panel. Enter alone leaves the number field. Shift held when confirming requests two reinforcements. Practice has its own rolling two-in-five-second budget.
 3. Lock the panel and enter `/pingfist ko`. Look at the center of the screen for three seconds and listen on the game's SFX channel. Try `/pingfist config` for motion, K.O. sound, portrait bubble and 3/4/5 s or Off. Turning off the central mark leaves separate sound and bubble preferences intact.
-4. Unlock with the padlock or `/pingfist unlock`. Drag each header and the persistent K.O. separately. Scroll over their handles to resize. `/pingfist lock` saves and dismisses the mark. Fold the tactical panel toward the closest side with its arrow and click the fist tab to reopen. Check positions after a reload and login.
+4. Unlock with the padlock or `/pingfist unlock`. Drag the HUD, settings header and persistent K.O. separately. The report has its own padlock. Scroll over their handles to resize. `/pingfist lock` saves and dismisses the mark. Fold the tactical panel toward the closest side with its arrow and click the fist tab to reopen. Check positions after a reload and login.
 5. `/pingfist reset` restores position, size and lock. `/pingfist icon` toggles the launcher. If the primary command is taken, look for `/pingfistui` or use the native Options page. The launcher toggles the panel on left click and opens preferences on right click.
 
 ## Playtest matrix
@@ -19,6 +25,7 @@ The portrait greets the current character by name on the first quiet sign-in and
 | Mode | Evidence to collect on the actual client |
 | --- | --- |
 | Practice | Try `/pingfist test WSG`, `/pingfist test DS` and `/pingfist test AV`. Hover each icon. At Warsong compare left for their carrier and right to support ours on both ramps, tunnel and ToT. |
+| `/pingfist messages` | Preview, edit and restore tactical lines, faction openings and personal requests. No automatic chat. |
 | `/pingfist stats` | [Four-view report](wiki/Queue.md) outside a match or invitation. Choose a clock and an independent map filter. |
 | `/pingfist stats demo` | Disposable sample results, four simulated queues, invitation rehearsal and manual scorecards. |
 | Queued | Compare elapsed and average wait for one to four queues. The report yields to the invitation. Inspect the session, observed results and available reputations. The history starts with matches observed by this character. |

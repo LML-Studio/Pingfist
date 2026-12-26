@@ -1,5 +1,7 @@
 # Review checklist
 
+[Run the V1 playtest checklist](https://github.com/LML-Studio/Pingfist/blob/main/docs/PLAYTEST.md) · Separate solo checks, native queue observations, consenting team tests and unresolved implementation work.
+
 **Source alpha** · Begin with [the private exercise](First-Call.md). Consult the [eight regression checks](https://github.com/LML-Studio/Pingfist/blob/main/docs/qa.md) before testing. Start with layout locked. A live call may request a real message. For delivery checks, use a consenting test group.
 
 ## Browser rehearsal

@@ -103,7 +103,7 @@ local function picker(board)
     button(b,298,15,30,28,"","Cancel",function() P:CancelCount() end):Glyph("Keys",4,20)
     for i,v in ipairs({"1-2","3-5","5-10","10+"}) do
         local a=button(b,21+(i-1)*79,46,78,40,v,nil,function() commit(v) end,"Key",21)
-        a.silent=true
+        a.silent,a.tactical=true,true
         a:HookScript("OnEnter",function() b.hover=v previewAmount() end)
         a:HookScript("OnLeave",function() b.hover=nil previewAmount() end)
     end
@@ -124,7 +124,8 @@ local function picker(board)
     t:SetScript("OnEscapePressed",function() P:CancelCount() end)
     -- Enter never sends a call while editing the number.
     t:SetScript("OnEnterPressed",function(s) s:ClearFocus() end)
-    button(b,140,131,188,36,"CALL EXACT","1-40 enemies  /  Shift adds 2 allies",function() commit() end,"Hot",17).silent=true
+    local exact=button(b,140,131,188,36,"CALL EXACT","1-40 enemies  /  Shift adds 2 allies",function() commit() end,"Hot",17)
+    exact.silent,exact.tactical=true,true
     b.out=label(b,"",20,170,316,39,15,C.gold)
     b.out:SetWordWrap(true)
     fullLine(b,b.out,20,170,316,39)
@@ -158,7 +159,7 @@ local function row(parent,count)
     local r={}
     for j=1,count do
         local b=button(parent,0,0,22,22,"",actionTip,perform)
-        b.silent=true
+        b.silent,b.tactical=true,true
         b.rawTip=true
         b.intent=actionTip
         b:Glyph("Moves",0,21)
@@ -227,7 +228,7 @@ local function addMap(code)
         local bw=ws and ((node.short=="Berserk" or node.short=="Tunnel") and 40 or 37) or valley and 25 or 84
         local bh=ws and 36 or valley and 25 or 53
         local b=button(pane,x-bw/2,y-bh/2,bw,bh,"",pointTip,onPoint,"Plate",ws and 12 or 14)
-        b.code,b.index,b.right,b.silent=code,i,ws,ws
+        b.code,b.index,b.right,b.silent,b.tactical=code,i,ws,ws,ws
         if ws then
             local sym=spotTypes[node.short]
             if sym then b:Glyph("Keys",sym,19)
@@ -385,7 +386,7 @@ function P:InitBoard()
     for i=1,8 do h.segments[i]=art(h,nil,218+(i-1)*13+(i>4 and 5 or 0),58,11,7) end
     for j,k in ipairs({"heal","dispel"}) do
         local a=icon(9+(j-1)*29,53,4+j,function() return "/say  •  "..(self:Describe(k,1) or L("Chat unavailable.")) end,function() send(k) end,j==1 and "Alive" or "Sky")
-        a.silent=true
+        a.silent,a.tactical=true,true
     end
     art(h,"Plate",72,70,270,23,"BACKGROUND")
     h.score=label(h,"",77,70,260,22,13)

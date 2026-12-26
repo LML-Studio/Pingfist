@@ -1,8 +1,14 @@
-# Pingfist regression checks · 0.1.0-alpha.5
+# Pingfist regression checks · 0.1.0-alpha.6
 
 **Eight cases fixed in the Lua simulation. Native verification is pending.** The [initial alpha](https://github.com/LML-Studio/Pingfist/tree/1711592f4d5fa42cbe26b14f5218bd061cc1ae22) exposed the cases below. Keep the reports open for follow-up on WoW Forever. Never record a simulated send as proof a teammate received anything.
 
 The [storyboard audit](PARITY.md) also names five cases outside those eight checks. The [RC check](roadmap.md) stays separate from normal build checks.
+
+## Controls and localization
+
+The [edge fixture](../tests/alpha/edge.lua) tests both directions and drag cancellation. The [report fixture](../tests/alpha/dashboard.lua) separates the locks, clamps the corner and exercises the first wheel step on constrained screens. The [editor fixture](../tests/alpha/messages.lua) covers 25 templates in seven languages, invalid text, held clicks, overrides, previews and routing. The [locale fixture](../tests/alpha/locales.lua) checks language selection, aliases, fallback, format arguments, all 48 map points and report views.
+
+Offline illustrations use the Lua frame tree, game textures, sample data and local rendering. Barlow is bundled. Simulated Russian, Simplified Chinese and Korean use Arial Bold, Microsoft YaHei and Malgun Gothic respectively. Check the real glyphs, tooltip wrapping, nameplates and input behavior with the [Forever checklist](PLAYTEST.md).
 
 ## How to read the checks
 

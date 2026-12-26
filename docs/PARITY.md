@@ -6,6 +6,10 @@ This compares [storyboard 14](../storyboard/README.md) with [Forever alpha.4 at 
 
 **Queue** · The alpha showed tickets and aggregates in [one panel](media/alpha/LobbyLegacy.png). It omitted the separate views, history chart, minimized ticket clock and scenarios in [`qDraw`, `qGraph` and `qModel`](../storyboard/src/queue.js). See [Queue](wiki/Queue.md) for the current dashboard and its data limits.
 
+## Alpha.6 follow-up
+
+The map now has [edge tabs](media/alpha/Rails.png) and the report has [independent sizing](media/alpha/LobbyEdit.png). [Custom messages](media/alpha/Messages.png) include eight map and faction openings. Countdown visibility, live delivery, unverified keys and the remaining layout gaps stay open. Review the [playtest card](PLAYTEST.md) alongside the historical comparison below.
+
 ## Queue report in alpha.5
 
 The alpha.4 tests checked that a ticket and summary were present. They could pass with no trend, no four-view navigation and no projection control. The tests now open each view and exercise its data and gestures. Keep [the original reference](media/queues.jpg) alongside the [new Lua render](media/alpha/Lobby.png) when reviewing. Neither is evidence of a native run.
@@ -61,6 +65,9 @@ This is the audit snapshot, not a live counter. Use the linked issues to capture
 | [#38 Reconcile portrait reactions, optional effects and K.O. placement](https://github.com/LML-Studio/Pingfist/issues/38) | Design gap or incomplete evidence |
 | [#39 Review all four native statistics views against the storyboard in Forever](https://github.com/LML-Studio/Pingfist/issues/39) | Dashboard implemented, review in Forever |
 | [#40 Check native build, performance, media rights and recovery before RC](https://github.com/LML-Studio/Pingfist/issues/40) | Build and release review |
+| [#41 Edge and report controls](https://github.com/LML-Studio/Pingfist/issues/41) | Native placement, resizing, drag release and persistence |
+| [#42 Editable calls](https://github.com/LML-Studio/Pingfist/issues/42) | Editing, per-character isolation, template dispatch and channel checks |
+| [#43 Seven languages](https://github.com/LML-Studio/Pingfist/issues/43) | Native fonts, translated events, vocabulary and layout |
 
 ## Fix first
 

@@ -1,5 +1,7 @@
 # From first call to first release
 
+[Run the V1 playtest checklist](https://github.com/LML-Studio/Pingfist/blob/main/docs/PLAYTEST.md) · Separate solo checks, native queue observations, consenting team tests and unresolved implementation work.
+
 [Current milestone](https://github.com/LML-Studio/Pingfist/milestone/1) · [Known defects](qa.md) · [Test protocol](validation.md) · [Design brief](product.md)
 
 **Now · native source alpha.** The first playtest contains four maps, private practice, a player-triggered chat route, layout editing, queue reports, pressure and local K.O. feedback. The [browser storyboard](https://lml-studio.github.io/Pingfist/) remains a safe way to explore the wider concept.
