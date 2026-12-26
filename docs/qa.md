@@ -18,7 +18,7 @@ Offline illustrations use the Lua frame tree, game textures, sample data and loc
 | [Queue interactions](../tests/alpha/dashboard.lua) | Four independent tickets, four views, empty and partial data, minimized clock, editable demo, reset confirmation, invitation recovery and no queue or chat requests. | [Actual pacing, art, input and scale on Forever](https://github.com/LML-Studio/Pingfist/issues/39). |
 | [Local history](../tests/alpha/ledger.lua) | Migration, bounded storage, corrections, forecasts and demo isolation. | [Actual coverage, units and timing of native readings](https://github.com/LML-Studio/Pingfist/issues/5). |
 | [Browser checks](../tests/storyboard.cjs) | File and HTTP builds, simulated gestures and rendering of the design. | Native combat behavior or timing. |
-| [Developer kit](../tools/kit.py) | One root, 57 committed runtime files and one public non-vocal cue. Each extracted byte matches its declared input. | Audio routing on a player's system or distribution approval. |
+| [Developer kit](../tools/kit.py) | One root with the reviewed runtime inventory and one public non-vocal cue. The builder compares every entry with its source and prints the final count and SHA-256. | Audio routing on a player's system or distribution approval. |
 | [Field validation](validation.md) | A repeatable protocol with an actual build, faction and scenario. | Pending until someone reports a real run. |
 
 ## What changed and what to check in Forever

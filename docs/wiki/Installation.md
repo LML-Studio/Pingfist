@@ -14,8 +14,11 @@ The first build targets **Forever 1.60.1.71619 · Interface 16001**. It is an ea
 ```sh
 git clone https://github.com/LML-Studio/Pingfist.git
 cd Pingfist
+git rev-parse HEAD
 python tools/kit.py
 ```
+
+These commands build the default branch. For a specific review, run `git switch --detach COMMIT` after cloning in the new folder, replacing `COMMIT` with the full revision under review. Check the output of `git rev-parse HEAD` before building. The ZIP name includes the first eight characters of that revision. Record the printed file count and SHA-256.
 
 Some systems call Python 3 via `python3`. The kit reads committed files only. Its K.O. effect is an original non-vocal sound. A plain source checkout lacks that final media slot. The **K.O. sound** switch reports **N/A** if a playback attempt fails. [Playback checks](https://github.com/LML-Studio/Pingfist/issues/19)
 

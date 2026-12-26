@@ -29,6 +29,8 @@ visit('');
 // Scope the native build to a single named add-on. Pages still builds from storyboard/.
 const toc = read('Pingfist/Pingfist.toc');
 const modules = toc.split(/\r?\n/).filter(x => x && !x.startsWith('#'));
+const loadOrder = read('docs/wiki/Architecture.md').split('## Load order')[1].split('## Browser architecture')[0];
+assert.deepEqual(Array.from(loadOrder.matchAll(/\/Pingfist\/(\w+\.lua)\)/g), m => m[1]), modules, 'Wiki module order differs from TOC');
 assert.deepEqual(modules, ['Language.lua','Locales.lua','ReportLocales.lua','Core.lua','Calls.lua','Messages.lua','Ledger.lua','Signals.lua','Effects.lua','Board.lua','Dashboard.lua','Panels.lua','Integration.lua','Main.lua']);
 const runtime = new Set(['Pingfist/Pingfist.toc', 'Pingfist/Bindings.xml', ...modules.map(f => 'Pingfist/'+f)]);
 for (const file of runtime) assert(names.has(file), file);

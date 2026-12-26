@@ -19,7 +19,7 @@ lua5.1 tests/alpha/run.lua --regressions
 python tools/kit.py
 ```
 
-Both audit and regression modes enforce [the eight cases](docs/qa.md). Audit prints issue numbers for triage. Run the kit command separately. The first checks cover the working tree. The kit reads committed HEAD from Git and verifies all 46 entries, including the public fallback effect. It ignores uncommitted changes and local audio. Keep developer ZIPs outside the client until you explicitly choose to test.
+Both audit and regression modes enforce [the eight cases](docs/qa.md). Audit prints issue numbers for triage. The Lua checks cover the working tree. The kit reads committed HEAD from Git and verifies each archive entry, including the public fallback effect. Record the file count and SHA-256 printed by the builder with your test revision. It ignores uncommitted changes and local audio. Keep developer ZIPs outside the client until you explicitly choose to test.
 
 Record client build, commit, mode, faction and combat state for field evidence. Do not send test messages to unsuspecting players. Never include character names, profile dumps or private audio. Use the [field protocol](docs/validation.md).
 
