@@ -18,7 +18,7 @@ Open `storyboard/dist/offline/index.html` in a modern desktop browser. Keep the 
 
 | Preview | Try this |
 | --- | --- |
-| [Farm](https://lml-studio.github.io/Pingfist/#AB) | INC → Renforts 2 → Annoncer. Check for **Farm — 12 incoming, send 2!** |
+| [Farm](https://lml-studio.github.io/Pingfist/#AB) | INC → Renforts 2 → Annoncer. Check for **Farm - 12 incoming, send 2!** |
 | [Warsong](https://lml-studio.github.io/Pingfist/#WSG) | Hover ToT, then use each mouse button. Change the simulated flag state. |
 | [Darkspear](https://lml-studio.github.io/Pingfist/#DS) | Compare the two bridges with the central crossing. Inspect each flag action. |
 | [Alterac](https://lml-studio.github.io/Pingfist/#AV) | Locate Relief Hut. Try a site by its name and by its symbol. |

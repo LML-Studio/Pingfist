@@ -1,6 +1,6 @@
 # First call · Farm under pressure
 
-Aim for **Farm — 12 incoming, send 2!** The first number describes the threat. The second asks for exactly the help you want.
+Aim for **Farm - 12 incoming, send 2!** The first number describes the threat. The second asks for exactly the help you want.
 
 ## In the client
 
@@ -22,6 +22,6 @@ Open [the Farm exercise](https://lml-studio.github.io/Pingfist/#AB). The review 
 
 ## Repeat with a different decision
 
-Choose Stables, report seven opponents and request one ally. Look for **Stables — 7 incoming, send 1!** Changing all three fields is a stronger check than accepting the sample. [How to compare with typing](https://github.com/LML-Studio/Pingfist/blob/main/docs/validation.md#can-a-teammate-act-on-the-call)
+Choose Stables, report seven opponents and request one ally. Look for **Stables - 7 incoming, send 1!** Changing all three fields is a stronger check than accepting the sample. [How to compare with typing](https://github.com/LML-Studio/Pingfist/blob/main/docs/validation.md#can-a-teammate-act-on-the-call)
 
 **Check PRACTICE / NO CHAT before each drill.** Closing the board or entering a supported battleground ends the current practice session. To leave practice while in a match, use `/pingfist config` → **RETURN TO LIVE MAP**. Before a real call, verify your map, team and the actual game phase. A request to the client never proves another player saw it. [Channels and limits](Controls.md)

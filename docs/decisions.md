@@ -7,7 +7,7 @@
 | Surface | Choice | Status |
 | --- | --- | --- |
 | Brand | **Pingfist** | Chosen by the project owner after the identity review |
-| Display title | **Pingfist — PvP Battlegrounds** | Public working title |
+| Display title | **Pingfist - PvP Battlegrounds** | Public working title |
 | Short description | BG Callouts, Maps & Stats | Helps players find the tool by use case |
 | Repository | [LML-Studio/Pingfist](https://github.com/LML-Studio/Pingfist) | Project home |
 | Install folder and manifest | `Pingfist` and `Pingfist.toc` | Forever, interface 16001 |

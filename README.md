@@ -2,7 +2,7 @@
 
 # Pingfist · PvP Battlegrounds
 
-**“Farm — 12 incoming, send 2!”** Tell your team how many opponents you see and how much help you need. Teammates read a single normal chat line. Only the caller needs Pingfist.
+**“Farm - 12 incoming, send 2!”** Tell your team how many opponents you see and how much help you need. Teammates read a single normal chat line. Only the caller needs Pingfist.
 
 **[Try the map in your browser](https://lml-studio.github.io/Pingfist/#AB)** · [Open the field guide](https://github.com/LML-Studio/Pingfist/wiki) · [Build a test copy](docs/wiki/Installation.md) · [Report a bug](https://github.com/LML-Studio/Pingfist/issues/new/choose)
 
@@ -43,7 +43,7 @@ These are **offline renders** of the Lua layouts with sample data. Select a map 
 
 | For | Start here |
 | --- | --- |
-| Players | [Welcome and setup](docs/wiki/Installation.md) · [Troubleshooting](docs/wiki/Troubleshooting.md) · [Ask a question](https://github.com/LML-Studio/Pingfist/discussions) |
+| Players | [Welcome and setup](docs/wiki/Installation.md) · [Troubleshooting](docs/wiki/Troubleshooting.md) · [Share a battleground idea](https://github.com/LML-Studio/Pingfist/discussions/21) |
 | Testers | [Reproduction ledger](docs/qa.md) · [Field protocol](docs/validation.md) · [First playable milestone](https://github.com/LML-Studio/Pingfist/milestone/1) |
 | Designers | [40 interface studies](https://lml-studio.github.io/Pingfist/#styles) · [Why study 26 won](design/README.md) · [Decisions](docs/decisions.md) · [Storyboard source](storyboard/README.md) |
 | Contributors | [Runtime architecture](docs/wiki/Architecture.md) · [Run the checks](CONTRIBUTING.md) · [Actions](https://github.com/LML-Studio/Pingfist/actions/workflows/storyboard.yml) · [Roadmap](docs/roadmap.md) |

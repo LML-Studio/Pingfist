@@ -1,6 +1,6 @@
 # First native QA pass · 0.1.0-alpha.3
 
-**Scope** — [Eight Lua modules at the first personalized build](https://github.com/LML-Studio/Pingfist/tree/1711592f4d5fa42cbe26b14f5218bd061cc1ae22/Pingfist). The reference client for field checks is WoW Forever 1.60.1.71619, interface 16001. The results below come from offline tests. No player performance or message delivery has been measured.
+**Scope** - [Eight Lua modules at the first personalized build](https://github.com/LML-Studio/Pingfist/tree/1711592f4d5fa42cbe26b14f5218bd061cc1ae22/Pingfist). The reference client for field checks is WoW Forever 1.60.1.71619, interface 16001. The results below come from offline tests. No player performance or message delivery has been measured.
 
 ## How to read the checks
 

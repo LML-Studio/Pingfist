@@ -10,12 +10,12 @@ const qSteps=[0,3000,9000,21000,42000];
 const qFmt=new Intl.NumberFormat('fr-CA');
 const qNum=n=>qFmt.format(n);
 const qDec=(n,d=1)=>n.toLocaleString('fr-CA',{minimumFractionDigits:d,maximumFractionDigits:d});
-const qPct=n=>n==null?'—':qDec(n*100)+' %';
+const qPct=n=>n==null?'N/D':qDec(n*100)+' %';
 const qDur=sec=>sec>=3600?Math.floor(sec/3600)+' h '+String(Math.floor(sec%3600/60)).padStart(2,'0'):Math.floor(sec/60)+' min';
 const qClock=n=>[...(n>=3600?[Math.floor(n/3600)]:[]),Math.floor(n%3600/60),n%60].map(i=>String(i).padStart(2,'0')).join(':');
 const qSum=(a,key)=>a.reduce((s,e)=>s+e[key],0);
 const qRate=(n,d)=>d?n/d:null;
-const qRatio=(k,d)=>d?qDec(k/d,2):k?'Sans mort':'—';
+const qRatio=(k,d)=>d?qDec(k/d,2):k?'Sans mort':'N/D';
 const qBadge='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 16v-5h2v5zM11 16V4h2v12zM17 16V8h2v8z"/></svg>';
 const qCup='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v6a6 6 0 0 1-12 0zM6 5H2q0 7 5 7m11-7h4q0 7-5 7M12 15v5M7 21h10"/></svg>';
 const qButton=(act,val,body,on=false,desc='',attrs='')=>`<button type="button" data-q="${act}" data-i="${val}" class="${on?'qOn':''}" ${desc?attr(desc):''} ${attrs}>${body}</button>`;
@@ -109,7 +109,7 @@ qBoard.addEventListener('cancel',e=>{
 });
 function qTimes(entry){
  const id=entry===qSession?'id="qElapsed"':'';
- const avg=entry.avg==null?'<span aria-label="Indisponible">—</span>':qClock(entry.avg);
+ const avg=entry.avg==null?'<span aria-label="Indisponible">N/D</span>':qClock(entry.avg);
  return `<div class="qTiming" id="qTimes${entry.map}"><div><small>Attente</small><strong ${id} data-clock="${entry.map}">${qElapsed(entry)}</strong></div><div><small>Moyenne</small><strong>${avg}</strong></div></div>`
 }
 function qTicket(entry){
@@ -140,7 +140,7 @@ function qToggleChooser(open){
 }
 function qFoot(){
  const multi=qQueues.size>1;
- const note=Array.from(qQueues.values()).some(e=>e.avg==null)?multi?'— indique une moyenne indisponible.':'Moyenne de file indisponible.':'La moyenne ne prédit pas le départ.';
+ const note=Array.from(qQueues.values()).some(e=>e.avg==null)?multi?'N/D indique une moyenne indisponible.':'Moyenne de file indisponible.':'La moyenne ne prédit pas le départ.';
  const label='Simuler l’invitation'+(multi?' · '+ids[qSession.map]:'')+' '+svg('arrow');
  return `<div class="qFoot"><small>${svg('time')}Exemples fictifs · ${note}</small><div>${qButton('log',0,'+ Bilan simulé')+qButton('invite',0,label,false,multi?'Simuler l’invitation · '+names[qSession.map]:'')}</div></div>`
 }
@@ -181,7 +181,7 @@ function qRadar(s){
  <circle cx="60" cy="60" r="46" fill="none" stroke="#82789f" stroke-width="12" pathLength="100" stroke-dasharray="${100*(s.t+s.w)/(s.n||1)} 100" transform="rotate(-90 60 60)"/>
  <circle class="qScore" cx="60" cy="60" r="46" fill="none" stroke="#49f3dd" stroke-width="12" pathLength="100" stroke-dasharray="${part} 100" transform="rotate(-90 60 60)"/>
  <circle cx="60" cy="60" r="54" fill="none" stroke="#fffbe1" stroke-opacity=".55" stroke-width="2" pathLength="100" stroke-dasharray=".35 2.15"/>
- </svg><div><strong>${s.wr==null?'—':qDec(part)+'<em>%</em>'}</strong><small>Victoires</small></div></div>`
+ </svg><div><strong>${s.wr==null?'N/D':qDec(part)+'<em>%</em>'}</strong><small>Victoires</small></div></div>`
 }
 function qSplit(s){return `<div class="qSplit" aria-hidden="true"><i style="width:${100*s.w/(s.n||1)}%"></i><b style="width:${100*s.l/(s.n||1)}%"></b></div>`}
 function qFilterList(){
@@ -232,7 +232,7 @@ function qSessionView(){
  const list=qRows(qFilter,true),a=qStats(list);
  return `<section class="qPane qSessionView">${qHeading('Session en cours',qFilterList())}
  <div class="qMosaic">${qCaption('Matchs',a.n)+qCaption('Victoires',a.w,'win')+qCaption('Défaites',a.l,'loss')+qCaption('Taux de vict.',qPct(a.wr))+qCaption('KO',a.k)+qCaption('Morts',a.d)+qCaption('K/D',a.kd,'gold')}</div>
- <div class="qRibbon">${qCaption('Victoires honorables',a.hk)+qCaption('Honneur',a.honor)+qCaption('Honneur / h de BG',a.mins?Math.round(a.honor*60/a.mins):'—')+qCaption('Réputation',qNum(a.rep)+' pts')+qCaption('Temps en BG',qDur(a.mins*60))+qCaption('Victoires de suite',a.streak)}</div>
+ <div class="qRibbon">${qCaption('Victoires honorables',a.hk)+qCaption('Honneur',a.honor)+qCaption('Honneur / h de BG',a.mins?Math.round(a.honor*60/a.mins):'N/D')+qCaption('Réputation',qNum(a.rep)+' pts')+qCaption('Temps en BG',qDur(a.mins*60))+qCaption('Victoires de suite',a.streak)}</div>
  <div class="qSub"><b>Le plus récent en premier</b><span>${a.t?a.t+' nul(s) · ':''}KO = coups décisifs personnels</span></div>
  ${list.length?`<div class="qTable" tabindex="0" aria-label="Matchs de cette session"><table><thead><tr>${['Terrain','Résultat','KO','Morts','K/D','VH','Honneur','Réput.','Durée'].map(t=>'<th>'+t+'</th>').join('')}</tr></thead><tbody>
  ${list.reverse().map(r=>`<tr><th>${face(r.map)}${names[r.map]}</th><td class="${['loss','win',''][r.result]}">${qVs[r.result]}</td><td>${r.k}</td><td>${r.d}</td><td>${qRatio(r.k,r.d)}</td><td>${r.hk}</td><td>${qNum(r.honor)}</td><td>+${qNum(r.rep)}</td><td>${qDur(r.minutes*60)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="qEmpty">Aucun match terminé dans cette sélection. Ajoute un bilan simulé ou change de filtre.</p>'}
@@ -247,8 +247,8 @@ function qRecords(){
   const max=Math.max(0,...a.map(r=>r.k));
   const clean=a.filter(r=>!r.d&&r.k).sort((a,b)=>b.k-a.k)[0];
   return `<div class="qCard"><div class="qPortrait">${face(i)}<div>${qCup}<small>${s.n} matchs</small></div></div><h4>${name}</h4>
-  <div class="qBest"><small>Meilleur K/D</small><strong>${ratio?qRatio(ratio.k,ratio.d):'—'}</strong><span>${ratio?ratio.k+' KO / '+ratio.d+' mort'+(ratio.d===1?'':'s'):'Sans donnée'}</span></div>
-  ${[['Record de KO',max],['Sans mourir',clean?clean.k+' KO':'—'],['K/D global',s.kd],['Série de victoires',s.best],['Honneur en un BG',qNum(Math.max(...a.map(r=>r.honor),0))]].map(([t,n])=>`<div class="qFact"><span>${t}</span><b>${n}</b></div>`).join('')}</div>`
+  <div class="qBest"><small>Meilleur K/D</small><strong>${ratio?qRatio(ratio.k,ratio.d):'N/D'}</strong><span>${ratio?ratio.k+' KO / '+ratio.d+' mort'+(ratio.d===1?'':'s'):'Sans donnée'}</span></div>
+  ${[['Record de KO',max],['Sans mourir',clean?clean.k+' KO':'N/D'],['K/D global',s.kd],['Série de victoires',s.best],['Honneur en un BG',qNum(Math.max(...a.map(r=>r.honor),0))]].map(([t,n])=>`<div class="qFact"><span>${t}</span><b>${n}</b></div>`).join('')}</div>`
  }).join('')}</div>
  <p class="qNote">Meilleur K/D sur un match avec au moins une mort. Les matchs sans mort ont leur propre record. Le K/D global divise le total de KO par le total des morts.</p></section>`
 }
@@ -268,7 +268,7 @@ function qTrack(i,s){
 function qRepStrip(i){
  const s=qRepInfo(i);
  return `<div class="qSeal">${move(2)}<div><small>${qRanks[s.rank]} · ${ids[i]}</small><b>${s.toGo?'Exalté':'Exalté !'}</b></div></div>${qTrack(i,s)}
- ${qCaption('Points restants',s.toGo)}${qCaption('Matchs estimés',s.mixed??'—','gold')}${qButton('detail',i,'Projection '+svg('arrow'))}`
+ ${qCaption('Points restants',s.toGo)}${qCaption('Matchs estimés',s.mixed??'N/D','gold')}${qButton('detail',i,'Projection '+svg('arrow'))}`
 }
 function qModel(i,s){
  const target=qGoal??Math.round(s.rate*100);
@@ -288,7 +288,7 @@ function qReputation(){
  }).join('')}</section>
  <section class="qPane qRepDetails">${qHeading('Cap sur Exalté',qPill(ids[i]))}
  ${qTrack(i,s)}<div class="qSub"><span>${progress}</span><b>${qNum(s.toGo)} pts restants</b></div>
- ${s.toGo?`<div class="qScenarios">${[['Victoires seules',s.v,s.gainV,'win'],['Rythme observé',s.mixed,s.gain,'gold'],['Défaites seules',s.d,s.gainD,'loss']].map(([t,g,n,c])=>`<div class="${c}"><small>${t}</small><strong>${g==null?'—':'≈ '+qNum(g)}</strong><span>${n==null?'Sans donnée':qDec(n)+' pts / BG'}</span></div>`).join('')}</div>
+ ${s.toGo?`<div class="qScenarios">${[['Victoires seules',s.v,s.gainV,'win'],['Rythme observé',s.mixed,s.gain,'gold'],['Défaites seules',s.d,s.gainD,'loss']].map(([t,g,n,c])=>`<div class="${c}"><small>${t}</small><strong>${g==null?'N/D':'≈ '+qNum(g)}</strong><span>${n==null?'Sans donnée':qDec(n)+' pts / BG'}</span></div>`).join('')}</div>
  <div class="qModel"><label for="qForecast">Si je gagne <output id="qTarget">${qGoal??Math.round(s.rate*100)} %</output> des matchs décisifs</label>
  <input type="range" id="qForecast" min="0" max="100" value="${qGoal??Math.round(s.rate*100)}">
  <div id="qPrediction" aria-live="polite">${qModel(i,s)}</div></div>`:'<div class="qAchieved">'+qCup+'<b>Exalté !</b><span>Objectif atteint · 0 match restant</span></div>'}
