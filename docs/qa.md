@@ -1,17 +1,23 @@
-# Pingfist regression checks · 0.1.0-alpha.7
+# Pingfist regression checks · 0.1.0-alpha.8
 
 **Thirteen cases fixed in the Lua simulation. Native verification is pending.** The [initial alpha](https://github.com/LML-Studio/Pingfist/tree/1711592f4d5fa42cbe26b14f5218bd061cc1ae22) exposed the first eight cases below. The [review register](V1-REVIEW.md) assigns outstanding field checks to an open review. Never record a simulated send as proof a teammate received anything.
 
 The [storyboard audit](PARITY.md) also names five cases outside those eight checks. The [RC check](roadmap.md) stays separate from normal build checks.
 
-## Five new fixes and feature coverage
+## Speaking portraits and match totals
+
+- [Speech fixtures](../tests/alpha/speech8.lua) compare the outgoing payload with the bubble, including custom calls, seven languages, long text, rejected inputs, an overlapping K.O., layout changes and reduced motion. Chat destinations are stubs.
+- [Match fixtures](../tests/alpha/heat8.lua) separate test and live totals, reconcile the scorecard, reject duplicate victims and verify five, ten, rest, folding, deaths and resets on consecutive matches.
+- [Original cel source](../tools/portrait-art.cjs) draws the expression and badge sheets. The repository check verifies shape, texture encoding and distinct, nonempty cels. Check the actual frame rate, fonts and battle events in [Forever](PLAYTEST.md).
+
+## Five earlier fixes and feature coverage
 
 - [Phase, pressure and scores](../tests/alpha/readings7.lua) checks missing phase, stale countdowns, late entry, end transitions and the loss of a stable forecast.
 - [Tactical input](../tests/alpha/tactics7.lua) checks invalid shortcuts, expired prompts, charge feedback, heading, counts, two factions and seven languages.
 - [Field controls](../tests/alpha/field7.lua) checks openings, selection, siege reordering, pickup expiry, separation from shortcut rows, keyboard safety and opacity.
 - [Arcade](../tests/alpha/arcade7.lua) checks interruption without lost streak, isolated practice, mute and priority, placement and motion.
 
-The default suite runs all four files. The two separate regression modes replay the original eight cases and the [five new cases](../tests/alpha/recovery.lua). The [verification register](V1-REVIEW.md) maps each result to a remaining review.
+The default suite includes both new fixtures and all four earlier feature files. The two separate regression modes replay the original eight cases and the [five new cases](../tests/alpha/recovery.lua). The [verification register](V1-REVIEW.md) maps each result to a remaining review.
 
 ## Controls and localization
 

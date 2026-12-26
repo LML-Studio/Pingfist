@@ -20,6 +20,7 @@ local function titleCase(name)
     return initial(name)
 end
 P.PlaceTitle=titleCase
+local compactRussian={WSG="ПЕСНЯ ВОЙНЫ",AV="АЛЬТЕРАК",DS="ЧЕРНОЕ КОПЬЕ",AB="АРАТИ"}
 local function upper(s) return P.locale=="enUS" and s:upper() or s end
 local start={WSG=6,AB=5,DS=5,AV=17}
 local buttons={
@@ -49,6 +50,8 @@ end
 local function clock(s) return ("%d:%02d"):format(math.floor(math.ceil(s)/60),math.ceil(s)%60) end
 local function display(line,source)
     local h=P.board
+    local tile=h.hover and 4 or h.receipt and h.receipt.icon or 4
+    if h.voiceIndex~=tile then P.tile(h.voice,"Heat",tile) h.voiceIndex=tile end
     h.message:SetText(line)
     fit(h.source,source)
 end
@@ -56,6 +59,7 @@ function P:Feedback(line,kind,raw)
     local h=self.board
     h.hover,h.hoverKey=nil,nil
     h.receipt={line=raw and line or L(line),source=kind or (self:IsPreview() and "PRACTICE  /  NO CHAT" or self:CurrentMap())}
+    h.receipt.icon=raw and 5 or kind=="CHECK" and 6 or 4
     display(h.receipt.line,h.receipt.source)
 end
 function P:PreviewBoardIntent(b,key)
@@ -98,7 +102,6 @@ local function resetBudget()
     local n,wait,nextCharge=P:Budget()
     P:ChargeFX(n)
     local seconds=math.ceil(wait*10)/10
-    h.stock:SetText(n>0 and ("x"..n) or L("%.1fs"):format(seconds))
     if h.receipt and h.receipt.budget then
         if n>0 then
             guidance(true)
@@ -109,7 +112,7 @@ local function resetBudget()
     end
     if P.recover then P.recover:Cancel() P.recover=nil end
     if n==2 or not h:IsShown() then return end
-    P.recover=C_Timer.NewTimer(math.max(.01,n==0 and math.min(.1,wait) or nextCharge),function()
+    P.recover=C_Timer.NewTimer(math.max(.01,n==0 and h.receipt and h.receipt.budget and math.min(.1,wait) or nextCharge),function()
         P.recover=nil
         if h:IsShown() then resetBudget() end
     end)
@@ -117,7 +120,7 @@ end
 function P:SendBoardCall(action,index,count,extra,owner)
     if not P.db.locked or not P.board:IsShown() then return end
     P:CancelCount()
-    P:InterruptKO()
+    P:InterruptKO(true)
     local h=P.board
     local ok,text,where,notice=P:Call(action,index,count,extra,owner)
     if not ok and owner then P:Refresh() end
@@ -141,6 +144,7 @@ function P:SendBoardCall(action,index,count,extra,owner)
             P:Refresh()
         end
     end
+    if ok then P:SpeakCall(text,where,where=="PREVIEW") end
     P:CallCue(action,ok)
     resetBudget()
     return ok,text,where
@@ -274,7 +278,7 @@ local function perform(b)
     if not ok then P:Refresh() P:Feedback(owner,"CHECK") return end
     P:CancelConfirm()
     P:ClearBoardIntent()
-    P:InterruptKO()
+    P:InterruptKO(true)
     if P.readings then P.readings:Hide() end
     local q=P.picker
     q.map,q.selected,q.extra,q.demo=b.code,i,0,P:IsPreview()
@@ -496,6 +500,7 @@ function P:Refresh()
         self:CancelConfirm()
         self:CancelCount()
         self:ClearSightings()
+        self:ClearSpeech()
         h.horde,h.teamKnown,h.phase,h.practice=self.horde,self.teamKnown,phase,practice
         guidance()
     end
@@ -508,8 +513,12 @@ function P:Refresh()
     validateCount()
     local counting=code=="WSG" and refreshCarriers(h,pane,phase)
     for key,f in pairs(h.maps) do f:SetShown(code==key) end
+    self:UpdateHeat()
     self.tile(h.portrait,code..(self.horde and "H" or "A"))
     fit(h.map,self.mapNames[code]:upper())
+    if h.map.GetUnboundedStringWidth and h.map:GetUnboundedStringWidth()>h.map:GetWidth() then
+        fit(h.map,self.locale=="ruRU" and compactRussian[code] or code,true)
+    end
     local site=self.nodes[code][self.chosen]
     local title=self:NodeName(self.chosen)
     if P.locale=="enUS" and #title>15 then title=site.short end
@@ -563,20 +572,21 @@ function P:InitBoard()
     h.maps={}
     art(h,"Portrait",1,6,354,67,"BACKGROUND")
     h.portrait=art(h,"ABA",6,-3,70,70)
-    h.map=label(h,"",80,16,153,15,13,C.gold,"LEFT")
-    h.place=label(h,"",80,29,145,26,18,C.paper,"LEFT")
+    self:InitReactions(h)
+    h.map=label(h,"",80,16,119,15,13,C.gold,"LEFT")
+    h.place=label(h,"",80,29,113,26,18,C.paper,"LEFT")
     h.grip=CreateFrame("Frame",nil,h)
-    at(h.grip,3,1,225,67)
+    at(h.grip,3,1,247,67)
     self:Grip(h,h.grip)
     local function icon(x,y,tile,tip,fn,skin)
         local a=button(h,x,y,28,28,"",tip,fn,skin or "Plate")
         return a:Glyph("Keys",tile,19)
     end
     -- The fold follows the inside edge. Keep the header clear for dragging.
-    h.lock=button(h,235,17,33,34,"",function() return P.db.locked and "Unlock HUD and K.O." or "Lock layout" end,
-        function() P:SetLocked(not P.db.locked) end,false):Glyph("Edge",0,32)
-    h.gear=button(h,272,17,33,34,"","Settings",function() P:Config() end,false):Glyph("Edge",2,32)
-    h.close=button(h,310,14,34,36,"","Hide panel",function() P:Close() end,false):Glyph("Edge",3,33)
+    h.lock=button(h,251,17,30,34,"",function() return P.db.locked and "Unlock HUD and K.O." or "Lock layout" end,
+        function() P:SetLocked(not P.db.locked) end,false):Glyph("Edge",0,29)
+    h.gear=button(h,282,17,30,34,"","Settings",function() P:Config() end,false):Glyph("Edge",2,29)
+    h.close=button(h,313,14,33,36,"","Hide panel",function() P:Close() end,false):Glyph("Edge",3,33)
     h.fold=button(h,-26,231,28,74,"","Collapse to screen edge",function() P:Collapse(true) end,false)
     h.fold.skin:Show()
     h.near=label(h,"",80,54,135,16,12,C.ice,"LEFT")
@@ -602,7 +612,8 @@ function P:InitBoard()
     h.message=label(h,"",19,514,284,27,14,C.paper,"LEFT")
     h.message:SetWordWrap(true)
     fullLine(h,h.message,19,514,277,27)
-    h.stock=label(h,"",298,502,42,31,18,C.gold)
+    h.voice=art(h,"Heat",304,505,29,29)
+    self.tile(h.voice,"Heat",4)
     picker(h)
     h:SetScript("OnShow",function(s) s:RegisterEvent("MODIFIER_STATE_CHANGED") end)
     h:SetScript("OnEvent",function(s)
@@ -614,7 +625,7 @@ function P:InitBoard()
         P:CancelConfirm()
         P:CancelCount()
         if P.HideBoardExtras then P:HideBoardExtras(h) end
-        if P.balloon then P.balloon:Hide() end
+        P:ClearSpeech()
         if h.counting then h.counting:Cancel() h.counting=nil end
         if P.recover then P.recover:Cancel() P.recover=nil end
     end)
@@ -708,6 +719,7 @@ function P:Close()
     self.board:Hide()
     self.dock:Hide()
     self.demo=nil
+    self.practiceKills=0
     self.drawn=nil
 end
 function P:Toggle()
@@ -729,6 +741,7 @@ function P:Preview(code)
     if not self.nodes[code] then return end
     self:CancelConfirm()
     self:ClearEffects()
+    self.practiceKills=0
     self.demo=code
     self.drawn=nil
     if self.db.locked then self:Open() else self:SetLocked(true) end

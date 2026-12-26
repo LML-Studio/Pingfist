@@ -27,6 +27,18 @@ Open `/pingfist mix`. Choose **Off**, **Soft** or **Full** for interface sounds,
 
 ## Private reactions
 
+![Private Farm call and the first, fifth and tenth practice K.O., rendered offline](../media/alpha/Reactions.png)
+
+[Watch one call and ten practice K.O.s](../media/alpha/Pingfist-reactions.gif)
+
+**Call once.** The portrait repeats the exact line from the board, including customized text and requests for local help. Practice remains private. During a match, the bubble shows a local request. Only a teammate can confirm receipt. A pending confirmation, hover, rejected input or blocked call cannot speak. The newest valid line wins, even during a K.O.
+
+**Count the whole match.** The K.O. badge beside the lock shows the player's personal tally. It replaces the old call counter. From one through four, watch the blue pulse. At five the digits grow and turn gold. At ten the badge ignites. Flames settle to a still emblem after each burst. Death and a broken combo leave this tally intact. Completion or leaving the match clears it.
+
+A readable scorecard for your character and side can restore a mid-match count. The scoreboard and direct observations are reconciled without adding both totals. A score update on its own never plays a voice or invents a combo. When the game hides data the tally can lag or be incomplete.
+
+**Try it privately.** Lock the board, enter `/pingfist test AB`, call Help and run `/pingfist ko` while the bubble is visible. Repeat the K.O. test until ten. Restart the practice map to reset. Using the test during a real match cannot add a point. **Less motion** keeps the text and count still. Turning off **Impacts** disables the mouth animation and badge pulse. **Comic bubble** controls the speech itself.
+
 Run `/pingfist ko` while locked. The central mark lasts **3 seconds** by default. Choose 4, 5 or Off under **CENTRAL K.O.** Switch the comic bubble, sounds and K.O. cue separately. **Less motion** reduces movement. Disabling the central mark alone keeps the other choices available.
 
 ![K.O. centered on the screen independently of the illustrated map](../media/alpha/Impact.jpg)

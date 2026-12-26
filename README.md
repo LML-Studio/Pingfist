@@ -6,7 +6,7 @@
 
 **[Try the map in your browser](https://lml-studio.github.io/Pingfist/#AB)** · [Open the field guide](https://github.com/LML-Studio/Pingfist/wiki) · [Build a test copy](docs/wiki/Installation.md) · [Report a bug](https://github.com/LML-Studio/Pingfist/issues/new/choose)
 
-> **WoW Forever · 0.1.0-alpha.7 · testing in progress.** Start in **PRACTICE / NO CHAT**. The [Lua add-on](Pingfist/Pingfist.toc) waits for an active match before ordinary calls. A countdown alone cannot open chat. During preparation you can choose to send an opening. No public game release yet.
+> **WoW Forever · 0.1.0-alpha.8 · testing in progress.** Start in **PRACTICE / NO CHAT**. The [Lua add-on](Pingfist/Pingfist.toc) waits for an active match before ordinary calls. A countdown alone cannot open chat. During preparation you can choose to send an opening. No public game release yet.
 
 [![Three practice frames. Select Farm, choose two defenders and twelve opponents, then check the private result.](docs/media/alpha/first-call.jpg)](docs/wiki/First-Call.md)
 
@@ -17,6 +17,14 @@
 3. Read the result. Try Stables with seven opponents and one reinforcement. When using a range, set reinforcements first. A range commits immediately.
 
 [Inspect the number picker](docs/media/alpha/Count.png) · [Watch the browser walkthrough](docs/media/farm-call.gif) · [Learn the controls](docs/wiki/Controls.md)
+
+## Your hero speaks up
+
+[![Practice at Farm followed by K.O. counts of one, five and ten in the simulated game panel.](docs/media/alpha/Reactions.png)](docs/wiki/Arcade-and-Layout.md)
+
+Your hero repeats the exact call in a private bubble. No extra chat line. If you score a K.O. while the call is visible, the tactical text stays in place. The counter grows at **5** and catches fire at **10**. It lasts for the battleground, even after a short combo ends.
+
+[Watch the portrait and counter](docs/media/alpha/Pingfist-reactions.gif) · In **PRACTICE**, try `/pingfist ko` ten times to see the progression. Practice never adds to your record. [How to test](docs/PLAYTEST.md) · [Motion settings](docs/wiki/Arcade-and-Layout.md)
 
 ## Four maps, four decisions
 

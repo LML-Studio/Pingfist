@@ -20,7 +20,7 @@ local function noCount()
     assert(not q:IsVisible() and q.input:GetText()=="" and q.out:GetText()=="" and not q.extra)
 end
 local function checkWait(n)
-    assert(P:Budget()==n and h.stock:GetText()=="x"..n,h.stock:GetText())
+    assert(P:Budget()==n and h.heat.number:GetText()=="0")
     assert(not h.message:GetText():find("Ready in",1,true),h.message:GetText())
 end
 
@@ -38,7 +38,7 @@ advance(3)
 press(help)
 press(help)
 advance(1)
-assert(h.message:GetText()=="Ready in 1.0s" and h.stock:GetText()=="1.0s")
+assert(h.message:GetText()=="Ready in 1.0s" and h.heat.number:GetText()=="0")
 advance(1)
 checkWait(1)
 press(help)

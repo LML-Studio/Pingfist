@@ -31,7 +31,7 @@ def build():
     version = re.search(r"^## Version: ([\w.-]+)$", toc, re.M)[1]
     modules = re.findall(r"^\w+\.lua$", toc, re.M)
     require(len(modules) == 16, "Review module inventory")
-    textures = "Alive Edge Call Hot KO0 KO1 KO2 Key Keys Logo Moves Plate Portrait Sites Sky".split()
+    textures = "Alive Edge Call Hot KO0 KO1 KO2 Key Keys Logo Moves Plate Portrait Sites Sky Speech Heat".split()
     textures.extend("Dash" + part for part in "Frame Pane Tab Selected Flash Gauge Ring Glyphs Slices Heroes".split())
     textures.extend(code + faction for code in ("AB", "AV", "DS", "WSG") for faction in ("", "A", "H"))
     sounds = "Blocked Call Cleanse Mend Shield TapA TapB TapC Focus Double Surge".split()

@@ -342,12 +342,12 @@ function P:InitBoardExtras(h)
     self.field=buildPanel(h)
     if self.readings then self.readings:HookScript("OnShow",function() self.field:Hide() self:ClearFocusAction() end) end
     -- The title remains a drag surface when editing the layout.
-    h.index=button(h,75,12,154,40,"","Map index",function()
+    h.index=button(h,75,12,130,40,"","Map index",function()
         if P.field:IsShown() then P.field:Hide() else P:ShowField() end
     end,false)
-    h.index.arrow=label(h.index,">",146,9,13,21,17,C.gold)
-    at(h.place,80,29,136,26)
-    at(h.map,80,16,142,15)
+    h.index.arrow=label(h.index,">",115,9,12,21,17,C.gold)
+    at(h.place,80,29,109,26)
+    at(h.map,80,16,109,15)
     self.picker:HookScript("OnShow",function() self.field:Hide() end)
 end
 function P:HideBoardExtras(h)

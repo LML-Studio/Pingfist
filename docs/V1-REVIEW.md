@@ -1,6 +1,6 @@
 # Pingfist V1 verification register
 
-**Forever alpha.7** · [Live issue list](https://github.com/LML-Studio/Pingfist/issues?q=is%3Aissue%20is%3Aopen) · [In-game checklist](PLAYTEST.md) · [Run tests](qa.md) · [Storyboard](../storyboard/README.md)
+**Forever alpha.8** · [Live issue list](https://github.com/LML-Studio/Pingfist/issues?q=is%3Aissue%20is%3Aopen) · [In-game checklist](PLAYTEST.md) · [Run tests](qa.md) · [Storyboard](../storyboard/README.md)
 
 The original 35 reports included 13 defects. Eight fixes from earlier builds have been replayed. Five are new fixes in this build. The other reports cover feature work, reviews, evidence and a protected-action decision. This register preserves all 35 links. A closed implementation report means that its reproducer passed in the stated environment. The field check stays with its linked owner.
 
@@ -12,7 +12,7 @@ The original 35 reports included 13 defects. Eight fixes from earlier builds hav
 | [#4](https://github.com/LML-Studio/Pingfist/issues/4) Solo controls | [#6](https://github.com/LML-Studio/Pingfist/issues/6), [#17](https://github.com/LML-Studio/Pingfist/issues/17), [#18](https://github.com/LML-Studio/Pingfist/issues/18), [#36](https://github.com/LML-Studio/Pingfist/issues/36), [#41](https://github.com/LML-Studio/Pingfist/issues/41) | Verify launcher, guide, compact controls, keyboard and layout recovery |
 | [#5](https://github.com/LML-Studio/Pingfist/issues/5) Queues and scoring | [#15](https://github.com/LML-Studio/Pingfist/issues/15), [#16](https://github.com/LML-Studio/Pingfist/issues/16), [#34](https://github.com/LML-Studio/Pingfist/issues/34), [#39](https://github.com/LML-Studio/Pingfist/issues/39) | Verify the four report views, invitation recovery and observed match scores |
 | [#30](https://github.com/LML-Studio/Pingfist/issues/30) Protected input | Separate decision | Qualify safe individual carrier targeting before enabling either target |
-| [#40](https://github.com/LML-Studio/Pingfist/issues/40) Performance and release | [#19](https://github.com/LML-Studio/Pingfist/issues/19), [#27](https://github.com/LML-Studio/Pingfist/issues/27), [#37](https://github.com/LML-Studio/Pingfist/issues/37), [#38](https://github.com/LML-Studio/Pingfist/issues/38) | Check native performance, K.O. attribution, audio, rights and recovery before RC |
+| [#40](https://github.com/LML-Studio/Pingfist/issues/40) Performance and release | [#19](https://github.com/LML-Studio/Pingfist/issues/19), [#27](https://github.com/LML-Studio/Pingfist/issues/27), [#37](https://github.com/LML-Studio/Pingfist/issues/37), [#38](https://github.com/LML-Studio/Pingfist/issues/38) | Check personal credit, portrait speech, per-match totals, animation cost, audio, rights and recovery. See [private reaction checks](PLAYTEST.md). |
 | [#43](https://github.com/LML-Studio/Pingfist/issues/43) Languages | Separate decision | Qualify seven interface languages, native fonts and localized battleground signals |
 
 ## What a player can try now

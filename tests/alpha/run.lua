@@ -50,7 +50,7 @@ if not mode then
     unit("signals.lua", "Signals.lua")
     local env, ui = client()
     chunk(env, tests .. "hud.lua")(ui, version)
-    for _, suite in ipairs({"ledger", "dashboard", "edge", "messages", "readings7", "field7", "tactics7", "arcade7"}) do
+    for _, suite in ipairs({"ledger", "dashboard", "edge", "messages", "readings7", "field7", "tactics7", "arcade7", "speech8", "heat8"}) do
         local fresh, view = client()
         chunk(fresh, tests .. suite .. ".lua")(view)
     end

@@ -2,6 +2,10 @@
 
 ## Native alpha · WoW Forever
 
+- **0.1.0-alpha.8** · The portrait speaks your actual call in a private bubble. The eight heroes have separate mouth poses for calls and K.O.s. A tactical line stays readable through a simultaneous K.O.
+- Count personal killing blows in the map header. Hit five for a larger gold badge and ten for flames. The tally resets per battleground and stays separate from short combos, chat limits and practice.
+- Restart Forever for both new texture sheets. [Try the reactions](docs/wiki/Arcade-and-Layout.md) · [Check the match tally](docs/PLAYTEST.md).
+
 - **0.1.0-alpha.7** · Confirm the actual start before ordinary calls. Cancel stale counts and expired carrier confirmations, retire spent cooldown messages and preserve the live K.O. chain through a tactical interruption.
 - Select objectives by name, inspect Alterac sieges and keep independent local pickup notes. Read the score and nearby samples separately. Edit faction openings from the map and distinguish where a carrier is from where they are heading.
 - Set HUD width and opacity, assign optional keys and mix twelve cues. [Controls](docs/wiki/Controls.md) · [Evidence for all 35 reports](docs/V1-REVIEW.md) · [Forever checks](docs/PLAYTEST.md). Restart Forever to load the new modules, bindings and sound files.

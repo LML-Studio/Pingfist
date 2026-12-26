@@ -190,10 +190,18 @@ end
 
 -- One compact, account-wide introduction. Opening a guide never sends a call.
 -- Keep exactly three release highlights. The tutorial is independent of them.
+P.RegisterTranslations{
+    ["Hear me out!"]={"Écoute !","¡Oye!","Внимание!","Aufgepasst!","听我说！","주목!"},
+    ["Your calls in a private bubble."]={"Tes appels dans ta bulle privée.","Tus avisos en una burbuja privada.","Реплики видны только тебе.","Deine Rufe in deiner Sprechblase.","私密气泡显示你的喊话。","나만 보는 말풍선에 알림 표시."},
+    ["Game face"]={"En action","A la carga","Боевой дух","Kampfgeist","战斗表情","전투 표정"},
+    ["Your hero reacts to calls and K.O.s."]={"Ton héros réagit aux appels et K.O.","Tu héroe reacciona a avisos y K.O.","Реакции на сигналы и нокауты.","Helden reagieren auf Rufe und K.O.s.","英雄会回应喊话和击倒。","신호와 결정타에 영웅이 반응합니다."},
+    ["Match K.O.s"]={"K.O. du match","K.O. por partida","За матч","K.O. im Match","本场击倒","전장 결정타"},
+    ["Power up at 5. Flames at 10!"]={"Puissance à 5. Flammes à 10 !","Más fuerza a los 5. ¡Fuego a los 10!","Сила на 5. Огонь на 10!","Schub bei 5. Flammen ab 10!","5次强化，10次燃起烈焰！","5회 강화, 10회부터 불꽃!"},
+}
 local highlights={
-    {"Sites",2,"Map index","Select by name. No chat."},
-    {"Moves",9,"Pickups","Local observation only"},
-    {"Moves",1,"Settings","Sound & effects"},
+    {"Heat",4,"Hear me out!","Your calls in a private bubble."},
+    {"WSGA",nil,"Game face","Your hero reacts to calls and K.O.s."},
+    {"Heat",10,"Match K.O.s","Power up at 5. Flames at 10!"},
 }
 local function mark(f)
     f.check.glyph:SetShown(f.suppress)
@@ -342,7 +350,7 @@ function P:InitGuide()
         local box=art(n,"Plate",23,y,370,32)
         box:SetAlpha(.92)
         local icon=art(n,nil,34,y+5,22,22)
-        if not row[2] then at(icon,30,y+6,30,18) end
+        if not row[2] then at(icon,31,y+2,28,28) end
         P.tile(icon,row[1],row[2])
         label(n,row[3],62,y+1,99,28,15,C.gold,"LEFT")
         label(n,row[4],164,y+1,221,28,14,nil,"LEFT")

@@ -38,9 +38,26 @@ assert.match(toc, /^## Interface: 16001\r?$/m);
 assert.match(toc, /^## IconTexture: Interface\\AddOns\\Pingfist\\Media\\Logo\.tga\r?$/m);
 assert.match(toc.replace(/\|c[a-f0-9]{8}|\|r/gi,''), /^## Title: Pingfist\s+PvP Battlegrounds\r?$/m);
 assert.match(read('Pingfist/Bindings.xml'), /Pingfist_Toggle\(\)/);
-for (const f of ['Edge.tga','Logo.tga','KO0.tga','KO1.tga','KO2.tga','BarlowCondensed-Bold.ttf','BarlowCondensed-OFL.txt',
+for (const f of ['Edge.tga','Speech.tga','Heat.tga','Logo.tga','KO0.tga','KO1.tga','KO2.tga','BarlowCondensed-Bold.ttf','BarlowCondensed-OFL.txt',
                  ...['AB','AV','DS','WSG'].flatMap(code => ['','A','H'].map(team => code+team+'.tga'))]) {
   assert(names.has('Pingfist/Media/'+f),f);
+}
+for (const [id,height] of [['Speech',1024],['Heat',512]]) {
+  const atlas=fs.readFileSync(path.join(root,'Pingfist/Media/'+id+'.tga'));
+  assert(atlas[2]===2 && atlas[16]===32 && atlas[17]===8 && atlas.readUInt16LE(12)===512 &&
+    atlas.readUInt16LE(14)===height && atlas.length===18+512*height*4,id);
+  const frames=new Set();
+  for(let y=0;y<height;y+=128) for(let x=0;x<512;x+=128) {
+    const rows=[];
+    for(let row=0;row<128;row++){
+      const i=18+4*((y+row)*512+x);
+      rows.push(atlas.subarray(i,i+512));
+    }
+    const cel=Buffer.concat(rows);
+    assert(cel.some((v,i)=>i%4===3 && v>0),id+' blank cel');
+    frames.add(cel.toString('base64'));
+  }
+  assert.equal(frames.size,height/32,id+' repeated cel');
 }
 for (const id of ['Frame','Pane','Tab','Selected','Flash','Gauge','Ring','Glyphs','Slices','Heroes']) {
   const file = 'Pingfist/Media/Dash'+id+'.tga';
@@ -58,7 +75,7 @@ for (const id of ['TapA','TapB','TapC','Focus','Call','Shield','Mend','Cleanse',
     assert(bytes.toString('ascii',0,4)==='OggS' && bytes.toString('ascii',29,35)==='vorbis', file);
   }
 }
-const tests = new Set(['run','hud','calls','signals','regressions','surfaces','field','wow','ledger','dashboard','edge','locales','messages','field7','arcade7','tactics7','readings7','recovery'].map(f => 'tests/alpha/'+f+'.lua'));
+const tests = new Set(['run','hud','calls','signals','regressions','surfaces','field','wow','ledger','dashboard','edge','locales','messages','field7','arcade7','speech8','heat8','tactics7','readings7','recovery'].map(f => 'tests/alpha/'+f+'.lua'));
 for (const test of tests) assert(names.has(test),test);
 let links = 0;
 for (const name of names) {

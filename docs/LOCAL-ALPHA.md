@@ -1,8 +1,10 @@
-# Pingfist for Forever · 0.1.0-alpha.7
+# Pingfist for Forever · 0.1.0-alpha.8
 
 Test target on Forever 1.60.1.71619, Interface 16001. The [browser storyboard](../storyboard/README.md) remains a simulation. The game build can request real chat messages on deliberate clicks. No chat action occurs on login, opening a panel, joining a queue, entering a battleground or scoring a K.O.
 
 ## New controls
+
+Restart Forever to load both animation sheets. Use the locked practice board to check that the portrait repeats your call in a private bubble. The badge in the upper right counts personal K.O.s for this match. The call limiter still shows a countdown after a blocked attempt. In practice, run `/pingfist ko` ten times to see the higher tiers without changing live statistics.
 
 [Full field checklist](PLAYTEST.md) · [Map controls](wiki/Arcade-and-Layout.md) · [Call editor](wiki/Controls.md) · [Report sizing](wiki/Queue.md)
 

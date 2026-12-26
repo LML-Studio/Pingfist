@@ -68,7 +68,7 @@ press(exact)
 assert(P.board.message.text=='Farm - 12 incoming, send 2!' and #sends==0)
 
 advance(5.2)
-assert(P.board.stock.text=='x2')
+assert(P:Budget()==2 and P.board.heat.number:GetText()=='0')
 cmd('ko')
 assert(P.ko:IsShown() and not P.ko.mouse and audio[#audio]:match('KO%.ogg'))
 local x,y=P.ko:GetCenter()

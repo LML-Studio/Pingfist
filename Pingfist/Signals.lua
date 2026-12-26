@@ -41,6 +41,10 @@ local reps = { AB={509,510}, WSG={890,889}, DS={2799,2798}, AV={730,729} }
 local session = { wins=0, losses=0, draws=0, kills=0, deaths=0 }
 local frame, timer, loading, dead, gateEnd, lastSample, finalTeam, result, entryRep, observed
 local eventStart, ending, countdown
+-- This match only. Keep the event floor separate from the scorecard floor:
+-- the scoreboard may update on either side of a PARTY_KILL event.
+local credited = 0
+P.matchKills = 0
 local recent = {} -- ephemeral duplicate filter, never saved
 P.queues = {}
 P.phase, P.preparing, P.completed = 0, false, false
@@ -128,6 +132,19 @@ local function playerRow(guid)
     local row = read(C_PvP and C_PvP.GetScoreInfoByPlayerGuid, guid)
     if get(row, "guid") == guid then return row end
 end
+local function reconcileKills(joining)
+    local side = factionIndex()
+    if not side then return false end
+    local row = playerRow(read(UnitGUID, "player"))
+    if get(row,"faction") ~= side then return false end
+    local k = get(row,"killingBlows")
+    if not count(k) or k <= P.matchKills then return false end
+    -- Only a verified mid-match entry can seed the counter. An ordinary
+    -- refresh never causes a celebration, changes the streak or adds events.
+    if joining then credited = k end
+    P.matchKills = k
+    return true
+end
 local function isOpponent(guid)
     local token = read(UnitTokenFromGUID, guid)
     if type(token) ~= "string" or read(UnitGUID, token) ~= guid then
@@ -155,7 +172,10 @@ local function personalHit(attacker, victim)
     if recent[victim] then return end
     recent[victim] = now
     session.kills = session.kills + 1
+    credited = credited + 1
+    P.matchKills = math.max(P.matchKills, credited)
     P:OnSignals()
+    if P.UpdateHeat and not P:IsPreview() then P:UpdateHeat(true) end
     P:KillingBlow()
 end
 
@@ -507,6 +527,7 @@ end
 -- Match completion, the final widgets and the player's scorecard can arrive
 -- in any order. Drop the live sample and keep the first verified final pair.
 local function finishMatch()
+    credited, P.matchKills = 0, 0
     local prev = P.scores
     if not P.completed or prev and not fitsMatch(prev.alliance,prev.horde,prev.goal) then P.scores = nil end
     P.phase, P.completed, P.preparing, P.pressure = 5, true, false, nil
@@ -528,6 +549,7 @@ local function updateScore()
 end
 
 local function newMatch(code)
+    credited, P.matchKills, P.practiceKills = 0, 0, 0
     if P.ForgetFieldNotes then P:ForgetFieldNotes() end
     if P.readings then P.readings:Hide() end
     P.mapCode, P.completed, P.preparing, P.phase = code, false, false, 0
@@ -548,7 +570,9 @@ local function refresh(force,event)
     local raw=code and read(C_PvP and C_PvP.GetActiveMatchState)
     if code ~= P.mapCode or code and event=="PLAYER_ENTERING_WORLD" or
         code and P.completed and event=="PVP_MATCH_ACTIVE" and raw==3 then
+        local joining=not P.mapCode or event=="PLAYER_ENTERING_WORLD"
         newMatch(code)
+        if joining and raw==3 then reconcileKills(true) end
         changed = true
     end
     if code and not P.completed then
@@ -674,7 +698,11 @@ local function dispatch(_, event, first, second)
                 and not (P.mapCode=="DS" and id==7860 and not P.completed) then return end
             if not P.completed then refresh(false,event) return end
         end
-        if not P.completed then return end
+        if not P.completed then
+            if event=="UPDATE_BATTLEFIELD_SCORE" and P.mapCode and P:LiveMap()==P.mapCode
+                and P:MatchPhase()==3 and reconcileKills(false) then P:OnSignals() end
+            return
+        end
         if P:LiveMap() ~= P.mapCode then return end
         local changed = updateScore()
         if event == "UPDATE_BATTLEFIELD_SCORE" and recordResult() then changed = true end

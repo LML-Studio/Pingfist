@@ -57,7 +57,6 @@ end
 local accents={}
 local function resetAccent(f)
     f:SetScript("OnUpdate",nil)
-    if f.face then f.face:SetSize(f.w,f.h) end
 end
 local function finishAccent(f)
     resetAccent(f)
@@ -67,10 +66,6 @@ local function accentStep(f,dt)
     f.age=f.age+dt
     local u=f.age/.48
     if u>=1 or P.db.reduce or not P.db[f.setting] then finishAccent(f) return end
-    if f.face then
-        local k=1+(.06+.02*f.tier)*math.sin(u*math.pi*f.tier)*(1-u)
-        f.face:SetSize(f.w*k,f.h*k)
-    end
     f:SetAlpha(1-u*u)
     for i,ray in ipairs(f.rays) do
         local x=(i%2==0 and -1 or 1)*(.55+.24*u)*f:GetWidth()
@@ -80,7 +75,7 @@ local function accentStep(f,dt)
         ray:SetSize((1-u)*9+2,3)
     end
 end
-local function accent(parent,target,setting,color,face,tier)
+local function accent(parent,target,setting,color)
     if P.db.reduce or not P.db[setting] or not parent:IsVisible() then return end
     local f=accents[target]
     if not f then
@@ -103,7 +98,7 @@ local function accent(parent,target,setting,color,face,tier)
     if f:IsShown() then finishAccent(f) end
     f.w,f.h=target:GetWidth(),target:GetHeight()
     f:SetSize(f.w,f.h)
-    f.setting,f.face,f.tier,f.age=setting,face,tier,0
+    f.setting,f.age=setting,0
     for _,ray in ipairs(f.rays) do ray:SetColorTexture(P.rgb(color)) end
     f:Show()
     accentStep(f,0)
@@ -111,13 +106,13 @@ local function accent(parent,target,setting,color,face,tier)
 end
 function P:ChargeFX(n)
     if self.lastCharges and n>self.lastCharges then
-        accent(self.board,self.board.stock,"glints",C.mint)
+        accent(self.board,self.board.voice,"glints",C.mint)
     end
     self.lastCharges=n
 end
 function P:CallFX(action,ok)
     local color=not ok and C.rose or action=="heal" and C.mint or action=="dispel" and C.ice or C.gold
-    accent(self.board,self.board.stock,"impacts",color)
+    accent(self.board,self.board.voice,"impacts",color)
 end
 function P:BonusFX(b,ready)
     if ready==true and b.pfReady~=true then accent(b,b,"glints",C.gold)
@@ -236,6 +231,129 @@ local function animate(f,life)
         f:SetScript("OnUpdate",step)
     end
 end
+-- The original portrait is the open, resting pose. Each actor has four
+-- hand-aligned jaw cels. The negative pose reveals the original drawing.
+local actors={WSGA=0,WSGH=1,ABA=2,ABH=3,DSA=4,DSH=5,AVA=6,AVH=7}
+local speak={0,1,3,2,0,1,-1,2,1,0,2,3,1,0,1,2}
+local shout={0,0,1,2,3,3,3,-1,3,3,2,1,0,1,2}
+local function calm(s)
+    s:SetScript("OnUpdate",nil)
+    s.cel:Hide()
+    s.index=nil
+end
+local function pose(s,dt)
+    s.age=s.age+dt
+    local index=math.floor(s.age/s.beat)+1
+    local frame=s.sequence[index]
+    if not frame or P.db.reduce or not P.db.impacts then calm(s) return end
+    if s.index==index then return end
+    s.index=index
+    if frame<0 then s.cel:Hide() return end
+    s.cel:SetTexCoord(frame/4,(frame+1)/4,s.row/8,(s.row+1)/8)
+    s.cel:Show()
+end
+local function react(h,war)
+    local s=h.speaker
+    calm(s)
+    if not P.db.impacts or P.db.reduce or not h:IsVisible() or not P.db.locked then return end
+    s.row=actors[P:CurrentMap()..(P.horde and "H" or "A")]
+    if not s.row then return end
+    s.sequence,s.beat,s.age=war and shout or speak,war and .081 or .068,0
+    pose(s,0)
+    s:SetScript("OnUpdate",pose)
+end
+
+-- The count is a match total. Flame movement, unlike the emblem, is temporary.
+local function cel(t,i)
+    local x,y=(i%4)/4,math.floor(i/4)/4
+    t:SetTexCoord(x,x+.25,y,y+.25)
+end
+local function restHeat(f)
+    f:SetScript("OnUpdate",nil)
+    f.stamp:SetScale(1)
+    f.fire:SetShown(f.tier==3)
+    f.fire:SetSize(42,28)
+    cel(f.fire,7)
+    f.halo:Hide()
+    cel(f.shield,f.tier==3 and 8 or f.tier)
+end
+local function burn(f,dt)
+    f.age=f.age+dt
+    local tier,t=f.tier,f.age
+    if P.db.reduce or not P.db.impacts or t>=f.life then restHeat(f) return end
+    local u=math.min(1,t/.52)
+    local pop=math.sin(math.pi*u)*(1-u)
+    f.stamp:SetScale(1+pop*(tier==1 and .17 or tier==2 and .29 or .38))
+    if t<.45 then
+        f.halo:SetSize(48+t*63,53+t*62)
+        f.halo:SetAlpha(.63*(1-t/.45))
+    else f.halo:Hide() end
+    if tier==3 then
+        local frame=math.floor(t*14)
+        cel(f.shield,8+frame%8)
+        cel(f.fire,math.floor(frame/3)%2==0 and 7 or 3)
+        local wave=(.5+.5*math.sin(t*18))*(1-t/f.life)
+        f.fire:SetSize(42+wave*3,28+wave*16)
+    end
+end
+function P:UpdateHeat(hit)
+    local f=self.board.heat
+    local preview=self:IsPreview()
+    local n=(preview and self.practiceKills or not preview and self.matchKills) or 0
+    if f.total~=n or f.practice~=preview then
+        f.total,f.practice=n,preview
+        f.tier=n>=10 and 3 or n>=5 and 2 or n>0 and 1 or 0
+        restHeat(f)
+        f.number.pfSize=f.tier==0 and 18 or f.tier==1 and 21 or f.tier==2 and 25 or 27
+        f.number:SetFont(f.number.pfFont,f.number.pfSize,"")
+        fit(f.number,tostring(n),true)
+        f.number:SetTextColor(P.rgb(f.tier==0 and C.dim or f.tier==1 and C.ice or f.tier==2 and C.gold or C.paper))
+        fit(f.name,"K.O.",true)
+    end
+    if not hit or n==0 or not self.db.locked or not f:IsVisible() or self.db.reduce or not self.db.impacts then return end
+    f.age,f.life=0,f.tier==3 and 2.65 or f.tier==2 and .87 or .52
+    cel(f.halo,f.tier==3 and 10 or f.tier)
+    f.halo:Show()
+    burn(f,0)
+    f:SetScript("OnUpdate",burn)
+end
+function P:InitReactions(h)
+    local s=CreateFrame("Frame",nil,h)
+    at(s,6,-3,70,70)
+    s:EnableMouse(false)
+    s.cel=art(s,"Speech",0,0,70,70)
+    s.cel:Hide()
+    s:SetScript("OnHide",calm)
+    h.speaker,h.expression=s,s.cel
+    local f=CreateFrame("Frame",nil,h)
+    h.heat=f
+    f.tier=0
+    at(f,204,0,46,55)
+    f:EnableMouse(false)
+    f.halo=art(f,"Heat",0,0,48,53)
+    f.halo:ClearAllPoints()
+    f.halo:SetPoint("CENTER",f,"CENTER")
+    f.halo:Hide()
+    f.fire=art(f,"Heat",0,0,42,28)
+    f.fire:ClearAllPoints()
+    f.fire:SetPoint("BOTTOM",f,"TOP",0,-22)
+    f.stamp=CreateFrame("Frame",nil,f)
+    f.stamp:SetSize(46,55)
+    f.stamp:SetPoint("CENTER",f,"CENTER")
+    f.stamp:EnableMouse(false)
+    f.shield=art(f.stamp,"Heat",0,0,46,55)
+    f.number=label(f.stamp,"0",6,13,34,26,20,C.paper)
+    f.number:SetShadowColor(.06,.02,.12,1)
+    f.number:SetShadowOffset(1,-1)
+    f.name=label(f.stamp,"K.O.",8,36,30,13,11,C.paper)
+    f:SetScript("OnHide",restHeat)
+    self:UpdateHeat()
+end
+function P:ClearSpeech()
+    if self.balloon then stop(self.balloon) end
+    if self.board then calm(self.board.speaker) end
+end
+
 function P:InitKO()
     local db=self.db
     for _,key in ipairs({"impacts","glints"}) do
@@ -265,6 +383,7 @@ function P:InitKO()
     b:SetFrameLevel(self.board:GetFrameLevel()+9)
     self.balloon=b
     b:SetScript("OnHide",function(s)
+        s.kind=nil
         s:SetScript("OnUpdate",nil)
         if s.timeout then s.timeout:Cancel() s.timeout=nil end
     end)
@@ -272,6 +391,7 @@ function P:InitKO()
     b.tag=label(b,"",14,5,226,19,14,C.gold)
     b.line=label(b,"",14,21,226,34,17)
     b.line:SetWordWrap(true)
+    if b.line.SetNonSpaceWrap then b.line:SetNonSpaceWrap(true) end
     b.line:SetShadowColor(.08,.03,.14,.85)
     b.line:SetShadowOffset(1,-1)
     self:EditKO()
@@ -280,7 +400,8 @@ function P:EditKO()
     local f=self.ko
     local edit=not self.db.locked
     stop(f)
-    stop(self.balloon)
+    self:ClearSpeech()
+    restHeat(self.board.heat)
     f:EnableMouse(edit)
     f:EnableMouseWheel(edit)
     f.help:SetShown(edit)
@@ -304,10 +425,12 @@ local function placeBubble(b,h)
     local left=box[1]>W-box[3]
     local free=left and box[1] or W-box[3]
     b:ClearAllPoints()
-    if free>=b:GetWidth()*.75+8 then
-        b:SetScale(math.min(1,(free-8)/b:GetWidth()))
+    local scale=math.min(1,(free-8)/b:GetWidth(),(H-8)/b:GetHeight())
+    local vertical=math.max(H-box[4],box[2])>=b:GetHeight()+6
+    if scale>=.75 or not vertical and scale>=.55 then
+        b:SetScale(scale)
         b:SetPoint(left and "TOPRIGHT" or "TOPLEFT",h,left and "TOPLEFT" or "TOPRIGHT",left and -5 or 5,0)
-    elseif H-box[4]>b:GetHeight()+6 or box[2]>b:GetHeight()+6 then
+    elseif vertical then
         b:SetScale(1)
         local above=H-box[4]>box[2]
         b:SetPoint(above and "BOTTOMLEFT" or "TOPLEFT",h,above and "TOPLEFT" or "BOTTOMLEFT",0,above and 4 or -4)
@@ -315,6 +438,48 @@ local function placeBubble(b,h)
     b:SetClampedToScreen(true)
     return true
 end
+local function bubbleText(b,line,call)
+    local font=call and 16 or 17
+    local label=b.line
+    label:SetFont(label.pfFont,font,"")
+    label:SetText(line)
+    local w=label.GetUnboundedStringWidth and label:GetUnboundedStringWidth() or #line*9
+    local wide=call and w>220 and 345 or 254
+    local box=bounds(P.board)
+    if box then
+        local room=math.max(box[1],UIParent:GetWidth()-box[3])
+        wide=math.min(wide,math.max(210,math.floor((room-8)/.8)))
+    end
+    local area=wide-34
+    local height=34
+    if call or w>area then
+        -- Measure the actual wrapped font, including unbroken CJK or custom
+        -- strings. Never truncate the chat payload to fit a decorative label.
+        label:SetSize(area,0)
+        local measured=label.GetStringHeight and label:GetStringHeight()
+        height=math.max(34,math.ceil(measured or math.ceil(w/(area*.88))*19)+5)
+    end
+    local pad=math.max(7,math.ceil(height*.11))
+    local size=height+25+2*pad
+    b:SetSize(wide,size)
+    b.ink:SetSize(wide,size)
+    at(b.tag,16,pad,wide-32,19)
+    at(label,17,pad+18,area,height)
+end
+function P:SpeakCall(text,route,practice)
+    local b,h=self.balloon,self.board
+    if not self.db.locked or not h:IsVisible() or type(text)~="string" or text=="" then return end
+    react(h,false)
+    if not self.db.bubble then return end
+    stop(b)
+    bubbleText(b,text,true)
+    if not placeBubble(b,h) then return end
+    self.tile(b.ink,route=="SAY" and "Alive" or "Sky")
+    fit(b.tag,practice and "PRACTICE  /  NO CHAT" or L("REQUEST").."  /  "..L(route))
+    b.kind="call"
+    animate(b,math.min(5,2.45+#text/63))
+end
+
 function P:RefreshKO()
     local f,b=self.ko,self.balloon
     if not f or not self.db.locked then return end
@@ -339,13 +504,29 @@ function P:KillingBlow(test)
     local tier=math.min(3,self.chain)
     local f,b,h=self.ko,self.balloon,self.board
     stop(f)
-    stop(b)
-    if self.db.bubble and (test or not self.demo or not self.mapCode) and placeBubble(b,h) then
-        self.tile(b.ink,bubbleSkins[tier])
-        fit(b.tag,(test and L("TEST").."   /   " or "")..(tier==1 and L("KILLING BLOW") or L("COMBO").."  x"..self.chain))
-        fit(b.line,nextLine(tier,code))
-        animate(b,2.15)
-        accent(h,h.portrait,"impacts",tones[tier],h.portrait,tier)
+    if test or not self.demo or not self.mapCode then
+        if test and self:IsPreview() and h:IsVisible() then
+            self.practiceKills=(self.practiceKills or 0)+1
+            self:UpdateHeat(true)
+        end
+        react(h,true)
+        accent(h,h.portrait,"impacts",tones[tier])
+        if self.db.bubble and h:IsVisible() and not (b:IsShown() and b.kind=="call") then
+            stop(b)
+            bubbleText(b,L(nextLine(tier,code)),false)
+            if placeBubble(b,h) then
+                self.tile(b.ink,bubbleSkins[tier])
+                local n=test and self:IsPreview() and self.practiceKills or not test and self.matchKills
+                local total=n and n>0 and (n.." "..L(n==1 and "KILLING BLOW" or "KILLING BLOWS")) or L("KILLING BLOW")
+                local chain=tier>1 and ("   /   "..L("COMBO").." x"..self.chain) or ""
+                fit(b.tag,(test and L("TEST").."   /   " or "")..total..chain,true)
+                if b.tag.GetUnboundedStringWidth and b.tag:GetUnboundedStringWidth()>b.tag:GetWidth() then
+                    fit(b.tag,(test and L("TEST").."  /  " or "")..(n or "").." K.O."..chain,true)
+                end
+                b.kind="ko"
+                animate(b,2.15)
+            end
+        end
     end
     if self.db.duration>0 then
         local file="KO"..(tier-1)
@@ -364,10 +545,11 @@ function P:TestKO()
     self:KillingBlow(true)
 end
 -- Tactical input preempts presentation, but is not a map or mode change.
-function P:InterruptKO()
+function P:InterruptKO(keepSpeech)
     if not self.ko then return end
     if self.db.locked then stop(self.ko) end
-    stop(self.balloon)
+    if not (keepSpeech and self.balloon.kind=="call") then self:ClearSpeech() end
+    if not keepSpeech then restHeat(self.board.heat) end
     local face=accents[self.board.portrait]
     if face then finishAccent(face) end
     self:StopAudio("ko")

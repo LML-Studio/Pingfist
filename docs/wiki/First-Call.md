@@ -6,9 +6,9 @@ With the default English template, aim for **Farm - 12 incoming, send 2!** The f
 
 1. Outside combat, enter `/pingfist lock` and `/pingfist test AB`. Check **PRACTICE / NO CHAT**. Click Farm if it is not selected.
 2. Choose **INC**. Set **SEND** to **2**. Type **12** in **EXACT**. Check the yellow sentence. Enter leaves the field. Click **CALL EXACT** to confirm.
-3. Check the result and remaining charge. Choose **CLEAR** when the point is safe. Try one more immediate call to see the cooldown.
+3. Compare the private bubble with the result at the bottom of the board. The K.O. tally stays at zero. Choose **CLEAR** when the point is safe. Try one more immediate call to see the cooldown.
 
-The blocked countdown clears when the first charge returns. Watch both slots recover without another click. The blocked call must never be sent later. [Recovery test](https://github.com/LML-Studio/Pingfist/issues/26)
+The blocked countdown clears when the first charge returns. The last valid bubble can finish while the refusal appears below. The blocked call must never be sent later. [Recovery test](https://github.com/LML-Studio/Pingfist/issues/26)
 
 ![Farm with the number picker, two reinforcements, twelve incoming and the resulting sentence](../media/alpha/Count.png)
 

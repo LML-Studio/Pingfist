@@ -63,6 +63,8 @@ Your choice affects the UI and outgoing defaults together. Saved templates stay 
 | Portrait Heal and Dispel | Local Say. For example, “Could I get a heal, please?” Speech bubbles depend on recipient settings. |
 | K.O., welcome, opening the map or joining a queue | Private interface only |
 
+The number beside the lock counts your [personal K.O.s](Arcade-and-Layout.md). After a blocked call, check the countdown below the actions.
+
 The rolling budget permits **two attempts in five seconds** across maps and actions. An attempted send costs a charge even if the client rejects it. A blocked request is never replayed automatically. Practice has an independent budget. An opening, quick estimate or carrier call can commit immediately.
 
 [Practice](First-Call.md) · [Map actions](Battlegrounds.md) · [Panel editing](Arcade-and-Layout.md) · [Browser keyboard shortcuts](Storyboard.md)
