@@ -199,15 +199,16 @@ function P:CancelConfirm()
     confirm=nil
 end
 local function flagUpdate(text)
+    if not readable(text) or type(text) ~= "string" then flags, confirm = {}, nil return end
+    -- Locale-sensitive lowercasing of individual UTF-8 bytes can corrupt accents.
+    local msg = text:gsub("[A-Z]+", string.lower)
+    local reset = msg:find("placed at their bases",1,true)
+    if not reset and not msg:find("%f[%a]flags?%f[%A]") and not msg:find("%f[%a]drapeaux?%f[%A]") then return end
     confirm = nil
-    if not readable(text) or type(text) ~= "string" then flags = {} return end
-    local msg = text:lower()
-    if msg:find("placed at their bases",1,true) or msg:find("captured the",1,true)
-        or msg:find("capturé le drapeau",1,true) then
+    if reset or msg:find("captured the",1,true) or msg:find("capturé le drapeau",1,true) then
         flags = { Alliance = "base", Horde = "base" }
         return
     end
-    if not msg:find("flag",1,true) and not msg:find("drapeau",1,true) then return end
     local owner
     if msg:find("alliance flag",1,true) or msg:find("drapeau de l'alliance",1,true) then owner = "Alliance"
     elseif msg:find("horde flag",1,true) or msg:find("drapeau de la horde",1,true) then owner = "Horde" end
@@ -219,11 +220,17 @@ local function flagUpdate(text)
     flags[owner] = state
 end
 
-function P:FlagState(action)
+-- The click can arrive before the next signal refresh. Prefer its live phase
+-- and keep the timer-based state when the client has no usable phase.
+local function preparing(phase)
+    return phase == 1 or phase == 2 or (phase ~= 3 and P.preparing)
+end
+
+function P:FlagState(action, phase)
     if self:CurrentMap() ~= "WSG" or (action ~= "efc" and action ~= "ffc") then return "unknown" end
     if self:IsPreview() then return "held" end
     if self.mapCode ~= "WSG" or not knownTeam() then return "unknown" end
-    if self.preparing then return "base" end
+    if preparing(phase) then return "base" end
     return flags[((action == "efc") == self.horde) and "Horde" or "Alliance"] or "unknown"
 end
 
@@ -270,7 +277,7 @@ local function amount(value, exact)
     if type(value) == "number" and value >= 1 and value <= 40 and value % 1 == 0 then return tostring(value) end
 end
 
-function P:Describe(action, index, count, reinforcements)
+function P:Describe(action, index, count, reinforcements, phase)
     local map = self:CurrentMap()
     if not opening[map] then return nil, "Unsupported battleground." end
     if localSay[action] then return localSay[action] end
@@ -281,8 +288,8 @@ function P:Describe(action, index, count, reinforcements)
     if map == "WSG" then
         if not knownTeam() then return nil, "Team unknown." end
         if action == "push" then
-            if self:FlagState("efc") == "held" then return "Go offense! Intercept the EFC!" end
-            if self:FlagState("ffc") == "base" then return lines.push end
+            if self:FlagState("efc", phase) == "held" then return "Go offense! Intercept the EFC!" end
+            if self:FlagState("ffc", phase) == "base" then return lines.push end
             return "Go offense together!"
         end
         if action == "guard" then return lines.guard end
@@ -332,23 +339,27 @@ end
 
 -- Only a current user action enters this function. No event, delayed dispatch,
 -- automatic resend, user-provided chat text or fallback to party/guild chat.
-function P:Call(action, index, count, reinforcements)
+function P:Call(action, index, count, reinforcements, owner)
     local map, rehearsal = self:CurrentMap(), self:IsPreview()
     local used = rehearsal and practice or live
     local previous = confirm
     confirm = nil
+    local phase
     if not rehearsal then
         if not map or map ~= self.mapCode or self:LiveMap() ~= map or self.completed then
             return false, "No active battleground."
         end
-        local phase = read(C_PvP and C_PvP.GetActiveMatchState)
+        phase = read(C_PvP and C_PvP.GetActiveMatchState)
         if phase == 4 or phase == 5 then return false, "Match has ended." end
-        if phase == 3 and action == "opening" then return false, "Opening has ended." end
-        if action == "opening" and not self.preparing then return false, "Opening has ended." end
-        if self.preparing and action ~= "opening" then return false, "Wait for the start." end
+        local warmup = preparing(phase)
+        if action == "opening" and not warmup then return false, "Opening has ended." end
+        if warmup and action ~= "opening" then return false, "Wait for the start." end
         dirty = true
+        if action == "inc" and owner and owner ~= self:Control(index) then
+            return false, "Check the selected objective."
+        end
     end
-    local text, reason = self:Describe(action, index, count, reinforcements)
+    local text, reason = self:Describe(action, index, count, reinforcements, phase)
     if not text then return false, reason end
     local left, wait = self:Budget()
     if left <= 0 then return false, ("Ready in %.1fs"):format(wait) end
@@ -358,11 +369,12 @@ function P:Call(action, index, count, reinforcements)
     end
     if action == "efc" or action == "ffc" or action == "guard" then
         local key = action == "efc" and "efc" or "ffc"
-        local state = self:FlagState(key)
+        local state = self:FlagState(key, phase)
         if state == "base" then return false, "Flag at base." end
         if state == "ground" then return false, "Flag on ground." end
-        if state == "unknown" and not (previous and previous.text == text and previous.untilTime > GetTime()) then
-            confirm = { text = text, untilTime = GetTime()+3 }
+        if state == "unknown" and not (previous and previous.action == action and previous.index == index
+            and previous.horde == self.horde and previous.untilTime > GetTime()) then
+            confirm = { action = action, index = index, horde = self.horde, untilTime = GetTime()+3 }
             return false, key == "efc" and "EFC seen? Click again." or "Our FC seen? Click again."
         end
     end

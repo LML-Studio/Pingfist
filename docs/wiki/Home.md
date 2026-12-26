@@ -20,6 +20,6 @@
 
 [Tell us what would make a call easier](https://github.com/LML-Studio/Pingfist/discussions/21) or [report a bug](https://github.com/LML-Studio/Pingfist/issues/new/choose). Please keep character names and private chat out of screenshots.
 
-**Testing status** · Source alpha 0.1.0-alpha.3 targets WoW Forever. [Eight offline findings](https://github.com/LML-Studio/Pingfist/blob/main/docs/qa.md) remain open on this revision. In particular, the LIVE banner may appear as the countdown expires even when preparation continues. Wait for the actual start.
+**Testing status** · 0.1.0-alpha.4 targets WoW Forever. The [eight regression checks](https://github.com/LML-Studio/Pingfist/blob/main/docs/qa.md) cover simulated events. Real delivery, character data and client behavior still need field testing.
 
 The client images in this guide use the alpha's layouts and artwork in an offline renderer. Sample characters, queues and scores are fictional. The browser has a separate set of design studies. [See the project](https://github.com/LML-Studio/Pingfist) · [Decisions](https://github.com/LML-Studio/Pingfist/blob/main/docs/decisions.md)

@@ -37,11 +37,19 @@ function P:RefreshConfig()
     for k,b in pairs(f.switches) do
         local yes=self.db[k]
         if k=="launcher" then yes=self:LauncherVisible() end
+        local state=yes and "|cff6dffc1ON|r" or "|cffcdb5d7OFF|r"
+        if k=="voice" and yes then
+            if not self.db.sound then state="MUTED"
+            elseif self.koPlayable==false then state="|cffffdf28N/A|r"
+            elseif self.koPlayable==nil then state="AUTO" end
+            yes=self.db.sound and self.koPlayable~=false
+        end
         b:Paint(yes and "Sky" or "Plate")
-        b.title:SetText((yes and "|cff6dffc1ON|r   " or "|cffcdb5d7OFF|r   ")..b.copy)
+        b.title:SetText(state.."   "..b.copy)
     end
     for seconds,b in pairs(f.durations) do b:Paint(self.db.duration==seconds and "Key" or "Plate") end
     f.layout.title:SetText(self.db.locked and "UNLOCK LAYOUT" or "SAVE AND LOCK")
+    f.practice:SetText(self.db.locked and "PRACTICE   /   NO CHAT" or "LOCK LAYOUT AND PRACTICE   /   NO CHAT")
     f.status:SetText(self:LauncherSuppressed() and "SMBHUD active   /   launcher parked" or (self.slash and ("Recover with   "..self.slash.." reset") or "Restore layout with RESET POSITIONS"))
     f.size:SetText(("Panel %d%%     K.O. %d%%"):format(self.db.board.s*100+.5,self.db.ko.s*100+.5))
     f.resume:SetShown(self.demo~=nil and self.mapCode~=nil)
@@ -66,7 +74,11 @@ function P:InitSettings()
     end,"Hot",16)
     button(f,191,68,165,36,"RESET POSITIONS","Restore all anchors and sizes",function() P:Reset() end,"Plate",15)
     f.size=label(f,"",22,105,335,20,14,C.dim)
-    for i,t in ipairs({{"sound","Game sounds","Pingfist SFX only"},{"voice","K.O. voice","Play the supplied vocal cue"},
+    for i,t in ipairs({{"sound","Game sounds","Pingfist SFX only"},{"voice","K.O. sound",function()
+        if not P.db.sound then return "Enable Game sounds first" end
+        if P.db.voice and P.koPlayable==false then return "Audio unavailable. Use TEST K.O. to retry." end
+        return "Play the installed K.O. sound, if available"
+    end},
         {"bubble","Comic bubble","Personal portrait reactions"},{"reduce","Less motion","Static K.O."},
         {"launcher","Launcher","Show at minimap or collector"},{"auto","Open in BG","Open when entering a supported BG"},
         {"queue","Queue stats","Open the queue report while waiting"}}) do
@@ -74,8 +86,9 @@ function P:InitSettings()
         local b=button(f,21+((i-1)%2)*169,130+math.floor((i-1)/2)*33,167,32,"",t[3],function()
             if k=="launcher" then P:SetLauncherVisible(not P:LauncherVisible())
             else P.db[k]=not P.db[k] end
-            if k=="queue" then P.dismissed=nil P:QueueUpdate(true) end
+            if k=="queue" then P:QueueUpdate(true) end
             if k=="bubble" or k=="reduce" then P:ClearEffects() end
+            if (k=="voice" or k=="sound") and P.db[k] then P.koPlayable=nil end
             if (k=="voice" or k=="sound") and not P.db[k] and P.voiceHandle and StopSound then
                 pcall(StopSound,P.voiceHandle,60)
                 P.voiceHandle=nil
@@ -100,7 +113,7 @@ function P:InitSettings()
         if not P.db.locked then P:SetLocked(true) end
         f:Hide() P:TestKO()
     end,"Hot").silent=true
-    label(f,"PRACTICE   /   NO CHAT",22,333,335,19,14,C.ice,"LEFT")
+    f.practice=label(f,"",22,333,335,19,14,C.ice,"LEFT")
     for i,v in ipairs(self.order) do
         local k=v
         button(f,21+(i-1)*84,356,83,36,k,self.mapNames[k],function() f:Hide() P:Preview(k) end,"Key",17)
@@ -124,7 +137,6 @@ end
 function P:InitLobby()
     local l=shell("lobby","PingfistLobby","BATTLEGROUND   /   SESSION",449)
     self.lobby=l
-    l:SetScript("OnHide",function() if #P.queues>0 then P.dismissed=true end end)
     l.tickets={}
     label(l,"QUEUES",24,66,114,18,14,C.gold,"LEFT")
     label(l,"ELAPSED   /   AVG",200,66,151,18,14,C.gold,"RIGHT")
@@ -185,24 +197,33 @@ function P:ShowLobby()
     self.lobby:Show()
     self:RefreshLobby()
 end
-function P:QueueUpdate(changed)
-    local n=#self.queues
-    if n==0 then self.dismissed=nil end
-    if self.invited or self.mapCode or n==0 and self.wasQueued or not self.db.queue and changed then
-        if self.lobby:IsShown() and (not self.mapCode or self.wasQueued or changed or self.invited) then self.lobby:Hide() end
-    elseif self.db.queue and not self.dismissed and n>0 and not self.lobby:IsShown() then
+function P:QueueUpdate(settingChanged)
+    local queued=#self.queues>0
+    local active=self.activeBattlefield or self.mapCode
+    local visible=self.lobby:IsShown()
+    -- Remember the report only when an invitation actually hid it.
+    if active or not self.db.queue then self.resumeQueue=nil
+    elseif self.invited and visible then self.resumeQueue=true end
+    local waitingEnded=self.wasQueued and (not queued or active)
+    local openRequested=not self.wasQueued or settingChanged or self.resumeQueue
+    if self.invited or waitingEnded or (settingChanged and (active or not self.db.queue)) then
+        if visible then self.lobby:Hide() end
+    elseif openRequested and self.db.queue and queued and not active and not visible then
         self:ShowLobby()
     end
-    self.wasQueued=n>0
+    if not self.invited then self.resumeQueue=nil end
+    -- An invitation can temporarily remove the last ticket. Keep manual closes
+    -- in effect until this wait ends or the player enables automatic stats.
+    self.wasQueued=queued or self.invited
     self:RefreshLobby()
 end
 
 -- One compact, account-wide introduction. Opening a guide never sends a call.
 -- Keep exactly three release highlights. The tutorial is independent of them.
 local highlights={
-    {"Keys",0,"YOUR LAYOUT","Move the HUD and K.O. separately."},
-    {"Moves",1,"NEARBY","Read enemy plates and nearby allies."},
-    {"KO0",nil,"PRIVATE K.O.","Your own finish, with a voice cue."},
+    {"Keys",0,"PRACTICE","Pick a map to lock and try a call."},
+    {"Moves",1,"QUEUES","Back in line? Your stats return."},
+    {"KO0",nil,"K.O. SOUND","Try your local cue in Settings."},
 }
 local function mark(f)
     f.check.glyph:SetShown(f.suppress)
@@ -214,18 +235,23 @@ function P:FitGuide()
 end
 function P:GuideBlocked()
     local inInstance,kind=IsInInstance()
-    return InCombatLockdown() or (inInstance and (kind=="pvp" or kind=="arena")) or self.mapCode or self.invited or #self.queues>0 or not self.db.locked
+    return InCombatLockdown() or (inInstance and (kind=="pvp" or kind=="arena")) or self.mapCode
+        or self.activeBattlefield or self.invited or #self.queues>0 or not self.db.locked
 end
 function P:GuideCheck()
     local f=self.guide
     if not f then return end
-    if self:GuideBlocked() and f:IsShown() then
-        f.interrupted=true
-        f:Hide()
+    if f:IsShown() then
+        if self:GuideBlocked() then
+            f.interrupted=true
+            f:Hide()
+        end
         return
     end
-    if not self.entered or not f.pending or f:IsShown() or self:GuideBlocked()
-        or self.config:IsShown() or self.lobby:IsShown() or self.board:IsShown() then return end
+    if not self.entered or not f.pending or f.scheduled or self:GuideBlocked() then return end
+    for _,panel in ipairs(f.blockers) do
+        if panel:IsShown() then return end
+    end
     self:ShowGuide(not PingfistWelcomeDB.tourSeen or PingfistWelcomeDB.replayTour==self.version,false)
 end
 -- Read the active character at display time. Never persist, print or send it.
@@ -253,7 +279,7 @@ local function headline(f)
     end
     if not fit(lead..name..tail) then fit(name.."!") end
     if f.tour then
-        f.sub:SetText(P.db.voice and P.db.sound and "You call the shots. I'll yell K.O." or "You call the shots. Let's take Farm!")
+        f.sub:SetText("You call the shots. I call the K.O.")
     else
         f.sub:SetText("I saved you a few new moves.")
     end
@@ -303,6 +329,20 @@ function P:InitGuide()
     f:SetClampedToScreen(true)
     table.insert(UISpecialFrames,"PingfistWelcome")
     f.pending=db.version~=self.version or db.remind==self.version
+    -- A close can lead straight to another panel. Check once after the handoff.
+    local function checkSoon()
+        if f.scheduled then return end
+        f.scheduled=true
+        C_Timer.After(0,function()
+            f.scheduled=nil
+            P:GuideCheck()
+        end)
+    end
+    local function panelClosed()
+        if f.pending and not f:IsShown() then checkSoon() end
+    end
+    f.blockers={self.config,self.lobby,self.board,self.dock,self.ko,self.balloon}
+    for _,panel in ipairs(f.blockers) do panel:HookScript("OnHide",panelClosed) end
     f.back=art(f,nil,10,18,396,411,"BACKGROUND")
     f.back:SetColorTexture(.066,.024,.112,.975)
     art(f,"Portrait",-5,2,426,79)
@@ -369,7 +409,7 @@ function P:InitGuide()
         if event=="PLAYER_REGEN_DISABLED" then
             if f:IsShown() then f.interrupted=true f:Hide() end
         else
-            C_Timer.After(0,function() P:GuideCheck() end)
+            checkSoon()
         end
     end)
 end

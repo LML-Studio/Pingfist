@@ -156,11 +156,12 @@ local function seconds(ms)
     if number(ms) and ms >= 0 and ms < 86400000 then return math.floor(ms / 1000) end
 end
 local function queues()
-    local total, entries, invite = read(GetMaxBattlefieldID), {}, false
+    local total, entries, invite, active = read(GetMaxBattlefieldID), {}, false, false
     if count(total) then
         for i=1,math.min(total, 16) do
             local state, name, _, _, paused = read(GetBattlefieldStatus, i)
             if state == "confirm" then invite = true end
+            if state == "active" then active = true end
             if state == "queued" and type(name) == "string" and name ~= "" then
                 local ticket = {slot=i, code=names[name], name=name, suspended=paused == true}
                 if not ticket.suspended then
@@ -172,13 +173,13 @@ local function queues()
             end
         end
     end
-    local changed = P.invited ~= invite or #P.queues ~= #entries
+    local changed = P.invited ~= invite or P.activeBattlefield ~= active or #P.queues ~= #entries
     for i,v in ipairs(entries) do
         local last = P.queues[i]
         if not last or v.slot ~= last.slot or v.name ~= last.name or v.seconds ~= last.seconds
             or v.average ~= last.average or v.suspended ~= last.suspended then changed=true end
     end
-    P.invited, P.queues = invite, entries
+    P.invited, P.activeBattlefield, P.queues = invite, active, entries
     return changed
 end
 
@@ -337,26 +338,55 @@ local function scoreText(id)
         return tonumber(v), tonumber(m)
     end
 end
+local scoreBars = {DS=7467, AB=1671, WSG=1681}
+local function fitsMatch(a, h, goal)
+    if not P.completed then return true end
+    -- Resource widgets can still show the previous tick. Warsong can end
+    -- on time below the goal, and an explicit draw can finish tied.
+    local winner = result and result.winner
+    if winner == 2 then return a == h end
+    if winner == 1 and a <= h or winner == 0 and h <= a then return false end
+    return math.max(a,h) == goal or P.mapCode == "WSG" and winner ~= nil
+end
 local function scoreboard()
     local code, w = P.mapCode, C_UIWidgetManager
     if not code or not w or code=="AV" then return nil end
     if code=="AB" then
         local a,m1 = scoreText(1893)
         local h,m2 = scoreText(1894)
-        if a and h and m1 == m2 and m1 >= 100 and a <= m1 and h <= m1 then
+        if a and h and m1 == m2 and m1 >= 100 and a <= m1 and h <= m1 and fitsMatch(a,h,m1) then
             return {alliance=a,horde=h,goal=m1}
         end
     end
-    local widget = code=="DS" and 7467 or code=="AB" and 1671 or code=="WSG" and 1681
+    local widget = scoreBars[code]
     if not widget then return nil end
     local bar = read(w.GetDoubleStatusBarWidgetVisualizationInfo,widget)
     if get(bar,"shownState") ~= 1 then return nil end
     local a,h,max = get(bar,"leftBarValue"),get(bar,"rightBarValue"),get(bar,"leftBarMax")
     if not count(max) or get(bar,"rightBarMax") ~= max then return nil end
     if code=="WSG" and max ~= 3 or code~="WSG" and max < 100 then return nil end
-    if count(a) and count(h) and a <= max and h <= max then
+    if count(a) and count(h) and a <= max and h <= max and fitsMatch(a,h,max) then
         return {alliance=a,horde=h,goal=max}
     end
+end
+
+-- Match completion, the final widgets and the player's scorecard can arrive
+-- in any order. Drop the live sample and keep the first verified final pair.
+local function finishMatch()
+    local prev = P.scores
+    if not P.completed or prev and not fitsMatch(prev.alliance,prev.horde,prev.goal) then P.scores = nil end
+    P.completed, P.preparing, P.pressure = true, false, nil
+end
+local function updateScore()
+    local prev = P.scores
+    if P.completed and prev then return false end
+    local nextScore = scoreboard()
+    if (prev == nil) ~= (nextScore == nil) or prev and nextScore and
+        (prev.alliance ~= nextScore.alliance or prev.horde ~= nextScore.horde or prev.goal ~= nextScore.goal) then
+        P.scores = nextScore
+        return true
+    end
+    return false
 end
 
 local function newMatch(code)
@@ -381,15 +411,12 @@ local function refresh(force)
         local phase = read(C_PvP and C_PvP.GetActiveMatchState)
         -- A reload into the results screen must not record the same result again.
         if phase ~= 4 and phase ~= 5 then observed = true end
-        if phase == 3 then gateEnd = nil end
-        local warmup = phase == 1 or phase == 2 or (gateEnd ~= nil and gateEnd > now)
-        if gateEnd and gateEnd <= now then warmup = false end
+        if phase == 3 or gateEnd and gateEnd <= now then gateEnd = nil end
+        local warmup = phase == 1 or phase == 2 or gateEnd ~= nil
         if P.preparing ~= warmup then P.preparing = warmup; changed = true end
-        if phase == 5 then P.completed = true; P.preparing = false; changed = true end
-        local prev, nextScore = P.scores, scoreboard()
-        if (prev == nil) ~= (nextScore == nil) or prev and nextScore and
-            (prev.alliance ~= nextScore.alliance or prev.horde ~= nextScore.horde or prev.goal ~= nextScore.goal) then
-            P.scores, changed = nextScore, true
+        if phase == 5 then
+            finishMatch()
+            changed = true
         end
         if not lastSample or now - lastSample >= 1.9 or warmup or P.completed then
             local current=pressure()
@@ -402,6 +429,7 @@ local function refresh(force)
             P.pressure, lastSample = current, now
         end
     end
+    if code and updateScore() then changed = true end
     local running = (code and not P.completed) or #P.queues > 0
     if timer and not running then timer:Cancel(); timer = nil
     elseif running and not timer and C_Timer and C_Timer.NewTicker then
@@ -448,14 +476,27 @@ local function dispatch(_, event, first, second)
         gateEnd = GetTime() + math.max(0,left)
     elseif event == "PVP_MATCH_COMPLETE" then
         local winner = plain(first)
-        if not P.mapCode or P:LiveMap() ~= P.mapCode or result then return end
+        if not P.mapCode or P:LiveMap() ~= P.mapCode then return end
+        if result then
+            if updateScore() then P:OnSignals() end
+            return
+        end
         if observed and (winner == 0 or winner == 1 or winner == 2) then
             result, finalTeam = {winner=winner}, factionIndex()
             recordResult()
         end
-        P.completed, P.preparing, P.pressure = true, false, nil
-    elseif event == "UPDATE_BATTLEFIELD_SCORE" then
-        if result and not recorded and P:LiveMap()==P.mapCode and recordResult() then P:OnSignals() end
+        finishMatch()
+    elseif event == "UPDATE_BATTLEFIELD_SCORE" or event == "UPDATE_UI_WIDGET" then
+        if not P.completed then return end
+        if event == "UPDATE_UI_WIDGET" then
+            if P.scores or not scoreBars[P.mapCode] then return end
+            local id = get(plain(first),"widgetID")
+            if id ~= scoreBars[P.mapCode] and not (P.mapCode == "AB" and (id == 1893 or id == 1894)) then return end
+        end
+        if P:LiveMap() ~= P.mapCode then return end
+        local changed = updateScore()
+        if event == "UPDATE_BATTLEFIELD_SCORE" and recordResult() then changed = true end
+        if changed then P:OnSignals() end
         return
     end
     refresh(event == "PVP_MATCH_COMPLETE" or event == "UPDATE_FACTION")
@@ -466,7 +507,7 @@ function P:InitSignals()
     frame = CreateFrame("Frame")
     for _, event in ipairs({"PLAYER_ENTERING_WORLD","PLAYER_LEAVING_WORLD","ZONE_CHANGED_NEW_AREA","LOADING_SCREEN_DISABLED",
         "UPDATE_BATTLEFIELD_STATUS","PVP_MATCH_STATE_CHANGED","PVP_MATCH_ACTIVE","START_TIMER",
-        "PVP_MATCH_COMPLETE","UPDATE_BATTLEFIELD_SCORE","PARTY_KILL","PLAYER_DEAD",
+        "PVP_MATCH_COMPLETE","UPDATE_BATTLEFIELD_SCORE","UPDATE_UI_WIDGET","PARTY_KILL","PLAYER_DEAD",
         "PLAYER_ALIVE","PLAYER_UNGHOST","UPDATE_FACTION","CVAR_UPDATE","SPELLS_CHANGED"}) do
         pcall(frame.RegisterEvent,frame,event)
     end

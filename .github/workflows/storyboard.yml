@@ -21,16 +21,11 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y lua5.1
       - run: lua5.1 tests/alpha/run.lua
       - run: python3 tools/kit.py
-      - name: Report open reproductions separately from smoke checks
+      - name: Enforce all eight alpha regressions
         run: |
-          echo "### Open alpha defects · offline reproductions" >> "$GITHUB_STEP_SUMMARY"
-          echo '~~~text' >> "$GITHUB_STEP_SUMMARY"
-          lua5.1 tests/alpha/run.lua --audit > "$RUNNER_TEMP/findings" || { cat "$RUNNER_TEMP/findings"; exit 1; }
-          cat "$RUNNER_TEMP/findings" | tee -a "$GITHUB_STEP_SUMMARY"
-          echo '~~~' >> "$GITHUB_STEP_SUMMARY"
-          if grep -q "^OPEN #" "$RUNNER_TEMP/findings"; then
-            echo "::warning::Open alpha defects. See the job summary and the bug tracker."
-          fi
+          set -o pipefail
+          echo "### Pingfist regression checks" >> "$GITHUB_STEP_SUMMARY"
+          lua5.1 tests/alpha/run.lua --regressions | tee -a "$GITHUB_STEP_SUMMARY"
 
   verify:
     name: Check links, build and browser interactions

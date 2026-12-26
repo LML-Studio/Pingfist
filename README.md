@@ -6,7 +6,7 @@
 
 **[Try the map in your browser](https://lml-studio.github.io/Pingfist/#AB)** · [Open the field guide](https://github.com/LML-Studio/Pingfist/wiki) · [Build a test copy](docs/wiki/Installation.md) · [Report a bug](https://github.com/LML-Studio/Pingfist/issues/new/choose)
 
-> **WoW Forever · 0.1.0-alpha.3 · testing in progress.** The [Lua add-on](Pingfist/Pingfist.toc) can request real messages in a match. Begin in **PRACTICE / NO CHAT**. Eight [offline findings](docs/qa.md) are open, including [an early LIVE indicator](https://github.com/LML-Studio/Pingfist/issues/12). Wait for the actual start. No public game release yet.
+> **WoW Forever · 0.1.0-alpha.4 · testing in progress.** Begin in **PRACTICE / NO CHAT**. The [Lua add-on](Pingfist/Pingfist.toc) can request real messages during a match. This update addresses [eight reproducible defects](docs/qa.md), including call timing and stale previews. In-game validation is still pending. No public game release yet.
 
 [![Three practice frames. Select Farm, choose two defenders and twelve opponents, then check the private result.](docs/media/alpha/first-call.jpg)](docs/wiki/First-Call.md)
 

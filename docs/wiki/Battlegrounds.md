@@ -10,7 +10,7 @@ Four boards offer **48 selectable positions**. The illustrations below use the l
 
 - **Left** reports the enemy flag carrier. **Right** requests support for yours. Point at the same location and change only the mouse button.
 - The Horde end stays north. “Our” and “their” follow your side. At each base, distinguish flag room, second floor, roof, graveyard, ramp, Berserker Hut, tunnel and **ToT**. The last means **top of tunnel**, on the ledge. Midfield is shared.
-- Live calls for a flag known to be home or dropped stop there. Unknown possession asks for a second identical input within three seconds. Recheck the state before repeating. [Confirmation issue](https://github.com/LML-Studio/Pingfist/issues/14)
+- Live calls for a flag known to be home or dropped stop there. Unknown possession asks for a second identical input within three seconds. Unrelated system messages leave that choice intact. Recheck the state before repeating. [Confirmation checks](https://github.com/LML-Studio/Pingfist/issues/14)
 - Use **OFFENSE** or **PROTECT** for a team instruction. The opening proposes grouping at midfield. Direct targeting remains a storyboard experiment.
 
 ## Arathi Basin · 5 sites

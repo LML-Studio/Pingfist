@@ -58,25 +58,22 @@ for _, suite in ipairs({"regressions", "field", "surfaces"}) do
         cases[#cases+1] = case
     end
 end
--- Audit mode reports only explicitly identified failures as known. Any
--- other error, missing case or failed precondition still fails the job.
-local known, failures = 0, 0
-local expected = {12, 15, 16, 13, 14, 19, 17, 18}
-assert(#cases == #expected, "Update the field inventory")
+-- Both modes must fail on regressions. Audit adds the issue number for triage.
+local issues = {12, 15, 16, 13, 14, 19, 17, 18}
+assert(#cases == #issues, "Update the field inventory")
+local failures = 0
 for index, case in ipairs(cases) do
     local ok, err = pcall(function()
         local env, ui = client()
         setfenv(case.run, env)(ui)
     end)
+    local label = mode == "--audit" and ("#" .. issues[index] .. " ") or ""
     if ok then
-        print("PASS " .. case.name)
-    elseif mode == "--audit" and tostring(err):find("[#" .. expected[index] .. "] ", 1, true) then
-        known = known + 1
-        print("OPEN #" .. expected[index] .. " " .. case.name .. " - " .. tostring(err))
+        print("PASS " .. label .. case.name)
     else
         failures = failures + 1
-        print("FAIL " .. case.name .. " - " .. tostring(err))
+        print("FAIL " .. label .. case.name .. " - " .. tostring(err))
     end
 end
-if mode == "--audit" then print(("%d unresolved observations, %d unexpected failures"):format(known, failures)) end
 assert(failures == 0, ("%d of %d regression checks failed"):format(failures, #cases))
+print(("%d regression checks passed"):format(#cases))

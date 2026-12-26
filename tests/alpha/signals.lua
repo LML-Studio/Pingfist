@@ -74,6 +74,11 @@ advance(3)
 assert(P.queues[1].seconds==5 and P.queues[2].seconds==6)
 levels[2][1]="confirm";emit("UPDATE_BATTLEFIELD_STATUS")
 assert(P.invited and #P.queues==3 and P.queues[2].code=="DS")
+levels[2][1]="active";emit("UPDATE_BATTLEFIELD_STATUS")
+assert(P.activeBattlefield and not P.invited and #P.queues==3)
+local updates=calls
+levels[2][1]="none";emit("UPDATE_BATTLEFIELD_STATUS")
+assert(not P.activeBattlefield and calls==updates+1 and #P.queues==3)
 levels={}; emit("UPDATE_BATTLEFIELD_STATUS")
 assert(not active and #P.queues==0)
 local function hit(a,b,expected)
@@ -89,6 +94,14 @@ end
 enter(529,"Conflit",2)
 assert(P.mapCode=="AB" and P.preparing and not P.pressure and P.scores.alliance==1375 and P.scores.horde==715)
 hit(hero,v,0)
+for _,state in ipairs({1,2}) do
+    phase=state; emit("START_TIMER",0,1); advance(2)
+    assert(P.preparing and not P.pressure)
+end
+emit("START_TIMER",0,45)
+phase=3; emit("PVP_MATCH_ACTIVE"); assert(not P.preparing)
+phase=restricted; advance(1); assert(not P.preparing)
+emit("START_TIMER",0,2); advance(1); assert(P.preparing); advance(1); assert(not P.preparing)
 phase=0; emit("START_TIMER",0,2); advance(1);assert(P.preparing);advance(1);assert(not P.preparing)
 phase=3; emit("PVP_MATCH_ACTIVE");advance(2)
 assert(P.pressure.allies==2 and P.pressure.enemies==1 and P.pressure.range==80)
@@ -162,12 +175,15 @@ rows[other]={guid=other,faction=0};hit(hero,other,2)
 advance(2);hit(hero,v,3)
 emit("PLAYER_DEAD");emit("PLAYER_DEAD");assert(P:GetSession().deaths==1)
 emit("PLAYER_ALIVE");emit("PLAYER_DEAD");assert(P:GetSession().deaths==2)
-phase=5;emit("PVP_MATCH_STATE_CHANGED");assert(not active and P.completed)
+phase=5;emit("PVP_MATCH_STATE_CHANGED");assert(not active and P.completed and not P.scores)
 rows[hero]={guid=hero,faction=1,killingBlows=restricted,deaths=2}
+info[1893].text=restricted
 emit("PVP_MATCH_COMPLETE",1,220);emit("PVP_MATCH_COMPLETE",1,220)
-assert(P:GetStats("AB").wins==1 and P:GetSession().wins==1 and P:GetStats("AB").rated==0)
+assert(not P.scores and P:GetStats("AB").wins==1 and P:GetSession().wins==1 and P:GetStats("AB").rated==0)
+info[1893].text="2000/2000"
 rows[hero].killingBlows=7;emit("UPDATE_BATTLEFIELD_SCORE");emit("UPDATE_BATTLEFIELD_SCORE")
 local stats=P:GetStats("AB")
+assert(P.scores.alliance==2000 and P.scores.horde==715 and stats.wins==1 and not active)
 assert(stats.rated==1 and stats.kills==7 and stats.deaths==2 and stats.bestKD==3.5)
 hit(hero,v,3)
 side="Horde";enter(2997,"Darkspear Islands",3)
@@ -177,9 +193,37 @@ info[7467] = inaccessible;advance(1);assert(not P.scores)
 rows[hero]={guid=hero,faction=0,killingBlows=10,deaths=0}
 emit("PVP_MATCH_COMPLETE",1,310)
 assert(P:GetStats("DS").losses==1 and P:GetStats("DS").deathless==10 and P:GetStats("DS").bestKD==nil)
+assert(not P.scores and not active)
+info[7467]={shownState=1,leftBarValue=400,rightBarValue=2000,leftBarMax=2000,rightBarMax=2000}
+emit("UPDATE_UI_WIDGET",{widgetID=7467})
+assert(not P.scores, "The widgets contradict the announced winner")
+info[7467].leftBarValue,info[7467].rightBarValue=2000,360
+emit("UPDATE_UI_WIDGET",restricted);emit("UPDATE_UI_WIDGET",{widgetID=restricted})
+emit("UPDATE_UI_WIDGET",{widgetID=1681});assert(not P.scores)
+emit("UPDATE_UI_WIDGET",{widgetID=7467})
+assert(P.scores.alliance==2000 and P.scores.horde==360)
+info[7467].rightBarValue=380
+emit("UPDATE_UI_WIDGET",{widgetID=7467});emit("UPDATE_BATTLEFIELD_SCORE");emit("PVP_MATCH_COMPLETE",1,310)
+assert(P.scores.horde==360 and P:GetStats("DS").rated==1 and P:GetStats("DS").losses==1 and not active)
 enter(489,"Warsong Gulch",3);assert(P.mapCode=="WSG" and not P.scores)
 info[1681]={shownState=1,leftBarValue=1,rightBarValue=2,leftBarMax=3,rightBarMax=3}
 advance(1);assert(P.scores.horde==2)
+emit("PVP_MATCH_COMPLETE",0,1500)
+assert(P.scores.horde==2 and P.scores.alliance==1 and P:GetStats("WSG").wins==1 and not active)
+-- Phase 5 can arrive first. Recheck the provisional pair against the winner
+-- and fall back to the final bar if the text widgets have not caught up.
+enter(529,"Arathi Basin",3)
+phase=5;emit("PVP_MATCH_STATE_CHANGED");assert(P.scores.alliance==2000)
+emit("PVP_MATCH_COMPLETE",0,620);assert(not P.scores)
+info[1671]={shownState=1,leftBarValue=1998,rightBarValue=2000,leftBarMax=2000,rightBarMax=2000}
+emit("UPDATE_UI_WIDGET",{widgetID=1671})
+assert(P.scores.alliance==1998 and P.scores.horde==2000 and stats.wins==2 and stats.rated==2)
+enter(489,"Warsong Gulch",3)
+emit("PVP_MATCH_COMPLETE",2,1500);assert(not P.scores)
+info[1681].leftBarValue=2
+emit("PVP_MATCH_COMPLETE",2,1500);assert(P.scores.alliance==2)
+emit("UPDATE_BATTLEFIELD_SCORE")
+assert(P.scores.alliance==2 and P.scores.horde==2 and P:GetStats("WSG").draws==1 and not active)
 enter(30,"Alterac Valley",3);assert(P.mapCode=="AV" and not P.scores)
 emit("PLAYER_LEAVING_WORLD");assert(not active and P:LiveMap()==nil);hit(hero,v,3)
 enter(30,"Arathi Basin",3);assert(P.mapCode==nil)

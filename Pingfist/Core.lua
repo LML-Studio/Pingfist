@@ -1,6 +1,6 @@
 local _, P = ...
 P.media = "Interface\\AddOns\\Pingfist\\Media\\"
-P.version = "0.1.0-alpha.3"
+P.version = "0.1.0-alpha.4"
 P.mapNames = { AB="Arathi Basin", WSG="Warsong Gulch", DS="Darkspear Islands", AV="Alterac Valley" }
 P.order = { "WSG", "AB", "DS", "AV" }
 P.ink = { paper="fff5df", dark="160925", gold="ffdf28", ice="5ee6ff", rose="ff7cbb", mint="88ffd7", dim="d1bcdf" }
@@ -133,11 +133,18 @@ function P.button(parent,x,y,w,h,txt,tip,click,bg,size)
     end)
     return b
 end
-function P:Audio(id)
+function P:Audio(id, retry)
     if not self.db.sound or (id=="KO" and not self.db.voice) then return end
+    -- A rejected cue may be missing or temporarily muted. Keep the player's
+    -- preference and let TEST K.O. check again without retrying on every kill.
+    if id=="KO" and self.koPlayable==false and not retry then return end
     if id=="KO" and self.voiceHandle and StopSound then pcall(StopSound,self.voiceHandle,60) end
     local ok,playing,handle=pcall(PlaySoundFile,media..id..".ogg","SFX")
-    if id=="KO" then self.voiceHandle=ok and playing and handle or nil end
+    if id~="KO" then return end
+    local accepted=ok and safe(playing) and playing==true
+    self.voiceHandle=accepted and safe(handle) and type(handle)=="number" and handle or nil
+    self.koPlayable=accepted
+    if self.config and self.config:IsShown() then self:RefreshConfig() end
 end
 function P:Place(f,px,py,remember)
     local d=self.db[f.placeId]

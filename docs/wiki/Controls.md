@@ -1,6 +1,6 @@
 # Controls and chat
 
-**Check the mode before the message.** PRACTICE / NO CHAT keeps the result inside Pingfist. Closing the board or entering a supported battleground ends the rehearsal. Recheck the mode before every test. In a match, **RETURN TO LIVE MAP** in settings also ends practice. A live click can reach real chat. During preparation use only the opening, and confirm the match has started before making ordinary calls. [Timing caveat](https://github.com/LML-Studio/Pingfist/issues/12)
+**Check the mode before the message.** PRACTICE / NO CHAT keeps the result inside Pingfist. Closing the board or entering a supported battleground ends the rehearsal. Recheck the mode before every test. In a match, **RETURN TO LIVE MAP** in settings also ends practice. A live click can reach real chat. During preparation use only the opening, and confirm the match has started before making ordinary calls. A readable preparation phase takes priority over an expired timer. [Timing checks](https://github.com/LML-Studio/Pingfist/issues/12)
 
 ## Three ways in
 

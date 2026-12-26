@@ -5,12 +5,12 @@ labels: [bug, forever]
 body:
   - type: markdown
     attributes:
-      value: Check the [open findings](https://github.com/LML-Studio/Pingfist/blob/main/docs/qa.md) first. Never include account data, character names, chat logs, private recordings or saved profiles. Use the private security form for sensitive issues.
+      value: Check the [field checklist](https://github.com/LML-Studio/Pingfist/blob/main/docs/qa.md) first. Never include account data, character names, chat logs, private recordings or saved profiles. Use the private security form for sensitive issues.
   - type: input
     id: build
     attributes:
       label: Add-on revision and Forever build
-      placeholder: 0.1.0-alpha.3 · Forever 1.60.1 · exact build · locale
+      placeholder: 0.1.0-alpha.4 · Forever 1.60.1 · exact build · locale
     validations:
       required: true
   - type: dropdown

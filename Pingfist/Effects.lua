@@ -85,7 +85,7 @@ function P:KillingBlow(test)
         paint(f,self.db.reduce and .80 or 1)
         animate(f,self.db.duration)
     end
-    self:Audio("KO")
+    self:Audio("KO",test)
     local b=self.balloon
     if self.db.bubble and self.board:IsShown() then
         local center=self.board:GetCenter()

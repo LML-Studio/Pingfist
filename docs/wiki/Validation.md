@@ -1,6 +1,6 @@
 # Review checklist
 
-**Source alpha** · Begin with [the private exercise](First-Call.md). Consult the [eight known issues](https://github.com/LML-Studio/Pingfist/blob/main/docs/qa.md) before testing. Start with layout locked. A live call may request a real message. For delivery checks, use a consenting test group.
+**Source alpha** · Begin with [the private exercise](First-Call.md). Consult the [eight regression checks](https://github.com/LML-Studio/Pingfist/blob/main/docs/qa.md) before testing. Start with layout locked. A live call may request a real message. For delivery checks, use a consenting test group.
 
 ## Browser rehearsal
 

@@ -16,7 +16,7 @@ flowchart TD
     Channel -->|Yes| Attempt["One request, one live charge, no automatic retry"]
 ```
 
-The diagram describes the decision boundaries. A request can still be rejected by the client. See the [phase race](https://github.com/LML-Studio/Pingfist/issues/12) for a known exception to intended timing.
+The diagram describes the decision boundaries. A request can still be rejected by the client. The HUD and send path both check preparation. A readable phase takes precedence over the clock. [Timing checks](https://github.com/LML-Studio/Pingfist/issues/12).
 
 ## Load order
 

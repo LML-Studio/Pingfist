@@ -19,6 +19,8 @@ Run `/pingfist ko` while locked. The central mark lasts **3 seconds** by default
 
 A readable personal finishing event against an opposing player can trigger a private reaction. The effect has three tiers. Events less than four seconds apart can build a chain. Repeat observations of one victim are filtered. The test chain stays separate from real outcomes and cannot change statistics. With the panel visible the portrait can also respond for about two seconds.
 
-The public test kit includes a short original effect. The private announcer recording is excluded. [Why the switch can still say voice](https://github.com/LML-Studio/Pingfist/issues/19)
+The public test kit includes a short original effect. The private announcer recording stays outside Git. **K.O. sound** controls either cue. **AUTO** means playback has not been tested yet. **ON** means the client accepted the last request. **MUTED** means Game sounds is off. **OFF** means you turned off the K.O. sound.
+
+If you see **N/A**, check the SFX channel and the installed sound. Use **TEST K.O.** to try again. Pingfist keeps your preference and continues the visual effect without requesting a failed cue on every kill. [Playback checks](https://github.com/LML-Studio/Pingfist/issues/19).
 
 [Recover a panel](Troubleshooting.md) · [Event and identity checks](Architecture.md)

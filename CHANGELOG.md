@@ -2,6 +2,8 @@
 
 ## Native alpha · WoW Forever
 
+- **0.1.0-alpha.4** · The reported match phase takes priority over an expired timer. A change of control clears outdated calls. Unrelated chat no longer cancels a Warsong confirmation. Final scores can refresh after completion. Queue reports and interrupted guides return when appropriate. Practice locks the layout and the K.O. switch reports playback availability. [Eight regression checks](docs/qa.md) are now mandatory.
+
 - **0.1.0-alpha.3** · Character greeting, short update card and private practice entry. First source publication with [test kit](docs/wiki/Installation.md), [QA findings](docs/qa.md), [field guide](docs/wiki/Home.md) and a separate public audio effect.
 - **0.1.0-alpha.2** · Versioned onboarding and separate readings for enemy nameplates and group range.
 - **0.1.0-alpha.1** · Four tactical boards, manual call routes, charge budget, queue and match observations, eight portraits, independent layout and private K.O. mark. Added launcher, native Settings and keybinding support.

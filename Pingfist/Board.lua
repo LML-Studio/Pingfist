@@ -35,27 +35,34 @@ function P:Feedback(line,kind)
     h.message:SetText(line)
     h.source:SetText(kind or (self:IsPreview() and "PRACTICE  /  NO CHAT" or "LIVE  /  "..self:CurrentMap()))
 end
-local function send(action,index,count,extra)
+local function send(action,index,count,extra,owner)
     if not P.db.locked or not P.board:IsShown() then return end
     P:ClearEffects()
-    local ok,text,where=P:Call(action,index,count,extra)
+    local ok,text,where=P:Call(action,index,count,extra,owner)
+    if not ok and owner then P:Refresh() end
     P:Feedback(text,ok and (where=="PREVIEW" and "PRACTICE  /  NO CHAT" or "REQUEST  /  "..where) or "CHECK")
     P:Audio(not ok and "Blocked" or action=="help" and "Shield" or action=="heal" and "Mend" or action=="dispel" and "Cleanse" or "Call")
     resetBudget()
 end
 function P:CancelCount()
-    local b=self.picker
-    if not b then return end
-    b:Hide()
-    b.input:ClearFocus()
-    b.map,b.selected,b.extra,b.hover=nil,nil,nil,nil
+    if self.picker then self.picker:Hide() end
+end
+local function validateCount()
+    local b=P.picker
+    if not b:IsShown() then return false end
+    if b.map~=P:CurrentMap() or b.selected~=P.chosen or b.demo~=P:IsPreview()
+        or b.owner~=P:Control(b.selected) or (not b.demo and P.completed) then
+        P:CancelCount()
+        return false
+    end
+    return true
 end
 local function extra()
     return IsShiftKeyDown() and 2 or P.picker.extra
 end
 local function previewAmount()
     local b=P.picker
-    if not b:IsShown() then return end
+    if not b:IsVisible() then return end
     local v=b.hover or b.input:GetText()
     local txt,reason=P:Describe("inc",b.selected,v,extra())
     b.out:SetText(txt or reason or "Choose incoming count")
@@ -63,12 +70,12 @@ local function previewAmount()
 end
 local function commit(amount)
     local b=P.picker
-    if not b:IsShown() or b.map~=P:CurrentMap() or b.selected~=P.chosen or b.demo~=P:IsPreview() then P:CancelCount() return end
+    if not validateCount() then return end
     local v=amount or b.input:GetText()
-    local e,i=extra(),b.selected
+    local e,i,owner=extra(),b.selected,b.owner
     if not P:Describe("inc",i,v,e) then previewAmount() return end
     P:CancelCount()
-    send("inc",i,v,e)
+    send("inc",i,v,e,owner)
 end
 local function picker(board)
     local b=CreateFrame("Frame","PingfistIncoming",board)
@@ -108,7 +115,14 @@ local function picker(board)
     b.out:SetWordWrap(true)
     b:SetScript("OnShow",function(s) s:RegisterEvent("MODIFIER_STATE_CHANGED") end)
     b:SetScript("OnEvent",previewAmount)
-    b:SetScript("OnHide",function(s) s:UnregisterEvent("MODIFIER_STATE_CHANGED") t:ClearFocus() end)
+    b:SetScript("OnHide",function(s)
+        s:UnregisterEvent("MODIFIER_STATE_CHANGED")
+        s.map,s.selected,s.demo,s.owner=nil,nil,nil,nil
+        s.extra,s.hover=nil,nil
+        t:ClearFocus()
+        t:SetText("")
+        s.out:SetText("")
+    end)
     table.insert(UISpecialFrames,"PingfistIncoming")
 end
 local function perform(b)
@@ -119,6 +133,7 @@ local function perform(b)
     P:ClearEffects()
     local q=P.picker
     q.map,q.selected,q.extra,q.demo=b.code,i,0,P:IsPreview()
+    q.owner=P:Control(i)
     q.name:SetText(P:NodeName(i):upper().."   /   INC")
     q.input:SetText("")
     q:Show()
@@ -263,6 +278,10 @@ function P:Refresh()
     local h=self.board
     if not h or not h:IsShown() then return end
     local code=self:CurrentMap()
+    if h.horde~=self.horde or h.teamKnown~=self.teamKnown then
+        self:CancelConfirm()
+        h.horde,h.teamKnown=self.horde,self.teamKnown
+    end
     if code~=self.drawn then
         self:CancelCount()
         self.chosen=start[code]
@@ -270,6 +289,7 @@ function P:Refresh()
         self:Feedback(code=="WSG" and "Left: EFC   /   Right: our flag carrier" or "Select an objective or use its shortcuts.")
     end
     local pane=h.maps[code] or addMap(code)
+    validateCount()
     local counting=false
     for key,f in pairs(h.maps) do f:SetShown(code==key) end
     self.tile(h.portrait,code..(self.horde and "H" or "A"))
@@ -418,7 +438,8 @@ function P:SetLocked(locked)
     self:CancelCount()
     self:Open()
     self:EditKO()
-    self:Feedback(locked and "Layout saved." or "Drag the header and K.O. separately.","LAYOUT")
+    if locked then self:Feedback("Layout saved.",not self.demo and "LAYOUT")
+    else self:Feedback("Drag the header and K.O. separately.","LAYOUT") end
     if self.config then self:RefreshConfig() end
     if self.lobby and self.lobby:IsShown() then self.lobby:Raise() end
 end
@@ -428,7 +449,7 @@ function P:Preview(code)
     self:ClearEffects()
     self.demo=code
     self.drawn=nil
-    self:Open()
+    if self.db.locked then self:Open() else self:SetLocked(true) end
 end
 function P:Reset()
     for _,key in ipairs({"board","lobby","settings","ko"}) do

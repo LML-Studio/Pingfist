@@ -7,12 +7,12 @@
 | Minimap fist is missing | Check a collector first. Open Options → AddOns → Pingfist to inspect visibility. The launcher can be parked while SMBHUD is active. |
 | Lost panel or unusable scale | `/pingfist reset` restores the layout. The folded panel also has a small fist at the screen edge. |
 | Command already owned | Try `/pingfistui`, native Options or **Toggle Pingfist** in Key Bindings. |
-| Practice opens but no actions work | Use `/pingfist lock`. Layout mode reserves those gestures. [Issue](https://github.com/LML-Studio/Pingfist/issues/18) |
+| Practice opens but no actions work | Choosing a practice map locks the layout. If you unlocked it again, use `/pingfist lock`. [Issue](https://github.com/LML-Studio/Pingfist/issues/18) |
 | No one saw my call | Check practice, match phase, selected side, charge availability and group eligibility. No automatic retry. Verify with one consenting recipient. |
-| Carrier request asks again | If the flag is unknown, recheck the observation. A drop or return blocks it. Unrelated system text can also reset confirmation. |
+| Carrier request asks again | If the flag is unknown, recheck the observation. A drop or return blocks it. A fresh input is required after three seconds. |
 | No nearby balance | [Check the observation method](Nearby-Pressure.md). Friendly plates can stay off. |
-| No K.O. or voice | Lock the board, enable a duration, check the SFX channel and try `/pingfist ko`. The developer kit has an effect only. Restricted attribution may suppress a live reaction. |
-| Queue report or final score seems wrong | Use **VIEW STATS** and compare the native scoreboard. [Open findings](https://github.com/LML-Studio/Pingfist/blob/main/docs/qa.md) |
+| No K.O. or sound | Lock the board, enable a duration, check the SFX channel and try `/pingfist ko`. The developer kit has an effect only. Restricted attribution may suppress a live reaction. |
+| Queue report or final score seems wrong | Use **VIEW STATS** and compare the native scoreboard. [Field checks](https://github.com/LML-Studio/Pingfist/blob/main/docs/qa.md) |
 
 ## One launcher
 

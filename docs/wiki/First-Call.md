@@ -14,7 +14,7 @@ Aim for **Farm - 12 incoming, send 2!** The first number describes the threat. T
 
 Use a band for a quick estimate. **A band confirms immediately**, so choose help first. The choices are 1–2, 3–5, 5–10 and 10+. The two shared boundaries are intentional. Exact counts accept 1 through 40. The dash omits a reinforcement request. Hold Shift on confirmation for two allies.
 
-If the base changes hands while the picker is open, cancel with the X and start again. [Why this matters](https://github.com/LML-Studio/Pingfist/issues/13)
+When control changes, start a fresh count with the actions now available. Your old preview cannot send automatically. [Why this matters](https://github.com/LML-Studio/Pingfist/issues/13)
 
 ## In the browser
 

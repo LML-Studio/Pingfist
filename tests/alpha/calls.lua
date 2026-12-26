@@ -132,9 +132,32 @@ blocked("opening")
 P.teamKnown=true
 P.horde=true
 testCall("1 Farm, 2 Lumber Mill, everyone else Blacksmith!", "INSTANCE_CHAT", "opening")
-P.preparing=false
-phase=5
-blocked("heal")
+-- Validate the live phase even when the HUD has not received its event yet.
+for _,warmup in ipairs({1,2}) do
+    wait(5)
+    phase,P.preparing=warmup,false
+    blocked("help",5)
+    blocked("dispel")
+    budget(2,0)
+    testCall("1 Farm, 2 Lumber Mill, everyone else Blacksmith!", "INSTANCE_CHAT", "opening")
+    phase,P.preparing=3,true
+    blocked("opening")
+    testCall("Could I get a heal, please?","SAY","heal")
+end
+wait(5)
+for _,ended in ipairs({4,5}) do
+    phase=ended
+    blocked("opening")
+    blocked("heal")
+end
+budget(2,0)
+phase=secret
+blocked("dispel")
+testCall("1 Farm, 2 Lumber Mill, everyone else Blacksmith!", "INSTANCE_CHAT", "opening")
+phase,P.preparing=0,false
+blocked("opening")
+testCall("Could I get a dispel, please?","SAY","dispel")
+wait(5)
 phase=3
 blocked("opening")
 real="WSG"
@@ -210,6 +233,24 @@ P.teamKnown=false
 blocked("efc",15)
 blocked("efc",15)
 P.teamKnown=true
+wait(6)
+-- Midfield has the same name on both sides. Matching the message alone
+-- cannot establish that the player repeated the same observation.
+P.preparing=true
+blocked("efc",6)
+P.horde=true
+blocked("efc",6)
+flags("Status update")
+testCall("EFC at Midfield!", "INSTANCE_CHAT", "efc",6)
+P.preparing=false
+blocked("efc",6)
+flags("Le drapeau de l'Alliance a été pris !")
+assert(P:FlagState("ffc")=="held" and P:FlagState("efc")=="unknown")
+blocked("efc",6)
+flags("Le drapeau de la Horde a été rapporté à sa base !")
+assert(P:FlagState("efc")=="base")
+blocked("efc",6)
+P.horde=false
 wait(6)
 switch("AB")
 control=33

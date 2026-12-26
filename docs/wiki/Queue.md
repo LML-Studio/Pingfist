@@ -8,7 +8,7 @@ Enable **Queue stats** in `/pingfist config` for automatic display while waiting
 
 Each of up to four reported tickets keeps its own elapsed time and average. In the sample, Arathi shows **0:50 / 1:05**. Fifty seconds have elapsed. The reported average is 65 seconds. The invitation could arrive much earlier or later. A suspended ticket is marked **PAUSED**.
 
-If you decline an invitation and still have another queue, you may need to reopen **VIEW STATS**. [Follow the multi-queue issue](https://github.com/LML-Studio/Pingfist/issues/16).
+If you decline an invitation or it expires, a previously visible report returns when another queue remains and **Queue stats** is enabled. If you closed it yourself, use **VIEW STATS** to reopen it. [Invitation checks](https://github.com/LML-Studio/Pingfist/issues/16).
 
 ## Three different records
 

@@ -1,6 +1,6 @@
 # Release criteria and credits
 
-**Current stage** - Source alpha for WoW Forever. The [developer kit](Installation.md) is available for local evaluation. The [browser storyboard](Storyboard.md) remains entirely simulated. The first [QA pass](https://github.com/LML-Studio/Pingfist/blob/main/docs/qa.md) found eight defects. No public game package has been released.
+**Current stage** - Source alpha for WoW Forever. The [developer kit](Installation.md) is available for local evaluation. The [browser storyboard](Storyboard.md) remains entirely simulated. The first [QA pass](https://github.com/LML-Studio/Pingfist/blob/main/docs/qa.md) found eight defects. The next build added fixes and strict regression checks. Field verification remains open. No public game package has been released.
 
 ## Before a public release
 

@@ -52,6 +52,7 @@ bus:SetScript("OnEvent",function(_,event)
         bus:RegisterEvent("DISPLAY_SIZE_CHANGED")
         bus:RegisterEvent("PLAYER_LEAVING_WORLD")
     elseif event=="PLAYER_LEAVING_WORLD" then
+        P.entered=false
         P:CancelConfirm()
         P:CancelCount()
         P:ClearEffects()

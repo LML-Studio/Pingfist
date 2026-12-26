@@ -1,6 +1,6 @@
-# First native QA pass · 0.1.0-alpha.3
+# Pingfist regression checks · 0.1.0-alpha.4
 
-**Scope** - [Eight Lua modules at the first personalized build](https://github.com/LML-Studio/Pingfist/tree/1711592f4d5fa42cbe26b14f5218bd061cc1ae22/Pingfist). The reference client for field checks is WoW Forever 1.60.1.71619, interface 16001. The results below come from offline tests. No player performance or message delivery has been measured.
+**Eight cases fixed in the Lua simulation. Native verification is pending.** The [initial alpha](https://github.com/LML-Studio/Pingfist/tree/1711592f4d5fa42cbe26b14f5218bd061cc1ae22) exposed the cases below. Keep the reports open for follow-up on WoW Forever. Never record a simulated send as proof a teammate received anything.
 
 ## How to read the checks
 
@@ -11,35 +11,33 @@
 | [Developer kit](../tools/kit.py) | One root, 45 committed runtime files and one public non-vocal cue. Each extracted byte matches its declared input. | Audio routing on a player's system or distribution approval. |
 | [Field validation](validation.md) | A repeatable protocol with an actual build, faction and scenario. | Pending until someone reports a real run. |
 
-## Eight reproducible defects
+## What changed and what to check in Forever
 
-Three reviews exercised field controls, match signals and integration. Two reviewers independently reproduced the first problem. It appears once below. Each ticket includes the setup, observed result, expected behavior, code references and a temporary workaround.
-
-| Priority | Ticket and trigger | Until resolved |
+| Ticket | Passing behavior in the offline fixture | Field check |
 | --- | --- | --- |
-| High | [#12 · Timer expires during preparation](https://github.com/LML-Studio/Pingfist/issues/12) | Wait for the match to actually start. A deliberate normal click can reach the chat API too early. |
-| Medium | [#13 · Ownership changes with INC open](https://github.com/LML-Studio/Pingfist/issues/13) | Cancel and rebuild the call. |
-| Medium | [#14 · Unrelated Warsong system text](https://github.com/LML-Studio/Pingfist/issues/14) | Recheck the carrier before confirming. |
-| Medium | [#15 · Last score update arrives at completion](https://github.com/LML-Studio/Pingfist/issues/15) | Use the native final scoreboard. |
-| Medium | [#16 · Another queue survives a declined invite](https://github.com/LML-Studio/Pingfist/issues/16) | Open **VIEW STATS** manually. |
-| Medium | [#17 · Settings remain open as combat ends](https://github.com/LML-Studio/Pingfist/issues/17) | Reopen `/pingfist guide` at a quiet moment. |
-| Low | [#18 · Practice entered from edit mode](https://github.com/LML-Studio/Pingfist/issues/18) | Lock the layout first. |
-| Low | [#19 · Voice option with missing media](https://github.com/LML-Studio/Pingfist/issues/19) | The developer kit supplies an effect only. The current voice label can be misleading. |
+| [#12 · Preparation](https://github.com/LML-Studio/Pingfist/issues/12) | A reported preparation phase overrides an expired clock. Ordinary calls stay blocked, even when the click precedes the next display update. | Check the manual opening, the real start and a client with only a countdown. |
+| [#13 · Farm changes hands](https://github.com/LML-Studio/Pingfist/issues/13) | The old preview and pending counts clear when ownership changes. | Watch the action row as control changes. Choose a new count deliberately. |
+| [#14 · Warsong confirmation](https://github.com/LML-Studio/Pingfist/issues/14) | Unrelated messages leave the second click available. Changes to the flag state still cancel it. | Repeat with both factions, both clicks and localized system messages. |
+| [#15 · Final score](https://github.com/LML-Studio/Pingfist/issues/15) | Discard the live sample at completion. Accept a readable final score or leave it blank. Duplicate events cannot add a second result. | Compare the final numbers and the player's session with the game scoreboard. |
+| [#16 · Second queue](https://github.com/LML-Studio/Pingfist/issues/16) | A previously visible report can resume after an invitation expires or is declined. Manual closure takes priority. | Repeat while joining, declining and letting an invitation expire. |
+| [#17 · Interrupted guide](https://github.com/LML-Studio/Pingfist/issues/17) | A pending guide waits until combat and competing panels finish. Dismissal and version preferences still apply. | Keep settings open until combat ends. Close settings and look for one guide. |
+| [#18 · Layout mode](https://github.com/LML-Studio/Pingfist/issues/18) | Choosing a practice map locks the layout. Practice actions stay private. | Try the four maps with layout unlocked. Check that saved positions survive. |
+| [#19 · K.O. sound](https://github.com/LML-Studio/Pingfist/issues/19) | A failed audio request shows N/A and preserves the effect, bubble and player preference. A manual test can retry. | Compare missing media, the public effect and a local voice on the SFX channel. |
 
 ## Repeat the pass
 
-Use Lua 5.1 from the root. All chat calls terminate in memory.
+Run Lua 5.1 from the repository root. All chat calls terminate in memory.
 
 ```sh
 lua5.1 tests/alpha/run.lua
-lua5.1 tests/alpha/run.lua --audit
 lua5.1 tests/alpha/run.lua --regressions
+lua5.1 tests/alpha/run.lua --audit
 ```
 
-The first command tests ordinary behavior. The second lists the open observations in the Actions job summary. Only named assertions mapped to the tickets above are allowed to stay open there. Setup errors and new failures stop the job. **The third command is strict. All eight cases fail on the first revision.** A green smoke check cannot clear this release gate. Run it again after fixes and move resolved cases into mandatory coverage. See [match](../tests/alpha/regressions.lua), [field](../tests/alpha/field.lua) and [integration](../tests/alpha/surfaces.lua) fixtures.
+The first command runs the smoke suite. Both regression modes fail the run on any broken case. The audit adds issue numbers to each result. The [workflow](../.github/workflows/storyboard.yml) requires the strict suite before publishing the browser preview.
 
-## Next evidence
+[Match and queue tests](../tests/alpha/regressions.lua) · [Field controls](../tests/alpha/field.lua) · [Guide and audio](../tests/alpha/surfaces.lua)
 
-1. Clear the preparation guard first, including blocked calls, an actual start and missing phase data.
-2. Repeat on a quiet test profile, then with a consenting group. Begin with [practice](wiki/First-Call.md).
-3. Link the tested commit, exact client build, locale, map, faction, combat state and anonymized result. Leave unresolved issues open until the relevant evidence is attached. [Field milestone](https://github.com/LML-Studio/Pingfist/milestone/1) · [Report a finding](https://github.com/LML-Studio/Pingfist/issues/new/choose).
+## Record field evidence
+
+For each report include the source revision, Forever build, locale, battleground, side, combat state, steps and sanitized result. Begin with [private practice](wiki/First-Call.md). Only check live delivery with consenting teammates. [Field milestone](https://github.com/LML-Studio/Pingfist/milestone/1) · [Report a finding](https://github.com/LML-Studio/Pingfist/issues/new/choose).
