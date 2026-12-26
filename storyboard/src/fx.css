@@ -92,3 +92,34 @@ body.noIdle .powerRush .ink{animation:none}
 @media(max-width:340px){.modes button{min-width:65px;padding-inline:4px;font-size:12px}}
 @media(max-height:720px) and (min-width:751px){#koBalloon[data-tail="name"] .koShell em{display:none}}
 #koBalloon[data-tail=name] .koShell:after{bottom:18%;transform:rotate(19deg)}
+
+/* Keep the hit local to the mark. Aim, controls and the camera stay still. */
+#koStamp{
+ position:fixed;left:50%;top:50%;width:min(42vw,58vh,460px);aspect-ratio:600/320;
+ z-index:15;transform:translate(-50%,-50%);pointer-events:none;user-select:none;
+ animation:koLifetime var(--ko-life) linear both;
+}
+#koStamp *{pointer-events:none}
+#koStamp svg{display:block;overflow:visible;width:100%;height:100%;transform:var(--ko-rest,rotate(-6deg) scale(.66));filter:drop-shadow(0 5px 3px #14061c66)}
+#koStamp .koKnuckle,#koStamp .koOrbit,#koStamp .koShock,#koStamp .koTwinkle{transform-box:fill-box;transform-origin:center}
+#koStamp .koShock{opacity:.85}
+body:not(.noHits) #koStamp svg{animation:koPunch .69s cubic-bezier(.22,.81,.22,1) both}
+.koKnuckle{animation:koFistIn .17s ease-out both}
+.koOrbit{animation:koRingIn .18s .035s ease-out both}
+.koShock{animation:koRays .63s ease-out both}
+.koTwinkle{animation:koGlint .46s .23s ease-out both}
+.noHits #koStamp *{animation:none}
+@keyframes koLifetime{0%{opacity:0}3%{opacity:1}79%{opacity:1}91%{opacity:.88}100%{opacity:0}}
+@keyframes koPunch{
+ 0%{transform:rotate(-13deg) scale(.53)}
+ 24%{transform:rotate(-5deg) scale(1.06)}
+ 43%{transform:rotate(-7deg) scale(.95)}
+ 62%{transform:rotate(-6deg) scale(.97)}
+ 100%{transform:var(--ko-rest,rotate(-6deg) scale(.66))}
+}
+@keyframes koFistIn{from{transform:translate(-21%,8%) rotate(-10deg)}to{transform:none}}
+@keyframes koRingIn{from{transform:translate(24%,-5%) rotate(12deg)}to{transform:none}}
+@keyframes koRays{0%,15%{opacity:0;transform:scale(.52)}37%{opacity:1;transform:scale(1.13)}100%{opacity:.85;transform:scale(1)}}
+@keyframes koGlint{0%{transform:scale(0)}44%{transform:scale(1.3) rotate(65deg)}100%{transform:scale(.8) rotate(90deg)}}
+@media(max-width:750px){#koStamp{width:min(68vw,48vh,300px)}}
+@media(prefers-reduced-motion:reduce){#koStamp,#koStamp *{animation:none!important}}

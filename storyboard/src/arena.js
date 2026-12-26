@@ -46,7 +46,7 @@ let runtime=null,holding=null,dragged=0,muting=false,ideaFilter=-1;
 const root=$('#floor'),sheet=$('#sheet'),start=[-1,4,4,9];
 const boostNames=[['Berserker · Horde','Berserker · Alliance'],targets[1],['Régénération · Alliance','Berserker · Alliance','Régénération · Horde','Berserker · Horde'],[]];
 const boosts=boostNames.map((set,k)=>set.map((n,i)=>({n,icon:k===2?(i%2?8:9):k===1?[9,8,10,9,8][i]:8,state:k===1?0:i===1?0:1,sec:k===0?43:k===2?[19,0,37,63][i]:31,until:0})));
-function save(){try{localStorage.setItem(keyStore,JSON.stringify(notes));localStorage.setItem(prefsKey,JSON.stringify({volume,size:scale,show:visible,alpha:opacity,x:offX,y:offY,lx,ly,binding,quiet:mutedMotion,silent:quiet,...mix,bubbles,arcade:arcadeOn,ambient}))}catch{toast('Stockage indisponible. Exporte tes notes avant de quitter.')}}
+function save(){try{localStorage.setItem(keyStore,JSON.stringify(notes));localStorage.setItem(prefsKey,JSON.stringify({volume,size:scale,show:visible,alpha:opacity,x:offX,y:offY,lx,ly,binding,quiet:mutedMotion,silent:quiet,...mix,bubbles,koDuration,arcade:arcadeOn,ambient}))}catch{toast('Stockage indisponible. Exporte tes notes avant de quitter.')}}
 function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;el.classList.add('show');clearTimeout(toastHandle);toastHandle=setTimeout(()=>el.classList.remove('show'),2700)}
 const at=(x,y)=>`left:${x}%;top:${y}%`;
 const attr=(t)=>`aria-label="${esc(t)}" title="${esc(t)}"`;
@@ -104,6 +104,7 @@ function aim(i){
  showReceipt();
 }
 function reportSpot(i,who){
+ clearStamp();
  if(m||sheet.open||prepare||mode&&!active||!Number.isInteger(i)||!spots[i])return;
  if(!canReport(who)){
   play('Blocked');called=noCarrier(who);route='Aucun appel · simulation';warn='stop';lock=performance.now()+1100;currentTip=null;showReceipt();return
@@ -433,6 +434,7 @@ function adjust(z){
  cancel();active=z;prepare=0;called=warn='';scene()
 }
 function go(a,v,control,e){
+ if(a!=='ko'&&a!=='tryko')clearStamp();
  const i=Number(v);
  if(a==='count'){
   if(!fan)return;shift=e.shiftKey;const t=pickMsg(v);if(!t){$('#qty').focus();return}

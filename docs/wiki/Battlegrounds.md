@@ -17,6 +17,8 @@ Under **Porteurs**, choose **Sur place** for a sighting or **En route** for a di
 
 ## Arathi Basin
 
+Follow one loop from Stables to Mine, Farm, Lumber Mill and back to Stables. The north turn between Stables and Mine crosses one bridge to Blacksmith. The south turn between Lumber Mill and Farm crosses the other. These lines show connections, not distances.
+
 Use the faction panel to change ownership of Stables, Lumber Mill, Blacksmith, Mine or Farm. The call controls follow the selected site, even when you are defending another one.
 
 | Control state | Available actions |

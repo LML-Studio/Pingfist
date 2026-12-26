@@ -26,7 +26,9 @@
 
 Open **Réglages et intégration** using the sliders at the upper right. **Affichage** controls panel width, opacity, launcher visibility and an optional demonstration key for the corner view. The key starts unassigned.
 
-Under **Son & effets**, adjust interface, tactical and KO volumes separately. Toggle portrait bubbles, impacts or ambient effects, or select **Réduire les mouvements** to keep the cues readable at rest. To hear a sample streak, press **K** three times one second apart. Wait more than four seconds to start a fresh sequence. The bubble stays local and costs no call.
+Under **Son & effets**, adjust interface, tactical and KO volumes separately. Toggle portrait bubbles, impacts or ambient effects, or select **Réduire les mouvements** to keep the cues readable at rest. To hear a sample streak, press **K** three times one second apart. Wait more than four seconds to start a fresh sequence. The bubble and the central **K.O.** are private. Neither spends a call, changes the score or triggers extra audio.
+
+**K.O. au centre** lasts three seconds by default. Choose four or five seconds, or **Masqué** to hide the mark independently of the portrait bubble and sound. Each new hit replaces the previous mark. Tactical input clears it immediately. Reduced motion keeps the lettering still. The demo uses a keyboard shortcut for testing. Actual killing-blow attribution in Forever remains unverified.
 
 ## Access planned for the add-on
 

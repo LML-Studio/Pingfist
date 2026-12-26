@@ -137,6 +137,7 @@ sheet.addEventListener('change',e=>{
  if(el.dataset.base!==undefined){controls[m][+el.dataset.base]=+el.value;called=warn='';scene();return}
  switch(el.id){
  case 'sound':soundSwitch(el.checked);return;
+ case 'koDuration':if([0,3,4,5].includes(+el.value))koDuration=+el.value;break;
  case 'bubbles':bubbles=el.checked;break;
  case 'arcade':arcadeOn=el.checked;break;
  case 'ambient':ambient=el.checked;break;

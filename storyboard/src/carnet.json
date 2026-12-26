@@ -88,23 +88,23 @@
     {
       "title": "La crête et la carrière",
       "slug": "arathi-basin",
-      "aspect": "Le nord du plan est conservé. La route Stables–Farm est à l’est de la forge, à l’ouest de la carrière.",
+      "aspect": "Le nord est en haut. La route Stables–Mine passe au nord de la forge. La liaison Lumber Mill–Farm passe au sud.",
       "intro": "La scierie domine le bassin et la mine s’enfonce dans une cuvette. La route de la crête passe nettement au-dessus du fond de la carrière. Deux ponts desservent la forge.",
       "trace": [
         [
           "Boucle des quatre bases",
-          "Depuis Stables, le trajet nord bifurque vers la carrière. On longe la rive est vers Farm, puis on remonte vers Lumber Mill par le carrefour sud et on revient par la rive ouest.",
-          "M124 120Q208 101 261 90L376 118 467 74 533 92 551 140 495 175 M394 110L415 326 479 453Q425 536 320 479Q154 511 113 440L106 372Q72 296 122 214Z"
+          "Stables, Mine, Farm, Lumber Mill, puis retour à Stables. Un seul trait relie chaque paire voisine.",
+          "M126 126C185 118 240 139 303 139C369 139 414 140 480 156C395 230 397 355 468 438C415 439 369 446 320 446C244 446 187 449 120 432C71 345 72 221 126 126Z"
         ],
         [
           "Deux ponts à Blacksmith",
-          "Une arrivée se fait par le nord de l’îlot, l’autre par le sud. Les sentiers latéraux longent l’eau. Les traversées à la nage ne sont pas tracées.",
-          "M288 162L300 218 292 287 318 412 457 451"
+          "Au nord, quitter la route Stables–Mine au pont. Au sud, quitter la route Lumber Mill–Farm au second pont. Les deux chemins se terminent à la forge.",
+          "M303 139L295 231Q293 257 288 288M320 446L313 359Q310 323 288 288"
         ],
         [
-          "Route haute et fond de mine",
-          "La première ligne longe le haut de la carrière. La seconde branche indique le fond de la mine.",
-          "M390 115L443 88 535 93 551 141 495 175 M390 115L410 292 420 378 477 444"
+          "Mine → Farm",
+          "Le chemin de la rive est relie directement Mine à Farm. La crête sépare la carrière du bassin.",
+          "M480 156C395 230 397 355 468 438"
         ]
       ],
       "limit": "La carrière est en contrebas. Les dénivelés sont schématiques. Les deux ponts de la forge ne donnent pas une distance mesurée.",
@@ -143,9 +143,10 @@
         "Le décompte précis ralentit la décision. Quatre tranches manuelles remplacent les quinze nombres. Garder le nombre exact en option et les renforts indépendants.",
         "Les 40 études d’interface remplacent les essais de peinture. Le joueur retient Contre-attaque, panneau 26.",
         "La route longe la carrière en crête. Deux ponts rejoignent l’île. Le nombre exact reste disponible en plus des quatre tranches.",
-        "Les cinq lieux deviennent des emblèmes. Le chemin côté carrière reste sur la crête et deux ponts courts mènent à la forge."
+        "Les cinq lieux deviennent des emblèmes. Le chemin côté carrière reste sur la crête et deux ponts courts mènent à la forge.",
+        "Arathi · La boucle extérieure relie les quatre bases sans diagonale ni doublon. Chaque pont rejoint sa route par un seul embranchement en T."
       ],
-      "brief": "Étable au nord-ouest, mine au nord-est, ferme au sud-est et scierie au sud-ouest. Conserver l’îlot central avec le four et deux ponts courts au nord et au sud. Route de Stables à Farm en crête juste à l’est de la forge et à l’ouest de la mine. Faire lire la rupture de pente sans texte. Aucun pont ajouté. Le décompte précis ralentit la décision. Quatre tranches manuelles remplacent les quinze nombres. Garder le nombre exact en option et les renforts indépendants.",
+      "brief": "Étable au nord-ouest, mine au nord-est, ferme au sud-est et scierie au sud-ouest. Conserver l’îlot central avec le four et deux ponts courts au nord et au sud. Relier chaque base extérieure à ses deux voisines. Les seuls embranchements mènent à la forge en passant par les ponts. Conserver la crête à l’est du bassin. Faire lire la rupture de pente sans texte. Aucun pont ajouté. Le décompte précis ralentit la décision. Quatre tranches manuelles remplacent les quinze nombres. Garder le nombre exact en option et les renforts indépendants.",
       "next": "À Farm, comparer l’appel 10+ et deux renforts avec l’appel exact 12 et deux renforts. Aux seuils 5 et 10, choisir librement l’une des deux tranches qui se recouvrent."
     },
     {
