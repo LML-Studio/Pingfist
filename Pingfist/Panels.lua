@@ -1,4 +1,5 @@
 local _,P=...
+local L,fit=P.L,P.Fit
 local C,art,at,label,button=P.ink,P.art,P.at,P.label,P.button
 local function shell(key,name,title,height)
     local f=P:Panel(key,380,height,name)
@@ -17,41 +18,47 @@ local function shell(key,name,title,height)
     at(handle,12,2,243,51)
     P:Grip(f,handle)
     f.handle=handle
-    f.lock=button(f,290,12,32,32,"","Edit or lock layout",function() P:SetLocked(not P.db.locked) end):Glyph("Keys",0,20)
-    button(f,323,12,32,32,"","Close",function() f:Hide() end):Glyph("Keys",4,20)
+    f.lock=button(f,285,12,32,32,"","Edit or lock layout",function() P:SetLocked(not P.db.locked) end,false):Glyph("Edge",0,31)
+    button(f,323,12,32,32,"","Close",function() f:Hide() end,false):Glyph("Edge",3,31)
     return f
 end
 local function lockArt(f)
     f.handle:EnableMouse(not P.db.locked)
     f.handle:EnableMouseWheel(not P.db.locked)
-    P.tile(f.lock.glyph,"Keys",P.db.locked and 0 or 1)
+    P.tile(f.lock.glyph,"Edge",P.db.locked and 0 or 1)
 end
 function P:RefreshConfig()
     local f=self.config
     lockArt(f)
-    lockArt(self.lobby)
     for k,b in pairs(f.switches) do
         local yes=self.db[k]
         if k=="launcher" then yes=self:LauncherVisible() end
-        local state=yes and "|cff6dffc1ON|r" or "|cffcdb5d7OFF|r"
+        local state=yes and "|cff6dffc1"..L("ON").."|r" or "|cffcdb5d7"..L("OFF").."|r"
         if k=="voice" and yes then
-            if not self.db.sound then state="MUTED"
-            elseif self.koPlayable==false then state="|cffffdf28N/A|r"
-            elseif self.koPlayable==nil then state="AUTO" end
+            if not self.db.sound then state=L("MUTED")
+            elseif self.koPlayable==false then state="|cffffdf28"..L("N/A").."|r"
+            elseif self.koPlayable==nil then state=L("AUTO") end
             yes=self.db.sound and self.koPlayable~=false
         end
         b:Paint(yes and "Sky" or "Plate")
-        b.title:SetText(state.."   "..b.copy)
+        fit(b.title,state.."   "..L(b.copy))
     end
     for seconds,b in pairs(f.durations) do b:Paint(self.db.duration==seconds and "Key" or "Plate") end
-    f.layout.title:SetText(self.db.locked and "UNLOCK LAYOUT" or "SAVE AND LOCK")
-    f.practice:SetText(self.db.locked and "PRACTICE   /   NO CHAT" or "LOCK LAYOUT AND PRACTICE   /   NO CHAT")
-    f.status:SetText(self:LauncherSuppressed() and "SMBHUD active   /   launcher parked" or (self.slash and ("Recover with   "..self.slash.." reset") or "Restore layout with RESET POSITIONS"))
-    f.size:SetText(("Panel %d%%     K.O. %d%%"):format(self.db.board.s*100+.5,self.db.ko.s*100+.5))
+    fit(f.layout.title,self.db.locked and "UNLOCK LAYOUT" or "SAVE AND LOCK")
+    fit(f.practice,self.db.locked and "PRACTICE   /   NO CHAT" or "LOCK LAYOUT AND PRACTICE   /   NO CHAT")
+    fit(f.status,self:LauncherSuppressed() and "SMBHUD active   /   launcher parked" or (self.slash and (L("Recover with   %s reset"):format(self.slash)) or "Restore layout with RESET POSITIONS"))
+    fit(f.size,L("Panel %d%%     K.O. %d%%"):format(self.db.board.s*100+.5,self.db.ko.s*100+.5))
+    local language=L("Automatic")
+    for i,code in ipairs(P.languages) do if self.db.language==code then language=L(P.languageNames[i]) end end
+    if self.fontFallback and self.fontFallback==self.db.language then
+        fit(f.language.title,language.."  /  English active")
+    else fit(f.language.title,L("Language").."  /  "..language) end
+    for _,b in ipairs(f.choices) do b:Paint(self.db.language==b.locale and "Key" or "Plate") end
     f.resume:SetShown(self.demo~=nil and self.mapCode~=nil)
     f.subtitle:SetShown(not f.resume:IsShown())
 end
 function P:Config()
+    if self.messages then self.messages:Hide() end
     if self.guide then self.guide:Hide() end
     self:CancelConfirm()
     self:CancelCount()
@@ -61,7 +68,7 @@ function P:Config()
     self.config:Raise()
 end
 function P:InitSettings()
-    local f=shell("settings","PingfistOptions","PVP BATTLEGROUNDS   /   "..self.version,478)
+    local f=shell("settings","PingfistOptions",L("PvP BATTLEGROUNDS").."   /   "..self.version,518)
     self.config=f
     f.switches,f.durations={},{}
     f.layout=button(f,22,68,163,36,"","Move panels and K.O.",function()
@@ -101,7 +108,7 @@ function P:InitSettings()
     label(f,"CENTRAL K.O.   /   DURATION",21,269,334,22,15,C.gold,"LEFT")
     for i,v in ipairs({0,3,4,5}) do
         local n=v
-        f.durations[n]=button(f,21+(i-1)*60,293,58,32,n==0 and "OFF" or n.." s","Central mark only",function()
+        f.durations[n]=button(f,21+(i-1)*60,293,58,32,n==0 and "OFF" or n..L(" s"),"Central mark only",function()
             P.db.duration=n P:ClearEffects() P:RefreshConfig()
         end)
     end
@@ -114,6 +121,28 @@ function P:InitSettings()
         local k=v
         button(f,21+(i-1)*84,356,83,36,k,self.mapNames[k],function() f:Hide() P:Preview(k) end,"Key",17)
     end
+    f.editor=button(f,21,462,167,35,"Customize messages","Customize messages",function() P:OpenMessages() end,"Hot",16)
+    local menu=CreateFrame("Frame",nil,f)
+    f.language=button(f,190,462,167,35,"","Change language after /reload",function() menu:SetShown(not menu:IsShown()) end,"Sky",15)
+    menu:Hide()
+    menu:SetFrameLevel(f:GetFrameLevel()+15)
+    at(menu,15,266,350,195)
+    menu:EnableMouse(true)
+    art(menu,nil,0,0,350,195,"BACKGROUND"):SetColorTexture(.09,.025,.16,.99)
+    label(menu,"Language after /reload",10,4,330,25,17,C.gold)
+    f.choices={}
+    for i=0,#P.languages do
+        local code=P.languages[i]
+        local choice=button(menu,8+i%2*168,31+math.floor(i/2)*40,166,38,P.languageNames[i] or "Automatic",nil,function()
+            P.db.language=code
+            menu:Hide()
+            P:RefreshConfig()
+            P:Print("Language after /reload")
+        end)
+        choice.locale=code
+        f.choices[i+1]=choice
+    end
+    f:HookScript("OnHide",function() menu:Hide() end)
     f.status=label(f,"",19,397,342,22,14,C.dim)
     f.subtitle=label(f,"Unlock, then drag a header or scroll to resize.",19,424,342,27,14,C.paper)
     f.resume=button(f,24,423,332,34,"RETURN TO LIVE MAP","Leave practice",function()
@@ -127,7 +156,6 @@ function P:ShowLobby()
         self:Print("Open the report after leaving the battleground.")
         return
     end
-    lockArt(self.lobby)
     self:Place(self.lobby)
     self:RestoreReport()
     self.lobby:Show()
@@ -158,9 +186,9 @@ end
 -- One compact, account-wide introduction. Opening a guide never sends a call.
 -- Keep exactly three release highlights. The tutorial is independent of them.
 local highlights={
-    {"Moves",1,"PVP REPORT","Follow four queues and recent form."},
-    {"KO0",nil,"RECORDS","Compare your best games by map."},
-    {"Moves",2,"EXALTED","Plan the climb with measured gains."},
+    {"Edge",4,"SCREEN EDGE","Slide the tab along the edge."},
+    {"Moves",1,"YOUR WORDS","Write your own calls in Settings."},
+    {"Moves",2,"PvP REPORT","Unlock the report to move or resize."},
 }
 local function mark(f)
     f.check.glyph:SetShown(f.suppress)
@@ -186,6 +214,7 @@ function P:GuideCheck()
         return
     end
     if not self.entered or not f.pending or f.scheduled or self:GuideBlocked() then return end
+    if self.messages and self.messages:IsShown() then return end
     for _,panel in ipairs(f.blockers) do
         if panel:IsShown() then return end
     end
@@ -193,18 +222,17 @@ function P:GuideCheck()
 end
 -- Read the active character at display time. Never persist, print or send it.
 local function guideName()
-    if type(UnitName)~="function" then return "Champ" end
+    if type(UnitName)~="function" then return L("Champ") end
     local ok,name=pcall(UnitName,"player")
     if not ok or (issecretvalue and issecretvalue(name)) or (canaccessvalue and not canaccessvalue(name))
         or type(name)~="string" or name=="" or name==UNKNOWNOBJECT or name==UNKNOWN
-        or #name>64 or name:find("[|%z\1-\31\127]") then return "Champ" end
-    return name:match("^([^%-]+)") or "Champ"
+        or #name>64 or name:find("[|%z\1-\31\127]") then return L("Champ") end
+    return name:match("^([^%-]+)") or L("Champ")
 end
 local function headline(f)
     local name=guideName()
-    local lead=f.tour and "LET'S GO, " or "BACK FOR MORE, "
-    local tail=f.tour and "!" or "?"
-    local font=name:find("[\196-\255]") and STANDARD_TEXT_FONT or P.media.."BarlowCondensed-Bold.ttf"
+    local greeting=L(f.tour and "LET'S GO, %s!" or "BACK FOR MORE, %s?")
+    local font=P.locale~="enUS" and P.font or name:find("[\196-\255]") and STANDARD_TEXT_FONT or P.media.."BarlowCondensed-Bold.ttf"
     local title=f.head
     local function fit(text)
         title:SetText(text)
@@ -214,11 +242,11 @@ local function headline(f)
             if (not w or w<=title:GetWidth()-3) and (not title.IsTruncated or not title:IsTruncated()) then return true end
         end
     end
-    if not fit(lead..name..tail) then fit(name.."!") end
+    if not fit(greeting:format(name)) then fit(name.."!") end
     if f.tour then
-        f.sub:SetText("You call the shots. I call the K.O.")
+        P.Fit(f.sub,"You call the shots. I call the K.O.")
     else
-        f.sub:SetText("I saved you a few new moves.")
+        P.Fit(f.sub,"I saved you a few new moves.")
     end
 end
 function P:ShowGuide(tour,manual)
@@ -232,6 +260,7 @@ function P:ShowGuide(tour,manual)
     self:CancelCount()
     self:ClearEffects()
     self.config:Hide()
+    if self.messages then self.messages:Hide() end
     self.lobby:Hide()
     f.tour=not not tour
     f.interrupted=false
@@ -243,7 +272,7 @@ function P:ShowGuide(tour,manual)
     at(f.news,0,y,416,232)
     P.tile(f.portrait,self.horde and "WSGH" or "WSGA")
     f.try:SetShown(f.tour)
-    f.dismiss.title:SetText(tour and "GOT IT" or "LET'S GO")
+    fit(f.dismiss.title,tour and "GOT IT" or "LET'S GO")
     at(f.dismiss,f.tour and 27 or 119,168,177,43)
     mark(f)
     self:FitGuide()
@@ -286,7 +315,7 @@ function P:InitGuide()
     f.portrait=art(f,"WSGA",3,-9,91,91)
     f.head=label(f,"",98,10,259,36,29,C.gold,"LEFT")
     f.sub=label(f,"",98,44,259,22,17,nil,"LEFT")
-    f.close=button(f,361,25,32,32,"","Close",function() f:Hide() end,"Plate"):Glyph("Keys",4,20)
+    f.close=button(f,361,25,32,32,"","Close",function() f:Hide() end,false):Glyph("Edge",3,30)
     local g=CreateFrame("Frame",nil,f)
     f.intro=g
     at(g,0,82,416,120)

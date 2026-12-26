@@ -53,6 +53,7 @@ function P:InitKO()
     b:SetFrameStrata("HIGH")
     b:SetFrameLevel(self.board:GetFrameLevel()+9)
     self.balloon=b
+    b:SetScript("OnHide",function(s) s:SetScript("OnUpdate",nil) end)
     self.art(b,"Hot",0,0,244,55)
     b.tag=self.label(b,"",14,4,216,19,14,C.gold)
     b.line=self.label(b,"",14,20,216,26,15)
@@ -93,9 +94,9 @@ function P:KillingBlow(test)
         b:ClearAllPoints()
         b:SetPoint(left and "TOPRIGHT" or "TOPLEFT",self.board,left and "TOPLEFT" or "TOPRIGHT",left and -5 or 5,0)
         b:SetClampedToScreen(true)
-        b.tag:SetText((test and "TEST   /   " or "")..(tier==1 and "KILLING BLOW" or "COMBO  x"..self.chain))
+        P.Fit(b.tag,(test and P.L("TEST").."   /   " or "")..(tier==1 and P.L("KILLING BLOW") or P.L("COMBO").."  x"..self.chain))
         self.quip=(self.quip or 0)+1
-        b.line:SetText(lines[tier][1+(self.quip-1)%#lines[tier]])
+        P.Fit(b.line,lines[tier][1+(self.quip-1)%#lines[tier]])
         animate(b,2.1)
     end
 end

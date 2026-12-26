@@ -5,9 +5,13 @@
 ## Arrange the panels
 
 1. Open `/pingfist unlock`. The K.O. stays visible for placement. The first anchor is at screen center, independent of the board.
-2. Drag a panel header or the mark. Scroll over a handle to change size. Keep the center of your character visible.
+2. Drag the map header, settings header or the mark. The [PvP report](Queue.md) has a separate lock. Scroll over a handle to change size. Keep the center of your character visible.
 3. Use the padlock or `/pingfist lock`. The persistent preview disappears and actions become available again. If you lose a panel, `/pingfist reset` restores sizes, positions and the lock.
-4. While locked, fold the board with the arrow. Click the small fist at the nearest edge to restore it.
+4. The gold padlock saves placement. The blue gear opens options. The red X hides the map. Use the launcher or `/pingfist` to recover it.
+
+![Both folding directions and the restored map](../media/alpha/Rails.png)
+
+On the left half of your screen, click the arrow on the right of the locked map to fold left. On the right half, the arrow moves to the left and folds right. The folded tab always stays on that side. Drag it vertically even while locked. Dragging the tab never moves the full panel. Click to restore the map. To change edges, restore the map and move its header across screen center with the layout unlocked.
 
 [![Folded board at the edge of the offline scene](../media/alpha/Dock.jpg)](Controls.md)
 

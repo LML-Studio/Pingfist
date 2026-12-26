@@ -1,5 +1,7 @@
 # What would count as proof?
 
+[Run the V1 playtest checklist](https://github.com/LML-Studio/Pingfist/blob/main/docs/PLAYTEST.md) · Separate solo checks, native queue observations, consenting team tests and unresolved implementation work.
+
 The storyboard lets reviewers test intent, timing and legibility. No browser test establishes what a WoW Forever client exposes. **The rows below are open native questions.** Record build and revision for every observation. A test on another client is a lead.
 
 ## Can a teammate act on the call?

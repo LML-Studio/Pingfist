@@ -1,10 +1,14 @@
 # Pingfist field guide
 
-**Defending Farm against twelve? Ask for two.** The counter for opponents and the request for reinforcements are separate. Your team sees one short line in ordinary chat.
+**Defending Farm against twelve? Ask for two.** Set the two counts separately. Pingfist prepares one short line for ordinary chat. The game handles delivery.
 
 [Try it in a browser](https://lml-studio.github.io/Pingfist/#AB) · [Build the Forever alpha](Installation.md) · [Take the first drill](First-Call.md)
 
 [![Practice sequence in the offline Lua renderer](../media/alpha/first-call.jpg)](First-Call.md)
+
+[Edit 25 calls](Controls.md) · [Set the report size](Queue.md) · [Fold the map](Arcade-and-Layout.md) · [V1 playtest](https://github.com/LML-Studio/Pingfist/blob/main/docs/PLAYTEST.md)
+
+[![Editable calls in the offline Lua interface](../media/alpha/Messages.png)](Controls.md)
 
 ## Choose your next move
 
@@ -20,6 +24,6 @@
 
 [Tell us what would make a call easier](https://github.com/LML-Studio/Pingfist/discussions/21) or [report a bug](https://github.com/LML-Studio/Pingfist/issues/new/choose). Please keep character names and private chat out of screenshots.
 
-**Testing status** · 0.1.0-alpha.5 targets WoW Forever. Try `/pingfist stats demo` for all four views of the [PvP report](Queue.md). [Storyboard coverage and open issues](https://github.com/LML-Studio/Pingfist/blob/main/docs/PARITY.md). The [eight regression checks](https://github.com/LML-Studio/Pingfist/blob/main/docs/qa.md) cover simulated events. Real delivery, character data and client behavior still need field testing.
+**Testing status** · 0.1.0-alpha.6 targets WoW Forever. Try `/pingfist stats demo` for all four views of the [PvP report](Queue.md). [Storyboard coverage and open issues](https://github.com/LML-Studio/Pingfist/blob/main/docs/PARITY.md). The [eight regression checks](https://github.com/LML-Studio/Pingfist/blob/main/docs/qa.md) cover simulated events. Real delivery, character data and client behavior still need field testing.
 
 The client images in this guide use the alpha's layouts and artwork in an offline renderer. Sample characters, queues and scores are fictional. The browser has a separate set of design studies. [See the project](https://github.com/LML-Studio/Pingfist) · [Decisions](https://github.com/LML-Studio/Pingfist/blob/main/docs/decisions.md)

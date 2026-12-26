@@ -2,6 +2,10 @@
 
 ## Native alpha · WoW Forever
 
+- **0.1.0-alpha.6** · Fold the map toward its nearest screen edge, drag the tab vertically and click to restore. New lock, gear and close controls. [Move and resize the report](docs/wiki/Queue.md) independently, including at small UI scales.
+- [Edit 25 calls](docs/wiki/Controls.md) per character and language. English, French, Spanish, Russian, German, Simplified Chinese and Korean are available. Objective states use consistent capitalization. A held gesture cannot silently change its message when a flag changes.
+- [Test in Forever](docs/PLAYTEST.md). The native language, layout and chat checks remain open. The source update does not authorize a public release.
+
 - **0.1.0-alpha.5** · Restored [Overview, Session, Records and Reputations](docs/wiki/Queue.md). Track four waits, filter the 12-match chart, compare personal bests and estimate progress toward Exalted. Retained earlier totals without inventing missing matches. Added a private demo with editable results, the [full storyboard audit](docs/PARITY.md) and a separate [RC check](docs/roadmap.md).
 
 - **0.1.0-alpha.4** · The reported match phase takes priority over an expired timer. A change of control clears outdated calls. Unrelated chat no longer cancels a Warsong confirmation. Final scores can refresh after completion. Queue reports and interrupted guides return when appropriate. Practice locks the layout and the K.O. switch reports playback availability. [Eight regression checks](docs/qa.md) are now mandatory.

@@ -11,9 +11,12 @@ The first build targets **Forever 1.60.1.71619 · Interface 16001**. It is an ea
 3. Restart Forever. Check the fist and colored title under **Esc → AddOns**. The activation list and the settings page are different. Open **Esc → Options → AddOns → Pingfist** for controls.
 4. Start [the private drill](First-Call.md) outside combat. Leave live tests until you have checked [known issues](https://github.com/LML-Studio/Pingfist/blob/main/docs/qa.md).
 
+These commands build the default branch. For a specific review, run `git switch --detach COMMIT` after cloning in the new folder, replacing `COMMIT` with the full revision under review. Check the output of `git rev-parse HEAD` before building. The ZIP name includes the first eight characters of that revision. Record the printed file count and SHA-256.
+
 ```sh
 git clone https://github.com/LML-Studio/Pingfist.git
 cd Pingfist
+git rev-parse HEAD
 python tools/kit.py
 ```
 

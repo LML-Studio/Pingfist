@@ -55,3 +55,9 @@ A compact fist and signal suggest the deliberate gesture. The descriptor prevent
 | Preserve the audio boundary | Build a developer kit from committed inputs with a short non-vocal cue. The private voice never enters Git or Pages. | [Kit builder](../tools/kit.py) |
 
 [Initial alpha defects](qa.md) · [Release criteria](wiki/Release-and-Credits.md)
+
+## Panel and message controls
+
+A folded map should leave the player a predictable way back. Its tab uses the nearer vertical edge and keeps a separate height. Changing that height leaves the expanded layout untouched. The report has a separate lock because moving a large queue report should never disarm the tactical panel.
+
+Message templates belong to a character and language. The editor previews text locally. The caller still owns eligibility, side, quota, confirmation and channel. A changed intent cancels a held press. English remains the reference language for defaults and internal identifiers. The [native checklist](PLAYTEST.md) tracks remaining evidence.

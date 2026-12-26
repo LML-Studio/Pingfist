@@ -2,11 +2,11 @@
 
 # Pingfist · PvP Battlegrounds
 
-**“Farm - 12 incoming, send 2!”** Tell your team how many opponents you see and how much help you need. Teammates read a single normal chat line. Only the caller needs Pingfist.
+**“Farm - 12 incoming, send 2!”** Tell your team how many opponents you see and how much help you need in one chat line. Only the caller needs Pingfist. The game handles delivery.
 
 **[Try the map in your browser](https://lml-studio.github.io/Pingfist/#AB)** · [Open the field guide](https://github.com/LML-Studio/Pingfist/wiki) · [Build a test copy](docs/wiki/Installation.md) · [Report a bug](https://github.com/LML-Studio/Pingfist/issues/new/choose)
 
-> **WoW Forever · 0.1.0-alpha.5 · testing in progress.** Begin in **PRACTICE / NO CHAT**. The [Lua add-on](Pingfist/Pingfist.toc) can request real messages during a match. This build restores the four-view PvP report. Wait for the actual start before calling. A [missing phase](https://github.com/LML-Studio/Pingfist/issues/23) can still make the map look live too early. No public game release yet.
+> **WoW Forever · 0.1.0-alpha.6 · testing in progress.** Begin in **PRACTICE / NO CHAT**. The [Lua add-on](Pingfist/Pingfist.toc) can request real messages during a match. Customize 25 calls, park your map at either edge and resize the PvP report independently. Wait for the actual start before calling. A [missing phase](https://github.com/LML-Studio/Pingfist/issues/23) can still make the map look live too early. No public game release yet.
 
 [![Three practice frames. Select Farm, choose two defenders and twelve opponents, then check the private result.](docs/media/alpha/first-call.jpg)](docs/wiki/First-Call.md)
 
@@ -31,11 +31,25 @@
 
 These are **offline renders** of the Lua layouts with sample data. Select a map in the [atlas](docs/wiki/Battlegrounds.md) for a full-size panel. The browser storyboard simulates a wider design, including carrier targeting and projected match scores.
 
+## Put the map within thumb reach
+
+[![The left-side map has a right grip. The right-side map has a left grip. Both restore from a tab at the edge.](docs/media/alpha/Rails.png)](docs/wiki/Arcade-and-Layout.md)
+
+Unlock the map, move it to the side you play on and lock it again. One click folds it away. Drag the tab up or down to keep it clear of your action bars. Click it to get the map back.
+
+## Make the call sound like you
+
+[![Incoming plus help with the site, enemy count and requested support variables](docs/media/alpha/Messages.png)](docs/wiki/Controls.md)
+
+Open **Settings > Customize messages** or `/pingfist messages`. Choose a call, keep the required words in braces and try the live preview. Save changes the wording for this character and language. Your channel, charge limit and confirmation rules stay in place.
+
+[Seven languages](docs/media/alpha/Locales.png) · [Language selection](docs/media/alpha/Languages.png) · [Channels and examples](docs/wiki/Controls.md)
+
 ## Your last twelve matches, while you wait
 
 [![Offline Lua demo of four simultaneous queues, the selected session, recent results and the route to Exalted.](docs/media/alpha/Lobby.png)](docs/wiki/Queue.md)
 
-Open `/pingfist stats` outside a match. Select a ticket for the clock, then a map for the chart. To try the whole panel before your first recorded match, use `/pingfist stats demo`. The example data stays separate.
+Open `/pingfist stats` outside a match. Select a ticket for the clock, then a map for the chart. To try the whole panel before your first recorded match, use `/pingfist stats demo`. The example data stays separate. [Open the report padlock](docs/media/alpha/LobbyEdit.png) to move it by the header, scroll there to change scale or drag its lower-right corner.
 
 [Session](docs/media/alpha/LobbySession.png) · [Personal records](docs/media/alpha/LobbyRecords.png) · [Road to Exalted](docs/media/alpha/LobbyRep.png) · [What changed since the storyboard](docs/PARITY.md)
 
@@ -48,6 +62,8 @@ Open `/pingfist stats` outside a match. Select a ticket for the clock, then a ma
 [![Private K.O. at screen center with the tactical panel off to the side. Simulated game scene.](docs/media/alpha/Impact.jpg)](docs/wiki/Arcade-and-Layout.md)
 
 ## Before a release candidate
+
+**[Run the in-game checklist](docs/PLAYTEST.md)** · Start with the solo checks. Live chat tests require consenting teammates. Images here are offline renders from the Lua frames, including sample data and simulated fonts. The browser remains the design reference.
 
 [All open issues](https://github.com/LML-Studio/Pingfist/issues?q=is%3Aissue%20is%3Aopen) count, including new reports outside the milestone. Each omission and unverified behavior needs an issue and a reviewed outcome. [Check RC eligibility](docs/roadmap.md) only after the count reaches zero.
 

@@ -13,6 +13,7 @@
 | Command | Action |
 | --- | --- |
 | `/pingfist` | Toggle the board |
+| `/pingfist messages` | Edit a call with a sample preview |
 | `/pingfist config` | Open preferences, stats and practice maps |
 | `/pingfist stats` | [Open the character's report](Queue.md) outside a match or invitation |
 | `/pingfist stats demo` | Try four queues and log example matches privately |
@@ -23,6 +24,25 @@
 | `/pingfist unlock` · `/pingfist lock` | Enter or leave layout editing |
 | `/pingfist reset` | Restore panel positions, sizes and lock |
 | `/pingfist icon` | Toggle the minimap preference |
+
+## Write a call
+
+![Editor with a private Farm preview](../media/alpha/Messages.png)
+
+In **Settings > Customize messages** choose **Objectives > Incoming + help**. A short example is `{site}: send {support} for {count} incoming!`. The sample uses Farm. At a real objective the current location replaces the sample. The 25 editable lines include six objective calls, six Warsong calls, three Darkspear calls, eight map and faction openings and two local support requests.
+
+1. Keep each required token exactly once. Click a token to insert it. `{position}` is used for a carrier location, including the side. Do not translate the token names.
+2. Check the private preview. The byte counter reserves room for longer locations and counts. The expanded message must fit in 255 UTF-8 bytes. Use plain text. Commands, chat markup, hidden controls and unrecognized fields are rejected.
+3. **Save** or Enter applies the line. **Revert** restores the saved text. **Reset** loads the default for this line. Save to keep it. Drafts last only until reload. A saved edit cancels pending counts and carrier confirmations.
+4. Return to **Practice** to check your real selection. The editor changes wording only. It never sends or changes the destination. If a message changes while a button is held, release and click again deliberately.
+
+## Choose the language
+
+![The five editor sections in the seven supported languages, simulated fonts](../media/alpha/Locales.png)
+
+Open [Language](../media/alpha/Languages.png) in Settings and select a language. Use `/reload` outside combat. **Automatic** follows a supported client. English is the source and fallback. Other choices are French, Spanish (also used for Mexico), Russian, German, Simplified Chinese and Korean. These are [WoW locale choices](https://warcraft.wiki.gg/wiki/API%3AGetLocale), selected for this test. They are not a player ranking.
+
+Your choice affects the UI and outgoing defaults together. Saved templates stay separate per language and character. The client still determines native fonts and system messages. When a required font is unavailable for a manual selection, Settings shows **English active** next to the saved choice. In that case the editor saves to the English slot. Use the matching client for that script. Test [native fonts and translated events](https://github.com/LML-Studio/Pingfist/issues/43) before relying on localized observations. Recognition of Warsong system text is limited to known English and French patterns.
 
 ## Who hears what?
 

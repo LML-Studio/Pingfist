@@ -1,12 +1,14 @@
 # First call · Farm under pressure
 
-Aim for **Farm - 12 incoming, send 2!** The first number describes the threat. The second asks for exactly the help you want.
+With the default English template, aim for **Farm - 12 incoming, send 2!** The first number describes the threat. The second asks for exactly the help you want.
 
 ## In the client
 
 1. Outside combat, enter `/pingfist lock` and `/pingfist test AB`. Check **PRACTICE / NO CHAT**. Click Farm if it is not selected.
 2. Choose **INC**. Set **SEND** to **2**. Type **12** in **EXACT**. Check the yellow sentence. Enter leaves the field. Click **CALL EXACT** to confirm.
 3. Check the result and remaining charge. Choose **CLEAR** when the point is safe. Try one more immediate call to see the cooldown.
+
+**Still seeing “Ready in 5.0s” after both charges return?** The [last receipt can stay on screen](https://github.com/LML-Studio/Pingfist/issues/26). In practice, select Stables to refresh the banner. Check **PRACTICE / NO CHAT** again before the next drill.
 
 ![Farm with the number picker, two reinforcements, twelve incoming and the resulting sentence](../media/alpha/Count.png)
 

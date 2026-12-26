@@ -29,14 +29,16 @@ visit('');
 // Scope the native build to a single named add-on. Pages still builds from storyboard/.
 const toc = read('Pingfist/Pingfist.toc');
 const modules = toc.split(/\r?\n/).filter(x => x && !x.startsWith('#'));
-assert.deepEqual(modules, ['Core.lua','Calls.lua','Ledger.lua','Signals.lua','Effects.lua','Board.lua','Dashboard.lua','Panels.lua','Integration.lua','Main.lua']);
+const loadOrder = read('docs/wiki/Architecture.md').split('## Load order')[1].split('## Browser architecture')[0];
+assert.deepEqual(Array.from(loadOrder.matchAll(/\/Pingfist\/(\w+\.lua)\)/g), m => m[1]), modules, 'Wiki module order differs from TOC');
+assert.deepEqual(modules, ['Language.lua','Locales.lua','ReportLocales.lua','Core.lua','Calls.lua','Messages.lua','Ledger.lua','Signals.lua','Effects.lua','Board.lua','Dashboard.lua','Panels.lua','Integration.lua','Main.lua']);
 const runtime = new Set(['Pingfist/Pingfist.toc', 'Pingfist/Bindings.xml', ...modules.map(f => 'Pingfist/'+f)]);
 for (const file of runtime) assert(names.has(file), file);
 assert.match(toc, /^## Interface: 16001\r?$/m);
 assert.match(toc, /^## IconTexture: Interface\\AddOns\\Pingfist\\Media\\Logo\.tga\r?$/m);
 assert.match(toc.replace(/\|c[a-f0-9]{8}|\|r/gi,''), /^## Title: Pingfist\s+PvP Battlegrounds\r?$/m);
 assert.match(read('Pingfist/Bindings.xml'), /Pingfist_Toggle\(\)/);
-for (const f of ['Logo.tga','KO0.tga','KO1.tga','KO2.tga','BarlowCondensed-Bold.ttf','BarlowCondensed-OFL.txt',
+for (const f of ['Edge.tga','Logo.tga','KO0.tga','KO1.tga','KO2.tga','BarlowCondensed-Bold.ttf','BarlowCondensed-OFL.txt',
                  ...['AB','AV','DS','WSG'].flatMap(code => ['','A','H'].map(team => code+team+'.tga'))]) {
   assert(names.has('Pingfist/Media/'+f),f);
 }
@@ -46,7 +48,7 @@ for (const id of ['Frame','Pane','Tab','Selected','Flash','Gauge','Ring','Glyphs
   const w=tga.readUInt16LE(12), h=tga.readUInt16LE(14);
   assert(tga[2]===2 && tga[16]===32 && tga[17]===8 && !(w&(w-1)) && !(h&(h-1)) && tga.length===18+w*h*4,file);
 }
-const tests = new Set(['run','hud','calls','signals','regressions','surfaces','field','wow','ledger','dashboard'].map(f => 'tests/alpha/'+f+'.lua'));
+const tests = new Set(['run','hud','calls','signals','regressions','surfaces','field','wow','ledger','dashboard','edge','locales','messages'].map(f => 'tests/alpha/'+f+'.lua'));
 for (const test of tests) assert(names.has(test),test);
 let links = 0;
 for (const name of names) {

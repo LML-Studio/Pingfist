@@ -31,6 +31,9 @@ local maps = { [30]="AV", [489]="WSG", [2106]="WSG", [529]="AB",
 local names = { ["Warsong Gulch"]="WSG", ["Arathi Basin"]="AB",
     ["Darkspear Islands"]="DS", ["Darkspear Island"]="DS", ["Alterac Valley"]="AV" }
 -- Tickets carry localized labels. An unrecognized queue keeps its own clock.
+for code,name in pairs(P.mapNames or {}) do
+    for _,alias in ipairs(P.translations and P.translations[name] or {}) do names[alias]=code end
+end
 names["Goulet des Chanteguerres"]="WSG"
 names["Bassin d'Arathi"]="AB"
 names["Vallée d'Alterac"]="AV"
@@ -321,23 +324,24 @@ local function pressure()
     return r
 end
 function P:PressureText()
+    local L=self.L
     local r=self.pressure
     if self:EnemyPlatesOff() then
-        return "Enable enemy plates","Enable enemy nameplates in Options. Friendly plates can stay off."
+        return L("Enable enemy plates"),L("Enable enemy nameplates in Options. Friendly plates can stay off.")
     end
-    if self:IsPreview() then return "NEARBY   /   PRACTICE","Pressure uses live battleground contacts only." end
-    if not r or r.mode=="off" then return "NEARBY   /   UNKNOWN","No current contact sample." end
+    if self:IsPreview() then return L("NEARBY   /   PRACTICE"),L("Pressure uses live battleground contacts only.") end
+    if not r or r.mode=="off" then return L("NEARBY   /   UNKNOWN"),L("No current contact sample.") end
     if r.range then
-        local units=(r.mode=="approx" and "~" or "")..r.range.." yd"
-        local label=("A %d   /   E %d    %s"):format(r.allies,r.enemies,units)
+        local units=(r.mode=="approx" and "~" or "")..r.range..L(" yd")
+        local label = L("A %d   /   E %d    %s"):format(r.allies,r.enemies,units)
         local method=r.mode=="direct" and "checked distances" or r.spell and "spell / group estimates" or "group range estimate"
-        return label,("Allies include you. Enemy plates only. %s, %s."):format(units,method),r
+        return label,L("Allies include you. Enemy plates only. %s, %s."):format(units,L(method)),r
     end
     local foes=r.plates==0 and (r.partialEnemy and "?" or "0") or r.plates..(r.partialEnemy and "+" or "")
     local allies=r.allies..(r.partialAlly and "+" or "")
-    local label=("A %s ~40 yd   /   E %s seen"):format(allies,foes)
-    local hint=("You + nearby teammates (%s/%s checked, %s). %s enemy plates."):format(r.checked,r.group,r.checked==0 and "no reading" or r.source,foes)
-    return label,hint.." Separate counts (4+ per side). No balance estimate.",nil,r
+    local label = L("A %s ~40 yd   /   E %s seen"):format(allies,foes)
+    local hint = L("You + nearby teammates (%s/%s checked, %s). %s enemy plates."):format(r.checked,r.group,L(r.checked==0 and "no reading" or r.source),foes)
+    return label,hint..L(" Separate counts (4+ per side). No balance estimate."),nil,r
 end
 
 local function scoreText(id)

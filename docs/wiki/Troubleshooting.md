@@ -6,6 +6,9 @@
 | No first-run card | Lock the layout, leave queues and combat, close settings and use `/pingfist guide`. [Interrupted tutorial](https://github.com/LML-Studio/Pingfist/issues/17) |
 | Minimap fist is missing | Check a collector first. Open Options → AddOns → Pingfist to inspect visibility. The launcher can be parked while SMBHUD is active. |
 | Lost panel or unusable scale | `/pingfist reset` restores the layout. The folded panel also has a small fist at the screen edge. |
+| Corner grip missing | Open the report padlock. Unlocking the tactical map only affects the map, settings and K.O. |
+| Language unchanged | Check the language in Settings, then reload outside combat. Restart if upgrading with new files. Verify font availability on the target client. |
+| Cannot save an edit | Check token spelling and duplicates, the worst-case byte count, markup, slash commands and invisible characters. Revert cancels the draft. |
 | Command already owned | Try `/pingfistui`, native Options or **Toggle Pingfist** in Key Bindings. |
 | Practice opens but no actions work | Choosing a practice map locks the layout. If you unlocked it again, use `/pingfist lock`. [Issue](https://github.com/LML-Studio/Pingfist/issues/18) |
 | No one saw my call | Check practice, match phase, selected side, charge availability and group eligibility. No automatic retry. Verify with one consenting recipient. |

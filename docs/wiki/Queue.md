@@ -8,6 +8,15 @@ Use `/pingfist stats` or **View Stats** in `/pingfist config` outside a battlegr
 
 All illustrations on this page show the Lua layout rendered offline. The example matches are fictional. **Local** reads the current character. **Demo** uses a temporary profile for the player's faction.
 
+## Fit the report to your screen
+
+![Report unlocked with a lower-right diagonal grip, rendered offline](../media/alpha/LobbyEdit.png)
+
+1. Open the padlock beside the queue count. Only the report unlocks. The tactical map, K.O. and chat controls keep their own state.
+2. Drag the portrait or left heading. Scroll over that same area to scale the panel. The first downward step starts at the size actually on screen.
+3. Pull the striped corner diagonally to resize around the top-left corner. The report fits inside the viewport. Lock again to prevent accidental movement. The map lock does not move it.
+4. Minimize to the clock and restore. On the next login your character retains position, scale and lock. `/pingfist reset` restores all layout defaults, including the report.
+
 ## One to four waits
 
 - Select a ticket to follow its **WAIT** clock. **AVG** is the game's estimate of the average wait. An invitation can arrive earlier or later. **PAUSED** and **N/A** mean suspended and unavailable respectively.

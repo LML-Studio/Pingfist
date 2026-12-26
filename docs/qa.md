@@ -1,8 +1,14 @@
-# Pingfist regression checks · 0.1.0-alpha.5
+# Pingfist regression checks · 0.1.0-alpha.6
 
 **Eight cases fixed in the Lua simulation. Native verification is pending.** The [initial alpha](https://github.com/LML-Studio/Pingfist/tree/1711592f4d5fa42cbe26b14f5218bd061cc1ae22) exposed the cases below. Keep the reports open for follow-up on WoW Forever. Never record a simulated send as proof a teammate received anything.
 
 The [storyboard audit](PARITY.md) also names five cases outside those eight checks. The [RC check](roadmap.md) stays separate from normal build checks.
+
+## Controls and localization
+
+The [edge fixture](../tests/alpha/edge.lua) tests both directions and drag cancellation. The [report fixture](../tests/alpha/dashboard.lua) separates the locks, clamps the corner and exercises the first wheel step on constrained screens. The [editor fixture](../tests/alpha/messages.lua) covers 25 templates in seven languages, invalid text, held clicks, overrides, previews and routing. The [locale fixture](../tests/alpha/locales.lua) checks language selection, aliases, fallback, format arguments, all 48 map points and report views.
+
+Offline illustrations use the Lua frame tree, game textures, sample data and local rendering. Barlow is bundled. Simulated Russian, Simplified Chinese and Korean use Arial Bold, Microsoft YaHei and Malgun Gothic respectively. Check the real glyphs, tooltip wrapping, nameplates and input behavior with the [Forever checklist](PLAYTEST.md).
 
 ## How to read the checks
 
@@ -12,7 +18,7 @@ The [storyboard audit](PARITY.md) also names five cases outside those eight chec
 | [Queue interactions](../tests/alpha/dashboard.lua) | Four independent tickets, four views, empty and partial data, minimized clock, editable demo, reset confirmation, invitation recovery and no queue or chat requests. | [Actual pacing, art, input and scale on Forever](https://github.com/LML-Studio/Pingfist/issues/39). |
 | [Local history](../tests/alpha/ledger.lua) | Migration, bounded storage, corrections, forecasts and demo isolation. | [Actual coverage, units and timing of native readings](https://github.com/LML-Studio/Pingfist/issues/5). |
 | [Browser checks](../tests/storyboard.cjs) | File and HTTP builds, simulated gestures and rendering of the design. | Native combat behavior or timing. |
-| [Developer kit](../tools/kit.py) | One root, 57 committed runtime files and one public non-vocal cue. Each extracted byte matches its declared input. | Audio routing on a player's system or distribution approval. |
+| [Developer kit](../tools/kit.py) | One root with the reviewed runtime inventory and one public non-vocal cue. The builder compares every entry with its source and prints the final count and SHA-256. | Audio routing on a player's system or distribution approval. |
 | [Field validation](validation.md) | A repeatable protocol with an actual build, faction and scenario. | Pending until someone reports a real run. |
 
 ## What changed and what to check in Forever
