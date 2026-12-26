@@ -10,10 +10,10 @@
 | Display title | **Pingfist — PvP Battlegrounds** | Public working title |
 | Short description | BG Callouts, Maps & Stats | Helps players find the tool by use case |
 | Repository | [LML-Studio/Pingfist](https://github.com/LML-Studio/Pingfist) | Project home |
-| Proposed install folder and manifest | `Pingfist` and `Pingfist.toc` | Future client work |
-| Proposed command | `/pingfist` | Verify in a loaded, localized client |
-| Proposed namespace, storage and keybinding | `Pingfist`, `PingfistDB`, Open Pingfist | Review naming and storage scope before implementation |
-| Distribution | `pingfist` candidate slug | No listing, archive, client version or reservation |
+| Install folder and manifest | `Pingfist` and `Pingfist.toc` | Forever, interface 16001 |
+| Command | `/pingfist`, fallback `/pingfistui` | Verify in a loaded, localized client |
+| Storage and keybinding | Character `PingfistDB`, account `PingfistWelcomeDB` | Toggle Pingfist, initially unbound |
+| Distribution | `pingfist` candidate slug | No storefront release or reservation |
 
 A compact fist and signal suggest the deliberate gesture. The descriptor prevents confusion with network latency. **Send Two** lives on in the Farm example. **Contre-attaque** is the visual direction. The browser's [identity archive](https://lml-studio.github.io/Pingfist/#names) retains the 36 finalists from 116 candidates.
 
@@ -24,7 +24,7 @@ A compact fist and signal suggest the deliberate gesture. The descriptor prevent
 | What happens while fighting? | Manual tactical communication comes first. | A defender cannot stop to type a full sentence. A training classroom and generic match-duration predictor were set aside. Raid management is a separate product. |
 | How many numbers? | Enemy strength and requested help are independent. | Twelve opponents can require two more defenders. A single incoming count leaves the team guessing. |
 | Which side? | Use fixed terrain and translate “our” and “their” from the selected faction. | North and south remain stable as the player changes side. |
-| Which carrier? | Use left and right click on the same place. Target separately. | A persistent mode switch was easy to forget. A wrong report can cost a return. |
+| Which carrier? | Use left and right click on the same place. Targeting stays in the storyboard. | A persistent mode switch was easy to forget. A wrong report can cost a return. |
 | Which route? | Validate approaches and elevation before adding visual details. | A ground-level drawing hid the difference between tunnel and ledge. Paths are qualitative, never range measurements. |
 | How much detail? | Keep transparent cutouts, large objective silhouettes and short icon hints. | The map has to stay usable in the corner. A painted panorama took too much attention. |
 | Which visual system? | Build the panel around the portrait, angled actions and the input result from study 26. | Recoloring an existing map did not change how it read. A new composition worked better. |
@@ -40,3 +40,18 @@ A compact fist and signal suggest the deliberate gesture. The descriptor prevent
 - Make sound, intensity and animation adjustable. Preserve the message, focus indication and recovery action when all effects are off.
 - A standalone identity includes its own typography, emblem and controls. SMBHUD is optional. The [native surface checks](validation.md) preserve the player's minimap preference.
 - The product name is settled. Slug availability, native support, permissions, rights and release scope remain open.
+
+## From the storyboard to the first Lua build
+
+| Decision | Reason and trade-off | Verification |
+| --- | --- | --- |
+| One launcher, three recovery paths | A hidden or collected fist should never strand a player. Preserve the orbit and visibility choice during suite suppression. | [Integration](https://github.com/LML-Studio/Pingfist/issues/4) |
+| Personal welcome, shorter updates | A character name and a single private action teach the product faster than a changelog. Remember dismissal by account and version. Keep the name transient. | [Guide interruption](https://github.com/LML-Studio/Pingfist/issues/17) |
+| Distinct charge pools | Practicing must never consume a real charge or refill a live budget by changing maps. An attempted send has one destination. | [Delivery](https://github.com/LML-Studio/Pingfist/issues/1) |
+| Confirm unknown carrier state | A human can see a carrier when event data is incomplete. Repeat the same observation within three seconds. A known drop or return still blocks it. | [Warsong](https://github.com/LML-Studio/Pingfist/issues/2) |
+| Keep the K.O. independent | A player may move the map to a corner and retain a centered, click-through reaction. Editing holds the mark in place until locked. | [Layout guide](wiki/Arcade-and-Layout.md) |
+| Compare like distances | Friendly plates are optional. When contacts cannot be compared, show two counts and remove the balance estimate. | [Nearby pressure](wiki/Nearby-Pressure.md) |
+| Separate result and scorecard | Final player stats can arrive after the winner. Avoid double counting and give records their own sample size. | [Queue](wiki/Queue.md) |
+| Preserve the audio boundary | Build a developer kit from committed inputs with a short non-vocal cue. The private voice never enters Git or Pages. | [Kit builder](../tools/kit.py) |
+
+[Initial alpha defects](qa.md) · [Release criteria](wiki/Release-and-Credits.md)

@@ -1,29 +1,25 @@
-# From storyboard to the first match
+# From first call to first release
 
-**Current state** — Design review. Pingfist has an interactive browser storyboard and an evidence plan. Nothing in this repository loads into WoW.
+[Current milestone](https://github.com/LML-Studio/Pingfist/milestone/1) · [Known defects](qa.md) · [Test protocol](validation.md) · [Design brief](product.md)
 
-[GitHub milestones](https://github.com/LML-Studio/Pingfist/milestones) · [Open validation tasks](https://github.com/LML-Studio/Pingfist/issues?q=is%3Aopen+label%3Aevidence) · [Validation matrix](validation.md)
+**Now · native source alpha.** The first playtest contains four maps, private practice, a player-triggered chat route, layout editing, queue reports, pressure and local K.O. feedback. The [browser storyboard](https://lml-studio.github.io/Pingfist/) remains a safe way to explore the wider concept.
 
-## First playable proposal
+## In order of risk
 
-1. **Confirm inputs and delivery.** Record one named Forever build and determine which player-initiated channel is available. Measure the smallest useful call on a consenting test team. A fallback must never send the same line twice.
-2. **Prove one Arathi loop.** Choose Farm, send twelve incoming with two reinforcements, then clear it. Try a distant objective. Repeat at the smallest supported size, after cancelling, and with two recent messages still active.
-3. **Prove one Warsong loop.** Report a carrier inside the tunnel, then above it. Change faction without flipping the map. Drop the flag during combat. Keep unsupported targeting unavailable.
-4. **Make the panel reachable.** Prove launcher, Settings, activation list, command, optional binding and recovery separately. Include a reload, reconnection and effective SMBHUD coexistence.
-5. **Review the candidate.** Retest against a clean install, a persisted profile, accessibility preferences and conflicting add-ons. Review media rights, distribution contents and a rollback plan before any public package.
+1. **Protect calls.** Resolve [the early start](https://github.com/LML-Studio/Pingfist/issues/12), [stale Farm preview](https://github.com/LML-Studio/Pingfist/issues/13) and [interrupted flag confirmation](https://github.com/LML-Studio/Pingfist/issues/14). Prove one intended message per activation, recovery after a blocked send and the rolling quota with [consenting teammates](https://github.com/LML-Studio/Pingfist/issues/1).
+2. **Trust the map.** Check [carrier transitions](https://github.com/LML-Studio/Pingfist/issues/2), contested sites, final scores, timers and [nearby coverage](https://github.com/LML-Studio/Pingfist/issues/3). Repeat on both factions with incomplete information.
+3. **Trust the session.** Check [simultaneous queues](https://github.com/LML-Studio/Pingfist/issues/5), invitations, scorecards, missing reputation and persistence. Compare a personal finishing event with an assist and a teammate's event.
+4. **Recover gracefully.** Check [the launcher and native settings](https://github.com/LML-Studio/Pingfist/issues/4), the guide, dock, reduced motion and [compact input](https://github.com/LML-Studio/Pingfist/issues/6). Test fresh and existing profiles.
 
-The useful minimum is a readable, intentional manual call with a reliable confirmation. If a data source is unavailable, keep that specific feature unavailable or clearly manual. The owner still chooses the first package scope and release timing.
+## Design backlog
 
-## Later, subject to evidence
+| Candidate | Evidence needed |
+| --- | --- |
+| Direct carrier targeting | Reliable unit identity, supported secure interaction and combat tests |
+| Buff return clocks | An observable pickup tied to a specific site and a verified interval for that map |
+| Score and reputation forecasts | Scoring rules, enough complete records and a clear statement of uncertainty |
+| Other minimap collectors | One working launcher with saved preferences across reloads and profile changes |
 
-| Track | Keep from the prototype | Depends on |
-| --- | --- | --- |
-| Darkspear | Three central decisions, four bases, four independent bonuses | Verified site names, timer sources, capture rules |
-| Alterac | 21 selections, vertical layout and siege times | Event timing, team orientation and compact input |
-| Local pressure | Nearby rather than selected-site strength | Reliable unit visibility, identity and range during combat |
-| Queue statistics | Session, per-map records, projections | Available completion data, queue slots and reputation deltas |
-| Sound and motion | Clear confirmation, private KO reactions | Attribution, deduplication, CPU budget and independent mute options |
+## Before a public game package
 
-## Release policy
-
-No version tag, client manifest, package or CurseForge entry has been declared. A future release needs an approved scope, review on the exact revision, recorded native evidence, reviewed rights, a reproducible archive and explicit publication approval. See [release criteria](wiki/Release-and-Credits.md).
+Pass the strict defect suite, document native results on the exact candidate, review performance, rights and recovery, and obtain separate distribution approval. A source merge never publishes a game archive. [Release checklist](wiki/Release-and-Credits.md).

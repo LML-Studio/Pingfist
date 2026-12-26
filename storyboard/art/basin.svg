@@ -7,8 +7,8 @@
 <pattern id="plank" width="38" height="8" patternUnits="userSpaceOnUse"><rect width="38" height="7" fill="#fff0ac"/><path d="M3 4h12m10-2h10" stroke="#d29042" stroke-width="2"/></pattern>
 <linearGradient id="jade" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#445ba9"/><stop offset=".42" stop-color="#563383"/><stop offset=".89" stop-color="#301550"/></linearGradient>
 <linearGradient id="ocean" x1="0" x2=".65" y1="0" y2="1"><stop stop-color="#221350"/><stop offset=".55" stop-color="#03869e"/><stop offset="1" stop-color="#281454"/></linearGradient>
-<path id="loop" d="M124 120C183 127 204 89 259 89S325 126 369 119Q422 107 465 74L535 92 551 141 495 175M394 110C379 166 404 224 407 260L422 294 415 326C402 375 418 389 455 423L480 453Q449 514 390 495L320 479 274 498C216 504 133 470 113 440L106 372Q72 296 122 214Z"/>
-<path id="cross" d="M123 120C202 177 243 147 289 164Q304 168 301 214L292 285 315 372 318 413 361 443Q392 466 477 451M110 446L228 454Q277 444 318 413M297 175C333 173 372 152 389 125"/>
+<path id="loop" d="M126 126C185 118 240 139 303 139C369 139 414 140 480 156C395 230 397 355 468 438C415 439 369 446 320 446C244 446 187 449 120 432C71 345 72 221 126 126Z"/>
+<path id="cross" d="M303 139L295 231Q293 257 288 288M320 446L313 359Q310 323 288 288"/>
 <path id="water" fill-rule="evenodd" d="M178 233L184 200 215 189 245 182 303 193 332 184 369 207 379 274 390 295 360 359 376 414 372 417 352 422 341 421 329 422 314 424 304 431 262 422 241 402 200 404 173 370 189 343 176 295 193 255 179 245ZM218 257L244 227 283 232 317 213 349 240 354 282 338 324 344 358 314 379 259 370 226 341 207 313Z"/>
 <g id="bridge" stroke="#160b21" stroke-width="4"><path d="M-17 -32H17V32H-17Z" fill="url(#plank)"/><path d="M-21 -29V27M21-29V27" stroke-width="5"/><path stroke="#f3903d" d="M-21-29V27M21-29V27" stroke-width="2"/><path d="M-23 -32H-17V-27H-23ZM18-32H23V-27H18ZM-23 28H-17V33H-23ZM18 28H23V33H18Z" fill="#ffe59b"/></g>
 <path id="pit" d="M426 118L469 85 528 79 559 99 564 183 535 248 471 283 438 242 421 188Z"/>
@@ -38,9 +38,9 @@
 <path fill="url(#rake)" d="M36 463L63 507 133 526 177 509 210 452 160 469 62 467Z"/>
 <use href="#high" stroke="#180b26" stroke-width="10" fill="#6b48a0"/><use href="#high" stroke="#bc99ee" stroke-width="3"/>
 <path d="M52 388L86 331 123 343 151 389 111 362Z" fill="#aa87cf"/>
-<g fill="none" stroke-linecap="round"><g stroke="#150a25" stroke-width="17"><use href="#loop"/><use href="#cross"/></g>
+<g fill="none" stroke-linecap="round"><g stroke="#150a25" stroke-width="14"><use href="#loop"/><use href="#cross"/></g>
 <g stroke="#ffc551" stroke-width="8"><use href="#loop"/><use href="#cross"/></g>
-<g stroke="#fff1c8" stroke-width="2.8"><use href="#loop"/><use href="#cross"/></g></g>
+<g stroke="#fff1c8" stroke-width="2.6"><use href="#loop"/><use href="#cross"/></g></g>
 <use href="#bridge" transform="translate(298 198) rotate(5)"/><use href="#bridge" transform="translate(316 393) rotate(-5)"/>
 <path d="M256 263L284 241 327 248 334 275 321 313 301 342 264 336 239 313Z" fill="#ed378c" opacity=".8"/>
 <use href="#pine" transform="translate(49 218) scale(0.64)"/><use href="#pine" transform="translate(65 198) scale(0.96)"/><use href="#pine" transform="translate(61 234) scale(1.16)"/><use href="#pine" transform="translate(150 314) scale(0.64)"/><use href="#pine" transform="translate(167 280) scale(0.96)"/><use href="#pine" transform="translate(139 341) scale(1.16)"/><use href="#pine" transform="translate(252 81) scale(0.64)"/><use href="#pine" transform="translate(275 73) scale(0.96)"/><use href="#pine" transform="translate(488 352) scale(1.16)"/><use href="#pine" transform="translate(561 343) scale(0.64)"/><use href="#pine" transform="translate(552 370) scale(0.96)"/><use href="#pine" transform="translate(515 399) scale(1.16)"/><use href="#pine" transform="translate(87 92) scale(0.64)"/><use href="#pine" transform="translate(178 79) scale(0.96)"/><use href="#pine" transform="translate(213 558) scale(1.16)"/><use href="#pine" transform="translate(365 540) scale(0.64)"/><use href="#pine" transform="translate(411 534) scale(0.96)"/><use href="#pine" transform="translate(234 395) scale(1.16)"/><use href="#pine" transform="translate(58 537) scale(0.64)"/>

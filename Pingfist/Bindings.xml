@@ -1,0 +1,5 @@
+<Bindings xmlns="http://www.blizzard.com/wow/ui/">
+    <Binding name="PINGFIST_TOGGLE" header="PINGFIST">
+        Pingfist_Toggle()
+    </Binding>
+</Bindings>

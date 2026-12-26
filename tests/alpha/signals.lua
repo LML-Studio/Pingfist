@@ -1,0 +1,206 @@
+-- Public, restricted and unavailable values are simulated independently.
+local loadSignals = ...
+local active, seconds, phase, side, map, hero, kind, zone = nil, 1, 0, "Alliance", 0, "Player-12-C001", "none", ""
+local v, other = "Player-12-F002", "Player-12-ACAB"
+local restricted = setmetatable({}, {__tostring=function() error("coerced a secret") end})
+local inaccessible = {}
+local function denied() error("client denied the read") end
+function issecretvalue(x) return rawequal(x,restricted) end
+function canaccessvalue(x) return not rawequal(x,restricted) end
+function canaccesstable(x) return not rawequal(x,inaccessible) end
+local frame
+function CreateFrame()
+    frame = {registered={},RegisterEvent=function(self, e) self.registered[e] = true end,
+        SetScript=function(self,script,fn) assert(script=="OnEvent"); self.fn=fn end}
+    return frame
+end
+local function emit(event,...)
+    assert(frame.registered[event],event)
+    frame.fn(frame,event,...)
+end
+function GetTime() return seconds end
+C_Timer = {NewTicker=function(interval,callback)
+    assert(not active and interval==1)
+    active = {callback=callback,Cancel=function(self) assert(self==active);active=nil end}
+    return active
+end}
+local function advance(n)
+    for i=1,n do seconds=seconds+1; if active then active.callback() end end
+end
+function IsInInstance() return kind~="none",kind end
+function GetInstanceInfo() return zone,kind,nil,nil,nil,nil,nil,map end
+function UnitFactionGroup() return side end
+local units = {player=hero,target=v,nameplate1=v,raid1=hero,raid2="Player-12-FFEE"}
+function UnitExists(u) return units[u]~=nil end
+function UnitIsPlayer(u) return UnitExists(u) end
+function UnitGUID(u) return units[u] end
+function UnitIsUnit(a,b) return units[a]==units[b] end
+function UnitTokenFromGUID(id) for u,g in pairs(units) do if g==id then return u end end end
+local friendly = {}
+function UnitIsEnemy(u,t) return not friendly[units[t]] end
+function UnitIsConnected() return true end
+function UnitIsDeadOrGhost() return false end
+function IsInRaid() return true end
+function GetNumGroupMembers() return 2 end
+local dist = {raid2=6400,nameplate1=400}
+function UnitDistanceSquared(u) return dist[u],true end
+local levels = { }
+function GetMaxBattlefieldID() return 4 end
+function GetBattlefieldStatus(i)
+    local q = levels[i]
+    if not q then return "none" end
+    return q[1],q[2],0,false,q[3]
+end
+function GetBattlefieldTimeWaited(i) return (i+seconds)*1000 end
+function GetBattlefieldEstimatedWaitTime(i) return i==1 and 120000 or 0 end
+function GetBattlefieldArenaFaction() return side=="Horde" and 0 or 1 end
+local rows = {}
+C_PvP = { GetActiveMatchState=function() return phase end, GetScoreInfoByPlayerGuid=function(g) return rows[g] end }
+local fact
+C_Reputation={GetFactionDataByID=function(id) fact=id;return {name="Guild",factionID=id,reaction=6,currentReactionThreshold=9000,nextReactionThreshold=21000,currentStanding=17901} end}
+local info = { [1893]={shownState=1,text="Bases: 3  Resources: 1375/2000"}, [1894]={shownState=1,text="715/2000"},
+               [7467]={shownState=1,leftBarValue=400,rightBarValue=360,leftBarMax=2000,rightBarMax=2000} }
+C_UIWidgetManager={GetIconAndTextWidgetVisualizationInfo=function(id) return info[id] end,GetDoubleStatusBarWidgetVisualizationInfo=function(id) return info[id] end}
+local calls,knockouts=0,0
+local P={db={stats="broken save"},OnSignals=function() calls=calls+1 end,KillingBlow=function() knockouts=knockouts+1 end}
+loadSignals("Pingfist",P)
+P:InitSignals();P:InitSignals()
+assert(not active and not P.mapCode and P.teamKnown and not P.horde and #P.queues==0 and calls==1)
+assert(P:GetReputation("DS").remaining==24099 and fact==2799)
+levels={{"queued","Warsong Gulch"},{"queued","Arathi Basin"},{"queued","Darkspear Islands",true},{"queued","Alterac Valley"}}
+emit("UPDATE_BATTLEFIELD_STATUS")
+assert(active and #P.queues==4 and P.queues[1].average==120 and not P.queues[2].average and P.queues[3].suspended and not P.queues[3].seconds)
+advance(3)
+assert(P.queues[1].seconds==5 and P.queues[2].seconds==6)
+levels[2][1]="confirm";emit("UPDATE_BATTLEFIELD_STATUS")
+assert(P.invited and #P.queues==3 and P.queues[2].code=="DS")
+levels={}; emit("UPDATE_BATTLEFIELD_STATUS")
+assert(not active and #P.queues==0)
+local function hit(a,b,expected)
+    emit("PARTY_KILL",a,b)
+    assert(knockouts==expected and P:GetSession().kills==expected,"unexpected hit count "..knockouts)
+end
+hit(hero,v,0)
+local function enter(id,name,state,zoneKind)
+    emit("PLAYER_LEAVING_WORLD")
+    map,zone,phase,kind=id,name,state,zoneKind or "pvp"
+    emit("PLAYER_ENTERING_WORLD")
+end
+enter(529,"Conflit",2)
+assert(P.mapCode=="AB" and P.preparing and not P.pressure and P.scores.alliance==1375 and P.scores.horde==715)
+hit(hero,v,0)
+phase=0; emit("START_TIMER",0,2); advance(1);assert(P.preparing);advance(1);assert(not P.preparing)
+phase=3; emit("PVP_MATCH_ACTIVE");advance(2)
+assert(P.pressure.allies==2 and P.pressure.enemies==1 and P.pressure.range==80)
+function P:IsPreview() return false end
+-- An enemy plate still counts when the direct measurement is blocked.
+dist.nameplate1=restricted; advance(2)
+assert(P.pressure.mode=="split" and P.pressure.plates==1 and P.pressure.allies==1)
+assert(not select(3,P:PressureText()))
+dist.nameplate1=6401; advance(2); assert(P.pressure.enemies==0 and P.pressure.plates==1)
+dist.nameplate1=6400;dist.raid2=6401;advance(2);assert(P.pressure.allies==1 and P.pressure.enemies==1)
+dist.raid2=restricted;advance(2);assert(P.pressure.mode=="split" and P.pressure.partialAlly)
+local cv={nameplateShowEnemies="0",nameplateShowFriendlyPlayers="0",nameplateMaxDistance="60"}
+C_CVar={GetCVar=function(v) return cv[v] end}
+emit("CVAR_UPDATE","nameplateShowEnemies")
+assert(P.pressure.mode=="off" and P:PressureText()=="Enable enemy plates")
+cv.nameplateShowEnemies="1"
+emit("CVAR_UPDATE","nameplateShowEnemies")
+assert(P.pressure.mode=="split" and P.pressure.plates==1)
+cv.nameplateShowEnemyPlayers="0"
+emit("CVAR_UPDATE","nameplateShowEnemyPlayers")
+assert(P.pressure.mode=="off")
+cv.nameplateShowEnemyPlayers=nil
+dist.nameplate1=nil
+function UnitInRange(u) assert(u=="raid2") return true,true end
+advance(2);assert(P.pressure.mode=="split" and P.pressure.allies==2 and P.pressure.source=="group")
+function UnitInRange()return restricted,true end
+advance(2);assert(P.pressure.partialAlly and P.pressure.allies==1)
+function UnitInRange()return true,false end
+advance(2);assert(P.pressure.partialAlly and P.pressure.allies==1)
+units.nameplate2="Player-12-9876";units.nameplate3="Player-12-3210"
+friendly[units.nameplate3]=true
+advance(2);assert(P.pressure.plates==2)
+local fighting=true
+function InCombatLockdown()return fighting end
+Enum={SpellBookSpellBank={Player=0}}
+local scans=0
+C_SpellBook={GetNumSpellBookSkillLines=function() scans=scans+1 return 1 end,
+    GetSpellBookSkillLineInfo=function()return {itemIndexOffset=0,numSpellBookItems=3} end,
+    GetSpellBookItemInfo=function(i) return {spellID=i} end}
+local legal=true
+C_Spell={SpellHasRange=function()return true end,
+    IsSpellHelpful=function(i)return i==1 or i==2 end, IsSpellHarmful=function(i)return i==3 end,
+    GetSpellInfo=function(i)return {minRange=i==1 and 5 or 0,maxRange=40} end,
+    IsSpellInRange=function(id,u)
+        if not legal then return nil end
+        if id==2 and u=="raid2" then return true end
+        if id==3 and u:match("^nameplate") then return u=="nameplate1" end
+    end}
+advance(2);assert(scans==0 and P.pressure.mode=="split")
+fighting=false;emit("SPELLS_CHANGED");advance(2)
+assert(scans==1 and P.pressure.mode=="approx" and P.pressure.allies==2 and P.pressure.enemies==1 and P.pressure.plates==2)
+fighting=true;advance(2);assert(scans==1 and select(3,P:PressureText()).range==40)
+legal=false;advance(2);assert(P.pressure.mode=="split" and P.pressure.partialAlly)
+cv.nameplateMaxDistance="20";legal=true;advance(2);assert(P.pressure.mode=="split")
+dist.nameplate1=400;dist.nameplate2=401;dist.raid2=399;advance(2)
+assert(P.pressure.range==20 and P.pressure.allies==2 and P.pressure.enemies==1)
+units.nameplate1=nil;units.nameplate2=nil;units.nameplate3=nil
+advance(2);assert(P.pressure.mode=="split" and P.pressure.plates==0 and not select(3,P:PressureText()))
+units.nameplate1=v;dist.nameplate1=400;dist.raid2=6400
+cv.nameplateMaxDistance=nil;fighting=false
+print("PASS enemy plate CVar, group range without friendly plates, secrets, checked=false, spell probe, dead zone, distinct ranges, cap, no plates")
+hit(restricted,v,0);hit(hero,restricted,0);hit(other,v,0);hit(hero,hero,0);hit("Pet-1-222",v,0)
+hit(hero,"Creature-1-22",0)
+friendly[v]=true;hit(hero,v,0);friendly[v]=nil
+hit(hero,v,1);hit(hero,v,1);advance(2);hit(hero,v,1)
+hit(hero,other,1)
+rows[other]=inaccessible;hit(hero,other,1)
+rows[other]={guid=other,faction=restricted};hit(hero,other,1)
+rows[other]={guid=other,faction=1};hit(hero,other,1)
+rows[other]={guid=other,faction=0};hit(hero,other,2)
+advance(2);hit(hero,v,3)
+emit("PLAYER_DEAD");emit("PLAYER_DEAD");assert(P:GetSession().deaths==1)
+emit("PLAYER_ALIVE");emit("PLAYER_DEAD");assert(P:GetSession().deaths==2)
+phase=5;emit("PVP_MATCH_STATE_CHANGED");assert(not active and P.completed)
+rows[hero]={guid=hero,faction=1,killingBlows=restricted,deaths=2}
+emit("PVP_MATCH_COMPLETE",1,220);emit("PVP_MATCH_COMPLETE",1,220)
+assert(P:GetStats("AB").wins==1 and P:GetSession().wins==1 and P:GetStats("AB").rated==0)
+rows[hero].killingBlows=7;emit("UPDATE_BATTLEFIELD_SCORE");emit("UPDATE_BATTLEFIELD_SCORE")
+local stats=P:GetStats("AB")
+assert(stats.rated==1 and stats.kills==7 and stats.deaths==2 and stats.bestKD==3.5)
+hit(hero,v,3)
+side="Horde";enter(2997,"Darkspear Islands",3)
+assert(P.mapCode=="DS" and P.scores.alliance==400 and P.scores.horde==360 and P.horde)
+assert(P:GetReputation("DS").current==8901 and fact==2798)
+info[7467] = inaccessible;advance(1);assert(not P.scores)
+rows[hero]={guid=hero,faction=0,killingBlows=10,deaths=0}
+emit("PVP_MATCH_COMPLETE",1,310)
+assert(P:GetStats("DS").losses==1 and P:GetStats("DS").deathless==10 and P:GetStats("DS").bestKD==nil)
+enter(489,"Warsong Gulch",3);assert(P.mapCode=="WSG" and not P.scores)
+info[1681]={shownState=1,leftBarValue=1,rightBarValue=2,leftBarMax=3,rightBarMax=3}
+advance(1);assert(P.scores.horde==2)
+enter(30,"Alterac Valley",3);assert(P.mapCode=="AV" and not P.scores)
+emit("PLAYER_LEAVING_WORLD");assert(not active and P:LiveMap()==nil);hit(hero,v,3)
+enter(30,"Arathi Basin",3);assert(P.mapCode==nil)
+enter(489,"Warsong Gulch",3,"arena");assert(P.mapCode==nil)
+enter(2997,"Darkspear Islands",5)
+emit("PVP_MATCH_COMPLETE",1,310)
+assert(P:GetStats("DS").losses==1 and P.completed)
+C_Commentator={IsSpectating=function() return true end}
+enter(529,"Arathi Basin",3);assert(P.mapCode==nil)
+C_Commentator=nil
+enter(2997,"Darkspear Islands",3);assert(P.mapCode=="DS")
+local old = UnitGUID
+UnitGUID=denied;hit(hero,v,3);UnitGUID=old
+UnitTokenFromGUID=denied; C_PvP.GetScoreInfoByPlayerGuid=denied; units.target=nil;hit(hero,v,3)
+enter(0,"",0,"none");assert(not active and not P.pressure and not P.mapCode)
+local saved=P.db.stats
+local function check(t)
+    for k,v in pairs(t) do
+        assert(type(k)=="string" and not k:match("Player"))
+        if type(v)=="table" then check(v) else assert(type(v)=="number") end
+    end
+end
+check(saved)
+print("PASS · 4 BGs, 4 queues, score widgets, warmup, direct 80 yd, restricted values, exact KOs, duplicate/assist rejection, session & result integrity, no active timers")

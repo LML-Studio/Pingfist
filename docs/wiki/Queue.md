@@ -1,31 +1,25 @@
-# Queue and statistics
+# Queue report
 
-**File PvP** opens a dashboard with fictional match histories for each faction. The clocks measure elapsed time since each simulated entry. An average wait is a reference, never a countdown to a guaranteed invitation. A dash means the average is unavailable.
+Enable **Queue stats** in `/pingfist config` for automatic display while waiting. Use **VIEW STATS** any time you want the report manually. A game invitation takes priority. Pingfist never joins or accepts a queue.
 
-## Try four queues
+![Four fictional queue tickets in the offline client layout](../media/alpha/Lobby.png)
 
-1. Open **File PvP** on Warsong. Wait a few seconds, then use **+ File** to add Arathi.
-2. Choose **+ File → Les 4 BG**. The original clocks keep running. Only the missing battlegrounds join.
-3. Select the Arathi ticket, then filter the chart to Warsong. Arathi remains the ticket used for the minimized clock and the next simulated invitation.
-4. Choose **Simuler l’invitation**. The dashboard hides. Reopen it to check that the three remaining tickets kept their clocks.
+## Read the clock
 
-The minus button minimizes. **Esc** closes the queue chooser first if it is open, then minimizes the panel. A ticket's small cross removes that queue. The panel's cross ends all simulated queues. Switching faction or starting a preparation rehearsal also clears the queues.
+Each of up to four reported tickets keeps its own elapsed time and average. In the sample, Arathi shows **0:50 / 1:05**. Fifty seconds have elapsed. The reported average is 65 seconds. The invitation could arrive much earlier or later. A suspended ticket is marked **PAUSED**.
 
-## Read the sample
+If you decline an invitation and still have another queue, you may need to reopen **VIEW STATS**. [Follow the multi-queue issue](https://github.com/LML-Studio/Pingfist/issues/16).
 
-| View | What the figures mean |
-| --- | --- |
-| **Vue d’ensemble** | Wins divided by all tracked matches, including draws. The trend covers up to twelve recent matches in the selected filter. Hover over a point for that match. |
-| **Session** | Matches, wins, losses, killing blows (KO), deaths and other totals since the session start. Honorable kills and killing blows are separate measures. |
-| **Records** | Best single-match K/D requires at least one death. Deathless matches have their own record. Overall K/D divides total killing blows by total deaths. |
-| **Réputations** | The last twenty matches at most for the selected battleground drive three estimates for reaching Exalted. Compare wins only, observed pace and losses only. |
+## Three different records
 
-Use **+ Bilan simulé** to add a result with 24 killing blows and zero deaths. Check **Records**. A deathless result should never turn the numeric K/D record into infinity. In **Session**, **Nouvelle session** resets the session counters while preserving records and reputation for the rest of the page session.
+| Row | What it measures | Lifetime |
+| --- | --- | --- |
+| SESSION | Observed wins, losses, personal K.O.s and deaths | Current UI session. Reloading resets these counters. |
+| OBSERVED MATCHES | Per-map wins, losses, draws and the share won | Saved on this character. No imported lifetime history. |
+| SCORECARDS | Readable final rows, best confirmed killing-blow count and best finite K/D | A missing row can leave the result recorded without a performance record. |
 
-## Understand the projection
+The native win percentage is wins divided by wins, losses **and draws**, rounded to a whole percent. Three wins, one loss and one draw display **60%**. A dash means no eligible sample. A deathless result cannot produce an infinite K/D record.
 
-The model divides remaining reputation by points per match and rounds up. At 4,440 points left and 300 points per match, that gives 15 games. The slider mixes average gains for wins and losses using a hypothetical win rate among decisive matches. Missing samples can make an estimate unavailable.
+Select a map to inspect its reputation when available. The bar follows the observed faction. Missing reputation remains unavailable. Projections for matches until Exalted exist in the [browser study](Storyboard.md). The native board makes no prediction.
 
-The sample profiles, added matches and queues last for this page session. Reloading restores the seeded data. The actual number of simultaneous queues, invitation behavior, reputation sources and historical coverage still need verification in Forever.
-
-[How the data stays local](Architecture.md) · [Validation checklist](Validation.md)
+[Field checks](Validation.md) · [Reporting late final scores](https://github.com/LML-Studio/Pingfist/issues/15)

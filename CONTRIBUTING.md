@@ -5,10 +5,25 @@ Start with the [first call](docs/wiki/First-Call.md). A useful observation names
 ## Where feedback belongs
 
 - [Discussions](https://github.com/LML-Studio/Pingfist/discussions) for design tradeoffs and questions.
-- [Issues](https://github.com/LML-Studio/Pingfist/issues/new/choose) for reproducible preview defects and sanitized evidence. Search existing work before opening a duplicate.
+- [Issues](https://github.com/LML-Studio/Pingfist/issues/new/choose) for reproducible native or browser defects and sanitized evidence. Search existing work before opening a duplicate.
 - [Private reporting](SECURITY.md) for vulnerabilities or sensitive material.
 
-## Local verification
+## Native verification
+
+Use Lua 5.1 and Python 3.10 or newer. The tests supply synthetic game events. No WoW installation is used.
+
+```sh
+lua5.1 tests/alpha/run.lua
+lua5.1 tests/alpha/run.lua --audit
+lua5.1 tests/alpha/run.lua --regressions
+python tools/kit.py
+```
+
+The strict third command fails on the [eight open cases](docs/qa.md). Run the kit command separately. The first checks cover the working tree. The kit reads committed HEAD from Git and verifies all 46 entries, including the public fallback effect. It ignores uncommitted changes and local audio. Keep developer ZIPs outside the client until you explicitly choose to test.
+
+Record client build, commit, mode, faction and combat state for field evidence. Do not send test messages to unsuspecting players. Never include character names, profile dumps or private audio. Use the [field protocol](docs/validation.md).
+
+## Browser verification
 
 Use Node.js 22 or newer and a current Chrome or Edge installation. The test dependency is pinned in the lockfile. No separate browser download is required if a supported browser is already installed. Windows defaults to Edge and other systems to Chrome. To select Edge elsewhere, set `PF_BROWSER` to `msedge`. To select Chrome on Windows use `chrome`.
 

@@ -1,93 +1,53 @@
-[![Pingfist · PvP Battlegrounds. LML Studio design preview.](docs/media/pingfist.png)](https://lml-studio.github.io/Pingfist/#AB)
+[![Pingfist · PvP Battlegrounds · Forever alpha](docs/media/alpha/hero.png)](https://lml-studio.github.io/Pingfist/#AB)
 
 # Pingfist · PvP Battlegrounds
 
-**Twelve enemies are riding toward Farm. You need two teammates.** Pingfist turns a point on the map and two independent counts into one short team message.
+**“Farm — 12 incoming, send 2!”** Tell your team how many opponents you see and how much help you need. Teammates read a single normal chat line. Only the caller needs Pingfist.
 
-**[Try the interactive storyboard](https://lml-studio.github.io/Pingfist/#AB)** · [Field guide](https://github.com/LML-Studio/Pingfist/wiki) · [Roadmap](docs/roadmap.md) · [Discuss the design](https://github.com/LML-Studio/Pingfist/discussions)
+**[Try the map in your browser](https://lml-studio.github.io/Pingfist/#AB)** · [Open the field guide](https://github.com/LML-Studio/Pingfist/wiki) · [Build a test copy](docs/wiki/Installation.md) · [Report a bug](https://github.com/LML-Studio/Pingfist/issues/new/choose)
 
-> **Design preview for WoW Forever.** The browser simulates calls, targeting, timers and match data. There is no installable add-on yet. Reliable combat data, especially enemy range and flag ownership, remains an open question.
+> **WoW Forever · 0.1.0-alpha.3 · testing in progress.** The [Lua add-on](Pingfist/Pingfist.toc) can request real messages in a match. Begin in **PRACTICE / NO CHAT**. Eight [offline findings](docs/qa.md) are open, including [an early LIVE indicator](https://github.com/LML-Studio/Pingfist/issues/12). Wait for the actual start. No public game release yet.
+
+[![Three practice frames. Select Farm, choose two defenders and twelve opponents, then check the private result.](docs/media/alpha/first-call.jpg)](docs/wiki/First-Call.md)
 
 ## Make your first call
 
-Open [Arathi Basin](https://lml-studio.github.io/Pingfist/#AB). Farm is already selected. The review controls are in French and the tactical messages are in English.
+1. **Browser** · Open [Farm](https://lml-studio.github.io/Pingfist/#AB) and choose **INC**. Choose **2** under **Renforts**, enter **12** under **Nombre exact** and click **Annoncer**.
+2. **Client** · Lock the layout, enter `/pingfist test AB` and verify **PRACTICE / NO CHAT**. At Farm choose **INC**, **SEND 2**, **EXACT 12**, then **CALL EXACT**.
+3. Read the result. Try Stables with seven opponents and one reinforcement. When using a range, set reinforcements first. A range commits immediately.
 
-1. Choose **INC** on the portrait panel.
-2. Pick **2** under **Renforts**. Leave the sample enemy count at **12**.
-3. Press **Annoncer**. Look below the portrait for **Farm — 12 incoming, send 2!**
+[Inspect the number picker](docs/media/alpha/Count.png) · [Watch the browser walkthrough](docs/media/farm-call.gif) · [Learn the controls](docs/wiki/Controls.md)
 
-[![Farm picker. Two reinforcements selected, twelve enemies entered, Annoncer ready.](docs/media/farm-picker.png)](docs/media/reinforce.jpg)
+## Four maps, four decisions
 
-**Using an estimate?** Choosing a range sends immediately in the simulation. Set reinforcements first. Press **Esc** before confirming to cancel.
+[![Offline alpha renders of Warsong Gulch, Arathi Basin, Darkspear Islands and Alterac Valley.](docs/media/alpha/Maps.png)](docs/wiki/Battlegrounds.md)
 
-[![Arathi Basin simulation with Farm selected and the two independent counts in the confirmed call](docs/media/sent.jpg)](docs/media/sent.jpg)
-
-[Start](docs/media/farm.jpg) · [Select reinforcements](docs/media/reinforce.jpg) · [Read the result](docs/media/sent.jpg) · [Run offline](storyboard/README.md)
-
-<details>
-<summary>Watch the three states in sequence · silent loop</summary>
-
-![Simulation from Farm at rest to choosing two reinforcements and confirming twelve incoming](docs/media/farm-call.gif)
-
-</details>
-
-## Beyond Farm
-
-[Try Stables with 7 incoming and 1 reinforcement](docs/wiki/First-Call.md#try-a-different-count). Farm starts selected with a sample count of 12. A different site and count test the full input sequence. Speed and teammate comprehension still need a player trial.
-
-### [Warsong Gulch](https://lml-studio.github.io/Pingfist/#WSG)
-
-Report the enemy carrier or ask for an escort. **ToT** is above the tunnel.
-
-[![Carrier gestures above the tunnel](docs/media/warsong.jpg)](docs/media/warsong.jpg)
-
-<details>
-<summary><strong>Darkspear Islands</strong> · Coordinate a capture across three crossings</summary>
-
-[Open Darkspear Islands](https://lml-studio.github.io/Pingfist/#DS) · Take mid, hold the flag, then call for the capture.
-
-[![Central flag actions between two bridges](docs/media/darkspear.jpg)](docs/media/darkspear.jpg)
-
-</details>
-
-<details>
-<summary><strong>Alterac Valley</strong> · Find the southern Relief Hut</summary>
-
-[Open Alterac Valley](https://lml-studio.github.io/Pingfist/#AV) · Select any of 21 sites by its name or symbol.
-
-[![A narrow valley with timed objectives](docs/media/alterac.jpg)](docs/media/alterac.jpg)
-
-</details>
-
-<details>
-<summary><strong>Between matches</strong> · Compare up to four queues</summary>
-
-[Open the queue dashboard](https://lml-studio.github.io/Pingfist/#queue) · Compare independent clocks, recent results, records and reputation.
-
-[![Four queue tickets and a simulated match history](docs/media/queues.jpg)](docs/media/queues.jpg)
-
-</details>
-
-All images show the browser prototype. Open any image for a larger view. [Map guides](docs/wiki/Battlegrounds.md) · [Queue walkthrough](docs/media/queue.mp4) · [Sound and motion demo](docs/media/arcade.mp4)
-
-## Controls worth trying
-
-| In the preview | Gesture | Result |
+| Practice | What to try | Open in browser |
 | --- | --- | --- |
-| Warsong location | Left click or Enter | Report the enemy flag carrier. |
-| Same location | Right click or Shift + Enter | Ask for support for your carrier. |
-| Farm | INC, then Shift + a count | Ask for two reinforcements for this call only. |
-| Portrait | Heal or Dispel | Preview a polite local request. |
-| Portrait | K outside dialogs | Trigger a private comic reaction. |
-| Action icon | Hover or focus | Read a short hint without spending a call. |
+| `WSG` | Left-click the enemy carrier's position. Right-click to support yours. Compare Tunnel and ToT. | [Warsong Gulch](https://lml-studio.github.io/Pingfist/#WSG) |
+| `AB` | Call incoming, help or clear. Switch to a contested point and see which actions change. | [Arathi Basin](https://lml-studio.github.io/Pingfist/#AB) |
+| `DS` | Hold the flag while the team takes mid. Call the capture when ready. | [Darkspear Islands](https://lml-studio.github.io/Pingfist/#DS) |
+| `AV` | Pick one of 21 locations and request an attack or defense. | [Alterac Valley](https://lml-studio.github.io/Pingfist/#AV) |
 
-**Two messages per rolling five seconds** are shared across the maps and local requests. A third attempt shows the time left. Target buttons and portrait reactions never spend a message. [Controls, sound and accessibility](docs/wiki/Controls.md)
+These are **offline renders** of the Lua layouts with sample data. Select a map in the [atlas](docs/wiki/Battlegrounds.md) for a full-size panel. The browser storyboard simulates a wider design, including carrier targeting and projections.
 
-## Where to go next
+## From queue to finish
 
-- **Trying the preview?** [First call](docs/wiki/First-Call.md) · [Troubleshooting](docs/wiki/Troubleshooting.md) · [Share a finding](https://github.com/LML-Studio/Pingfist/issues/new/choose)
-- **Reviewing a decision?** [Product brief](docs/product.md) · [Decision log](docs/decisions.md) · [Research and alternatives](docs/research.md) · [Visual and sound direction](design/README.md)
-- **Contributing?** [Build and test](CONTRIBUTING.md) · [Architecture](docs/wiki/Architecture.md) · [Security and privacy](SECURITY.md) · [Open work](https://github.com/LML-Studio/Pingfist/milestones)
-- **Assessing readiness?** [Forever evidence matrix](docs/validation.md) · [Release checklist](docs/wiki/Release-and-Credits.md) · [Changes](CHANGELOG.md) · [Credits and media rights](NOTICE.md)
+- **[While you wait](docs/wiki/Queue.md)** · Compare up to four tickets, elapsed time and reported average. Inspect per-character results, scorecard coverage and remaining reputation.
+- **[During a fight](docs/wiki/Nearby-Pressure.md)** · Nearby pressure follows you. Visible enemy plates and group members are shown separately when their distances cannot be compared.
+- **[When the fight ends](docs/wiki/Arcade-and-Layout.md)** · Move the private K.O. independently of the map. Turn down motion, hide the mark or turn off sounds. Personal reactions never request chat.
 
-Pingfist is an independent LML Studio project. No game files, account access or login are needed to try the storyboard.
+[![Private K.O. at screen center with the tactical panel off to the side. Simulated game scene.](docs/media/alpha/Impact.jpg)](docs/wiki/Arcade-and-Layout.md)
+
+## Explore the work
+
+| For | Start here |
+| --- | --- |
+| Players | [Welcome and setup](docs/wiki/Installation.md) · [Troubleshooting](docs/wiki/Troubleshooting.md) · [Ask a question](https://github.com/LML-Studio/Pingfist/discussions) |
+| Testers | [Reproduction ledger](docs/qa.md) · [Field protocol](docs/validation.md) · [First playable milestone](https://github.com/LML-Studio/Pingfist/milestone/1) |
+| Designers | [40 interface studies](https://lml-studio.github.io/Pingfist/#styles) · [Why study 26 won](design/README.md) · [Decisions](docs/decisions.md) · [Storyboard source](storyboard/README.md) |
+| Contributors | [Runtime architecture](docs/wiki/Architecture.md) · [Run the checks](CONTRIBUTING.md) · [Actions](https://github.com/LML-Studio/Pingfist/actions/workflows/storyboard.yml) · [Roadmap](docs/roadmap.md) |
+
+The developer kit uses an original, non-vocal sound. Private recordings stay outside Git. [Credits and permissions](NOTICE.md) · [Privacy and reporting](SECURITY.md) · [Change history](CHANGELOG.md)
+
+Independent project by **LML Studio**. Unaffiliated with Blizzard Entertainment.

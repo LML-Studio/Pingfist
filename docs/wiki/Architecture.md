@@ -1,4 +1,39 @@
-# How the storyboard works
+# Inside the Forever alpha
+
+[Manifest](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Pingfist.toc) · [Source](https://github.com/LML-Studio/Pingfist/tree/main/Pingfist) · [Offline tests](https://github.com/LML-Studio/Pingfist/tree/main/tests/alpha)
+
+## Follow one click
+
+```mermaid
+flowchart TD
+    Input["Click a map action"] --> Text["Check the selected point and compose the line"]
+    Text --> Mode{"Practice?"}
+    Mode -->|Yes| Private["Local result and practice cooldown"]
+    Mode -->|No| Rules["Check match, action, quota and carrier state"]
+    Rules -->|Blocked| Feedback["Local explanation"]
+    Rules -->|Allowed| Channel{"Eligible destination?"}
+    Channel -->|No| Feedback
+    Channel -->|Yes| Attempt["One request, one live charge, no automatic retry"]
+```
+
+The diagram describes the decision boundaries. A request can still be rejected by the client. See the [phase race](https://github.com/LML-Studio/Pingfist/issues/12) for a known exception to intended timing.
+
+## Load order
+
+| Module | Responsibility |
+| --- | --- |
+| [Core](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Core.lua) | Shared controls, fonts, safe reads, settings and media playback |
+| [Calls](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Calls.lua) | 48 anchors, ownership, flag observations, composition, budget and dispatch |
+| [Signals](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Signals.lua) | Queue tickets, match state, reputation, contact sampling and personal outcomes |
+| [Effects](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Effects.lua) | Local K.O., test mode, portrait reaction, placement and timing |
+| [Board](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Board.lua) | Tactical scene, input, picker, fold and restore |
+| [Panels](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Panels.lua) | Settings, lobby, tutorial and update highlights |
+| [Integration](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Integration.lua) | One minimap launcher, recovery commands and native Settings |
+| [Main](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Main.lua) | Initialization and synchronization between surfaces |
+
+**Persistent scope** · `PingfistWelcomeDB` stores account-wide guide state. `PingfistDB` stores character preferences, anchors and aggregate results. Character greeting text is read for display. Temporary queues, cooldowns and recent-victim deduplication stay in memory. Inputs from restricted APIs can be absent. Use the [pressure interpretation guide](Nearby-Pressure.md).
+
+## Browser architecture
 
 The [storyboard source](https://github.com/LML-Studio/Pingfist/tree/main/storyboard) builds a browser preview. The interaction rules are executable design examples. Every observation is simulated. No part of the preview reads a WoW client or writes to its chat.
 
@@ -40,4 +75,4 @@ Two accepted calls can coexist in a rolling five-second window across all four m
 | Browser preferences | Panel position, launcher choice, size, opacity, sound and motion preferences where storage is available |
 | Exportable review | Notes, votes, opening lines and selected design elements |
 
-For a future client implementation, verify each input in the actual Forever build. If the client cannot establish an observation, preserve an unknown state or leave the action unavailable. The [decision log](https://github.com/LML-Studio/Pingfist/blob/main/docs/decisions.md) and [validation plan](Validation.md) capture the reasons and checks.
+For the native alpha, verify each input in the actual Forever build. If the client cannot establish an observation, preserve an unknown state or leave the action unavailable. The [decision log](https://github.com/LML-Studio/Pingfist/blob/main/docs/decisions.md) and [validation plan](Validation.md) capture the reasons and checks.

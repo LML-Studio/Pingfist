@@ -119,6 +119,47 @@ async function run() {
     await p.click('.spot[data-val="13"]',{button:'right'});
     assert.equal(await p.innerText('#text'),'Support our FC on our ToT!');
     await go('AB');
+    // The three route previews must match the drawing, including the two junctions.
+    const model = JSON.parse(fs.readFileSync(path.resolve(__dirname,'../storyboard/src/carnet.json'),'utf8')).maps[1];
+    const art = fs.readFileSync(path.resolve(__dirname,'../storyboard/art/basin.svg'),'utf8');
+    const [loop,forks,cliff] = model.trace.map(t=>t[2]);
+    assert(art.includes('id="loop" d="'+loop+'"')&&art.includes('id="cross" d="'+forks+'"'));
+    assert.equal(loop.match(/M/g).length,1);
+    assert.equal(forks.match(/M/g).length,2);
+    assert(loop.includes(cliff.slice(1)) && loop.endsWith('Z'));
+    for(const fork of forks.matchAll(/M(\d+ \d+)L/g)) assert(loop.includes(fork[1]));
+    for(let i=0;i<3;i++){
+      await gesture('open','book');await gesture('open','trail');await gesture('path',i);
+      assert.equal(await p.getAttribute('.inkMap .track path','d'),model.trace[i][2]);
+      await gesture('path',-1);
+    }
+    // Reduced motion still gives one private, static mark, never an extra message.
+    const koCount = async n=>assert.equal(await p.locator('#koStamp').count(),n);
+    const initial = await p.innerText('#text');
+    await p.keyboard.press('k');
+    await koCount(1);
+    assert.equal(await p.locator('#koStamp').evaluate(el=>el.getAnimations({subtree:true}).length),0);
+    assert.equal(await p.locator('#koStamp').evaluate(el=>getComputedStyle(el).pointerEvents),'none');
+    assert.equal(await p.innerText('#text'),initial);
+    await p.keyboard.press('k');
+    await koCount(1);
+    assert.equal(await p.locator('#koBalloon.level1').count(),1);
+    await stock(2);
+    await p.click('.cmd.inc');await koCount(0);
+    await p.keyboard.press('k');await koCount(0);
+    await p.keyboard.press('Escape');
+    const effects = async()=>{await p.click('header [data-val=config]');await gesture('open','arcade')};
+    await effects();await p.selectOption('#koDuration','0');await p.keyboard.press('Escape');
+    await p.keyboard.press('k');await koCount(0);
+    assert.equal(await p.locator('#koBalloon').count(),1);
+    await effects();await p.selectOption('#koDuration','3');await p.uncheck('#bubbles');
+    await p.keyboard.press('Escape');
+    await go('AB');
+    await p.keyboard.press('k');await koCount(1);
+    assert.equal(await p.locator('#koBalloon').count(),0);
+    await p.waitForSelector('#koStamp',{state:'detached',timeout:5500});
+    await stock(2);
+    await effects();await p.check('#bubbles');await p.keyboard.press('Escape');
     await gesture('mode',1);
     for (const show of [false,true]) {
       await p.click('header [data-val=config]');
@@ -186,7 +227,7 @@ async function run() {
     assert.equal(await phone.textContent('#stocks'),'0');
     await phone.close();
     assert.deepEqual(errors,[]);
-    console.log(channel,web?'http':'file','OK · Farm, Stables, 0/3/4/5/8s, both factions, hidden launcher, two carrier gestures, hints, four terrains, 21 AV sites, queues 1→4→3, design, mobile and three touch gestures');
+    console.log(channel,web?'http':'file','OK · Farm, Stables, 0/3/4/5/8s, both factions, hidden launcher, two carrier gestures, hints, four terrains, 21 AV sites, queues 1→4→3, design, mobile and three touch gestures, routes and private K.O.');
   } finally { await browser.close() }
 }
 run().catch(e=>{ console.error(e);process.exitCode=1 }).finally(()=>server.close());

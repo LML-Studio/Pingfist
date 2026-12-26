@@ -87,6 +87,103 @@ function soundSwitch(on){
  tuneAudio();save();stageTop();
  if(!quiet)play('Tap')
 }
+// Original lettering and a torn impact silhouette. The overlay never owns input or chat.
+const koDrawing = `<svg viewBox="0 0 600 320" aria-hidden="true" focusable="false">
+ <defs>
+  <linearGradient id="koLeftInk" x1="0" y1="0" x2="0" y2="1">
+   <stop stop-color="#fff"/><stop offset=".49" stop-color="#fff9d7"/><stop offset=".5" stop-color="#ffdf55"/><stop offset="1" stop-color="#ff9c18"/>
+  </linearGradient>
+  <linearGradient id="koRightInk" x1=".25" y1=".1" x2=".34" y2="1">
+   <stop stop-color="#fff98c"/><stop offset=".44" stop-color="#ffdc0a"/><stop offset=".45" stop-color="#ffb500"/><stop offset="1" stop-color="#ff5727"/>
+  </linearGradient>
+  <pattern id="koSpots" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+   <circle cx="4" cy="4" r="2.7" fill="#250826"/>
+  </pattern>
+  <path id="koBurst" d="M18 152L140 139 48 61 201 109 165 32 272 88 297 4 334 82 441 19 414 89 566 34 489 123 592 117 493 175 561 209 466 213 496 290 367 239 328 308 291 253 170 299 194 233 27 272 106 195 5 190 119 167Z"/>
+  <path id="koK" d="M106 76L178 70 176 137 220 72 298 66 220 152 267 234 190 239 166 183 163 238 98 242Z"/>
+  <path id="koO" fill-rule="evenodd" d="M368 70L441 66Q481 69 484 103L480 190 439 234 354 238Q317 235 318 202L324 108ZM397 112L382 127 377 187 402 186 418 172 423 112Z"/>
+  <path id="koDot" d="M274 199L311 195 310 232 299 241 266 241 266 211Z"/>
+  <path id="koStar" d="M0-28L6-7 25 0 6 6 0 27 -6 6 -24 0 -6-7Z"/>
+ </defs>
+ <g class="koShock">
+  <use href="#koBurst" fill="#130620" stroke="#130620" stroke-width="10" stroke-linejoin="round"/>
+  <use href="#koBurst" fill="var(--ko-edge)" stroke="#fff3ae" stroke-width="3"/>
+  <use href="#koBurst" fill="url(#koSpots)" opacity=".55"/>
+  <path fill="#250c36" d="M12 226L83 168 23 167 192 100 82 49 254 109 338 68 466 96 584 76 482 165 560 166 476 197 544 253 329 221 231 273 241 231Z"/>
+  <path fill="#ffe31f" d="M2 116L152 130 125 141ZM412 111L584 67 481 113ZM158 199L21 254 148 225ZM438 198L598 224 475 194Z"/>
+ </g>
+ <g transform="translate(34 0) skewX(-12)" stroke-linejoin="round">
+  <g class="koKnuckle">
+   <g stroke="#120718" stroke-width="23"><use href="#koK" y="14"/><use href="#koDot" y="14"/></g>
+   <g fill="#f0206e" stroke="#f0206e" stroke-width="12"><use href="#koK" y="9"/><use href="#koDot" y="9"/></g>
+   <g stroke="#190522" stroke-width="15" paint-order="stroke fill" fill="url(#koLeftInk)"><use href="#koK"/><use href="#koDot"/></g>
+   <path fill="#fff" d="M111 81L168 76 118 89 108 156ZM225 78L274 73 224 86 201 110Z"/>
+   <path fill="#c95812" opacity=".55" d="M107 217L151 222 121 225 108 233ZM187 204L240 224 201 219Z"/>
+  </g>
+  <g class="koOrbit">
+   <g stroke="#120718" stroke-width="23"><use href="#koO" y="14"/><use href="#koDot" x="218" y="12"/></g>
+   <g fill="#f0206e" stroke="#f0206e" stroke-width="12"><use href="#koO" y="9"/><use href="#koDot" x="218" y="9"/></g>
+   <g stroke="#190522" stroke-width="15" paint-order="stroke fill" fill="url(#koRightInk)"><use href="#koO"/><use href="#koDot" x="218"/></g>
+   <path fill="#fffbc9" d="M371 77L448 72 379 84 334 120 334 111ZM497 206L521 203 492 214Z"/>
+   <path fill="#d34228" d="M333 202L352 222 440 214 432 227 352 232 332 226Z"/>
+  </g>
+ </g>
+ <g fill="#fffce3" stroke="#18061d" stroke-width="7" paint-order="stroke fill">
+  <g transform="translate(145 86)"><use href="#koStar" class="koTwinkle"/></g>
+  <g transform="translate(472 188) scale(.8)"><use href="#koStar" class="koTwinkle"/></g>
+ </g>
+</svg>`;
+let koDuration = [0,3,4,5].includes(prefs.koDuration) ? prefs.koDuration : 3;
+let koStamp=null, koExpiry;
+function clearStamp(){
+ clearTimeout(koExpiry);
+ koStamp?.remove();
+ koStamp=null;
+}
+// Keep the initial hit centered. Fit the resting mark between visible HUD controls.
+function fitStamp(stamp){
+ const w=stamp.getBoundingClientRect().width;
+ const cx=innerWidth/2,cy=innerHeight/2;
+ const avoid=all('#rig button,#receipt,.charges,#koBalloon,#top,#bottom,.miniTop,.recovery,.launcher')
+   .map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height);
+ let best=Infinity, fit;
+ for(const scale of [.66,.56,.46,.38,.31,.24]){
+  if(w*scale<96&&scale!==.66)break;
+  const hw=w*scale*.52+3,hh=w*scale*.32+3;
+  const shrink=(.66-scale)*w*.50;
+  for(let dy=0;dy<=Math.min(cy-hh,cy*.6);dy+=8){
+   if(dy+shrink>=best)break;
+   for(const y of dy?[cy-dy,cy+dy]:[cy]){
+    const row=avoid.filter(r=>r.top<y+hh&&r.bottom>y-hh);
+    const bounds=[cx,...row.flatMap(r=>[r.left-hw,r.right+hw])];
+    for(const x of bounds){
+     const cost=shrink+Math.abs(x-cx)*1.1+dy;
+     if(cost>=best||x<hw||x>innerWidth-hw||Math.abs(x-cx)>cx*.44)continue;
+     if(row.some(r=>r.left<x+hw-.01&&r.right>x-hw+.01))continue;
+     fit=[x-cx,y-cy,scale];best=cost;
+    }
+   }
+  }
+  if(!best)break;
+ }
+ if(!fit)fit=[0,0,.35];
+ stamp.style.setProperty('--ko-rest','translate('+fit[0]+'px,'+fit[1]+'px) rotate(-6deg) scale('+fit[2]+')');
+}
+function showStamp(tier){
+ clearStamp();
+ if(!koDuration)return;
+ const stamp=document.createElement('div');
+ stamp.id='koStamp';
+ stamp.setAttribute('aria-hidden','true');
+ stamp.style.setProperty('--ko-edge',['#ff2480','#22e5fb','#ff782d'][tier]);
+ stamp.style.setProperty('--ko-life',koDuration+'s');
+ stamp.innerHTML=koDrawing;
+ koStamp=stamp;
+ document.body.append(stamp);
+ if(!bubbles)fitStamp(stamp);
+ koExpiry=setTimeout(clearStamp,koDuration*1000);
+}
+
 function audioMenu(){
  const check=(id,ok,label)=>'<label><input type="checkbox" id="'+id+'" '+(ok?'checked':'')+'> '+label+'</label>';
  const slider=(k,val,label)=>'<label>'+label+' <output>'+Math.round(val*100)+' %</output><input id="'+k+'" type="range" min="0" max="100" value="'+Math.round(val*100)+'"></label>';
@@ -94,8 +191,10 @@ function audioMenu(){
  '<p class="explain" id="mixNotice" role="status">Le survol reste silencieux. Un appel atténue la célébration.</p>')+
  Object.keys(mix).map(g=>h(mixNames[g],slider('mix-'+g,mix[g],'Volume')+
  line(Object.entries(catalog).filter(([,v])=>v[1]===g).map(([name,v])=>b('listen',name,svg('sound')+v[0],'','Écouter · '+v[0])).join('')))).join('')+
- h('Animations',check('bubbles',bubbles,'Bulle personnelle pour les coups décisifs')+check('arcade',arcadeOn,'Éclats et impacts')+check('ambient',ambient,'Flammes, bonus et reflets')+check('quiet',mutedMotion,'Réduire les mouvements')+
- help('Sur la carte, la touche K simule un coup décisif. Répète-la dans les quatre secondes pour la série. Sans appel ni changement du score. Les animations respectent aussi les préférences du système.')+
+ h('Animations','<div class="selector"><label for="koDuration">K.O. au centre</label><select id="koDuration">'+
+ [0,3,4,5].map(sec=>'<option value="'+sec+'" '+(sec===koDuration?'selected':'')+'>'+(sec?sec+' s':'Masqué')+'</option>').join('')+
+ '</select></div>'+check('bubbles',bubbles,'Bulle personnelle pour les coups décisifs')+check('arcade',arcadeOn,'Éclats et impacts')+check('ambient',ambient,'Flammes, bonus et reflets')+check('quiet',mutedMotion,'Réduire les mouvements')+
+ help('La touche K simule un coup décisif privé. Répète-la dans les quatre secondes pour la série. Sans appel ni changement du score. Les animations respectent aussi les préférences du système.')+
  line(b('tryko',0,'Essayer sur la carte','go')+(m===3?'':b('tryfire',0,'Simuler un Berserker prêt'))))+
  line(b('close',0,'Retour au terrain'))
 }
@@ -180,10 +279,10 @@ function koButton(){
 }
 function endKo(reset=false){
  clearTimeout(kTimer);kBubble?.remove();kBubble=null;
- if(reset){comboAt=-1e6;comboCount=0;stopCue('ko')}
+ if(reset){clearStamp();comboAt=-1e6;comboCount=0;stopCue('ko')}
 }
 function placeKo(){
- if(!kBubble)return;
+ if(!kBubble){if(koStamp)fitStamp(koStamp);return;}
  if(!active&&mode)return endKo(true);
  const ref=$(mode?'.miniTop .face':'.visual .face');if(!ref)return endKo(true);
  const p=ref.getBoundingClientRect(),bar=$('.combo').getBoundingClientRect(),nav=$('#top').getBoundingClientRect();
@@ -208,9 +307,10 @@ function placeKo(){
  w=Math.min(maxW,w);x=limit(x,12,innerWidth-w-26);
  kBubble.style.cssText='--kw:'+w+'px;--tilt:'+tilt+'deg;top:'+Math.round(limit(y,7,innerHeight-w*.45-8))+'px;left:'+Math.round(x)+'px';
  kBubble.dataset.tail=edge;
+ if(koStamp)fitStamp(koStamp);
 }
 function knockout(){
- if(document.hidden||sheet.open||prepare||fan||mode&&!active||holding?.drag)return;
+ if(document.hidden||sheet.open||qBoard.open||prepare||fan||mode&&!active||holding?.drag)return;
  const now=performance.now();
  comboCount=now-comboAt<4000?comboCount+1:1;comboAt=now;
  const tier=Math.min(2,comboCount-1);
@@ -218,6 +318,7 @@ function knockout(){
  const [a,z]=lines[idx],tag=['Killing blow','Double KO','Combo ×'+comboCount][tier];
  endKo(false);
  play(['Knockout','Double','Surge'][tier]);
+ showStamp(tier);
  if(!bubbles)return;
  const el=document.createElement('div');kBubble=el;
  el.id='koBalloon';el.className='level'+tier;el.setAttribute('role','status');

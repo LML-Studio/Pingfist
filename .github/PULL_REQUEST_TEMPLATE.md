@@ -1,15 +1,19 @@
 ## Player outcome
 
-What decision becomes easier? Link the issue and identify the affected preview or documentation.
+Link the issue and name the gesture, map or decision affected. Identify the native alpha, storyboard, tooling or documentation.
 
 ## Evidence
 
-- [ ] Tested a fresh browser session or explained why the change is documentation only.
-- [ ] Included offline and web checks, or stated which checks remain open.
-- [ ] Checked both factions, keyboard, compact view and reduced motion for interface work.
-- [ ] Updated the field guide, decisions or validation plan where relevant.
-- [ ] Used synthetic examples and reviewed asset permissions.
+- [ ] Ran the relevant Lua, kit and browser checks. Listed any open regressions separately.
+- [ ] Compared both factions, compact and full layouts, and reduced motion for visible changes.
+- [ ] Included only synthetic or sanitized evidence with asset permissions reviewed.
+- [ ] Checked that practice stays private and no blocked request retries.
+- [ ] Updated the field guide, decisions or validation plan as needed.
 
-## Limits and recovery
+## Native acceptance
 
-List remaining uncertainty, the safe fallback and how to reverse the change. Keep browser results separate from any future client evidence.
+Include client build, revision, locale and combat state where observed. Identify every untested surface. A local API request cannot establish chat delivery.
+
+## Recovery
+
+Describe rollback, saved preferences, media changes and distribution impact.
