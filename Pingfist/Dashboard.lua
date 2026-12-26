@@ -4,22 +4,24 @@ local _, P = ...
 local label, at, art, rgb, button = P.label, P.at, P.art, P.rgb, P.button
 local gold, paper, mint, pink, dim, ink = "ffe438","fff6df","5bf9e0","ff65a3","d9c7e6","170923"
 local fmt, floor, min, max = string.format, math.floor, math.min, math.max
+local L=P.L
+local function phrase(key,...) return fmt(L(key),...) end
 local maps, order = P.mapNames, P.order
 local ranks = {"Hated","Hostile","Unfriendly","Neutral","Friendly","Honored","Revered","Exalted"}
 local results = {[0]="Loss","Win","Draw"}
 local colors = {[0]=pink,mint,dim}
 local fields = {{"k","K.O."},{"d","Deaths"},{"honor","Honor"},{"rep","Rep"}}
 local function number(n)
-    if n==nil then return "N/A" end
+    if n==nil then return L("N/A") end
     return (tostring(n):reverse():gsub("(%d%d%d)","%1,"):reverse():gsub("^,",""))
 end
 local function duration(n)
-    if n==nil then return "N/A" end
-    if n>=3600 then return fmt("%dh %02dm",floor(n/3600),floor(n/60)%60) end
-    return n<60 and fmt("%ds",n) or fmt("%d min",floor(n/60))
+    if n==nil then return L("N/A") end
+    if n>=3600 then return phrase("%dh %02dm",floor(n/3600),floor(n/60)%60) end
+    return n<60 and phrase("%ds",n) or phrase("%d min",floor(n/60))
 end
 local function clock(n)
-    if not n then return "N/A" end
+    if not n then return L("N/A") end
     return (n>=3600 and fmt("%d:",floor(n/3600)) or "")..fmt("%02d:%02d",floor(n/60)%60,n%60)
 end
 local function pct(s)
@@ -28,12 +30,12 @@ end
 local function ratio(s)
     if s.d and s.k then
         if s.d>0 then return fmt("%.2f",s.k/s.d) end
-        if s.k>0 then return "Deathless" end
+        if s.k>0 then return L("Deathless") end
     end
-    return "N/A"
+    return L("N/A")
 end
 local function wl(s)
-    return fmt("%d W  /  %d L",s.w,s.l)..(s.t>0 and fmt("  /  %d D",s.t) or "")
+    return phrase("%d W  /  %d L",s.w,s.l)..(s.t>0 and "  /  "..phrase("%d D",s.t) or "")
 end
 local function group(parent,x,y,w,h)
     return at(CreateFrame("Frame",nil,parent),x,y,w,h)
@@ -72,16 +74,12 @@ local function heading(p,x,y,w,text)
     return label(p,text,x+21,y,w-21,32,26,paper,"LEFT")
 end
 local function value(f,text,c)
-    f:SetText(text)
-    if c then f:SetTextColor(rgb(c)) end
-    -- Only shrink labels that would actually clip (for example a long rank).
-    if f.baseSize then
-        f:SetFont(P.media.."BarlowCondensed-Bold.ttf",f.baseSize,"")
-        local width=f:GetUnboundedStringWidth()
-        if width>f:GetWidth() then
-            f:SetFont(P.media.."BarlowCondensed-Bold.ttf",max(12,floor(f.baseSize*f:GetWidth()/width)),"")
-        end
+    if f.baseSize and f.pfSize~=f.baseSize then
+        f.pfSize=f.baseSize
+        f:SetFont(f.pfFont,f.pfSize,"")
     end
+    P.Fit(f,text)
+    if c then f:SetTextColor(rgb(c)) end
 end
 local function sized(p,x,y,w,h,size,c,align)
     local f=label(p,"",x,y,w,h,size,c,align)
@@ -147,13 +145,14 @@ local function progress(p,x,y,w,h)
     local fill=strip(p,x,y+30,w,h)
     return function(rep,code)
         value(name,rep.name or maps[code])
-        amount:SetText(rep.remaining and number(42000-rep.remaining).." / 42,000" or "Rep unavailable")
+        value(amount,rep.remaining and number(42000-rep.remaining).." / 42,000" or "Rep unavailable")
         fill(rep)
     end
 end
 local function recordButton(p,x,y,w,fn)
     local b=button(p,x,y,w,41,"PROJECTION","Plan the climb to Exalted",fn,"Key",19)
     at(b.title,4,0,w-30,38)
+    value(b.title,"PROJECTION")
     glyph(b,6,w-34,10,20,20,ink)
     return b
 end
@@ -226,7 +225,7 @@ local function comparison(p)
     p.rows={}
     for i,key in ipairs(order) do
         local code=key
-        local b=choice(p,21,215+(i-1)*49,467,45,"","Filter by "..maps[code],function()
+        local b=choice(p,21,215+(i-1)*49,467,45,"",phrase("Filter by %s",L(maps[code])),function()
             local l=P.lobby
             l.filter,l.rep,l.pick,l.scroll,l.goal=code,code,nil,0,nil
             P:DrawReport()
@@ -243,11 +242,11 @@ local function comparison(p)
     return function(l)
         local s=l.data:Stats(l.filter)
         all:Select(not l.filter)
-        subtitle:SetText(l.filter and maps[l.filter]:upper() or "SINCE TRACKING BEGAN")
+        value(subtitle,l.filter and maps[l.filter]:upper() or "SINCE TRACKING BEGAN")
         draw(s)
         value(wins,number(s.w)) value(losses,number(s.l)) value(games,number(s.n))
-        local line=s.n>0 and (number(s.k).." KO    "..number(s.d).." deaths    "..ratio(s).." K/D") or "No results recorded yet"
-        if s.t>0 then line=line.."    "..s.t.." draws" end
+        local line=s.n>0 and phrase("%s KO    %s deaths    %s K/D",number(s.k),number(s.d),ratio(s)) or "No results recorded yet"
+        if s.t>0 then line=line.."    "..phrase("%d draws",s.t) end
         value(foot,line)
         for code,b in pairs(p.rows) do
             local a=l.data:Stats(code)
@@ -262,7 +261,7 @@ local function comparison(p)
                 local w=max(1,322*a.l/a.n)
                 at(b.loss,378-w,30,w,7)
             end
-            b.tip=fmt("%s   /   %d matches   /   %d scorecards",maps[code],a.n,a.rated or 0)
+            b.tip=phrase("%s   /   %d matches   /   %d scorecards",L(maps[code]),a.n,a.rated or 0)
         end
     end
 end
@@ -281,7 +280,7 @@ local function reputationStrip(p)
     return function(l)
         local code=l.filter or l.selected
         local r=code and l.data:Rep(code) or {name="Select a battleground"}
-        tier:SetText(code and (ranks[r.rank] or "N/A"):upper().."  /  "..code or "GOAL")
+        value(tier,code and L((ranks[r.rank] or "N/A"):upper()).."  /  "..code or "GOAL")
         track(r,code)
         value(gap,number(r.remaining)) value(left,number(r.mixed))
     end
@@ -301,7 +300,7 @@ local function recent(p)
     p.metrics={}
     for i,field in ipairs(fields) do
         local index=i
-        p.metrics[i]=choice(p,21+(i-1)*123,150,118,32,field[2],"Plot "..field[2],function()
+        p.metrics[i]=choice(p,21+(i-1)*123,150,118,32,field[2],phrase("Plot %s",L(field[2])),function()
             P.lobby.metric=index
             P:DrawReport(true)
         end)
@@ -325,8 +324,8 @@ local function recent(p)
         local r=points[i] and points[i].row
         if not r then pickLabel:SetText("") pickValue:SetText("") return end
         local field=fields[P.lobby.metric]
-        pickLabel:SetText(r.code.."   /   "..results[r.result])
-        pickValue:SetText(number(r[field[1]]).." "..field[2].."    "..duration(r.seconds))
+        value(pickLabel,r.code.."   /   "..L(results[r.result]))
+        value(pickValue,number(r[field[1]]).." "..L(field[2]).."    "..duration(r.seconds))
     end
     for i=1,12 do
         local index=i
@@ -389,8 +388,9 @@ local function recent(p)
     end
     return function(l)
         local s=l.data:Stats(l.filter,true)
-        scope:SetText("SESSION   /   "..(l.filter or "ALL BGs"))
-        value(summary,number(s.n)..(s.n==1 and " MATCH   " or " MATCHES   ")..wl(s))
+        value(scope,L("SESSION").."   /   "..(l.filter or L("ALL BGs")))
+        local games=P.locale=="ruRU" and phrase("%s matches",number(s.n)) or number(s.n).." "..L(s.n==1 and "MATCH" or "MATCHES")
+        value(summary,games.."   "..wl(s))
         value(kills,number(s.k)) value(deaths,number(s.d)) value(kd,ratio(s))
         local field=fields[l.metric]
         local key=field[1]
@@ -406,11 +406,11 @@ local function recent(p)
                 else previous,prior=previous+v,prior+1 end
             end
         end
-        info:SetText(n==0 and "Last 12 matches" or fmt("Last %d   /   %d measured",n,count))
+        value(info,n==0 and "Last 12 matches" or phrase("Last %d   /   %d measured",n,count))
         local step=high<20 and 4 or 40
         local peak=math.ceil(high/step)*step
         for i,v in ipairs({peak,peak/2,0}) do value(axes[i],count>0 and number(v) or "") end
-        empty:SetText(n==0 and "Finish a battleground to start tracking." or count==0 and "No readings for this metric yet." or "")
+        value(empty,n==0 and "Finish a battleground to start tracking." or count==0 and "No readings for this metric yet." or "")
         l.pick=n>0 and min(l.pick or n,n) or nil
         for i,b in ipairs(points) do
             local r=i<=n and rows[#rows-n+i]
@@ -442,10 +442,10 @@ local function recent(p)
             end)
         end
         describe(l.pick)
-        mean:SetText(count>0 and fmt("Average  %.1f %s",sum/count,field[2]) or "")
+        value(mean,count>0 and phrase("Average  %.1f %s",sum/count,L(field[2])) or "")
         if count==12 and prior==12 then
             local delta=(sum-previous)/12
-            value(trend,fmt("%+.1f  vs previous 12",delta),delta==0 and dim or (delta>0)~=(key=="d") and mint or pink)
+            value(trend,phrase("%+.1f  vs previous 12",delta),delta==0 and dim or (delta>0)~=(key=="d") and mint or pink)
         else trend:SetText("") end
     end
 end
@@ -493,7 +493,7 @@ local function session(p)
         for col,w in ipairs(widths) do
             local margin=col==1 and i~=0 and 45 or 9
             row[col]=sized(row,x+margin,0,w-margin-10,31,i==0 and 15 or 17,i==0 and gold or paper,col==1 and "LEFT" or "RIGHT")
-            if i==0 then row[col]:SetText(titles[col]) end
+            if i==0 then value(row[col],titles[col]) end
             x=x+w
         end
     end
@@ -511,28 +511,28 @@ local function session(p)
         local l=P.lobby
         if not l.resetUntil or l.resetUntil<GetTime() then
             l.resetUntil=GetTime()+4
-            p.reset.title:SetText("Reset all BGs?")
+            value(p.reset.title,"Reset all BGs?")
             C_Timer.After(4,function()
-                if l.resetUntil and l.resetUntil<=GetTime() then l.resetUntil=nil p.reset.title:SetText("New session") end
+                if l.resetUntil and l.resetUntil<=GetTime() then l.resetUntil=nil value(p.reset.title,"New session") end
             end)
             return
         end
-        l.resetUntil,l.filter,l.scroll,l.change=nil,nil,0,"New session. Records and reputation kept."
+        l.resetUntil,l.filter,l.scroll,l.change=nil,nil,0,L("New session. Records and reputation kept.")
         l.data:ResetSession()
         P:DrawReport()
     end)
     return function(l)
         l.resetUntil=nil
-        p.reset.title:SetText("New session")
+        value(p.reset.title,"New session")
         filter(l.filter)
         local a=l.data:Stats(l.filter,true)
         for i,v in ipairs({number(a.n),number(a.w),number(a.l),pct(a),number(a.k),number(a.d),ratio(a)}) do value(top[i],v) end
         for i,v in ipairs({number(a.hk),number(a.honor),number(a.hour),number(a.rep),duration(a.seconds),number(a.streak)}) do value(extra[i],v) end
-        value(coverage,fmt("Newest first    /    %d draws    /    Readable matches out of %d     KO + deaths  %d     HK  %d     Honor  %d     Rep  %d     Time  %d     Honor + time  %d",
+        value(coverage,phrase("Newest first    /    %d draws    /    Readable matches out of %d     KO + deaths  %d     HK  %d     Honor  %d     Rep  %d     Time  %d     Honor + time  %d",
             a.t,a.n,a.rated or 0,a.hkN or 0,a.honorN or 0,a.repN or 0,a.timeN or 0,a.paired or 0))
         local list=l.data:Rows(l.filter,true)
         l.scroll=min(l.scroll,max(0,#list-6))
-        empty:SetText(#list==0 and "No completed matches in this selection." or "")
+        value(empty,#list==0 and "No completed matches in this selection." or "")
         for i,row in ipairs(rows) do
             local r=list[#list-l.scroll-i+1]
             row:SetShown(not not r)
@@ -546,7 +546,7 @@ local function session(p)
         end
         p.next:SetShown(l.scroll+6<#list)
         p.back:SetShown(l.scroll>0)
-        value(caption,(#list>0 and fmt("%d-%d of %d    /    ",l.scroll+1,min(l.scroll+6,#list),#list) or "")..(l.change or "KO counts personal killing blows. HK includes assists."))
+        value(caption,(#list>0 and phrase("%d-%d of %d",l.scroll+1,min(l.scroll+6,#list),#list).."    /    " or "")..(l.change or L("KO counts personal killing blows. HK includes assists.")))
     end
 end
 local function records(p)
@@ -586,10 +586,10 @@ local function records(p)
         for code,b in pairs(cards) do
             portrait(b.face,code,0,.757)
             local s=l.data:Stats(code)
-            value(b.matches,number(s.n).." BGs")
+            value(b.matches,phrase("%s BGs",number(s.n)))
             value(b.kd,s.bestKD and fmt("%.2f",s.bestKD) or "N/A")
-            b.pair:SetText(s.bestK and (number(s.bestK).." KO  /  "..number(s.bestD)..(s.bestD==1 and " death" or " deaths")) or s.bestKD and "Legacy ratio" or "No finite ratio yet")
-            for j,v in ipairs({number(s.max),s.clean and s.clean>0 and number(s.clean).." KO" or "N/A",ratio(s),number(s.best),number(s.bestHonor)}) do value(b[j],v) end
+            value(b.pair,s.bestK and phrase(s.bestD==1 and "%s KO  /  %s death" or "%s KO  /  %s deaths",number(s.bestK),number(s.bestD)) or s.bestKD and "Legacy ratio" or "No finite ratio yet")
+            for j,v in ipairs({number(s.max),s.clean and s.clean>0 and number(s.clean).." "..L("KO") or "N/A",ratio(s),number(s.best),number(s.bestHonor)}) do value(b[j],v) end
         end
     end
 end
@@ -641,9 +641,9 @@ local function reputation(p)
     local function predict(l,percent)
         l.goal=max(0,min(100,floor(percent+.5)))
         local n,w,d=l.data:Forecast(l.rep,l.goal)
-        target:SetText("If I win  "..l.goal.."%  of decisive games")
-        value(estimate,n and (number(n)..(n==1 and " match" or " matches")) or "Need measured gains")
-        mix:SetText(n and fmt("%d W   /   %d L",w,d) or "Try a different win rate")
+        value(target,phrase("If I win  %d%%  of decisive games",l.goal))
+        value(estimate,n and phrase(n==1 and "%s match" or "%s matches",number(n)) or "Need measured gains")
+        value(mix,n and phrase("%d W   /   %d L",w,d) or "Try a different win rate")
         fill:SetWidth(max(1,2.6*l.goal))
         fill:SetShown(l.goal>0)
         at(cursor,l.goal*2.6-12,9,24,24)
@@ -674,28 +674,28 @@ local function reputation(p)
     return function(l)
         local code=l.rep or l.selected or "AB"
         l.rep=code
-        team:SetText(P.horde and "HORDE" or P.teamKnown and "ALLIANCE" or "UNKNOWN")
+        value(team,P.horde and "HORDE" or P.teamKnown and "ALLIANCE" or "UNKNOWN")
         for id,b in pairs(p.maps) do
             local s=l.data:Rep(id)
             hero(b.face,id)
             b:Select(code==id,true)
-            b.tip=s.name or maps[id]
-            b.rankText:SetText(s.remaining and (ranks[s.rank].."   /   "..number(s.remaining).." pts left") or "Reputation unavailable")
+            b.tip=L(s.name or maps[id])
+            value(b.rankText,s.remaining and L(ranks[s.rank]).."   /   "..phrase("%s pts left",number(s.remaining)) or "Reputation unavailable")
             b.gauge(s)
         end
         local s=l.data:Rep(code)
         local done=s.remaining==0
         map:SetText(code)
         bar(s,code)
-        part:SetText(done and "Goal reached" or s.remaining and (ranks[s.rank].."   /   "..number(s.current).." of "..number(s.total)) or "No readable standing")
-        left:SetText(s.remaining and (number(s.remaining).." points left") or "N/A")
+        value(part,done and "Goal reached" or s.remaining and L(ranks[s.rank]).."   /   "..phrase("%s of %s",number(s.current),number(s.total)) or "No readable standing")
+        value(left,s.remaining and phrase("%s points left",number(s.remaining)) or "N/A")
         complete:SetShown(done) forecast:SetShown(not done)
         for i,scenario in ipairs({{"v","gainV"},{"mixed","gain"},{"d","gainD"}}) do
             local avg=s[scenario[2]]
             value(outcomes[i][1],number(s[scenario[1]]))
-            outcomes[i][2]:SetText(avg and fmt("%.1f pts / BG",avg) or "No measured gain")
+            value(outcomes[i][2],avg and phrase("%.1f pts / BG",avg) or "No measured gain")
         end
-        value(sample,fmt("%d measured   /   %s    ·    Estimates in matches",s.n,wl(s)))
+        value(sample,phrase("%d measured   /   %s    ·    Estimates in matches",s.n,wl(s)))
         if not done then predict(l,l.goal or (s.rate or .5)*100) end
     end
 end
@@ -743,7 +743,7 @@ local function log(p)
     label(f,"DEMO ONLY",777,24,246,30,19,gold,"RIGHT")
     label(f,"Test the effect on records, session totals and forecasts. Close the demo to discard the example.",28,67,983,33,19,dim,"LEFT")
     local map,result
-    p.map=choice(f,30,138,305,59,"","Next map",function(b) map=map%4+1 b.title:SetText(maps[order[map]]) end,22)
+    p.map=choice(f,30,138,305,59,"","Next map",function(b) map=map%4+1 value(b.title,maps[order[map]]) end,22)
     p.result=choice(f,362,138,305,59,"","Next outcome",function(b) result=(result+1)%3 value(b.title,results[result],colors[result]) end,22)
     label(f,"BATTLEGROUND   /   CLICK TO CYCLE",30,106,305,27,15,dim,"LEFT")
     label(f,"RESULT   /   CLICK TO CYCLE",362,106,305,27,15,dim,"LEFT")
@@ -756,11 +756,11 @@ local function log(p)
     for i,c in ipairs(cols) do
         local x=30+((i-1)%3)*332
         local y=i<=3 and 255 or 357
-        label(f,c[1].."   /   MAX "..c[3],x,y-32,290,24,15,dim,"LEFT")
+        label(f,L(c[1]).."   /   "..L("MAX").." "..c[3],x,y-32,290,24,15,dim,"LEFT")
         solid(f,x,y,305,51,"644175")
         solid(f,x+1,y+1,303,49,"130b22")
         local box=at(CreateFrame("EditBox",nil,f),x+13,y+2,277,47)
-        box:SetFont(P.media.."BarlowCondensed-Bold.ttf",24,"")
+        box:SetFont(P.font,24,"")
         box:SetAutoFocus(false) box:SetNumeric(true) box:SetMaxLetters(#tostring(c[3]))
         box:SetScript("OnEscapePressed",clear)
         box:SetScript("OnEnterPressed",clear)
@@ -779,7 +779,8 @@ local function log(p)
         for i,box in ipairs(p.fields) do
             local n=tonumber(box:GetText())
             if not n or n~=floor(n) or n<(i==6 and 1 or 0) or n>cols[i][3] then
-                p.error:SetText("Check "..cols[i][1]:lower().." and try again.")
+                local field=cols[i][1]
+                value(p.error,phrase("Check %s and try again.",L(field)==field and field:lower() or L(field)))
                 return
             end
             a[i]=n
@@ -790,12 +791,12 @@ local function log(p)
         local gain=min(a[5],left)
         l.data:Add({code=code,result=result,k=a[1],d=a[2],hk=a[3],honor=a[4],rep=gain,seconds=a[6]*60})
         standing(l.data,map,42000-left+gain)
-        l.change=maps[code].."    "..results[result].."    +"..gain.." pts"
+        l.change=L(maps[code]).."    "..L(results[result]).."    "..phrase("+%d pts",gain)
         local medals={}
-        if a[1]>(prev.max or 0) then medals[#medals+1]="KO" end
-        if a[2]>0 and a[1]/a[2]>(prev.bestKD or -1) then medals[#medals+1]="K/D" end
-        if a[2]==0 and a[1]>(prev.clean or 0) then medals[#medals+1]="deathless" end
-        if #medals>0 then l.change=l.change.."   /   Record "..table.concat(medals,", ") end
+        if a[1]>(prev.max or 0) then medals[#medals+1]=L("KO") end
+        if a[2]>0 and a[1]/a[2]>(prev.bestKD or -1) then medals[#medals+1]=L("K/D") end
+        if a[2]==0 and a[1]>(prev.clean or 0) then medals[#medals+1]=L("deathless") end
+        if #medals>0 then l.change=l.change.."   /   "..L("Record").." "..table.concat(medals,", ") end
         l.page,l.filter,l.scroll,l.goal,l.pick,l.rep="session",nil,0,nil,nil,code
         P:DrawReport(true)
     end,"Key",21)
@@ -804,7 +805,7 @@ local function log(p)
         for i,id in ipairs(order) do if id==(l.filter or l.selected or "AB") then map=i end end
         result=1
         p.error:SetText("")
-        p.map.title:SetText(maps[order[map]])
+        value(p.map.title,maps[order[map]])
         value(p.result.title,"Win",mint)
         for i,c in ipairs(cols) do p.fields[i]:SetText(tostring(c[2])) end
     end
@@ -868,12 +869,93 @@ local function removeDemo(l,index,invite)
     P:RefreshLobby()
     if invite then compact(l) end
 end
+-- Resize along the report diagonal. Cursor deltas stay in UIParent units
+-- even as the report changes scale. The top left stays pinned throughout.
+local function resizeGrip(l)
+    local g=group(l,1049,766,38,38)
+    g.tip="Drag to resize the report"
+    if g.CreateLine then
+        for i=0,2 do
+            local stroke=g:CreateLine(nil,"OVERLAY")
+            stroke:SetColorTexture(rgb(i==0 and paper or gold))
+            stroke:SetThickness(3)
+            stroke:SetStartPoint("TOPLEFT",g,3+i*9,-32)
+            stroke:SetEndPoint("TOPLEFT",g,32,-3-i*9)
+        end
+    else
+        label(g,"///",0,0,38,38,26,gold)
+    end
+    local function leave()
+        g:SetAlpha(.78)
+        if GameTooltip and GameTooltip:IsOwned(g) then GameTooltip:Hide() end
+    end
+    local function stop()
+        g:SetScript("OnUpdate",nil)
+        leave()
+    end
+    g:SetScript("OnEnter",function()
+        g:SetAlpha(1)
+        if not g:GetScript("OnUpdate") then P:Tip(g) end
+    end)
+    g:SetScript("OnLeave",leave)
+    g:SetScript("OnMouseDown",function(_,key)
+        if P.db.reportLocked or key~="LeftButton" then return end
+        local cx,cy=l:GetCenter()
+        if not cx or not cy then return end
+        local w,h=l:GetWidth(),l:GetHeight()
+        local W,H=UIParent:GetWidth(),UIParent:GetHeight()
+        local unit,initial=UIParent:GetEffectiveScale(),l:GetScale()
+        local left,top=(cx-w/2)*initial,(cy+h/2)*initial
+        local limit=min(1.35,(W-3-left)/w,(top-3)/h,(W-8)/w,(H-8)/h)
+        if unit<=0 or limit<=0 then return end
+        local x,y=GetCursorPosition()
+        local previous=initial
+        leave()
+        g:SetAlpha(1)
+        g:SetScript("OnUpdate",function()
+            if P.db.reportLocked or (IsMouseButtonDown and not IsMouseButtonDown("LeftButton"))
+                or W~=UIParent:GetWidth() or H~=UIParent:GetHeight() or unit~=UIParent:GetEffectiveScale() then stop() return end
+            local u,v=GetCursorPosition()
+            local delta=((u-x)*w-(v-y)*h)/(unit*(w*w+h*h))
+            local scale=min(limit,max(.5,initial+delta))
+            if math.abs(scale-previous)<.00001 then return end
+            previous=scale
+            P.db.lobby.s=max(.5,scale)
+            P:Place(l,left+(w*scale-W)/2,top-(h*scale+H)/2,true)
+        end)
+    end)
+    g:SetScript("OnMouseUp",stop)
+    g:SetScript("OnHide",stop)
+    leave()
+    return g
+end
+function P:SetReportLocked(locked)
+    local l=self.lobby
+    self.db.reportLocked=not not locked
+    if locked then
+        l.handle:GetScript("OnDragStop")(l.handle)
+        l.resize:GetScript("OnMouseUp")(l.resize)
+    end
+    l.handle:EnableMouse(not locked)
+    l.handle:EnableMouseWheel(not locked)
+    l.resize:EnableMouse(not locked)
+    l.resize:SetShown(not locked)
+    self.tile(l.lock.glyph,"Edge",locked and 0 or 1)
+    l.lock.tip=locked and "Unlock report to move or resize" or "Lock report position and size"
+end
 local function mast(l)
     l.handle=group(l,8,5,442,122)
     P:Grip(l,l.handle)
     l.hero=art(l,nil,5,5,199,124)
     l.tag=label(l,"",197,19,194,31,16,paper)
-    l.lock=choice(l,983,76,34,34,"","Edit or lock layout",function() P:SetLocked(not P.db.locked) end):Glyph("Keys",0,22)
+    if L("PvP REPORT")~="PvP REPORT" then
+        -- The frame's English wordmark is part of the texture.
+        art(l,"DashSelected",180,40,286,78,"BORDER")
+        solid(l,198,17,194,25,ink,1,"ARTWORK")
+        at(l.tag,200,17,190,24)
+        label(l,"PvP REPORT",197,39,252,74,50,ink)
+    end
+    l.lock=choice(l,983,76,34,34,"",nil,function() P:SetReportLocked(not P.db.reportLocked) end):Glyph("Edge",0,26)
     l.minimize=choice(l,983,26,34,34,"","Minimize report",function() compact(l) end):Glyph("DashGlyphs",4,21)
     l.close=choice(l,1025,26,34,34,"","Close report. Your queues stay active.",function() l:Hide() end):Glyph("DashGlyphs",5,21)
     l.add=choice(l,1025,76,39,34,"+ BG","Add a demo queue",function() l.picker:SetShown(not l.picker:IsShown()) end,15)
@@ -926,6 +1008,7 @@ local function mast(l)
             P:DrawReport(true)
         end,"DashTab",21)
         at(b.title,60,0,176,47)
+        value(b.title,tab[2])
         b:Glyph("DashGlyphs",i-1,24,51)
         l.tabs[key]=b
     end
@@ -937,13 +1020,15 @@ local function mast(l)
     l.log=choice(l,662,753,155,40,"+ Demo result","Add a practice result",function()
         if l.fake and l.page~="log" then l.page="log" P:DrawReport(true) end
     end)
-    l.action=button(l,838,751,232,46,"",nil,function()
+    l.action=button(l,838,751,205,46,"",nil,function()
         if l.fake then
             for i,q in ipairs(l.fake) do if q.slot==l.slot then removeDemo(l,i,true) break end end
         else compact(l) end
     end,"Key",19)
-    at(l.action.title,3,0,200,42)
-    glyph(l.action,6,193,11,24,24,ink)
+    at(l.action.title,9,0,160,42)
+    glyph(l.action,6,167,11,24,24,ink)
+    l.resize=resizeGrip(l)
+    P:SetReportLocked(P.db.reportLocked)
     l.mini=button(UIParent,0,0,217,48,"","Restore PvP report",function() P:ShowLobby() end,"Plate",18)
     l.mini:SetFrameStrata("HIGH")
     l.mini:ClearAllPoints()
@@ -971,12 +1056,12 @@ local function tickets(l)
         if on then selected=q end
         b:SetShown(q~=nil or j==1)
         if static and l:IsShown() and q then
-            local wait=q.suspended and "PAUSED" or clock(q.seconds)
+            local wait=q.suspended and L("PAUSED") or clock(q.seconds)
             local avg=clock(q.average)
             if b[2]:GetText()~=wait then value(b[2],wait) end
             if b.avg:GetText()~=avg then value(b.avg,avg) end
-            if not many then b.state:SetText(q.suspended and "PAUSED" or demo and "DEMO QUEUE" or "IN QUEUE") end
-            b.info=q.name.."   /   Waited "..wait.."   /   Average "..avg
+            if not many then value(b.state,q.suspended and "PAUSED" or demo and "DEMO QUEUE" or "IN QUEUE") end
+            b.info=phrase("%s   /   Waited %s   /   Average %s",L(q.name),wait,avg)
         elseif b:IsShown() and l:IsShown() then
             local x=one and 468 or 460+(j-1)%2*263
             local y=one and 23 or 15+floor((j-1)/2)*54
@@ -986,9 +1071,11 @@ local function tickets(l)
             local a=one and 277 or (demo and 114 or 137)
             local width=one and 86 or 56
             local wide=one and 30 or 21
-            local title=q and q.name or "Match history"
-            b.info=title..(q and "   /   Waited "..(q.suspended and "paused" or clock(q.seconds)).."   /   Average "..clock(q.average) or "")
-            b.index,b.remove.index=title,title
+            -- Keep the API name for ticket identity even when its label is translated.
+            local name=q and q.name or "Match history"
+            local title=L(name)
+            b.info=q and phrase("%s   /   Waited %s   /   Average %s",title,q.suspended and L("PAUSED") or clock(q.seconds),clock(q.average)) or title
+            b.index,b.remove.index=name,name
             at(b,x,y,w,h)
             at(b.border,0,0,w,h) at(b.base,1,1,w-2,h-2)
             b.base:SetShown(many) b.border:SetShown(many)
@@ -1001,8 +1088,8 @@ local function tickets(l)
             if one then
                 at(b[1],40,32,a-47,39)
                 at(b.state,51,12,217,24)
-                b.state:SetTextColor(rgb(ink))
-                b.state:SetText(q and (q.suspended and "PAUSED" or demo and "DEMO QUEUE" or "IN QUEUE") or "NO ACTIVE QUEUE")
+                b.state.baseSize=16
+                value(b.state,q and (q.suspended and "PAUSED" or demo and "DEMO QUEUE" or "IN QUEUE") or "NO ACTIVE QUEUE",ink)
             elseif #title>14 and title:find(" ") then
                 local first,second=title:match("^(.+) ([^ ]+)$")
                 at(b[1],9,2,a-13,21)
@@ -1011,7 +1098,7 @@ local function tickets(l)
                 value(b.state,second or "",key)
                 title=first or title
             else at(b[1],9,2,a-13,h-4) end
-            b.state:SetShown(one or title~=b.index)
+            b.state:SetShown(one or title~=L(name))
             b[1].baseSize=one and 29 or 18
             value(b[1],title,key)
             for i,item in ipairs({b[2],b.avg}) do
@@ -1028,7 +1115,7 @@ local function tickets(l)
     end
     local code=l.selected or "AB"
     if l.mini:IsShown() then
-        l.mini.title:SetText((demo and "DEMO   " or "")..(selected and (#list.."   "..(selected.code or "BG").."   "..(selected.suspended and "PAUSED" or clock(selected.seconds))) or "PvP REPORT"))
+        value(l.mini.title,(demo and L("DEMO").."   " or "")..(selected and (#list.."   "..(selected.code or L("BG")).."   "..(selected.suspended and L("PAUSED") or clock(selected.seconds))) or L("PvP REPORT")))
     end
     if not l:IsShown() or static then return end
     l.close.tip=demo and "Close demo. Discard example matches." or "Close report. Your queues stay active."
@@ -1038,7 +1125,7 @@ local function tickets(l)
         at(l.hero,5,5,199,124)
         portrait(l.hero,code,.025,.648)
     end
-    l.tag:SetText((P.horde and "HORDE" or P.teamKnown and "ALLIANCE" or "PINGFIST").."   /   "..(demo and "DEMO" or "LOCAL"))
+    value(l.tag,L(P.horde and "HORDE" or P.teamKnown and "ALLIANCE" or "PINGFIST").."   /   "..L(demo and "DEMO" or "LOCAL"))
     l.count:SetText(#list.."/4")
     l.count:SetShown(not demo or #list==4)
     l.add:SetShown(demo and #list<4)
@@ -1046,12 +1133,12 @@ local function tickets(l)
         local present=false
         for _,q in ipairs(list) do if q.code==order[i] then present=true end end
         l.picker[i]:Select(present)
-        l.picker[i].title:SetText(present and order[i].."  (in)" or order[i])
+        value(l.picker[i].title,present and phrase("%s  (in)",order[i]) or order[i])
     end
     l.lab:SetShown(not demo)
     l.log:SetShown(demo)
     l.action.index=demo and ("invite/"..code) or "minimize"
-    l.action.title:SetText(demo and ("MOCK INVITE   /   "..code) or "MINIMIZE")
+    value(l.action.title,demo and (L("MOCK INVITE").."   /   "..code) or "MINIMIZE")
     l.action.tip=demo and "Simulate an invitation. Other demo queues stay active." or "Keep the selected queue clock"
     value(l.note,demo and "DEMO    /    N/A = unavailable. Close, then use VIEW STATS for real results." or
         "This character   /   N/A = unavailable. Average wait is not a countdown.")
@@ -1110,7 +1197,7 @@ function P:RestoreReport()
 end
 function P:DemoReport()
     if self.invited or self.mapCode or self.activeBattlefield then
-        self:Print("Leave the battleground or invitation before starting the demo.")
+        self:Print(L("Leave the battleground or invitation before starting the demo."))
         return
     end
     local l=self.lobby
@@ -1153,6 +1240,8 @@ function P:InitLobby()
     mast(l)
     resetView(l)
     l:SetScript("OnHide",function()
+        l.handle:GetScript("OnDragStop")(l.handle)
+        l.resize:GetScript("OnMouseUp")(l.resize)
         if l.activeView then l.activeView:SetScript("OnUpdate",nil) l.activeView:SetAlpha(1) end
         l.picker:Hide()
         l.resetUntil=nil

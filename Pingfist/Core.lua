@@ -1,6 +1,6 @@
 local _, P = ...
 P.media = "Interface\\AddOns\\Pingfist\\Media\\"
-P.version = "0.1.0-alpha.5"
+P.version = "0.1.0-alpha.6"
 P.mapNames = { AB="Arathi Basin", WSG="Warsong Gulch", DS="Darkspear Islands", AV="Alterac Valley" }
 P.order = { "WSG", "AB", "DS", "AV" }
 P.ink = { paper="fff5df", dark="160925", gold="ffdf28", ice="5ee6ff", rose="ff7cbb", mint="88ffd7", dim="d1bcdf" }
@@ -15,7 +15,7 @@ local function clamp(v, lo, hi, fallback)
 end
 P.clamp = clamp
 function P:Print(msg)
-    if DEFAULT_CHAT_FRAME then DEFAULT_CHAT_FRAME:AddMessage("|cffff67b9Pingfist|r  "..tostring(msg)) end
+    if DEFAULT_CHAT_FRAME then DEFAULT_CHAT_FRAME:AddMessage("|cffff67b9Pingfist|r  "..P.L(tostring(msg))) end
 end
 function P:CurrentMap() return self.demo or self.mapCode or "AB" end
 function P:IsPreview() return self.demo ~= nil or not self.mapCode end
@@ -24,7 +24,9 @@ function P:LoadDB()
     local db=PingfistDB
     self.db=db
     db.schema=1
-    for key,value in pairs({locked=true,collapsed=false,auto=true,queue=true,sound=true,voice=true,bubble=true,reduce=false}) do
+    self:InitLanguage()
+    if db.dockY~=nil then db.dockY=clamp(db.dockY,-.5,.5,nil) end
+    for key,value in pairs({locked=true,reportLocked=true,collapsed=false,auto=true,queue=true,sound=true,voice=true,bubble=true,reduce=false}) do
         if type(db[key])~="boolean" then db[key]=value end
     end
     if not db.locked then db.collapsed=false end
@@ -33,7 +35,7 @@ function P:LoadDB()
         local d=type(db[id])=="table" and db[id] or {}
         d.x=clamp(d.x,-.5,.5,id=="board" and .345 or id=="settings" and -.24 or 0)
         d.y=clamp(d.y,-.5,.5,0)
-        d.s=clamp(d.s,id=="ko" and .45 or .75,id=="ko" and 1.8 or 1.35,1)
+        d.s=clamp(d.s,id=="ko" and .45 or id=="lobby" and .5 or .75,id=="ko" and 1.8 or 1.35,1)
         db[id]=d
     end
 end
@@ -63,14 +65,15 @@ end
 function P.label(parent,txt,x,y,w,h,size,color,align,body)
     local f=parent:CreateFontString(nil,"OVERLAY","GameFontNormal")
     P.at(f,x,y,w,h)
-    local ok=f:SetFont(body and STANDARD_TEXT_FONT or display,size,"")
-    if not ok then f:SetFont(STANDARD_TEXT_FONT,size,"") end
+    f.pfSize=size
+    f.pfFont=body and P.locale=="enUS" and STANDARD_TEXT_FONT or P.font or display
+    if not f:SetFont(f.pfFont,size,"") then f.pfFont=STANDARD_TEXT_FONT f:SetFont(f.pfFont,size,"") end
     f:SetJustifyH(align or "CENTER")
     f:SetJustifyV("MIDDLE")
     f:SetWordWrap(false)
     f:SetTextColor(rgb(color or C.paper))
     f:SetShadowOffset(0,0)
-    f:SetText(txt or "")
+    P.Fit(f,txt)
     return f
 end
 function P:Tip(b)
@@ -78,7 +81,7 @@ function P:Tip(b)
     if type(tip)=="function" then tip=tip(b) end
     if not tip or not GameTooltip then return end
     GameTooltip:SetOwner(b,"ANCHOR_TOP")
-    GameTooltip:SetText(tip,1,.94,.77)
+    GameTooltip:SetText(b.rawTip and tip or P.L(tip),1,.94,.77)
     GameTooltip:Show()
 end
 function P.button(parent,x,y,w,h,txt,tip,click,bg,size)
@@ -150,7 +153,8 @@ function P:Place(f,px,py,remember)
     local d=self.db[f.placeId]
     local W,H=UIParent:GetWidth(),UIParent:GetHeight()
     if W<=0 or H<=0 then return end
-    local scale=math.min(d.s,(W-8)/f:GetWidth(),(H-8)/f:GetHeight())
+    local span=f:GetWidth()+(f.placeId=="board" and 52 or 0)
+    local scale=math.min(d.s,(W-8)/span,(H-8)/f:GetHeight())
     if scale<=0 then return end
     f:SetScale(scale)
     local mx,my=math.max(0,(W-f:GetWidth()*scale)*.5-3),math.max(0,(H-f:GetHeight()*scale)*.5-3)
@@ -158,11 +162,12 @@ function P:Place(f,px,py,remember)
     f:ClearAllPoints()
     f:SetPoint("CENTER",UIParent,"CENTER",x/scale,y/scale)
     if remember then d.x,d.y=x/W,y/H end
+    if f==self.board and self.dock then self:Dock() end
 end
 function P:SizePanel(f,step)
     local d=self.db[f.placeId]
     local k=f.placeId=="ko"
-    d.s=clamp(d.s+step,k and .45 or .75,k and 1.8 or 1.35,1)
+    d.s=clamp(d.s+step,k and .45 or f.placeId=="lobby" and .5 or .75,k and 1.8 or 1.35,1)
     self:Place(f)
 end
 local function cursor()
@@ -171,6 +176,10 @@ local function cursor()
     return x/s,y/s
 end
 function P:Grip(f,bar,always)
+    local function unlocked()
+        if f.placeId=="lobby" then return not P.db.reportLocked end
+        return always or not P.db.locked
+    end
     bar:EnableMouse(true)
     bar:RegisterForDrag("LeftButton")
     local function release(s)
@@ -178,14 +187,14 @@ function P:Grip(f,bar,always)
         if GameTooltip and GameTooltip:IsOwned(s) then GameTooltip:Hide() end
     end
     bar:SetScript("OnDragStart",function(s)
-        if not always and P.db.locked then return end
+        if not unlocked() then return end
         local x,y=cursor()
         local cx,cy=f:GetCenter()
         if not cx then return end
         local sx=cx*f:GetScale()-UIParent:GetWidth()/2
         local sy=cy*f:GetScale()-UIParent:GetHeight()/2
         s:SetScript("OnUpdate",function()
-            if not always and P.db.locked then release(s) return end
+            if not unlocked() or (IsMouseButtonDown and not IsMouseButtonDown("LeftButton")) then release(s) return end
             local u,v=cursor()
             P:Place(f,sx+u-x,sy+v-y,true)
         end)
@@ -194,13 +203,13 @@ function P:Grip(f,bar,always)
     bar:SetScript("OnHide",release)
     bar:EnableMouseWheel(true)
     bar:SetScript("OnMouseWheel",function(_,delta)
-        if always or not P.db.locked then
+        if unlocked() then
             P:SizePanel(f,delta*.05)
             if P.config and P.config:IsShown() then P:RefreshConfig() end
         end
     end)
     bar.tip="Drag to move  /  Scroll to resize"
-    bar:SetScript("OnEnter",function(s) if always or not P.db.locked then P:Tip(s) end end)
+    bar:SetScript("OnEnter",function(s) if unlocked() then P:Tip(s) end end)
     bar:SetScript("OnLeave",function(s) if GameTooltip:IsOwned(s) then GameTooltip:Hide() end end)
 end
 function P:Panel(id,w,h,name)

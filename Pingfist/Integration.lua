@@ -42,17 +42,17 @@ local function launcherStatus()
     if P.config and P.config:IsShown() then P:RefreshConfig() end
     if not status then return end
     if deferred then
-        status:SetText("Launcher preference saved. Visibility updates after combat.")
+        status:SetText(P.L("Launcher preference saved. Visibility updates after combat."))
     elseif not P:LauncherVisible() then
-        status:SetText("Launcher hidden by preference.")
+        status:SetText(P.L("Launcher hidden by preference."))
     elseif P:LauncherSuppressed() then
-        status:SetText("Launcher paused while SMBHUD is active. Your preference is saved.")
+        status:SetText(P.L("Launcher paused while SMBHUD is active. Your preference is saved."))
     elseif not button then
-        status:SetText("Launcher unavailable. Open Pingfist here or use the key binding.")
+        status:SetText(P.L("Launcher unavailable. Open Pingfist here or use the key binding."))
     elseif button:GetParent() ~= Minimap then
-        status:SetText("Launcher managed by a minimap collector.")
+        status:SetText(P.L("Launcher managed by a minimap collector."))
     else
-        status:SetText("Launcher enabled. Check the addon drawer if your UI groups icons.")
+        status:SetText(P.L("Launcher enabled. Check the addon drawer if your UI groups icons."))
     end
 end
 
@@ -87,11 +87,11 @@ end
 
 local function tooltip(tip)
     tip:AddLine(title)
-    tip:AddLine("Left click: toggle    Right click: settings", 1, 1, 1)
+    tip:AddLine(P.L("Left click: toggle    Right click: settings"), 1, 1, 1)
     if button and button:GetParent() == Minimap then
-        tip:AddLine("Drag to move around the minimap.", 1, .84, .28)
+        tip:AddLine(P.L("Drag to move around the minimap."), 1, .84, .28)
     end
-    tip:AddLine(slash and (slash .. " icon   •   " .. slash .. " reset") or "Options > AddOns > Pingfist", .5, .88, 1)
+    tip:AddLine(slash and (slash .. " icon   •   " .. slash .. " reset") or P.L("Options > AddOns > Pingfist"), .5, .88, 1)
 end
 
 local function clicked(_, key)
@@ -228,6 +228,7 @@ local function command(text)
     local cmd, extra = text:lower():match("^%s*(%S*)%s*(.-)%s*$")
     if cmd == "" then P:Toggle()
     elseif cmd == "config" then P:Config()
+    elseif cmd == "messages" then P:OpenMessages()
     elseif cmd == "guide" or cmd == "news" then P:ShowGuide(cmd=="guide",true)
     elseif cmd == "stats" then
         if extra == "demo" then P:DemoReport() else P:ShowLobby() end
@@ -245,7 +246,7 @@ local function command(text)
     elseif cmd == "test" and (extra == "" or extra == "ab" or extra == "wsg" or extra == "ds" or extra == "av") then
         P:Preview(extra == "" and "AB" or extra:upper())
     else
-        P:Print(slash .. "  config | stats [demo] | guide | news | range | lock | unlock | reset | icon | ko | test [AB, WSG, DS, AV]")
+        P:Print(slash .. "  config | messages | stats [demo] | guide | news | range | lock | unlock | reset | icon | ko | test [AB, WSG, DS, AV]")
     end
 end
 
@@ -257,7 +258,7 @@ local function installSlash()
             SlashCmdList[key] = command
             slash = cmd
             P.slash = cmd
-            if cmd ~= "/pingfist" then P:Print("Command in use. Use " .. cmd .. " instead.") end
+            if cmd ~= "/pingfist" then P:Print(P.L("Command in use. Use %s instead."):format(cmd)) end
             return
         end
     end
@@ -277,20 +278,20 @@ local function installPage()
         line:SetPoint("TOPLEFT", 24, y)
         line:SetPoint("TOPRIGHT", -24, y)
         line:SetJustifyH("LEFT")
-        line:SetText(text)
+        line:SetText(P.L(text))
         return line
     end
     local name = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     name:SetPoint("LEFT", art, "RIGHT", 14, 0)
     name:SetText(title)
-    row(-88, "GameFontHighlight", slash and ("Toggle with " .. slash .. " or assign a key under Key Bindings.") or "Assign a shortcut under Key Bindings.")
+    row(-88, "GameFontHighlight", slash and (P.L("Toggle with %s or assign a key under Key Bindings."):format(slash)) or "Assign a shortcut under Key Bindings.")
     -- The house panels are independently owned by UIParent. Leave native dialogs
     -- and unapplied Settings edits untouched when launching or reopening.
     local function action(y, text, fn)
         local b = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
         b:SetPoint("TOPLEFT", 24, y)
-        b:SetSize(220, 32)
-        b:SetText(text)
+        b:SetSize(270, 32)
+        b:SetText(P.L(text))
         b:SetScript("OnClick", fn)
     end
     action(-126, "Open Pingfist", function() P:Open() end)
@@ -306,6 +307,8 @@ end
 function P:InitIntegration()
     if started then return end
     started = true
+    BINDING_NAME_PINGFIST_TOGGLE=P.L("Toggle Pingfist")
+    title=title:gsub("Battlegrounds",P.L("Battlegrounds"))
     installSlash()
     installLauncher()
     installPage()

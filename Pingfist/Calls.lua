@@ -1,5 +1,6 @@
 -- Pingfist: map vocabulary, guarded observations and one explicit dispatch per gesture.
 local _, P = ...
+local function L(key) return P.L and P.L(key) or key end
 
 -- The site atlas starts at zero. Positions are fractions of the drawn map,
 -- not world coordinates. The Horde end of Warsong is always at the top.
@@ -76,13 +77,29 @@ local function knownTeam()
     return type(P.horde) == "boolean" and (P.teamKnown == true or P:IsPreview())
 end
 
-function P:NodeName(index)
-    local list = self.nodes[self:CurrentMap()]
+-- Reuse the same map vocabulary for chat, the HUD and sample messages.
+-- The editor can preview either side without changing the active match.
+function P:CallLocation(map, index, horde, position)
+    local list = self.nodes[map]
     local n = list and list[index]
     if not n then return "" end
-    if n.north == nil then return n.name end
-    if not knownTeam() then return (n.north and "north " or "south ") .. n.name end
-    return (n.north == self.horde and "our " or "their ") .. n.name
+    local name = L(n.name)
+    if n.north ~= nil then
+        local side
+        if horde == nil then side = n.north and "north %s" or "south %s"
+        else side = n.north == horde and "our %s" or "their %s" end
+        name = L(side):format(name)
+    end
+    if position and n.preposition and (not self.locale or self.locale == "enUS") then
+        return n.preposition .. " " .. name
+    end
+    return name
+end
+
+function P:NodeName(index)
+    local horde
+    if knownTeam() then horde = self.horde end
+    return self:CallLocation(self:CurrentMap(), index, horde)
 end
 
 local function readable(v)
@@ -110,7 +127,10 @@ local battleIcon = {
     [9]="fight", [12]="fight", [11]="Alliance", [10]="Horde",
 }
 local valley = {}
-for i,n in ipairs(P.nodes.AV) do valley[n.name] = i end
+for i,n in ipairs(P.nodes.AV) do
+    valley[n.name] = i
+    for _,name in ipairs(P.translations and P.translations[n.name] or {}) do valley[name]=i end
+end
 local darkPOI = { 8773, 8772, 8768, 8771 }
 
 local function observation(data, index, state, id)
@@ -252,18 +272,40 @@ function P:Actions(index)
     return actions[self:Control(index)] or actions.fight
 end
 
-local opening = {
-    WSG = { "Stack mid at the start! Let's take control together!" },
-    AB = { "1 Stables, 2 Mine, everyone else Blacksmith!", "1 Farm, 2 Lumber Mill, everyone else Blacksmith!" },
-    DS = { "Secure our bases, then take mid together!" },
-    AV = { "Together on Galv! Secure the towers, then Relief Hut.", "Together on Balinda! Secure the bunkers, then Aid Station." },
-}
-local localSay = { heal = "Could I get a heal, please?", dispel = "Could I get a dispel, please?" }
-local lines = {
-    help = "HELP %s! Reinforce now!", clear = "%s clear.", attack = "Attack %s!", defend = "Defend %s!",
+-- Keep routing independent of editable text. These defaults also serve
+-- the standalone call engine when the message editor is absent.
+local localSay = { heal = true, dispel = true }
+P.defaultMessages = {
+    WSGA = "Stack mid at the start! Let's take control together!",
+    WSGH = "Stack mid at the start! Let's take control together!",
+    ABA = "1 Stables, 2 Mine, everyone else Blacksmith!",
+    ABH = "1 Farm, 2 Lumber Mill, everyone else Blacksmith!",
+    DSA = "Secure our bases, then take mid together!",
+    DSH = "Secure our bases, then take mid together!",
+    AVA = "Together on Galv! Secure the towers, then Relief Hut.",
+    AVH = "Together on Balinda! Secure the bunkers, then Aid Station.",
+    heal = "Could I get a heal, please?", dispel = "Could I get a dispel, please?",
+    inc = "{site} - {count} incoming!", reinforce = "{site} - {count} incoming, send {support}!",
+    help = "HELP {site}! Reinforce now!", clear = "{site} clear.", attack = "Attack {site}!", defend = "Defend {site}!",
     hold = "HOLD! Do not cap yet!", mid = "Take mid! Secure the next flag!", cap = "CAP NOW! Take the next flag!",
     guard = "Protect our flag carrier!", push = "Go offense! Take their flag!",
+    intercept = "Go offense! Intercept the EFC!", offense = "Go offense together!",
+    efc = "EFC {position}!", ffc = "Support our FC {position}!",
 }
+
+-- Substitute literally. Never use player-entered text as a format string.
+function P:FormatMessage(template, location, count, support)
+    local fields = {site=location, position=location, count=count, support=support}
+    return (template:gsub("{([a-z]+)}", fields))
+end
+
+local function message(id, ...)
+    local template = P.MessageTemplate and P:MessageTemplate(id) or P.defaultMessages[id]
+    local text = P:FormatMessage(template, ...)
+    if #text > 255 or text:find("[{}|%z\1-\31\127]") then return nil, L("Check the message.") end
+    return text
+end
+
 local bands = { ["1-2"]="1–2", ["3-5"]="3–5", ["5-10"]="5–10", ["10+"]="10+" }
 local function amount(value, exact)
     if type(value) == "string" then
@@ -279,41 +321,45 @@ end
 
 function P:Describe(action, index, count, reinforcements, phase)
     local map = self:CurrentMap()
-    if not opening[map] then return nil, "Unsupported battleground." end
-    if localSay[action] then return localSay[action] end
+    if not self.nodes[map] then return nil, L("Unsupported battleground.") end
+    if localSay[action] then return message(action) end
     if action == "opening" then
-        if opening[map][2] and not knownTeam() then return nil, "Team unknown." end
-        return self.horde and opening[map][2] or opening[map][1]
+        -- A shared opener stays usable without faction data until it is
+        -- customized differently for the two teams.
+        if not knownTeam() and (map == "AB" or map == "AV" or message(map.."A") ~= message(map.."H")) then
+            return nil, L("Team unknown.")
+        end
+        return message(map..(self.horde and "H" or "A"))
     end
     if map == "WSG" then
-        if not knownTeam() then return nil, "Team unknown." end
+        if not knownTeam() then return nil, L("Team unknown.") end
         if action == "push" then
-            if self:FlagState("efc", phase) == "held" then return "Go offense! Intercept the EFC!" end
-            if self:FlagState("ffc", phase) == "base" then return lines.push end
-            return "Go offense together!"
+            if self:FlagState("efc", phase) == "held" then return message("intercept") end
+            if self:FlagState("ffc", phase) == "base" then return message("push") end
+            return message("offense")
         end
-        if action == "guard" then return lines.guard end
+        if action == "guard" then return message("guard") end
         local node = self.nodes.WSG[index]
         if (action == "efc" or action == "ffc") and node then
-            return (action == "efc" and "EFC " or "Support our FC ") .. node.preposition .. " " .. self:NodeName(index) .. "!"
+            return message(action, self:CallLocation("WSG", index, self.horde, true))
         end
-        return nil, "Choose a flag position."
+        return nil, L("Choose a flag position.")
     end
     local allowed
     for _,key in ipairs(self:Actions(index)) do if key == action then allowed = true break end end
-    if not allowed then return nil, "Check the selected objective." end
+    if not allowed then return nil, L("Check the selected objective.") end
     local name = self:NodeName(index)
     if action == "inc" then
-        local incoming, extra = amount(count), ""
-        if not incoming then return nil, "Choose a range or 1–40 enemies." end
+        local incoming = amount(count)
+        if not incoming then return nil, L("Choose a range or 1–40 enemies.") end
         if reinforcements ~= nil and reinforcements ~= "" and reinforcements ~= 0 and reinforcements ~= "0" then
             local n = amount(reinforcements, true)
-            if not n then return nil, "Choose 1–40 reinforcements." end
-            extra = ", send " .. n
+            if not n then return nil, L("Choose 1–40 reinforcements.") end
+            return message("reinforce", name, incoming, n)
         end
-        return name .. " - " .. incoming .. " incoming" .. extra .. "!"
+        return message("inc", name, incoming)
     end
-    return lines[action]:format(name)
+    return message(action, name)
 end
 
 -- Practice cannot consume live slots. Switching maps or testing cannot refill them.
@@ -338,7 +384,7 @@ local function teamChannel(action)
 end
 
 -- Only a current user action enters this function. No event, delayed dispatch,
--- automatic resend, user-provided chat text or fallback to party/guild chat.
+-- automatic resend or fallback to party/guild chat.
 function P:Call(action, index, count, reinforcements, owner)
     local map, rehearsal = self:CurrentMap(), self:IsPreview()
     local used = rehearsal and practice or live
@@ -347,22 +393,22 @@ function P:Call(action, index, count, reinforcements, owner)
     local phase
     if not rehearsal then
         if not map or map ~= self.mapCode or self:LiveMap() ~= map or self.completed then
-            return false, "No active battleground."
+            return false, L("No active battleground.")
         end
         phase = read(C_PvP and C_PvP.GetActiveMatchState)
-        if phase == 4 or phase == 5 then return false, "Match has ended." end
+        if phase == 4 or phase == 5 then return false, L("Match has ended.") end
         local warmup = preparing(phase)
-        if action == "opening" and not warmup then return false, "Opening has ended." end
-        if warmup and action ~= "opening" then return false, "Wait for the start." end
+        if action == "opening" and not warmup then return false, L("Opening has ended.") end
+        if warmup and action ~= "opening" then return false, L("Wait for the start.") end
         dirty = true
         if action == "inc" and owner and owner ~= self:Control(index) then
-            return false, "Check the selected objective."
+            return false, L("Check the selected objective.")
         end
     end
     local text, reason = self:Describe(action, index, count, reinforcements, phase)
     if not text then return false, reason end
     local left, wait = self:Budget()
-    if left <= 0 then return false, ("Ready in %.1fs"):format(wait) end
+    if left <= 0 then return false, L("Ready in %.1fs"):format(wait) end
     if rehearsal then
         used[#used+1] = GetTime() + 5
         return true, text, "PREVIEW"
@@ -370,22 +416,22 @@ function P:Call(action, index, count, reinforcements, owner)
     if action == "efc" or action == "ffc" or action == "guard" then
         local key = action == "efc" and "efc" or "ffc"
         local state = self:FlagState(key, phase)
-        if state == "base" then return false, "Flag at base." end
-        if state == "ground" then return false, "Flag on ground." end
+        if state == "base" then return false, L("Flag at base.") end
+        if state == "ground" then return false, L("Flag on ground.") end
         if state == "unknown" and not (previous and previous.action == action and previous.index == index
             and previous.horde == self.horde and previous.untilTime > GetTime()) then
             confirm = { action = action, index = index, horde = self.horde, untilTime = GetTime()+3 }
-            return false, key == "efc" and "EFC seen? Click again." or "Our FC seen? Click again."
+            return false, L(key == "efc" and "EFC seen? Click again." or "Our FC seen? Click again.")
         end
     end
     local channel = localSay[action] and "SAY" or teamChannel(action)
-    if not channel then return false, "No instance channel." end
+    if not channel then return false, L("No instance channel.") end
     local send = C_ChatInfo and C_ChatInfo.SendChatMessage or SendChatMessage
-    if type(send) ~= "function" then return false, "Chat unavailable." end
+    if type(send) ~= "function" then return false, L("Chat unavailable.") end
     -- Consume a slot at the attempt. A nil API return is not proof of delivery.
     used[#used+1] = GetTime()+5
     local ok, result = pcall(send, text, channel)
-    if not ok or not readable(result) or result == false then return false, "Chat blocked. No retry." end
+    if not ok or not readable(result) or result == false then return false, L("Chat blocked. No retry.") end
     return true, text, channel
 end
 

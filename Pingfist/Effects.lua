@@ -93,9 +93,9 @@ function P:KillingBlow(test)
         b:ClearAllPoints()
         b:SetPoint(left and "TOPRIGHT" or "TOPLEFT",self.board,left and "TOPLEFT" or "TOPRIGHT",left and -5 or 5,0)
         b:SetClampedToScreen(true)
-        b.tag:SetText((test and "TEST   /   " or "")..(tier==1 and "KILLING BLOW" or "COMBO  x"..self.chain))
+        P.Fit(b.tag,(test and P.L("TEST").."   /   " or "")..(tier==1 and P.L("KILLING BLOW") or P.L("COMBO").."  x"..self.chain))
         self.quip=(self.quip or 0)+1
-        b.line:SetText(lines[tier][1+(self.quip-1)%#lines[tier]])
+        P.Fit(b.line,lines[tier][1+(self.quip-1)%#lines[tier]])
         animate(b,2.1)
     end
 end

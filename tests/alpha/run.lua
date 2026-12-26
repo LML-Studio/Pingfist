@@ -30,6 +30,7 @@ end
 local function unit(test, module)
     local env = environment()
     chunk(env, tests .. test)(function(...)
+        chunk(env, runtime .. "Language.lua")(...)
         if module == "Signals.lua" then chunk(env, runtime .. "Ledger.lua")(...) end
         chunk(env, runtime .. module)(...)
     end)
@@ -49,9 +50,14 @@ if not mode then
     unit("signals.lua", "Signals.lua")
     local env, ui = client()
     chunk(env, tests .. "hud.lua")(ui, version)
-    for _, suite in ipairs({"ledger", "dashboard"}) do
+    for _, suite in ipairs({"ledger", "dashboard", "edge", "messages"}) do
         local fresh, view = client()
         chunk(fresh, tests .. suite .. ".lua")(view)
+    end
+    for _,code in ipairs({"enUS","frFR","esES","esMX","ruRU","deDE","zhCN","koKR","enGB","itIT"}) do
+        local fresh,view=client()
+        fresh.GetLocale=function() return code end
+        chunk(fresh,tests.."locales.lua")(view,code)
     end
     print(("PASS Pingfist %s, %d Lua modules, offline fixtures"):format(version, #modules))
     return
