@@ -1,0 +1,151 @@
+/* Relief, halftone and foil stay inside the painted props. */
+.theatre {
+  --night:#1b082c; --berry:#6e1a76; --butter:#fff3b0; --foil:#ffcc31;
+  --print:radial-gradient(#1703203d 1px,transparent 1.35px) 0 0/5px 5px;
+  --shine:linear-gradient(145deg,#ffffff5c 3%,transparent 38%,#20033328 70%,#16032770);
+  --glass:linear-gradient(155deg,#fffc 0%,transparent 29%,#1a032310 45%,#17052655 46%,#17052633 66%,#fff3);
+}
+.theatre .part b { font-weight:400; white-space:nowrap }
+.theatre .part { font-weight:400; isolation:isolate; transition:filter .14s,translate .14s }
+.theatre .part:hover { filter:brightness(1.24) saturate(1.1); translate:0 -2px }
+.theatre .part:active { translate:0 2px }
+.theatre .caption { font-variant-numeric:tabular-nums; white-space:nowrap }
+.theatre .target { color:var(--current); font-style:italic; text-shadow:1px 2px var(--night),0 1px 5px var(--night) }
+.theatre .metal { color:var(--butter); letter-spacing:.04em }
+.theatre .frag.short strong {font-size:29px}
+.theatre .part.node { background:var(--glass),var(--print),var(--team); text-shadow:1px 2px #120224; gap:2px }
+.theatre .part.node.chosen { color:var(--butter); border-color:var(--foil); box-shadow:0 0 0 2px var(--foil),inset 0 0 12px #ffec7385,0 0 10px #ffac244d }
+.theatre .node small { font-size:15px; background:var(--night); border:1px solid var(--rim); padding:1px 3px; border-radius:50% }
+.theatre .node.upright small { position:absolute; top:11%; right:12%; min-width:18px }
+.theatre .part.order,.theatre .part.relief { background:var(--shine),var(--btn); border:3px solid var(--night); box-shadow:inset 0 -5px #1a042c33,inset 0 3px #fff9 }
+.theatre .part.order b { text-shadow:0 1px #fff5 }
+.theatre .part:is(.ruby,.cut,.flame,.tusk,.sail,.quill,.brass,.page,.feather,.stone,.spur,.belfry,.fang,.tail,.wing) { clip-path:var(--shape); border:0; background:var(--focus,var(--night)); box-shadow:none }
+.theatre .part:is(.ruby,.cut,.flame,.tusk,.sail,.quill,.brass,.page,.feather,.stone,.spur,.belfry,.fang,.tail,.wing)::before {
+  content:""; position:absolute; inset:3px; z-index:-1; clip-path:inherit;
+  background:var(--glass),var(--print),var(--team,var(--btn));
+}
+.theatre .part.node.chosen:where(.ruby,.sail,.quill,.brass,.page,.feather,.stone,.spur,.belfry,.fang,.tail,.wing)::before { inset:6px }
+.theatre .part.node.chosen:where(.ruby,.sail,.quill,.brass,.page,.feather,.stone,.spur,.belfry,.fang,.tail,.wing) { background:var(--foil) }
+.theatre .part:focus-visible {outline:3px solid white; outline-offset:-6px; filter:contrast(1.3) brightness(1.22)}
+.theatre .drawing svg { display:block }
+.v31 .ruby { --shape:polygon(50% 0,100% 32%,91% 78%,50% 100%,9% 78%,0 32%); padding-top:4px }
+.v31 .ruby.upright small { top:24%; right:10% }
+.v31 .sealpress { color:var(--butter); background:linear-gradient(45deg,#60174c,#c21969); border-radius:90%; border:3px solid var(--foil); box-shadow:0 4px var(--night), inset 0 0 0 2px #701246; font-size:18px }
+.v31 .sealpress small { font-size:13px; color:white }
+.v31 .velvet { border-radius:28% 28% 45% 45% }
+.v31 .cut { --shape:polygon(50% 0,100% 37%,82% 80%,50% 100%,18% 80%,0 37%) }
+.v31 .gauge i { transform:skewX(-12deg); border-radius:40% }
+.v32 .rider { rotate:7deg }
+.v32 .scale { border-radius:65% 17% 56% 12%; transform:skew(-4deg); padding-bottom:3px }
+.v32 .scale.upright small { top:7%; right:5% }
+.v32 .hunt { border:2px solid var(--foil); color:var(--butter); background:linear-gradient(0deg,#6a2241,#34103a); border-radius:75% 18% 72% 28%; text-shadow:1px 1px var(--night); font-size:19px }
+.v32 .flame { --shape:polygon(0 52%,22% 36%,11% 13%,65% 9%,96% 0,87% 20%,100% 14%,91% 54%,100% 71%,80% 74%,95% 90%,39% 94%,14% 85%,22% 73%); padding-left:14px }
+.v32 .tusk { --shape:polygon(0 15%,77% 0,100% 24%,79% 76%,9% 100%,25% 76%) }
+.v32 .gauge i { clip-path:polygon(0 0,100% 0,70% 100%,22% 80%) }
+
+
+.v33 .skipper {rotate:-8deg}
+.v33 .port { border-radius:50%; border-width:4px; padding-top:2px; box-shadow:0 3px 0 3px var(--night),inset 0 0 0 3px #30122866 }
+.v33 .sail { --shape:polygon(7% 0,100% 5%,96% 40%,100% 98%,52% 91%,0 99%,7% 56%) }
+.v33 .relief { border-radius:50% }
+.v33 .helm { font-size:19px; border:2px solid var(--foil); background:var(--night); border-radius:40% }
+.v33 .gauge i { border-radius:50% 50% 5% 5% }
+.v34 .leaf:nth-of-type(even) { border-radius:52% 6% 53% 7% }
+.v34 .leaf:nth-of-type(odd) { border-radius:12% 54% 8% 55% }
+.v34 .leaf small { position:absolute; top:4px; right:14px }
+.v34 .leaf { border-width:3px }
+.v34 .part.leaf.chosen {border-radius:60% 42%;box-shadow:0 0 0 2px var(--foil),inset 0 0 0 3px #fff5}
+.v34 .seed { border-radius:70% 45%; border:3px solid var(--ice); background:linear-gradient(25deg,#481d73,#16667d); font-size:20px; color:white }
+.v34 .relief,.v34 .bud { border-radius:50% 48% 47% 49% / 25% 25% 74% 73% }
+.v34 .bud {padding-bottom:6px}
+.v34 .gauge i {border-radius:50% 0 50% 30%;rotate:30deg}
+.v35 .inked { color:#561547; text-shadow:none }
+.v35 .page { --shape:polygon(0 2%,85% 2%,100% 21%,95% 54%,99% 100%,21% 89%,0 97%,4% 46%) }
+.v35 .part.page { justify-content:start; padding-left:23px; gap:8px }
+.v35 .page em { font-size:14px; color:var(--butter) }
+.v35 .page small { position:absolute; right:19px }
+.v35 .part.node.chosen.page::before {inset:3px 11px 4px 6px}
+.v35 .part.node.chosen.page {background:var(--night);color:white}
+.v35 .part.node.chosen.page::after {content:"";position:absolute;width:7px;height:7px;rotate:45deg;background:var(--foil);right:7px}
+.v35 .part.spell { font-style:italic; background:linear-gradient(100deg,var(--btn),#ffdc881f); box-shadow:none; border:0; border-bottom:1px solid #85351466; justify-content:start; padding-left:12px; gap:14px; border-radius:22px 0 0 22px }
+.v35 .part.spell:hover { filter:none; background:var(--btn) }
+.v35 .wax { border-radius:50% 45% 48% 46%; transform:rotate(-12deg) }
+.v35 .bookmark { display:flex; flex-direction:column; color:var(--butter); background:linear-gradient(95deg,#6d0d58,#cc1e69,#8a114f); border-top:4px solid var(--foil); clip-path:polygon(0 0,100% 0,95% 100%,51% 87%,6% 100%); rotate:-3deg; font-size:19px; padding-bottom:10px; text-shadow:1px 2px #240d39 }
+.v35 .bookmark small { color:white; font-size:15px; letter-spacing:.12em }
+.v35 .bookmark.muted { background:#5d2654 }
+.v35 .gauge { gap:1px; border:1px solid #99384a }
+
+.v36 .ingredient,.v36 .relief { border-radius:50% }
+.v36 .ingredient::after { content:""; position:absolute; left:15%; top:12%; border-radius:50%; background:#fff7; width:17%; height:8%; rotate:-29deg }
+.v36 .phial { border-radius:70% 40% 65% 55%; rotate:3deg }
+.v36 .brew { color:var(--butter); border-radius:50%; background:#791f70; border:2px solid var(--foil); font-size:18px }
+.v36 .sage {rotate:-6deg}
+.v36 .recipe {color:var(--foil)}
+.v36 .ready {color:var(--ice)}
+.v36 .gauge i {border-radius:50%}
+.v37 .part.node.string { background:transparent; box-shadow:none; border:none; align-items:start; padding-top:var(--knot); font-size:15px }
+.v37 .string::before { content:""; position:absolute; z-index:-1; left:48%; top:0; bottom:0; width:3px; background:var(--foil); box-shadow:0 0 2px var(--night) }
+.v37 .node.string.chosen::before { background:white; box-shadow:0 0 9px 3px var(--foil) }
+.v37 .string span { display:flex; flex-direction:column; justify-content:center; align-items:center; width:100%; height:86px; border-radius:42% 44% 30% 30%; border:2px solid var(--focus); background:var(--shine),var(--team); gap:3px; z-index:1 }
+.v37 .string small { position:absolute; top:calc(var(--knot) - 6px); right:0 }
+.v37 .string.chosen span { box-shadow:0 0 0 2px var(--foil) }
+.v37 .string b {white-space:nowrap}
+.v37 .relief,.v37 .note { border-radius:70% 45% 65% 46%; border-width:2px }
+.v37 .muse {rotate:7deg}
+.v37 .target,.v37 .metal,.v37 .caption,.v37 .frag {text-shadow:1px 2px #190a23,0 0 5px #190a23,0 0 10px #190a23}
+.v37 .gauge i { border-radius:100% }
+.v38 .stone { --shape:polygon(50% 0,91% 6%,100% 64%,86% 95%,50% 100%,14% 95%,0 64%,9% 6%) }
+.v38 .stone.upright small {top:8%;right:11%}
+.v38 .engraved { color:#451634; text-shadow:0 1px var(--butter) }
+.v38 .release { flex-direction:column; background:var(--foil); color:var(--night); border-radius:50%; font-size:20px; border:3px solid var(--night) }
+.v38 .release small {font-size:14px; letter-spacing:.1em}
+.v38 .sand { border-radius:46% 46% 25% 25%; transform:skew(-5deg) }
+.v38 .relief { border-radius:45% 45% 52% 52% }
+.v38 .gauge {padding:2px; background:var(--night); gap:1px}
+.v38 .keeper { rotate:-6deg }
+
+.v39 .belfry { --shape:polygon(0 0,100% 0,100% 78%,50% 100%,0 78%) }
+.v39 .part.node.belfry {padding-bottom:7px}
+.v39 .watch {color:var(--night);font-size:20px;clip-path:polygon(30% 14%,40% 14%,40% 0,60% 0,60% 14%,72% 14%,88% 25%,89% 54%,100% 69%,100% 85%,62% 89%,59% 100%,40% 100%,36% 89%,0 83%,0 68%,11% 53%,13% 23%)}
+.v39 .watch svg{position:absolute;inset:0;transform-origin:50% 10%}
+.v39 .watch b{z-index:1;background:var(--night);color:var(--butter);padding:5px 10px;border-radius:7px;font:23px/1 Bar}
+.v39 .watch.lit b{background:#b81351;color:white}
+.v39 .watch:hover svg,.v39 .watch:focus-visible svg{animation:theatre-ring .48s ease-out}
+@keyframes theatre-ring{25%{rotate:6deg}60%{rotate:-5deg}80%{rotate:2deg}}
+.v39 .gate { border-radius:50% 50% 0 0; border-width:4px; padding-top:6px }
+.v39 .warden {rotate:-4deg;clip-path:ellipse(53% 52% at 50% 38%)}
+.v39 .target{background:var(--night);border-radius:5px}
+.v39 .gauge i {border-radius:5px 5px 0 0}
+.v40 .fang { --shape:polygon(50% 0,90% 9%,100% 65%,50% 100%,0 65%,10% 9%); padding-bottom:4px }
+.v40 .fang.upright small {top:16%;right:10%}
+.v40 .eye { border-radius:6% 84% 8% 86%; display:flex; flex-direction:column; color:var(--night); background:var(--iris); gap:1px; box-shadow:inset 0 0 0 4px #fff6; font-size:19px }
+.v40 .eye.east { border-radius:84% 6% 86% 8% }
+.v40 .eye small { font:15px/1 Bar }
+.v40 .shut { background:linear-gradient(transparent 37%,#ffda5944 38% 62%,transparent 63%); color:var(--butter) }
+.v40 .whisker { border-radius:48% 8% 39% 10%; box-shadow:0 2px 0 var(--night) }
+.v40 .relief { border-radius:50% }
+.v40 .gauge i { border-radius:30% 70% }
+.v40 .mask {rotate:-4deg}
+
+.v41 .lamp { border-radius:30% 30% 41% 41%; outline:2px solid var(--night) }
+.v41 .lamp::before {position:absolute;content:"";inset:5px;z-index:-1;background:repeating-linear-gradient(0deg,#1e062c33 0 2px,transparent 2px 10px);border-radius:41%}
+.v41 .tail { --shape:polygon(0 0,83% 7%,100% 0,95% 44%,100% 91%,61% 98%,2% 100%,10% 52%); padding-left:8px }
+.v41 .knot { background:var(--night); color:var(--ice); border-radius:50%; border:2px solid var(--ice) }
+.v41 .routekey { border:2px solid var(--foil); border-radius:6px 6px 15px 15px; background:linear-gradient(#682267,#321351); font-size:19px }
+.v41 .routekey.fly { color:var(--night); background:var(--ice); border-color:var(--night); transform:skewX(-7deg) }
+.v41 .pilot {rotate:-6deg}
+.v41 .gauge i {border-radius:0 0 50% 50%}
+.v42 .pearl,.v42 .bubble,.v42 .relief { border-radius:50% }
+.v42 .pearl.submerged { font-size:15px!important; border-radius:38%; gap:2px }
+.v42 .pearl::after { content:""; position:absolute; left:13%; top:15%; border-radius:50%; background:#fff7; width:17%; height:8%; rotate:-29deg }
+.v42 .siphon { background:var(--night); border-radius:50%; border:3px solid var(--ice); color:var(--ice); font-size:19px }
+.v42 .gauge i { border-radius:44% }
+.v43 .wing { --shape:polygon(2% 6%,32% 0,90% 10%,100% 46%,81% 97%,52% 97%,7% 83%,0 36%) }
+.v43 .wingname {color:var(--spot); background:var(--night); border-radius:46% 46% 35% 35%; border-bottom:3px solid var(--spot)}
+.v43 .scalelet.lead { border-color:var(--foil); border-radius:6px 28px 8px 21px; }
+.v43 .scalelet.echo { border-radius:28px 8px 21px 6px }
+.v43 .imago {rotate:4deg}
+.v43 .gauge i {border-radius:40% 5% 40% 5%; transform:skew(-12deg)}
+.v40 .whiskercount {background:var(--night);border-radius:8px}
+.v37 .part.node.string {font-size:14px}
+.v37 .part.string b {letter-spacing:-.015em}

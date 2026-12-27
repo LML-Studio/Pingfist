@@ -7,7 +7,7 @@ Test target on Forever 1.60.1.71619, Interface 16001. The [browser storyboard](.
 - The index opens on demand. During preparation, left-click the plan to request chat or right-click to edit. Click the map title for a private selection.
 - At Darkspear, check the local objective and the flag first. **Take Mid** can send immediately. Blue represents Alliance and red represents Horde regardless of your side. Only a verified friendly carrier unlocks **Hold** and **Cap Now**.
 - Personal pickup clocks estimate the next spawn. Compare the player's live tally with the private `/pingfist coverage` readout and the final report. See [the field checks](PLAYTEST.md).
-- [Thirty layout studies](PLAYBOOK.md) run in a browser. They do not install into your game.
+- [Eighty layout studies](PLAYBOOK.md) run in a browser. They do not install into your game.
 
 From alpha.10, use `/reload` outside combat. Compare **Overview → Forever** with your character's Statistics tab and **PvP Rank** with the game's rank panel. **Pingfist** shows the local log. Missing values appear as N/A. Draws count as losses. A tilde marks provisional point estimates. See the [report guide](wiki/Queue.md) before comparing reputation, honor and rank points.
 

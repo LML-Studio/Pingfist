@@ -10,13 +10,15 @@
 
 [![Three practice frames. Select Farm, choose two defenders and twelve opponents, then check the private result.](docs/media/alpha/first-call.jpg)](docs/wiki/First-Call.md)
 
-## Explore 30 designs without a map
+## Compare 80 ways to make a call
 
 [Open the interactive playbook](https://lml-studio.github.io/Pingfist/playbook/) · [See the comparisons](docs/PLAYBOOK.md)
 
-Try a one-click order, set a fader for each base or pull a cable from Tower to Help. Use **Game size** to judge readability. Save your favorites and compare them side by side. All four battlegrounds use simulated data. No chat is sent.
+**Volume II opens with 50 new HUDs.** Try [two objectives at once](https://lml-studio.github.io/Pingfist/playbook/#43), [a clear center](https://lml-studio.github.io/Pingfist/playbook/#50) or [a pull to call](https://lml-studio.github.io/Pingfist/playbook/#58). The portrait and the controls change together. The [first 30 designs](https://lml-studio.github.io/Pingfist/playbook/#01) remain available.
 
-[![Six interactive HUD concepts in the Pingfist playbook](docs/media/alpha/Playbook.jpg)](https://lml-studio.github.io/Pingfist/playbook/)
+Use **Game size** to judge readability. Save your favorites, switch with **Next pick** and compare them side by side. All four battlegrounds use simulated data. No chat is sent.
+
+[![Six interactive HUD concepts in the Pingfist playbook](docs/media/alpha/Playbook-II.jpg)](https://lml-studio.github.io/Pingfist/playbook/)
 
 ## Make your first call
 

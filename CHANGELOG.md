@@ -1,5 +1,11 @@
 # Pingfist history
 
+## Playbook Volume II · Browser only
+
+- Add fifty complete heads-up displays. Compare all eighty studies on four simulated battlegrounds and cycle saved choices at game size.
+- Test nearby pressure and visibility. Rework the portrait, support targets, K.O. count and objectives together in each new study.
+- Keep the installed alpha, its artwork, audio and settings unchanged. [Try the studies](docs/PLAYBOOK.md).
+
 ## Native alpha · WoW Forever
 
 ### 0.1.0-alpha.12 · Darkspear field feedback
