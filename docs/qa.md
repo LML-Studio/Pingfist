@@ -8,7 +8,7 @@ The [storyboard audit](PARITY.md) also names five cases outside those eight chec
 
 - [Score recovery](../tests/alpha/signals.lua) and [self pickups](../tests/alpha/arcade7.lua) cover hidden attribution, delayed data, a short unreadable phase, invalid timestamps, interruption and map exit. [Range checks](../tests/alpha/readings7.lua) include preparation.
 - [Tactical checks](../tests/alpha/tactics7.lua) cover both sides of the flag, conflicting observations, localized POIs, a distance tie, a held gesture and reentry into the same map. [Opening checks](../tests/alpha/speech8.lua) separate editing and sending. [Report checks](../tests/alpha/dashboard.lua) verify all twelve overlapping ring sectors.
-- After both storyboard builds, run `node tests/plays.cjs` to check the [thirty layout studies](PLAYBOOK.md) online-style and offline. The 1,440 objective states are a layout sweep. The interaction suite covers representative gestures. No browser can certify a game event.
+- After both storyboard builds, run `node tests/plays.cjs` to check the [eighty layout studies](PLAYBOOK.md) online-style and offline. The 3,840 objective states are a layout sweep. The interaction suite covers representative gestures. No browser can certify a game event.
 
 ## Compact HUD and incoming calls
 

@@ -28,9 +28,9 @@ Check the objective above the keys. Select a base for a remote call or click its
 | Restore the launcher or a missing panel | [Troubleshooting](Troubleshooting.md) |
 | Reproduce a defect or inspect the implementation | [Field checks](Validation.md) · [Architecture](Architecture.md) · [Credits](Release-and-Credits.md) |
 
-**[Compare 30 ways to call](https://lml-studio.github.io/Pingfist/playbook/)** · Keep the portrait and try a different control layout. Pick a favorite, press Save and compare it with the next one. All data stays in your browser.
+**[Compare 80 ways to call](https://lml-studio.github.io/Pingfist/playbook/)** · Choose among 50 new full HUDs and the first 30 layouts. Try **Game size**, change **Pressure** on the new designs, then save two and use **Next pick** to alternate. All data stays in your browser.
 
-[![Six map-free call layouts](../media/alpha/Playbook.jpg)](https://lml-studio.github.io/Pingfist/playbook/)
+[![Six map-free call layouts](../media/alpha/Playbook-II.jpg)](https://lml-studio.github.io/Pingfist/playbook/)
 
 **New on the map** · Click the title to find a site by name, the score strip for the match outlook or the nearby meter for local contacts. Keep private pickup notes, follow Alterac sieges or try [the sound mixer](Arcade-and-Layout.md).
 

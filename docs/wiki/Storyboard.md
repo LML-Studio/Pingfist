@@ -88,6 +88,16 @@ For a projection, divide remaining reputation by points per match and round up. 
 
 Reloading restores the sample profiles and clears added matches and simulated queues. [The native report](Queue.md) uses different controls and saves local records.
 
+## Compare complete HUDs
+
+[Playbook Volume II](https://lml-studio.github.io/Pingfist/playbook/#31) opens with fifty complete layouts. [Volume I](https://lml-studio.github.io/Pingfist/playbook/#01) keeps the original portrait strip. The **All 80** gallery filters to either collection. Save at least two, use **Next pick** to try the same call in each, then **Compare** for a side-by-side view. Your picks stay in this browser when local storage is available.
+
+1. Try [Glasswing](https://lml-studio.github.io/Pingfist/playbook/#43) on Darkspear. Read the location on each wing before trying Help. Press **Flip control** to change the selected location.
+2. In [The Night Watch](https://lml-studio.github.io/Pingfist/playbook/#39), choose Tower and use **Pressure** to try four groups. The bell suggests a call. The nearby counts always refer to the player.
+3. Use [Blind Spot](https://lml-studio.github.io/Pingfist/playbook/#50) to see how folding affects the screen. Cycle **Arena**, **Daylight** and **Night** to check contrast. Test **Game size**, both support buttons, **K.O. +1** and two personal pickups.
+
+[Study notes, design review and individual links](https://github.com/LML-Studio/Pingfist/blob/main/docs/PLAYBOOK.md). All exercises are private browser simulations. Choosing a HUD leaves the layout in Forever unchanged.
+
 ## Review a design
 
 Open **Fieldbook** for the current terrain, **Routes**, **10 ideas** and **Sources**. Compare the 40 panels in **Styles** with study 26, **Counterattack**. **Names** preserves the 36 naming proposals. **My notes** can export and import your review. Your own text stays in its original language.

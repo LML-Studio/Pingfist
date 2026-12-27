@@ -1,0 +1,183 @@
+/* Optics, 44-56. Fluorescent traces on transparent, selectively tinted glass. */
+.optics .ofield{filter:drop-shadow(0 2px 1px #170927bb)}
+.optics .caption,.optics .frag{text-transform:uppercase;text-shadow:0 2px 1px #1a0b35,0 0 4px #120521,0 0 8px #120521}
+.optics .oice{color:#8bffff;letter-spacing:1px}
+.optics .ogold{color:var(--lemon)}
+.optics .oflag{position:absolute;top:5px;right:6px;padding:2px 4px;min-width:16px;color:white;background:#140729d1;font:14px/1 Bar;text-shadow:none;border-radius:2px}
+.optics .node{background:linear-gradient(155deg,var(--team),#190d37da 86%);white-space:nowrap}
+.optics .node.chosen{box-shadow:inset 0 0 0 2px var(--lemon),0 0 14px #ffd72b77}
+.optics .node.chosen b{color:#ffed89}
+.optics .part{transition:filter .12s,box-shadow .12s}
+.optics .part:hover,.optics .part:focus-visible{filter:brightness(1.24) drop-shadow(0 0 3px #ffde38);z-index:2}
+.optics .part:active{translate:0;filter:brightness(1.55)}
+.optics .relief{background:linear-gradient(126deg,#382358,#1b1034);border:2px solid var(--btn);color:var(--btn);text-shadow:0 0 10px currentColor}
+.optics .order{background:linear-gradient(166deg,#ffffff61,transparent 53%,#2f053b37),var(--btn)}
+.optics .gauge i{box-shadow:inset 0 2px #ffffff8e,0 0 6px color-mix(in srgb,var(--level) 66%,transparent),0 1px 2px #12062399}
+.optics .orel{display:grid;place-items:center}
+.optics .otext{padding:4px 10px;border:1px solid #af82ff;background:#28144cf5;color:#e1d9ff;font:17px/1 Bar}
+.optics .oright{justify-content:flex-end}
+.optics .oleft{justify-content:flex-start}
+
+.v44 .ocanopy{background:linear-gradient(#401766,#200d39);clip-path:polygon(13% 0,87% 0,100% 74%,73% 100%,27% 100%,0 74%)}
+.v44 .ovector{color:var(--lemon);font-style:italic;letter-spacing:1px}
+.v44 .gauge{transform:skew(-25deg)}
+.v44 .ogate{border-width:0 0 4px;flex-direction:column;clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%,0 14px);background:linear-gradient(180deg,#2b1649d4,var(--team))}
+.v44 .ogate:before{content:"";position:absolute;top:0;border-top:3px solid var(--focus);width:67%}
+.v44 .ogate .oflag{top:10px}
+.v44 .relief{transform:skew(-10deg);border-radius:4px}
+.v44 .dispel{transform:skew(10deg)}
+.v44 .otrim{background:#271249e8;border:2px solid #92ecfa;color:#86f7ff;transform:skew(-13deg);font-size:17px}
+.v44 .obay{gap:0;clip-path:polygon(0 0,100% 0,92% 88%,50% 100%,8% 88%);padding-bottom:5px;border-top:3px solid white}
+
+.v45 .olid{border-radius:38% 38% 8px 8px;flex-direction:column;gap:0;border-width:3px 1px 1px}
+.v45 .olid .oflag{top:11px;right:4px}
+.v45 .hero{clip-path:ellipse(49% 46% at 50% 51%)}
+.v45 .oiris{border-radius:50%;flex-direction:column;gap:0;color:#ffef7c;background:radial-gradient(circle,#311d55 25%,#11113c 65%,#55b3c9);border:3px solid var(--lemon);box-shadow:0 0 14px #ffc23b66,inset 0 0 18px #9f70ff}
+.v45 .oiris span{font:17px Bar}
+.v45 .oyell{border-radius:100% 10%}
+.v45 .oyell.dispel{border-radius:10% 100%}
+.v45 .otear{border-radius:6px 6px 50% 50%;gap:1px;background:linear-gradient(#301241,#28163be8);border-bottom:4px solid var(--btn);color:var(--btn)}
+.v45 .gauge{gap:1px}
+.v45 .gauge i{border-radius:20px}
+
+.v46 .omast{border:0;gap:2px;flex-direction:column;background:linear-gradient(0deg,var(--team),#1b0c33f0);clip-path:polygon(0 0,100% 0,100% 75%,50% 100%,0 75%);padding-bottom:12px}
+.v46 .omast:after{content:"";position:absolute;inset:auto 0 0;height:27%;background:var(--focus);clip-path:polygon(0 0,50% 72%,100% 0,100% 100%,0 100%)}
+.v46 .omast .oflag{right:3px;top:4px}
+.v46 .obeam{background:#200d42dc;clip-path:polygon(12% 0,88% 0,100% 41%,87% 88%,50% 100%,13% 88%,0 41%)}
+.v46 .oband,.v46 .oscan{font-size:17px;background:#3a1e63;border-radius:4px 16px 4px 16px;border:2px solid #c393ff}
+.v46 .oscan{background:#ffdf4f;color:#211137;border-color:white;border-radius:16px 4px 16px 4px}
+.v46 .hero{filter:drop-shadow(0 0 6px #94f7ff91) drop-shadow(0 3px #271246)}
+.v46 .relief{border-radius:6px 19px}
+.v46 .omast.quiet:not(.chosen){opacity:.9;scale:.9}
+.v46 .omast.quiet b{background:#1b082df2;padding:1px 3px}
+.v46 .omast.online{background:linear-gradient(0deg,var(--team),#190e35 94%)}
+.v46 .odish{color:var(--btn);border-block:3px solid var(--btn);clip-path:polygon(0 0,100% 0,93% 50%,100% 100%,0 100%,7% 50%);background:linear-gradient(90deg,#4c2166 8%,#1c092b 14% 86%,#4c2166 92%);gap:2px}
+.v46 .gauge{align-items:flex-end}
+.v46 .gauge i{height:calc(38% + var(--step)*7%)}
+
+.v47 .oecho{filter:brightness(.72) saturate(.1) drop-shadow(0 0 5px #140925)}
+.v47 .oecho.oe0{filter:grayscale(1) sepia(1) saturate(6) hue-rotate(115deg);opacity:.83}
+.v47 .oecho.oe1{filter:grayscale(1) sepia(1) saturate(7) hue-rotate(258deg);opacity:.78}
+.v47 .oback{align-items:flex-end}
+.v47 .oback span{background:#86f7ff;color:#170d34;width:94%;font:17px Bar;padding:2px;border-bottom:2px solid white}
+.v47 .oback.oe1 span{background:#ff79b6}
+.v47 .ooriginal{filter:drop-shadow(-3px 0 #ff3b92) drop-shadow(3px 0 #7ae5ff) drop-shadow(0 4px #1f0737)}
+.v47 .oslash{transform:skew(-11deg);border-width:2px 6px 2px 1px;justify-content:flex-start;padding-left:7px;background:linear-gradient(45deg,#27103eee,var(--team))}
+.v47 .oslash .symbol{transform:skew(11deg)}
+.v47 .oslash small{position:absolute;right:3px;top:1px}
+.v47 .oslash b{flex:1;text-align:center;font-style:italic}
+.v47 .oplug{transform:skew(-6deg);border-width:0 0 4px}
+.v47 .oflash{clip-path:polygon(10px 5px,100% 0,calc(100% - 9px) 44%,100% 39%,calc(100% - 14px) 100%,0 100%,7px 60%,0 63%);gap:2px}
+.v47 .gauge{transform:rotate(-14deg) skewX(-30deg)}
+.v47 .gauge i{translate:0 calc((9 - var(--step)) * .6px)}
+
+.v48 .hero{mask-image:repeating-linear-gradient(#fff 0 3px,#ffffff94 3px 4px);filter:drop-shadow(0 0 6px #a6ccff)}
+.v48 .olift{border:1px solid #7dd5ff;background:#1d0f35ed;color:#b7fbff;transform:skew(-10deg);font-size:17px}
+.v48 .obeacon{gap:2px;border-width:1px 1px 4px;border-radius:9px 9px 3px 3px;flex-direction:column;background:linear-gradient(#240e43cf,var(--team))}
+.v48 .obeacon .oflag{right:4px;top:6px}
+.v48 .oslide{font-style:italic;background:linear-gradient(#230e38e8 40%,#362151 83%,var(--btn) 84%);color:var(--btn);border-top:1px solid var(--btn);padding-bottom:7px}
+.v48 .gauge{transform:skew(-36deg)}
+.v48 .relief{border-radius:10px 2px;border-width:1px 1px 3px}
+.v48 .frag strong{font-size:31px}
+
+.v49 .hero{filter:drop-shadow(0 0 7px #ffc1fd)}
+.v49 .oinlet{border-width:1px 5px 1px 1px;clip-path:polygon(0 0,91% 0,100% 50%,91% 100%,0 100%);padding-right:8px}
+.v49 .oinlet.chosen{background:linear-gradient(90deg,var(--team),#291741 64%,var(--lemon))}
+.v49 .odim:not(.chosen){opacity:.68;filter:saturate(.37)}
+.v49 .odim:hover{filter:none;opacity:1}
+.v49 .osample{font-size:23px;color:var(--ray);text-shadow:0 1px 3px #180825;background:#140a2bd4;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.v49 .osample.on,.v49 .ofilter{background:var(--ray);color:#120b23;text-shadow:none}
+.v49 .ofilter{font-size:18px;transform:skew(-5deg)}
+.v49 .oray{border-left:5px solid white;clip-path:polygon(0 0,100% 8%,100% 92%,0 100%)}
+.v49 .relief{border-radius:10px 2px;transform:skew(-6deg)}
+.v49 .gauge{gap:1px}
+.v49 .gauge i{transform:skew(-17deg)}
+
+.v50 .hero{clip-path:polygon(0 0,100% 0,96% 81%,72% 100%,28% 100%,4% 81%);filter:sepia(.28) drop-shadow(0 0 4px #87ffff)}
+.v50 .oview,.v50 .oshut{background:linear-gradient(90deg,var(--team),#201038de);padding-right:4px;flex-direction:column;gap:0;border:none;border-left:5px solid var(--focus);border-bottom:1px solid var(--focus)}
+.v50 .oview{border-radius:1px 15px 1px 8px}
+.v50 .oview .oflag,.v50 .oshut .oflag{top:3px;right:7px;font-size:13px}
+.v50 .odepth,.v50 .oshade{background:linear-gradient(-90deg,#351d50ee 20%,#120b2ac9);color:var(--btn);border-right:5px solid var(--btn);border-top:1px solid var(--btn);gap:0}
+.v50 .odepth{border-radius:15px 1px 8px 1px}
+.v50 .ofold{background:#85f5ff;color:#241138;font-size:18px;clip-path:polygon(0 0,100% 0,100% 91%,50% 100%,0 91%)}
+.v50 .relief{border-radius:2px 8px;border-width:1px 1px 4px;background:#241738ae}
+.v50 .gauge{gap:2px}
+
+.v51 .hero{filter:drop-shadow(0 0 7px #ff69bc)}
+.v51 .omed{border-radius:12px;border-width:2px;border-color:var(--btn);background:linear-gradient(125deg,#482158,#110926)}
+.v51 .omed i{font-style:normal;font-size:1.5em}
+.v51 .ourgent{color:#271339;background:var(--btn);border:3px solid white;box-shadow:0 0 12px var(--btn);text-shadow:none}
+.v51 .oprior{color:#211234;background:#ffe056;font-size:28px;border-radius:8px 19px 8px 19px}
+.v51 .opulse{flex-direction:column;gap:1px;border-radius:20% 8%;border-width:1px 1px 4px}
+.v51 .opill{gap:0;border-radius:40px;border:2px solid #ffe4fa}
+.v51 .gauge{gap:4px}
+.v51 .gauge i{transform:skew(-24deg)}
+
+.v52 .ochip{flex-direction:column;gap:0;border-radius:4px;background:linear-gradient(#120726cf,var(--team));border-width:2px}
+.v52 .ochip:before{position:absolute;content:"";inset:3px;border:1px solid var(--rim);clip-path:polygon(0 0,16% 0,16% 10%,84% 10%,84% 0,100% 0,100% 100%,84% 100%,84% 90%,16% 90%,16% 100%,0 100%)}
+.v52 .ochip span{position:absolute;left:7px;top:7px;display:grid;place-items:center;width:22px;height:22px;background:#19102f;color:#a6fff6}
+.v52 .owired span{color:#18092c;background:var(--lemon)}
+.v52 .ochip .oflag{right:7px;top:7px}
+.v52 .hero{filter:drop-shadow(2px 0 #86f7ff) drop-shadow(-3px 0 #ff6acb)}
+.v52 .oroute,.v52 .oreset,.v52 .onext{border:2px solid #ad7bed;font-size:17px;background:#371c60}
+.v52 .onext{background:var(--lemon);color:#170c2b;border-color:#ffeb96}
+.v52 .oreset{color:#ffb6dc;border-color:#ff68c8}
+.v52 .ocall{gap:1px;background:linear-gradient(143deg,var(--btn) 4%,#2c1559 5%,#1c1031 95%,var(--btn) 96%);border:1px solid var(--btn);box-shadow:inset 0 -5px var(--btn);color:var(--btn);padding-bottom:5px}
+.v52 .gauge{gap:4px}
+
+.v53 .hero{filter:drop-shadow(4px 0 #93ffff) drop-shadow(-4px 0 #ff59c1) drop-shadow(0 2px #0c072a)}
+.v53 .gauge{gap:2px;align-items:center}
+.v53 .gauge i{height:100%;border-radius:15%}
+.v53 .gauge i:nth-child(3n){height:55%}
+.v53 .gauge i:nth-child(4n){height:135%}
+.v53 .relief{border-radius:50% 8px 50% 8px;border-width:0 0 4px}
+.v53 .ophase{background:linear-gradient(0,var(--team),#140e3973 95%);border-width:0 0 4px;flex-direction:column;gap:0;border-radius:34% 34% 5% 5%}
+.v53 .ophase .oflag{top:10px}
+.v53 .ophase.chosen{border-top:2px solid var(--focus);box-shadow:0 0 20px #ffdb3999,inset 0 1px 12px var(--team)}
+.v53 .owavelength{touch-action:none;border:1px solid #8dd4ff;background:linear-gradient(90deg,#321765,#5983ea,#4efaff,#bc65ff,#ec53ac,#ffd751,#ff7d64);cursor:ew-resize;clip-path:polygon(0 52%,2% 0,98% 0,100% 52%,98% 100%,2% 100%)}
+.v53 .owavelength:before{position:absolute;inset:0;content:"";background:repeating-linear-gradient(90deg,#130c3888 0 2px,transparent 2px 5px);border-block:14px solid #190b30bb}
+.v53 .owavelength b{position:absolute;left:calc(var(--wave)*20% + .6%);width:18.8%;height:100%;display:grid;place-items:center;background:#180f31ed;border:3px solid var(--lemon);color:#ffed8f;pointer-events:none;font-size:18px}
+.v53 .otune{border-radius:7px 23px;border-top:3px solid white;background:linear-gradient(20deg,#ffffff45 18%,transparent 18%,transparent 83%,#ffffff45 83%),var(--btn)}
+
+.v54 .hero{filter:drop-shadow(0 0 6px #ffce65) drop-shadow(0 2px #381044)}
+.v54 .osort{font-size:18px;transform:skew(-10deg);border:1px solid #69fbff;background:#331750ed;color:#a9ffff}
+.v54 .gauge{gap:2px}
+.v54 .gauge i{mask-image:repeating-linear-gradient(to right,#000 0 4px,transparent 4px 6px)}
+.v54 .relief{border-radius:16px 2px}
+.v54 .oroof{flex-direction:column;gap:1px;border:1px solid var(--focus);background:linear-gradient(90deg,#301d519e,transparent 60%),var(--team);box-shadow:inset 0 -6px #0c0a28a8,inset 0 4px var(--focus)}
+.v54 .oroof .oflag{top:8px}
+.v54 .oneon{border-radius:6px;gap:1px;color:var(--btn);border:2px solid var(--btn);text-shadow:0 0 10px currentColor;background:#160c2bee;box-shadow:inset 0 0 6px #ac62f261,0 0 7px #160c2b}
+.v54 .oneon:before{content:"";position:absolute;inset:3px;border-inline:1px dashed currentColor}
+
+.v55 .hero{filter:drop-shadow(0 -2px #ffd94e) drop-shadow(0 2px #279cff)}
+.v55 .ogene{border-radius:4px 28px 28px 4px;border-width:1px 3px 1px 1px;background:linear-gradient(90deg,#21133be6,var(--team));gap:3px;padding-right:8px}
+.v55 .ogene small{position:absolute;top:1px;left:2px;padding:1px 4px}
+.v55 .obond{border-radius:28px 4px 4px 28px;border-right:4px solid white}
+.v55 .frag{flex-direction:column;gap:1px}
+.v55 .frag strong{font-size:30px}
+.v55 .relief{border-radius:4px 14px 4px 14px}
+.v55 .orepeat,.v55 .ohelix{border-radius:25px 6px 25px 6px;background:#180b2eea;border:2px solid var(--tone,#b07dea);color:var(--tone,#ead9ff)}
+.v55 .gauge i{border-radius:3px;transform:skew(-10deg)}
+
+.v56 .hero{filter:drop-shadow(0 0 15px #ff977b82) drop-shadow(0 0 3px #ff70cf)}
+.v56 .omirror{border-radius:32px;border-bottom:3px solid #ffb963;color:#ffd379;font-size:19px;background:#25143bea}
+.v56 .ospark{border-radius:48% 9% 42% 9%;flex-direction:column;gap:1px;border-width:1px 1px 4px}
+.v56 .ospark.chosen{border-radius:9% 47% 9% 36%;box-shadow:inset 1px 1px 0 2px var(--gold),0 0 14px var(--gold)}
+.v56 .ospark .oflag{right:6px;top:6px}
+.v56 .ospark.chosen .oflag{left:5px;right:auto}
+.v56 .orift{background:radial-gradient(ellipse at 82% 36%,#321d48,#160825);border-radius:35px 2px;border:2px solid var(--btn);color:var(--btn);gap:4px;box-shadow:inset 0 -4px var(--btn)}
+.v56 .relief{border-radius:40% 10%;transform:skew(-9deg)}
+.v56 .gauge i{border-radius:15px;transform:skew(-25deg)}
+.v52 .otripped span{background:#ff6db2;color:#170a27}
+.v52 .otripped{outline:2px dashed #ff6db2;outline-offset:3px}
+
+/* Keep moving optics within the current click target. */
+.optics .olock{background:#251141f5;clip-path:polygon(0 0,100% 0,88% 100%,12% 100%)}
+.optics .part .symbol,.optics .part .act{transition:transform .17s ease-out}
+.v44 .ogate:hover .symbol,.v46 .omast:hover .symbol,.v48 .obeacon:hover .symbol{transform:translateY(-3px) scale(1.07)}
+.v45 .oiris:hover .symbol{transform:rotate(-8deg) scale(1.16)}
+.v47 .oflash:hover .act,.v49 .oray:hover .act,.v55 .obond:hover .act{transform:translateX(-4px) rotate(-9deg)}
+.v50 .oview:hover,.v52 .ochip:hover{box-shadow:inset 0 -4px var(--focus)}
+.v51 .omed:hover i,.v53 .otune:hover .act,.v54 .oneon:hover .act,.v56 .orift:hover .act{animation:opticsPulse .29s ease-out}
+@keyframes opticsPulse{50%{transform:scale(1.18)}}
+@media(prefers-reduced-motion:reduce){.optics .part:hover .symbol,.optics .part:hover .act{transform:none}}

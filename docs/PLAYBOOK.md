@@ -1,19 +1,110 @@
-# Thirty ways to call
+# Pingfist Playbook · 80 ways to call
 
 [Open the playbook](https://lml-studio.github.io/Pingfist/playbook/) · [Compare the original map](https://lml-studio.github.io/Pingfist/#DS) · [Run the local build](../storyboard/README.md)
 
 Can a defender call for help without searching a small map? Start on Darkspear. Pick **Tower**, report **12 incoming** and request **2 allies**. Then try the opposite side and check which orders change. In **Game size**, watch for accidental clicks. Repeat on one crowded Alterac page.
 
-[![Six of the thirty playbook studies. The header stays fixed while the calls change.](media/alpha/Playbook.jpg)](https://lml-studio.github.io/Pingfist/playbook/)
-
 ## Run a comparison
 
-- Use the arrows to flip, **All 30** to browse, **Save** to keep a favorite and **Compare** to put saved designs together. The browser keeps only your picks locally when storage is available. Share the numbered link to show a design.
-- The portrait, nearby meter, K.O. tally, private bubble, Heal and Dispel use the Counterstrike palette from design 26. Red marks Horde, blue marks Alliance, **!** means contested and **N** means neutral. Check the target line before each call.
+- Use the arrows to flip, **All 80** to browse either volume, **Save** to keep a favorite and **Compare** to put saved designs together. With two or more saved, **Next pick** switches between your favorites while you play. The browser keeps only your picks locally when storage is available. Share the numbered link to show a design.
+- The portrait, nearby meter, K.O. tally, private bubble, Heal and Dispel use the Counterstrike palette from design 26. Red marks Horde, blue marks Alliance, **!** means contested and **N** means neutral. Check the target name before each call.
+- In Volume II, **Pressure** cycles through four nearby groups. The numbers refer to your surroundings even when a different destination is selected. Use **Arena**, **Daylight** and **Night** to check transparency on three backgrounds.
 - **Flip control** changes the selected point. **Take flag** switches to the team's carrier orders. **Pick up** simulates a personal Regen or Berserking pickup. **K.O. +1** tests the number. Use **Game size** for a smaller panel at the edge.
 - The deck rehearses target selection and message composition with synthetic conditions. It does not reproduce every game guard, custom message, cooldown, sensor, layout option or chat route. The familiar map remains installed. Choosing a study does not change the add-on.
 
-## Review results
+## Volume II · Fifty complete HUDs
+
+[![Six complete interfaces with two wings, a portrait trail, a glove, postage stamps, shutters and guitar frets](media/alpha/Playbook-II.jpg)](https://lml-studio.github.io/Pingfist/playbook/#43)
+
+The entire HUD is open to change. The portrait can store destinations, become a cue ball or sit inside a letter. None of the fifty reuses the original header. Names, faction cues, actions, support, K.O.s and nearby counts remain available. Each study has an English drill and a specific tradeoff to observe.
+
+**Choose a test before picking a favorite.**
+
+| Decision | Compare | What to watch |
+| --- | --- | --- |
+| Keep the fight visible | [Blind Spot](https://lml-studio.github.io/Pingfist/playbook/#50) and [Between Lines](https://lml-studio.github.io/Pingfist/playbook/#71) | Fold the controls, then try a narrower central gap. Can you see the player while calling for help? |
+| Switch between two bases | [Glasswing](https://lml-studio.github.io/Pingfist/playbook/#43) and [Afterimage](https://lml-studio.github.io/Pingfist/playbook/#47) | Use a second wing for another destination, then try going back through your portrait history. |
+| Avoid a mistaken order | [Knuckle Up](https://lml-studio.github.io/Pingfist/playbook/#58) and [Admit One](https://lml-studio.github.io/Pingfist/playbook/#72) | Start a pull and release early. Then finish one. Check which motion makes cancellation easier to predict. |
+| Reuse an order | [Double Helix](https://lml-studio.github.io/Pingfist/playbook/#55) and [Cut & Paste](https://lml-studio.github.io/Pingfist/playbook/#74) | Repeat at the new site or keep the address attached to a sticker. Switch control to test an invalid order. |
+| Keep support in reach | [Vital Signs](https://lml-studio.github.io/Pingfist/playbook/#51) and [Back Patch](https://lml-studio.github.io/Pingfist/playbook/#79) | Enlarge a support target, then reorder locations while keeping the aid buttons still. |
+
+Three AI reviewers evaluated groups they did not design. The score is a subjective judgment of originality, including how the silhouette, portrait and main gesture work together. The design target was 95 out of 100. The individual marks below reflect follow-up reviews where needed. They do not measure player preference, combat speed or accessibility.
+
+**What changed during review.** A second glove became a potion recipe. The Night Watch moved from a crown-like arc to a stepped keep with a pressure-sensitive bell. Rip Current can show a quiet board. Give and Go waits for a real first pass. Resizing support no longer looks like a second Heal button. Knockout keeps the multiplier clear of the face. The numbered gallery scrolls inside the available space.
+
+### 31 to 43 · Characters and objects
+
+| Study | Try this | Originality / 100 |
+| --- | --- | ---: |
+| [31 · High Regent](https://lml-studio.github.io/Pingfist/playbook/#31) | Pick a jewel, then use the seal to jump between matching colors. Issue a decree from the velvet cushion. | 95 |
+| [32 · Wyrmfire](https://lml-studio.github.io/Pingfist/playbook/#32) | Press Hunt to move straight to another enemy or contested site. Pick a flame at the mouth. | 97 |
+| [33 · Ghostwake](https://lml-studio.github.io/Pingfist/playbook/#33) | Visit three ports along the hull. Use the curved arrow under the captain twice to retrace your route. | 98 |
+| [34 · Nightbloom](https://lml-studio.github.io/Pingfist/playbook/#34) | Tap Scout to visit the next dry leaf. Once all five are marked, start another patrol with New round. | 96 |
+| [35 · Spellbound](https://lml-studio.github.io/Pingfist/playbook/#35) | Use a spell, change pages by picking a location on the left, then pull the bookmark to repeat that order. | 95 |
+| [36 · Potion Class](https://lml-studio.github.io/Pingfist/playbook/#36) | Read the gold recipe. Pick the named bubble, then press the required order in the potion. Use New if you want a different recipe. | 98 |
+| [37 · Silk & Thunder](https://lml-studio.github.io/Pingfist/playbook/#37) | Press a string, or roll the wheel over the strings to glide across sites. Play a note along the lower curve. | 96 |
+| [38 · Borrowed Time](https://lml-studio.github.io/Pingfist/playbook/#38) | Choose an order below. Switch sites, check the stored location, then tap Release to send the held order. | 95 |
+| [39 · The Night Watch](https://lml-studio.github.io/Pingfist/playbook/#39) | Change Pressure and watch the fires. Read the action on the bell, then ring it or use any gate below. | 97 |
+| [40 · Velvet Lynx](https://lml-studio.github.io/Pingfist/playbook/#40) | Pick a cheek, then use the eyes to jump to the next friendly or enemy crest. Strike a whisker to report. | 98 |
+| [41 · Sky Courier](https://lml-studio.github.io/Pingfist/playbook/#41) | Press Plot, tap two or three lanterns, then press Fly. Give an order and take the next flight when you are ready. | 97 |
+| [42 · Inkling](https://lml-studio.github.io/Pingfist/playbook/#42) | Choose a pearl and tap Ink. Try the larger call bubbles, then tap a small pearl to surface at a different site. | 97 |
+| [43 · Glasswing](https://lml-studio.github.io/Pingfist/playbook/#43) | Choose an outer spot. Read the names on the two wings, then issue a call to the opposite site directly. | 99 |
+
+### 44 to 56 · Transparent instruments
+
+| Study | Try this | Originality / 100 |
+| --- | --- | ---: |
+| [44 · Dive Angle](https://lml-studio.github.io/Pingfist/playbook/#44) | Pick an outer gate, then press Track to bring the call bank underneath it. Pick the other wing. | 96 |
+| [45 · Aperture](https://lml-studio.github.io/Pingfist/playbook/#45) | Tap a site, then tap the iris to widen that site. Tap twice more to restore the original spacing. | 97 |
+| [46 · Long Range](https://lml-studio.github.io/Pingfist/playbook/#46) | Change Band to Loose to find contested or neutral sites. Check the gold star and scan for the next match. | 95 |
+| [47 · Afterimage](https://lml-studio.github.io/Pingfist/playbook/#47) | Visit three sites. Follow the smaller ghost to retrace two steps in one click. | 97 |
+| [48 · Relief Map](https://lml-studio.github.io/Pingfist/playbook/#48) | Select a beacon to raise it. Press Plan to see the same points projected onto the ground. | 98 |
+| [49 · Refraction](https://lml-studio.github.io/Pingfist/playbook/#49) | Tap the small color swatch beside a call. Find another bright destination. Tap the larger key to use the call. | 97 |
+| [50 · Blind Spot](https://lml-studio.github.io/Pingfist/playbook/#50) | Press Fold, pick a destination at the bottom and send a call. Press Open to restore the clear center. | 96 |
+| [51 · Vital Signs](https://lml-studio.github.io/Pingfist/playbook/#51) | Press the corner arrows beside Heal or Dispel to change its size. Press the key itself to request aid. | 96 |
+| [52 · Relay Logic](https://lml-studio.github.io/Pingfist/playbook/#52) | Press Watch, touch the selected terminal, then press Done. Flip control and pick another site. Inspect the broken circuit to return. | 98 |
+| [53 · Wavelength](https://lml-studio.github.io/Pingfist/playbook/#53) | Scrub the spectrum under the portrait. Release under the third site or tap the site itself. Pull well above the spectrum to cancel. | 95 |
+| [54 · Night Shift](https://lml-studio.github.io/Pingfist/playbook/#54) | Press Sort to line up the towers by call count. Flip control on one building and watch its floor count change. | 98 |
+| [55 · Double Helix](https://lml-studio.github.io/Pingfist/playbook/#55) | Use Help at a friendly base. Select a different ally and hit Repeat. Try an enemy site to check the compatibility lock. | 95 |
+| [56 · Event Horizon](https://lml-studio.github.io/Pingfist/playbook/#56) | Tap Mirror beside the horizon. Choose one of the five points on the outside arc and call from the opposite bank. | 95 |
+
+### 57 to 69 · Movement and touch
+
+| Study | Try this | Originality / 100 |
+| --- | --- | ---: |
+| [57 · Slipstream](https://lml-studio.github.io/Pingfist/playbook/#57) | Click the driver to upshift or roll the wheel over the helmet in either direction. Hit a rear flap. | 96 |
+| [58 · Knuckle Up](https://lml-studio.github.io/Pingfist/playbook/#58) | Tap a knuckle and choose a wrist strip. Try dragging the knuckle down until it lights, then release. | 98 |
+| [59 · Rip Current](https://lml-studio.github.io/Pingfist/playbook/#59) | Drag the board sideways. Release when the destination appears on the deck, then hit a foam crest. If every break is held, tap a fin directly. | 98 |
+| [60 · Kickturn](https://lml-studio.github.io/Pingfist/playbook/#60) | Tap Switch on the tail. Choose a wheel or the center sticker and fire from the grip tape. | 95 |
+| [61 · Footwork](https://lml-studio.github.io/Pingfist/playbook/#61) | Tap three soles in any order. Press Step to revisit the first one. Press Record to start a new run. | 96 |
+| [62 · Snap Shot](https://lml-studio.github.io/Pingfist/playbook/#62) | Choose a plate. Pull the portrait down until the sling goes gold and release. A tap on the pouch works too. | 98 |
+| [63 · Give and Go](https://lml-studio.github.io/Pingfist/playbook/#63) | Select a teammate, tap Pass Back on the key, then shoot from the ball or call a play from the sideline. | 96 |
+| [64 · High Wire](https://lml-studio.github.io/Pingfist/playbook/#64) | Drag the performer to a ring or tap the ring directly. Drop a call into the net below. | 97 |
+| [65 · Belay](https://lml-studio.github.io/Pingfist/playbook/#65) | Choose a hold and press Clip. Move to another hold and press Return. Unclip to choose a new anchor. | 95 |
+| [66 · Corner Pocket](https://lml-studio.github.io/Pingfist/playbook/#66) | Tap a striped ball. Drag the cue ball to a pocket or click the pocket. Look for the dotted bank line on your next shot. | 98 |
+| [67 · Power Stroke](https://lml-studio.github.io/Pingfist/playbook/#67) | Tap Stride until it reads +2. Pull below the cockpit twice. Try the highlighted stop and a blade on the other side. | 95 |
+| [68 · Thunderneck](https://lml-studio.github.io/Pingfist/playbook/#68) | Tap Mute, choose a fret, then hit the triangular pick. Change the location and check whether the chord still fits. | 98 |
+| [69 · Cloudbreaker](https://lml-studio.github.io/Pingfist/playbook/#69) | Pull a left or right brake with a click, or drag either brake to the far end of the canopy. Choose a call from the landing flares. | 95 |
+
+### 70 to 80 · Posters and print
+
+| Study | Try this | Originality / 100 |
+| --- | --- | ---: |
+| [70 · Late Edition](https://lml-studio.github.io/Pingfist/playbook/#70) | Pick a column, promote Help on the strip, then press the big headline to speak. | 96 |
+| [71 · Between Lines](https://lml-studio.github.io/Pingfist/playbook/#71) | Scroll over a location. Pull the gold name to the left to pinch the brackets, or click it. Choose a verb. | 95 |
+| [72 · Admit One](https://lml-studio.github.io/Pingfist/playbook/#72) | Select Camp, then pull the Help stub to the right. A short pull cancels. | 97 |
+| [73 · Loud Type](https://lml-studio.github.io/Pingfist/playbook/#73) | Type the letter painted above a name. Press a number from 1 to 5 for a visible verb. Clicking works too. | 96 |
+| [74 · Cut & Paste](https://lml-studio.github.io/Pingfist/playbook/#74) | Cut Help. Tap Camp to stick it there. Pick another site, then press the yellow Camp sticker. | 97 |
+| [75 · Fan Fold](https://lml-studio.github.io/Pingfist/playbook/#75) | Choose the last pleat. Press Mirror to bring its calls back under your other hand. | 96 |
+| [76 · Postmark](https://lml-studio.github.io/Pingfist/playbook/#76) | Ask for Help twice at Tower, then lift the numbered stamp by clicking it. A cancelled count leaves no mark. | 99 |
+| [77 · Split Ink](https://lml-studio.github.io/Pingfist/playbook/#77) | Isolate red. Check the lit locations, then touch the blue Tower to put the plates back together. | 97 |
+| [78 · Knockout](https://lml-studio.github.io/Pingfist/playbook/#78) | Use 1 to 5 to pick a site, then change Pressure. Try the gold INC total or set your own count with the normal INC key. | 97 |
+| [79 · Back Patch](https://lml-studio.github.io/Pingfist/playbook/#79) | Pick the last patch. Drag the zipper up, or click it once to promote the patch to the top. | 98 |
+| [80 · Out Loud](https://lml-studio.github.io/Pingfist/playbook/#80) | Choose Tower, then use the mouthpiece to expand the words. Try a complete call and switch back to shorthand. | 96 |
+
+## Volume I · Thirty studies with a fixed header
+
+[![Six of the thirty playbook studies. The header stays fixed while the calls change.](media/alpha/Playbook.jpg)](https://lml-studio.github.io/Pingfist/playbook/)
 
 Three independent design passes each reviewed ten concepts and compared neighbors, with repeat reviews after changes. Reviewers judged originality on a 100-point scale using silhouette, the choice the player makes, the gesture and how clearly the layout communicates the result. These are subjective design judgments. The cutoff was 95. Timing, missed clicks and player preference in battle have not been measured.
 
@@ -60,4 +151,4 @@ Three independent design passes each reviewed ten concepts and compared neighbor
 - [Xbox accessibility guidance on UI navigation](https://docs.xbox.com/build/game-principles/accessibility/xag-deep-dives/xag-112-ui-navigation) informs the keyboard and predictable-target checks. Try **Switchboard** with two hands, then compare **Quickdraw**.
 - [DBM PvP](https://github.com/DeadlyBossMods/DBM-PvP) was a reference for interpreting the two sides of the Darkspear widget in Forever. Pingfist reads public information itself. It does not require another add-on. [Client behavior and limits](wiki/Battlegrounds.md).
 
-The [browser tests](../tests/plays.cjs) check the center of visible controls and horizontal overflow for 48 destinations across 30 layouts, plus individual keyboard, gesture, flag, count, pickup and comparison scenarios. This is a browser study. Test live behavior with the [Forever playtest card](PLAYTEST.md).
+The [browser tests](../tests/plays.cjs) check the center of visible controls and horizontal overflow for 48 destinations across 80 layouts, plus individual keyboard, gesture, flag, count, pickup and comparison scenarios. This is a browser study. Test live behavior with the [Forever playtest card](PLAYTEST.md).
