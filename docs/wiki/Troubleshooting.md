@@ -18,6 +18,8 @@
 | Wrong base at Arathi | Check the label above the action keys. Choose the base directly to pin it. Click the name to follow recognized local readings. Last and Default do not establish proximity. |
 | Missing padlock | While locked the multiplier occupies the corner. Right-click the minimap fist and choose Unlock Layout. If HUD is off, enable it first. |
 | No K.O. or sound | Lock the board, enable a duration, check the SFX channel and try `/pingfist ko`. The developer kit has an effect only. Restricted attribution may suppress a live reaction. |
+| K.O. missing in a match | Compare `/pingfist coverage` with your own row while still in the match. [Interpret the counters](Arcade-and-Layout.md). |
+| Buff clock missing | Only readable personal gains in active play start an estimate. Check the matching [objective and buff guide](Battlegrounds.md). |
 | Queue report or final score seems wrong | Use **VIEW STATS** and compare the native scoreboard. [Field checks](https://github.com/LML-Studio/Pingfist/blob/main/docs/qa.md) |
 
 ## One launcher

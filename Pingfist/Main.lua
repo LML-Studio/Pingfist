@@ -4,6 +4,7 @@ local previous,previousWarmup
 
 function P:OnSignals()
     local code=self.mapCode
+    if self.SyncPersonalPickups then self:SyncPersonalPickups() end
     if self.guide and self.guide:IsShown() then self:GuideCheck() end
     if code~=previous then
         if self.ClearAlert then self:ClearAlert() end

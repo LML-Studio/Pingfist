@@ -1,5 +1,5 @@
 -- Public Forever signals only. Never turn a hidden measurement into a zero,
--- or an assist, a scoreboard refresh or a prediction into a killing blow.
+-- or an assist, an unchanged score or a prediction into a killing blow.
 local _, P = ...
 local function plain(v)
     if issecretvalue and issecretvalue(v) then return nil end
@@ -42,10 +42,15 @@ local session = { wins=0, losses=0, draws=0, kills=0, deaths=0 }
 local frame, timer, loading, dead, gateEnd, lastSample, finalTeam, result, observed
 local entryRep, entryRank, entryBonus, engaged
 local eventStart, ending, countdown
--- This match only. Keep the event floor separate from the scorecard floor:
--- the scoreboard may update on either side of a PARTY_KILL event.
-local credited = 0
-P.matchKills = 0
+-- The direct event, personal scorecard and character counter observe the
+-- same kills. Each source keeps its own high water mark within this match.
+local kills
+local overlapSeconds=3
+local function resetKills()
+    kills={events=0,eventFloor=0,announced=0,effects=0,reasons=0,covered={}}
+    P.matchKills=0
+end
+resetKills()
 local recent = {} -- ephemeral duplicate filter, never saved
 P.queues = {}
 P.phase, P.preparing, P.completed = 0, false, false
@@ -167,18 +172,137 @@ local function rememberTeam(me)
         if side==0 or side==1 then finalTeam=side end
     end
 end
-local function reconcileKills(joining)
-    local side = factionIndex()
-    if not side then return false end
-    local row = playerRow(read(UnitGUID, "player"))
-    if get(row,"faction") ~= side then return false end
-    local k = get(row,"killingBlows")
-    if not count(k) or k <= P.matchKills then return false end
-    -- Only a verified mid-match entry can seed the counter. An ordinary
-    -- refresh never causes a celebration, changes the streak or adds events.
-    if joining then credited = k end
-    P.matchKills = k
+-- On-demand aggregate coverage. Never retain or print a player identifier.
+function P:KillCoverage()
+    return {map=self.mapCode,phase=self.phase,events=kills.events,card=kills.card,stat=kills.stat,
+        total=self.matchKills,effects=kills.effects,reasons=kills.reasons}
+end
+
+-- Read only the matching row of the character's Killing Blows category.
+-- The ordinal can change. Check its ID every time. Missing, skipped and
+-- protected readings are not zero, including the pre-match baseline.
+local killIDs={WSG=1497,AB=1496,DS=64181,AV=1495}
+local function characterKills()
+    local id=killIDs[P.mapCode]
+    if not id or type(GetStatistic)~="function" then return end
+    local function lookup(i)
+        local ok,n,skip,key=pcall(GetStatistic,137,i)
+        key=plain(key)
+        if type(key)=="string" and key:match("^%d+$") then key=tonumber(key) end
+        if not ok or key~=id then return end
+        kills.slot=i
+        if (issecretvalue and issecretvalue(skip)) or (canaccessvalue and not canaccessvalue(skip)) or skip then return end
+        n=plain(n)
+        if type(n)=="string" and n:match("^%d+$") then n=tonumber(n) end
+        if count(n) then return n end
+    end
+    if kills.slot then
+        local i=kills.slot
+        kills.slot=nil
+        local v=lookup(i)
+        if kills.slot then return v end
+    end
+    -- If the client does not expose this category, avoid scanning every
+    -- row on every live tick. A valid cached slot still gets checked above.
+    if kills.retry and GetTime()<kills.retry then return end
+    kills.retry=GetTime()+5
+    local size=read(GetCategoryNumAchievements,137)
+    if not count(size) or size>128 then return end
+    for i=1,size do
+        local v=lookup(i)
+        if kills.slot then kills.retry=nil return v end
+    end
+end
+local function celebrate(silent)
+    if P.matchKills<=kills.announced then return end
+    session.kills=session.kills+P.matchKills-kills.announced
+    kills.announced,kills.due=P.matchKills,nil
+    if silent or P.demo or P.db.hudEnabled==false or P.db.locked==false then return end
+    kills.effects=kills.effects+1
+    if P.UpdateHeat then P:UpdateHeat(true) end
+    P:KillingBlow()
+end
+-- A score increase can precede PARTY_KILL or replace it entirely. Allow a
+-- late event to fill that gap. Once its window closes, the next direct hit
+-- starts from the verified total. Later batches do not extend older windows.
+local function settleEvents(now)
+    for floor,deadline in pairs(kills.covered) do
+        if floor<=kills.eventFloor or now>deadline then
+            kills.eventFloor=math.max(kills.eventFloor,floor)
+            kills.covered[floor]=nil
+        end
+    end
+end
+local function advanceFloor(n,seed)
+    if n<=P.matchKills then return false end
+    P.matchKills=n
+    if seed then
+        -- First readable row after entering an already active game. These
+        -- points may predate login, so restore them silently.
+        kills.eventFloor,kills.announced,kills.due=n,n,nil
+    else
+        -- Allow the direct event to win either arrival order. A delayed
+        -- batch plays one reaction, never a manufactured series of hits.
+        local now=GetTime()
+        settleEvents(now)
+        kills.covered[n]=now+overlapSeconds
+        if not kills.due or now>kills.due+overlapSeconds then kills.due=now+.25 end
+    end
     return true
+end
+local function reconcileKills()
+    local side=factionIndex() or finalTeam
+    local row=playerRow(read(UnitGUID,"player"))
+    if side==nil or get(row,"faction")~=side then return false end
+    local n=get(row,"killingBlows")
+    if not count(n) or kills.card and n<=kills.card then return false end
+    local seed=not kills.fromStart and not kills.card
+    kills.card=n
+    return advanceFloor(n,seed)
+end
+local function sampleKills(phase,event,now)
+    -- No extra timers. Scope all reads to the match ticker and transitions.
+    if phase==1 or phase==2 then
+        if engaged then return false end
+        kills.fromStart=true
+        if not kills.nextStat or now>=kills.nextStat then
+            kills.nextStat=now+2
+            kills.baseline=characterKills() or kills.baseline
+        end
+        return false
+    end
+    -- A masked phase suspends a confirmed reaction. Only resume it during
+    -- live play, and account for an old hit without replaying it.
+    if phase==0 then return false end
+    if phase~=3 then kills.due=nil return false end
+    if not engaged and (event=="PVP_MATCH_ACTIVE" or read(C_PvP and C_PvP.GetActiveMatchDuration)==0) then
+        kills.fromStart=true
+        kills.retry=nil
+        kills.baseline=kills.baseline or characterKills()
+    end
+    if kills.due and now>=kills.due then celebrate(now>kills.due+overlapSeconds) end
+    if kills.nextCheck and now<kills.nextCheck then return false end
+    kills.nextCheck=now+.95
+    local changed=reconcileKills()
+    if kills.baseline then
+        local total=characterKills()
+        if total and total<kills.baseline then
+            kills.baseline=nil
+        elseif total then
+            local delta=total-kills.baseline
+            if not kills.stat or delta>kills.stat then
+                kills.stat=delta
+                changed=advanceFloor(delta,false) or changed
+            end
+        end
+    end
+    -- Mirror the native scoreboard request at a much lower cadence. Do not
+    -- open the score frame, set a faction filter or mutate queue state.
+    if not kills.nextRequest or now>=kills.nextRequest then
+        kills.nextRequest=now+5
+        read(RequestBattlefieldScoreData)
+    end
+    return changed
 end
 local function isOpponent(guid)
     local token = read(UnitTokenFromGUID, guid)
@@ -195,23 +319,23 @@ local function isOpponent(guid)
     return side ~= nil and get(playerRow(guid), "faction") == 1-side
 end
 local function personalHit(attacker, victim)
+    if not P.mapCode or P.completed or P:MatchPhase()~=3 or P:LiveMap()~=P.mapCode then return end
     attacker, victim = plain(attacker), plain(victim)
-    if not P.mapCode or P.completed or P.preparing or not playerGuid(attacker) or not playerGuid(victim)
-        or attacker == victim or attacker ~= read(UnitGUID, "player")
-        or P:LiveMap() ~= P.mapCode or not isOpponent(victim) then return end
-    if P:MatchPhase()~=3 then return end
+    if not attacker or not victim then kills.reasons=kills.reasons+1 return end
+    if not playerGuid(attacker) or not playerGuid(victim) or attacker==victim
+        or attacker~=read(UnitGUID,"player") or not isOpponent(victim) then return end
     local now = GetTime()
     for guid, t in pairs(recent) do
-        if now - t > 3 then recent[guid] = nil end
+        if now - t > overlapSeconds then recent[guid] = nil end
     end
     if recent[victim] then return end
     recent[victim] = now
-    session.kills = session.kills + 1
-    credited = credited + 1
-    P.matchKills = math.max(P.matchKills, credited)
+    kills.events=kills.events+1
+    settleEvents(now)
+    kills.eventFloor=kills.eventFloor+1
+    P.matchKills=math.max(P.matchKills,kills.eventFloor)
     P:OnSignals()
-    if P.UpdateHeat and not P:IsPreview() then P:UpdateHeat(true) end
-    P:KillingBlow()
+    celebrate()
 end
 
 local function duration(v)
@@ -387,7 +511,7 @@ local function learnProbes()
     end
 end
 local function contacts()
-    return {seen=0,direct=0,near=0,checked=0,short=0,missing=false}
+    return {seen=0,direct=0,near=0,checked=0,short=0,wide=0,missing=false}
 end
 local function observe(row,unit,limit,ally)
     row.seen=row.seen+1
@@ -395,6 +519,7 @@ local function observe(row,unit,limit,ally)
     if valid==true and number(sq) and sq>0 then
         row.direct=row.direct+1
         if sq<=limit*limit then row.near=row.near+1 end
+        if ally and sq<=6400 then row.wide=row.wide+1 end
         row.checked=row.checked+1
         if sq<=1600 then row.short=row.short+1 end
         return
@@ -435,8 +560,11 @@ local function measureGroup(a,limit)
     end
     if not selfSeen then a.missing=true end
 end
+local function contactsAllowed(phase)
+    return phase==1 or phase==2 or phase==3
+end
 local function pressure()
-    if P.phase~=3 or read(UnitIsDeadOrGhost,"player")~=false then return nil end
+    if not contactsAllowed(P.phase) or read(UnitIsDeadOrGhost,"player")~=false then return nil end
     if P:EnemyPlatesOff() then return {mode="off"} end
     learnProbes()
     local radius=tonumber((setting("nameplateMaxDistance")))
@@ -465,6 +593,11 @@ local function pressure()
             r.mode,r.range,r.enemies="approx",40,e.short
         end
     end
+    -- A short plate horizon must not throw away verified teammate ranges.
+    -- Only report the wider count separately, never divide it by plate count.
+    if r.mode=="split" and not a.missing and a.seen>0 and a.direct==a.seen then
+        r.allyRange,r.allies=80,1+a.wide
+    end
     return r
 end
 
@@ -480,6 +613,9 @@ function P:PressureLevel(r)
     local level=e*5>a*6 and "High" or e*5>=a*4 and "Even" or "Low"
     return level,math.max(1,math.min(7,math.floor(.5+8*e/(a+e))))
 end
+if P.RegisterTranslations then P.RegisterTranslations{
+    ["A %s 80 yd   /   E %s seen"]={"A %s 80 m   /   E %s vus","A %s 80 m   /   E %s vistos","С %s 80м   /   В %s вид.","V %s 80 m   /   F %s Sicht","友%s 80码   /   敌%s可见","아%s 80m   /   적%s감지"},
+} end
 function P:PressureText()
     local L=self.L
     local r=self.pressure
@@ -487,7 +623,7 @@ function P:PressureText()
         return L("Enable enemy plates"),L("Enable enemy nameplates in Options. Friendly plates can stay off.")
     end
     if self:IsPreview() then return L("Nearby"),L("Pressure uses live battleground contacts only.") end
-    if not r or r.mode=="off" or self.phase~=3 or self:MatchPhase()~=3 then
+    if not r or r.mode=="off" or not contactsAllowed(self.phase) or self:MatchPhase()~=self.phase then
         return L("NEARBY   /   UNKNOWN"),L("No current contact sample.")
     end
     if r.range then
@@ -499,7 +635,7 @@ function P:PressureText()
     end
     local foes=r.plates==0 and (r.partialEnemy and "?" or "0") or r.plates..(r.partialEnemy and "+" or "")
     local allies=r.allies..(r.partialAlly and "+" or "")
-    local label = L("A %s ~40 yd   /   E %s seen"):format(allies,foes)
+    local label = L(r.allyRange==80 and "A %s 80 yd   /   E %s seen" or "A %s ~40 yd   /   E %s seen"):format(allies,foes)
     local hint = L("You + nearby teammates (%s/%s checked, %s). %s enemy plates."):format(r.checked,r.group,L(r.checked==0 and "no reading" or r.source),foes)
     return label,hint..L(" Separate counts (4+ per side). No balance estimate."),nil,r
 end
@@ -619,7 +755,7 @@ end
 -- Match completion, the final widgets and the player's scorecard can arrive
 -- in any order. Drop the live sample and keep the first verified final pair.
 local function finishMatch()
-    credited, P.matchKills = 0, 0
+    kills.due,P.matchKills=nil,0
     local prev = P.scores
     if not P.completed or prev and not fitsMatch(prev.alliance,prev.horde,prev.goal) then P.scores = nil end
     P.phase, P.completed, P.preparing, P.pressure = 5, true, false, nil
@@ -667,7 +803,8 @@ local function beginResult(winner,seconds)
 end
 
 local function newMatch(code)
-    credited, P.matchKills, P.practiceKills = 0, 0, 0
+    resetKills()
+    P.practiceKills=0
     if P.ForgetFieldNotes then P:ForgetFieldNotes() end
     if P.readings then P.readings:Hide() end
     P.mapCode, P.completed, P.preparing, P.phase = code, false, false, 0
@@ -689,9 +826,7 @@ local function refresh(force,event)
     local raw=code and read(C_PvP and C_PvP.GetActiveMatchState)
     if code ~= P.mapCode or code and event=="PLAYER_ENTERING_WORLD" or
         code and P.completed and event=="PVP_MATCH_ACTIVE" and raw==3 then
-        local joining=not P.mapCode or event=="PLAYER_ENTERING_WORLD"
         newMatch(code)
-        if joining and raw==3 then reconcileKills(true) end
         changed = true
     end
     if code and not P.completed then
@@ -710,6 +845,7 @@ local function refresh(force,event)
         end
         local left=P:PreparationSeconds()
         if left~=countdown then countdown,changed=left,true end
+        if sampleKills(phase,event,now) then changed=true end
         -- A reload into the results screen must not record the same result again.
         if phase==1 or phase==2 or phase==3 then observeMatch(code,phase,event) end
         if phase == 5 then
@@ -723,7 +859,7 @@ local function refresh(force,event)
             if (old==nil)~=(current==nil) then changed=true
             elseif current then
                 for k,v in pairs(current) do if old[k]~=v then changed=true break end end
-                if old.range~=current.range or old.spell~=current.spell then changed=true end
+                if old.range~=current.range or old.allyRange~=current.allyRange or old.spell~=current.spell then changed=true end
             end
             P.pressure, lastSample = current, now
         end
@@ -741,6 +877,7 @@ local function refresh(force,event)
     elseif running and not timer and C_Timer and C_Timer.NewTicker then
         timer = C_Timer.NewTicker(1, function() refresh(false) end)
     end
+    if P.CheckLocalDrift and P:CheckLocalDrift() then changed=true end
     if changed then P:OnSignals()
     elseif pace and P.readings and P.readings.view=="score" and P.readings:IsVisible() then
         P:RefreshReadings()
@@ -802,7 +939,7 @@ local function dispatch(_, event, first, second)
         end
         if not P.completed then
             if event=="UPDATE_BATTLEFIELD_SCORE" and P.mapCode and P:LiveMap()==P.mapCode
-                and P:MatchPhase()==3 and reconcileKills(false) then P:OnSignals() end
+                and P:MatchPhase()==3 and reconcileKills() then P:OnSignals() end
             return
         end
         if P:LiveMap() ~= P.mapCode then return end

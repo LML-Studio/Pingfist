@@ -227,3 +227,33 @@ enter(30,3)
 assert(not P.scores and not P:ScoreProjection())
 assert(P:Budget()==2 and #ui.sends==0)
 print("PASS #15 #34 score widgets, regular gains, control swaps, missing input, stalls, deposits and draw")
+
+-- Replay a quiet Darkspear spawn through the HUD and the normal signal
+-- ticker. No character name, map target, visible enemy or chat is needed.
+function UnitExists(u) return u=="raid1" or u=="raid2" end
+function UnitIsUnit(a,b) return a=="raid1" and b=="player" end
+function IsInRaid() return true end
+function GetNumGroupMembers() return 2 end
+function UnitIsConnected() return true end
+function UnitIsDeadOrGhost() return false end
+function UnitInRange(u) return u=="raid2",true end
+local lifetime=12
+function GetCategoryNumAchievements(category) return category==137 and 1 or 0 end
+function GetStatistic() return lifetime,false,64181 end
+enter(2997,2)
+contains(h.near,"A 2")
+ui.press(h.details)
+assert(f:IsVisible() and f.a.text=="2" and f.h.text=="0")
+ui.press(f.close)
+state=3
+fire("PVP_MATCH_ACTIVE")
+fire("PARTY_KILL",secret,secret)
+assert(P.matchKills==0 and not P.ko:IsShown())
+lifetime=13
+advance(1.1)
+assert(P.matchKills==1 and h.heat.number:GetText()=="x1")
+advance(1.1)
+assert(P.ko:IsShown() and P.balloon:IsShown() and P:KillCoverage().effects==1 and not P.lastTest)
+advance(5)
+assert(not P.ko:IsShown() and P:KillCoverage().effects==1 and #ui.sends==0)
+print("PASS Darkspear warmup contact display, live personal counter, private K.O. and no chat")

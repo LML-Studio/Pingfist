@@ -2,6 +2,13 @@
 
 ## Native alpha · WoW Forever
 
+### 0.1.0-alpha.12 · Darkspear field feedback
+
+- Keep the index closed at the gate. Left-click the opening to request it and right-click to edit it. Allow nearby readings in preparation when the client exposes them.
+- Follow an unambiguous Darkspear objective, keep deliberate pins, cancel stale gestures and reset between matches. Color owned sites by faction. The center can call Take Mid. Reserve Hold and Cap Now for confirmed friendly possession.
+- Estimate personal Berserking and Regen spawns from recognized gains. Retain manual notes behind the index. Reconcile live K.O. observations with personal scores and expose aggregate coverage locally.
+- Overlap the win-rate ring sectors and inset the texture coordinates. Compare [30 interactive alternatives](docs/PLAYBOOK.md) without changing your installed layout.
+
 ### 0.1.0-alpha.11 · Character stats and PvP rank
 
 - Compare **Forever** wins, losses and objectives across four battlegrounds with the local log. Draws count as losses. Missing data stays unknown. The two sources never count the same battle twice.

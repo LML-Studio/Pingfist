@@ -2,9 +2,18 @@
 
 **Forever only. Start in a safe spot.** Tick a line in your own test notes after seeing the expected result on the identified build. Use **blocked** if the signal, a second player, an account, or the implementation is missing. The [live queue of issues](https://github.com/LML-Studio/Pingfist/issues?q=is%3Aopen%20is%3Aissue) takes precedence over this checklist. A check in a browser or a green build cannot replace a player observation.
 
-**Alpha.11** · From alpha.10, use `/reload` outside combat. Restart Forever for a new installation. [Find the active review for each original report](V1-REVIEW.md). The links in each drill retain the original reproduction details. File evidence on the active review, or open a new issue for a new failure.
+**Alpha.12** · From alpha.11, use `/reload` outside combat. Restart Forever for a new installation. [Find the active review for each original report](V1-REVIEW.md). The links in each drill retain the original reproduction details. File evidence on the active review, or open a new issue for a new failure.
 
 **Record once per run** · Add-on version and source revision, Forever build, client language, chosen Pingfist language, resolution, UI scale, faction, map and addons affecting the UI. Record each scenario as **pass**, **fail** or **blocked**, with the exact input, observed screen or channel, expected outcome and an anonymized crop if useful. Keep names, logs, voice recordings and saved profiles private.
+
+## Darkspear field pass
+
+1. In `/pingfist stats demo`, check the left edge of the win-rate ring around nine o'clock. Change scale and compare with the real report. Record a cropped screenshot if the seam returns.
+2. During preparation, check group readings and verify the index stays closed. Right-click the opening, edit and save. Expect no chat. Left-click only if the team needs the real plan.
+3. Walk to Tower. Confirm Local or the explicit fallback. Pin Cove, move, then resume tracking. Verify blue for Alliance and red for Horde on both sides. Check a contested state before and after capture. Repeat ownership checks on Arathi and Alterac.
+4. At midfield, only click **Take Mid** for a real call. Have someone verify a single line. Confirm **Hold** and **Cap Now** appear only on verified friendly possession and disappear on loss. A change during a held click should cancel.
+5. Pick up a personal buff. Note the icon, elapsed time to the next observed spawn and any difference from the approximate 120 or 30 seconds. A teammate pickup should do nothing. Fold, reopen and check expiration.
+6. For a personal K.O., compare the multiplier with your own score row. Use `/pingfist coverage` before leaving. Record totals without names. Watch a delayed update, an assist, a death and a consecutive same-map entry. A late join should restore an existing tally quietly. Verify one result at the end.
 
 ## 1. Solo, outside combat and queues
 

@@ -6,9 +6,17 @@
 
 **[Try the map in your browser](https://lml-studio.github.io/Pingfist/#AB)** · [Open the field guide](https://github.com/LML-Studio/Pingfist/wiki) · [Build a test copy](docs/wiki/Installation.md) · [Report a bug](https://github.com/LML-Studio/Pingfist/issues/new/choose)
 
-> **WoW Forever · 0.1.0-alpha.11 · testing in progress.** Start in **PRACTICE / NO CHAT**. The [Lua add-on](Pingfist/Pingfist.toc) waits for an active match before ordinary calls. A countdown alone cannot open chat. During preparation you can choose to send an opening. No public game release yet.
+> **WoW Forever · 0.1.0-alpha.12 · testing in progress.** Start in **PRACTICE / NO CHAT**. The [Lua add-on](Pingfist/Pingfist.toc) waits for an active match before ordinary calls. A countdown alone cannot open chat. During preparation you can choose to send an opening. No public game release yet.
 
 [![Three practice frames. Select Farm, choose two defenders and twelve opponents, then check the private result.](docs/media/alpha/first-call.jpg)](docs/wiki/First-Call.md)
+
+## Explore 30 designs without a map
+
+[Open the interactive playbook](https://lml-studio.github.io/Pingfist/playbook/) · [See the comparisons](docs/PLAYBOOK.md)
+
+Try a one-click order, set a fader for each base or pull a cable from Tower to Help. Use **Game size** to judge readability. Save your favorites and compare them side by side. All four battlegrounds use simulated data. No chat is sent.
+
+[![Six interactive HUD concepts in the Pingfist playbook](docs/media/alpha/Playbook.jpg)](https://lml-studio.github.io/Pingfist/playbook/)
 
 ## Make your first call
 
@@ -51,9 +59,17 @@ Your hero repeats the exact call in a private bubble. No extra chat line. If you
 
 These are **offline renders** of the Lua layouts with sample data. Select a map in the [atlas](docs/wiki/Battlegrounds.md) for a full-size panel. The browser storyboard simulates a wider design, including carrier targeting and projected match scores.
 
+## Darkspear in the test client
+
+| Prepare | Take mid | Carry the flag |
+| --- | --- | --- |
+| ![Opening plan with no automatic index](docs/media/alpha/DSPrep.png) | ![Darkspear control and midfield order](docs/media/alpha/DSMid.png) | ![Carrier options and personal pickup estimates](docs/media/alpha/DSFlag.png) |
+
+These are offline renders of the Lua panels. Left-click the preparation plan to request the opening or right-click to edit it. **A live click on midfield can send Take Mid.** When your team is confirmed to be carrying, choose **Hold** or **Cap Now** instead. The index still lets you select privately. [Read the exact conditions](docs/wiki/Battlegrounds.md).
+
 ## Find a site without calling it
 
-Click the map title to select an objective by name. Check sieges on Alterac, keep independent pickup notes on the other maps, or edit a plan for your faction. Click the pressure meter to see what was actually measured around you.
+Click the map title to select an objective by name. Check sieges on Alterac, check private pickup notes or your personal buff countdowns on supported maps, or edit a plan for your faction. Click the pressure meter to see what was actually measured around you.
 
 | [21 Alterac sites](docs/wiki/Battlegrounds.md) | [A local pickup note](docs/wiki/Battlegrounds.md) | [What the meter saw](docs/wiki/Nearby-Pressure.md) |
 | --- | --- | --- |

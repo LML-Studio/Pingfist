@@ -1,8 +1,14 @@
-# Pingfist regression checks · 0.1.0-alpha.11
+# Pingfist regression checks · 0.1.0-alpha.12
 
 **Thirteen cases fixed in the Lua simulation. Native verification is pending.** The [initial alpha](https://github.com/LML-Studio/Pingfist/tree/1711592f4d5fa42cbe26b14f5218bd061cc1ae22) exposed the first eight cases below. The [review register](V1-REVIEW.md) assigns outstanding field checks to an open review. Never record a simulated send as proof a teammate received anything.
 
 The [storyboard audit](PARITY.md) also names five cases outside those eight checks. The [RC check](roadmap.md) stays separate from normal build checks.
+
+## Field feedback and design studies
+
+- [Score recovery](../tests/alpha/signals.lua) and [self pickups](../tests/alpha/arcade7.lua) cover hidden attribution, delayed data, a short unreadable phase, invalid timestamps, interruption and map exit. [Range checks](../tests/alpha/readings7.lua) include preparation.
+- [Tactical checks](../tests/alpha/tactics7.lua) cover both sides of the flag, conflicting observations, localized POIs, a distance tie, a held gesture and reentry into the same map. [Opening checks](../tests/alpha/speech8.lua) separate editing and sending. [Report checks](../tests/alpha/dashboard.lua) verify all twelve overlapping ring sectors.
+- After both storyboard builds, run `node tests/plays.cjs` to check the [thirty layout studies](PLAYBOOK.md) online-style and offline. The 1,440 objective states are a layout sweep. The interaction suite covers representative gestures. No browser can certify a game event.
 
 ## Compact HUD and incoming calls
 

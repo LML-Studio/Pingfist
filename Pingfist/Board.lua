@@ -30,6 +30,7 @@ if P.RegisterTranslations then P.RegisterTranslations{
     ["Top of Tunnel, above the passage."]={"Toit du tunnel, au-dessus du passage.","Parte superior del túnel, sobre el paso.","Над тоннелем, не внутри.","Über dem Tunnel, oberhalb des Durchgangs.","隧道顶部，位于通道上方。","터널 위쪽, 통로의 위."},
     ["Shift = 2"]={"Maj = 2","Mayús = 2","Shift = 2","Umschalt = 2","Shift = 2","Shift = 2"},
     ["1-15 enemies  /  Shift adds 2 allies"]={"1-15 ennemis  /  Maj demande 2 renforts","1-15 enemigos  /  Mayús pide 2 aliados","1-15 врагов  /  Shift просит двух союзников","1-15 Gegner  /  Umschalt ruft 2 Helfer","1-15 名敌人  /  按住 Shift 请求 2 人增援","적 1-15명  /  Shift로 아군 2명 지원 요청"},
+    ["Left · Send   /   Right · Edit"]={"Gauche · Envoyer   /   Droit · Modifier","Izq. · Enviar   /   Der. · Editar","ЛКМ · Отправить   /   ПКМ · Изменить","Links · Senden   /   Rechts · Ändern","左键 · 发送   /   右键 · 编辑","왼쪽 · 전송   /   오른쪽 · 편집"},
     ["Call preview"]={"Aperçu de l’appel","Vista del aviso","Текст сообщения","Vorschau","喊话预览","알림 미리 보기"},
     ["%ds ago"]={"il y a %d s","hace %d s","%d с назад","vor %d s","%d秒前","%d초 전"},
 } end
@@ -64,6 +65,7 @@ local function actionTip(b)
     end
     if b.action=="inc" then return L("Incoming at %s  /  Choose count"):format(P:NodeName(b.index)) end
     local line,err=P:Describe(b.action,b.index,nil,nil,phase)
+    if b.action=="opening" and P.teamKnown then return (line or err).."\n"..L("Left · Send   /   Right · Edit") end
     return line or err
 end
 local function clock(s) return ("%d:%02d"):format(math.floor(math.ceil(s)/60),math.ceil(s)%60) end
@@ -93,7 +95,7 @@ function P:PreviewBoardIntent(b,key)
     local changed=h.hover~=b or h.hoverKey~=key
     h.hover,h.hoverKey=b,key
     local caption=L("Call preview")
-    if b.code=="WSG" and b.right then
+    if b.code=="WSG" and b.right and b.action~="opening" then
         local friendly=key=="RightButton" or not key and IsShiftKeyDown()
         caption=caption.."  /  "..L(friendly and "Right · Our FC" or "Left · EFC")
         if changed and GameTooltip and GameTooltip:IsShown() and GameTooltip:IsOwned(b) then self:Tip(b) end
@@ -209,8 +211,13 @@ local function previewAmount()
     for i,control in pairs(b.allies) do control:Paint(i==support and "Hot" or "Plate") end
 end
 -- Input may finish before a new subzone event arrives. Never retarget a held gesture.
+local function tracks(code) return code=="AB" or code=="DS" end
+function P:CheckLocalDrift()
+    return self.board and self.board:IsShown() and self.mapCode=="DS" and not self.pinSite
+        and not self:IsPreview() and self.localSite~=self:LocalBase()
+end
 local function changedTarget(code)
-    if code~="AB" or P.pinSite or P:IsPreview() or P.localSite==P:LocalBase() then return false end
+    if not tracks(code) or P.pinSite or P:IsPreview() or P.localSite==P:LocalBase() then return false end
     P:CancelCount()
     P:CancelConfirm()
     P:ClearFocusAction()
@@ -300,8 +307,16 @@ local function picker(board)
     end)
     table.insert(UISpecialFrames,"PingfistIncoming")
 end
-local function perform(b)
+local function perform(b,mouse)
     if not P.db.locked or not b:IsVisible() or b.code~=P:CurrentMap() then return end
+    if b.action=="opening" then
+        if mouse=="RightButton" then
+            if P.teamKnown and P:CallAvailability("opening") then
+                P:OpenMessages(b.code..(P.horde and "H" or "A"))
+            else P:Feedback(P.teamKnown and "Opening has ended." or "Team unknown.","CHECK") end
+        else P:SendBoardCall("opening",b.index) end
+        return
+    end
     if not b.quick and changedTarget(b.code) then return end
     local i,key,control=b.index,b.action,b.control
     if key=="direction" then
@@ -312,7 +327,7 @@ local function perform(b)
         guidance()
         return
     end
-    if (b.quick and b.code=="AB") or i~=P.chosen then P:Choose(i) else P:CancelCount() end
+    if (b.quick and tracks(b.code)) or i~=P.chosen then P:Choose(i) else P:CancelCount() end
     if key~="inc" then P:SendBoardCall(key,i) return end
     local ok,owner=P:CheckIncoming(i,control)
     if not ok then P:Refresh() P:Feedback(owner,"CHECK") return end
@@ -351,7 +366,7 @@ local function fill(r,list,index,cx,y,small)
         local key=list[j]
         b:SetShown(key~=nil)
         if key then
-            b.quick=small
+            b.quick,b.right=small,key=="opening"
             local w=small and 26 or math.floor(348/n)
             local h=small and 26 or 42
             local a=buttons[key]
@@ -372,7 +387,16 @@ local function fill(r,list,index,cx,y,small)
             b.glyph:SetPoint("CENTER",b,"CENTER",inline and -28 or 0,n>=4 and not small and 7 or 0)
             if inline then at(b.title,w*.5-14,2,w*.5+3,h-5)
             else at(b.title,3,19,w-7,20) end
-            if key=="direction" then
+            if key=="opening" then
+                local plan=P:Describe("opening")
+                b.glyph:ClearAllPoints()
+                b.glyph:SetPoint("CENTER",b,"CENTER",-146,0)
+                at(b.title,42,2,w-57,h-5)
+                fit(b.title,plan or L("OPENING"),true)
+                if b.title.GetUnboundedStringWidth and b.title:GetUnboundedStringWidth()>b.title:GetWidth() then
+                    fit(b.title,"OPENING")
+                end
+            elseif key=="direction" then
                 at(b.title,3,2,w-7,h-5)
                 fit(b.title,P.heading and "Heading" or "Position")
             else fit(b.title,not small and a[1] or "") end
@@ -380,7 +404,6 @@ local function fill(r,list,index,cx,y,small)
         end
     end
 end
-local shades={allied="Sky",enemy="Hot",fight="Key",neutral="Plate",unknown="Plate"}
 local spotTypes={Roof=8,Tunnel=9,Ramp=10,Flag=11,["2F"]=12,ToT=13}
 local function carrierPreview(b,key)
     local action=(key=="RightButton" or not key and IsShiftKeyDown()) and "ffc" or "efc"
@@ -392,7 +415,11 @@ local function carrierPreview(b,key)
     if not text then return err end
     return state=="unknown" and ("?  "..text) or text
 end
+local function takeMid(b)
+    return b.code=="DS" and b.index==5 and P:CallPhase()==3 and not P:DarkspearCarrying()
+end
 local function pointTip(b,key)
+    if takeMid(b) then return actionTip(b) end
     if b.code=="WSG" then
         local name=titleCase(P:NodeName(b.index))
         local note=P.nodes.WSG[b.index].short=="ToT" and ("\n"..L("Top of Tunnel, above the passage.")) or ""
@@ -406,7 +433,10 @@ local function pointTip(b,key)
 end
 local function onPoint(b,key)
     if not P.db.locked or not b:IsVisible() or b.code~=P:CurrentMap() then return end
-    if b.code=="WSG" then P:SendBoardCall(key=="RightButton" and "ffc" or "efc",b.index)
+    if takeMid(b) then
+        P:Choose(b.index)
+        P:SendBoardCall("mid",b.index)
+    elseif b.code=="WSG" then P:SendBoardCall(key=="RightButton" and "ffc" or "efc",b.index)
     else P:Choose(b.index) P:Audio("Focus") end
 end
 local function carrierLine(pane,x,caption,color)
@@ -475,6 +505,11 @@ local function addMap(code)
         local bh=ws and 36 or valley and 25 or 53
         local b=button(pane,x-bw/2,y-bh/2,bw,bh,"",pointTip,onPoint,"Plate",ws and 12 or 14)
         b.code,b.index,b.right,b.silent,b.tactical=code,i,ws,true,ws
+        if code=="DS" and i==5 then
+            b.action,b.tactical,b.rawTip="mid",true,true
+            b.intent=pointTip
+            previewOnHover(b,pointTip)
+        end
         if ws then
             -- Only the tooltip gets a focus marker. Moving it must never
             -- change the tactical signature captured on mouse-down.
@@ -557,13 +592,15 @@ local function safeName(fn)
     if type(name)=="string" then return localSites[name] end
 end
 function P:LocalBase()
-    if self.mapCode~="AB" or self:IsPreview() then return end
+    if self:IsPreview() then return end
+    if self.mapCode=="DS" then return self:DarkspearBase() end
+    if self.mapCode~="AB" then return end
     local a,b=safeName(GetSubZoneText),safeName(GetMinimapZoneText)
     if a and b and a~=b then return end
     return a or b
 end
 local function resolveTarget(self,code)
-    if code~="AB" then return end
+    if not tracks(code) then return end
     local site=self:LocalBase()
     local changed=site~=self.localSite
     self.localSite=site
@@ -581,7 +618,7 @@ function P:Choose(i)
     self:CancelConfirm()
     self.board.selectedReport=nil
     self.chosen=i
-    if self:CurrentMap()=="AB" then self.pinSite,self.lastSite=i,i end
+    if tracks(self:CurrentMap()) then self.pinSite,self.lastSite=i,i end
     self:Refresh()
     self:Feedback(L("%s selected"):format(self:NodeName(i)))
 end
@@ -625,7 +662,7 @@ function P:Refresh()
     local title=self:NodeName(self.chosen)
     if P.locale=="enUS" and #title>15 then title=site.short end
     if code=="WSG" and site.name=="Berserker Hut" then title=site.north==self.horde and "Our Berserker" or "Their Berserker" end
-    local ab=code=="AB"
+    local ab=tracks(code)
     local localTarget=ab and not self.pinSite and self.localSite==self.chosen
     local origin=localTarget and "Local" or (self.pinSite or practice) and "Selected" or self.lastSite and "Last" or "Default"
     h.origin:SetShown(ab)
@@ -648,7 +685,11 @@ function P:Refresh()
             b:Paint(selected and "Key" or n.north==nil and "Plate" or n.north==self.horde and "Sky" or "Hot")
         else
             local state,t=self:Control(i)
-            b:Paint(selected and "Key" or shades[state] or "Plate")
+            -- Faction colors persist on the selected node. The gold pointer marks focus.
+            local owner=self:ObjectiveOwner(i)
+            local faction=owner=="Horde" and "Hot" or owner=="Alliance" and "Sky"
+            b:Paint(faction or (state=="fight" and "Key" or "Plate"),owner)
+            b.owner=owner
             if t then counting=true end
             if b.name then
                 local named=i==4 or i==13 or i==17 or i==20 or i==21
@@ -720,16 +761,16 @@ function P:InitBoard()
         h.support[k]=a
     end
     -- Name the objective on the same rail as the actions. Clicking the
-    -- objective on Arathi alternates manual selection and local tracking.
+    -- objective on Arathi or Darkspear alternates manual selection and local tracking.
     art(h,"Plate",4,86,348,29,"BACKGROUND")
     h.target=button(h,8,86,180,29,"",function()
         local line=L("Calls for %s"):format(P:NodeName(P.chosen))
-        if P:CurrentMap()=="AB" and not P:IsPreview() then
+        if tracks(P:CurrentMap()) and not P:IsPreview() then
             return line.."\n"..L(P.pinSite and "Follow local base" or "Pin this base")
         end
         return line
     end,function()
-        if P:CurrentMap()~="AB" or P:IsPreview() or changedTarget("AB") then return end
+        if not tracks(P:CurrentMap()) or P:IsPreview() or changedTarget(P:CurrentMap()) then return end
         if not P.pinSite then P:Choose(P.chosen) return end
         P:CancelConfirm()
         P:CancelCount()
@@ -765,7 +806,7 @@ function P:InitBoard()
     end)
     h:SetScript("OnEvent",function(s,event)
         if event~="MODIFIER_STATE_CHANGED" then
-            if P:CurrentMap()=="AB" then P:Refresh() end
+            if tracks(P:CurrentMap()) then P:Refresh() end
         elseif s.hover and s.hover.code=="WSG" then P:PreviewBoardIntent(s.hover,s.hoverKey) end
     end)
     picker(h)

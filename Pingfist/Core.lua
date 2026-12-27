@@ -1,6 +1,6 @@
 local _, P = ...
 P.media = "Interface\\AddOns\\Pingfist\\Media\\"
-P.version = "0.1.0-alpha.11"
+P.version = "0.1.0-alpha.12"
 P.mapNames = { AB="Arathi Basin", WSG="Warsong Gulch", DS="Darkspear Islands", AV="Alterac Valley" }
 P.order = { "WSG", "AB", "DS", "AV" }
 P.ink = { paper="fff5df", dark="160925", gold="ffdf28", ice="5ee6ff", rose="ff7cbb", mint="88ffd7", dim="d1bcdf" }
@@ -97,7 +97,15 @@ function P.button(parent,x,y,w,h,txt,tip,click,bg,size)
     b.tip=tip
     b.skin=P.art(b,nil,0,0,w,h,"BACKGROUND")
     b.title=P.label(b,txt,1,0,w-2,h-1,size or 15)
-    function b:Paint(name)
+    local function tintSkin(s,hot)
+        -- Keep the faction on hover and after the cursor leaves a selected site.
+        local r,g,b=1,1,1
+        if s.teamColor=="Horde" then g,b=.70,.26
+        elseif s.teamColor=="Alliance" then r,g=.40,.92 end
+        s.skin:SetVertexColor(r*(hot and .92 or 1),g,b*(hot and .78 or 1))
+    end
+    function b:Paint(name,teamColor)
+        if self.teamColor~=teamColor then self.teamColor=teamColor tintSkin(self,self.highlighted) end
         self.skin:SetShown(name~=false)
         if name then P.tile(self.skin,name) end
         self.title:SetTextColor(rgb(name=="Key" and C.dark or C.paper))
@@ -112,14 +120,16 @@ function P.button(parent,x,y,w,h,txt,tip,click,bg,size)
     end
     b:SetScript("OnEnter",function(s)
         if P.ClearFocusAction then P:ClearFocusAction() end
-        s.skin:SetVertexColor(.92,1,.78)
+        s.highlighted=true
+        tintSkin(s,true)
         if s.glyph then s.glyph:SetAlpha(.83) end
         s.title:SetShadowColor(.75,.04,.45,.65)
         s.title:SetShadowOffset(1,-1)
         P:Tip(s)
     end)
     b:SetScript("OnLeave",function(s)
-        s.skin:SetVertexColor(1,1,1)
+        s.highlighted=nil
+        tintSkin(s,false)
         if s.glyph then s.glyph:SetAlpha(1) end
         s.title:SetShadowOffset(0,0)
         if GameTooltip and GameTooltip:IsOwned(s) then GameTooltip:Hide() end

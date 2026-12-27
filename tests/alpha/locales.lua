@@ -36,7 +36,9 @@ for _,map in ipairs(P.order) do
             local old=P.Control
             P.Control=function() return state end
             local tip=b.tip(b)
-            if map~="WSG" then
+            if map=="DS" and i==5 then
+                assert(tip==P:Describe("mid",5))
+            elseif map~="WSG" then
                 local owner=P.L(state:gsub("^%l",string.upper))
                 assert(tip==P:NodeName(i).."  /  "..owner.."  /  "..P.L("Select"),tip)
             end

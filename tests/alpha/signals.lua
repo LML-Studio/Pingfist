@@ -92,12 +92,26 @@ local function enter(id,name,state,zoneKind)
     emit("PLAYER_ENTERING_WORLD")
 end
 enter(529,"Conflit",2)
-assert(P.mapCode=="AB" and P.preparing and not P.pressure and P.scores.alliance==1375 and P.scores.horde==715)
+assert(P.mapCode=="AB" and P.preparing and P.pressure.allies==2 and P.scores.alliance==1375 and P.scores.horde==715)
+function P:IsPreview() return false end
+assert(select(3,P:PressureText())==P.pressure)
 hit(hero,v,0)
 for _,state in ipairs({1,2}) do
     phase=state; emit("START_TIMER",0,1); advance(2)
-    assert(P.preparing and not P.pressure)
+    assert(P.preparing and P.pressure.range==80 and P.pressure.allies==2)
 end
+-- A quiet spawn with no hostile plates must still show checked friends.
+units.nameplate1,dist.raid2=nil,900
+advance(2)
+assert(P.pressure.mode=="split" and P.pressure.allies==2 and P.pressure.plates==0)
+assert(select(4,P:PressureText())==P.pressure)
+dist.raid2=6400
+advance(2)
+assert(P.pressure.allies==2 and P.pressure.allyRange==80 and P:PressureText():find("80 yd"))
+dist.raid2=6401
+advance(2)
+assert(P.pressure.allies==1)
+units.nameplate1,dist.raid2=v,6400
 emit("START_TIMER",0,45)
 phase=3; emit("PVP_MATCH_ACTIVE"); assert(not P.preparing)
 phase=restricted; advance(1); assert(not P.preparing)
@@ -105,10 +119,9 @@ emit("START_TIMER",0,2); advance(1); assert(P.preparing); advance(1); assert(not
 phase=0; emit("START_TIMER",0,2); advance(1);assert(P.preparing);advance(1);assert(not P.preparing)
 phase=3; emit("PVP_MATCH_ACTIVE");advance(2)
 assert(P.pressure.allies==2 and P.pressure.enemies==1 and P.pressure.range==80)
-function P:IsPreview() return false end
 -- An enemy plate still counts when the direct measurement is blocked.
 dist.nameplate1=restricted; advance(2)
-assert(P.pressure.mode=="split" and P.pressure.plates==1 and P.pressure.allies==1)
+assert(P.pressure.mode=="split" and P.pressure.plates==1 and P.pressure.allies==2 and P.pressure.allyRange==80)
 assert(not select(3,P:PressureText()))
 dist.nameplate1=6401; advance(2); assert(P.pressure.enemies==0 and P.pressure.plates==1)
 dist.nameplate1=6400;dist.raid2=6401;advance(2);assert(P.pressure.allies==1 and P.pressure.enemies==1)
@@ -384,3 +397,181 @@ assigned,card=0,{guid=hero,faction=0,killingBlows=12}
 emit("PVP_MATCH_COMPLETE",0,421)
 assert(latest().result==1 and latest().k==12)
 print("PASS cached team, native winner fallback, late score list, bounded awards, season, cap, mid-game joins and ties")
+
+-- The player's own per-map K.O. total can advance while the scoreboard and
+-- the identities of the party event are unavailable. Never combine totals.
+local prior,priorEvents=knockouts,P:GetSession().kills
+local total,skip,swapped,requests=127,false,false,0
+local reads=0
+function GetCategoryNumAchievements(category)
+    assert(category==137)
+    return 2
+end
+function GetStatistic(category,i)
+    assert(category==137)
+    reads=reads+1
+    if i==(swapped and 2 or 1) then return total,skip,swapped and "64181" or 64181 end
+    return 831,false,1496
+end
+function RequestBattlefieldScoreData()
+    requests=requests+1
+    if requests%2==0 then error("Unavailable scoreboard request") end
+end
+function P:BonusMap() return false end
+assigned,card,elapsed=1,restricted,0
+enter(2997,"Darkspear Islands",2)
+advance(4)
+assert(requests==0 and P.matchKills==0 and P.pressure)
+phase=3
+emit("PVP_MATCH_ACTIVE")
+assert(P:KillCoverage().stat==0 and requests==1)
+emit("PARTY_KILL",restricted,restricted)
+total,swapped="128",true
+advance(1)
+assert(P.matchKills==1 and P:KillCoverage().reasons==1)
+advance(1)
+assert(knockouts==prior+1 and P:GetSession().kills==priorEvents+1)
+card={guid=hero,faction=1,killingBlows=1}
+emit("UPDATE_BATTLEFIELD_SCORE")
+units.target=v
+emit("PARTY_KILL",hero,v)
+advance(3)
+assert(P.matchKills==1 and knockouts==prior+1 and requests==2 and P:KillCoverage().events==1)
+-- One growth can arrive on every path, including a delayed batch. The HUD
+-- displays all points but the batch cannot manufacture a multi-hit combo.
+card.killingBlows=4
+emit("UPDATE_BATTLEFIELD_SCORE")
+assert(P.matchKills==4 and knockouts==prior+1)
+total=131
+advance(2)
+assert(knockouts==prior+2 and P:GetSession().kills==priorEvents+4)
+assert(P:KillCoverage().effects==2 and P:KillCoverage().stat==4 and P:KillCoverage().card==4)
+skip,total=restricted,147
+advance(2)
+skip=true
+advance(1)
+total,skip=restricted,false
+advance(2)
+assert(P.matchKills==4 and knockouts==prior+2)
+total=126
+advance(1)
+total=149
+advance(1)
+assert(P.matchKills==4,"A counter reset must disable that delta")
+card.killingBlows=5
+emit("UPDATE_BATTLEFIELD_SCORE")
+phase=5
+emit("PVP_MATCH_COMPLETE",0,550)
+advance(2)
+assert(not active and P.matchKills==0 and knockouts==prior+2)
+-- A delayed first row after a reload is only a baseline. The next score
+-- increase should work without a score event, while old values stay silent.
+card,elapsed=restricted,420
+enter(2997,"Darkspear Islands",3)
+local baseReads=reads
+card={guid=hero,faction=1,killingBlows=8}
+advance(2)
+assert(P.matchKills==8 and knockouts==prior+2 and reads==baseReads)
+card.killingBlows=9
+advance(2)
+assert(P.matchKills==9 and knockouts==prior+3 and P:GetSession().kills==priorEvents+5)
+card.killingBlows=8
+advance(2)
+assert(P.matchKills==9)
+enter(0,"",0,"none")
+local stopped=requests
+advance(10)
+assert(not active and requests==stopped and not P:KillCoverage().card and P:KillCoverage().total==0)
+-- A category can become available only as the gates open. Retry then,
+-- without treating an unreadable starting value as zero.
+local ready=false
+function GetCategoryNumAchievements(category) return ready and 2 or restricted end
+card,total,elapsed=restricted,200,0
+enter(2997,"Darkspear Islands",2)
+ready,phase=true,3
+emit("PVP_MATCH_ACTIVE")
+assert(P:KillCoverage().stat==0 and P.matchKills==0)
+P.db.locked=false
+total=201
+advance(2)
+assert(P.matchKills==1 and P:KillCoverage().effects==0 and knockouts==prior+3)
+P.db.locked=true
+advance(2)
+assert(knockouts==prior+3)
+total=restricted
+enter(2997,"Darkspear Islands",2)
+phase=3
+emit("PVP_MATCH_ACTIVE")
+total=203
+advance(5)
+assert(P.matchKills==0 and not P:KillCoverage().stat and knockouts==prior+3)
+enter(0,"",0,"none")
+print("PASS Darkspear personal K.O. fallback, restricted identity, one reaction, no replay, quiet rejoin, match bounds")
+
+-- A temporarily unreadable phase must neither trigger an effect nor lose
+-- one that was already confirmed during play. Old credit stays silent.
+local function startCard()
+    assigned,elapsed,total=1,0,restricted
+    card={guid=hero,faction=1,killingBlows=0}
+    enter(2997,"Darkspear Islands",2)
+    phase=3
+    emit("PVP_MATCH_ACTIVE")
+    card.killingBlows=1
+    emit("UPDATE_BATTLEFIELD_SCORE")
+    assert(P.matchKills==1 and P:KillCoverage().effects==0)
+end
+startCard()
+phase=restricted
+advance(1)
+assert(P.phase==0 and P:KillCoverage().effects==0)
+phase=3
+advance(2)
+assert(P.matchKills==1 and P:KillCoverage().effects==1,"One hidden tick lost a confirmed hit")
+startCard()
+phase=restricted
+advance(5)
+phase=3
+advance(2)
+assert(P.matchKills==1 and P:KillCoverage().effects==0,"Do not play a stale hit")
+card=restricted
+units.target=v
+emit("PARTY_KILL",hero,v)
+assert(P.matchKills==2 and P:KillCoverage().effects==1,"A stale reaction cannot swallow a new hit")
+
+-- Match a late event to a recently recovered point, then let later direct
+-- hits take over if the scorecard disappears entirely.
+startCard()
+advance(3)
+units.target=v
+emit("PARTY_KILL",hero,v)
+assert(P.matchKills==1 and P:KillCoverage().events==1 and P:KillCoverage().effects==1)
+startCard()
+card.killingBlows=3
+emit("UPDATE_BATTLEFIELD_SCORE")
+advance(2)
+emit("PARTY_KILL",hero,v)
+emit("PARTY_KILL",hero,v)
+assert(P.matchKills==3 and P:KillCoverage().effects==1)
+card=restricted
+advance(3)
+units.target=other
+emit("PARTY_KILL",hero,other)
+assert(P.matchKills==4 and P:KillCoverage().effects==2,"Missing events swallowed a later direct hit")
+card={guid=hero,faction=1,killingBlows=4}
+emit("UPDATE_BATTLEFIELD_SCORE")
+advance(2)
+assert(P.matchKills==4 and P:KillCoverage().effects==2 and P:KillCoverage().events==2)
+-- A new score increase must not keep an older gap open indefinitely.
+startCard()
+advance(2)
+card.killingBlows=2
+emit("UPDATE_BATTLEFIELD_SCORE")
+advance(2)
+units.target=v
+emit("PARTY_KILL",hero,v)
+assert(P.matchKills==2 and P:KillCoverage().effects==2)
+units.target=other
+emit("PARTY_KILL",hero,other)
+assert(P.matchKills==3 and P:KillCoverage().effects==3)
+enter(0,"",0,"none")
+print("PASS short phase dropout, stale reactions, bounded late events and direct recovery")

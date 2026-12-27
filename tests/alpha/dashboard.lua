@@ -45,6 +45,15 @@ hidden()
 cmd("  StAtS  ")
 local board = page("board")
 local graph, points = board.right, board.right.points
+-- The arc atlas has three independently rounded layers, four sectors each.
+local slices=0
+for _,t in ipairs(frames) do
+    if t.file==P.media.."DashSlices.tga" and t.width>1 then
+        assert(t.width==77 and t.height==77,"Arc edges must overlap inside the 152px ring")
+        slices=slices+1
+    end
+end
+assert(slices==12)
 assert(l.data==real and l.lab:IsVisible() and not l.log:IsVisible() and not l.add:IsVisible())
 expect("NO ACTIVE QUEUE")
 expect("Finish a battleground to start tracking.")

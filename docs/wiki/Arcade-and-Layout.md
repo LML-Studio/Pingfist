@@ -48,7 +48,9 @@ In **PRACTICE / NO CHAT**, try **HOLD**, then **TAKE MID** immediately on Darksp
 
 **Count the whole match.** The upper-right K.O. multiplier shows the player's personal tally. It replaces the old call counter. From one through four, watch the blue pulse. At five the digits grow and turn gold. At ten the multiplier ignites. Flames settle to a still emblem after each burst. Death and a broken combo leave this tally intact. Completion or leaving the match clears it.
 
-A readable scorecard for your character and side can restore a mid-match count. The scoreboard and direct observations are reconciled without adding both totals. A score update on its own never plays a voice or invents a combo. When the game hides data the tally can lag or be incomplete.
+Pingfist compares personal kill events, your matching scoreboard row and changes in the readable character statistic for this map since preparation. It takes the largest supported total. A late join can restore an existing count silently. A new score increase may trigger one delayed reaction for a batch. A three-second overlap window reduces double credit when an event arrives late. Widely separated reports or rapid kills with missing data can still be ambiguous.
+
+Use `/pingfist coverage` during the match for a private readout. **Events** counts accepted personal events. **Score** is the highest readable personal match row. **Stats** is the character counter change. **HUD** is the running total. **FX** counts reaction requests, which can be muted. **Masked** counts events without readable attribution and can include other players. A question mark means missing data. No player names or identifiers are printed.
 
 **Try it privately.** Lock the board, enter `/pingfist test AB`, call Help and run `/pingfist ko` while the bubble is visible. Repeat the K.O. test until ten. Restart the practice map to reset. Using the test during a real match cannot add a point. **Less motion** keeps the text and count still. Turning off **Impacts** disables the mouth animation and badge pulse. **Comic bubble** controls the speech itself.
 

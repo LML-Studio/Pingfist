@@ -128,7 +128,12 @@ local preview = {
 local worldMap = { AB = 1461, AV = 1459, DS = 2524 }
 local points, pointMap, dirty = {}, nil, true
 local arathi = { [36] = 1, [21] = 2, [26] = 3, [16] = 4, [31] = 5 }
+local arathiMaps = { [529]=1461, [1681]=837, [2107]=93, [2177]=1383 }
+local function instanceID()
+    if GetInstanceInfo then return select(8,GetInstanceInfo()) end
+end
 local battleIcon = {
+    [1]="neutral", [2]="Horde", [3]="Alliance", [8]="neutral",
     [4]="fight", [14]="fight", [15]="Alliance", [13]="Horde",
     [9]="fight", [12]="fight", [11]="Alliance", [10]="Horde",
 }
@@ -138,48 +143,151 @@ for i,n in ipairs(P.nodes.AV) do
     for _,name in ipairs(P.translations and P.translations[n.name] or {}) do valley[name]=i end
 end
 local darkPOI = { 8773, 8772, 8768, 8771 }
+local darkAliases = {}
+for i,node in ipairs(P.nodes.DS) do
+    local aliases={node.name}
+    for _,name in ipairs(P.translations and P.translations[node.name] or {}) do
+        if name~=node.name then aliases[#aliases+1]=name end
+    end
+    darkAliases[i]=aliases
+end
+
+-- These POIs and the two rows of widget 7860 are independent. A missing
+-- map API must not hide a readable flag carrier, or vice versa.
+local function darkSite(index)
+    local info=read(C_AreaPoiInfo and C_AreaPoiInfo.GetAreaPOIInfo,worldMap.DS,darkPOI[index])
+    if type(info)=="table" then return info end
+end
+local function siteName(info)
+    local name=info and info.name
+    if readable(name) and type(name)=="string" and name~="" then return name end
+end
+
+-- Zone names can be localized independently of the addon's language. Use
+-- only exact matches. If none is available, compare live player and POI
+-- coordinates in yards. Never measure the decorative map in this addon.
+local function position(v)
+    if not readable(v) or type(v)~="table" then return end
+    local x,y=v.x,v.y
+    if not readable(x) or not readable(y) then return end
+    if x==nil and y==nil and type(v.GetXY)=="function" then x,y=v:GetXY() end
+    if readable(x) and readable(y) and type(x)=="number" and type(y)=="number"
+        and x>0 and x<1 and y>0 and y<1 then return x,y end
+end
+local function darkLocal()
+    local a,b=read(GetSubZoneText),read(GetMinimapZoneText)
+    local matched,sites=nil,{}
+    for i,aliases in ipairs(darkAliases) do
+        if darkPOI[i] then sites[i]=darkSite(i) end
+        local name=siteName(sites[i])
+        local found=name and (name==a or name==b)
+        for _,alias in ipairs(aliases) do
+            if alias==a or alias==b then found=true break end
+        end
+        if found then
+            if matched and matched~=i then return end
+            matched=i
+        end
+    end
+    if matched then return matched end
+    if not C_Map or not C_Map.GetMapWorldSize then return end
+    local map=worldMap.DS
+    local x,y=position(read(C_Map.GetPlayerMapPosition,map,"player"))
+    if not x then return end
+    local w,h=C_Map.GetMapWorldSize(map)
+    if not readable(w) or not readable(h) or type(w)~="number" or type(h)~="number"
+        or not (w>0 and h>0 and w<math.huge and h<math.huge) then return end
+    local nearest,distance,second=nil,math.huge,math.huge
+    for i=1,4 do
+        local px,py=position(sites[i] and sites[i].position)
+        if not px then return end
+        local d=math.sqrt(((x-px)*w)^2+((y-py)*h)^2)
+        if d<distance then nearest,distance,second=i,d,distance
+        elseif d<second then second=d end
+    end
+    -- Treat only a close, unambiguous objective as local. These are UI
+    -- cutoffs in yards, independent of the Nearby meter's sensor range.
+    if distance<=80 and second-distance>=5 then return nearest end
+end
+function P:DarkspearBase()
+    if self.mapCode~="DS" or self:IsPreview() then return end
+    local ok,index=pcall(darkLocal)
+    if ok then return index end
+end
 
 local function observation(data, index, state, id)
     if not (state and index) then return end
     local expiry
     if state == "fight" then
-        local s = read(C_AreaPoiInfo.GetAreaPOISecondsLeft, id)
+        local s = read(C_AreaPoiInfo and C_AreaPoiInfo.GetAreaPOISecondsLeft, id)
         if type(s) == "number" and s > 0 and s <= 600 then expiry = GetTime() + s end
     end
     data[index] = { state = state, expiry = expiry }
 end
 
-local function readDarkspear(data)
-    local rows = read(C_UIWidgetManager and C_UIWidgetManager.GetDoubleStateIconRowVisualizationInfo, 7860)
-    if not rows or not readable(rows.leftIcons) or not readable(rows.rightIcons) then return end
-    for index, id in ipairs(darkPOI) do
-        local info = read(C_AreaPoiInfo.GetAreaPOIInfo, worldMap.DS, id)
-        local name = info and info.name
-        if readable(name) and type(name) == "string" and name ~= "" then
-            -- Match the localized POI name on *both* sides. Ignore the flag icon.
-            local function match(icons)
-                for _,v in ipairs(icons) do
-                    if readable(v) and readable(v.state2Tooltip) and type(v.state2Tooltip) == "string"
-                        and v.state2Tooltip:find(name, 1, true) and readable(v.iconState) then
-                        return v.iconState
-                    end
-                end
-            end
-            local a, h = match(rows.leftIcons), match(rows.rightIcons)
-            local state
-            if (a == 1 and h == 0) or (h == 1 and a == 0) then state = "fight"
-            elseif a == 2 and h == 0 then state = "Alliance"
-            elseif h == 2 and a == 0 then state = "Horde"
-            elseif a == 0 and h == 0 then state = "neutral" end
-            observation(data, index, state, id)
+local function iconSite(tooltip,names)
+    if tooltip=="" then return 5 end -- Only the flag lacks a second-state tooltip.
+    local found
+    for i=1,#darkPOI do
+        local match=names[i] and tooltip:find(names[i],1,true)
+        for _,alias in ipairs(darkAliases[i]) do
+            if tooltip:find(alias,1,true) then match=true break end
+        end
+        if match then
+            if found and found~=i then return end
+            found=i
         end
     end
+    return found
+end
+local function iconStates(icons,names)
+    local states={}
+    if not readable(icons) or type(icons)~="table" then return states end
+    for _,icon in ipairs(icons) do
+        if readable(icon) and type(icon)=="table" then
+            local tip,state=icon.state2Tooltip,icon.iconState
+            if readable(tip) and type(tip)=="string" then
+                local i=iconSite(tip,names)
+                if i then
+                    -- Duplicate or malformed entries cannot confirm possession.
+                    if states[i]~=nil or not readable(state) or type(state)~="number" then states[i]=false
+                    else states[i]=state end
+                end
+            end
+        end
+    end
+    return states
+end
+local function readDarkspear(data)
+    local rows = read(C_UIWidgetManager and C_UIWidgetManager.GetDoubleStateIconRowVisualizationInfo,7860)
+    if type(rows)~="table" or not readable(rows.shownState) or rows.shownState~=nil and rows.shownState~=1 then return end
+    local names={}
+    for i=1,#darkPOI do names[i]=siteName(darkSite(i)) end
+    local left,right=iconStates(rows.leftIcons,names),iconStates(rows.rightIcons,names)
+    for index,id in ipairs(darkPOI) do
+        local a,h=left[index],right[index]
+        local state
+        if (a==1 and h==0) or (h==1 and a==0) then state="fight"
+        elseif a==2 and h==0 then state="Alliance"
+        elseif h==2 and a==0 then state="Horde"
+        elseif a==0 and h==0 then state="neutral" end
+        observation(data,index,state,id)
+    end
+    if left[5]==1 and right[5]==0 then observation(data,5,"Alliance")
+    elseif left[5]==0 and right[5]==1 then observation(data,5,"Horde")
+    elseif left[5]==0 and right[5]==0 then observation(data,5,"neutral") end
 end
 
 local function scan(map)
     local data, mapID = {}, worldMap[map]
-    if not mapID or not C_AreaPoiInfo then return data end
+    if not mapID then return data end
     if map == "DS" then readDarkspear(data) return data end
+    if not C_AreaPoiInfo then return data end
+    if map=="AB" then
+        local current=arathiMaps[read(instanceID)]
+        if not current then current=read(C_Map and C_Map.GetBestMapForUnit,"player") end
+        if current==837 or current==93 or current==1383 then mapID=current end
+    end
     for _,id in ipairs(read(C_AreaPoiInfo.GetAreaPOIForMap, mapID) or {}) do
         if readable(id) then
             local info = read(C_AreaPoiInfo.GetAreaPOIInfo, mapID, id)
@@ -199,9 +307,15 @@ local function scan(map)
     return data
 end
 
-function P:Control(index)
+function P:ObjectiveOwner(index)
     local map = self:CurrentMap()
-    if self:IsPreview() then return (preview[map] and preview[map][index]) or "unknown" end
+    if self:IsPreview() then
+        local state=preview[map] and preview[map][index]
+        if state=="enemy" or state=="allied" then
+            return (state=="allied")==self.horde and "Horde" or "Alliance"
+        end
+        return state or "unknown"
+    end
     if not worldMap[map] or map ~= self.mapCode then return "unknown" end
     if dirty or pointMap ~= map then
         local ok, data = pcall(scan, map)
@@ -209,13 +323,19 @@ function P:Control(index)
     end
     local record = points[index]
     if not record then return "unknown" end
-    local state = record.state
+    local left = record.expiry and math.ceil(record.expiry - GetTime())
+    return record.state, (left and left > 0) and left or nil
+end
+function P:Control(index)
+    local state,left=self:ObjectiveOwner(index)
     if state == "Alliance" or state == "Horde" then
         if not knownTeam() then return "unknown" end
         return ((state == "Horde") == self.horde) and "allied" or "enemy"
     end
-    local left = record.expiry and math.ceil(record.expiry - GetTime())
-    return state, (left and left > 0) and left or nil
+    return state,left
+end
+function P:DarkspearCarrying()
+    return self.mapCode=="DS" and not self:IsPreview() and self:Control(5)=="allied"
 end
 
 -- Index by flag owner. A carrier's faction is the opposite of its flag.
@@ -326,6 +446,7 @@ local actions = {
     enemy = { "attack" }, neutral = { "attack" },
     AV = { "inc", "help", "clear", "attack", "defend" },
     WSG = { "push", "guard" }, mid = { "hold", "mid", "cap" },
+    deposit = { "hold", "cap" }, take = { "mid" },
 }
 
 function P:Actions(index)
@@ -333,7 +454,10 @@ function P:Actions(index)
     if map == "WSG" then return actions.WSG end
     if not self.nodes[map] or not self.nodes[map][index] then return {} end
     if map == "AV" then return actions.AV end
-    if map == "DS" and index == 5 then return actions.mid end
+    if map == "DS" and index == 5 then
+        if self:IsPreview() then return actions.mid end
+        return self:DarkspearCarrying() and actions.deposit or actions.take
+    end
     -- With no reliable ownership observation, leave the decision to the caller.
     return actions[self:Control(index)] or actions.fight
 end
@@ -526,14 +650,16 @@ function P:InitCalls()
     local system = { CHAT_MSG_BG_SYSTEM_ALLIANCE=true, CHAT_MSG_BG_SYSTEM_HORDE=true, CHAT_MSG_BG_SYSTEM_NEUTRAL=true }
     for event in pairs(system) do pcall(frame.RegisterEvent, frame, event) end
     for _,event in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_LEAVING_WORLD", "PVP_MATCH_ACTIVE",
-        "PVP_MATCH_COMPLETE", "AREA_POIS_UPDATED", "UPDATE_UI_WIDGET" }) do
+        "PVP_MATCH_COMPLETE", "AREA_POIS_UPDATED", "UPDATE_UI_WIDGET", "UPDATE_ALL_UI_WIDGETS",
+        "PVP_MATCH_STATE_CHANGED", "LOADING_SCREEN_DISABLED" }) do
         pcall(frame.RegisterEvent, frame, event)
     end
     frame:SetScript("OnEvent", function(_, event, value)
         if system[event] then
             if P.mapCode ~= "WSG" then return end
             flagUpdate(value)
-        elseif event == "AREA_POIS_UPDATED" then
+        elseif event=="AREA_POIS_UPDATED" or event=="UPDATE_ALL_UI_WIDGETS"
+            or event=="PVP_MATCH_STATE_CHANGED" or event=="LOADING_SCREEN_DISABLED" then
             if not worldMap[P.mapCode] then return end
             dirty = true
         elseif event == "UPDATE_UI_WIDGET" then

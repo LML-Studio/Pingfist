@@ -41,6 +41,7 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit
       - run: npm run build && npm run check && npm test
       - run: node storyboard/build.cjs --web && node tests/storyboard.cjs --web
+      - run: node tests/plays.cjs
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:

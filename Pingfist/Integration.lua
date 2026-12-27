@@ -241,6 +241,10 @@ local function command(text)
     elseif cmd == "guide" or cmd == "news" then P:ShowGuide(cmd=="guide",true)
     elseif cmd == "stats" then
         if extra == "demo" then P:DemoReport() else P:ShowLobby() end
+    elseif cmd == "coverage" and P.KillCoverage then
+        local s=P:KillCoverage()
+        P:Print(("K.O.  %s  /  %s  •  Events %s  •  Score %s  •  Stats %s  •  HUD %s  •  FX %s  •  Masked %s")
+            :format(s.map or "N/A",s.phase or "?",s.events or "?",s.card or "?",s.stat or "?",s.total or "?",s.effects or "?",s.reasons or "?"))
     elseif cmd == "range" then
         local title,detail=P:PressureText()
         P:Print(title.."    /    "..detail)
@@ -255,7 +259,7 @@ local function command(text)
     elseif cmd == "test" and (extra == "" or extra == "ab" or extra == "wsg" or extra == "ds" or extra == "av") then
         P:Preview(extra == "" and "AB" or extra:upper())
     else
-        P:Print(slash .. "  config | alert | messages | stats [demo] | index | pickups | opening | mix | guide | news | range | lock | unlock | reset | icon | ko | test [AB, WSG, DS, AV]")
+        P:Print(slash .. "  config | alert | messages | stats [demo] | index | pickups | opening | mix | guide | news | range | coverage | lock | unlock | reset | icon | ko | test [AB, WSG, DS, AV]")
     end
 end
 

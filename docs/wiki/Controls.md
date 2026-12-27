@@ -1,6 +1,6 @@
 # Controls and chat
 
-**Check the mode before the message.** PRACTICE / NO CHAT keeps the result inside Pingfist. Closing the board or entering a supported battleground ends the rehearsal. Recheck the mode before every test. In a match, **RETURN TO LIVE MAP** in settings also ends practice. A live click can reach real chat. During preparation use only the opening, and confirm the match has started before making ordinary calls. A readable preparation phase takes priority over an expired timer. [Timing checks](https://github.com/LML-Studio/Pingfist/issues/12)
+**Check the mode before the message.** PRACTICE / NO CHAT keeps the result inside Pingfist. Closing the board or entering a supported battleground ends the rehearsal. Recheck the mode before every test. In a match, **RETURN TO LIVE MAP** in settings also ends practice. A live click can reach real chat. During preparation right-click the plan to edit or left-click to send it, and confirm the match has started before making ordinary calls. A readable preparation phase takes priority over an expired timer. [Timing checks](https://github.com/LML-Studio/Pingfist/issues/12)
 
 ## Three ways in
 
@@ -26,6 +26,7 @@ A brief banner names the teammate and repeats the requested call. It fades after
 | `/pingfist alert` | Preview a team banner locally on the open, locked HUD |
 | `/pingfist messages` | Edit a call with a sample preview |
 | `/pingfist index` | Select a site without a message. Click the title for the same view. |
+| `/pingfist coverage` | Show private match counters for personal K.O. diagnosis |
 | `/pingfist opening` | Read or edit a plan for this map and faction |
 | `/pingfist pickups` | Enter a local note, or review sieges in Alterac |
 | `/pingfist mix` | [Preview effects, mute a sound or change a group level](Arcade-and-Layout.md) |

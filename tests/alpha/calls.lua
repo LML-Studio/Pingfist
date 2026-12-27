@@ -33,6 +33,7 @@ C_AreaPoiInfo = {
     end,
     GetAreaPOISecondsLeft=function() return 27 end
 }
+local flagLeft,flagRight,duplicate
 C_UIWidgetManager = {
     GetDoubleStateIconRowVisualizationInfo=function(widget)
         assert(widget==7860)
@@ -43,7 +44,11 @@ C_UIWidgetManager = {
             end
             return items
         end
-        return {leftIcons=icons(1,2,0,0),rightIcons=icons(0,0,0,2)}
+        local left,right=icons(1,2,0,0),icons(0,0,0,2)
+        if flagLeft then table.insert(left,3,{iconState=flagLeft,state2Tooltip=""}) end
+        if flagRight then table.insert(right,1,{iconState=flagRight,state2Tooltip=""}) end
+        if duplicate then table.insert(right,{iconState=1,state2Tooltip=""}) end
+        return {leftIcons=left,rightIcons=right}
     end
 }
 local function send(msg,channel)
@@ -178,7 +183,12 @@ local function poi(icon,ix,expect,remain)
 end
 real="AB"
 poi(35,5,"allied")
+assert(P:ObjectiveOwner(5)=="Horde")
 poi(33,5,"enemy")
+assert(P:ObjectiveOwner(5)=="Alliance")
+P.teamKnown=false
+assert(P:Control(5)=="unknown" and P:ObjectiveOwner(5)=="Alliance")
+P.teamKnown=true
 blocked("inc",5,1)
 poi(32,5,"fight",27)
 wait(1)
@@ -188,7 +198,22 @@ assert(P:Control(5)=="fight" and select(2,P:Control(5))==nil)
 poi(31,5,"neutral")
 poi(secret,5,"unknown")
 poi(forbidden,5,"unknown")
+local getPOIs=C_AreaPoiInfo.GetAreaPOIForMap
+for id,mapID in pairs({[529]=1461,[1681]=837,[2107]=93,[2177]=1383}) do
+    function GetInstanceInfo() return "Arathi Basin","pvp",nil,nil,nil,nil,nil,id end
+    function C_AreaPoiInfo.GetAreaPOIForMap(map) assert(map==mapID) return {1} end
+    poi(18,4,"enemy")
+    poi(25,2,"allied")
+    poi(28,3,"enemy")
+    poi(40,1,"allied")
+end
+GetInstanceInfo=nil
+C_AreaPoiInfo.GetAreaPOIForMap=getPOIs
 switch("AV")
+poi(11,6,"enemy")
+assert(P:ObjectiveOwner(6)=="Alliance")
+poi(10,6,"allied")
+assert(P:ObjectiveOwner(6)=="Horde")
 poi(12,6,"fight",27)
 testCall("Defend Frostwolf Relief Hut!", "INSTANCE_CHAT", "defend",17)
 testCall("Attack Vanndar!", "INSTANCE_CHAT", "attack",20)
@@ -198,10 +223,39 @@ event("UPDATE_UI_WIDGET",forbidden)
 event("UPDATE_UI_WIDGET",{widgetID=7860})
 assert(P:Control(1)=="enemy" and P:Control(2)=="allied")
 assert(P:Control(3)=="fight" and P:Control(4)=="neutral")
+assert(not P:DarkspearCarrying() and #P:Actions(5)==1)
+blocked("hold",5)
+blocked("cap",5)
 testCall("Take mid! Secure the next flag!", "INSTANCE_CHAT", "mid",5)
 blocked("cap",3)
 blocked("inc",5,2)
+flagLeft,flagRight=0,1
+event("UPDATE_UI_WIDGET",{widgetID=7860})
+assert(P:DarkspearCarrying() and #P:Actions(5)==2)
+assert(P:ObjectiveOwner(5)=="Horde")
+blocked("mid",5)
 testCall("CAP NOW! Take the next flag!", "INSTANCE_CHAT", "cap",5)
+wait(6)
+-- A dropped flag can beat its notification. Read it again at dispatch.
+flagRight=0
+blocked("cap",5)
+blocked("hold",5)
+budget(2,0)
+for _,pair in ipairs({{1,1},{0,secret},{0,2},{1,0},{0,1,true}}) do
+    flagLeft,flagRight,duplicate=unpack(pair)
+    event("UPDATE_ALL_UI_WIDGETS")
+    assert(not P:DarkspearCarrying() and #P:Actions(5)==1)
+    blocked("cap",5)
+end
+P.horde=false
+flagLeft,flagRight,duplicate=1,0,false
+local mapAPI=C_AreaPoiInfo
+C_AreaPoiInfo=nil
+event("UPDATE_UI_WIDGET",{widgetID=7860})
+assert(P:DarkspearCarrying() and P:ObjectiveOwner(5)=="Alliance")
+testCall("HOLD! Do not cap yet!", "INSTANCE_CHAT", "hold",5)
+C_AreaPoiInfo=mapAPI
+P.horde=true
 wait(6)
 switch("WSG")
 local function flags(msg)
