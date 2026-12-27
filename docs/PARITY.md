@@ -1,6 +1,6 @@
 # Pingfist storyboard audit
 
-**Alpha.10 update** · The tables below preserve the original comparison. The [current field guide](wiki/Battlegrounds.md) covers the site index, pickup notes, score details, two timed Warsong observations and Heading mode. Mouse hints live on hover. The portrait and action strip now lead into the map. Arathi uses named local zones with an explicit pin and fallback, while [team alerts](wiki/Controls.md) have a separate live delivery check.
+**Alpha.11 update** · The tables below preserve the original comparison. The [current field guide](wiki/Battlegrounds.md) covers the site index, pickup notes, score details, two timed Warsong observations and Heading mode. Mouse hints live on hover. The portrait and action strip now lead into the map. Arathi uses named local zones with an explicit pin and fallback, while [team alerts](wiki/Controls.md) have a separate live delivery check.
 
 **Current status** · Use the [current review register](V1-REVIEW.md) for changes, offline evidence and remaining checks across all 35 original reports. Each outstanding check has an owner. Compare the latest [battleground controls](wiki/Battlegrounds.md) and [audio options](wiki/Arcade-and-Layout.md) with the [field checklist](PLAYTEST.md).
 
@@ -23,10 +23,11 @@ The alpha.4 tests checked that a ticket and summary were present. They could pas
 | Reference behavior | Implemented in alpha.5 | Difference to review |
 | --- | --- | --- |
 | Single and four-ticket layouts | [One clock](media/alpha/LobbySolo.png), four independent waits and averages, ticket selection and mini clock, invitation handoff | Real queues are read-only. The demo owns ticket removal, simulated invitation and result entry. Check localized names, suspended and unknown slots. |
-| Overview | Win ring, per-map split bars and filters, session summary, 12 results, four metrics, pinned result, previous period and progress strip | [Fresh profile](media/alpha/LobbyFresh.png) uses only observed data. Totals from alpha.4 survive. No invented rows. |
-| [Session](media/alpha/LobbySession.png) | Per-map counters, draws, honor per hour, streak, coverage, latest six rows with scrolling and confirmation to reset | Current UI session starts at login or reload. Totals outlive the 256-row session buffer until reset. |
+| Overview | Win ring, per-map split bars and filters, session summary, 12 results, five metrics, pinned result, previous period and progress strip | [Forever](media/alpha/LobbyCharacter.png) shows character totals where available. [A fresh log](media/alpha/LobbyFresh.png) contains no invented rows. Earlier local totals survive. |
+| [Session](media/alpha/LobbySession.png) | Per-map counters, draws, honor per hour, streak, coverage, latest six rows with scrolling and confirmation to reset | A login starts a new session. A UI reload can restore the saved session. [History](media/alpha/LobbyHistory.png) keeps up to 64 rows per map. Totals outlive the 256-row session buffer until reset. |
 | [Records](media/alpha/LobbyRecords.png) | Four portrait cards with maximum kills, finite and overall ratios, deathless record, best streak and honor | Unobserved measures stay unavailable. Old best ratios may have no source pair. |
 | [Reputations](media/alpha/LobbyRep.png) | Progress and three projections from up to 20 local results per map. Interactive win rate and game mix. | Needs a readable standing change and matching faction. Verify late bonuses, missing values and the cap. |
+| [PvP Rank](media/alpha/LobbyRank.png) | Level, points, cap, measured samples and scenario estimates by map | Native client view. Tildes indicate provisional rewards. Alterac requires measured gains. [Check real readings](https://github.com/LML-Studio/Pingfist/issues/5). |
 | [Interactive study](media/alpha/LobbyLog.png) | Both faction profiles, disposable results, reduced motion, minimize and restore with draft, private practice data | The client uses English labels, its own font metrics and the player's faction. Escape follows native window dismissal. Mouse controls the tabs. Check text, shape, contrast, scale and movement against the study. |
 
 [Ledger logic](../Pingfist/Ledger.lua) · [Report layout](../Pingfist/Dashboard.lua) · [Queue test cases](../tests/alpha/dashboard.lua) · [Ledger test cases](../tests/alpha/ledger.lua)

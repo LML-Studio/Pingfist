@@ -47,7 +47,7 @@ for _,map in ipairs(P.order) do
     end
 end
 SlashCmdList.PINGFIST("stats demo")
-for _,id in ipairs({"session","best","rep","board"}) do ui.press(P.lobby.tabs[id]) advance(.6) end
+for _,id in ipairs({"session","best","rep","rank","board"}) do ui.press(P.lobby.tabs[id]) advance(.6) end
 P.lobby:Hide()
 SlashCmdList.PINGFIST("messages")
 assert(P.messages:IsVisible() and P.messages.locale==selected)

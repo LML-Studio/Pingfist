@@ -233,16 +233,15 @@ end
 -- One compact, account-wide introduction. Opening a guide never sends a call.
 -- Keep exactly three release highlights. The tutorial is independent of them.
 P.RegisterTranslations{
-    ["Clean HUD"]={"Interface","Panel PvP","Панель","Anzeige","界面","인터페이스"},
-    ["Target above the map. More room."]={"Cible visible au-dessus de la carte.","Objetivo encima del mapa.","Цель над картой.","Ziel über der Karte.","目标显示在地图上方。","지도 위에서 목표 확인."},
-    ["See calls from Pingfist allies."]={"Vois les appels de tes alliés Pingfist.","Avisos de aliados con Pingfist.","Сигналы союзников с Pingfist.","Rufe von Pingfist-Verbündeten.","显示队友的 Pingfist 呼叫。","아군 Pingfist 알림 표시."},
+    ["See wins and objectives by map."]={"Victoires et objectifs par carte.","Victorias y objetivos por mapa.","Победы и цели по картам.","Siege und Ziele je Schlachtfeld.","按地图查看胜场和目标。","전장별 승리와 목표를 확인하세요."},
+    ["Plan your next rank."]={"Prépare ton prochain rang.","Planea tu próximo rango.","Планируй следующий ранг.","Plane deinen nächsten Rang.","规划下一个军衔。","다음 계급까지 계획하세요."},
+    ["Review past scorecards."]={"Revois tes anciens matchs.","Revisa tus partidas anteriores.","Смотри прошлые результаты.","Frühere Spiele ansehen.","回顾过往战绩。","지난 전적을 살펴보세요."},
     ["Arathi"]={"Arathi","Arathi","Арати","Arathi","阿拉希","아라시"},
-    ["Follow the base or pick your own."]={"Suis la base locale ou choisis-la.","Sigue tu base o elige otra.","Своя база или выбор на карте.","Basis folgen oder selbst wählen.","跟随当地据点或自行选择。","현재 거점을 따르거나 직접 선택."},
 }
 local highlights={
-    {"Moves",1,"Team alerts","See calls from Pingfist allies."},
-    {"Sites",0,"Arathi","Follow the base or pick your own."},
-    {"Moves",2,"Clean HUD","Target above the map. More room."},
+    {"DashGlyphs",0,"Forever","See wins and objectives by map."},
+    {"DashGlyphs",2,"PvP RANK","Plan your next rank."},
+    {"DashGlyphs",1,"History","Review past scorecards."},
 }
 local function mark(f)
     f.check.glyph:SetShown(f.suppress)

@@ -29,19 +29,19 @@ The diagram describes the decision boundaries. A request can still be rejected b
 | [Core](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Core.lua) | Shared controls, fonts, safe reads, settings and media playback |
 | [Calls](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Calls.lua) | 48 anchors, ownership, flag observations, composition, budget and dispatch |
 | [Messages](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Messages.lua) | Validated templates, drafts, character and language preferences. Only Calls can request chat. |
-| [Ledger](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Ledger.lua) | Per-character outcomes, late scorecard updates, session totals, records and reputation projections |
-| [Signals](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Signals.lua) | Queue tickets, match state, reputation, contact sampling and personal outcomes |
+| [Ledger](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Ledger.lua) | Per-character outcomes, late scorecard updates, session checkpoints, record corrections and reputation projections |
+| [Signals](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Signals.lua) | Queue tickets, match state, reputation, PvP rank readings and forecasts, contact sampling and personal outcomes |
 | [Readings](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Readings.lua) | Local pressure breakdown and conditional score details |
 | [Effects](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Effects.lua) | Local K.O., test mode, portrait reaction, placement and timing |
 | [Field](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Field.lua) | Named selection, siege index, private pickup notes, briefing, layout and opt-in shortcuts |
 | [Board](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Board.lua) | Tactical scene, input, picker, fold and restore |
-| [Dashboard](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Dashboard.lua) | Four report views, ticket selection, mini clock, independent drag and size, isolated demo and motion |
+| [Dashboard](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Dashboard.lua) | Five report views, ticket selection, mini clock, independent drag and size, isolated demo and motion |
 | [Panels](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Panels.lua) | Settings, lobby, tutorial and update highlights |
 | [Integration](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Integration.lua) | One minimap launcher, recovery commands and native Settings |
 | [Alerts](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Alerts.lua) | Optional team channel checks, payload validation and transient alerts |
 | [Main](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Main.lua) | Initialization and synchronization between surfaces |
 
-**Persistent scope** · `PingfistWelcomeDB` stores account-wide guide state. `PingfistDB` stores character preferences, anchors, aggregate results and the last 64 detailed results for each supported map. The current session keeps at most 256 rows in memory. [Data coverage](Queue.md). Character greeting text is read for display. Temporary queues, cooldowns and recent-victim deduplication stay in memory. Inputs from restricted APIs can be absent. Use the [pressure interpretation guide](Nearby-Pressure.md).
+**Persistent scope** · `PingfistWelcomeDB` stores account-wide guide state. `PingfistDB` stores character preferences, anchors, aggregate results and the last 64 detailed results for each supported map. Session checkpoints retain up to 256 rows for a confirmed UI reload. A new login starts a fresh session. Forever counters are read separately and never imported into the ledger. [Data coverage](Queue.md). Character greeting text is read for display. Temporary queues, cooldowns and recent-victim deduplication stay in memory. Inputs from restricted APIs can be absent. Use the [pressure interpretation guide](Nearby-Pressure.md).
 
 ## Browser architecture
 

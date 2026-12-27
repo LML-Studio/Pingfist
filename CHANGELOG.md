@@ -2,6 +2,16 @@
 
 ## Native alpha · WoW Forever
 
+### 0.1.0-alpha.11 · Character stats and PvP rank
+
+- Compare **Forever** wins, losses and objectives across four battlegrounds with the local log. Draws count as losses. Missing data stays unknown. The two sources never count the same battle twice.
+- Open [PvP Rank](docs/wiki/Queue.md) to check progress, the weekly cap when available and matches to the next rank. Estimates identify measured and provisional gains. Alterac Valley requires observed gains.
+- Inspect previous results under Session. A UI reload can restore a session saved by this version. A new login starts a new session. The first upgrade cannot recover an earlier in-memory session.
+- Fixed forecasts that could fall short of Exalted, omitted partial K.O. and death counts, and missed results when the team reading disappeared at the end of a match. Late score changes update a single record.
+- Upgrade from alpha.10 with `/reload` outside combat. Verify native readings against your character with the [field checklist](docs/PLAYTEST.md).
+
+### Previous builds
+
 - **0.1.0-alpha.10 · Handle revision** · The open map now matches the [folded tab](docs/media/alpha/Rails.png). Both point left on the right side of the screen and right on the left. The fold destination, click area and saved positions stay the same.
 
 - **0.1.0-alpha.10** · The portrait, nearby meter, K.O. multiplier and action strip now sit above all four maps. Check the Arathi target, pin a different base or follow a recognized subzone. Losing the reading cancels a pending automatic call.
