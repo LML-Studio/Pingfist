@@ -4,6 +4,8 @@
 
 ![Three simulated readings showing disabled plates, separate counts, then a shared range](../media/alpha/Pressure.png)
 
+During preparation the meter can already sample group members. An unreadable result is possible until the gates open. Direct distance requires readable observations. A shorter estimate cannot establish 80-yard coverage. Darkspear base selection uses separate position data.
+
 | Display | What you can conclude |
 | --- | --- |
 | **Enable enemy plates** | Enemy nameplates are off. Enable them in the client if you want an estimate. Pingfist leaves your settings alone. |

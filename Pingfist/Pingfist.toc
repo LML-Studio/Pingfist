@@ -4,7 +4,7 @@
 ## Notes: Tactical battleground calls, personal K.O. effects and queue stats. /pingfist
 ## Notes-frFR: Appels tactiques, K.O. personnel et statistiques des files PvP. /pingfist
 ## Author: LML Studio
-## Version: 0.1.0-alpha.11
+## Version: 0.1.0-alpha.12
 ## IconTexture: Interface\AddOns\Pingfist\Media\Logo.tga
 ## SavedVariables: PingfistWelcomeDB
 ## SavedVariablesPerCharacter: PingfistDB

@@ -265,3 +265,134 @@ assert(not P:Audio("KO",true) and not P.voiceHandle)
 PlaySoundFile=play
 assert(#ui.sends==0 and P:GetSession().kills==2)
 print("PASS 13 cues, soft levels, priorities, muted and missing audio, #27, reduced motion, placement and duplicate rejection")
+
+-- Only a readable self pickup starts an estimated respawn. A hidden HUD
+-- retains deadlines, never timers. Death and interruption do not affect spawns.
+local function gain(id,key)
+    fire("UNIT_AURA","player",{addedAuras={{spellId=id,auraInstanceID=key}}})
+end
+gain(1286304,1)
+assert(not P.personalPickups.code and not P.personalPickups:IsShown())
+local phase=2
+C_PvP.GetActiveMatchState=function() return phase end
+function GetInstanceInfo() return "Darkspear Islands","pvp",nil,nil,nil,nil,nil,2997 end
+live=true
+fire("PLAYER_ENTERING_WORLD")
+gain(1286304,1)
+local f=P.personalPickups
+local rage,regen=f.slots[1],f.slots[2]
+assert(P.mapCode=="DS" and not f.code and not rage.ends and not f:IsShown())
+phase=3
+fire("PVP_MATCH_ACTIVE")
+assert(f.code=="DS" and f.events.UNIT_AURA)
+local event={addedAuras={{spellId=1286304,auraInstanceID=21}}}
+fire("UNIT_AURA","target",event)
+fire("UNIT_AURA",secret,event)
+fire("UNIT_AURA","player",secret)
+fire("UNIT_AURA","player",{addedAuras=secret})
+gain(20554,1) -- Troll racial
+gain(11359,2) -- potion
+gain(secret,3)
+gain(1286304,secret)
+fire("UNIT_AURA","player",{addedAuras={{spellId=1286304,auraInstanceID=6,duration=60,expirationTime=GetTime()-1}}})
+fire("UNIT_AURA","player",{addedAuras={{spellId=1286304,auraInstanceID=7,duration=60,expirationTime=GetTime()+90}}})
+fire("UNIT_AURA","player",{addedAuras={{spellId=1286304,auraInstanceID=8,duration=secret,expirationTime=GetTime()-1}}})
+fire("UNIT_AURA","player",{addedAuras={{spellId=1286304,auraInstanceID=9,duration=-1,expirationTime=secret}}})
+fire("UNIT_AURA","player",{addedAuras={{spellId=1286304,auraInstanceID=10,duration=secret,expirationTime=GetTime()+200}}})
+assert(not f.clock and not rage.ends,"Partial data must still respect readable timing limits")
+local private={}
+canaccesstable=function(t) return t~=private end
+fire("UNIT_AURA","player",{addedAuras={private,secret}})
+canaccesstable=nil
+C_Secrets={ShouldSpellAuraBeSecret=function() return true end}
+gain(1286304,20)
+C_Secrets=nil
+assert(not f.clock and not rage.ends and not regen.ends and not f:IsVisible())
+local frames=#ui.frames
+local at=GetTime()
+fire("UNIT_AURA","player",event)
+assert(f:IsVisible() and not f.mouse and not rage.mouse)
+assert(rage.value.text=="~2:00" and rage.ends==at+120 and not regen:IsShown())
+local firstClock=f.clock
+for _=1,128 do
+    fire("UNIT_AURA","party1",event)
+    fire("UNIT_AURA","player",{updatedAuraInstanceIDs={99}})
+    fire("UNIT_AURA","player",event)
+end
+assert(f.clock==firstClock and not firstClock.off)
+advance(7)
+fire("UNIT_AURA","player",event)
+assert(rage.value.text=="~1:53" and rage.ends==at+120)
+gain(1286344,22)
+assert(regen.value.text=="~0:30" and regen:IsShown() and rage:IsShown())
+fire("UNIT_AURA","player",{removedAuraInstanceIDs={22}})
+advance(1)
+assert(regen.value.text=="~0:29")
+P:Collapse(true)
+assert(not f.clock and not f:IsVisible())
+advance(18)
+P:Collapse(false)
+assert(rage.value.text=="~1:34" and regen.value.text=="~0:11")
+P:Preview("AB")
+advance(1)
+assert(not f.clock and not f:IsVisible())
+gain(1286304,85)
+P.demo=nil
+P:OnSignals()
+assert(f:IsVisible() and f.clock and rage.ends==at+120)
+advance(10)
+assert(rage.value.text=="~1:23" and not regen:IsVisible())
+local gained=GetTime()
+C_UnitAuras={
+    GetPlayerAuraBySpellID=function(id)
+        if id==24379 then return {spellId=id,auraInstanceID=23,duration=10,expirationTime=gained+10} end
+        if id==23505 then error("restricted aura") end
+        return secret
+    end,
+    GetAuraDataByAuraInstanceID=function(unit,key)
+        assert(unit=="player" and key==23)
+        return {spellId=24379,auraInstanceID=23,duration=10,expirationTime=gained+15}
+    end,
+}
+advance(4)
+fire("PLAYER_REGEN_ENABLED")
+assert(regen.value.text=="~0:26" and regen.ends==gained+30)
+fire("UNIT_AURA","player",{isFullUpdate=true})
+assert(regen.ends==gained+30 and rage.ends==at+120)
+advance(1)
+fire("UNIT_AURA","player",{updatedAuraInstanceIDs={secret,23}})
+assert(regen.ends==gained+35 and regen.value.text=="~0:30")
+advance(120)
+assert(not f.clock and not f:IsVisible())
+for _,id in ipairs({23505,24378,23493}) do
+    gain(id,id)
+    assert((id==23493 and regen or rage).start==GetTime())
+    advance(2)
+end
+assert(#ui.frames==frames and f.clock)
+fire("PVP_MATCH_COMPLETE",1)
+assert(not f.code and not f.clock and not f.events.UNIT_AURA and not rage.ends and not regen.ends)
+fire("PLAYER_ENTERING_WORLD")
+gain(1286304,31)
+assert(f.clock)
+fire("PLAYER_LEAVING_WORLD")
+assert(not f.code and not f.clock and not f.events.UNIT_AURA and not f:IsShown())
+phase=secret
+fire("PLAYER_ENTERING_WORLD")
+gain(1286304,41)
+assert(P.phase==0 and not f.code and not f.clock and not rage.ends)
+phase=3
+fire("PVP_MATCH_STATE_CHANGED")
+gain(1286304,42)
+local deadline=rage.ends
+assert(deadline and f.clock)
+phase=secret
+advance(1.1)
+gain(1286344,43)
+assert(P.phase==0 and not f.clock and not f:IsVisible() and not regen.ends)
+phase=3
+fire("PVP_MATCH_STATE_CHANGED")
+assert(f.clock and rage.ends==deadline and not regen.ends)
+fire("PLAYER_LEAVING_WORLD")
+assert(#ui.sends==0)
+print("PASS local PvP rune clocks, hidden fields, interrupted regen, reapplication and match exit")

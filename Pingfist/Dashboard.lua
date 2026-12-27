@@ -247,7 +247,12 @@ local function radar(p,x,y)
     for layer,c in ipairs({pink,"887da2",mint}) do
         local parts={}
         for q=0,3 do
-            local t=art(p,"DashSlices",x+((q<2) and size or 0),y+((q==1 or q==2) and size or 0),size,size)
+            -- Overlap internal edges so independent pixel rounding cannot expose
+            -- the panel at nine o'clock. Keep the outer diameter unchanged.
+            local seam=1
+            local t=art(p,"DashSlices",x+((q<2) and size-seam or 0),y+((q==1 or q==2) and size-seam or 0),size+seam,size+seam)
+            if t.SetSnapToPixelGrid then t:SetSnapToPixelGrid(false) end
+            if t.SetTexelSnappingBias then t:SetTexelSnappingBias(0) end
             t:SetVertexColor(rgb(c))
             parts[q]=t
         end
@@ -264,7 +269,8 @@ local function radar(p,x,y)
             if v>0 then
                 local slot=q*26+v
                 local u,r=slot%12*80/1024,floor(slot/12)*80/1024
-                t:SetTexCoord(u,u+80/1024,r,r+80/1024)
+                local inset=.5/1024
+                t:SetTexCoord(u+inset,u+80/1024-inset,r+inset,r+80/1024-inset)
             end
         end
     end

@@ -33,8 +33,10 @@ P.RegisterTranslations({
     ["Next report tab"]={"Onglet suivant du bilan","Siguiente pestaña del informe","Вкладка отчёта","Nächste Statistikseite","下一页战报","다음 통계 탭"},
     ["Cancel preview"]={"Annuler l’aperçu","Cancelar vista previa","Отмена просмотра","Vorschau abbrechen","取消预览","미리 보기 취소"},
 })
-local owners={allied={"A","Allied","Sky"},enemy={"E","Enemy","Hot"},fight={"!","Fight","Key"},
+local owners={allied={"+","Allied","Plate"},enemy={"-","Enemy","Plate"},fight={"!","Fight","Key"},
     neutral={"o","Neutral","Plate"},unknown={"?","Unknown","Plate"}}
+local factionPaint={Alliance="Sky",Horde="Hot"}
+local factionText={Alliance="72c6ff",Horde="ff777e"}
 local sites={
     -- Short offsets leave space for the existing objective hit boxes.
     AB={{.405,.16},{.395,.71},{.69,.48},{.615,.20},{.58,.71}},
@@ -107,7 +109,8 @@ local function drawIndex(f,code)
             local sign=mark(owner,i)
             local s=t and clock(t) or L(r[2])
             b.tip=code=="WSG" and name or name.."  /  "..L(r[2])..(t and "  "..clock(t) or "")
-            b:Paint(r[3])
+            local faction=P:ObjectiveOwner(i)
+            b:Paint(factionPaint[faction] or r[3],faction)
             local tall=not cols
             local y=42+math.floor((j-1)/(cols and 2 or 1))*h
             at(b,14+(cols and (j-1)%2*164 or 0),y,width,h-1)
@@ -268,6 +271,11 @@ local function buildPanel(h)
     intro.skip=button(intro,179,250,159,36,"Skip",nil,function() f:Hide() end,"Plate",17)
     intro.use=label(intro,"Press Opening to send the plan.",16,297,322,24,16,C.gold)
     f:SetScript("OnHide",function()
+        if not P:IsPreview() then
+            local pane=h.maps and h.maps[f.code]
+            for _,pin in ipairs(pane and pane.pickups or {}) do pin:Hide() end
+            if h.pickTick then h.pickTick:Cancel() h.pickTick=nil end
+        end
         f.page=nil
         clearNote(f)
         P:CancelConfirm()
@@ -294,6 +302,13 @@ end
 local function showPins(pane,code)
     local data=sites[code]
     if not data then return false end
+    -- Manual observations live in the index. Their sample pins remain
+    -- available in practice without filling a live map with question marks.
+    local display=P.db.locked and P:IsPreview()
+    if not display then
+        for _,pin in ipairs(pane.pickups or {}) do pin:Hide() end
+        return false
+    end
     if not pane.pickups then
         pane.pickups={}
         for i,r in ipairs(data) do
@@ -308,11 +323,9 @@ local function showPins(pane,code)
     local active=false
     for i,row in ipairs(data) do
         local b=pane.pickups[i]
-        b:SetShown(P.db.locked)
-        if P.db.locked then
-            renderBadge(b,row,i)
-            active=active or (P.pickups[i] and P.pickups[i].untilTime)
-        end
+        b:Show()
+        renderBadge(b,row,i)
+        active=active or (P.pickups[i] and P.pickups[i].untilTime)
     end
     return active
 end
@@ -333,7 +346,7 @@ local function drawMarks(pane,code)
         end
         local state=owners[s] or owners.unknown
         b.sign:SetText(state[1])
-        b.sign:SetTextColor(P.rgb(s=="allied" and C.ice or s=="enemy" and C.rose or C.gold))
+        b.sign:SetTextColor(P.rgb(factionText[P:ObjectiveOwner(i)] or C.gold))
         b.cursor:SetShown(i==P.chosen)
     end
 end
@@ -365,11 +378,8 @@ function P:RefreshBoardExtras(h,code,pane)
     local prep=readyToPlan()
     if not self.db.locked then f:Hide() end
     if not prep and f.prep and f.page=="plan" then f:Hide() end
-    if prep and not f.prep and self.db.locked then
-        if self.readings then self.readings:Hide() end
-        f.page="plan"
-        f:Show()
-    end
+    -- Preparation exposes the opening action on the HUD. The index and
+    -- its full plan are opt-in and may never obscure the battleground.
     f.prep=prep
     h.index:SetShown(self.db.locked)
     drawMarks(pane,code)
@@ -396,6 +406,8 @@ function P:RefreshBoardExtras(h,code,pane)
     elseif not active and h.pickTick then h.pickTick:Cancel() h.pickTick=nil end
 end
 function P:ForgetFieldNotes()
+    -- A back-to-back match can have the same map code.
+    self.drawn=nil
     if not self.field then return end
     self.field.code=nil
     self:HideBoardExtras(self.board)

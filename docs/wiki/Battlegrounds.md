@@ -6,11 +6,13 @@ Four boards offer **48 selectable positions**. The illustrations below use the l
 
 Click the map title for **Map index**. Choosing a name changes the selection privately. The arrow marks the selected site. **A** means allied, **E** means enemy, **!** is a fight, **o** is neutral and **?** means unknown. On Warsong, the [carrier index](../media/alpha/CarrierNames.png) gives the relative side of each position.
 
-**Opening** shows the plan for this faction. Edit it, save or reset the template, or skip the card. A readable timer can count down during preparation. Only a deliberate activation requests the opening. A clock reaching zero cannot authorize ordinary calls.
+**Opening** shows the plan for this faction. During preparation the map stays visible. Left-click the plan to request one opening or right-click to edit. Editing never requests chat. The index waits for your click. Edit it, save or reset the template, or skip the card. A readable timer can count down during preparation. Only a deliberate activation requests the opening. A clock reaching zero cannot authorize ordinary calls.
 
 [![Arathi opening with no readable starting time](../media/alpha/Opening.png)](Controls.md)
 
-**Pickups** keeps eleven independent notes across the three applicable layouts. Choose one of five Arathi sites and, if known, its type, or use a marked hut on Warsong or Darkspear. Enter 1 to 600 seconds yourself for **Took it** or **Estimate**. A tilde marks an estimate. **Seen ready** records your observation. **Unknown** clears it. Expiry, leaving the map or reloading returns a clock to unknown. No respawn time is assumed.
+**Pickups** keeps eleven independent notes across the three applicable layouts. Choose one of five Arathi sites and, if known, its type, or use a marked hut on Warsong or Darkspear. Enter 1 to 600 seconds yourself for **Took it** or **Estimate**. A tilde marks an estimate. **Seen ready** records your observation. **Unknown** clears it. Expiry, leaving the map or reloading returns a clock to unknown. These manual notes remain available in the index. They are separate from automatic estimates. Practice can still show sample pins.
+
+**Personal pickup estimates.** In an active match a recognized new buff on your character starts a private timer for that type. Berserking starts at approximately two minutes and Regen at approximately thirty seconds. A tilde marks a provisional interval. A clock can survive folding the panel. It cannot establish that the pickup is available, where another player was or what they took. Hidden auras may produce no clock. Compare each interval with a real spawn.
 
 **Score details** opens from the strip under the header. Arathi and Darkspear can show an estimate after four regular score increases per team with all scoring bases accounted for. It assumes unchanged holdings and pace, and no further Darkspear deposits. A change in control, conflicting or missing data, an irregular gain, a scoring pause or the match ending withdraws the forecast. Warsong and Alterac have no projected finish.
 
@@ -54,6 +56,16 @@ Changing or losing an automatic target cancels pending input. Check the new labe
 The opening proposes one at Stables and two at Mine for Alliance, or one at Farm and two at Lumber Mill for Horde. The rest go to Blacksmith.
 
 ## Darkspear Islands · 4 bases and midfield
+
+| Opening | Fight for mid | Friendly possession |
+| --- | --- | --- |
+| ![Preparation](../media/alpha/DSPrep.png) | ![Local Tower](../media/alpha/DSMid.png) | ![Carrier controls and pickup estimates](../media/alpha/DSFlag.png) |
+
+These three synthetic client renders show distinct match states. **In live play, clicking the center flag can request Take Mid immediately.** This is an order to secure mid, even when possession is unknown. Only confirmed friendly possession offers Hold and Cap Now. Then the flag selects midfield and the two buttons send the order you choose. Use the index for a private selection. A change of state during a gesture invalidates a stale call.
+
+A recognized local zone can select a destination. If the zone is inconclusive, all four base positions, the player position and map dimensions must be readable to compare distances. The closest base must be within 80 yards and at least 5 yards closer than the runner-up. Conflicting names suppress automatic selection. The current label identifies a manual pick or fallback. Click the target strip to resume local tracking. This is separate from Nearby.
+
+Alliance holdings are blue and Horde holdings are red on Darkspear, Arathi and Alterac where ownership is readable. The plus and minus indicate friendly and opposing control. A gold pointer marks your selection. A question mark means Pingfist cannot verify ownership. The sample below keeps all three buttons available in practice.
 
 [Open the storyboard](https://lml-studio.github.io/Pingfist/#DS) · `/pingfist test DS`
 

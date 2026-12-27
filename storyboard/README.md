@@ -1,5 +1,9 @@
 # Interactive storyboard
 
+[Try the 30 interactive studies](https://lml-studio.github.io/Pingfist/playbook/) · [How to compare](../docs/PLAYBOOK.md)
+
+Run `npm run build` and open `storyboard/dist/offline/playbook/index.html` as a standalone file. The art and font are embedded. The web build places the same studies in `storyboard/dist/web/playbook/`. Run `node tests/plays.cjs` after building both. The original map remains available separately.
+
 **[Play in a browser](https://lml-studio.github.io/Pingfist/#AB)** · [First call](../docs/wiki/First-Call.md) · [Controls](../docs/wiki/Controls.md) · [Build and test](../CONTRIBUTING.md)
 
 This is an interactive browser preview of Pingfist for WoW Forever. It needs no login, client files or game connection. The review tools, match scenarios, captions and calls are in English. Imported notes keep their original text. Every in-game action and every match is simulated.

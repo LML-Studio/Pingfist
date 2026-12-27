@@ -209,11 +209,19 @@ for _,code in ipairs({"DS","AV"}) do
     fire("PLAYER_ENTERING_WORLD")
     assert(P.mapCode==code and h.row[1].action=="opening")
     local n=#sends
+    assert(not P.field:IsShown() and h.row[1].right)
+    press(h.row[1],"RightButton")
+    assert(P.messages:IsShown() and P.messages.id==code.."H" and #sends==n)
+    P.messages:Hide()
     press(h.row[1])
     sent(n+1,"RAID_WARNING",P:Describe("opening"))
     phase=3
     fire("PVP_MATCH_ACTIVE")
-    local button=code=="DS" and h.row[3] or h.row[5]
+    local button=code=="DS" and h.maps.DS.points[5] or h.row[5]
+    if code=="DS" then
+        assert(h.row[1].action=="mid" and not h.row[2]:IsShown() and not h.row[3]:IsShown())
+        assert(button.action=="mid" and button.tip(button)==P:Describe("mid",5))
+    end
     press(button)
     sent(n+2,"INSTANCE_CHAT",P:Describe(button.action,P.chosen))
     assert(h.expression:IsShown())

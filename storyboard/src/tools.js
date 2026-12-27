@@ -75,7 +75,7 @@ function configView(){
 function bookView(){
  const v=book.maps[m];
  let nav=tabs([['book','Terrain'],['trail','Routes'],['ideas','10 ideas'],['docs','Sources']]);
- if(tab==='ideas')return nav+docs.ideas.map(([name,txt,d,s,u],i)=>h(esc(name),help(esc(txt)+' '+esc(d)) + line(choices.map((v,j)=>bit('vote',i+'-'+j,v,notes.votes[i]===j)).join(''))+link(s,docs.urls[u]))).join('');
+ if(tab==='ideas')return nav+h('Thirty ways to call', '<a href="playbook/index.html" target="_blank" rel="noopener">Open the interactive playbook ↗</a>')+docs.ideas.map(([name,txt,d,s,u],i)=>h(esc(name),help(esc(txt)+' '+esc(d)) + line(choices.map((v,j)=>bit('vote',i+'-'+j,v,notes.votes[i]===j)).join(''))+link(s,docs.urls[u]))).join('');
  if(tab==='docs')return nav+h('This map',v.refs.map(([t,s])=>link(t,s)).join(''))+docs.sources.map(r=>h(esc(r[0]),help(esc(r[1]))+link(r[2],docs.urls[r[3]]))).join('');
  if(tab==='trail')return nav+h('Route overlays',v.trace.map(([k,t],i)=>line(b('path',i,esc(k),'go'))+help(esc(t))).join('')+b('path',-1,'Hide routes'))+help('Lines show connections. They do not measure distance or travel time.');
  return nav+h(esc(v.title),help(esc(v.aspect))+help(esc(v.intro))+'<img class="plan" alt="Pingfist tactical diagram" src="'+$('#ref'+m).src+'">'+help(esc(v.brief)))+h('Limitations',help(esc(v.limit)))+h('Next review',help(esc(v.next)))+h('Art direction',help(esc(book.rules)))+h('Design decisions',v.revisions.map((p,i)=>help('<b>'+String(i+1).padStart(2,'0')+'</b> · '+esc(p))).reverse().join(''))

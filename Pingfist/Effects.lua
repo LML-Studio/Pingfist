@@ -698,3 +698,197 @@ function P:ShowMixer()
     self.mixer:Show()
     self.mixer:Raise()
 end
+
+-- Personal PvP pickups. Countdown lengths are player estimates, never
+-- assertions that a particular object is ready. Only listen inside a match.
+do
+    P.RegisterTranslations{
+        ["Berserking"]={"Berserker","Rabia","Берсерк","Berserker","狂暴","광폭화"},
+        ["Regen"]={"Régén.","Regen.","Восст.","Regeneration","恢复","회복"},
+    }
+    -- Forever SpellName, SpellMisc and SpellEffect. Include PvP rune variants,
+    -- exclude the similarly named racial and potion. No locale-dependent match.
+    local ids={[23505]=1,[24378]=1,[1286304]=1,[23493]=2,[24379]=2,[1286344]=2}
+    local spans={120,30}
+    local function public(v)
+        if issecretvalue and issecretvalue(v) then return nil end
+        if canaccessvalue and not canaccessvalue(v) then return nil end
+        if type(v)=="table" and canaccesstable and not canaccesstable(v) then return nil end
+        return v
+    end
+    local function call(fn,...)
+        if type(fn)~="function" then return nil end
+        local ok,v=pcall(fn,...)
+        if ok then return public(v) end
+    end
+    local function allowed(id)
+        local check=C_Secrets and C_Secrets.ShouldSpellAuraBeSecret
+        return not check or call(check,id)==false
+    end
+    local function cancel(f)
+        if f.clock then f.clock:Cancel() f.clock=nil end
+    end
+    local function render(f)
+        cancel(f)
+        local h=P.board
+        if not f.code or P.phase~=3 or P:IsPreview() or not h:IsVisible() then f:Hide() return end
+        local n,now,nextTick=0,GetTime(),1
+        for _,slot in ipairs(f.slots) do
+            local remaining=(slot.ends or now)-now
+            slot:SetShown(remaining>0)
+            if remaining>0 then
+                local seconds=math.ceil(remaining)
+                nextTick=math.min(nextTick,remaining-seconds+1)
+                fit(slot.value,("~%d:%02d"):format(math.floor(seconds/60),seconds%60),true)
+                at(slot,n*174,0)
+                n=n+1
+            end
+        end
+        if n==0 then f:Hide() return end
+        -- Prefer the space above the portrait. Use the opposite edge or side
+        -- at high UI scales, so the chips cannot cover a tactical target.
+        local box=bounds(h)
+        if not box then f:Hide() return end
+        local s=f:GetEffectiveScale()/UIParent:GetEffectiveScale()
+        f:SetSize(n*174-4,32)
+        f:ClearAllPoints()
+        if UIParent:GetHeight()-box[4]>=43*s then
+            f:SetPoint("BOTTOM",h,"TOP",0,10)
+        elseif box[2]>=39*s then
+            f:SetPoint("TOP",h,"BOTTOM",0,-6)
+        else
+            local left=box[1]>UIParent:GetWidth()-box[3]
+            f:SetSize(170,34*n)
+            local j=0
+            for _,slot in ipairs(f.slots) do
+                if slot:IsShown() then at(slot,0,j*34) j=j+1 end
+            end
+            f:SetPoint(left and "BOTTOMRIGHT" or "BOTTOMLEFT",h,left and "BOTTOMLEFT" or "BOTTOMRIGHT",left and -5 or 5,4)
+        end
+        f:Show()
+        f.clock=C_Timer.NewTimer(math.max(.03,nextTick),function() f.clock=nil render(f) end)
+    end
+    local function observe(f,aura,added)
+        aura=public(aura)
+        if type(aura)~="table" then return end
+        local spell=public(aura.spellId)
+        local k=ids[spell]
+        if not k or not allowed(spell) or P:MatchPhase()~=3 then return end
+        local slot=f.slots[k]
+        local now=GetTime()
+        local duration,expiry=public(aura.duration),public(aura.expirationTime)
+        local instance=public(aura.auraInstanceID)
+        local start
+        -- One hidden field cannot override a contradictory public timestamp.
+        if duration~=nil and not (type(duration)=="number" and duration>0 and duration<=180) then return end
+        if expiry~=nil and not (type(expiry)=="number" and expiry>now and expiry<=now+(duration or 180)+1) then return end
+        if duration and expiry then
+            start=math.min(now,expiry-duration)
+            if start<f.since-1 then return end
+        elseif added and type(instance)=="number" and instance>0 and instance~=slot.instance then
+            start=now
+        end
+        if not start or slot.start and start<=slot.start+.5 then return end
+        slot.instance,slot.start,slot.ends=instance,start,start+spans[k]
+        return true
+    end
+    local function readSpell(f,id)
+        local api=C_UnitAuras
+        if not api or not allowed(id) then return end
+        local aura
+        if api.GetPlayerAuraBySpellID then aura=call(api.GetPlayerAuraBySpellID,id)
+        else aura=call(api.GetUnitAuraBySpellID,"player",id) end
+        if type(aura)=="table" and public(aura.spellId)==id then return observe(f,aura) end
+    end
+    local function scan(f,info,refresh)
+        -- A late scan may recover the original start from readable timestamps.
+        -- Never restart an estimate from the moment of a full update.
+        local changed
+        if refresh or public(info.isFullUpdate)==true then
+            for id in pairs(ids) do changed=readSpell(f,id) or changed end
+        else
+            local added=public(info.addedAuras)
+            if type(added)=="table" then
+                for j=1,math.min(80,#added) do changed=observe(f,added[j],true) or changed end
+            end
+            local updated=public(info.updatedAuraInstanceIDs)
+            local get=C_UnitAuras and C_UnitAuras.GetAuraDataByAuraInstanceID
+            if get and type(updated)=="table" then
+                for j=1,math.min(80,#updated) do
+                    local key=public(updated[j])
+                    if type(key)=="number" and (key==f.slots[1].instance or key==f.slots[2].instance) then
+                        changed=observe(f,call(get,"player",key)) or changed
+                    end
+                end
+            end
+        end
+        return changed
+    end
+    local function clear(f)
+        cancel(f)
+        f:Hide()
+        for _,slot in ipairs(f.slots) do slot.start,slot.ends,slot.instance=nil,nil,nil end
+        f.code=nil
+        f:UnregisterEvent("UNIT_AURA")
+        f:UnregisterEvent("PLAYER_REGEN_ENABLED")
+        f:UnregisterEvent("PLAYER_LEAVING_WORLD")
+    end
+    local function event(f,name,unit,info)
+        if name=="PLAYER_LEAVING_WORLD" then clear(f) return end
+        if not f.code or f.code~=P.mapCode or P.phase~=3 or P.completed or P.preparing or P:IsPreview() then return end
+        if name=="UNIT_AURA" and (public(unit)~="player" or type(public(info))~="table") then return end
+        local ok,changed=pcall(scan,f,info,name=="PLAYER_REGEN_ENABLED")
+        if ok and changed then render(f) end
+    end
+    local function init(h)
+        local f=CreateFrame("Frame",nil,h)
+        f:Hide()
+        f:EnableMouse(false)
+        f:SetClampedToScreen(true)
+        f.slots={}
+        for k,name in ipairs({"Berserking","Regen"}) do
+            local b=CreateFrame("Frame",nil,f)
+            b:SetSize(170,32)
+            b:EnableMouse(false)
+            art(b,k==1 and "Hot" or "Alive",0,0,170,32,"BACKGROUND")
+            P.tile(art(b,nil,8,4,24,24),"Moves",k+7)
+            b.name=label(b,name,33,2,76,27,15,C.paper,"LEFT")
+            b.value=label(b,"",110,2,49,27,17,C.gold,"RIGHT")
+            f.slots[k]=b
+        end
+        h:HookScript("OnShow",function() render(f) end)
+        h:HookScript("OnHide",function() cancel(f) f:Hide() end)
+        f:SetScript("OnEvent",event)
+        P.personalPickups=f
+        return f
+    end
+    obstacles[#obstacles+1]="personalPickups"
+    function P:SyncPersonalPickups()
+        local f=self.personalPickups
+        local code=self.mapCode
+        if self.completed or self.preparing or self.phase==4 or self.phase==5 then code=nil end
+        if f and f.code~=code then clear(f) end
+        if not code then return end
+        -- Keep the original deadlines through a brief unknown phase. A new
+        -- listener and fresh observations both require confirmed live play.
+        if self.phase~=3 then
+            if f then cancel(f) f:Hide() end
+            return
+        end
+        if f and f.code==code then
+            if not f.clock and self.board:IsVisible() and not self:IsPreview() then
+                local now=GetTime()
+                for _,slot in ipairs(f.slots) do
+                    if slot.ends and slot.ends>now then render(f) break end
+                end
+            end
+            return
+        end
+        f=f or init(self.board)
+        f.code,f.since=code,GetTime()
+        f:RegisterEvent("PLAYER_LEAVING_WORLD")
+        f:RegisterEvent("PLAYER_REGEN_ENABLED")
+        if f.RegisterUnitEvent then f:RegisterUnitEvent("UNIT_AURA","player")
+        else f:RegisterEvent("UNIT_AURA") end
+    end
+end

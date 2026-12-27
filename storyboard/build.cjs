@@ -52,4 +52,5 @@ const html = read('index.html').replace('<!-- graphics -->',()=>graphics)
   .replace('/* theme */',()=>css).replace('/* body */',()=>body);
 fs.writeFileSync(path.join(dist, 'index.html'), html);
 fs.writeFileSync(path.join(dist, '.nojekyll'), '');
+require('./playbook.cjs')(dist, process.argv.includes('--web'), include);
 console.log(`Built Pingfist · ${book.maps.length} maps · ${styles.items.length} styles · ${Object.keys(bank).length} cues`);

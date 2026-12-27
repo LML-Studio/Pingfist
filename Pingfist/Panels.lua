@@ -233,15 +233,15 @@ end
 -- One compact, account-wide introduction. Opening a guide never sends a call.
 -- Keep exactly three release highlights. The tutorial is independent of them.
 P.RegisterTranslations{
-    ["See wins and objectives by map."]={"Victoires et objectifs par carte.","Victorias y objetivos por mapa.","Победы и цели по картам.","Siege und Ziele je Schlachtfeld.","按地图查看胜场和目标。","전장별 승리와 목표를 확인하세요."},
-    ["Plan your next rank."]={"Prépare ton prochain rang.","Planea tu próximo rango.","Планируй следующий ранг.","Plane deinen nächsten Rang.","规划下一个军衔。","다음 계급까지 계획하세요."},
-    ["Review past scorecards."]={"Revois tes anciens matchs.","Revisa tus partidas anteriores.","Смотри прошлые результаты.","Frühere Spiele ansehen.","回顾过往战绩。","지난 전적을 살펴보세요."},
+    ["Right-click the plan to edit."]={"Clic droit pour modifier le plan.","Clic derecho para editar el plan.","ПКМ меняет план.","Rechtsklick zum Bearbeiten.","右键修改开场计划。","우클릭으로 작전 수정."},
+    ["Track your own pickups."]={"Suis tes bonus ramassés.","Controla los bonus que recoges.","Таймеры твоих усилений.","Eigene Boni im Blick.","跟踪你拾取的增益。","직접 얻은 강화 효과를 추적하세요."},
+    ["Check your score in combat."]={"Suis ton score en combat.","Sigue tu marcador en combate.","Счёт во время боя.","Punktestand im Kampf.","查看战斗中的个人得分。","전투 중 점수를 확인하세요."},
     ["Arathi"]={"Arathi","Arathi","Арати","Arathi","阿拉希","아라시"},
 }
 local highlights={
-    {"DashGlyphs",0,"Forever","See wins and objectives by map."},
-    {"DashGlyphs",2,"PvP RANK","Plan your next rank."},
-    {"DashGlyphs",1,"History","Review past scorecards."},
+    {"DashGlyphs",0,"Opening","Right-click the plan to edit."},
+    {"DashGlyphs",2,"Pickups","Track your own pickups."},
+    {"DashGlyphs",1,"K.O.","Check your score in combat."},
 }
 local function mark(f)
     f.check.glyph:SetShown(f.suppress)

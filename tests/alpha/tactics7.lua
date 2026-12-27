@@ -236,6 +236,113 @@ for _,side in ipairs({false,true}) do
     assert(efc.state:GetText():find("Base") and ffc.state:GetText():find("Base"))
     advance(5.1)
 end
+-- Darkspear uses the client's POI names, even if Pingfist uses English.
+-- The visually selected base retains its faction color on either team.
+do
+    local original=GetInstanceInfo
+    function GetInstanceInfo() return "Darkspear Islands","pvp",nil,nil,nil,nil,nil,2997 end
+    local zone,mini,player,carrier
+    function GetSubZoneText() return zone end
+    function GetMinimapZoneText() return mini end
+    local sites={
+        [8773]={name="La crique",position={x=.25,y=.25}},
+        [8772]={name="La tour",position={x=.75,y=.25}},
+        [8768]={name="Le camp",position={x=.25,y=.75}},
+        [8771]={name="Les ruines",position={x=.75,y=.75}},
+    }
+    C_AreaPoiInfo.GetAreaPOIInfo=function(map,id) if map==2524 then return sites[id] end end
+    C_Map={
+        GetPlayerMapPosition=function(map,unit) if map==2524 and unit=="player" then return player end end,
+        GetMapWorldSize=function(map) if map==2524 then return 1200,800 end end,
+    }
+    C_UIWidgetManager={GetDoubleStateIconRowVisualizationInfo=function(id)
+        if id~=7860 then return end
+        return {
+            leftIcons={{state2Tooltip="La tour",iconState=2},{state2Tooltip="",iconState=carrier=="Alliance" and 1 or 0}},
+            rightIcons={{state2Tooltip="",iconState=carrier=="Horde" and 1 or 0},{state2Tooltip="La tour",iconState=0}},
+        }
+    end}
+    local function pickup(who)
+        carrier=who
+        fire("UPDATE_UI_WIDGET",{widgetID=7860})
+    end
+    for _,side in ipairs({false,true}) do
+        zone,mini,player,carrier="La tour",nil,nil,nil
+        live,wsg,horde,phase=true,false,side,3
+        fire("PLAYER_ENTERING_WORLD")
+        advance(5.1)
+        local pane=h.maps.DS
+        local our,their=side and "Horde" or "Alliance",side and "Alliance" or "Horde"
+        local n=#ui.sends
+        assert(P.chosen==2 and P.localSite==2 and h.origin.text=="Local")
+        assert(pane.points[2].owner=="Alliance" and P:Control(2)==(side and "enemy" or "allied"))
+        for _,name in ipairs(P.translations["Abandoned Tower"]) do
+            zone=name
+            assert(P:DarkspearBase()==2)
+        end
+        zone="La tour"
+        mini="Les ruines"
+        assert(not P:DarkspearBase())
+        zone,mini,player=nil,nil,{x=.72,y=.78}
+        advance(1.1)
+        assert(P.localSite==4 and P.chosen==4)
+        local saved=sites[8773].position
+        sites[8773].position=nil
+        assert(not P:DarkspearBase())
+        sites[8773].position=saved
+        player={x=.5,y=.5}
+        assert(not P:DarkspearBase())
+        local hidden,originalCheck={},issecretvalue
+        function issecretvalue(value) return rawequal(value,hidden) end
+        player={x=hidden,y=.78}
+        assert(not P:DarkspearBase())
+        player=hidden
+        assert(not P:DarkspearBase())
+        issecretvalue=originalCheck
+        player={GetXY=function() return .72,.78 end}
+        assert(P:DarkspearBase()==4)
+        local size=C_Map.GetMapWorldSize
+        C_Map.GetMapWorldSize=function() error("restricted") end
+        assert(not P:DarkspearBase())
+        C_Map.GetMapWorldSize=size
+        sites[8768].position={x=.721,y=.78}
+        sites[8771].position={x=.719,y=.78}
+        assert(not P:DarkspearBase())
+        sites[8768].position={x=.25,y=.75}
+        sites[8771].position={x=.75,y=.75}
+        player={x=.72,y=.78}
+        local flag=pane.points[5]
+        assert(flag.quick[1].action=="mid" and not flag.quick[2]:IsVisible())
+        press(flag)
+        assert(#ui.sends==n+1 and ui.sends[n+1]=="INSTANCE_CHAT:Take mid! Secure the next flag!")
+        assert(P.pinSite==5 and h.row[1].action=="mid" and not h.row[2]:IsVisible())
+        pickup(their)
+        assert(flag.owner==their and h.row[1].action=="mid" and not h.row[2]:IsVisible())
+        hold(flag,function() pickup(our) end)
+        assert(#ui.sends==n+1 and flag.owner==our)
+        assert(h.row[1].action=="hold" and h.row[2].action=="cap" and not h.row[3]:IsVisible())
+        assert(flag.quick[1].action=="hold" and flag.quick[2].action=="cap")
+        hold(h.row[2],function() pickup(nil) end)
+        assert(#ui.sends==n+1 and h.row[1].action=="mid" and not h.row[2]:IsVisible())
+        zone="La tour"
+        advance(1.1)
+        assert(P.chosen==5)
+        press(h.target)
+        assert(P.chosen==2 and not P.pinSite)
+        press(pane.points[1])
+        assert(P.pinSite==1)
+        fire("PVP_MATCH_COMPLETE")
+        fire("PLAYER_LEAVING_WORLD")
+        zone="Les ruines"
+        fire("PLAYER_ENTERING_WORLD")
+        advance(1.1)
+        assert(P.chosen==4 and not P.pinSite and h.origin.text=="Local")
+        fire("PLAYER_LEAVING_WORLD")
+    end
+    GetInstanceInfo=original
+    live=false
+    fire("PLAYER_ENTERING_WORLD")
+end
 local n=#ui.sends
 for _,locale in ipairs(P.languages) do
     P.locale=locale

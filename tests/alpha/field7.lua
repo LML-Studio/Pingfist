@@ -157,6 +157,18 @@ local phase=2
 C_PvP={GetActiveMatchState=function() return phase end}
 live=true
 fire("PLAYER_ENTERING_WORLD")
+assert(not f:IsShown() and P.board.row[1].action=="opening")
+local function noLivePins()
+    for _,pin in ipairs(P.board.maps.AB.pickups or {}) do assert(not pin:IsVisible()) end
+end
+noLivePins()
+press(P.board.index)
+assert(f.list:IsVisible())
+press(f.tabs[2])
+assert(f.bonus:IsVisible())
+press(f.close)
+noLivePins()
+P:ShowField("plan")
 assert(f:IsVisible() and f.intro:IsVisible() and f.intro.use:IsShown())
 assert(f.intro.timer.text=="Start time unknown")
 fire("START_TIMER",0,8)
