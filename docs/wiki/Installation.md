@@ -34,6 +34,8 @@ Later versions show three highlights and skip the introductory steps. Use `/ping
 
 ## Upgrade or roll back
 
+If alpha.10 is already installed and only the existing alpha.11 scripts and manifest were updated, use `/reload` outside combat. This upgrade adds no modules or media files. Use `/pingfist stats` to [check the report](Queue.md). The first reload from alpha.10 cannot restore that version’s unsaved session.
+
 Close Forever and keep a copy of your existing folder and preferences. Replace only the Pingfist directory. Do not layer old media over a new kit. To roll back, restore your prior folder while the game is closed. To stop testing, disable Pingfist in the activation list. Removing the folder leaves saved settings in place.
 
 [First call](First-Call.md) · [Missing panel?](Troubleshooting.md) · [Permissions](Release-and-Credits.md)

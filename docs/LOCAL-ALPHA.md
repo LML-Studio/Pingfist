@@ -1,10 +1,12 @@
-# Pingfist for Forever · 0.1.0-alpha.10
+# Pingfist for Forever · 0.1.0-alpha.11
 
 Test target on Forever 1.60.1.71619, Interface 16001. The [browser storyboard](../storyboard/README.md) remains a simulation. The game build can request real chat messages on deliberate clicks. No chat action occurs on login, opening a panel, joining a queue, entering a battleground or scoring a K.O.
 
 ## New controls
 
-Reload outside combat. If the new alert test or edge artwork is missing, restart Forever to load the new module and textures. Use the locked practice board to check that the portrait repeats your call in a private bubble. The multiplier in the upper right counts personal K.O.s for this match. The call limiter still shows a countdown after a blocked attempt. In practice, run `/pingfist ko` ten times to see the higher tiers without changing live statistics.
+From alpha.10, use `/reload` outside combat. Compare **Overview → Forever** with your character's Statistics tab and **PvP Rank** with the game's rank panel. **Pingfist** shows the local log. Missing values appear as N/A. Draws count as losses. A tilde marks provisional point estimates. See the [report guide](wiki/Queue.md) before comparing reputation, honor and rank points.
+
+For older installations, restart after adding new files. If the new alert test or edge artwork is missing, restart Forever to load the new module and textures. Use the locked practice board to check that the portrait repeats your call in a private bubble. The multiplier in the upper right counts personal K.O.s for this match. The call limiter still shows a countdown after a blocked attempt. In practice, run `/pingfist ko` ten times to see the higher tiers without changing live statistics.
 
 [Full field checklist](PLAYTEST.md) · [Map controls](wiki/Arcade-and-Layout.md) · [Call editor](wiki/Controls.md) · [Report sizing](wiki/Queue.md)
 
@@ -32,9 +34,9 @@ The portrait greets the current character by name on the first quiet sign-in and
 | `/pingfist mix` | Listen privately, adjust levels or right-click to mute one cue. Warhorn and Charge share a five-second timer. |
 | `/pingfist alert` | Try a private alert on an expanded locked HUD. Check the sender with a teammate during a match. |
 | `/pingfist messages` | Preview, edit and restore tactical lines, faction openings and personal requests. No automatic chat. |
-| `/pingfist stats` | [Four-view report](wiki/Queue.md) outside a match or invitation. Choose a clock and an independent map filter. |
+| `/pingfist stats` | [Five-view report](wiki/Queue.md) outside a match or invitation. Choose a clock and an independent map filter. |
 | `/pingfist stats demo` | Disposable sample results, four simulated queues, invitation rehearsal and manual scorecards. |
-| Queued | Compare elapsed and average wait for one to four queues. The report yields to the invitation. Inspect the session, observed results and available reputations. The history starts with matches observed by this character. |
+| Queued | Compare elapsed and average wait for one to four queues. The report yields to the invitation. Inspect the session, observed results and available reputations. Forever can show earlier character totals and objectives. Pingfist keeps individual match history only for observed results. |
 | Live | Close practice or choose **RETURN TO LIVE MAP**. Check the LIVE banner, selected map, faction and match phase before using a call. Confirm the route with a teammate. Help and opening can use a leader warning. Heal and Dispel request Say. No automatic retry. |
 | Flag | A known return or drop blocks the call. With incomplete information, an identical second input within three seconds reports the player's observation. Closing, editing or folding cancels confirmation. Check after a mid-match reload. |
 | K.O. | Compare a personal killing blow with an assist, teammate kill and NPC. A private effect requires readable personal attribution and an opposing player on a supported map. Manual tests never change match stats. |

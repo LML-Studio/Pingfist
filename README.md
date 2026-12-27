@@ -6,7 +6,7 @@
 
 **[Try the map in your browser](https://lml-studio.github.io/Pingfist/#AB)** · [Open the field guide](https://github.com/LML-Studio/Pingfist/wiki) · [Build a test copy](docs/wiki/Installation.md) · [Report a bug](https://github.com/LML-Studio/Pingfist/issues/new/choose)
 
-> **WoW Forever · 0.1.0-alpha.10 · testing in progress.** Start in **PRACTICE / NO CHAT**. The [Lua add-on](Pingfist/Pingfist.toc) waits for an active match before ordinary calls. A countdown alone cannot open chat. During preparation you can choose to send an opening. No public game release yet.
+> **WoW Forever · 0.1.0-alpha.11 · testing in progress.** Start in **PRACTICE / NO CHAT**. The [Lua add-on](Pingfist/Pingfist.toc) waits for an active match before ordinary calls. A countdown alone cannot open chat. During preparation you can choose to send an opening. No public game release yet.
 
 [![Three practice frames. Select Farm, choose two defenders and twelve opponents, then check the private result.](docs/media/alpha/first-call.jpg)](docs/wiki/First-Call.md)
 
@@ -73,13 +73,20 @@ Open **Settings > Customize messages** or `/pingfist messages`. Choose a call, k
 
 [Seven languages](docs/media/alpha/Locales.png) · [Language selection](docs/media/alpha/Languages.png) · [Channels and examples](docs/wiki/Controls.md)
 
-## Your last twelve matches, while you wait
+## Your battleground record, before the gates open
 
-[![Offline Lua demo of four simultaneous queues, the selected session, recent results and the route to Exalted.](docs/media/alpha/Lobby.png)](docs/wiki/Queue.md)
+[![Offline preview of Forever character totals, wins, losses and objectives for all four battlegrounds. The counters are simulated.](docs/media/alpha/LobbyCharacter.png)](docs/wiki/Queue.md)
 
-Open `/pingfist stats` outside a match. Select a ticket for the clock, then a map for the chart. To try the whole panel before your first recorded match, use `/pingfist stats demo`. The example data stays separate. [Open the report padlock](docs/media/alpha/LobbyEdit.png) to move it by the header, scroll there to change scale or drag its lower-right corner.
+Open `/pingfist stats` outside a match. Compare **Forever** character totals with your **Pingfist** log, even if you installed the addon today. The two histories stay separate. Losses include draws. Choose a ticket for the clock and a map for the chart. A missing counter shows as **N/A**.
 
-[Session](docs/media/alpha/LobbySession.png) · [Personal records](docs/media/alpha/LobbyRecords.png) · [Road to Exalted](docs/media/alpha/LobbyRep.png) · [What changed since the storyboard](docs/PARITY.md)
+| How close is the next PvP rank? | How did your last twelve matches go? |
+| --- | --- |
+| [![Rank progress and weekly cap with simulated measured and provisional estimates](docs/media/alpha/LobbyRank.png)](docs/wiki/Queue.md) | [![Four queues and local results in the Lua demo](docs/media/alpha/Lobby.png)](docs/wiki/Queue.md) |
+| Compare wins, losses and your current pace. A tilde marks provisional rewards. | Select a point for the match details, or open [History](docs/media/alpha/LobbyHistory.png). |
+
+Try `/pingfist stats demo` with temporary examples. [Unlock the report](docs/media/alpha/LobbyEdit.png) to move it by the header, scroll there to resize or drag the lower-right corner. The previews above were rendered offline with fictional data.
+
+[Session](docs/media/alpha/LobbySession.png) · [Personal records](docs/media/alpha/LobbyRecords.png) · [Road to Exalted](docs/media/alpha/LobbyRep.png) · [Data sources and projections](docs/wiki/Queue.md) · [Storyboard comparison](docs/PARITY.md)
 
 ## From queue to finish
 

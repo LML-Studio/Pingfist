@@ -1,4 +1,4 @@
-# Pingfist regression checks · 0.1.0-alpha.10
+# Pingfist regression checks · 0.1.0-alpha.11
 
 **Thirteen cases fixed in the Lua simulation. Native verification is pending.** The [initial alpha](https://github.com/LML-Studio/Pingfist/tree/1711592f4d5fa42cbe26b14f5218bd061cc1ae22) exposed the first eight cases below. The [review register](V1-REVIEW.md) assigns outstanding field checks to an open review. Never record a simulated send as proof a teammate received anything.
 
@@ -36,7 +36,9 @@ Offline illustrations use the Lua frame tree, game textures, sample data and loc
 | Layer | What the check establishes | What it cannot establish |
 | --- | --- | --- |
 | [Lua smoke suite](../tests/alpha/run.lua) | The TOC loads in order against synthetic frames. Four maps, channel selection, separate budgets, layout recovery, queue samples, range guards and personal effects run through their ordinary paths. | Whether a live client exposes a particular unit, callback or channel. |
-| [Queue interactions](../tests/alpha/dashboard.lua) | Four independent tickets, four views, empty and partial data, minimized clock, editable demo, reset confirmation, invitation recovery and no queue or chat requests. | [Actual pacing, art, input and scale on Forever](https://github.com/LML-Studio/Pingfist/issues/39). |
+| [Queue interactions](../tests/alpha/dashboard.lua) | Four independent tickets, five views, empty and partial data, minimized clock, editable demo, reset confirmation, invitation recovery and no queue or chat requests. | [Actual pacing, art, input and scale on Forever](https://github.com/LML-Studio/Pingfist/issues/39). |
+| [Character stats](../tests/alpha/character.lua) | Four map pairs, objectives, missing and restricted counters, partial totals and draws. | [Compare with the character's Statistics panel](https://github.com/LML-Studio/Pingfist/issues/5). |
+| [PvP rank](../tests/alpha/rank.lua) | Thresholds, weekly ceiling, rank changes, missing rewards, event weeks and forecasts. | [Verify the actual rank, bonus and reward at match end](https://github.com/LML-Studio/Pingfist/issues/5). |
 | [Local history](../tests/alpha/ledger.lua) | Migration, bounded storage, corrections, forecasts and demo isolation. | [Actual coverage, units and timing of native readings](https://github.com/LML-Studio/Pingfist/issues/5). |
 | [Browser checks](../tests/storyboard.cjs) | File and HTTP builds, simulated gestures and rendering of the design. | Native combat behavior or timing. |
 | [Developer kit](../tools/kit.py) | One root with the reviewed runtime inventory and non-vocal studio substitutes for all five private audio slots. The builder compares every entry with its source and prints the final count and SHA-256. | Audio routing on a player's system or distribution approval. |

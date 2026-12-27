@@ -23,7 +23,7 @@ Check the objective above the keys. Select a base for a remote call or click its
 | Practice without sending anything | [Your first call](First-Call.md) · [Interactive storyboard](Storyboard.md) |
 | Decide what to call on each map | [Battleground atlas](Battlegrounds.md) · [Controls and channels](Controls.md) |
 | Understand a pressure reading | [Nearby pressure](Nearby-Pressure.md) |
-| Compare queues, records and reputation | [Queue report](Queue.md) |
+| Compare character totals, PvP rank, queues and reputation | [Queue report](Queue.md) |
 | Move the map, test a K.O. or reduce motion | [Layout and feedback](Arcade-and-Layout.md) |
 | Restore the launcher or a missing panel | [Troubleshooting](Troubleshooting.md) |
 | Reproduce a defect or inspect the implementation | [Field checks](Validation.md) · [Architecture](Architecture.md) · [Credits](Release-and-Credits.md) |
@@ -36,6 +36,10 @@ Check the objective above the keys. Select a base for a remote call or click its
 
 [**Warhorn or Charge?**](Arcade-and-Layout.md) · Learn the two tactical cues and try the shared five-second timer without sending chat.
 
-**Testing status** · 0.1.0-alpha.10 targets WoW Forever. Try `/pingfist stats demo` for all four views of the [PvP report](Queue.md). [Field checks and fixes](https://github.com/LML-Studio/Pingfist/blob/main/docs/V1-REVIEW.md). The [thirteen regression checks](https://github.com/LML-Studio/Pingfist/blob/main/docs/qa.md) cover simulated events. Real delivery, character data and client behavior still need field testing.
+[![Character totals and battleground objectives, rendered offline with sample values](../media/alpha/LobbyCharacter.png)](Queue.md)
+
+Use `/pingfist stats` to compare **Forever** totals with the **Pingfist** log. Open [PvP Rank](Queue.md) for points to the next rank and estimated games by battleground. Draws count as losses.
+
+**Testing status** · 0.1.0-alpha.11 targets WoW Forever. Try `/pingfist stats demo` for all five views of the [PvP report](Queue.md). [Field checks and fixes](https://github.com/LML-Studio/Pingfist/blob/main/docs/V1-REVIEW.md). The [thirteen regression checks](https://github.com/LML-Studio/Pingfist/blob/main/docs/qa.md) cover simulated events. Real delivery, character data and client behavior still need field testing.
 
 The client images in this guide use the alpha's layouts and artwork in an offline renderer. Sample characters, queues and scores are fictional. The browser has a separate set of design studies. [See the project](https://github.com/LML-Studio/Pingfist) · [Decisions](https://github.com/LML-Studio/Pingfist/blob/main/docs/decisions.md)

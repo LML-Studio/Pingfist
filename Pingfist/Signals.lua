@@ -39,7 +39,8 @@ names["Bassin d'Arathi"]="AB"
 names["Vallée d'Alterac"]="AV"
 local reps = { AB={509,510}, WSG={890,889}, DS={2799,2798}, AV={730,729} }
 local session = { wins=0, losses=0, draws=0, kills=0, deaths=0 }
-local frame, timer, loading, dead, gateEnd, lastSample, finalTeam, result, entryRep, observed
+local frame, timer, loading, dead, gateEnd, lastSample, finalTeam, result, observed
+local entryRep, entryRank, entryBonus, engaged
 local eventStart, ending, countdown
 -- This match only. Keep the event floor separate from the scorecard floor:
 -- the scoreboard may update on either side of a PARTY_KILL event.
@@ -104,15 +105,20 @@ function P:ResetObservedSession()
     for k in pairs(session) do session[k]=0 end
     if result then result.careerOnly=true end
 end
-function P:GetReputation(code)
+function P:GetReputationID(code)
     if not reps[code] or not self.teamKnown then return nil end
-    local id = reps[code][self.horde and 2 or 1]
+    return reps[code][self.horde and 2 or 1]
+end
+function P:GetReputation(code)
+    local id = self:GetReputationID(code)
+    if not id then return nil end
     local info = read(C_Reputation and C_Reputation.GetFactionDataByID, id)
     local name, rank = get(info,"name"), get(info,"reaction")
     local lo, hi = get(info,"currentReactionThreshold"), get(info,"nextReactionThreshold")
     local value = get(info,"currentStanding")
     if get(info,"factionID") ~= id or type(name) ~= "string" or name=="" or not count(rank)
-        or rank < 1 or rank > 8 or not number(value) or not number(lo) or not number(hi) then return nil end
+        or rank < 1 or rank > 8 or not number(value) or value~=math.floor(value)
+        or not number(lo) or not number(hi) then return nil end
     if rank == 8 then
         return {id=id, name=name, rank=rank, current=1, total=1, remaining=0}
     end
@@ -127,10 +133,39 @@ end
 local function playerGuid(guid)
     return type(guid) == "string" and guid:match("^Player%-%d+%-%x+$") ~= nil
 end
-local function playerRow(guid)
+local function playerRow(guid, final)
     if not playerGuid(guid) then return nil end
     local row = read(C_PvP and C_PvP.GetScoreInfoByPlayerGuid, guid)
     if get(row, "guid") == guid then return row end
+    -- Some clients populate the final list before the GUID lookup. Only
+    -- inspect public rows after completion and require the same player GUID.
+    if final and C_PvP and C_PvP.GetScoreInfo then
+        local n=read(GetNumBattlefieldScores)
+        if count(n) and n<=80 then
+            for i=1,n do
+                row=read(C_PvP.GetScoreInfo,i)
+                if get(row,"guid")==guid then return row end
+            end
+        end
+    end
+end
+local function rememberTeam(me)
+    -- A masked end-of-match read must not erase a known match assignment.
+    -- UnitFactionGroup is the character's faction, not a match assignment.
+    if finalTeam~=nil then
+        -- A preparation assignment may change. Require independent agreement
+        -- from the final player row and the live match before replacing it.
+        if me then
+            local side=factionIndex()
+            if side~=nil and side==get(me,"faction") then finalTeam=side end
+        end
+        return
+    end
+    finalTeam=factionIndex()
+    if finalTeam==nil then
+        local side=get(me or playerRow(read(UnitGUID,"player")), "faction")
+        if side==0 or side==1 then finalTeam=side end
+    end
 end
 local function reconcileKills(joining)
     local side = factionIndex()
@@ -183,17 +218,52 @@ local function duration(v)
     if count(v) and v>0 and v<=86400 then return v end
 end
 
+local function rankSample()
+    local sample=read(P.ReadRank,P)
+    if not sample then return nil end
+    local total,season,cap,capped=get(sample,"total"),get(sample,"season"),get(sample,"cap"),get(sample,"capped")
+    if not count(total) or (season~=nil and not count(season)) or (cap~=nil and not count(cap))
+        or type(capped)~="boolean" then return nil end
+    return {total=total,season=season,capped=capped or get(sample,"maxed")==true
+        or (cap~=nil and cap>0 and total>=cap)}
+end
+local function observeMatch(code,phase,event)
+    rememberTeam()
+    if not observed then
+        local bonus=read(P.BonusMap,P,code)
+        if type(bonus)=="boolean" then entryBonus=bonus end
+        observed=true
+    end
+    -- Retrying a hidden baseline is safe before the gates open. A reload
+    -- into a running match supplies a result but no full-match reward sample.
+    if engaged then return end
+    if phase~=3 or event=="PVP_MATCH_ACTIVE" or read(C_PvP and C_PvP.GetActiveMatchDuration)==0 then
+        entryRep=entryRep or P:GetReputation(code)
+        entryRank=entryRank or rankSample()
+    end
+    if phase==3 then engaged=true end
+end
+local function outcomeIndex(value)
+    if value==0 or value==1 or value==2 then return value end
+end
+
 -- One outcome, possibly several reads. Never substitute time spent in queue,
 -- time since login, an assist, or a faction's total standing for match data.
 local function recordResult()
-    if not result or not P.mapCode then return false end
-    finalTeam = finalTeam or factionIndex()
+    if not result or not P.mapCode or GetTime()>result.untilTime then return false end
+    if result.winner==nil and read(C_PvP and C_PvP.GetActiveMatchState)==5 then
+        result.winner=outcomeIndex(read(C_PvP and C_PvP.GetActiveMatchWinner))
+            or outcomeIndex(read(GetBattlefieldWinner))
+    end
+    if result.winner==nil then return false end
+    local me = playerRow(read(UnitGUID,"player"),true)
+    rememberTeam(me)
     if finalTeam==nil then return false end
     local outcome = result.winner==2 and 2 or result.winner==finalTeam and 1 or 0
-    local row = {code=P.mapCode, result=outcome, ended=result.ended}
+    local row = {code=P.mapCode, result=outcome, ended=result.ended, rpBonus=entryBonus,
+        repID=entryRep and entryRep.id or P:GetReputationID(P.mapCode)}
     result.seconds = result.seconds or duration(read(C_PvP and C_PvP.GetActiveMatchDuration))
     row.seconds = result.seconds
-    local me = playerRow(read(UnitGUID,"player"))
     if get(me,"faction")==finalTeam then
         row.k,row.honor = get(me,"killingBlows"),get(me,"honorGained")
         if not C_PvP.CanDisplayDeaths or read(C_PvP.CanDisplayDeaths)==true then
@@ -204,13 +274,35 @@ local function recordResult()
         end
     end
     if entryRep and entryRep.remaining>0 then
-        row.repID = entryRep.id
         local rep = P:GetReputation(P.mapCode)
-        if rep and rep.id==entryRep.id then row.rep=entryRep.remaining-rep.remaining end
+        if rep and rep.id==entryRep.id and rep.remaining<=entryRep.remaining then
+            row.rep=entryRep.remaining-rep.remaining
+        end
+    end
+    if entryRank and not entryRank.capped then
+        local rank=rankSample()
+        -- A weekly ceiling can hide part of the reward. Exclude that match
+        -- even when a provisional zero was readable before the award.
+        if rank and rank.capped then result.clipped=true end
+        if result.clipped then
+            row.rpClipped=true
+        elseif rank and rank.season==entryRank.season and rank.total>=entryRank.total then
+            row.rp=rank.total-entryRank.total
+        end
     end
     local ledger=P:Dashboard()
-    if result.saved then return ledger:Amend(result.saved,row) end
+    if result.saved then
+        local old=result.saved.result
+        local changed=ledger:Amend(result.saved,row,true)
+        if changed and old~=outcome and not result.careerOnly then
+            local keys={[0]="losses","wins","draws"}
+            session[keys[old]]=math.max(0,session[keys[old]]-1)
+            session[keys[outcome]]=session[keys[outcome]]+1
+        end
+        return changed
+    end
     result.saved=ledger:Add(row,result.careerOnly)
+    if not result.saved then return false end
     if not result.careerOnly then
         local key = outcome==2 and "draws" or outcome==1 and "wins" or "losses"
         session[key] = session[key]+1
@@ -548,6 +640,32 @@ local function updateScore()
     return false
 end
 
+local function beginResult(winner,seconds)
+    if not observed then return end
+    if not result then
+        result={ended=read(GetServerTime),untilTime=GetTime()+12}
+        -- A few one-shot reads cover delayed awards without leaving an idle
+        -- ticker. A newer match invalidates every callback from this match.
+        if C_Timer and C_Timer.NewTimer then
+            local pending=result
+            for _,delay in ipairs({0.5,2,5,10}) do
+                C_Timer.NewTimer(delay,function()
+                    if result~=pending or loading or GetTime()>pending.untilTime
+                        or P:LiveMap()~=P.mapCode then return end
+                    local changed=recordResult()
+                    if updateScore() or changed then P:OnSignals() end
+                end)
+            end
+        end
+    end
+    if GetTime()>result.untilTime or winner~=nil and result.explicit and result.winner~=winner then return end
+    -- A state-change notification can precede the final winner. The first
+    -- explicit completion wins over a provisional terminal-state read.
+    if winner~=nil then result.winner,result.explicit=winner,true end
+    result.seconds=seconds or result.seconds
+    recordResult()
+end
+
 local function newMatch(code)
     credited, P.matchKills, P.practiceKills = 0, 0, 0
     if P.ForgetFieldNotes then P:ForgetFieldNotes() end
@@ -555,7 +673,8 @@ local function newMatch(code)
     P.mapCode, P.completed, P.preparing, P.phase = code, false, false, 0
     P.scores, P.pressure = nil, nil
     eventStart, ending, countdown, pace = nil, nil, nil, nil
-    gateEnd, lastSample, finalTeam, result, entryRep, observed = nil, nil, nil, nil, nil, false
+    gateEnd, lastSample, finalTeam, result, observed = nil, nil, nil, nil, false
+    entryRep, entryRank, entryBonus, engaged = nil, nil, nil, false
     recent = {}
     dead = read(UnitIsDeadOrGhost,"player")
 end
@@ -592,14 +711,9 @@ local function refresh(force,event)
         local left=P:PreparationSeconds()
         if left~=countdown then countdown,changed=left,true end
         -- A reload into the results screen must not record the same result again.
-        if phase==1 or phase==2 or phase==3 then
-            -- An unreadable entry standing must not become a zero-gain result.
-            if not observed or not entryRep and (phase==1 or phase==2) then
-                entryRep=P:GetReputation(code)
-            end
-            observed=true
-        end
+        if phase==1 or phase==2 or phase==3 then observeMatch(code,phase,event) end
         if phase == 5 then
+            beginResult()
             finishMatch()
             changed = true
         end
@@ -614,7 +728,8 @@ local function refresh(force,event)
             P.pressure, lastSample = current, now
         end
     end
-    if result and (event=="UPDATE_FACTION" or event=="PVP_MATCH_STATE_CHANGED") and recordResult() then
+    if result and (event=="UPDATE_FACTION" or event=="MAJOR_FACTION_RENOWN_LEVEL_CHANGED"
+        or event=="PVP_MATCH_STATE_CHANGED") and recordResult() then
         changed=true
     end
     if code and updateScore() then changed = true end
@@ -672,21 +787,8 @@ local function dispatch(_, event, first, second)
             P.completed or ending or P:LiveMap()~=P.mapCode then return end
         gateEnd,eventStart=GetTime()+left,nil
     elseif event == "PVP_MATCH_COMPLETE" then
-        local winner = plain(first)
         if not P.mapCode or P:LiveMap() ~= P.mapCode then return end
-        if result then
-            local changed=updateScore()
-            if winner==result.winner then
-                result.seconds=duration(plain(second)) or result.seconds
-                if recordResult() then changed=true end
-            end
-            if changed then P:OnSignals() end
-            return
-        end
-        if observed and (winner == 0 or winner == 1 or winner == 2) then
-            result = {winner=winner, seconds=duration(plain(second)), ended=read(GetServerTime)}
-            recordResult()
-        end
+        beginResult(outcomeIndex(plain(first)),duration(plain(second)))
         finishMatch()
     elseif event=="AREA_POIS_UPDATED" then
         if P.completed or (P.mapCode~="AB" and P.mapCode~="DS") then return end
@@ -718,9 +820,111 @@ function P:InitSignals()
     for _, event in ipairs({"PLAYER_ENTERING_WORLD","PLAYER_LEAVING_WORLD","ZONE_CHANGED_NEW_AREA","LOADING_SCREEN_DISABLED",
         "UPDATE_BATTLEFIELD_STATUS","PVP_MATCH_STATE_CHANGED","PVP_MATCH_ACTIVE","START_TIMER",
         "PVP_MATCH_COMPLETE","UPDATE_BATTLEFIELD_SCORE","UPDATE_UI_WIDGET","PARTY_KILL","PLAYER_DEAD",
-        "PLAYER_ALIVE","PLAYER_UNGHOST","UPDATE_FACTION","CVAR_UPDATE","SPELLS_CHANGED","AREA_POIS_UPDATED"}) do
+        "PLAYER_ALIVE","PLAYER_UNGHOST","UPDATE_FACTION","MAJOR_FACTION_RENOWN_LEVEL_CHANGED",
+        "CVAR_UPDATE","SPELLS_CHANGED","AREA_POIS_UPDATED"}) do
         pcall(frame.RegisterEvent,frame,event)
     end
     frame:SetScript("OnEvent",dispatch)
     refresh(true)
+end
+
+-- Forever's rank bar uses progression within a rank. Match deltas and the
+-- weekly ceiling use cumulative points instead, including across rank-ups.
+local rankFaction = 2800
+local function rankFloor(level)
+    if level==0 then return 0 end
+    local total = read(C_MajorFactions.GetTotalReputationForRenownLevel,rankFaction,level)
+    if count(total) and total>0 then return total end
+end
+function P:ReadRank()
+    local api = C_MajorFactions
+    local info = read(api and api.GetMajorFactionProgressionInfo,rankFaction)
+    if not info then return nil end
+    local level,current = get(info,"renownLevel"),get(info,"renownReputationEarned")
+    local threshold,last = get(info,"renownLevelThreshold"),get(info,"maxLevel")
+    if not count(level) or not count(current) or not count(threshold) then return nil end
+    if not count(last) or last==0 then last=nil end
+    if last and level>last then return nil end
+    local floor = rankFloor(level)
+    local maxed = level==last
+    if not maxed and (threshold==0 or current>threshold) then return nil end
+    local total = floor and floor+current
+    local week = get(info,"currentWeekProgressiveMaxLevel")
+    -- A zero limit on the native panel means no progressive cap.
+    if not count(week) or week==0 or last and week>last then week=nil end
+    local cap = week and rankFloor(week)
+    local season = read(GetCurrentArenaSeason)
+    local capped = maxed or (week and level>=week) or (cap and total and total>=cap)
+        or read(api.IsWeeklyRenownCapped,rankFaction)==true
+    return {level=level, current=current, threshold=threshold, total=total, maxLevel=last,
+        maxed=maxed, remaining=maxed and 0 or threshold-current, cap=cap,
+        weekLeft=cap and total and math.max(0,cap-total), capped=capped, season=count(season) and season or nil}
+end
+
+-- BattlemasterList IDs on Forever 1.60.1.71619. A missing or conflicting
+-- listing leaves the bonus unknown. Do not infer holidays from the date.
+local rankMaps = {[1]="AV",[2]="WSG",[3]="AB",[1157]="DS"}
+function P:BonusMap(code)
+    local info = C_PvP and C_PvP.GetBattlegroundInfo
+    if not info or not reps[code] then return nil end
+    local size = read(GetNumBattlegroundTypes)
+    if not count(size) or size>128 then return nil end
+    local bonus
+    for i=1,size do
+        local bg = read(info,i)
+        if bg and get(bg,"isRandom")==false and get(bg,"isTrainingGround")==false then
+            local id,map = get(bg,"battlegroundID"),maps[get(bg,"mapID")]
+            local key = rankMaps[id]
+            if (key==code and (not map or map==code)) or (not id and map==code) then
+                local flag = get(bg,"isHoliday")
+                if type(flag)~="boolean" or bonus~=nil and bonus~=flag then return nil end
+                bonus=flag
+            elseif key==code or map==code then
+                return nil
+            end
+        end
+    end
+    return bonus
+end
+
+-- Keep integer totals until the last division. The estimate is a pace, not
+-- an exact list of future results. A measured zero is never a default reward.
+local function rankPace(points,percent,s,win,loss)
+    local nw,nl = s.w>0 and s.w or 1, s.l>0 and s.l or 1
+    local sw = s.w>0 and (s.sumV or s.gainV*nw) or win
+    local sl = s.l>0 and (s.sumD or s.gainD*nl) or loss
+    local gain = percent*sw*nl + (100-percent)*sl*nw
+    if gain>0 then return math.ceil(points*100*nw*nl/gain) end
+end
+
+function P:RankPlan(rank,code,percent,ledger,context)
+    local plan={status="unknown",w=0,l=0,n=0}
+    if not rank or not reps[code] or not count(percent) or percent>100 then return plan end
+    if rank.maxed then plan.status="max" return plan end
+    if rank.capped then plan.status="capped" return plan end
+    local left=rank.remaining
+    if not count(left) or left==0 then return plan end
+    if rank.weekLeft and rank.weekLeft<left then plan.status="capped" return plan end
+    if context then
+        plan.bonus=context.bonus
+    elseif rank.demo then
+        if rank.bonus then plan.bonus=rank.bonus[code] end
+    else
+        plan.bonus=self:BonusMap(code)
+    end
+    local s = ledger and ledger:RankSample(code,plan.bonus) or {n=0,w=0,l=0}
+    plan.w,plan.l,plan.n,plan.gainV,plan.gainD=s.w,s.l,s.n,s.gainV,s.gainD
+    local measured = (percent==0 or s.w>0) and (percent==100 or s.l>0)
+    plan.status="unavailable"
+    if not measured and code=="AV" then return plan end
+    -- Community estimates on these three maps disagree. Never write these
+    -- assumptions to the ledger. Measured outcomes replace them individually.
+    local fast=rankPace(left,percent,s,150,35)
+    local slow=rankPace(left,percent,s,100,25)
+    if plan.bonus==true then slow=fast elseif plan.bonus==false then fast=slow end
+    if fast and slow then
+        plan.status=measured and "measured" or "provisional"
+        plan.low,plan.high=fast,slow
+    end
+    return plan
 end

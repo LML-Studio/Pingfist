@@ -248,3 +248,139 @@ local function check(t)
 end
 check(saved)
 print("PASS · 4 BGs, 4 queues, score widgets, warmup, direct 80 yd, restricted values, exact KOs, duplicate/assist rejection, session & result integrity, no active timers")
+
+-- The state, event, scorecard and awards can settle in different frames.
+local jobs={}
+function C_Timer.NewTimer(delay,fn)
+    assert(delay>0 and delay<=12)
+    jobs[#jobs+1]={due=seconds+delay,fn=fn}
+end
+local function run(n)
+    advance(n)
+    for i=#jobs,1,-1 do
+        if jobs[i].due<=seconds then table.remove(jobs,i).fn() end
+    end
+end
+local rank,bonus,standing,assigned,winner,elapsed,card
+function P:ReadRank() return rank end
+function P:BonusMap(code) assert(code=="AB") return bonus end
+function GetBattlefieldArenaFaction() return assigned end
+function C_PvP.GetActiveMatchWinner() return winner end
+function C_PvP.GetActiveMatchDuration() return elapsed end
+function C_PvP.GetScoreInfoByPlayerGuid() return card end
+function C_Reputation.GetFactionDataByID(id)
+    if standing==restricted then return restricted end
+    return {name="League",factionID=id,reaction=6,currentStanding=standing,
+        currentReactionThreshold=9000,nextReactionThreshold=21000}
+end
+local function current(total,season,capped)
+    return {level=4,current=0,threshold=100,total=total,cap=1000,season=season,capped=capped or false}
+end
+local history=P.db.ledger.rows
+local function latest() return history[#history] end
+local function play()
+    enter(529,"Arathi Basin",2)
+    phase=3
+    emit("PVP_MATCH_ACTIVE")
+end
+local before=#history
+side,assigned,rank,bonus,standing="Alliance",1,current(420,7),false,14000
+play()
+assert(P:GetReputationID("AB")==509)
+phase,assigned,rank,bonus,standing,winner,elapsed=5,restricted,restricted,true,restricted,restricted,restricted
+emit("PVP_MATCH_STATE_CHANGED")
+emit("PVP_MATCH_COMPLETE",restricted,restricted)
+assert(#history==before and not active and #jobs==4)
+winner,elapsed=1,720
+run(1)
+local r=latest()
+assert(#history==before+1 and r.result==1 and r.seconds==720 and r.repID==509)
+assert(r.rpBonus==false and not r.rep and not r.rp and not r.k)
+rank,standing=current(461,7),14125
+function GetNumBattlefieldScores() return 3 end
+function C_PvP.GetScoreInfo(i)
+    if i==1 then return inaccessible end
+    return {guid=i==2 and other or hero,faction=1,killingBlows=i==2 and 100 or 4,
+        deaths=1,honorableKills=9,honorGained=130}
+end
+run(1)
+assert(r.rep==125 and r.rp==41 and r.k==4 and r.d==1 and r.hk==9 and r.honor==130)
+rank=current(465,7)
+emit("MAJOR_FACTION_RENOWN_LEVEL_CHANGED")
+emit("PVP_MATCH_COMPLETE",1,720)
+emit("PVP_MATCH_COMPLETE",0,100)
+assert(r.rp==45 and r.seconds==720 and latest()==r and #history==before+1 and #jobs==2)
+run(11)
+standing,rank=16000,current(500,7)
+emit("UPDATE_FACTION")
+emit("UPDATE_BATTLEFIELD_SCORE")
+emit("PVP_MATCH_COMPLETE",1,721)
+assert(#jobs==0 and r.rp==45 and r.rep==125 and r.seconds==720)
+
+-- The GUID-matched row is valid team evidence even if arena faction is absent.
+C_PvP.GetScoreInfo=nil
+winner,elapsed,card=nil,200,{guid=hero,faction=0}
+enter(529,"Arathi Basin",3)
+card,rank,standing=nil,current(510,7),16050
+emit("PVP_MATCH_COMPLETE",0,410)
+assert(latest().result==1 and latest().rpBonus==true and not latest().rp and not latest().rep,
+    "A mid-game join has no full-match baseline")
+local partial=latest()
+assigned,bonus,rank,standing=1,restricted,current(900,7),17500
+play()
+run(12)
+assert(latest()==partial and not partial.rep and not partial.rp)
+rank,standing=current(1000,7,true),17510
+emit("PVP_MATCH_COMPLETE",2,410)
+assert(latest().result==2 and latest().rp==nil and latest().rpBonus==nil and latest().rep==10)
+rank=current(990,7)
+play()
+emit("PVP_MATCH_COMPLETE",1,415)
+assert(latest().rp==0)
+rank=current(1000,7,true)
+emit("UPDATE_FACTION")
+assert(latest().rp==nil and latest().rpClipped==nil,"A delayed cap invalidates a provisional zero")
+
+for _,pair in ipairs({
+    {current(1000,7,true),current(1000,7,true)},
+    {current(900,7),current(920,8)},
+    {current(900,7),current(888,7)},
+    {current(900,7),current(restricted,7)},
+    {inaccessible,current(910,7)},
+    {current(910,7),inaccessible},
+    {current(910,7),current(910,7,true)},
+}) do
+    rank=pair[1]
+    play()
+    rank=pair[2]
+    emit("PVP_MATCH_COMPLETE",0,205)
+    assert(latest().rp==nil,"Unavailable, negative or capped gain must stay unknown")
+end
+rank,standing=current(100),restricted
+play()
+standing=18000
+emit("PVP_MATCH_COMPLETE",0,315)
+assert(latest().rp==0 and latest().rep==nil)
+local last=latest()
+enter(0,"",0,"none")
+rank=current(200)
+run(13)
+assert(latest()==last and last.rp==0 and not active and #jobs==0)
+-- A delayed official result supersedes an early winner, once only.
+assigned,card,winner,elapsed=1,nil,0,nil
+play()
+local base=P:Dashboard():Stats()
+phase=5
+emit("PVP_MATCH_STATE_CHANGED")
+local provisional=latest()
+assert(provisional.result==0)
+emit("PVP_MATCH_COMPLETE",1,600)
+emit("PVP_MATCH_COMPLETE",0,800)
+local corrected=P:Dashboard():Stats()
+assert(latest()==provisional and latest().result==1 and latest().seconds==600)
+assert(corrected.n==base.n+1 and corrected.w==base.w+1 and corrected.streak==(base.streak or 0)+1)
+play()
+assigned,card=0,{guid=hero,faction=0,killingBlows=12}
+emit("PVP_MATCH_COMPLETE",0,421)
+assert(latest().result==1 and latest().k==12)
+print("PASS cached team, native winner fallback, late score list, bounded awards, season, cap, mid-game joins and ties")

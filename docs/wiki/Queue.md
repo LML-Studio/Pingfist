@@ -2,11 +2,11 @@
 
 Use `/pingfist stats` or **View Stats** in `/pingfist config` outside a battleground or invitation. Turn on **Queue stats** to open it when you join a queue. Use `/pingfist stats demo` to try every view without playing a match.
 
-[One ticket](../media/alpha/LobbySolo.png) · [First visit](../media/alpha/LobbyFresh.png) · [Demo entry](../media/alpha/LobbyLog.png) · [Design reference](../media/queues.jpg)
+[One ticket](../media/alpha/LobbySolo.png) · [Character totals](../media/alpha/LobbyCharacter.png) · [First visit without data](../media/alpha/LobbyFresh.png) · [Demo entry](../media/alpha/LobbyLog.png) · [Design reference](../media/queues.jpg)
 
 ![Offline Lua demo with four tickets, the Alliance sample and the last twelve matches](../media/alpha/Lobby.png)
 
-The Lua screenshots were rendered offline. The linked design reference comes from the English browser storyboard. All example matches are fictional. **Local** reads the current character. **Demo** uses a temporary profile for the player's faction.
+The Lua screenshots were rendered offline. The linked design reference comes from the English browser storyboard. All example matches are fictional. **Forever** shows character totals where the client exposes them. **Pingfist** shows your local log. **Demo** uses a temporary profile for the player's faction.
 
 ## Fit the report to your screen
 
@@ -26,9 +26,24 @@ The Lua screenshots were rendered offline. The linked design reference comes fro
 
 ## Overview
 
-The ring shows wins divided by all recorded results, including draws. In the Alliance demo, 91 wins in 154 matches give **59.1%**. The bar for each battleground shows its own results. Select **All BGs** to undo a filter.
+![Simulated native counters for all four battlegrounds](../media/alpha/LobbyCharacter.png)
 
-Choose **K.O.**, **Deaths**, **Honor** or **Rep** for the latest 12 results. Point at a match to read its map, outcome, value and duration. Click to keep it selected. Missing values leave gaps in the line. The chart reports how many values it measured and compares averages only when both 12-match windows are complete. Lower deaths count as an improvement. The reduced motion option skips the entrance animation.
+**Forever** uses the counters from the character's Statistics tab. Check wins, matches and map objectives even before your first local match. Choose **Pingfist** for the local trend and session summary. Counters from the two sources never add together. A missing reading stays unavailable. Select **Forever** to retry a read if the report opens on the local view.
+
+| Map | Statistic IDs (battles / wins) | Other counters |
+| --- | --- | --- |
+| Warsong Gulch | 52 / 105 | Flags captured and returned |
+| Arathi Basin | 55 / 51 | Bases assaulted and defended |
+| Darkspear Islands | 64179 / 64176 | Bases assaulted, bases defended and flags captured |
+| Alterac Valley | 53 / 49 | Towers captured and defended |
+
+The IDs come from [Forever build 71619](https://wago.tools/db2/Achievement/csv?build=1.60.1.71619). The reader follows [Blizzard's statistics panel](https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_Statistics/Camelot/StatisticsFrame.lua). It uses all four map totals when complete, or the client's overall counters when available. It never treats a partial set of maps as a complete total.
+
+**Losses include draws.** Subtract wins from matches played. If you won 12 games out of 20, the report shows 12 wins, 8 losses and 60%, even if one game ended in a draw. A missing win counter is different from a measured zero.
+
+The ring shows wins divided by all recorded results. In the Alliance demo, 91 wins in 154 matches give **59.1%**. The bar for each battleground shows its own results. Select **All BGs** to undo a filter.
+
+In **Pingfist**, choose **K.O.**, **Deaths**, **Honor**, **Rep** or **RP** (rank points) for the latest 12 results. Point at a match to read its map, outcome, value and duration. Click to keep it selected. Missing values leave gaps in the line. The chart reports how many values it measured and compares averages only when both 12-match windows are complete. Lower deaths count as an improvement. The reduced motion option skips the entrance animation.
 
 ## Session
 
@@ -36,7 +51,9 @@ Choose **K.O.**, **Deaths**, **Honor** or **Rep** for the latest 12 results. Poi
 
 Filter by battleground and use the wheel or **Older** and **Newer** to page through matches, newest first. The coverage line shows which values were readable. A personal killing blow and an honorable kill are different observations. K/D uses paired kills and deaths. Honor per hour uses only matches with both honor and duration. The time is match duration, excluding queue time.
 
-A session starts at login or UI reload. **New session** asks **Reset all BGs?** before clearing the session across all maps, even when a filter is active. The confirmation expires after four seconds. Records, history and reputation remain.
+**History** opens saved local results, up to 64 per battleground. The totals above the table span the entire tracked period. Choose **Session** to switch back. Each column uses the readings available to it. For example, nine K.O.s can count even when deaths and K/D are unavailable.
+
+A normal login starts a new session. A confirmed UI reload restores the previous session when the client saved a checkpoint. **New session** asks **Reset all BGs?** before clearing the session across all maps, even when a filter is active. The confirmation expires after four seconds. Records, history and reputation remain.
 
 ## Records
 
@@ -48,11 +65,23 @@ Compare highest K.O. count, best finite K/D and its scorecard, best deathless ga
 
 ![Per-map standing, three estimates and the win rate slider](../media/alpha/LobbyRep.png)
 
-Open **Projection** or select **Reputations**. Pick a map for its faction, standing within the rank and points left to Exalted. Pingfist compares the standing observed during the match with the readable result at the end. Joining late, bonus rewards and changes after leaving can affect this measurement.
+Open **Projection** or select **Reputations**. Pick a map for its faction, standing within the rank and points left to Exalted. Pingfist compares the starting standing to the same faction at match end. Joining in progress without a starting reading still gives a result but no full-match gain. Bonuses can affect the sample. Changes after leaving may be missed.
 
 The model looks back at most 20 recorded matches on this map. It counts measured changes for the matching faction, including measured zeroes. Divide remaining points by average gain and round up. In the example, 1,950 points at 348.6 points per match give **6 matches** at the observed pace.
 
-Compare wins only, observed pace and losses only. Drag the slider, use the wheel or choose **+** and **-** to try another win rate. The scenario combines the two measured averages and excludes draws. It shows an approximate split into wins and losses. Without a required sample or a positive gain the estimate stays unavailable. Exalted needs zero additional matches.
+Compare wins only, observed pace and losses only. Drag the slider, use the wheel or choose **+** and **-** to try another win rate. The scenario uses both measured averages. A draw uses its actual gain in the losses column. The displayed whole-game split must cover the goal at those averages. For example, with 900 left, 300 per win, 50 per loss and 40% selected, six games rounded to two wins and four losses yield only 800. Seven games with three wins and four losses cover the goal. Without a required sample or a positive gain the estimate stays unavailable. Exalted needs zero additional matches.
+
+## PvP rank
+
+![Simulated rank, current progress, weekly limit and four map estimates](../media/alpha/LobbyRank.png)
+
+Use **PvP Rank** to check the next rank, season total and weekly ceiling. This page reads the [same progression as the native PvP panel](https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_UIPanels_Game/Camelot/PVPRankFrame.lua) for faction 2800. Rank points (RP), spendable honor and progress to Exalted are separate. The cap or maximum rank stops the forecast.
+
+Each line estimates matches at three win rates. Compare winning every game, your current map rate and losing every game. Pingfist uses your character's rate when readable, then your tracked rate, then an explicit 50% scenario. These projections describe an average pace. A particular run can differ.
+
+- **Measured** uses up to 20 readable RP changes on that map in the same bonus context. Normal, Call to Arms and unknown weeks stay separate. Only uncapped readings from a known match start and end qualify. Late changes can update one scorecard for up to 12 seconds in the same match.
+- A **~** before the win rate indicates a 50% assumption. A **~** before a match count indicates provisional rewards. [WoW Honor](https://wowhonor.com/guides/honor-and-rank-points/) reports 100/25 points per win/loss or 150/35 during Call to Arms. [Wowhead](https://www.wowhead.com/forever/guide/pvp-overview-ranking-rewards) lists 150/35. When the bonus state is unknown, provisional estimates show a range if the rounded totals differ. A measured win or loss replaces only its own assumption.
+- **Alterac Valley** has no preset rate. Its projections require measured gains. A zero gain cannot support a time-to-rank estimate on its own. Quest rewards and level restrictions may affect actual progress.
 
 ## Try the Lua demo without a queue
 
@@ -71,8 +100,8 @@ Choose **+ Queue** → **All 4 BGs**, select a ticket, then choose **Simulate in
 
 ## What survives a reload in Forever
 
-Per-character totals and records persist. The detailed history retains up to 64 results per map. The session keeps at most 256 detail rows in memory and continues accumulating totals. Earlier versions stored aggregates only. The chart cannot infer the old scores or their order. Pingfist does not import a lifetime match history, character names or opponent lists.
+Per-character totals and records persist. The detailed history retains up to 64 results per map. The session keeps at most 256 detail rows and continues accumulating totals. Its checkpoint belongs to this character. Old aggregate-only records remain available in totals. The chart cannot infer the old scores or their order. Native totals never generate synthetic match rows. Player names and opponent lists stay out of the ledger.
 
-A readable match completion with a known team is required. The result can arrive before the personal scorecard. A later reading can fill in that same result while the match context is available. Restricted values remain unavailable. An empty profile is expected before the first observed match.
+A readable match completion with a known team is required. The result can arrive before the personal scorecard. A later reading can fill in that same result while the match context is available. Restricted values remain unavailable. A new character may see native totals alongside an empty Pingfist chart until a match is recorded.
 
-[Verify native data](https://github.com/LML-Studio/Pingfist/issues/5) · [Invitation recovery](https://github.com/LML-Studio/Pingfist/issues/16) · [Compare the four views](https://github.com/LML-Studio/Pingfist/issues/39) · [Storyboard audit](https://github.com/LML-Studio/Pingfist/blob/main/docs/PARITY.md)
+[Verify native data](https://github.com/LML-Studio/Pingfist/issues/5) · [Invitation recovery](https://github.com/LML-Studio/Pingfist/issues/16) · [Original layout review](https://github.com/LML-Studio/Pingfist/issues/39) · [Storyboard audit](https://github.com/LML-Studio/Pingfist/blob/main/docs/PARITY.md)

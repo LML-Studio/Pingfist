@@ -42,7 +42,7 @@ A brief banner names the teammate and repeats the requested call. It fades after
 
 ## Optional keyboard controls
 
-Assign keys under Pingfist in the game bindings. Use **Map index**, **Next objective** and **Previous objective** for private navigation. **Preview next action** cycles the available actions, including both carrier reports on Warsong. **Use previewed action** triggers only the current, unchanged preview within eight seconds. A changed site, modified intent or changed Shift state requires a fresh preview. **Cancel preview** clears pending input. **Next report tab** cycles the four main report views.
+Assign keys under Pingfist in the game bindings. Use **Map index**, **Next objective** and **Previous objective** for private navigation. **Preview next action** cycles the available actions, including both carrier reports on Warsong. **Use previewed action** triggers only the current, unchanged preview within eight seconds. A changed site, modified intent or changed Shift state requires a fresh preview. **Cancel preview** clears pending input. **Next report tab** cycles the five main report views.
 
 These extra bindings are inactive during combat lockdown and text entry. They do not capture normal navigation keys or replay a request later. Check the mode before pressing a confirmation key. In an active match this can request real chat.
 

@@ -75,7 +75,7 @@ for (const id of ['TapA','TapB','TapC','Focus','Call','Shield','Mend','Cleanse',
     assert(bytes.toString('ascii',0,4)==='OggS' && bytes.toString('ascii',29,35)==='vorbis', file);
   }
 }
-const tests = new Set(['run','hud','calls','signals','regressions','surfaces','field','wow','ledger','dashboard','edge','locales','messages','field7','arcade7','speech8','heat8','rally9','hud10','alerts10','tactics7','readings7','recovery'].map(f => 'tests/alpha/'+f+'.lua'));
+const tests = new Set(['run','hud','calls','signals','regressions','surfaces','field','wow','ledger','dashboard','rank','character','edge','locales','messages','field7','arcade7','speech8','heat8','rally9','hud10','alerts10','tactics7','readings7','recovery'].map(f => 'tests/alpha/'+f+'.lua'));
 for (const test of tests) assert(names.has(test),test);
 let links = 0;
 for (const name of names) {
