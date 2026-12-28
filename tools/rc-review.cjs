@@ -2,7 +2,7 @@
 // This reports eligibility for review. It cannot close issues, create a tag or publish a release.
 const {execFileSync} = require('node:child_process');
 const query = `query {
-  repository(owner:"LML-Studio", name:"Pingfist") {
+  repository(owner:"LML-Studio", name:"iPeel") {
     issues(states:[OPEN], first:100, orderBy:{field:CREATED_AT,direction:ASC}) {
       totalCount
       nodes { number title }

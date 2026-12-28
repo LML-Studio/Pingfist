@@ -1,6 +1,6 @@
 -- Only this fixture provides examples. The live model starts from this
 -- character's old aggregate counters, with no reconstructed match history.
-PingfistDB={stats={
+PingfistDB={phone={compact=true},stats={
     AB={wins=7,losses=3,draws=1,kills=32,deaths=8,rated=9,bestKills=12,bestKD=7,deathless=5},
     DS="damaged", AV={bestKD=0/0, wins=-4},
 }}

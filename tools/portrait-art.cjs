@@ -1,4 +1,4 @@
-// Original transparent cel art for Pingfist. The eight portraits stay untouched.
+// Original transparent cel art for iPeel. The eight portraits stay untouched.
 // Run with Node, playwright-core and Edge. Render into BGRA, bottom row first.
 const { chromium } = require('playwright-core');
 const fs = require('node:fs');
@@ -130,7 +130,7 @@ async function build() {
         const a=i*4,b=18+4*((height-1-Math.floor(i/width))*width+i%width);
         bytes[b]=pixels[a+2]; bytes[b+1]=pixels[a+1]; bytes[b+2]=pixels[a]; bytes[b+3]=pixels[a+3];
       }
-      fs.writeFileSync(path.resolve(__dirname,'../Pingfist/Media',name+'.tga'),bytes);
+      fs.writeFileSync(path.resolve(__dirname,'../iPeel/Media',name+'.tga'),bytes);
     }
   }finally{await browser.close();}
 }

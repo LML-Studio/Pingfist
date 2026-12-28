@@ -1,0 +1,203 @@
+-- Launch the shipped manifest with an ordinary new profile. Fixtures here
+-- are private to this process and never enter the game package.
+local ui=dofile("tests/alpha/wow.lua")
+local phase=0
+local now=1800000000
+function GetServerTime() return now end
+function UnitRace() return "Night Elf","NightElf" end
+function UnitSex() return 2 end
+function UnitName(unit) return unit=="player" and "Scout" or "Ally" end
+function UnitGUID(unit) return unit=="player" and "Player-1-AFAC" or "Player-1-BBBB" end
+function UnitIsFriend() return true end
+function UnitIsUnit(a,b) return a==b end
+function GetNumGroupMembers() return 2 end
+function GetRealmID() return 7 end
+function UnitFullName() return "Scout","Test" end
+function GetCurrentRegion() return 1 end
+function GetRealmName() return "Test PvP" end
+function GetNormalizedRealmName() return "Test" end
+function GetBattlefieldArenaFaction() return 1 end
+local k=0
+C_PvP={GetActiveMatchState=function() return phase end,GetScoreInfoByPlayerGuid=function()
+    return {guid=UnitGUID("player"),faction=1,killingBlows=k,deaths=0}
+end}
+for line in io.lines("iPeel/iPeel.toc") do
+    local name=line:match("^(%w+%.lua)")
+    if name then assert(loadfile("iPeel/"..name))("iPeel",P) end
+end
+local function capture(name) if dumpPhone then dumpPhone(name,ui.frames,P.Phone) end end
+fire("PLAYER_LOGIN")
+fire("PLAYER_ENTERING_WORLD")
+local F=P.Phone
+assert(F.active and F.root:IsVisible() and F.cover:IsVisible() and not P.board:IsShown())
+advance(3)
+assert(F.app=="home" and not F.cover:IsVisible() and not P.guide:IsShown())
+advance(.4)
+capture("home")
+assert(F.homeData and F.homeData.count:GetText()=="0")
+for _,key in ipairs({"map","call","clock","match","contacts","photos","camera","music","settings","stats","reputation","launchers","messages","partner"}) do
+    F:Open(key)
+    advance(.4)
+    assert(F.app==key,key)
+    capture(key)
+    if key=="call" or key=="map" then
+        assert(not F:CanCall("inc"))
+        F:ArmQuick("heal") F:Quick("heal")
+        assert(#ui.sends==0)
+    end
+end
+F:Home()
+local b=F.pool.Button[1]
+b:run("OnMouseDown","LeftButton")
+F:Open("settings")
+b:run("OnMouseUp","LeftButton")
+b:run("OnClick","LeftButton")
+assert(F.db.theme=="Lake")
+F:Dock()
+assert(F.mode=="dock")
+ui.press(F.power)
+assert(F.mode=="awake")
+F.power:run("OnMouseDown","LeftButton")
+advance(3.1)
+assert(F.mode=="off" and not F.root:IsVisible())
+ui.press(iPeel_MinimapButton)
+assert(F.mode=="awake")
+F.db.peel=true
+F:Boot()
+advance(3)
+assert(F.cover:IsShown())
+ui.press(F.cover)
+assert(not F.cover:IsShown() and F.app=="home")
+assert(#ui.sends==0)
+local function score(n)
+    k=n
+    fire("UPDATE_BATTLEFIELD_SCORE")
+    advance(1.1)
+end
+local function enter()
+    live=true phase=2 k=0
+    fire("PLAYER_ENTERING_WORLD")
+    phase=3
+    fire("PVP_MATCH_ACTIVE")
+end
+local function finish()
+    phase=5
+    fire("PVP_MATCH_COMPLETE",1,400)
+    if F.active then assert(not P.board:IsVisible()) end
+    fire("PLAYER_LEAVING_WORLD")
+    live=false phase=0
+    fire("PLAYER_ENTERING_WORLD")
+    now=now+700
+end
+enter()
+score(5)
+assert(P.matchKills==5 and F.life==5,"five personal hits")
+F:Home()
+F:Open("map") capture("basin")
+F:Open("call") capture("dial")
+F:Home()
+score(10)
+advance(.4)
+capture("heat")
+assert(F.life==10 and F.homeData.energy==10)
+assert(#F.notes==10 and F.notes[1].title=="Simulated / Ally")
+fire("PLAYER_DEAD")
+assert(F.life==0 and P.matchKills==10)
+finish()
+local rows=F.db.partner.history
+assert(#rows==1 and rows[1].id==6 and rows[1].k==10 and rows[1].photo>=9,"verified exit")
+F:Deliver()
+assert(#rows==1)
+enter() live=false fire("PLAYER_ENTERING_WORLD")
+assert(#rows==1,"no reaction for an early exit")
+for i=2,21 do
+    enter()
+    score(i<=5 and 0 or i<=9 and 4 or i<=15 and 9 or 11)
+    finish()
+end
+assert(#rows==20 and rows[1].k==0 and rows[20].k==11)
+assert(rows[1].photo~=rows[2].photo and rows[2].photo~=rows[3].photo and rows[3].photo~=rows[1].photo)
+F.thread="partner" F:Open("messages")
+capture("history")
+ui.press(F.pool.Button[4])
+assert(F.app=="attachment")
+capture("gallery")
+F:Back()
+assert(F.app=="messages")
+F:Switch(false)
+assert(not F.active and not F.root:IsShown())
+SlashCmdList.IPEEL("phone")
+assert(F.active and F.root:IsVisible() and F.mode=="awake" and not P.board:IsVisible())
+assert(#ui.sends==0)
+F:Open("album")
+capture("album")
+ui.press(F.pool.Button[2])
+assert(F.app=="attachment")
+F:Back()
+assert(F.app=="album")
+F.thread="partner"
+F:Open("settings")
+F:Team("Captain","Go!")
+ui.press(F.toast)
+assert(F.app=="messages" and F.thread=="team")
+F:Home()
+local x=F.homeData.rows[1].close
+x:run("OnMouseDown","LeftButton")
+F:Team("Captain","Wait!")
+x:run("OnMouseUp","LeftButton")
+x:run("OnClick","LeftButton")
+assert(F.notes[#F.notes].text=="Wait!")
+P.db.auto=false
+F:Thread("team")
+local e=F.teamEdit
+e:SetText("Draft for previous team")
+e:run("OnTextChanged",true)
+local submit=e:GetScript("OnEnterPressed")
+enter()
+assert(F.teamEdit:GetText()=="" and not F.draft)
+e:SetText("Stale")
+submit(e)
+assert(#ui.sends==0)
+F:Open("settings")
+F:Key("NEXT")
+advance(9)
+F:Key("USE")
+assert(F.db.theme=="Lake" and not F.current)
+F:Key("NEXT")
+fire("PLAYER_REGEN_DISABLED")
+F:Key("USE")
+assert(not F.current)
+F:Key("NEXT")
+UIParent:Hide()
+F:Key("USE")
+UIParent:Show()
+assert(F.db.theme=="Lake" and not F.current)
+F.db.partner.enabled=false
+F:Home()
+score(5)
+phase=5
+fire("PVP_MATCH_COMPLETE",1,400)
+assert(F.final==5 and F.homeData.count:GetText()=="5")
+finish()
+assert(#rows==20 and not F.db.partner.pending)
+P:SetLocked(false)
+assert(not P.ko:IsShown())
+enter()
+score(3)
+F:Switch(false)
+assert(not F.active)
+finish()
+enter()
+F:Switch(true)
+assert(F.life==0 and not P.ko:IsShown())
+P:SetLocked(true)
+assert(not P.ko:IsShown())
+P:SetLauncherVisible(false)
+local old=iPeel_MinimapButton
+SMBMinimapiconsPopup=CreateFrame("Frame",nil,UIParent)
+old:SetParent(SMBMinimapiconsPopup)
+old:Show()
+flush()
+assert(not old:IsShown())
+print("PASS #63, #64 and #65 draft, alert identity, final score, keyboard context, compact state and launcher preference")
+print("PASS manifest, boot, unlock, dock, power, stale releases, every app, off-field guards, K.O., death, partner exit, album, 20 results and compact recovery")

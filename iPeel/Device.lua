@@ -1,0 +1,104 @@
+-- Fallback is entered explicitly. Only one view can authorize a call.
+local _,P=...
+local F=P.Phone
+local open,close,toggle,reset,lock,preview,flow=P.Open,P.Close,P.Toggle,P.Reset,P.SetLocked,P.Preview,P.Reflow
+function F:Switch(phone)
+    if not self.db or type(self.db.version)=="number" and self.db.version>1 then
+        P:Print("Newer phone data found. Update iPeel to use this profile.")
+        return
+    end
+    P:CancelConfirm()
+    P:CancelCount()
+    P:ClearAlert()
+    P.config:Hide()
+    P:ClearEffects()
+    if P.guide then P.guide:Hide() P.guide.pending=false end
+    if not phone then
+        if self.active then self:Off() end
+        self.db.off=nil
+        self.db.compact=true
+        self.active=false
+        P:EditKO()
+        if P.mapCode and not P.completed then open(P)
+        else P:Config() P:Print("Compact mode. Use /ipeel phone to return.") end
+    else
+        P.board:Hide()
+        P.dock:Hide()
+        P.demo=nil
+        P.heading=nil
+        P.pressure=nil
+        self.db.compact=false
+        self.db.off=nil
+        P.db.hudEnabled=true
+        if not self.root then self:Start() end
+        self.active=true
+        P:EditKO()
+        self:Home()
+    end
+    P:ProbeEvents()
+    P:RefreshConfig()
+end
+function P:Open(resume)
+    if not F.active then return open(self,resume) end
+    if not self.db.hudEnabled then return self:Config() end
+    F:Home()
+end
+function P:Close()
+    if not F.active then return close(self) end
+    F:Off()
+end
+function P:Toggle()
+    if not F.active then return toggle(self) end
+    if F.mode=="awake" then F:Dock() else self:Open() end
+end
+function P:SetLocked(value)
+    if not F.active then return lock(self,value) end
+    self.db.locked=not not value
+    F:ResetRoutes()
+    if self.db.hudEnabled then F:Home() end
+    self:RefreshConfig()
+end
+function P:Preview(code)
+    if not F.active then return preview(self,code) end
+    self:Print("Practice is available in compact mode only. Use /ipeel compact.")
+end
+function P:Reflow()
+    flow(self)
+    if F.active then F:Place() end
+end
+function P:Reset()
+    if F.active then F.db.x,F.db.y,F.db.scale=.3,0,.84 end
+    reset(self)
+end
+F:Init(function(self)
+    local frame=CreateFrame("Frame")
+    frame:RegisterEvent("PLAYER_ENTERING_WORLD")
+    frame:RegisterEvent("PLAYER_LEAVING_WORLD")
+    frame:SetScript("OnEvent",function(_,event)
+        if not F.active then return end
+        if event=="PLAYER_ENTERING_WORLD" then
+            F.entered=true
+            F:Deliver()
+        else
+            F.entered=false
+            F:ResetRoutes()
+            F.generation=F.generation+1
+            F.powerStart=nil
+            if F.dragging then F.root:StopMovingOrSizing() F.dragging=nil F:Place() end
+        end
+    end)
+    -- Escape uses an independent proxy so a viewer can return to its app
+    -- without flashing the phone, stealing a text field, or closing a popup.
+    local proxy=CreateFrame("Frame","iPeelEscape",UIParent)
+    proxy:Hide()
+    table.insert(UISpecialFrames,"iPeelEscape")
+    proxy:SetScript("OnHide",function()
+        if F.active and F.mode=="awake" and F.root:IsVisible() then
+            if F.cover:IsShown() then F:Home() else F:Back() end
+            C_Timer.After(0,function()
+                if F.active and F.mode=="awake" then proxy:Show() end
+            end)
+        end
+    end)
+    self.escape=proxy
+end)

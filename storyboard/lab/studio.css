@@ -1,4 +1,4 @@
-@font-face{font-family:Bar;src:url("../../Pingfist/Media/BarlowCondensed-Bold.ttf")}
+@font-face{font-family:Bar;src:url("../../iPeel/Media/BarlowCondensed-Bold.ttf")}
 :root{--ink:#13091e;--lemon:#ffdf34;--rose:#ff388c;--ice:#67eeff;--pale:#fff7e4;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:#110a1b;color:var(--pale);font:16px/1.38 system-ui,sans-serif;height:100dvh;display:grid;grid-template-rows:72px minmax(0,1fr) 64px;min-height:560px}

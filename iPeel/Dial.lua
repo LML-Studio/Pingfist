@@ -1,0 +1,351 @@
+-- The phone and compact board share the native call engine. No button
+-- schedules a send. Every release validates its own press and field.
+local _,P=...
+local F=P.Phone
+local info={
+    inc={"INC","Warn of incoming enemies",0,"ed711a"},
+    help={"Help","Ask for backup",1,"d82670"},
+    clear={"Clear","Report an area clear",2,"10835b"},
+    attack={"Attack","Call for an attack",3,"ce3644"},
+    defend={"Defend","Hold an objective",4,"1665d5"},
+    guard={"Protect","Support our flag carrier",4,"1665d5"},
+    efc={"Enemy carrier","Report their position",5,"ce3644"},
+    hold={"Hold the flag","Wait before capturing",6,"7343cb"},
+    mid={"Take mid","Secure the next flag",7,"7343cb"},
+    cap={"Cap now","Capture the flag now",8,"10835b"},
+    opening={"Opening","Announce the starting plan",14,"1665d5"},
+}
+local badges={
+    Alliance={"Alliance","1666c8","A"},Horde={"Horde","c62e43","H"},
+    neutral={"Neutral","435b6d","N"},fight={"Contested","8343ac","!"},
+    unknown={"Unknown","525568","?"},
+}
+local actions={"inc","help","clear","attack","defend","hold","cap","mid"}
+local warsong={"guard","efc"}
+local pairsWSG={12,15,13,16,1,11,14,17,2,10,3,9,4,8,5,7}
+local atMid={hold=true,cap=true,mid=true}
+local sideKeys={heal=true,dispel=true}
+local route,quick
+
+local function read(fn,...)
+    if type(fn)~="function" then return end
+    local ok,v=pcall(fn,...)
+    if ok and not (issecretvalue and issecretvalue(v)) and (not canaccessvalue or canaccessvalue(v)) then return v end
+end
+local function activeField()
+    if not P:IsPreview() and P.nodes[P.mapCode] and P:LiveMap()==P.mapCode then return P.mapCode end
+end
+function F:CanCall(key,relay)
+    if not self.active or not self.root or not self.root:IsVisible() or self.cover and self.cover:IsShown()
+        or not P.db.hudEnabled or not P.db.locked
+        or not (self.mode=="awake" or self.mode=="dock" and (sideKeys[key] or relay)) then
+        return false,"Wake and lock iPeel to make calls."
+    end
+    if not activeField() then return false,"Join a supported battleground." end
+    if not P.teamKnown or read(UnitFactionGroup,"player")~=(P.horde and "Horde" or "Alliance") then
+        return false,"Waiting for team data."
+    end
+    local api=C_ChatInfo and C_ChatInfo.InChatMessagingLockdown
+    if api and read(api)~=false then return false,"Chat is unavailable." end
+    return P:CallAvailability(key)
+end
+
+-- A site uses its chart side in Warsong. An unobserved objective on
+-- another field is displayed explicitly as unknown.
+local function owner(map,i)
+    if map=="WSG" then
+        local north=P.nodes.WSG[i].north
+        return north==nil and "neutral" or north and "Horde" or "Alliance"
+    end
+    return P:ObjectiveOwner(i)
+end
+function F:SiteLabel(map,i)
+    local site=P.nodes[map][i]
+    if site.north==nil then return site.name end
+    return (site.north and "North " or "South ")..(site.name=="ToT" and "top of tunnel"
+        or site.name=="second level" and "second floor" or site.name)
+end
+function F:SiteBadge(r,i)
+    return unpack(badges[r.owners[i]] or badges.unknown)
+end
+function F:MapGlyph(x,y,size,id,tint)
+    local icon=self:Image(x,y,size,size,P.media.."Atlas\\Glyphs.tga")
+    local u,v=id%8/8,math.floor(id/8)/4
+    icon:SetTexCoord(u,u+1/8,v,v+1/4)
+    icon:SetVertexColor(P.rgb(tint or "ffffff"))
+    return icon
+end
+
+local function state()
+    local map=activeField()
+    return map,map and P:CallPhase() or 0
+end
+local function changed(r)
+    local map,phase=state()
+    if r.map~=map or r.phase~=phase or r.horde~=P.horde or r.known~=P.teamKnown
+        or r.locale~=P.locale or r.app~=F.app then return true end
+    if map=="WSG" and (P:FlagState("efc",phase)~=r.efc or P:FlagState("ffc",phase)~=r.ffc) then return true end
+    if map then
+        for i=1,#P.nodes[map] do if r.owners[i]~=owner(map,i) then return true end end
+    end
+    return false
+end
+function F:ResetRoutes()
+    if route then P:CancelConfirm() end
+    route,quick=nil,nil
+end
+function F:RoutesChanged(force)
+    if force then quick=nil end
+    if not self.active or self.mode~="awake" or (self.app~="call" and self.app~="map") then return end
+    if force or not route or changed(route) then
+        self:ResetRoutes()
+        self:Refresh()
+    end
+end
+-- A recycled button may represent another site. The shell checks the
+-- gesture generation too, including presses lost when the screen hides.
+function F:RouteButton(r,x,y,w,h,label,fn,bg,fg,size)
+    local page,armed=r.page
+    local b=self:Button(x,y,w,h,label,function(_,mouse)
+        if mouse and mouse~="LeftButton" then return end
+        local down=armed
+        armed=nil
+        if not down or route~=r or page~=r.page or self.mode~="awake" or not self.active then return end
+        P:RescanObjectives()
+        if down~=(P.callGeneration or 0) or changed(r) then
+            self:RoutesChanged(true)
+            self:Toast("Field changed. Choose again.")
+            return
+        end
+        fn()
+    end,bg,fg,size)
+    b.phoneDown=function() armed=P.callGeneration or 0 end
+    b.phoneMove=function(_,dx,dy)
+        if dx*dx+dy*dy>100 then armed=nil end
+    end
+    self:Swipe(b,function() armed=nil end)
+    return b
+end
+local function redraw()
+    P:CancelConfirm()
+    F:Refresh()
+end
+local function dispatch(key,index,count)
+    local ownerKey=index and route.map~="WSG" and P:Control(index) or nil
+    local ok,text,channel=P:SendBoardCall(key,index,count,nil,ownerKey,F)
+    if ok then
+        F:Home()
+        F:Toast((channel=="RAID_WARNING" and "Raid warning" or "Team call").." requested.")
+    else
+        F:Toast(text or "Call unavailable.")
+    end
+end
+function F:ArmQuick(key)
+    quick=nil
+    if sideKeys[key] then
+        local allowed,why=self:CanCall(key)
+        quick={key=key,mode=self.mode,map=P.mapCode,side=P.horde,generation=P.callGeneration,
+            allowed=allowed,why=why,template=P:MessageTemplate(key)}
+    end
+end
+function F:Quick(key)
+    local press=quick
+    quick=nil
+    if not press or press.key~=key or press.mode~=self.mode or press.map~=P.mapCode or press.side~=P.horde
+        or press.generation~=P.callGeneration or press.template~=P:MessageTemplate(key) then return end
+    if not press.allowed then self:Toast(press.why) return end
+    local ok,text=P:SendBoardCall(key,nil,nil,nil,nil,self)
+    if route then self:RoutesChanged(true) end
+    self:Toast(ok and ("SAY  /  "..text) or text or "Call unavailable.")
+end
+
+local function eligible(key,index)
+    for _,allowed in ipairs(P:Actions(index)) do
+        if allowed==key then return true end
+    end
+end
+local function available(r,key)
+    if key=="guard" or key=="efc" then return true end
+    if r.source then return eligible(key,r.source) end
+    for i=1,#P.nodes[r.map] do if eligible(key,i) then return true end end
+end
+function F:PickSite(r,i)
+    if r.map=="WSG" then dispatch("efc",i) return end
+    r.source=i
+    redraw()
+end
+local function goBack()
+    local r=route
+    if not r then return F:Home() end
+    if r.index then r.index=nil
+    elseif r.action then r.action=nil
+    elseif r.source then r.source=nil
+    else return F:Home() end
+    redraw()
+end
+local function top(r,title,tip)
+    F:Title(P.mapNames[r.map],goBack)
+    F:Text(14,14,348,32,r.phase==3 and "TEAM CALLS" or "PREPARATION",14,F.accent)
+    F:Text(14,58,270,35,title,23)
+    F:Button(292,57,74,36,"Cancel",function()
+        if r.source then r.index,r.action,r.source=nil,nil,nil redraw()
+        else F:Home() end
+    end,false,F.accent,15)
+    F:Text(14,94,348,26,tip,15,F.dim)
+end
+local function choice(r,key)
+    if key=="guard" or key=="opening" then return dispatch(key) end
+    if atMid[key] then return dispatch(key,5) end
+    if r.source and key~="inc" then return dispatch(key,r.source) end
+    r.action=key
+    redraw()
+end
+local function menu(r)
+    local list={}
+    if r.phase==1 or r.phase==2 then
+        list[1]="opening"
+    else
+        for _,key in ipairs(r.map=="WSG" and warsong or actions) do
+            if available(r,key) then list[#list+1]=key end
+        end
+    end
+    local tip="Available calls depend on control."
+    if r.source then tip=F:SiteBadge(r,r.source).."  /  Available calls"
+    elseif list[1]=="opening" then tip="Preparation  /  Tap to announce the plan."
+    elseif r.map=="WSG" then tip="Protect your carrier or report the enemy."
+    elseif r.map=="DS" then
+        tip=({allied="Your team holds the flag.",enemy="The enemy has the flag.",neutral="The flag is at midfield."})[P:Control(5)]
+            or "Flag possession unknown."
+    end
+    top(r,r.source and F:SiteLabel(r.map,r.source) or "Team calls",tip)
+    if #list==0 then
+        F:Text(20,180,336,54,"Waiting for objective data.",18,F.dim,"CENTER")
+        return
+    end
+    local stride=math.min(121,math.floor(465/#list))
+    for i,key in ipairs(list) do
+        local row=info[key]
+        local y=128+(i-1)*stride
+        local cy=y+(stride-8)/2
+        local direct=atMid[key] or key=="opening" or key=="guard" or r.source and key~="inc"
+        local size=#list>3 and 44 or 54
+        F:Box(10,y,356,stride-8,F.card)
+        F:Box(23,cy-size/2,size,size,row[4])
+        F:MapGlyph(23+size*.18,cy-size*.32,size*.64,row[3])
+        F:Text(88,cy-24,220,26,row[1],21)
+        F:Text(88,cy+3,220,22,r.source and key=="inc" and "Choose an enemy count" or row[2],15,F.dim)
+        F:MapGlyph(322,cy-12,24,direct and 9 or 10,direct and F.accent or F.dim)
+        F:RouteButton(r,10,y,356,stride-8,"",function() choice(r,key) end,false)
+    end
+    if list[1]=="opening" then
+        local line=P:Describe("opening")
+        local t=F:Text(22,264,332,235,line or "Waiting for team data.",17,F.fg)
+        t:SetWordWrap(true)
+    elseif r.map=="WSG" then
+        local status={base="At base",ground="Dropped",held="Carried",unknown="Unknown"}
+        F:Text(16,402,344,32,"Your carrier  /  "..status[r.ffc],17)
+        F:Text(16,438,344,32,"Enemy carrier  /  "..status[r.efc],17)
+        F:Text(16,482,344,38,"Unknown possession requires a second tap.",14,F.dim)
+    end
+end
+local function locations(r)
+    local inc=r.action=="inc"
+    top(r,inc and "Incoming" or info[r.action][1],inc and "Select the location, then the count." or "Tap a location to send the call.")
+    local function selectSite(i)
+        if inc then r.index=i redraw() else dispatch(r.action,i) end
+    end
+    if r.map=="WSG" then
+        F:RouteButton(r,10,127,356,44,"Midfield",function() selectSite(6) end,F.card,F.accent,18)
+        for n,i in ipairs(pairsWSG) do
+            local x=10+((n-1)%2)*181
+            local y=175+math.floor((n-1)/2)*52
+            local _,color=F:SiteBadge(r,i)
+            F:RouteButton(r,x,y,175,47,F:SiteLabel(r.map,i),function() selectSite(i) end,color,"ffffff",15)
+        end
+        return
+    end
+    local n=0
+    for i,node in ipairs(P.nodes[r.map]) do
+        if eligible(r.action,i) then
+            local name,color,tag=F:SiteBadge(r,i)
+            if r.map=="AV" then
+                local x,y=10+n%3*120,125+math.floor(n/3)*66
+                F:Box(x,y,115,60,F.card)
+                F:Box(x+4,y+12,5,36,color)
+                local text=F:Text(x+12,y+2,99,56,node.name,14,F.fg,"CENTER")
+                text:SetWordWrap(true)
+                F:RouteButton(r,x,y,115,60,"",function() selectSite(i) end,false)
+            else
+                local y=127+n*89
+                F:Box(10,y,356,81,F.card)
+                F:Box(22,y+23,35,35,color)
+                F:Text(22,y+23,35,35,tag,17,"ffffff","CENTER")
+                F:Text(68,y+13,260,29,node.name,20)
+                F:Text(68,y+42,260,23,name,15,F.dim)
+                F:MapGlyph(322,y+29,23,inc and 10 or 9,F.accent)
+                F:RouteButton(r,10,y,356,81,"",function() selectSite(i) end,false)
+            end
+            n=n+1
+        end
+    end
+end
+local function counts(r)
+    local index=r.index or r.source
+    top(r,F:SiteLabel(r.map,index),"Incoming  /  Tap an enemy count to send.")
+    local _,limit=P:CountRules()
+    local columns,w,h=3,114,91
+    if limit==40 then columns,w,h=5,70,57 end
+    for i=1,limit do
+        local x=(376-w*columns)/2+((i-1)%columns)*w
+        local y=126+math.floor((i-1)/columns)*h
+        F:RouteButton(r,x+3,y,w-6,h-7,tostring(i),function()
+            dispatch("inc",index,i)
+        end,F.card,F.fg,limit==40 and 23 or 30)
+    end
+end
+function F:DialView()
+    if route and changed(route) then self:ResetRoutes() end
+    if not route then
+        P:CancelConfirm()
+        P.heading=false
+        local map,phase=state()
+        route={map=map,phase=phase,app=self.app,horde=P.horde,known=P.teamKnown,locale=P.locale,owners={}}
+        if map then
+            P:RescanObjectives()
+            for i=1,#P.nodes[map] do route.owners[i]=owner(map,i) end
+            route.efc,route.ffc=P:FlagState("efc",phase),P:FlagState("ffc",phase)
+        end
+    end
+    local r=route
+    r.page={}
+    r.budget=nil
+    local map=r.app=="map" and not r.source
+    if not r.map or r.phase==0 or r.phase>=4 then
+        self:Title(map and "Map" or "Team calls")
+        self:MapGlyph(151,118,74,map and 13 or 9,F.accent)
+        self:Text(12,212,352,48,r.map and P.mapNames[r.map] or "No active battleground",23,F.fg,"CENTER")
+        self:Text(15,269,346,47,not r.map and "Join a supported field to use this app."
+            or r.phase>=4 and "Match closed." or "Waiting for the match phase.",16,F.dim,"CENTER")
+        if not r.map then
+            for i,code in ipairs(P.order) do self:Text(14,330+i*39,348,31,P.mapNames[code],18,F.fg,"CENTER") end
+        end
+        return
+    end
+    if map then return self:DrawAtlas(r) end
+    if r.action and (r.index or r.source) then counts(r)
+    elseif r.action then locations(r)
+    else menu(r) end
+    r.n=nil
+    r.budget=self:Text(16,596,344,27,"",15,self.dim,"CENTER")
+end
+F:Register("call",function(self) self:DialView() end)
+F:Tick(function(self)
+    local r=route
+    if not self.active or self.mode~="awake" or not r or not r.budget then return end
+    local n,wait=P:Budget()
+    local seconds=math.ceil(wait)
+    if r.n~=n or r.seconds~=seconds or r.liveText~=r.budget then
+        r.n,r.seconds,r.liveText=n,seconds,r.budget
+        r.budget:SetText(n==0 and ("Next call in "..seconds.."s") or (n.." of 2 calls available"))
+    end
+end)

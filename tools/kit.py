@@ -1,18 +1,39 @@
-"""Build an offline developer test kit from a single committed revision."""
+"""Build an offline iPeel test kit from one committed revision and public assets."""
 import hashlib
+import io
 import re
+import struct
 import subprocess
+import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PREFIX = "Pingfist/"
+PREFIX = "iPeel/"
+MEDIA = PREFIX + "Media/"
 PUBLIC_CUE = "tools/assets/Knockout.ogg"
 CUE_DIGEST = "13c1d986864a48755568692c3388329dd7eaba4177cf4b4fc10aa5ba0b8c78d9"
+SOUNDS_DIGEST = "1a28c7894b3ea5fb8db1b1e69f6c58bac545eaff07d3abdf2e78775bbc92570a"
+FONT_DIGEST = "e476562ec9c1e16cf16475895b511f08c804f438cc9a9f80a44ea50a0eeb5b65"
 
-
-def git(*args):
-    return subprocess.check_output(["git", *args], cwd=ROOT)
+# Keep this independent of the manifest and artwork generators. A new module,
+# renamed asset or extra file in the committed add-on requires explicit review.
+MODULES = [name + ".lua" for name in (
+    "Language Locales ReportLocales Core Calls Messages Ledger Signals Readings Effects "
+    "Field Board Dashboard Panels Integration Alerts Phone Texts Home Inbox Dial Atlas "
+    "Social Contacts Clock Camera Launchers Device Main"
+).split()]
+SOUNDS = [name + suffix + ".ogg"
+          for name in "Blocked Call Cleanse Mend Shield TapA TapB TapC Focus Double Surge".split()
+          for suffix in ("", "Soft")] + ["KOSoft.ogg"]
+REPLACEMENTS = {
+    "Warhorn": "Shield", "Charge": "Call", "touch": "TapA", "incmsg": "Focus",
+    "sentmsg": "Mend", "camerashutter": "TapC",
+}
+ALBUM = {f"Album/{name}-{index:02d}.blp": 512
+         for name in "alden bram dex drog hanu hildi kora mira muna selene silas thalen tilly vera zalo zina".split()
+         for index in range(12)}
+ALBUM["Album/romance.blp"] = 1024
 
 
 def require(condition, message):
@@ -20,43 +41,138 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def build():
-    sha = git("rev-parse", "HEAD").decode().strip()
-    # Only allow the manifest, its code and the reviewed media inventory.
-    # Never walk an installation or the worktree, even for optional audio.
-    def blob(path):
-        return git("show", f"{sha}:{path}")
+def textures():
+    sizes = {
+        (64, 64): "Logo Phone/Dot Phone/Key Phone/Peel64 Phone/Spark",
+        (128, 64): "Phone/Pill",
+        (128, 128): "ABA ABH AVA AVH DSA DSH WSGA WSGH Phone/App",
+        (256, 64): "DashSelected DashTab Plate Phone/Row",
+        (256, 128): "Alive Hot Key Sky Phone/Card",
+        (256, 256): "DashGlyphs DashRing Keys Moves Sites Phone/Peel256",
+        (512, 16): "DashGauge Phone/Rail",
+        (512, 128): "Call DashFlash Portrait",
+        (512, 256): "KO0 KO1 KO2 Atlas/Glyphs",
+        (512, 512): "AB AV DashPane DS Edge Heat WSG",
+        (512, 1024): "Speech Phone/Back Phone/Boot Phone/Dusk Phone/Lagoon Phone/Lake Phone/Light Phone/Lock Phone/Night",
+        (1024, 512): "DashHeroes",
+        (1024, 1024): "DashFrame DashSlices",
+    }
+    result = {f"{name}.tga": size for size, names in sizes.items() for name in names.split()}
+    for name in "call camera clock contacts map match messages music photos reputation settings stats".split():
+        result[f"Phone/{name}.tga"] = (128, 128)
+    for index in range(1, 11):
+        result[f"Social/Face{index}.tga"] = (256, 256)
+    for field, count in {"AB": 5, "AV": 21, "DS": 5, "WSG": 17}.items():
+        for suffix in ("", "Simple"):
+            result[f"Atlas/{field}{suffix}.tga"] = (512, 512)
+        for index in range(1, count + 1):
+            result[f"Atlas/{field}{index}.tga"] = (512, 256)
+    return result
 
-    toc = blob(PREFIX + "Pingfist.toc").decode("utf-8-sig")
-    version = re.search(r"^## Version: ([\w.-]+)$", toc, re.M)[1]
-    modules = re.findall(r"^\w+\.lua$", toc, re.M)
-    require(len(modules) == 17, "Review module inventory")
-    textures = "Alive Edge Call Hot KO0 KO1 KO2 Key Keys Logo Moves Plate Portrait Sites Sky Speech Heat".split()
-    textures.extend("Dash" + part for part in "Frame Pane Tab Selected Flash Gauge Ring Glyphs Slices Heroes".split())
-    textures.extend(code + faction for code in ("AB", "AV", "DS", "WSG") for faction in ("", "A", "H"))
-    sounds = "Blocked Call Cleanse Mend Shield TapA TapB TapC Focus Double Surge".split()
-    sounds.extend([name + "Soft" for name in sounds + ["KO"]])
-    media = [f"{name}.tga" for name in textures] + [f"{name}.ogg" for name in sounds]
-    media += ["BarlowCondensed-Bold.ttf", "BarlowCondensed-OFL.txt"]
-    files = {PREFIX + name for name in ["Pingfist.toc", "Bindings.xml", *modules]}
-    files.update(PREFIX + "Media/" + item for item in media)
-    tree = git("ls-tree", "-r", "--name-only", sha, "--", PREFIX).decode().splitlines()
-    require(set(tree) == files, f"Review runtime changes: {sorted(set(tree) ^ files)}")
-    contents = {path: blob(path) for path in files}
-    cue = blob(PUBLIC_CUE)
-    require(cue.startswith(b"OggS") and hashlib.sha256(cue).hexdigest() == CUE_DIGEST,
-            "Unrecognized public effect")
-    contents[PREFIX + "Media/KO.ogg"] = cue
-    # Reserve the same playback slots in the public test kit. Personal
-    # recordings never enter Git or this build, even on a developer machine.
-    for slot, original in (("Warhorn", "Shield"), ("Charge", "Call")):
+
+TGA = textures()
+
+
+def inventory():
+    files = {PREFIX + name for name in ["iPeel.toc", "Bindings.xml", *MODULES]}
+    files.update(MEDIA + name for name in [*TGA, *ALBUM, *SOUNDS, "BarlowCondensed-Bold.ttf", "BarlowCondensed-OFL.txt"])
+    require(len(files) == len({name.casefold() for name in files}) == 385, "Review file inventory")
+    return files
+
+
+def committed_files():
+    """Read only blobs named by the pinned commit, never local recordings."""
+    def git(*args, **kwargs):
+        return subprocess.check_output(["git", *args], cwd=ROOT, **kwargs)
+
+    sha = git("rev-parse", "--verify", "HEAD^{commit}").decode().strip()
+    tree = git("ls-tree", "-rz", sha, "--", PREFIX, PUBLIC_CUE)
+    entries = {}
+    for row in tree.rstrip(b"\0").split(b"\0"):
+        info, name = row.split(b"\t", 1)
+        mode, kind, oid = info.split()
+        require(mode == b"100644" and kind == b"blob", "Unexpected entry type in kit sources")
+        entries[name.decode("utf-8")] = oid
+    expected = inventory() | {PUBLIC_CUE}
+    require(set(entries) == expected, f"Review runtime changes: {sorted(set(entries) ^ expected)}")
+
+    # A single batch avoids starting a separate Git process for every portrait.
+    query = b"".join(oid + b"\n" for oid in entries.values())
+    contents = {}
+    with io.BytesIO(git("cat-file", "--batch", input=query)) as stream:
+        for path, expected_oid in entries.items():
+            oid, kind, length = stream.readline().split()
+            require(oid == expected_oid and kind == b"blob", path)
+            contents[path] = stream.read(int(length))
+            require(len(contents[path]) == int(length) and stream.read(1) == b"\n", path)
+        require(not stream.read(1), "Unexpected Git output")
+    return sha, contents
+
+
+def validate(contents):
+    expected = inventory() | {PUBLIC_CUE}
+    require(set(contents) == expected, f"Review kit sources: {sorted(set(contents) ^ expected)}")
+    require(all(contents.values()), "Empty file")
+    toc = contents[PREFIX + "iPeel.toc"].decode("utf-8-sig").splitlines()
+    require([line for line in toc if line and not line.startswith("#")] == MODULES, "Review module order")
+    for key, value in {
+        "Interface": "16001",
+        "AllowLoadGameType": "camelot",
+        "SavedVariables": "PingfistWelcomeDB",
+        "SavedVariablesPerCharacter": "PingfistDB",
+        "IconTexture": r"Interface\AddOns\iPeel\Media\Phone\Key.tga",
+    }.items():
+        require([line for line in toc if line.startswith(f"## {key}:")] == [f"## {key}: {value}"], key)
+    versions = [line[12:] for line in toc if line.startswith("## Version: ")]
+    require(len(versions) == 1 and re.fullmatch(r"\d+\.\d+\.\d+(?:-[\w.]+)?", versions[0]), "Version")
+    for name in MODULES:
+        body = contents[PREFIX + name].decode("utf-8-sig")
+        require(body.strip() and "\x00" not in body and chr(8212) not in body, name)
+    bindings = ET.fromstring(contents[PREFIX + "Bindings.xml"])
+    ids = "TOGGLE INDEX NEXT PREV FOCUS USE BACK REPORT".split()
+    require([node.get("name") for node in bindings] == ["PINGFIST_" + key for key in ids], "Review binding IDs")
+
+    for name, (width, height) in TGA.items():
+        data = contents[MEDIA + name]
+        require(len(data) == 18 + width * height * 4, name)
+        require(struct.unpack_from("<BBB9xHHBB", data) == (0, 0, 2, width, height, 32, 8), name)
+        require(any(data[21::4]), f"Empty alpha channel in {name}")
+    portraits = set()
+    for name, size in ALBUM.items():
+        data = contents[MEDIA + name]
+        payload = size * size // 2
+        require(len(data) == 1172 + payload, name)
+        require(struct.unpack_from("<4sI4BII", data) == (b"BLP2", 1, 2, 0, 0, 0, size, size), name)
+        require(struct.unpack_from("<16I", data, 20) == (1172,) + (0,) * 15, name)
+        require(struct.unpack_from("<16I", data, 84) == (payload,) + (0,) * 15, name)
+        portraits.add(hashlib.sha256(data[1172:]).digest())
+    require(len(portraits) == len(ALBUM), "Duplicate album art")
+    require(hashlib.sha256(contents[MEDIA + "BarlowCondensed-Bold.ttf"]).hexdigest() == FONT_DIGEST, "Font")
+    require(b"SIL OPEN FONT LICENSE Version 1.1" in contents[MEDIA + "BarlowCondensed-OFL.txt"], "Font license")
+    cues = hashlib.sha256()
+    for name in sorted(SOUNDS):
+        data = contents[MEDIA + name]
+        require(data.startswith(b"OggS") and data[29:35] == b"vorbis", name)
+        cues.update(name.encode() + b"\0" + data)
+    require(cues.hexdigest() == SOUNDS_DIGEST, "Unexpected public cue bytes")
+    require(hashlib.sha256(contents[PUBLIC_CUE]).hexdigest() == CUE_DIGEST, "Unexpected knockout effect")
+    return versions[0]
+
+
+def public_kit(sources):
+    version = validate(sources)
+    contents = dict(sources)
+    contents[MEDIA + "KO.ogg"] = contents.pop(PUBLIC_CUE)
+    for slot, original in REPLACEMENTS.items():
         for suffix in (".ogg", "Soft.ogg"):
-            contents[PREFIX + "Media/" + slot + suffix] = contents[PREFIX + "Media/" + original + suffix]
-    dest = ROOT / "dist" / f"Pingfist-{version}-{sha[:8]}-test.zip"
-    dest.parent.mkdir(exist_ok=True)
+            contents[MEDIA + slot + suffix] = sources[MEDIA + original + suffix]
+    require(len(contents) == 398 and len({name.casefold() for name in contents}) == 398, "Review public kit")
+    return version, contents
+
+
+def write_archive(dest, contents):
     with zipfile.ZipFile(dest, "w") as archive:
         for path, data in sorted(contents.items()):
-            require(data, path)
             item = zipfile.ZipInfo(path, (1980, 1, 1, 0, 0, 0))
             item.create_system = 3
             item.external_attr = 0o100644 << 16
@@ -65,7 +181,15 @@ def build():
         require(archive.namelist() == sorted(contents), "Unexpected archive layout")
         for name, expected in contents.items():
             require(archive.read(name) == expected, name)
-    print(f"{dest.name} · {len(contents)} files · studio effects only")
+
+
+def build():
+    sha, sources = committed_files()
+    version, contents = public_kit(sources)
+    dest = ROOT / "dist" / f"iPeel-{version}-{sha[:8]}-test.zip"
+    dest.parent.mkdir(exist_ok=True)
+    write_archive(dest, contents)
+    print(f"{dest.name} · {len(contents)} files · {len(MODULES)} Lua modules · 13 public audio replacements")
     print("SHA256", hashlib.sha256(dest.read_bytes()).hexdigest())
 
 

@@ -1,6 +1,6 @@
 ## Player outcome
 
-Link the issue and name the gesture, map or decision affected. Identify the native alpha, storyboard, tooling or documentation.
+Link the issue and name the gesture, map or decision affected. Identify the native beta, storyboard, tooling or documentation.
 
 ## Evidence
 

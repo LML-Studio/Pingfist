@@ -236,7 +236,7 @@ for _,side in ipairs({false,true}) do
     assert(efc.state:GetText():find("Base") and ffc.state:GetText():find("Base"))
     advance(5.1)
 end
--- Darkspear uses the client's POI names, even if Pingfist uses English.
+-- Darkspear uses the client's POI names, even if iPeel uses English.
 -- The visually selected base retains its faction color on either team.
 do
     local original=GetInstanceInfo

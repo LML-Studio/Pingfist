@@ -63,7 +63,7 @@ local info = { [1893]={shownState=1,text="Bases: 3  Resources: 1375/2000"}, [189
 C_UIWidgetManager={GetIconAndTextWidgetVisualizationInfo=function(id) return info[id] end,GetDoubleStatusBarWidgetVisualizationInfo=function(id) return info[id] end}
 local calls,knockouts=0,0
 local P={db={stats="broken save"},OnSignals=function() calls=calls+1 end,KillingBlow=function() knockouts=knockouts+1 end}
-loadSignals("Pingfist",P)
+loadSignals("iPeel",P)
 P:InitSignals();P:InitSignals()
 assert(not active and not P.mapCode and P.teamKnown and not P.horde and #P.queues==0 and calls==1)
 assert(P:GetReputation("DS").remaining==24099 and fact==2799)
