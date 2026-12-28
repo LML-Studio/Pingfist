@@ -2,6 +2,8 @@
 
 **WoW Forever 1.60.1.71619 · Interface 16001** · [Test build](INSTALL.md) · [Rehearse in a browser](https://lml-studio.github.io/iPeel/phone/) · [Human review](https://github.com/LML-Studio/iPeel/issues/53)
 
+[Home](media/native/home.png) · [Settings](media/native/settings.png) · [Contacts with partial identity](media/native/contacts.png) · [Recent messages](media/native/threads.png) · [Live field check](media/native/check.png)
+
 ## From the first walk around town
 
 During the previous beta review, a daily alarm appeared, could be dismissed and could be switched or removed. Stopwatch laps and controls worked. Music is intentionally a placeholder. The phone logged both camera modes. The player saw an abrupt camera turn, no thumbnails, missing contacts and an identity warning while out of combat. This was a town review. The current build still needs its own in-game check.

@@ -8,6 +8,8 @@
 
 ## Native phone checks
 
+[Example of the live counter with synthetic data](../media/native/check.png) · [Browsing contacts while Match checks the realm](../media/native/contacts.png)
+
 For a single live field, start with [this short checklist](https://github.com/LML-Studio/iPeel/blob/main/docs/BETA2.md#one-match-in-forever). A fresh recording is optional and off by default. Record previous alarm and stopwatch observations as beta 1 evidence only.
 
 1. Verify the clean install and a separate migrated profile. Recover through the launcher, Settings, slash command and optional binding. Check dock, wake, power off, reduced motion, compact fallback and return to phone.

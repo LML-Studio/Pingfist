@@ -55,7 +55,7 @@ Open Contacts even while Match is hidden. Each readable roster can load separate
 
 ## Customize tactical text
 
-Use the message editor for the shared call templates. Keep each required token exactly once. For example, an incoming warning can use `{site} - {count} incoming!`. The carrier position uses `{position}`. Expanded text must fit in 255 UTF-8 bytes. Commands, markup, hidden controls and unknown fields are rejected. Save the text and begin a fresh call. The editor itself never sends.
+Use the message editor for the shared call templates. Review the [local history policy](https://github.com/LML-Studio/iPeel/blob/main/docs/BETA2.md#who-actually-sent-that) before including private details. Keep each required token exactly once. For example, an incoming warning can use `{site} - {count} incoming!`. The carrier position uses `{position}`. Expanded text must fit in 255 UTF-8 bytes. Commands, markup, hidden controls and unknown fields are rejected. Save the text and begin a fresh call. The editor itself never sends.
 
 Outgoing defaults support English, French, Spanish, Russian, German, Simplified Chinese and Korean. Saved wording stays separate by character and language. Phone app labels use English. Verify fonts with the actual game client.
 
