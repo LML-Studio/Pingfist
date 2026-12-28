@@ -2,7 +2,7 @@
 
 const isLibrary=()=>!el('library').hidden;
 function showDesktop(second,animate=false){
- kudos.hide();
+ kudos.hide();romance.hide();
  const panel=el(second?'library':'home');
  if(second&&!isLibrary())panel.replaceChildren(launcherView({wuber:transport}));
  el('library').hidden=!second;

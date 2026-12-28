@@ -15,6 +15,8 @@ Use sample data. For each run, record the revision, browser, viewport, battlegro
 | Alerts · dismiss a call and reopen Messages | The notification disappears. The line remains in the thread. |
 | Personal pickups · trigger Regen and Berserking | The two estimates count down independently. Neither proves a live spawn. |
 | Streak · step through 1 to 11, then die | The bar is full at 5. Flames intensify through 10 and hold at 11. Death cools the bar and keeps the total. |
+| Partner texts · set a female Gnome, add five K.O.s, die and end the match | A male Gnome reacts to five. The inbox shows one private text. Team, individual cheers and Match are independent. |
+| Names · open New 50, filter by family and compare a new pick with Andruid | Each family has ten names. Favorites persist and the search link uses the exact displayed spelling. |
 | Map · toggle detail, zoom and revisit a stop from Explore | The stop remains identifiable. Navigation alone posts nothing. |
 | Swipe the apps, then swipe a notification | The first gesture changes pages. The second clears one alert only. |
 | Minimap · search DBM, compare AtlasLoot gestures and toggle Wuber | Settings, items and alternate actions stay local. Absent Wuber has no tile on page two. |
@@ -23,7 +25,8 @@ Use sample data. For each run, record the revision, browser, viewport, battlegro
 After building both versions, run these checks from the repository root.
 
 - `node tests/phone-routes.cjs` compares [Call and Map](../tests/phone-routes.cjs) across 48 locations, both factions and both flag states.
-- `node tests/direction.cjs` checks the home screen, edits, streaks, alerts, camera, launcher, six sizes, 28 identity previews, comparison and shortlist persistence.
+- `node tests/direction.cjs` checks the home screen, edits, streaks, alerts, camera, launcher, six sizes, 78 identity previews, five new families, the 50 CurseForge links, comparison and shortlist persistence.
+- `node tests/romance.cjs` checks 16 portrait choices in both builds, the automatic race and gender defaults, overrides, opt-out, private delivery, resets, reloads and final scores of 0, 1, 4, 5, 10 and 11.
 - `node tests/timepiece.cjs` checks presets, custom durations, lap splits, reloads, date boundaries, clock changes and alert dismissal.
 - `node tests/feedback.cjs` checks audible signal, mute, volume, keyboard and gesture cues, alarm cutoff and missing audio support.
 - `node tests/cheers.cjs` checks 60 unique private lines, four teammate pools, bursts, drafts, dismissal, death and match resets.

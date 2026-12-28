@@ -12,15 +12,27 @@ function paintThread(preserve=false){
  feed.innerHTML=chat.map(m=>'<div class="'+(m.from==='You'?'out':'in')+'"><small>'+m.from+' · '+clock(m.time)+'</small><span>'+esc(m.text)+'</span></div>').join('');
  feed.scrollTop=reading?pos:feed.scrollHeight;
 }
+function syncTeam(){
+ const reply=el('reply');
+ if(!reply)return;
+ reply.firstChild.readOnly=ended;
+ reply.firstChild.placeholder=ended?'Match over':'Message your team';
+ reply.lastChild.disabled=ended;
+ el('teamLabel').textContent=maps[map]+(ended?' · Final':' · Team');
+ romance.badge();
+}
 function thread(){
- el('page').innerHTML='<div class="thread"><div class="threadName">'+maps[map]+' · Team<button id="openCheers">K.O. texts · '+kudos.count()+'</button></div><div id="feed" role="log"></div><form id="reply"><input aria-label="Team message" placeholder="Message your team" autocomplete="off" maxlength="120"><button aria-label="Send reply">↑</button></form></div>';
+ el('page').innerHTML='<div class="thread"><div class="threadName teamName"><span id="teamLabel"></span><button id="openCheers">K.O. texts · '+kudos.count()+'</button><button id="openPartner">Partner</button></div><div id="feed" role="log"></div><form id="reply"><input aria-label="Team message" autocomplete="off" maxlength="120"><button aria-label="Send reply">↑</button></form></div>';
  const draft=el('reply').firstChild;
  draft.value=teamDraft;
  draft.oninput=()=>{teamDraft=draft.value};
  el('openCheers').onclick=kudos.open;
+ el('openPartner').onclick=romance.open;
+ syncTeam();
  paintThread();
  el('reply').onsubmit=e=>{
-  e.preventDefault();const input=e.target.firstChild;
+  e.preventDefault();if(ended)return;
+  const input=e.target.firstChild;
   const text=clean(input.value);
   if(!/[\p{L}\p{N}\p{S}]/u.test(text))return;
   receive('You',text);input.value=teamDraft='';paintThread();updateHome();
@@ -33,6 +45,7 @@ function settings(){
  '<label class="transport">Wuber on page two (demo)<input id="transport" type="checkbox" '+(transport?'checked':'')+'></label><p>Themes and wording stay in this browser. Side keys request healing and dispels. Hold power for three seconds to close.</p></div>';
  page.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{theme=b.dataset.theme;applyTheme();save();page.querySelectorAll('[data-theme]').forEach(choice=>choice.setAttribute('aria-pressed',String(choice===b)))});
  el('soundPanel').append(phoneSounds.settings());
+ el('soundPanel').after(romance.settings());
  el('transport').onchange=e=>transport=e.target.checked;
  const form=el('editor'),select=form.querySelector('select'),input=form.querySelector('textarea');
  function edit(){
@@ -107,6 +120,7 @@ function openApp(key,spot=null,moveFocus=true){
  if(key==='music'){toast('Music is a placeholder.');return}
  const page=el('page');
  kudos.hide();
+ romance.hide();
  app=key;objective=spot;
  el('glass').dataset.current=key;
  if(isLibrary())showDesktop(false);

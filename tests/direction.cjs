@@ -166,8 +166,28 @@ async function exercise(browser,root){
   await click('#ally');assert.equal(await find('#off').isVisible(),true);
   await page.fill('#off input','/pingfist');await page.keyboard.press('Enter');
   assert.equal(await find('#home').isVisible(),true);
-  await tab('names');assert.equal(await find('[data-name]').count(),20);
-  for(const [group,start,end] of [[0,6,26],[1,26,28],[2,0,6]]){
+  await tab('names');assert.equal(await find('[data-name]').count(),50);
+  await click('[data-name="28"]');assert.equal(await read('#phoneName'),'iPhonor');
+  await click('#namePrev');assert.equal(await read('#phoneName'),'GankTime');
+  await click('#nameNext');assert.equal(await read('#phoneName'),'iPhonor');
+  const seen=new Set();
+  for(let f=0;f<5;f++){
+   await page.selectOption('#nameFamily',String(f));
+   assert.equal(await find('[data-name]').count(),10);
+   for(let j=0;j<10;j++){
+    const id=28+f*10+j;
+    await click('[data-name="'+id+'"]');
+    const name=await read('#phoneName');
+    seen.add(name.toLowerCase().replace(/[^a-z0-9]/g,''));
+    const url=new URL(await find('#lab a[href*="curseforge"]').getAttribute('href'));
+    assert.equal(url.host,'www.curseforge.com');assert.equal(url.searchParams.get('search'),name);
+    assert.ok((await read('.recipe')).length>4);
+    assert.equal(await find('.namePager span').innerText(),(j+1)+' / 10');
+   }
+  }
+  assert.equal(seen.size,50);
+  await page.selectOption('#nameFamily','-1');
+  for(const [group,start,end] of [[0,28,78],[1,6,26],[2,26,28],[3,0,6]]){
    await click('[data-group="'+group+'"]');
    assert.equal(await find('[data-name]').count(),end-start);
    for(let i=start;i<end;i++){
@@ -176,11 +196,17 @@ async function exercise(browser,root){
     if(i===start)await click('#starName');
    }
   }
-  await click('#compareNames');assert.equal(await find('[data-choose]').count(),3);
+  await click('#compareNames');assert.equal(await find('[data-choose]').count(),4);
   await click('[data-choose="6"]');assert.equal(await read('#phoneName'),'Paladial');
   await page.reload();await find('#compareNames').waitFor();
   assert.equal(await read('#phoneName'),'Paladial');
-  await click('#compareNames');assert.equal(await find('[data-choose]').count(),3);
+  await click('#compareNames');assert.equal(await find('[data-choose]').count(),4);
+  await page.keyboard.press('Escape');
+  await page.evaluate(()=>{location.hash='names-pvp'});
+  await find('#nameFamily').waitFor();
+  assert.equal(await read('#phoneName'),'iPhonor');
+  assert.equal(await find('[data-name]').count(),50);
+  await click('#compareNames');assert.equal(await find('[data-choose]').count(),4);
   await page.keyboard.press('Escape');
   if(root.startsWith('http')){
    await tab('home');await app('match');await click('[data-social=enable]');

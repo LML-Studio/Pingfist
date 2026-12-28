@@ -23,6 +23,14 @@ Choose **Map → Explore** for an illustrated view from a landmark. Follow a nei
 - Turn on **Match** and like Vesper. Choose a short opener or type your own. Only **Invite** requests a group. Open **Contacts** to return to a conversation or browse the four sample lists. Change the party size and realm to test eligibility.
 - Try a theme in Settings. Take a practice selfie from bundled art. Photos last until reload. Wuber is simulated. Music is a placeholder.
 
+## Partner texts
+
+Tap **New game**, add five K.O.s, try **Death** and choose **End match**. The simulated partner reacts to five, even when the streak reads zero. Compare zero with 1 to 4, 5 to 10 and 11 or more. Read the private history in **Messages → Partner**. Reloading ends the history.
+
+![The partner panel, private preview and two reactions](../media/phone/partner.jpg)
+
+In **Settings → Partner texts**, choose your sample race and gender. Auto uses the same race and the opposite gender. Choose either partner field separately or turn off partner texts. There are 16 portraits for the eight sample races. These messages are fictional and independent of Match.
+
 ## Clock, texts and sounds
 
 Open Clock on the first screen. Pick 5, 10, 15 or 20 minutes or enter a duration. Try a stopwatch lap and set a daily alarm in local time. Keep the tab open for alerts. Adjust the sound level in Settings or mute the phone and check that the visual alert still appears.
@@ -43,7 +51,7 @@ Everything here runs in your browser. Use fictional names and messages. [Build o
 
 ## Compare names
 
-[Open the naming studio](https://lml-studio.github.io/Pingfist/phone/#names). Star favorites across 20 new names, two starting ideas and six earlier candidates. Try the same shortlist on the phone and in a mock listing. Pingfist remains the project name.
+[Open the naming studio](https://lml-studio.github.io/Pingfist/phone/#names-pvp). Compare 50 new phone and PvP names across five families, plus 28 previous candidates. [Read the shortlist and CurseForge checks](https://github.com/LML-Studio/Pingfist/blob/main/docs/NAMING.md). Try the same shortlist on the phone and in a mock listing. Pingfist remains the project name.
 
 ![Shortlist comparison](../media/phone/names.jpg)
 

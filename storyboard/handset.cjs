@@ -9,8 +9,8 @@ module.exports=function(dist,web,include){
    const mime=name.endsWith('.svg')?'image/svg+xml':'image/png';
    return 'url("data:'+mime+';base64,'+fs.readFileSync(path.join(__dirname,'art',name),'base64')+'")';
  });
- const css=['screen','dial','atlas','social','launchers','identity','feedback','timepiece','cheers'].map(name=>file(name+'.css')).join('\n');
- const js=['icons','wall','dial','scenic','atlas','social','identity','cheers','model','launchers','desktop','feedback','timepiece','apps','shell'].map(name=>file(name+'.js')).join('\n;\n');
+ const css=['screen','dial','atlas','social','launchers','identity','partner-art','feedback','timepiece','cheers','romance'].map(name=>file(name+'.css')).join('\n');
+ const js=['icons','wall','dial','scenic','atlas','social','proposals','identity','cheers','romance','model','launchers','desktop','feedback','timepiece','apps','shell'].map(name=>file(name+'.js')).join('\n;\n');
  const html=file('index.html').replace('/* style */',()=>art(css)).replace('/* run */',()=>js);
  fs.writeFileSync(path.join(dir,'index.html'),html);
 };

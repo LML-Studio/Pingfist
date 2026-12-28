@@ -1,5 +1,11 @@
 # Pingfist history
 
+## End-of-match texts and 50 new names · Browser only
+
+- Choose a fictional partner in Settings. End a match for one private reaction based on your match total, even after a death. Compare 16 portraits, automatic choices and independent overrides.
+- Browse [50 new names](docs/NAMING.md), five families and 28 earlier candidates. Keep a shortlist, test the name on the phone and repeat the CurseForge search for each option.
+- The installed game panel and technical project name stay unchanged.
+
 ## Clock, K.O. texts and names · Browser only
 
 - Open Clock on page one for presets, custom countdowns, laps and daily alarms. Adjust interaction sounds in Settings.
