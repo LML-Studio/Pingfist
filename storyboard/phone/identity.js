@@ -30,12 +30,25 @@ function brandTile(row,i){
 }
 
 const candidateGroups=[
- ['New · 20',Array.from({length:20},(_,i)=>6+i)],
- ['Seeds · 2',[26,27]],
- ['Earlier · 6',[0,1,2,3,4,5]]
+ ['New 50',phoneNames.map((_,i)=>i+28)],
+ ['Past 20',Array.from({length:20},(_,i)=>6+i)],
+ ['Seeds 2',[26,27]],
+ ['First 6',[0,1,2,3,4,5]]
 ];
 const shortlistKey='pingfist.phone.shortlist.v1';
-let groupFilter=0,shortlist=[];
+let groupFilter=0,shortlist=[],family=-1;
+function visibleNames(){
+ const rows=candidateGroups[groupFilter][1];
+ return groupFilter===0&&family>=0?rows.slice(family*10,family*10+10):rows;
+}
+function shiftName(step){
+ const shown=visibleNames(), index=shown.indexOf(nameIndex);
+ const next=shown[(index+step+shown.length)%shown.length];
+ previewName(next);
+ const item=el('guide').querySelector('[data-name="'+next+'"]'),box=item.parentElement;
+ box.scrollTop+=item.getBoundingClientRect().top-box.getBoundingClientRect().top-box.clientHeight*.4;
+ el(step<0?'namePrev':'nameNext').focus({preventScroll:true});
+}
 function readShortlist(){
  try{
   const local=JSON.parse(localStorage.getItem(shortlistKey));
@@ -44,7 +57,7 @@ function readShortlist(){
 }
 function previewName(i){
  if(!brands[i])return;
- nameIndex=i;
+ nameIndex=i;nameReviewed=true;
  save();
  if(app||mode!=='open'||isLibrary())change('open');
  el('phoneName').textContent=brands[i][0];
@@ -53,12 +66,20 @@ function previewName(i){
  paintNamePreview();
 }
 function paintNamePreview(){
- const lab=el('lab'),[n,,pitch,risk]=brands[nameIndex];
+ const lab=el('lab'),[n,,pitch,risk,,,,wordplay]=brands[nameIndex];
+ const list=visibleNames(),index=list.indexOf(nameIndex);
+ const query='https://www.curseforge.com/wow/search?class=addons&page=1&pageSize=20&sortBy=relevancy&search='+encodeURIComponent(n);
+ const pager='<div class="namePager"><button id="namePrev" aria-label="Previous name">'+symbol('back',19)+'</button><span aria-live="polite">'+(index+1)+' / '+list.length+'</span><button id="nameNext" aria-label="Next name">'+symbol('next',19)+'</button></div>';
  lab.innerHTML=heading('01','In the add-on list')+
-  '<div class="listing">'+nameCard(nameIndex)+'<b>'+n+'<small>PvP Battlegrounds</small></b></div><p>'+pitch+'</p>'+
+  '<div class="listing">'+nameCard(nameIndex)+'<b>'+n+'<small>PvP Battlegrounds</small></b></div>'+pager+'<p>'+(wordplay?'<strong class="recipe">'+wordplay+'</strong>':'')+pitch+'</p>'+
   '<div class="reviewActions"><button id="starName" aria-pressed="'+shortlist.includes(nameIndex)+'">'+
    (shortlist.includes(nameIndex)?'★ Shortlisted':'☆ Shortlist')+'</button><button id="compareNames">Compare ('+shortlist.length+')</button></div>'+
-  heading('02','Trade-off')+'<p>'+risk+'</p><p>Working names only. Availability is unverified. The project remains Pingfist.</p><a class="jump" href="#home">Try this identity '+symbol('next',17)+'</a>';
+  heading('02','Sound check')+'<p>'+risk+'</p>'+
+  '<a class="jump" href="#home">Try this identity '+symbol('next',17)+'</a>'+
+  '<a class="jump" target="_blank" rel="noopener noreferrer" href="'+query+'">Search CurseForge '+symbol('next',17)+'</a>'+
+  '<p class="scope">'+(wordplay?'No matching WoW listing found in the public sample on Dec 28, 2026. ':'Earlier candidate. ')+'Availability is unconfirmed. Pingfist remains the project name.</p>';
+ el('namePrev').onclick=()=>shiftName(-1);
+ el('nameNext').onclick=()=>shiftName(1);
  el('starName').onclick=()=>{
   if(shortlist.includes(nameIndex))shortlist=shortlist.filter(n=>n!==nameIndex);
   else shortlist.push(nameIndex);
@@ -86,17 +107,25 @@ function compareNames(){
  sheet.querySelectorAll('[data-choose]').forEach(b=>b.onclick=()=>{
   const i=+b.dataset.choose;
   sheet.close();
-  groupFilter=candidateGroups.findIndex(([,members])=>members.includes(i));
+  groupFilter=candidateGroups.findIndex(([,members])=>members.includes(i));family=-1;
   previewName(i);nameList(el('guide'),true);
  });
 }
 function nameList(guide,reveal){
  guide.innerHTML='<nav class="nameFilter" aria-label="Name groups">'+candidateGroups.map(([label],i)=>
   '<button data-group="'+i+'" aria-pressed="'+(groupFilter===i)+'">'+label+'</button>').join('')+'</nav>'+
-  '<div class="choices">'+candidateGroups[groupFilter][1].map(i=>'<button data-name="'+i+'" aria-pressed="'+(i===nameIndex)+'">'+nameCard(i)+brands[i][0]+'<span aria-hidden="true" class="pick"></span></button>').join('')+'</div>';
+  (groupFilter===0?'<select id="nameFamily" aria-label="Explore name families"><option value="-1">All new names</option>'+nameFamilies.map((name,i)=>'<option value="'+i+'"'+(family===i?' selected':'')+'>'+name+' · 10</option>').join('')+'</select>':'')+
+  '<div class="choices">'+visibleNames().map(i=>'<button data-name="'+i+'" aria-pressed="'+(i===nameIndex)+'">'+nameCard(i)+brands[i][0]+'<span aria-hidden="true" class="pick"></span></button>').join('')+'</div>';
  for(const b of guide.querySelectorAll('[data-group]'))b.onclick=()=>{
-  groupFilter=+b.dataset.group;nameList(guide,false);
+  groupFilter=+b.dataset.group;family=-1;
+  if(!visibleNames().includes(nameIndex))previewName(visibleNames()[0]);
+  nameList(guide,false);
   guide.querySelector('[data-group="'+groupFilter+'"]').focus({preventScroll:true});
+ };
+ if(el('nameFamily'))el('nameFamily').onchange=e=>{
+  family=Number(e.target.value);
+  if(!visibleNames().includes(nameIndex))previewName(visibleNames()[0]);
+  nameList(guide,true);el('nameFamily').focus({preventScroll:true});
  };
  paintNamePreview();
  const target=guide.querySelector('[data-name="'+nameIndex+'"]');
@@ -108,8 +137,15 @@ function nameList(guide,reveal){
 }
 function identityReview(context,guide){
  readShortlist();
- context.innerHTML='<div class="eyebrow">Naming studio</div><h1>Pick a name</h1><p>Try a name on the phone. Star your favorites to compare them side by side.</p>';
- if(nameIndex>0)groupFilter=candidateGroups.findIndex(([,members])=>members.includes(nameIndex));
+ context.innerHTML='<div class="eyebrow">Naming studio</div><h1>Pick a name</h1><p>Try 50 new takes on phones and PvP. Star your picks and compare them side by side.</p>';
+ const fresh=location.hash==='#names-pvp';
+ if(fresh||!nameReviewed)nameIndex=28;
+ groupFilter=candidateGroups.findIndex(([,members])=>members.includes(nameIndex));
+ if(fresh||!visibleNames().includes(nameIndex))family=-1;
+ if(fresh)history.replaceState(null,'','#names');
+ el('phoneName').textContent=brands[nameIndex][0];
+ el('launcher').innerHTML=nameCard(nameIndex);
+ el('wordmark').innerHTML=nameCard(nameIndex)+'<b>Pingfist <span>/ Studio</span></b>';
  nameList(guide,false);
  const chosen=guide.querySelector('[data-name="'+nameIndex+'"]');
  if(chosen)chosen.parentElement.scrollTop=Math.max(0,chosen.getBoundingClientRect().top-chosen.parentElement.getBoundingClientRect().top-48);

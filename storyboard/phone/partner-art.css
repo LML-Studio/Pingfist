@@ -1,0 +1,4 @@
+/* Direct URL keeps large single-file builds within the browser's CSS limits. */
+#glass .partnerPortrait::after{background-image:url('../art/romance.png')}
+#studio[data-tab=names] #home #partnerNote{display:none}
+#studio[data-tab=names] #home:has(#partnerNote) .time{display:flex}

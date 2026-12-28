@@ -18,6 +18,12 @@ A personal killing blow earns one simulated teammate text. The inbox is private 
 
 The name review now contains twenty new ideas alongside iDruid, Andruid and six earlier proposals. A local favorite is a review aid. The [handoff](HANDOFF.md) records what must happen before a rename.
 
+### Phone wordplay and the final score
+
+[The next 50 names](NAMING.md) pair the sound of a phone, OS or familiar app with a PvP call, rank, battleground or objective. Compare them in speech as well as in the listing. Avoid relying on a lone search result to establish availability. Local favorites and older proposals remain available.
+
+Personal cheers celebrate each K.O. The partner sends one private, simulated reaction on **End match** using the whole match total. A final death must never turn an impressive match into the zero-score joke. Use the same race and opposite gender by default. Let the player override either independently or turn it off. Keep this fictional relationship independent of Match and real teammates.
+
 ## Current technical identity
 
 | Surface | Choice | Status |

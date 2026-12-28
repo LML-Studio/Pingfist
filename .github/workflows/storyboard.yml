@@ -48,6 +48,7 @@ jobs:
       - run: node tests/timepiece.cjs
       - run: node tests/feedback.cjs
       - run: node tests/cheers.cjs
+      - run: node tests/romance.cjs
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:

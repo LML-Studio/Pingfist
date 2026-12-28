@@ -148,6 +148,13 @@ function change(next){
 function syncPower(){
  if(el('sleep'))el('sleep').innerHTML=symbol(mode==='open'?'moon':'power',20)+(mode==='open'?'Dock phone':'Wake phone');
 }
+function syncMatch(){
+ for(const id of ['ally','kill','boost','death','regen','berserk','flag','heal','dispel','endMatch']){
+  if(el(id))el(id).disabled=ended;
+ }
+ if(ended)el('endMatch').innerHTML=symbol('done',19)+'Final · '+total+' K.O.';
+ syncTeam();
+}
 function panel(){
  el('context').innerHTML='<div class="eyebrow">'+symbol('signal',18)+' Battleground phone</div><h1>'+brands[nameIndex][0]+'</h1><p class="lead">PvP Battlegrounds</p>'+
  choice('field','Battlefield',maps,null,map)+duo(choice('team','Faction',['Alliance','Horde'],['A','H'],team==='H'?1:0),choice('group','Party size',['1 / 5','2 / 5','3 / 5','4 / 5','5 / 5'],[1,2,3,4,5],group-1))+
@@ -159,9 +166,10 @@ function panel(){
  el('lab').innerHTML=heading('02','Live events')+duo(button('ally','messages','Ally call'),button('kill','bolt','K.O. +1'))+
  duo(button('boost','signal','Next tier'),button('death','cross','Death'))+
  duo(button('regen','regen','Regen'),button('berserk','bolt','Berserking'))+
+ button('endMatch','flag','End match')+
  heading('03','Match region')+duo(choice('region','Region',['NA','EU'],['NA','EU'],region==='NA'?0:1),choice('realm','Realm type',['PvP','PvE','RP-PvP'],['PvP','PvE','RP-PvP'],['PvP','PvE','RP-PvP'].indexOf(realm)))+
  '<p>Find Clock on Home. Swipe left on the apps for Wuber and add-ons.</p>'+duo(button('sleep','moon','Dock phone'),button('reset','restart','New game'))+'<p>Hold power for 3 seconds to close.</p>';
- syncPower();
+ syncPower();syncMatch();
  const refresh=()=>{if(mode==='open')openApp('',null,false);updateHome();panel()};
  el('field').onchange=e=>{map=+e.target.value;reset();refresh()};
  el('team').onchange=e=>{team=e.target.value;reset();refresh()};
@@ -170,6 +178,7 @@ function panel(){
  el('realm').onchange=e=>{realm=e.target.value;refresh()};
  el('region').onchange=e=>{region=e.target.value;refresh()};
  el('ally').onclick=()=>{
+  if(ended)return;
   const i=chat.length%2;
   receive(i?'Vesper':'Kael',reports[map][i?0:1]);updateHome();
   if(app==='messages')paintThread(true);
@@ -177,17 +186,24 @@ function panel(){
  };
  el('sleep').onclick=()=>change(mode==='open'?'dock':'open');
  el('reset').onclick=()=>{reset();refresh()};
+ el('endMatch').onclick=()=>{
+  if(ended)return;
+  ended=true;deadlines={};kudos.hide();
+  romance.finish(total,maps[map]);
+  syncMatch();updateHome();
+ };
  const progress=n=>{
+  if(ended)return;
   for(let i=0;i<n;i++){total++;streak++;kudos.gain(total)}
   heat();
  };
  el('kill').onclick=()=>progress(1);
  el('boost').onclick=()=>progress(([3,5,10].find(x=>x>streak)??(streak+1))-streak);
- el('death').onclick=()=>{streak=0;heat()};
- for(const k of ['regen','berserk'])el(k).onclick=()=>{deadlines[k]=Date.now()+(k==='regen'?30000:120000);clockTick()};
+ el('death').onclick=()=>{if(ended)return;streak=0;heat()};
+ for(const k of ['regen','berserk'])el(k).onclick=()=>{if(ended)return;deadlines[k]=Date.now()+(k==='regen'?30000:120000);clockTick()};
 }
 function route(){
- const tab=['names','archive','direction'].includes(location.hash.slice(1))?location.hash.slice(1):'home';
+ const tab=location.hash==='#names-pvp'?'names':['names','archive','direction'].includes(location.hash.slice(1))?location.hash.slice(1):'home';
  document.querySelectorAll('#mast nav a').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+tab?'page':'false'));
  const [n,ico,pitch,risk]=brands[nameIndex];
  el('launcher').innerHTML=nameCard(nameIndex);
@@ -206,7 +222,7 @@ function route(){
    '<h3>Kept</h3><p>Personal pickup timers from study 125. Heal and Dispel on the left edge. A home screen built for recent calls.</p><h3>Retired here</h3><p>Nearby pressure, the portrait, Focus, heading, automatic invites and the extra send step.</p>';
   lab.innerHTML=archive?heading('01','Earlier field guide')+'<p>The original canvas, maps and queue dashboard are preserved for comparison.</p><a href="../index.html#AB" class="jump">Original storyboard '+symbol('next',18)+'</a>':
    heading('01','Playable here')+'<p>Call and Map share one message. Each K.O. gets a simulated text in Messages. Heat fills at five and peaks at ten. Home includes Clock. Swipe left for Wuber and quick add-on controls. Adjust sounds in Settings.</p>'+heading('02','Requires Forever')+'<p>The launchers use sample data. Real add-on icons, clicks, group eligibility, delivery and the camera need client checks.</p>';
-  if(!archive)guide.innerHTML+='<h3>Next review</h3><p>Compare twenty new names, two starting ideas and the original six. Pingfist stays in place until a name is approved.</p><a href="#names">Open the shortlist '+symbol('next',17)+'</a>';
+  if(!archive)guide.innerHTML+='<h3>Next review</h3><p>Compare 50 new phone and PvP names with the previous 28. Pingfist stays in place until a name is approved.</p><a href="#names-pvp">Open the shortlist '+symbol('next',17)+'</a>';
   lab.innerHTML+='<a class="jump" href="https://github.com/LML-Studio/Pingfist/blob/main/docs/PHONE.md">Read the project review '+symbol('next',17)+'</a>';
   if(!archive)lab.innerHTML+='<a class="jump" href="https://github.com/LML-Studio/Pingfist/blob/main/docs/HANDOFF.md">Project handoff '+symbol('next',17)+'</a>';
  }

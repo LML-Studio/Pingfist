@@ -1,6 +1,6 @@
 # Battleground phone · Design review
 
-[Project handoff](HANDOFF.md) · [Open the phone](https://lml-studio.github.io/Pingfist/phone/) · [Try a name](https://lml-studio.github.io/Pingfist/phone/#names) · [Compare archived studies](https://lml-studio.github.io/Pingfist/phone/#archive) · [Native migration](https://github.com/LML-Studio/Pingfist/issues/53)
+[Project handoff](HANDOFF.md) · [Open the phone](https://lml-studio.github.io/Pingfist/phone/) · [Try 50 new names](https://lml-studio.github.io/Pingfist/phone/#names-pvp) · [Compare archived studies](https://lml-studio.github.io/Pingfist/phone/#archive) · [Native migration](https://github.com/LML-Studio/Pingfist/issues/53)
 
 The phone is the design to review. The [Lua alpha](LOCAL-ALPHA.md) still uses a compact map. The [140 studies](PLAYBOOK.md) explain the alternatives, including [Green Valley](https://lml-studio.github.io/Pingfist/playbook/#125) and its pickup timers. The palette and arcade framing of study 26 no longer constrain the phone.
 
@@ -44,6 +44,23 @@ Try **Map → Explore**. Choose a landmark and step to an adjacent location. Eac
 Try **New game**, then **K.O. +1** twice. Tap a banner or open **Messages → K.O. texts**. Each new finishing blow adds one message to this separate, newest-first inbox. A burst queues previews. Open the inbox for the complete run even if you switched apps or closed the phone. The initial scoreboard sample creates no fictional backstory.
 
 The banner says **Simulated**. A shuffled pool of 60 lines runs through every line before repeating. The roster shuffles separately. Warsong has nine possible senders, Arathi and Darkspear have fourteen each, and Alterac has thirty-nine. The sample player never appears as a sender. There is no add-on check, network lookup, group request, team post or whisper. Death keeps this inbox. Changing the field or faction, starting a game or reloading clears it.
+
+## End a match
+
+[![Partner preferences, the home notification and the private inbox at five and eleven K.O.s](media/phone/partner.jpg)](https://lml-studio.github.io/Pingfist/phone/)
+
+**New game** starts at zero. Choose **K.O. +1** or **Next tier** to simulate finishing blows. Tap **End match** once and read the alert on Home or go to **Messages → Partner**. The sender is fictional. Partner texts, team messages, individual K.O. cheers and Match contacts stay separate. End match freezes the result. Start a new game to make calls again.
+
+| Total this match | Reaction |
+| --- | --- |
+| 0 | A teasing breakup text |
+| 1 to 4 | Disappointed |
+| 5 to 10 | Impressed |
+| 11 or more | Swooning |
+
+Try **Death** after the fifth K.O. The heat bar goes cold, but your partner still reacts to five. Each tier rotates through four lines. A second tap cannot produce another result. Earlier partner texts stay in this tab until reload. A new game clears the individual K.O. cheers.
+
+Open **Settings → Partner texts**. Set the sample character to a female Gnome or a male Night Elf. **Auto** selects a male Gnome or a female Night Elf respectively. Change either partner choice independently, pick from 16 illustrated portraits or switch the texts off. Your preferences stay in browser storage when available. Changing them affects future messages only. No character data or real relationships are read. A future native version still needs to confirm race, gender, final K.O. attribution and the battleground exit event in Forever.
 
 ## Clock and sounds
 
@@ -102,13 +119,15 @@ Use fictional text. The browser stores the selected name, theme, call templates,
 
 ## Identity review
 
-[Names](https://lml-studio.github.io/Pingfist/phone/#names) changes the preview and sample add-on listing. The common subtitle **PvP Battlegrounds** describes the category even when a player has never heard the brand. Also include **battleground calls**, **maps**, **team finder** and **PvP stats** in a future listing where accurate.
+[Open the new round](https://lml-studio.github.io/Pingfist/phone/#names-pvp) for 50 phone and PvP wordplays. Read the [complete list and CurseForge screening notes](NAMING.md). Use the family menu and arrows to compare spellings at the same size. The three earlier groups retain 28 candidates and your local shortlist.
 
-Try **Paladial**, **Roamstone** and **WoWFi** on the same screen. Star names from different groups and open **Compare** to see their icons and pitches side by side. The selection and favorites stay in this browser when storage is available.
+The name selector changes the preview and sample add-on listing. The common subtitle **PvP Battlegrounds** describes the category even when a player has never heard the brand. Also include **battleground calls**, **maps**, **team finder** and **PvP stats** in a future listing where accurate.
+
+Try **iPhonor**, **PvPhone** and **WarSung** on the same screen. Star names from different groups and open **Compare** to see their icons and pitches side by side. The selection and favorites stay in this browser when storage is available.
 
 [![New candidates and their phone previews](media/phone/names.jpg)](https://lml-studio.github.io/Pingfist/phone/#names)
 
-### Twenty new directions
+### Previous twenty directions
 
 | Name | Wordplay | What to listen for |
 | --- | --- | --- |
@@ -148,7 +167,7 @@ Try **Paladial**, **Roamstone** and **WoWFi** on the same screen. Star names fro
 | Battletone | Memorable sound and rhythm | Could suggest a sound pack |
 | HonorWire | Friends, messages and parties | Needs the PvP descriptor |
 
-These are proposals. Name, domain and store availability remain unverified. After selection, check conflicting projects and handles, rehearse saved-data migration and rollback, keep the old command usable, protect existing bindings and test upgrades on a separate profile. Inventory the folder, manifest, package, translations, repository, remotes, Pages paths, wiki links, issue templates and release automation. Verify redirects, installation and access to prior history before retiring any old route. No rename is part of this review.
+These are proposals. The public sample check cannot reserve a name or confirm domain and store availability. After selection, check conflicting projects and handles, rehearse saved-data migration and rollback, keep the old command usable, protect existing bindings and test upgrades on a separate profile. Inventory the folder, manifest, package, translations, repository, remotes, Pages paths, wiki links, issue templates and release automation. Verify redirects, installation and access to prior history before retiring any old route. No rename is part of this review.
 
 ## Regression and issue audit
 

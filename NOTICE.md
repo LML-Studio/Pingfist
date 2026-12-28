@@ -5,6 +5,7 @@ Pingfist is an independent LML Studio design project. World of Warcraft, its bat
 ## Materials
 
 - The illustrated combat scene, portrait and symbol sheets and interface studies are project artwork created with generative tools and iterated through design reviews. The terrain diagrams and browser controls were built for this storyboard. The banner composes the project portraits with new lettering and graphic elements.
+- The [partner portrait sheet](storyboard/art/romance.png) was generated for this browser prototype with OpenAI ImageGen. The sixteen portraits depict fictional adult characters. The phone renders individual cells from one image. The partner texts and sample relationships are fictional.
 - The browser audio study uses original generated sound effects edited and mixed for the prototype. The repository includes effect masters, playback copies and a sampler. There is no music track or sampled commercial game announcer.
 - The gallery and walkthroughs are captures of a simulated interface. Queue histories and performance figures are examples.
 - User-supplied maps and third-party game screenshots were references. The public notebook uses Pingfist's own terrain diagrams in their place. The external references remain linked for comparison.
