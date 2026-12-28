@@ -20,7 +20,7 @@ async function run(browser,build){
  const count=()=>p.evaluate(()=>ph.thread.length);
  const flag=()=>p.locator('#hud .phMap');
  const label=()=>p.locator('#hud .phQuick button').allTextContents();
- assert.equal(await p.evaluate(()=>new Set(ideas.map(a=>a[0])).size),120);
+ assert.equal(await p.evaluate(()=>new Set(ideas.map(a=>a[0])).size),140);
  assert.deepEqual(await label(),['Protect','Enemy FC','Heal','Dispel']);
  assert.equal(await flag().count(),0);
  await play('protect');assert.equal(await count(),4);
@@ -99,7 +99,7 @@ async function run(browser,build){
    check(paper===hud.querySelector('.gj-note').textContent,'paper stays open');check(!!hud.querySelector('.gj-next'),'new seal');
    jump(91);for(let k=0;k<4;k++)press('.hw-scope');press('.hw-rotary');
    check(!!hud.querySelector('.hw-lamp.hot'),'four ahead of three');press('.hw-rotary');
-   check(!hud.querySelector('.hw-lamp.hot'),'four below five');show('list');check(document.querySelectorAll('#tiles .tile').length===120,'all previews');gallery.close();
+   check(!hud.querySelector('.hw-lamp.hot'),'four below five');show('list');check(document.querySelectorAll('#tiles .tile').length===140,'all previews');gallery.close();
    jump(92);act('heal');act('home');press('.hw-receive');check(hud.querySelector('.hw-message').textContent.includes('Lyra')&&ph.thread.length===4,'ally recall');
    jump(93);press('.flipRight');check(ko===5&&ph.mem.flipper==='right','flipper');press('.flipLeft');check(ko===6&&ph.mem.flipper==='left'&&ph.mem.attack===1&&ph.mem.defense===1,'flipper');
    jump(94);const a=hud.querySelector('.phHome').textContent;press('.hw-a');check(hud.querySelector('.phHome').textContent!==a,'battleground comparison');
@@ -130,11 +130,11 @@ async function run(browser,build){
    if(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)?.closest('button')!==b)bad.add([id+1,map,op].join('/'));
    b.click();
   };
-  for(let i=80;i<120;i++){
+  for(let i=80;i<140;i++){
    for(map=0;map<4;map++){
     reset();advancePage(i,false);
     for(const key of ['chat','stats','rep','settings']){
-      click(key,hud.querySelector('.phHome'));
+      click(key,i>=120?hud:hud.querySelector('.phHome'));
       if(ph.screen!==key)bad.add([i+1,map,key,'did not open'].join('/'));
       click('home');appRuns++;
     }
@@ -160,7 +160,7 @@ async function run(browser,build){
   map=0;reset();advancePage(80,false);
   return {bad:[...bad].slice(0,15),destinations,appRuns};
  });
- assert.deepEqual(checks,{bad:[],destinations:1920,appRuns:640});
+ assert.deepEqual(checks,{bad:[],destinations:2880,appRuns:960});
  if(build==='web'){
   await p.evaluate(()=>advancePage(97,false));
   const drag=async dy=>{
@@ -188,7 +188,7 @@ async function run(browser,build){
   await p.setViewportSize({width,height});
   const bad=await p.evaluate(()=>{
    const out=[];
-   for(let i=80;i<120;i++){
+   for(let i=80;i<140;i++){
     advancePage(i,false);
     for(const compact of [true,false])for(const mode of ['open','dock']){
      small=compact;ph.mode=mode;refresh();
@@ -201,7 +201,7 @@ async function run(browser,build){
   assert.deepEqual(bad,[],width+' layout '+JSON.stringify(bad));
  }
  await p.close();assert.deepEqual(errors,[]);
- console.log('PASS '+build+' · 40 phones, 640 app openings, 1920 destination calls, controls, chat, settings, sizes and pickups');
+ console.log('PASS '+build+' · 60 phones, 960 app openings, 2880 destination calls, controls, chat, settings, sizes and pickups');
 }
 (async()=>{
  const channel=process.env.PF_BROWSER||(process.platform==='win32'?'msedge':'chrome');

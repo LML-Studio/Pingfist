@@ -1,0 +1,115 @@
+/* Five different ways of reading and acting on the recent team conversation. */
+.ibBase{position:absolute;inset:0;isolation:isolate;--glass:#101636a8;--paper:#ffffff20;--radius:28px;--muted:#e2dcfb}
+.ibBase .phBtn{position:relative}
+.ibBase .ibPrefs{position:absolute;right:21px;top:13px;border-radius:50%;width:37px;height:37px;color:inherit;background:var(--paper);backdrop-filter:blur(15px);z-index:2}
+.ibLandscape{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.ibClock{position:absolute;display:flex;flex-direction:column;align-items:center;top:12px;width:100%;gap:2px;padding-bottom:16px}
+.ibClockDay{font-size:18px;line-height:1.15;letter-spacing:-.6px;font-weight:600}
+.ibClockTime{font-size:79px;line-height:.97;letter-spacing:-4.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.ibPlayer{position:absolute;left:19px;right:19px;border-radius:var(--radius);background:var(--glass);display:flex;align-items:center;gap:16px;padding:13px 18px 13px 14px;backdrop-filter:blur(20px) saturate(150%);box-shadow:inset 0 1px 1px #fff4,inset 0 -1px 1px #0001,0 4px 18px #0c123318}
+.ibFace,.ibUser{display:grid;place-items:center;flex:none;border-radius:50%;background:linear-gradient(138deg,#fea778,#cd6185 50%,#5242ce);overflow:hidden}
+.ibFace{box-shadow:0 0 0 1px #fffc,0 2px 6px #0002}
+.ibTier2 .ibFace,.ibTier3 .ibFace,.ibTier4 .ibFace{box-shadow:0 0 0 2px #ffe476,0 0 13px #fa6e46a4}
+.ibGauge{flex:1;display:grid;gap:15px}
+.ibGauge>div{display:flex;align-items:baseline;justify-content:space-between;gap:4px;font-size:15px;position:relative;z-index:1}
+.ibGauge strong{font-size:18px;font-weight:600;margin-left:2px;font-variant-numeric:tabular-nums}
+.ibScore{display:grid;gap:3px;align-items:center;justify-items:center;min-width:37px;font-size:13px;font-weight:600}
+.ibScore strong{font-size:32px;letter-spacing:-1.4px;line-height:1}
+.ibApps{position:absolute;left:13px;right:13px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:83px}
+.ibApps .ibApp{display:flex;flex-direction:column;gap:7px;font-size:14px;font-weight:550;width:100%;letter-spacing:-.45px;text-shadow:0 1px 4px #05061999}
+.osLight .ibApps .ibApp{text-shadow:none}
+.ibTop{height:44px;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.ibTop>b{font-size:20px;letter-spacing:-.55px;font-weight:650}
+.ibTop button{height:38px;padding:0 13px;gap:6px;font-size:15px;font-weight:600;background:var(--paper);border-radius:21px}
+.ibUser{width:36px;height:36px;color:white;font-size:17px;font-weight:650}
+.ibUserLyra{background:linear-gradient(150deg,#6383ff,#6234ab)}
+.ibUserSable{background:linear-gradient(150deg,#ff9660,#bc1857)}
+.ibPointer,.ibEmpty{min-width:0;flex:1;display:flex;align-items:center;text-align:left;gap:11px}
+.ibEmpty{justify-content:center;height:102px;width:100%}
+.ibLine{min-width:0;flex:auto;line-height:1.25;font-size:16px}
+.ibLine>span:first-child{display:flex;align-items:baseline;justify-content:space-between;font-size:15px}
+.ibLine time,.ibSpeaker time{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.ibWords{display:block;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;margin-top:1px}
+
+/* 131 · Frosted glass on a northern sky. */
+.ibCare{--glass:#1d275eab}
+.ibCare .ibClock{text-shadow:0 1px 10px #070f3d6e}
+.ibCare .ibPlayer{top:157px;height:88px}
+.ibCare .ibApps{top:259px}
+.ibTriage{position:absolute;left:17px;right:17px;bottom:7px;height:240px;border-radius:28px;background:#100f3087;padding:5px 13px 7px}
+.ibTriage .ibTop{margin:0 4px 2px 7px}
+.ibTriage .ibPointer{width:100%;height:60px;border-radius:19px;padding:0 10px}
+.ibTriage .ibPointer:not(.ibUrgent)+.ibPointer:not(.ibUrgent):after{content:"";height:1px;background:#fff2;position:absolute;top:0;left:56px;right:10px}
+.ibTriage .ibUrgent{color:#092921;background:#b8f9e8;--muted:#2c514e}
+.ibUrgent+.ibUrgent{box-shadow:0 -2px #101634}
+.ibAid{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#1d7f6b;color:white;flex:none}
+
+/* 132 · A compact reply tray that stays attached to the selected call. */
+.ibReplyHome{--glass:#ffffffd6;--paper:#162f3421;--muted:#456b63;--radius:41px;color:#103a35}
+.ibReplyHome .ibClock{left:29px;top:18px;width:auto;align-items:flex-start;flex-direction:column-reverse;gap:8px}
+.ibReplyHome .ibClockTime{font-size:84px;font-weight:400;letter-spacing:-5px}
+.ibReplyHome .ibPlayer{top:162px;height:85px;gap:13px}
+.ibReplyHome .ibScore{width:54px;height:54px;min-width:54px;background:#164f48;border-radius:50%;font-size:11px;color:#dbfff7;align-content:center;gap:0}
+.ibReplyHome .ibScore strong{font-size:24px;letter-spacing:-.85px}
+.ibReplyHome .ibApps{top:270px}
+.ibReplies{position:absolute;left:17px;right:17px;bottom:13px;height:213px;border-radius:32px;background:#f6fffbec;box-shadow:inset 0 1px 2px white,0 7px 17px #1f4c4c1f;padding:13px 17px;overflow:hidden}
+.ibLabel,.ibTo{font-size:18px;font-weight:650;height:38px;display:flex;align-items:center;justify-content:space-between;margin-left:4px}
+.ibReplyLine{display:flex;gap:6px;align-items:center;height:74px}
+.ibReplyLine+.ibReplyLine{border-top:1px solid #2a6e7629}
+.ibReplyLine .ibPointer{height:70px}
+.ibReplyLine .ibWords,.ibQuoted{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;overflow-wrap:anywhere;line-height:19px;font-size:15px;overflow:hidden}
+.ibReplyLine .ibArrow,.ibTo .ibCancel{width:42px;height:42px;border-radius:50%;background:#c0ebe0;color:#184b46}
+.ibTo{height:42px}
+.ibQuoted{margin:4px 5px;height:40px}
+.ibPhrases{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.ibPhrases .ibReply{flex:auto;min-width:43%;height:44px;background:#185e55;color:#effff6;border-radius:27px;font-weight:600}
+.ibPhrases .ibReply:last-child{background:#c7ebdf;color:#123f38}
+
+/* 133 · Compare an outgoing line with a message either side of it. */
+.ibEcho .ibClock{top:8px;left:25px;align-items:flex-start;width:auto;text-shadow:0 2px 7px #32284560}
+.ibEcho .ibClockTime{font-size:71px;font-weight:500}
+.ibEcho .ibPlayer{top:147px;height:97px;--glass:#151d4cd1;gap:14px}
+.ibEcho .ibApps{top:255px}
+.ibPair{position:absolute;left:20px;right:20px;bottom:13px;height:238px}
+.ibPair .ibTop{margin:0 3px 9px}
+.ibCompare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;height:184px}
+.ibCompare .ibPointer,.ibWaiting{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;padding:15px;border-radius:27px;gap:18px;backdrop-filter:blur(18px);line-height:1.23}
+.ibCompare .ibTeam{background:#f1f1ff;color:#121e43;--muted:#415377;border-bottom-left-radius:6px}
+.ibCompare .ibSelf{background:linear-gradient(150deg,#327de7,#2751ce);color:#fff;--muted:#fff;border-bottom-right-radius:6px}
+.ibSpeaker{display:flex;align-items:center;gap:10px;font-size:16px}
+.ibSpeaker time{display:block;margin-top:2px}
+.ibCompare .ibWords{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;white-space:normal;overflow-wrap:anywhere;max-width:100%;font-size:18px;letter-spacing:-.4px}
+.ibWaiting{align-items:center;justify-content:center;text-align:center;border:1px dashed #ffffff5e;color:#c1cffb}
+
+/* 134 · Individual dismissal, independent of Chat's read state. */
+.ibClear{color:#462249;--glass:#fff6fbdc;--paper:#fff6;--muted:#633051}
+.ibClear .ibClock{left:26px;top:22px;align-items:flex-start;gap:7px;width:auto}
+.ibClear .ibClockTime{font-family:Georgia,serif;font-size:84px;letter-spacing:-4px;font-weight:400}
+.ibClear .ibPlayer{top:149px;height:85px;--radius:25px}
+.ibClear .ibApps{top:247px;color:#351835}
+.ibNotices{position:absolute;left:18px;right:18px;bottom:9px;height:249px}
+.ibNotices .ibTop{margin:0 4px 2px 9px;color:#fff;text-shadow:0 1px 4px #34083f}
+.ibNotices .ibTop>span{font-size:14px}
+.ibNotices .ibTop button{background:#fff3fd;color:#3f2252}
+.ibRibbon{display:flex;align-items:center;gap:9px;height:62px;margin-top:5px;padding:0 10px 0 15px;background:var(--glass);backdrop-filter:blur(20px) saturate(155%);box-shadow:inset 0 1px 0 #ffffffc4,0 2px 6px #43093722;border-radius:21px}
+.ibRibbon .ibPointer{height:100%;touch-action:pan-y}
+.ibRibbon .ibMinus{width:35px;height:35px;border-radius:50%;flex:none;background:#7937661b;color:#41173f}
+.ibNotices .ibEmpty{color:white;font-size:21px}
+
+/* 135 · Search in place, without replacing the active text field. */
+.ibFind{--glass:#031c2bbb;--muted:#9bc5d5}
+.ibFind .ibClock{top:20px;left:25px;width:auto;align-items:flex-start;gap:8px;flex-direction:column-reverse}
+.ibFind .ibClockTime{font-size:67px;font-weight:450}
+.ibFind .ibPlayer{top:153px;height:77px;gap:19px;--radius:38px}
+.ibFind .ibApps{top:244px}
+.ibLookup{position:absolute;left:20px;right:20px;bottom:9px;height:244px}
+.ibSearch,.ibSearch label{display:flex;align-items:center;gap:9px}
+.ibSearch label,.ibSearch .ibStart{border-radius:27px;background:#d7fff8e8;color:#11343f;justify-content:flex-start;padding:0 18px;font-size:17px;gap:10px;height:50px;min-width:0;flex:1}
+.ibSearch input{color:inherit;min-width:0;background:none;border:none;outline:none;font:inherit;width:100%;color-scheme:light}
+.ibSearch input::placeholder{color:#346164}
+.ibSearch label:focus-within{box-shadow:0 0 0 3px #71e7d8}
+.ibSearch .ibEnd{color:#a8fff0;font-weight:600;width:68px;height:50px}
+.ibResults{height:186px;padding:0 14px;border-radius:26px;background:#041c2c99;margin-top:8px}
+.ibResults .ibPointer{width:100%;height:62px;padding:0 3px}
+.ibResults .ibPointer+.ibPointer:after{content:"";height:1px;position:absolute;top:0;left:49px;right:3px;background:#82c1b329}
+.ibNoResults{display:grid;place-items:center;height:100%;color:#dfebf7}

@@ -23,7 +23,8 @@ function realPhone(n,p,theme,mode,screen,_,paint,chips,colors,now){
    btn('dispel','<i>'+ico('star',16)+'</i>','Send Dispel call','osKey osDispel')+
    btn('power','<i>'+ico('power',14)+'<span></span></i>','Power · Tap to '+(docked?'open':'dock')+' or hold for 3 seconds to close','osKey phPower')+'</div>';
  let body;
- if(docked){
+ if(n>120)body=quietPhone(n,p,mode,screen,paint);
+ else if(docked){
   const messages=p.history.slice(-2).reverse().map(m=>'<span class="osAlert">'+mobileIcon('chat',33)+'<span><b>'+m.who+'</b><small>'+m.at+'</small><span>'+m.text+'</span></span></span>').join('');
   body=btn('open','<span class="osNow">'+p.face(42)+'<span>'+p.allies+' Allies · '+p.foes+' Foes'+p.meter(155,7)+'</span><b>'+p.ko+' K.O.</b></span>'+messages+'<strong>Tap to open</strong>','Open phone','phWake');
  }else{
@@ -34,7 +35,7 @@ function realPhone(n,p,theme,mode,screen,_,paint,chips,colors,now){
   body=content+'<div class="phQuick">'+tray+btn('lock',ico('lock',21),'Dock phone','osDock')+'</div>'+
        '<div class="phNav">'+btn('home','<span></span>','Home','osHomeKey')+'</div>';
  }
- return '<div class="phDevice osPhone p'+n+' ph-'+mode+' cut-'+theme.cut+(theme.light?' osLight':'')+(screen!=='home'?' osApp':'')+'" style="'+colors+'">'+controls+'<div class="phShell"><div class="phScreen">'+top+body+'<div class="phToast" hidden role="status"></div></div></div><div class="phClocks">'+chips+'</div></div>';
+ return '<div class="phDevice osPhone p'+n+' ph-'+mode+' cut-'+theme.cut+(n>120?' qPhone':'')+(theme.light?' osLight':'')+(screen!=='home'?' osApp':'')+'" style="'+colors+'">'+controls+'<div class="phShell"><div class="phScreen">'+top+body+'<div class="phToast" hidden role="status"></div></div></div><div class="phClocks">'+chips+'</div></div>';
 }
 
 function wireStack(){
@@ -65,6 +66,11 @@ function updateHandsetClock(){
  time.textContent=clock;
  const home=document.querySelector('#hud .osPhone .phHome');
  if(!home)return;
+ if(id>=120){
+  for(const el of home.querySelectorAll('.qTime,.rgClock,.ibClockTime'))el.textContent=clock;
+  for(const el of home.querySelectorAll('.qDay,.rgDay,.ibClockDay'))el.textContent=now.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  return;
+ }
  const preview=document.createElement('template');
  preview.innerHTML=phoneCompose(id+1,'',false);
  for(const selector of ['.ocTime','.ocToday small','.ocJournal>span','.hsGlance>div','.hsTime','.hsTop>span','.hsDial','.cmClock','.cmPlace>span','.edDusk']){

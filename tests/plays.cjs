@@ -22,8 +22,9 @@ async function run(browser,flavor) {
     await p.mouse.down();
     await p.mouse.move(...await center(target),{steps:5});await p.mouse.up()
   };
-  assert.equal(await p.locator('#num').textContent(),'101');
-  await p.click('#list');assert.equal(await p.locator('.tile').count(),120);
+  assert.equal(await p.locator('#num').textContent(),'121');
+  await p.click('#list');assert.equal(await p.locator('.tile').count(),140);
+  await p.click('[data-set="five"]');assert.equal(await p.locator('.tile').count(),20);
   await p.click('[data-set="four"]');assert.equal(await p.locator('.tile').count(),20);
   await p.click('[data-set="three"]');assert.equal(await p.locator('.tile').count(),20);
   await p.click('[data-set="two"]');assert.equal(await p.locator('.tile').count(),50);

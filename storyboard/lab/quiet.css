@@ -1,0 +1,73 @@
+.qHome,.qdPage{position:relative;width:400px;height:600px;font:500 16px/1.2 var(--native)}
+.qdPage{overflow:hidden}
+.qPhone:has(.phHome) .osStatus time{visibility:hidden}
+.qApps,.qDock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center}
+.qApps{height:82px;width:100%;max-width:360px;margin-inline:auto}
+.qPhone .qIcon{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;height:100%;width:100%;font:550 14px/1.12 var(--native);color:inherit;letter-spacing:-.35px}
+.qPhone .qIcon>span:last-of-type{white-space:nowrap;max-width:100%;text-shadow:0 1px 3px #0715269e}
+.qPhone.osLight .qApps .qIcon>span:last-of-type{text-shadow:none}
+.qDock{height:86px;background:linear-gradient(130deg,#23233991,#160c278a);border-radius:30px;margin:2px 12px 0;backdrop-filter:blur(25px) saturate(160%);box-shadow:inset 0 0 0 1px #fff3,inset 0 1px 1px #fff4,0 4px 13px #1207251a;padding:0 6px;color:#fff}
+.qPhone.osApp .qDock{background:#292a35;box-shadow:inset 0 0 0 1px #ffffff12}
+.qDock .qIcon sup{position:absolute;top:3px;left:calc(50% + 11px);border-radius:16px;background:#ff314f;color:#fff;min-width:20px;line-height:20px;padding-inline:3px;font-size:13px}
+.qPhone .phNav.qNav{justify-content:space-between;padding:0 49px}
+.qNav .qLock,.qNav .qGear{max-width:50px;color:inherit}
+.qPhone:has(.rgPrefs,.ibPrefs) .qNav .qGear{visibility:hidden}
+.qNav .qGear svg,.qNav .qLock svg{color:inherit}
+.qPhone.osLight:not(.osApp) .qNav .phBtn{color:inherit}
+.osIcon.os-duo{--tint:#ff9843;--base:#ff1468}
+.osIcon.os-wuber{--tint:#333843;--base:#08090c}
+.osIcon.os-protect{--tint:#64ccff;--base:#2352f6}
+.osIcon.os-efc{overflow:hidden}
+.osIcon.os-camera{--tint:#fcfcfc;--base:#b2b9cb;color:#14141f}
+.osIcon.os-calls{--tint:#fbb34e;--base:#f53a66}
+.qPhone .qFeed{display:flex;flex-direction:column;gap:5px;width:100%}
+.qPhone .qFeed .qMessage{position:relative;height:55px;min-width:0;background:#15182bcf;display:flex;gap:10px;color:white;backdrop-filter:blur(18px);border-radius:19px;padding:5px 13px;align-items:center;box-shadow:inset 0 0 0 1px #ffffff1a;font:500 15px/1.22 var(--native);text-align:left}
+.qMessage i{width:35px;height:35px;display:grid;place-items:center;border-radius:50%;font:650 16px var(--native);background:linear-gradient(130deg,#d064a7,#7a4aca)}
+.qMessage.mine i{background:linear-gradient(150deg,#42bfff,#1267d1)}
+.qMessage>span{min-width:0;flex:1}
+.qMessage small{float:right;opacity:.7}
+.qMessage>span>span{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;margin-top:1px;letter-spacing:-.28px}
+.qPhone .qScore>span:nth-child(2),.qPeek>span:nth-child(2){width:160px;display:grid;gap:7px;font-size:14px}
+.qPeek{display:flex;justify-content:space-between;align-items:center;width:100%;padding:0 12px;height:50px}
+.qPeek b{font-size:20px}
+.qTrack{display:block;isolation:isolate;position:relative;width:100%;height:12px;background:#8da2c24d;border-radius:9px;box-shadow:inset 0 0 0 1px #ffffff18;--ember:#83d9ff;--core:#487dea}
+.qTrack>span{height:100%;display:block;position:relative;border-radius:9px;background:linear-gradient(90deg,var(--core),var(--ember));box-shadow:0 0 10px color-mix(in srgb,var(--core) 70%,transparent)}
+.qTrack.heat1{--ember:#ffd771;--core:#ff8b48}
+.qTrack.heat2{--ember:#ffbf39;--core:#fd5338}
+.qTrack.heat3{--ember:#ffe764;--core:#ff266a;box-shadow:0 0 11px #ff562b5a}
+.qTrack.heat4{--ember:#fff383;--core:#ff3890;box-shadow:0 0 10px #ffaa38,0 0 19px #ff2c74}
+.qTrack.heat4>span{background:linear-gradient(95deg,#ff2582,#ff763b 36%,#fff8a8 73%,#ff9032)}
+.qTrack i{position:absolute;bottom:25%;z-index:-1;width:13px;height:var(--flame);transform-origin:bottom center;border-radius:100% 0 100% 40%;transform:translateX(-50%) skew(-13deg) scale(.77);background:linear-gradient(var(--ember),var(--core));animation:qFlame .64s ease-in-out infinite alternate;pointer-events:none;opacity:.93}
+.qTrack.heat2 i{height:calc(var(--flame)*.7)}
+.qTrack.heat3 i{animation-duration:.52s}
+.qTrack.heat4 i{animation-duration:.4s}
+.qTrack i{clip-path:polygon(0 100%,0 56%,20% 72%,18% 36%,52% 0,51% 34%,87% 59%,100% 40%,100% 100%);border-radius:0;background:linear-gradient(#ff563b 4%,#ffb52e 49%,#fff5a3)}
+.qTrack.heat4 i:nth-of-type(3n+1){background:linear-gradient(#ff277a,#ff8342,#ffe16e)}
+.qTrack.heat4 i:nth-of-type(4n+1){height:calc(var(--flame)*1.2)}
+.qTrack.heat4::after{content:"";position:absolute;inset:-6px -3px;border-radius:15px;box-shadow:0 0 17px #ff2856;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ .qTrack.heat4::after{animation:qBlaze 1.4s infinite alternate ease-out}
+ @keyframes qBlaze{from{opacity:.45}to{opacity:1;box-shadow:0 0 22px #ffba39}}
+}
+@keyframes qFlame{from{transform:translateX(-50%) skew(9deg) scale(.75,.54)}to{transform:translateX(-50%) skew(-11deg) scale(1,.99)}}
+.thumbnail .qTrack i{animation:none}
+.qRide{height:100%;display:flex;flex-direction:column;padding:4px 22px 18px;align-items:flex-start;gap:7px;background:linear-gradient(165deg,#101218,#141724)}
+.qRide button{position:relative;height:37px}
+.qRide .qExit{color:#90c4ff}
+.qRide strong{font:700 36px/1.15 var(--native);letter-spacing:-1px}
+.qRide span,.qRide small{color:#bfc8d6}
+.qRide b{font-size:24px}
+.qRide p{font-size:16px;margin:0;line-height:1.38;color:#d6ddec;min-height:58px}
+.qRoads{display:grid;place-items:center;overflow:hidden;width:100%;height:205px;margin:9px 0 12px;border-radius:22px;background:repeating-linear-gradient(22deg,#acbce316 0 3px,transparent 3px 26px),repeating-linear-gradient(-64deg,#a6c1f212 0 3px,#1c273e 3px 48px)}
+.qRoads i{position:absolute;width:282px;height:142px;border-bottom:5px solid #60dafd;border-left:5px solid #60dafd;border-radius:0 0 0 42px;transform:rotate(-23deg) scale(.76)}
+.qHandoff{display:flex;align-items:center;gap:13px;padding:15px;background:#171b25;border:1px solid #536186;z-index:1;border-radius:24px;color:white;box-shadow:0 5px 18px #0006}
+.qHandoff b,.qHandoff small{display:block}
+.qHandoff small{font-size:13px}
+.qHandoff .qReturn{padding:6px 11px;background:#ffd253;color:#2a2000;border-radius:12px;font:600 14px var(--native)}
+.qPhone.osLight:not(.osApp) .qNav .osHomeKey span{background:#fff}
+.qRoads .os-wuber{color:white;box-shadow:0 5px 18px #0005}
+.qSegments{display:flex;gap:3px;padding:4px;margin:2px 0;width:100%;background:#2e3240;border-radius:16px}
+.qSegments .qSegment{flex:1;font-size:15px;border-radius:13px}
+.qSegment.on{background:#f5f8fc;color:#171922}
+@media(max-width:1100px){#labbar:has(#death:not([hidden])){gap:3px}#labbar:has(#death:not([hidden])) button{font-size:14px;padding:7px 6px}}
+@media(max-width:800px){#filters{flex-wrap:wrap}#gallery nav:has(#filters){flex-wrap:wrap}}
