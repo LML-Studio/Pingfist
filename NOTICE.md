@@ -1,6 +1,6 @@
 # Credits and scope of use
 
-Pingfist is an independent LML Studio design project. World of Warcraft, its battlegrounds and related marks belong to their respective owners. The project has no official affiliation with Blizzard Entertainment.
+iPeel is an independent LML Studio design project. World of Warcraft, its battlegrounds and related marks belong to their respective owners. The project has no official affiliation with Blizzard Entertainment.
 
 ## Materials
 
@@ -8,13 +8,15 @@ Pingfist is an independent LML Studio design project. World of Warcraft, its bat
 
 - The illustrated combat scene, portrait and symbol sheets and interface studies are project artwork created with generative tools and iterated through design reviews. The terrain diagrams and browser controls were built for this storyboard. The banner composes the project portraits with new lettering and graphic elements.
 - The [partner portrait sheet](storyboard/art/romance.png) was generated for this browser prototype with OpenAI ImageGen. The sixteen illustrated selfies depict fictional adult characters posing with their phones. The phone renders individual cells from one image. The partner texts and sample relationships are fictional.
-- The [192 illustrated attachments](docs/PARTNER-ART.md) were also created for Pingfist with OpenAI ImageGen, using those original portraits as character references. The web and offline prototypes use the same optimized WebP files.
+- The [192 illustrated attachments](docs/PARTNER-ART.md) were also created for this project with OpenAI ImageGen, using those original portraits as character references. The web and offline prototypes use the same optimized WebP files.
 - The browser audio study uses original generated sound effects edited and mixed for the prototype. The repository includes effect masters, playback copies and a sampler. There is no music track or sampled commercial game announcer.
 - The gallery and walkthroughs are captures of a simulated interface. Queue histories and performance figures are examples.
-- User-supplied maps and third-party game screenshots were references. The public notebook uses Pingfist's own terrain diagrams in their place. The external references remain linked for comparison.
-- The browser requests installed fonts through CSS. The native alpha bundles Barlow Condensed Bold with its [SIL Open Font License](Pingfist/Media/BarlowCondensed-OFL.txt). Third-party game clients and add-on libraries are not bundled. Development tools retain their own terms.
+- User-supplied maps and third-party game screenshots were references. The public notebook uses the project's own terrain diagrams in their place. The external references remain linked for comparison.
+- The browser requests installed fonts through CSS. The native beta bundles Barlow Condensed Bold with its [SIL Open Font License](iPeel/Media/BarlowCondensed-OFL.txt). Third-party game clients and add-on libraries are not bundled. Development tools retain their own terms.
 
-The player-supplied K.O., Warhorn and Charge recordings and their conversions stay out of Git, the developer kit and the Pages site. Do not redistribute them. The kit uses [a non-vocal conversion](tools/assets/Knockout.ogg) of [the original project sound](storyboard/audio/Knockout.mp3) for K.O. and the studio Shield and Call effects for Warhorn and Charge. Soft K.O. always uses the studio effect. The other Soft slots use quieter copies of the respective sounds. The [alpha panels](docs/media/alpha) are offline renders using project assets and synthetic inputs.
+The player-supplied K.O., Warhorn, Charge, screen touch, shutter and incoming and outgoing message recordings and their conversions stay out of Git, the developer kit and the Pages site. Do not redistribute them. The kit uses [a non-vocal conversion](tools/assets/Knockout.ogg) of [the original project sound](storyboard/audio/Knockout.mp3) for K.O. and the studio Shield and Call effects for Warhorn and Charge. The phone uses TapA for touch, TapC for the shutter, Focus for incoming messages and Mend for sent messages in the public test archive. Soft K.O. always uses the studio effect. The other Soft slots use quieter copies of the respective sounds. The [alpha panels](docs/media/alpha) are offline renders using project assets and synthetic inputs.
+
+The [phone renders](docs/media/native) reconstruct the native layouts offline using synthetic game events. The game loads BLP2 copies of the same illustrated portraits and attachments.
 
 ## Permissions
 

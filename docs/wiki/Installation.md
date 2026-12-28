@@ -1,41 +1,36 @@
-# Get started on WoW Forever
+# Install iPeel on WoW Forever
 
-**Just exploring?** [Try the phone in a browser](https://lml-studio.github.io/Pingfist/phone/). The interactive preview uses sample data and cannot send chat. For client testing, use the source alpha below.
+Target **1.60.1.71619 · Interface 16001**. Use an approved beta package or build the exact revision you plan to test. For a private preview without WoW, open the [browser storyboard](Storyboard.md).
 
-## Make a clean test copy
+## Moving from Pingfist
 
-The first build targets **Forever 1.60.1.71619 · Interface 16001**. It is an early development build. There is no packaged release on GitHub or CurseForge.
+1. Close Forever so the client finishes saving your current profile. Preserve the previous add-on folder, account and character saves outside the runtime.
+2. Follow the [installation and migration guide](https://github.com/LML-Studio/iPeel/blob/main/docs/INSTALL.md). The [migration helper](https://github.com/LML-Studio/iPeel/blob/main/tools/migrate-profile.py) handles the changed folder name. Retaining the Lua variable names `PingfistWelcomeDB` and `PingfistDB` alone does not move files between add-on identities. Preserve any existing iPeel saves and resolve conflicts before continuing.
+3. Keep only the intended version active. Move the previous Pingfist folder outside AddOns before installing the new build. Avoid overlaying an old folder or copying an entire account.
+4. After login check your report history, language, custom messages, key bindings, mixer and launcher preference. Keep the old copy until these checks pass.
 
-1. Install Git and Python 3.10 or newer. From a development folder, run the commands below. The script reads the checked-out commit and builds a ZIP in `dist/`. It never writes to the game.
-2. Close the client. Back up any existing Pingfist folder outside the game. Extract the one **Pingfist** directory into the Forever client's `Interface/AddOns` folder. Check that `Interface/AddOns/Pingfist/Pingfist.toc` exists directly.
-3. Restart Forever. Check the fist and colored title under **Esc → AddOns**. The activation list and the settings page are different. Open **Esc → Options → AddOns → Pingfist** for controls.
-4. Start [the private drill](First-Call.md) outside combat. Leave live tests until you have checked [known issues](https://github.com/LML-Studio/Pingfist/blob/main/docs/qa.md).
+## Fresh installation
 
-These commands build the default branch. For a specific review, run `git switch --detach COMMIT` after cloning in the new folder, replacing `COMMIT` with the full revision under review. Check the output of `git rev-parse HEAD` before building. The ZIP name includes the first eight characters of that revision. Record the printed file count and SHA-256.
+1. With Forever closed, extract the one **iPeel** directory into the Forever client's `Interface/AddOns` folder. Confirm the exact path `Interface/AddOns/iPeel/iPeel.toc`.
+2. Restart Forever to discover the folder and media. Open **Esc → AddOns** and check the branded iPeel entry. Enable it for the intended character.
+3. Type `/ipeel`. Use **Esc → Options → AddOns → iPeel** for settings, position recovery and the view selector. The minimap launcher can be collected or suppressed while SMBHUD is active.
+4. Try the [private exercise](First-Call.md). Save live testing for consenting teammates. The phone uses live data.
+
+## Build from source
+
+Use Git and Python 3.10 or newer. In a clean checkout, select the reviewed revision before running the builder. Record the full revision, file count and archive digest.
 
 ```sh
-git clone https://github.com/LML-Studio/Pingfist.git
-cd Pingfist
+git clone https://github.com/LML-Studio/iPeel.git
+cd iPeel
 git rev-parse HEAD
 python tools/kit.py
 ```
 
-Some systems call Python 3 via `python3`. The kit reads committed files only. Build the kit before copying the folder. A plain checkout lacks five audio files. The kit fills K.O., Warhorn and Charge, including both tactical Soft variants, with non-vocal studio effects. Keep personal recordings outside Git. Restart Forever after adding sounds. The **K.O. sound** switch reports **N/A** if a playback attempt fails. [Playback checks](https://github.com/LML-Studio/Pingfist/issues/19)
+The [kit builder](https://github.com/LML-Studio/iPeel/blob/main/tools/kit.py) reads committed files. Personal recordings stay outside the public archive. See [media scope](Release-and-Credits.md).
 
-## Your first login
+## Recovery
 
-![Sample welcome with three steps and a private practice button](../media/alpha/Welcome.png)
+Use `/ipeel compact` for the legacy panel. Return with `/ipeel phone`. For a full rollback, close the client, preserve the current saves and restore the matching previous folder and profile together. Review new settings and match results before replacing anything. Disable iPeel in **Esc → AddOns** to stop testing.
 
-**TRY A CALL** opens practice. **GOT IT** dismisses the card. The greeting uses your current character's name without a realm and falls back to “Champ”. The name is never written into the guide preferences. The checked preference suppresses this version across characters. Uncheck it to see the card again on the next login.
-
-![Short update card with three highlights](../media/alpha/News.png)
-
-Later versions show three highlights and skip the introductory steps. Use `/pingfist guide` for the tutorial or `/pingfist news` to review changes. Choose a quiet moment outside queues, invitations, PvP instances and combat, with layout locked.
-
-## Upgrade or roll back
-
-If alpha.11 is already installed and only the existing alpha.12 scripts and manifest were updated, use `/reload` outside combat. This upgrade adds no modules or media files. Use `/pingfist stats` to [check the report](Queue.md).
-
-Close Forever and keep a copy of your existing folder and preferences. Replace only the Pingfist directory. Do not layer old media over a new kit. To roll back, restore your prior folder while the game is closed. To stop testing, disable Pingfist in the activation list. Removing the folder leaves saved settings in place.
-
-[First call](First-Call.md) · [Missing panel?](Troubleshooting.md) · [Permissions](Release-and-Credits.md)
+[First call](First-Call.md) · [Troubleshooting](Troubleshooting.md) · [Validation](Validation.md)

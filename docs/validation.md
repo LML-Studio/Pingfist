@@ -1,8 +1,10 @@
+> **Design archive** · This record describes the earlier design or compact alpha. Use the [iPeel beta handoff](HANDOFF.md) for current behavior.
+
 # What would count as proof?
 
 For the [phone prototype](PHONE.md), record the route, field, selected place, party size and result using sample data. Keep this evidence separate from the following field protocol.
 
-[Run the V1 playtest checklist](https://github.com/LML-Studio/Pingfist/blob/main/docs/PLAYTEST.md) · Separate solo checks, native queue observations, consenting team tests and unresolved implementation work.
+[Run the V1 playtest checklist](https://github.com/LML-Studio/iPeel/blob/main/docs/PLAYTEST.md) · Separate solo checks, native queue observations, consenting team tests and unresolved implementation work.
 
 The storyboard lets reviewers test intent, timing and legibility. No browser test establishes what a WoW Forever client exposes. **The rows below are open native questions.** Record build and revision for every observation. A test on another client is a lead.
 
@@ -44,7 +46,7 @@ Opening, dragging and recovering the launcher must produce zero announcements. K
 
 ## Record an observation
 
-Use a [validation report](https://github.com/LML-Studio/Pingfist/issues/new/choose) with the smallest redacted reproduction.
+Use a [validation report](https://github.com/LML-Studio/iPeel/issues/new/choose) with the smallest redacted reproduction.
 
 ```text
 Surface and map

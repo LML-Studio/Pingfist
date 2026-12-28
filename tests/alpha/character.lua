@@ -1,4 +1,4 @@
--- Native totals and Pingfist's own results must never be added together.
+-- Native totals and iPeel's own results must never be added together.
 local ui=...
 local press=ui.press
 local secret={}

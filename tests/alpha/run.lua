@@ -6,9 +6,9 @@ assert((not mode or mode == "--regressions" or mode == "--audit") and not extra,
     "Usage: lua5.1 tests/alpha/run.lua [--regressions|--audit]")
 
 local tests = "tests/alpha/"
-local runtime = "Pingfist/"
+local runtime = "iPeel/"
 local modules, version = {}
-for line in io.lines(runtime .. "Pingfist.toc") do
+for line in io.lines(runtime .. "iPeel.toc") do
     version = version or line:match("^## Version:%s*(%S+)")
     local file = line:match("^([%w_]+%.lua)%s*$")
     if file then modules[#modules+1] = file end
@@ -39,8 +39,9 @@ end
 local function client()
     local env = environment()
     local ui = chunk(env, tests .. "wow.lua")()
+    env.PingfistDB={phone={compact=true}}
     for _, file in ipairs(modules) do
-        chunk(env, runtime .. file)("Pingfist", env.P)
+        chunk(env, runtime .. file)("iPeel", env.P)
     end
     return env, ui
 end
@@ -59,7 +60,7 @@ if not mode then
         fresh.GetLocale=function() return code end
         chunk(fresh,tests.."locales.lua")(view,code)
     end
-    print(("PASS Pingfist %s, %d Lua modules, offline fixtures"):format(version, #modules))
+    print(("PASS iPeel %s, %d Lua modules, offline fixtures"):format(version, #modules))
     return
 end
 

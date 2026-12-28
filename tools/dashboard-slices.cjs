@@ -29,4 +29,4 @@ for(let y=0;y<128;y++) for(let x=0;x<24;x++){
   const t=y/127;
   pixel(8+x,768+y,255,Math.round(221-131*t),Math.round(18*t),.04+.53*(1-t));
 }
-fs.writeFileSync(path.join(__dirname,'../Pingfist/Media/DashSlices.tga'),out);
+fs.writeFileSync(path.join(__dirname,'../iPeel/Media/DashSlices.tga'),out);

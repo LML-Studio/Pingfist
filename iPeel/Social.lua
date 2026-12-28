@@ -1,0 +1,476 @@
+-- Discovery is opt-in for this login. Only a second, explicit Remember
+-- action may put a mutual contact's character name in per-character saves.
+local _,P=...
+local F=P.Phone
+local S={peers={},saved={},pending={},threads={},stars={},tab="discover",source="bnet",
+    bio="",field=1,pass={},matches={},blocked={},faces={},portrait=0}
+F.social=S
+local prefix="iPeelPvP1"
+local routes={"GUILD","PARTY","RAID","INSTANCE_CHAT"}
+local classes={DRUID="Druid",HUNTER="Hunter",MAGE="Mage",PALADIN="Paladin",PRIEST="Priest",
+    ROGUE="Rogue",SHAMAN="Shaman",WARLOCK="Warlock",WARRIOR="Warrior"}
+local fields={"Any battleground","Warsong Gulch","Arathi Basin","Darkspear Islands","Alterac Valley"}
+local pink="c7225c"
+local function safe(v)
+    return (not issecretvalue or not issecretvalue(v)) and (not canaccessvalue or canaccessvalue(v))
+end
+local function read(fn,...)
+    if type(fn)~="function" then return nil end
+    local ok,a,b=pcall(fn,...)
+    if ok and safe(a) and safe(b) then return a,b end
+    return nil
+end
+local function number(n,limit)
+    return safe(n) and type(n)=="number" and n>=1 and n<=limit and n%1==0
+end
+local function plain(t,max)
+    return safe(t) and type(t)=="string" and #t<=max and (t=="" or P.PlainCallText(t))
+end
+local function validName(name)
+    return plain(name,96) and name:match("^[%a\128-\255][%a\128-\255 ']*$")
+        and not name:find("%s$") and not name:find("  ")
+end
+local function norm(realm) return realm:lower():gsub("%s+","") end
+-- Never discard a foreign realm suffix or a surname. Fail closed if the
+-- player's region, realm, faction or identity is unavailable.
+local function localName(full,realm)
+    if not plain(full,160) then return end
+    local name,world=full:match("^([^%-]+)%-(.+)$")
+    if world and norm(world)~=norm(realm) then return end
+    name=name or full
+    if validName(name) then return name end
+end
+local function context()
+    local realm=read(GetNormalizedRealmName) or read(GetRealmName)
+    local id,region=read(GetRealmID),read(GetCurrentRegion)
+    local team=read(UnitFactionGroup,"player")
+    local name,world=read(UnitFullName,"player")
+    if not plain(realm,64) or realm=="" or not number(id,1000000) or not number(region,100)
+        or (team~="Alliance" and team~="Horde") or not validName(name)
+        or (world and (not plain(world,64) or world~="" and norm(world)~=norm(realm))) then return end
+    return {realm=realm,id=id,region=region,name=name,team=team}
+end
+local function same(a,b)
+    return a and b and a.id==b.id and a.region==b.region and a.name==b.name and a.team==b.team
+end
+local function allowed(name)
+    local api=C_FriendList
+    return validName(name) and api and read(api.IsIgnored,name)==false
+end
+local function chat()
+    local r=C_SocialRestrictions
+    return C_ChatInfo and read(C_ChatInfo.InChatMessagingLockdown)==false
+        and (not r or ((not r.CanSendChat or read(r.CanSendChat)==true)
+        and (not r.CanReceiveChat or read(r.CanReceiveChat)==true)))
+end
+local function open()
+    return F.active and F.mode~="off" and not P.demo and P.db and P.db.hudEnabled~=false
+end
+local function total(t)
+    local n=0
+    for _ in pairs(t) do n=n+1 end
+    return n
+end
+S.safe,S.read,S.number,S.plain,S.localName,S.context=safe,read,number,plain,localName,context
+S.allowed,S.chat,S.open,S.same,S.total=allowed,chat,open,same,total
+function S.Art(name)
+    local i=S.faces[name]
+    if not i then
+        i=S.portrait%10+1
+        S.portrait=i
+        if total(S.faces)>=240 then S.faces={} end
+        S.faces[name]=i
+    end
+    return i
+end
+function S.Face(name,x,y,d)
+    return F:Image(x,y,d,d,P.media.."Social\\Face"..S.Art(name)..".tga")
+end
+local function load()
+    local old=F.db.social
+    if type(old)=="table" and old.version~=nil and old.version~=1 then return end
+    local saved={version=1,remembered={}}
+    if type(old)=="table" and type(old.remembered)=="table" then
+        for i=1,40 do
+            local r=old.remembered[i]
+            if type(r)=="table" and validName(r.name) and number(r.realm,1000000) and number(r.region,100) then
+                local clean={name=r.name,realm=r.realm,region=r.region}
+                table.insert(saved.remembered,clean)
+            end
+        end
+    end
+    F.db.social=saved
+    S.book=saved.remembered
+end
+function S.Scope(c)
+    if same(c,S.scope) then return end
+    S.scope,S.saved,S.stars,S.peers,S.pass,S.matches,S.threads,S.blocked,S.pending=c,{},{},{},{},{},{},{},{}
+    S.fieldDraft,S.bioDraft=nil,nil
+    S.visible,S.person,S.draft,S.bio,S.tab=nil,nil,nil,"","discover"
+    if c and S.book then
+        for _,r in ipairs(S.book) do
+            if r.realm==c.id and r.region==c.region and r.name~=c.name then S.saved[r.name]=r end
+        end
+    end
+end
+function S.Remember(name)
+    if not S.book or #S.book>=40 then return F:Toast("Address book full or unavailable") end
+    if S.saved[name] or not S.Live(name) or not S.matches[name] then return F:Toast("Check this match first") end
+    local r={name=name,region=S.scope.region,realm=S.scope.id}
+    S.saved[name]=r
+    table.insert(S.book,r)
+    F:Toast("Name saved on this character")
+end
+local function groupRoute()
+    if not LE_PARTY_CATEGORY_INSTANCE or not LE_PARTY_CATEGORY_HOME then return end
+    local inst=read(IsInGroup,LE_PARTY_CATEGORY_INSTANCE)
+    if inst==true then return "INSTANCE_CHAT",LE_PARTY_CATEGORY_INSTANCE end
+    if inst==false and read(IsInGroup,LE_PARTY_CATEGORY_HOME)==true then
+        local raid=read(IsInRaid,LE_PARTY_CATEGORY_HOME)
+        if type(raid)=="boolean" then return raid and "RAID" or "PARTY",LE_PARTY_CATEGORY_HOME end
+    end
+end
+local function inRoster(channel,name,c)
+    if channel=="GUILD" then return read(IsInGuild)==true and S.Online("guild",name,c) end
+    if channel=="WHISPER" then
+        return S.saved[name] or S.matches[name] or S.Online("wow",name,c) or S.Online("bnet",name,c)
+            or S.Online("guild",name,c) or inRoster("GROUP",name,c)
+    end
+    local kind,cat=groupRoute()
+    if not kind or (channel~="GROUP" and channel~=kind) then return end
+    local raid,n=read(IsInRaid,cat),read(GetNumGroupMembers,cat)
+    if type(raid)~="boolean" or not number(n,40) then return end
+    for i=1,raid and n or n-1 do
+        local unit=(raid and "raid" or "party")..i
+        local who,realm=read(UnitFullName,unit)
+        if who==name and (not realm or realm=="" or plain(realm,64) and norm(realm)==norm(c.realm))
+            and read(UnitIsConnected,unit)==true then return true end
+    end
+end
+local function stamp()
+    local t=read(GetServerTime)
+    if number(t,9999999999) then return t end
+end
+local function active()
+    return S.visible and open() and same(context(),S.scope) and chat()
+end
+function S.Live(name)
+    local p=S.peers[name]
+    if active() and p and p.untilTime>GetTime() and not S.blocked[name] and allowed(name)
+        and inRoster(p.route,name,S.scope) then return p end
+end
+-- A rotating local session ID links likes to the exact two opt-ins. The game
+-- supplies the sender and route. Packets never supply an action target.
+local function transmit(route,op,data,who)
+    local t=stamp()
+    if not t or not active() or (who and not allowed(who)) then return false end
+    local c=S.scope
+    local msg=table.concat({op,t,c.region,c.id,c.team,S.id,data or ""},":")
+    if #msg>240 then return false end
+    local result=read(C_ChatInfo.SendAddonMessageLogged,prefix,msg,route,who)
+    return result==true or result==0
+end
+local function profile()
+    local _,class=read(UnitClass,"player")
+    local level=read(UnitLevel,"player")
+    if not classes[class] or not number(level,255) or not LE_PARTY_CATEGORY_HOME then return end
+    local grouped=read(IsInGroup,LE_PARTY_CATEGORY_HOME)
+    if type(grouped)~="boolean" then return end
+    return table.concat({class,level,S.field,grouped and 1 or 0,S.bio},":")
+end
+local function announce(hide)
+    local data=not hide and profile()
+    if not hide and not data then return end
+    local kind=groupRoute()
+    local sent=0
+    for _,route in ipairs(routes) do
+        if (route=="GUILD" and read(IsInGuild)==true) or route==kind then
+            if transmit(route,hide and "X" or "P",data) then sent=sent+1 end
+        end
+    end
+    return sent
+end
+function S.Share(name)
+    local data=profile()
+    if not active() or not data or not allowed(name) or S.blocked[name] or not inRoster("WHISPER",name,S.scope) then
+        return F:Toast("Turn on Match and check this contact")
+    end
+    if (S.direct or 0)>GetTime() then return F:Toast("Wait a few seconds") end
+    S.direct=GetTime()+5
+    F:Toast(transmit("WHISPER","Q",data,name) and "Profile offered to this contact" or "Profile unavailable")
+end
+local function withdraw(name)
+    S.peers[name],S.threads["match:"..name],S.matches[name],S.stars["match:"..name]=nil,nil,nil,nil
+    if S.person and S.person.source=="match" and S.person.name==name then S.person=nil end
+    S.dirty=true
+end
+function S.Forget(name)
+    if S.Live(name) then transmit("WHISPER","X","",name) end
+    if S.book then
+        for i=#S.book,1,-1 do
+            local r=S.book[i]
+            if r.name==name and r.realm==S.scope.id and r.region==S.scope.region then table.remove(S.book,i) end
+        end
+    end
+    S.saved[name],S.blocked[name]=nil,true
+    withdraw(name)
+    S.person=nil
+end
+function S.Hide()
+    if active() then
+        announce(true)
+        local left=6
+        for name,p in pairs(S.peers) do
+            if left>0 and (p.mine or p.route=="WHISPER") then
+                transmit("WHISPER","X","",name)
+                left=left-1
+            end
+        end
+    end
+    for name in pairs(S.peers) do withdraw(name) end
+    S.visible,S.pass,S.matches,S.tab,S.person,S.id=false,{},{},"discover",nil,nil
+end
+local function match(p)
+    if p.mine and p.theirs and not S.matches[p.name] then
+        S.matches[p.name]=true
+        if F.mode=="awake" and F.app=="match" and S.tab=="discover" and not S.person then
+            S.person={name=p.name,source="match",mutual=true,session=p.session,online=true,grouped=p.grouped}
+        end
+        F:Notify("match","You matched!","Open Match to choose your next step.","match")
+        S.dirty=true
+    end
+end
+local function receive(tag,msg,channel,sender)
+    if not S.visible or not safe(tag) or tag~=prefix or not plain(msg,240) or not safe(channel)
+        or not safe(sender) or not active() then return end
+    local c,t=S.scope,stamp()
+    local name=localName(sender,c.realm)
+    if not t or not name or name==c.name or S.blocked[name] or not allowed(name) then return end
+    local op,when,region,id,team,sid,data=msg:match("^([PQLX]):(%d+):(%d+):(%d+):(%a+):(%d+):(.*)$")
+    if not op or #sid<10 or #sid>20 or math.abs(t-tonumber(when))>15 or tonumber(region)~=c.region
+        or tonumber(id)~=c.id or team~=c.team then return end
+    local old=S.peers[name]
+    if op=="X" then
+        if old and old.session==sid and (channel=="WHISPER" or channel==old.route) then
+            S.closed[name]=sid
+            withdraw(name)
+        end
+        return
+    end
+    if op=="L" then
+        if channel=="WHISPER" and old and old.session==sid and data==S.id and not old.theirs and S.Live(name) then
+            old.theirs=true
+            match(old)
+        end
+        return
+    end
+    if (op=="Q" and channel~="WHISPER") or (channel~="WHISPER" and channel~="PARTY"
+        and channel~="GUILD" and channel~="RAID" and channel~="INSTANCE_CHAT") then return end
+    local class,level,field,grouped,bio=data:match("^(%u+):(%d+):(%d):([01]):(.*)$")
+    level,field=tonumber(level),tonumber(field)
+    if not classes[class] or not number(level,255) or not fields[field] or not plain(bio,144)
+        or (bio~="" and not bio:find("[%w\128-\255]")) or S.closed[name]==sid
+        or (old and (tonumber(when)<old.when or old.session==sid and old.when==tonumber(when) and op=="P"))
+        or (not old and total(S.peers)>=100) or not inRoster(channel,name,c) then return end
+    if old and old.session~=sid then withdraw(name) old=nil end
+    local p=old or {name=name,session=sid}
+    if not old or p.bio~=bio or p.grouped~=(grouped=="1") or p.field~=field then S.dirty=true end
+    p.class,p.level,p.field,p.grouped,p.bio=class,level,field,grouped=="1",bio
+    -- A paired like includes a direct card. It must not replace an
+    -- authoritative guild presence check with just the packet timestamp.
+    if not old or channel~="WHISPER" or p.route~="GUILD" then p.route=channel end
+    p.when,p.untilTime=tonumber(when),GetTime()+95
+    S.peers[name]=p
+    -- A directed profile offer may get one bounded profile response.
+    -- Never auto-like, invite or send player chat.
+    if op=="Q" and (S.respond or 0)<=GetTime() and (p.respond or 0)<=GetTime() then
+        local dataOut=profile()
+        S.respond,p.respond=GetTime()+3,GetTime()+30
+        if dataOut then transmit("WHISPER","P",dataOut,name) end
+    end
+end
+local function choose(p,like)
+    if not S.open() or F.app~="match" or S.tab~="discover" or S.person or S.Live(p.name)~=p
+        or S.pass[p.name] or p.mine then return F:Toast("Check this profile again") end
+    if like then
+        local data=profile()
+        if not data or not transmit("WHISPER","P",data,p.name)
+            or not transmit("WHISPER","L",p.session,p.name) then return F:Toast("Like unavailable") end
+        p.mine=true
+        match(p)
+        if not p.theirs then F:Toast("Liked. Waiting for mutual interest.") end
+    else S.pass[p.name]=true end
+    F:Refresh()
+end
+local function enable()
+    if not S.ready or not S.scope or not same(context(),S.scope) or not profile() or not stamp() or not open() or not chat() then
+        return F:Toast("Match unavailable here")
+    end
+    S.visible,S.tab,S.closed=true,"discover",{}
+    S.id=stamp()..string.format("%06d",math.floor(GetTime()*1000)%1000000)
+    S.next=GetTime()+40
+    local sent=announce()
+    if sent==0 then F:Toast("Use Share in Contacts or join a group") end
+    F:Refresh()
+end
+local function center(y,h,t,size,col)
+    return F:Text(17,y,342,h,t,size or 16,col or F.fg,"CENTER")
+end
+function S.Wrap(x,y,w,h,text,size,col,align)
+    local f=F:Text(x,y,w,h,"",size,col,align)
+    f:SetWordWrap(true)
+    if f.SetNonSpaceWrap then f:SetNonSpaceWrap(true) end
+    f:SetText(text)
+    return f
+end
+local function myClass()
+    local _,class=read(UnitClass,"player")
+    local level=read(UnitLevel,"player")
+    return (classes[class] or "Class unavailable")..(number(level,255) and "  ·  Level "..level or "")
+end
+local function intro()
+    S.Face("1",53,104,92)
+    S.Face("2",231,104,92)
+    S.Face("3",124,87,128)
+    center(223,41,"Find your PvP team",29)
+    S.Wrap(20,269,336,70,"While on, share your name, class, level, group status and bio via logged add-on messages with your guild and group, including PvP allies.",16,F.fg,"CENTER")
+    F:Box(20,353,336,71,F.card)
+    S.Face("self",33,362,52)
+    F:Text(97,362,250,26,"My profile is hidden",19)
+    F:Text(97,388,250,22,myClass(),15,F.dim)
+    center(436,22,"Same realm and faction only. Opt in each login.",15,F.dim)
+    center(458,22,"Likes never send an invitation.",15,F.dim)
+    F:Button(20,495,336,50,"Turn on Match",enable,pink,"ffffff",19)
+    F:Button(20,556,336,43,"Edit my profile",function() S.tab="profile" F:Refresh() end)
+end
+local function edit()
+    S.Face("self",139,81,98)
+    center(190,30,myClass(),22)
+    center(227,22,"What would you like to play?",16,F.dim)
+    local editBox
+    local function save(turnOn)
+        local value=read(editBox.GetText,editBox)
+        if not plain(value,144) or value~="" and not value:find("[%w\128-\255]") then
+            return F:Toast("Use plain text up to 144 bytes")
+        end
+        S.bio,S.field=value,S.fieldDraft or S.field
+        S.fieldDraft=nil
+        if turnOn then return enable() end
+        if S.visible and active() and (S.edited or 0)<=GetTime() then
+            S.edited=GetTime()+10
+            announce()
+        end
+        F:Toast("Saved for this session")
+    end
+    editBox=F:Input(18,259,340,45,S.bio,84,function() save(false) end,"Short PvP message")
+    F:Button(18,316,340,42,fields[S.fieldDraft or S.field],function()
+        S.fieldDraft=(S.fieldDraft or S.field)%#fields+1
+        S.bioDraft=read(editBox.GetText,editBox)
+        F:Refresh()
+    end)
+    if S.bioDraft then editBox:SetText(S.bioDraft) S.bioDraft=nil end
+    S.Wrap(20,370,336,60,"Visible profiles go to your guild and current group every 40 seconds. Others with the prefix can read them.",15,F.dim,"CENTER")
+    F:Button(18,445,340,44,"Save profile",function() save(false) end,pink,"ffffff",18)
+    local visible=S.visible
+    F:Button(18,501,340,44,visible and "Hide my profile" or "Save and turn on Match",function()
+        if visible then S.Hide() F:Refresh() else save(true) end
+    end)
+    S.Wrap(20,553,336,63,"Hiding clears session matches, drafts and likes. Remembered names stay in Contacts. Remote cards can take 95 seconds to expire.",14,F.dim,"CENTER")
+end
+local function discover()
+    if not S.visible then return intro() end
+    local candidate,n=nil,0
+    for name,p in pairs(S.peers) do
+        if not p.mine and not S.pass[name] and (not S.priest or p.class=="PRIEST") and p.untilTime>GetTime() then
+            n=n+1
+            if not candidate or name<candidate.name then candidate=p end
+        end
+    end
+    for i,label in ipairs({"All classes","Priests"}) do
+        local priest=i==2
+        local selected=(not not S.priest)==priest
+        F:Button(14+(i-1)*107,80,100,35,label,function() S.priest=priest F:Refresh() end,
+            selected and pink or F.card,selected and "ffffff" or F.fg,15)
+    end
+    F:Text(231,80,131,35,n.." available",15,F.dim,"RIGHT")
+    local p=candidate
+    if not p then
+        S.Face("3",137,160,102)
+        center(284,34,"All caught up",26)
+        S.Wrap(24,328,328,68,"Looking for players with Match on in your guild and group. You can also share your profile from Contacts.",16,F.dim,"CENTER")
+        if next(S.pass) then
+            F:Button(22,420,332,43,"Review skipped players",function() S.pass={} S.priest=false F:Refresh() end)
+        end
+        F:Button(22,474,332,44,"View matches",function() S.tab="matches" F:Refresh() end,pink,"ffffff")
+        F:Button(22,532,332,42,"Open Contacts",function() F:Open("contacts") end)
+        return
+    end
+    F:Box(14,127,348,383,"422961")
+    local portrait=S.Face(p.name,88,139,200)
+    F:Box(23,345,330,155,"191223")
+    F:Text(36,351,231,31,p.name,24,"ffffff")
+    F:Text(272,352,70,28,"Online",15,"88ffcb","RIGHT")
+    F:Text(36,383,304,22,"Level "..p.level.."  ·  "..classes[p.class]..(p.grouped and "  ·  In a group" or ""),16,"ffda94")
+    S.Wrap(36,406,302,59,p.bio,15,"ffffff","LEFT")
+    F:Text(36,469,304,22,fields[p.field],15,"dec4ff")
+    local hit=F:Button(14,127,348,383,"",function() end,false)
+    local stamp=F:Text(36,152,304,34,"",21,"ffffff","CENTER")
+    local function motion(_,dx,dy)
+        local selected=math.abs(dx)>math.max(60,math.abs(dy)*1.35)
+        stamp:SetText(selected and (dx>0 and "Like" or "Pass") or "")
+        if not P.db.reduce then
+            P.at(portrait,88+math.max(-56,math.min(56,dx*.65)),139,200,200)
+            portrait:SetAlpha(selected and .55 or 1)
+        end
+    end
+    hit.phoneMove=motion
+    F:Swipe(hit,function(dx,dy)
+        motion(hit,0,0)
+        if math.abs(dx)>math.max(60,math.abs(dy)*1.35) then choose(p,dx>0) end
+    end)
+    F:Button(14,524,141,48,"Pass",function() choose(p,false) end)
+    F:Button(164,524,198,48,"Like",function() choose(p,true) end,pink,"ffffff",19)
+    center(585,26,"Swipe right to like or left to pass.",15,F.dim)
+end
+S.edit,S.discover=edit,discover
+F:Init(function()
+    load()
+    S.Scope(context())
+    local frame=CreateFrame("Frame")
+    local api=C_ChatInfo
+    if api and type(api.SendAddonMessageLogged)=="function" then
+        local result=read(api.RegisterAddonMessagePrefix,prefix)
+        if result==true or result==0 or result==1 and read(api.IsAddonMessagePrefixRegistered,prefix)==true then
+            local ok,registered=pcall(frame.RegisterEvent,frame,"CHAT_MSG_ADDON_LOGGED")
+            S.ready=ok and registered~=false
+        end
+    end
+    for _,event in ipairs({"GROUP_ROSTER_UPDATE","CHAT_MSG_WHISPER","GUILD_ROSTER_UPDATE",
+        "FRIENDLIST_UPDATE","BN_FRIEND_INFO_CHANGED","IGNORELIST_UPDATE"}) do
+        pcall(frame.RegisterEvent,frame,event)
+    end
+    frame:SetScript("OnEvent",function(_,event,...)
+        if event=="CHAT_MSG_ADDON_LOGGED" then receive(...)
+        elseif S.OnEvent and S.scope then S.OnEvent(event,...) end
+    end)
+end)
+F:Tick(function(self,now)
+    if S.visible and (not F.active or F.mode=="off" or P.demo or not P.db.hudEnabled) then S.Hide() end
+    if (S.check or 0)>now then return end
+    S.check=now+.8
+    if S.visible then
+        if now>=S.next then
+            S.next=now+40
+            if active() then announce() end
+        end
+        for name,p in pairs(S.peers) do if now>=p.untilTime then withdraw(name) end end
+    end
+    if next(S.pending) then S.Reconcile(now) end
+    if S.dirty and F.mode=="awake" and F.active and (F.app=="match" or F.app=="contacts") then
+        local typing=S.editing and (S.editing==true or read(S.editing.HasFocus,S.editing))
+        if not typing and (not IsMouseButtonDown or not IsMouseButtonDown("LeftButton")) then
+            S.dirty=nil
+            F:Refresh()
+        end
+    end
+end)

@@ -54,4 +54,4 @@ fs.writeFileSync(path.join(dist, 'index.html'), html);
 fs.writeFileSync(path.join(dist, '.nojekyll'), '');
 require('./handset.cjs')(dist,process.argv.includes('--web'),include);
 require('./playbook.cjs')(dist, process.argv.includes('--web'), include);
-console.log(`Built Pingfist · ${book.maps.length} maps · ${styles.items.length} styles · ${Object.keys(bank).length} cues`);
+console.log(`Built iPeel · ${book.maps.length} maps · ${styles.items.length} styles · ${Object.keys(bank).length} cues`);

@@ -1,10 +1,12 @@
+> **Design archive** · This record describes the earlier design or compact alpha. Use the [iPeel beta handoff](HANDOFF.md) for current behavior.
+
 # iPeel by Tel'Abim Mobile
 
-**[Power on](https://lml-studio.github.io/Pingfist/phone/#ipeel)** · [View the case](https://lml-studio.github.io/Pingfist/phone/#names-ipeel) · [Revisit all 50](https://lml-studio.github.io/Pingfist/phone/#names-world) · [Device specification](../design/ipeel/README.md) · [Forever migration](IPEEL-MIGRATION.md)
+**[Power on](https://lml-studio.github.io/iPeel/phone/#ipeel)** · [View the case](https://lml-studio.github.io/iPeel/phone/#names-ipeel) · [Revisit all 50](https://lml-studio.github.io/iPeel/phone/#names-world) · [Device specification](../design/ipeel/README.md) · [Forever migration](IPEEL-MIGRATION.md)
 
 The selected device is **iPeel**. **Tel'Abim Mobile** is its fictional maker. **Peel to unlock** is both the joke and the gesture. The listing subtitle is **In-Game Smartphone**. A future description can mention battleground calls, maps and PvP stats alongside everyday apps when those features ship. The alpha package is still Pingfist.
 
-[![Gold case and lock screen concept](media/phone/ipeel.png)](https://lml-studio.github.io/Pingfist/phone/#ipeel)
+[![Gold case and lock screen concept](media/phone/ipeel.png)](https://lml-studio.github.io/iPeel/phone/#ipeel)
 
 ## Why a banana?
 
@@ -16,7 +18,7 @@ The shape reads as a receiver with two pieces of peel. The fruit, gold rail and 
 
 First we tried to say each name aloud and recover its spelling. Then we checked whether it could cover both an objective call and everyday interactions like opening a clock or checking a message. The five initial finalists were Dialaran, FelPhone, 5Gnomes, Callimdor and Spellular. Adding iPeel gave us a sixth option whose name could become an actual gesture. The owner chose the device name and paired it with the maker in the final group. The [previous PvP round](NAMING.md) remains available. Shortlists live only in the current browser when storage is available.
 
-[![Early case and startup studies for Dialaran, FelPhone and 5Gnomes](media/phone/identity-board.png)](https://lml-studio.github.io/Pingfist/phone/#names-world)
+[![Early case and startup studies for Dialaran, FelPhone and 5Gnomes](media/phone/identity-board.png)](https://lml-studio.github.io/iPeel/phone/#names-world)
 
 ## Search evidence and limits
 
@@ -26,7 +28,7 @@ First we tried to say each name aloud and recover its spelling. Then we checked 
 
 ## The 50 proposals
 
-Select a name to repeat its search. The [studio](https://lml-studio.github.io/Pingfist/phone/#names-world) shows each pitch in context, with a spelling or comprehension question.
+Select a name to repeat its search. The [studio](https://lml-studio.github.io/iPeel/phone/#names-world) shows each pitch in context, with a spelling or comprehension question.
 
 ### Phone puns
 

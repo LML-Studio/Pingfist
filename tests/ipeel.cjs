@@ -4,6 +4,8 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url');
 const {chromium}=require('playwright-core');
 const art=path.resolve(__dirname,'../design/ipeel');
+const manifest=fs.readFileSync(path.resolve(__dirname,'../iPeel/iPeel.toc'),'utf8');
+const version=manifest.match(/^## Version:\s*(\S+)/m)[1];
 const pathData=fs.readFileSync(path.join(art,'mark.svg'),'utf8').match(/\bd="(M[^"]+)"/)[1];
 for(const size of [64,256]){
  const mask=fs.readFileSync(path.join(art,'Peel'+size+'.tga'));
@@ -16,7 +18,7 @@ for(const size of [64,256]){
  const alpha=mask.filter((_,i)=>i>=21&&(i-21)%4===0);
  assert.ok(alpha.includes(0)&&alpha.includes(255)&&alpha.some(n=>n>0&&n<255));
 }
-const lua=fs.readFileSync(path.resolve(__dirname,'../Pingfist/Calls.lua'),'utf8').replaceAll('\r','');
+const lua=fs.readFileSync(path.resolve(__dirname,'../iPeel/Calls.lua'),'utf8').replaceAll('\r','');
 const nodeBlock=lua.split('P.nodes = {')[1].split('\n}')[0];
 const names=['WSG','AB','DS','AV'].map(field=>{
  const block=nodeBlock.split('    '+field+' = {')[1].split('\n    }')[0];
@@ -34,14 +36,20 @@ async function check(browser,build){
  const url=pathToFileURL(path.resolve(__dirname,'../storyboard/dist',build,'phone/index.html')).href;
  const find=s=>page.locator(s),click=s=>find(s).click(),errors=[];
  const front=()=>find('#devicePreview').waitFor({state:'detached'});
- page.setDefaultTimeout(6500);
+ page.setDefaultTimeout(15000);
+ page.setDefaultNavigationTimeout(45000);
  page.on('pageerror',e=>errors.push(e.message));
  page.on('requestfailed',r=>errors.push(r.failure().errorText));
  try{
+  // Hold both startup windows until we have checked the actual controls.
+  // Reduced motion otherwise replaces the Skip button after just 1.1 s.
+  await page.clock.install({time:new Date('2026-12-28T12:00:00Z')});
+  await page.clock.pauseAt(new Date('2026-12-28T12:01:00Z'));
   await page.goto(url);
   assert.equal(await find('#phoneName').textContent(),'iPeel');
   assert.equal(await find('#handset').getAttribute('data-edition'),'gold');
   if(!compact)await find('#devicePreview [role=progressbar]').waitFor();
+  await page.clock.fastForward(2500);
   await front();
   const data=await page.evaluate(()=>({sites:full,words:phDefaults}));
   assert.deepEqual(data.sites,names,'Keep the native site order including both Warsong ends');
@@ -53,9 +61,11 @@ async function check(browser,build){
   }
   await page.goto(url+'#ipeel');
   await find('#devicePreview[data-view=boot]').waitFor();
+  await page.clock.fastForward(2500);
   await find('#devicePreview[data-view=peel]').waitFor();
   assert.equal(await find('#devicePreview .stamp path').getAttribute('d'),pathData);
   await page.keyboard.press('Enter');
+  await page.clock.fastForward(400);
   await front();
   await click('#flipPhone');
   assert.equal(await find('#devicePreview small').innerText(),"TEL'ABIM MOBILE");
@@ -64,6 +74,9 @@ async function check(browser,build){
   await click('nav [href="#build"]');
   await find('#buildDetail').waitFor();
   await front();
+  assert.ok((await find('#context').textContent()).includes(version));
+  assert.match(await find('#context').textContent(),/phone by default/);
+  assert.equal(await find('#buildDetail a[href*="github.com"]').getAttribute('href'),'https://github.com/LML-Studio/iPeel/issues/53');
   const items=await find('#buildSelect option').evaluateAll(rows=>rows.map(row=>row.value));
   assert.equal(new Set(items).size,11);
   let tests=0;
@@ -72,6 +85,7 @@ async function check(browser,build){
    else await click('[data-build="'+id+'"]');
    assert.equal(await page.inputValue('#buildSelect'),id);
    assert.equal(await find('#buildDetail li').count(),3);
+   assert.doesNotMatch(await find('#buildDetail').textContent(),/Forever alpha|The alpha|installed package is still/i);
    assert.equal(await find('#buildDetail [data-try]').count(),2);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    for(const b of await find('#buildDetail [data-try]').all()){

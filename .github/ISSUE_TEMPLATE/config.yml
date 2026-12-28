@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Help and design discussions
-    url: https://github.com/LML-Studio/Pingfist/discussions
+    url: https://github.com/LML-Studio/iPeel/discussions
     about: Ask for help or discuss a design proposal.
   - name: Private security report
-    url: https://github.com/LML-Studio/Pingfist/security/advisories/new
+    url: https://github.com/LML-Studio/iPeel/security/advisories/new
     about: Report sensitive problems privately.

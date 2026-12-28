@@ -4,7 +4,7 @@ local press, frames, sends, audio = ui.press, ui.frames, ui.sends, ui.audio
 
 fire('PLAYER_LOGIN')
 local function cmd(v)SlashCmdList.PINGFIST(v)end
-assert(P.version==version and P.board and PINGFIST_MinimapButton:IsVisible())
+assert(P.version==version and P.board and iPeel_MinimapButton:IsVisible())
 assert(not P.board:IsShown())
 UIParent:SetSize(1440,900)
 local playerName="Scout"

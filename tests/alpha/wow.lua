@@ -69,9 +69,9 @@ function IsSecureCmd(c) return c=="/HELP" end
 local registered=0
 function settings()
     Settings={RegisterCanvasLayoutCategory=function(f,t)
-        assert(t=="Pingfist");page=f;return {name=t}
+        assert(t=="iPeel");page=f;return {name=t}
     end, RegisterAddOnCategory=function(category)
-        registered=registered+1;assert(category.name=="Pingfist");assert(registered==1)
+        registered=registered+1;assert(category.name=="iPeel");assert(registered==1)
     end}
 end
 UIParent=CreateFrame("Frame","UIParent");UIParent:SetSize(1920,1080)
@@ -81,6 +81,18 @@ GameTooltip=CreateFrame("GameTooltip","GameTooltip",UIParent)
 -- Stateful mock of the subset of public frame methods used in the HUD.
 settings()
 P={}
+date=os.date
+time=os.time
+function API:SetMovable(v) self.movable=v end
+function API:SetTextInsets(...) self.insets={...} end
+function API:Enable() self.disabled=false end
+function API:Disable() self.disabled=true end
+function API:IsEnabled() return not self.disabled end
+function API:SetEnabled(v) self.disabled=not v end
+function API:SetCursorPosition(i) self.position=i end
+function API:SetBlendMode(v) self.blend=v end
+function API:HasFocus() return self.focused end
+function API:GetAlpha() return self.alpha or 1 end
 STANDARD_TEXT_FONT='std.ttf'
 UISpecialFrames={}
 function API:SetShown(v) if v then self:Show() else self:Hide() end end

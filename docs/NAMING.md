@@ -1,8 +1,10 @@
+> **Design archive** · This record describes the earlier design or compact alpha. Use the [iPeel beta handoff](HANDOFF.md) for current behavior.
+
 # Archive · Fifty phone names for a PvP battleground add-on
 
 The later [iPeel decision](WORLD-NAMES.md) expanded the brief to include everyday apps. This page preserves the earlier PvP study.
 
-[Open this round](https://lml-studio.github.io/Pingfist/phone/#names-pvp) · [Compare earlier ideas](PHONE.md#identity-review) · [Project handoff](HANDOFF.md)
+[Open this round](https://lml-studio.github.io/iPeel/phone/#names-pvp) · [Compare earlier ideas](PHONE.md#identity-review) · [Project handoff](HANDOFF.md)
 
 The brief is a name a player can hear in voice chat and find again. It should sound like a phone and evoke a battleground, a call or the honor system. Keep **PvP Battlegrounds** in the listing for context.
 
@@ -12,7 +14,7 @@ Start with **iPhonor** for the iPhone and Honor overlap, **PvPhone** for immedia
 
 Filter the 50 by family, move with the arrows, star favorites and use **Compare**. The other 28 options, including iDruid and Andruid, remain available. Your shortlist stays in the browser. Selecting a candidate changes the preview. The repository, package and commands keep their current identity.
 
-[![Compare a name on the home screen and in the listing](media/phone/names.jpg)](https://lml-studio.github.io/Pingfist/phone/#names-pvp)
+[![Compare a name on the home screen and in the listing](media/phone/names.jpg)](https://lml-studio.github.io/iPeel/phone/#names-pvp)
 
 ## Public name check
 

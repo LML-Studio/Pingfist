@@ -27,23 +27,23 @@ function visit(dir) {
 }
 visit('');
 // Scope the native build to a single named add-on. Pages still builds from storyboard/.
-const toc = read('Pingfist/Pingfist.toc');
+const toc = read('iPeel/iPeel.toc');
 const modules = toc.split(/\r?\n/).filter(x => x && !x.startsWith('#'));
 const loadOrder = read('docs/wiki/Architecture.md').split('## Load order')[1].split('## Browser architecture')[0];
-assert.deepEqual(Array.from(loadOrder.matchAll(/\/Pingfist\/(\w+\.lua)\)/g), m => m[1]), modules, 'Wiki module order differs from TOC');
-assert.deepEqual(modules, ['Language.lua','Locales.lua','ReportLocales.lua','Core.lua','Calls.lua','Messages.lua','Ledger.lua','Signals.lua','Readings.lua','Effects.lua','Field.lua','Board.lua','Dashboard.lua','Panels.lua','Integration.lua','Alerts.lua','Main.lua']);
-const runtime = new Set(['Pingfist/Pingfist.toc', 'Pingfist/Bindings.xml', ...modules.map(f => 'Pingfist/'+f)]);
+assert.deepEqual(Array.from(loadOrder.matchAll(/\/iPeel\/(\w+\.lua)\)/g), m => m[1]), modules, 'Wiki module order differs from TOC');
+assert.deepEqual(modules, ['Language.lua', 'Locales.lua', 'ReportLocales.lua', 'Core.lua', 'Calls.lua', 'Messages.lua', 'Ledger.lua', 'Signals.lua', 'Readings.lua', 'Effects.lua', 'Field.lua', 'Board.lua', 'Dashboard.lua', 'Panels.lua', 'Integration.lua', 'Alerts.lua', 'Phone.lua', 'Texts.lua', 'Home.lua', 'Inbox.lua', 'Dial.lua', 'Atlas.lua', 'Social.lua', 'Contacts.lua', 'Clock.lua', 'Camera.lua', 'Launchers.lua', 'Device.lua', 'Main.lua']);
+const runtime = new Set(['iPeel/iPeel.toc', 'iPeel/Bindings.xml', ...modules.map(f => 'iPeel/'+f)]);
 for (const file of runtime) assert(names.has(file), file);
 assert.match(toc, /^## Interface: 16001\r?$/m);
-assert.match(toc, /^## IconTexture: Interface\\AddOns\\Pingfist\\Media\\Logo\.tga\r?$/m);
-assert.match(toc.replace(/\|c[a-f0-9]{8}|\|r/gi,''), /^## Title: Pingfist\s+PvP Battlegrounds\r?$/m);
-assert.match(read('Pingfist/Bindings.xml'), /Pingfist_Toggle\(\)/);
+assert.match(toc, /^## IconTexture: Interface\\AddOns\\iPeel\\Media\\Phone\\Key\.tga\r?$/m);
+assert.match(toc.replace(/\|c[a-f0-9]{8}|\|r/gi,''), /^## Title: iPeel\s+Tel'Abim Mobile\r?$/m);
+assert.match(read('iPeel/Bindings.xml'), /Pingfist_Toggle\(\)/);
 for (const f of ['Edge.tga','Speech.tga','Heat.tga','Logo.tga','KO0.tga','KO1.tga','KO2.tga','BarlowCondensed-Bold.ttf','BarlowCondensed-OFL.txt',
                  ...['AB','AV','DS','WSG'].flatMap(code => ['','A','H'].map(team => code+team+'.tga'))]) {
-  assert(names.has('Pingfist/Media/'+f),f);
+  assert(names.has('iPeel/Media/'+f),f);
 }
 for (const [id,height] of [['Speech',1024],['Heat',512]]) {
-  const atlas=fs.readFileSync(path.join(root,'Pingfist/Media/'+id+'.tga'));
+  const atlas=fs.readFileSync(path.join(root,'iPeel/Media/'+id+'.tga'));
   assert(atlas[2]===2 && atlas[16]===32 && atlas[17]===8 && atlas.readUInt16LE(12)===512 &&
     atlas.readUInt16LE(14)===height && atlas.length===18+512*height*4,id);
   const frames=new Set();
@@ -60,26 +60,30 @@ for (const [id,height] of [['Speech',1024],['Heat',512]]) {
   assert.equal(frames.size,height/32,id+' repeated cel');
 }
 for (const id of ['Frame','Pane','Tab','Selected','Flash','Gauge','Ring','Glyphs','Slices','Heroes']) {
-  const file = 'Pingfist/Media/Dash'+id+'.tga';
+  const file = 'iPeel/Media/Dash'+id+'.tga';
   const tga = fs.readFileSync(path.join(root,file));
   const w=tga.readUInt16LE(12), h=tga.readUInt16LE(14);
   assert(tga[2]===2 && tga[16]===32 && tga[17]===8 && !(w&(w-1)) && !(h&(h-1)) && tga.length===18+w*h*4,file);
 }
 for (const id of ['INDEX','NEXT','PREV','FOCUS','USE','BACK','REPORT']) {
-  assert(read('Pingfist/Bindings.xml').includes('Pingfist_FieldKey("'+id+'")'), id);
+  assert(read('iPeel/Bindings.xml').includes('Pingfist_FieldKey("'+id+'")'), id);
 }
 for (const id of ['TapA','TapB','TapC','Focus','Call','Shield','Mend','Cleanse','Blocked','KO','Double','Surge']) {
   for (const suffix of ['','Soft']) {
-    const file = id==='KO' && !suffix ? 'tools/assets/Knockout.ogg' : 'Pingfist/Media/'+id+suffix+'.ogg';
+    const file = id==='KO' && !suffix ? 'tools/assets/Knockout.ogg' : 'iPeel/Media/'+id+suffix+'.ogg';
     const bytes = fs.readFileSync(path.join(root,file));
     assert(bytes.toString('ascii',0,4)==='OggS' && bytes.toString('ascii',29,35)==='vorbis', file);
   }
 }
 const tests = new Set(['run','hud','calls','signals','regressions','surfaces','field','wow','ledger','dashboard','rank','character','edge','locales','messages','field7','arcade7','speech8','heat8','rally9','hud10','alerts10','tactics7','readings7','recovery'].map(f => 'tests/alpha/'+f+'.lua'));
+for(const part of ['dial','phone','utilities','social'])tests.add('tests/'+part+'.lua');
+const albums=Array.from(names).filter(name=>/^iPeel\/Media\/Album\/[a-z]+(?:-\d\d)?\.blp$/.test(name));
+assert.equal(albums.length,193);
+for(const name of albums)assert.equal(fs.readFileSync(path.join(root,name)).toString('ascii',0,4),'BLP2');
 for (const test of tests) assert(names.has(test),test);
 let links = 0;
 for (const name of names) {
-  assert(runtime.has(name) || tests.has(name) || !/\.(toc|lua|wtf|blp|bak|zip)$/i.test(name), name);
+  assert(runtime.has(name) || albums.includes(name) || tests.has(name) || !/\.(toc|lua|wtf|blp|bak|zip)$/i.test(name), name);
   if (!runtime.has(name) && !tests.has(name) && !/\.(py|md|js|json|css|html|yml|svg|cjs|yaml|txt|xml)$/i.test(name)) continue;
   const data = read(name);
   // Check literal punctuation and character references that would render the same way.
@@ -89,7 +93,7 @@ for (const name of names) {
   assert(!/file:\/\/\/[a-z]:|[a-z]:[\\/]Users[\\/]|codex-clip[b]oard-|gh[pousr]_[A-Za-z0-9]{24,}|github_pat_[A-Za-z0-9_]{35,}/i.test(data), name + ': check for local data');
   if (!name.endsWith('.md')) continue;
   for (const match of data.matchAll(/\]\(<?([^\s)>]+)>?\)/g)) {
-    let p = match[1].replace(/^https:\/\/github.com\/LML-Studio\/Pingfist\/(?:tree|blob)\/main\//,'');
+    let p = match[1].replace(/^https:\/\/github.com\/LML-Studio\/iPeel\/(?:tree|blob)\/main\//,'');
     if (/^(https?:|#)/.test(p)) continue;
     const dir = p === match[1] ? path.posix.dirname(name) : '';
     p = path.posix.normalize(path.posix.join(dir, decodeURIComponent(p.split('#')[0]))).replace(/\/$/,'');

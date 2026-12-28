@@ -1,16 +1,18 @@
+> **Design archive** · This record describes the earlier design or compact alpha. Use the [iPeel beta handoff](HANDOFF.md) for current behavior.
+
 # iPeel · Tel'Abim Mobile
 
-[Project handoff](HANDOFF.md) · [Open the phone](https://lml-studio.github.io/Pingfist/phone/) · [Build plan](https://lml-studio.github.io/Pingfist/phone/#build) · [Compare archived studies](https://lml-studio.github.io/Pingfist/phone/#archive) · [Native migration](https://github.com/LML-Studio/Pingfist/issues/53)
+[Project handoff](HANDOFF.md) · [Open the phone](https://lml-studio.github.io/iPeel/phone/) · [Build plan](https://lml-studio.github.io/iPeel/phone/#build) · [Compare archived studies](https://lml-studio.github.io/iPeel/phone/#archive) · [Native migration](https://github.com/LML-Studio/iPeel/issues/53)
 
-[Start the phone](https://lml-studio.github.io/Pingfist/phone/#ipeel) to see the logo and loading bar. Swipe up, tap or press Enter to reveal the home screen. Use **Power on** to replay it or **View back** to see the gold shell. See the [device specification](../design/ipeel/README.md) for the gesture and animation timings.
+[Start the phone](https://lml-studio.github.io/iPeel/phone/#ipeel) to see the logo and loading bar. Swipe up, tap or press Enter to reveal the home screen. Use **Power on** to replay it or **View back** to see the gold shell. See the [device specification](../design/ipeel/README.md) for the gesture and animation timings.
 
-**[Build plan](https://lml-studio.github.io/Pingfist/phone/#build)** pairs 11 feature descriptions with 22 live previews and 33 checks to run in Forever. Choose **Calls & maps**, then compare the same report through each button. The [migration guide](IPEEL-MIGRATION.md) maps the reference to Lua and explains how to keep the current panel available during the transition.
+**[Build plan](https://lml-studio.github.io/iPeel/phone/#build)** pairs 11 feature descriptions with 22 live previews and 33 checks to run in Forever. Choose **Calls & maps**, then compare the same report through each button. The [migration guide](IPEEL-MIGRATION.md) maps the reference to Lua and explains how to keep the current panel available during the transition.
 
-[![Compare Call and Map in the migration guide](media/phone/tour-build.jpg)](https://lml-studio.github.io/Pingfist/phone/#build)
+[![Compare Call and Map in the migration guide](media/phone/tour-build.jpg)](https://lml-studio.github.io/iPeel/phone/#build)
 
-The phone is the current design. The [Lua alpha](LOCAL-ALPHA.md) still uses a compact map. The [140 studies](PLAYBOOK.md) explain the alternatives, including [Green Valley](https://lml-studio.github.io/Pingfist/playbook/#125) and its pickup timers. The palette and arcade framing of study 26 no longer constrain the phone.
+The phone is the current design. The [Lua alpha](LOCAL-ALPHA.md) still uses a compact map. The [140 studies](PLAYBOOK.md) explain the alternatives, including [Green Valley](https://lml-studio.github.io/iPeel/playbook/#125) and its pickup timers. The palette and arcade framing of study 26 no longer constrain the phone.
 
-[![Current phone studio](media/phone/tour-home.jpg)](https://lml-studio.github.io/Pingfist/phone/)
+[![Current phone studio](media/phone/tour-home.jpg)](https://lml-studio.github.io/iPeel/phone/)
 
 ## Two ways to warn a team
 
@@ -22,11 +24,11 @@ Start in Arathi Basin with the default English wording. Use a new browser profil
 4. Repeat as Horde. Blue marks Alliance, red Horde, purple contested and grey neutral. Review ownership in **Places**. Use zoom or drag to inspect the terrain. Distances and ownership are simulated.
 5. Tap the layers icon to simplify the terrain. Pan with a drag or arrow keys. Use the wheel, pinch or tap **+** to zoom in. Tap the percentage to fit the battlefield. Use **Places** for full names and a keyboard search.
 
-[![The four battlefield maps with roads, bridges and objective markers](media/phone/maps.jpg)](https://lml-studio.github.io/Pingfist/phone/)
+[![The four battlefield maps with roads, bridges and objective markers](media/phone/maps.jpg)](https://lml-studio.github.io/iPeel/phone/)
 
 Try **Map → Explore**. Choose a landmark and step to an adjacent location. Each of the 48 stops has a locally drawn scene. The illustrations and routes are original interpretations, with no live imagery, tracking or distance estimates. Return to **Map** to find the place you last visited. Tap **Call here** to use the same action choices. In Warsong, **Report EFC here** posts the selected position immediately.
 
-[![Four illustrated scenes in Explore](media/phone/explore.jpg)](https://lml-studio.github.io/Pingfist/phone/)
+[![Four illustrated scenes in Explore](media/phone/explore.jpg)](https://lml-studio.github.io/iPeel/phone/)
 
 | Battleground | Test |
 | --- | --- |
@@ -35,7 +37,7 @@ Try **Map → Explore**. Choose a landmark and step to an adjacent location. Eac
 | Darkspear Islands | Check four bases and Midfield. Toggle the flag in the studio. Take mid gives way to Hold or Cap now when your team carries it. A field change clears stale choices. |
 | Alterac Valley | Search 21 landmarks including commanders. Compare an incoming call of 40 from the list and from a pin. |
 
-[![Action list, interactive map, Match and Contacts](media/phone/routes.jpg)](https://lml-studio.github.io/Pingfist/phone/)
+[![Action list, interactive map, Match and Contacts](media/phone/routes.jpg)](https://lml-studio.github.io/iPeel/phone/)
 
 ## One life, one match
 
@@ -53,7 +55,7 @@ The banner says **Simulated**. A shuffled pool of 60 lines runs through every li
 
 ## End a match
 
-[![Selene at five K.O.s, from partner preferences to the full-length mirror selfie](media/phone/partner.jpg)](https://lml-studio.github.io/Pingfist/phone/)
+[![Selene at five K.O.s, from partner preferences to the full-length mirror selfie](media/phone/partner.jpg)](https://lml-studio.github.io/iPeel/phone/)
 
 **New game** starts at zero. Choose **K.O. +1** or **Next tier** to simulate finishing blows. Tap **End match** once and read the alert on Home or go to **Messages → Partner**. The sender is fictional. Partner texts, team messages, individual K.O. cheers and Match contacts stay separate. End match freezes the result. Start a new game to make calls again.
 
@@ -69,7 +71,7 @@ Try **Death** after the fifth K.O. The heat bar goes cold, but your partner stil
 
 ### Preview the photos
 
-[![Selene reacts to four different scores](media/phone/album.jpg)](https://lml-studio.github.io/Pingfist/phone/)
+[![Selene reacts to four different scores](media/phone/album.jpg)](https://lml-studio.github.io/iPeel/phone/)
 
 Open **Settings → Partner texts → Preview album** to see all 12 photos for the selected partner. The preview never writes to your inbox or advances the draw. Each of the 16 partners has a separate set of [illustrations](PARTNER-ART.md).
 
@@ -77,7 +79,7 @@ For each partner and photo range, the phone shuffles three photos. You see all t
 
 ### Look back at earlier matches
 
-[![The newest text, the oldest saved photo and the adjacent photo in the viewer](media/phone/history.jpg)](https://lml-studio.github.io/Pingfist/phone/)
+[![The newest text, the oldest saved photo and the adjacent photo in the viewer](media/phone/history.jpg)](https://lml-studio.github.io/iPeel/phone/)
 
 **Messages → Partner** opens at the newest result. Scroll up for earlier games. Tap a photo to fill the phone screen. Swipe sideways or use the arrows to browse the attachments. Swipe down, use the back arrow or press Escape to return to your place in the thread. Messages from before the albums keep their original portrait. Every text keeps its original sender, photo, battleground, K.O. total, date and time, even after a change in Settings.
 
@@ -89,7 +91,7 @@ Open **Settings → Partner texts**. Set the sample character to a female Gnome 
 
 ## Clock and sounds
 
-[![Clock timer, lap splits and a daily alarm](media/phone/clock.jpg)](https://lml-studio.github.io/Pingfist/phone/)
+[![Clock timer, lap splits and a daily alarm](media/phone/clock.jpg)](https://lml-studio.github.io/iPeel/phone/)
 
 | Screen | Try it |
 | --- | --- |
@@ -105,7 +107,7 @@ Open **Settings** to adjust phone sounds or mute them. Try opening an app, typin
 
 Swipe left across the home apps or tap the second page indicator. With a keyboard, focus a page indicator and press the left or right arrow. Swipe a notification instead to dismiss just that message. The four dock apps remain in place.
 
-[![A simulated K.O. text, the add-on grid, quick settings and the Wuber handoff](media/phone/launchers.jpg)](https://lml-studio.github.io/Pingfist/phone/)
+[![A simulated K.O. text, the add-on grid, quick settings and the Wuber handoff](media/phone/launchers.jpg)](https://lml-studio.github.io/iPeel/phone/)
 
 1. Search for **DBM** and tap its icon to try a setting. Tap the close control to return to the list.
 2. Tap **AtlasLoot** to browse. Star an item. Right-click or hold its icon to see Favorites. Shift-click opens Options. The keyboard alternatives are **Shift+F10** and **Shift+Enter**.
@@ -120,7 +122,7 @@ The 12 sample shortcuts use fictional data and original icons. Their panels illu
 - For buttons registered with LibDBIcon, test `GetButtonList` and `GetMinimapButton` when available. Prefer the owner's readable icon and texture coordinates. Use a named tile with initials if the art cannot be read.
 - Some add-ons create custom minimap buttons. Test a documented integration for each supported owner. Keep the original control untouched, avoid duplicates and respect existing visibility choices. Never assume installation alone provides an action.
 - Preserve each supported shortcut's left, right and modified clicks. Require player input, use an explicit supported action and respect combat restrictions. Leave an unavailable shortcut inert with a reason. Never execute text from another add-on or move its frame.
-- Verify this against a real client before advertising compatibility. See [migration review #53](https://github.com/LML-Studio/Pingfist/issues/53).
+- Verify this against a real client before advertising compatibility. See [migration review #53](https://github.com/LML-Studio/iPeel/issues/53).
 
 ## Match and Contacts
 
@@ -144,11 +146,11 @@ Use fictional text. The browser stores the selected name, theme, call templates,
 
 ## Identity review
 
-**iPeel** is the selected name. [Review the last 50 candidates](WORLD-NAMES.md), [the earlier PvP round](NAMING.md) or [the iPeel study](https://lml-studio.github.io/Pingfist/phone/#names-ipeel). The 50 new previews use **In-Game Smartphone** as their subtitle. The 78 earlier proposals retain the original **PvP Battlegrounds** label.
+**iPeel** is the selected name. [Review the last 50 candidates](WORLD-NAMES.md), [the earlier PvP round](NAMING.md) or [the iPeel study](https://lml-studio.github.io/iPeel/phone/#names-ipeel). The 50 new previews use **In-Game Smartphone** as their subtitle. The 78 earlier proposals retain the original **PvP Battlegrounds** label.
 
 The list, arrows, startup, back cover and saved shortlist are still available. **Try this identity** previews a different name. Choose **Phone** to return to iPeel. No selection changes the installed alpha, and the phone never sends your choices to a service.
 
-[![Six final studies in the naming studio](media/phone/names1440.jpg)](https://lml-studio.github.io/Pingfist/phone/#names-world)
+[![Six final studies in the naming studio](media/phone/names1440.jpg)](https://lml-studio.github.io/iPeel/phone/#names-world)
 
 ### Previous twenty directions
 
@@ -194,18 +196,18 @@ These earlier proposals are archived. The iPeel decision does not reserve the na
 
 ## Regression and issue audit
 
-The [review register](V1-REVIEW.md) retains all 35 original reports. **27 closed** reports preserve their historical evidence. The eight continuing reviews have a phone-specific scope note. The [migration checklist](https://github.com/LML-Studio/Pingfist/issues/53) tracks the additional work as one item. No native pass is inferred. See the [live list](https://github.com/LML-Studio/Pingfist/issues?q=is%3Aissue%20is%3Aopen) for current state.
+The [review register](V1-REVIEW.md) retains all 35 original reports. **27 closed** reports preserve their historical evidence. The eight continuing reviews have a phone-specific scope note. The [migration checklist](https://github.com/LML-Studio/iPeel/issues/53) tracks the additional work as one item. No native pass is inferred. See the [live list](https://github.com/LML-Studio/iPeel/issues?q=is%3Aissue%20is%3Aopen) for current state.
 
 | Review | What still matters |
 | --- | --- |
-| [#1](https://github.com/LML-Studio/Pingfist/issues/1) | The phone sends on the last choice. Compare both routes with `INC Blacksmith ×3!`. Check that editing a template does not change its channel. Keep phase, delivery, recovery and duplicate prevention as native checks. |
-| [#2](https://github.com/LML-Studio/Pingfist/issues/2) | The phone uses Protect without a location and one current enemy position from 17 landmarks. Heading, friendly position and offense are historical alpha controls. Keep both factions and flag resets in the field test. |
-| [#3](https://github.com/LML-Studio/Pingfist/issues/3) | The phone drops the Nearby gauge and range telemetry. Native removal is tracked in #53. Validate control colors, unavailable signals, personal Regen and Berserking pickups, expiration and match reset. Do not spend a phone playtest measuring nearby range. |
-| [#4](https://github.com/LML-Studio/Pingfist/issues/4) | Keep the alpha recovery checks. For the phone, compare waking, three-second shutdown, launcher recovery, left-side Heal and Dispel, keyboard and pointer cancellation. The browser verifies simulated actions only. |
-| [#5](https://github.com/LML-Studio/Pingfist/issues/5) | Phone summaries use sample data. Preserve the native queue, rank, source separation and reputation checks. Verify that death resets the current life streak while the match total remains intact. |
-| [#30](https://github.com/LML-Studio/Pingfist/issues/30) | The phone only posts a report. No map pin should target a unit. Keep the existing targeting decision separate from reporting and record explicit deferral or validated native support before closure. |
-| [#40](https://github.com/LML-Studio/Pingfist/issues/40) | The phone separates total K.O.s and heat this life. Verify attribution, life reset, reduced motion, field reset and input latency in Forever. No audio, camera or optional add-on rights are inferred from a mockup. |
-| [#43](https://github.com/LML-Studio/Pingfist/issues/43) | Phone labels and screenshots are English design references. Test long localized place names, plural forms, custom call placeholders and fallback fonts independently of the existing alpha language tests. |
+| [#1](https://github.com/LML-Studio/iPeel/issues/1) | The phone sends on the last choice. Compare both routes with `INC Blacksmith ×3!`. Check that editing a template does not change its channel. Keep phase, delivery, recovery and duplicate prevention as native checks. |
+| [#2](https://github.com/LML-Studio/iPeel/issues/2) | The phone uses Protect without a location and one current enemy position from 17 landmarks. Heading, friendly position and offense are historical alpha controls. Keep both factions and flag resets in the field test. |
+| [#3](https://github.com/LML-Studio/iPeel/issues/3) | The phone drops the Nearby gauge and range telemetry. Native removal is tracked in #53. Validate control colors, unavailable signals, personal Regen and Berserking pickups, expiration and match reset. Do not spend a phone playtest measuring nearby range. |
+| [#4](https://github.com/LML-Studio/iPeel/issues/4) | Keep the alpha recovery checks. For the phone, compare waking, three-second shutdown, launcher recovery, left-side Heal and Dispel, keyboard and pointer cancellation. The browser verifies simulated actions only. |
+| [#5](https://github.com/LML-Studio/iPeel/issues/5) | Phone summaries use sample data. Preserve the native queue, rank, source separation and reputation checks. Verify that death resets the current life streak while the match total remains intact. |
+| [#30](https://github.com/LML-Studio/iPeel/issues/30) | The phone only posts a report. No map pin should target a unit. Keep the existing targeting decision separate from reporting and record explicit deferral or validated native support before closure. |
+| [#40](https://github.com/LML-Studio/iPeel/issues/40) | The phone separates total K.O.s and heat this life. Verify attribution, life reset, reduced motion, field reset and input latency in Forever. No audio, camera or optional add-on rights are inferred from a mockup. |
+| [#43](https://github.com/LML-Studio/iPeel/issues/43) | Phone labels and screenshots are English design references. Test long localized place names, plural forms, custom call placeholders and fallback fonts independently of the existing alpha language tests. |
 
 The archive still includes automatic Duo invitations and layouts with pressure, portraits, reinforcements and direction buttons. These behaviors are historical comparison material. The current storyboard and regression tests define the new interactions. Run the [browser suites](../CONTRIBUTING.md) in both builds before proposing a native port.
 

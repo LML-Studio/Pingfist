@@ -149,7 +149,7 @@ async function run(browser,build){
  };
  try{
   // Serve only local build assets to an isolated web origin. Reject any outbound requests.
-  const root=resolve(__dirname,'../storyboard/dist',build),origin='https://pingfist.test/';
+  const root=resolve(__dirname,'../storyboard/dist',build),origin='https://ipeel.test/';
   const url=build==='web'?origin+'phone/index.html':pathToFileURL(resolve(root,'phone/index.html')).href;
   await context.route(/^https?:/,route=>{
    const request=route.request(),file=request.url().slice(origin.length);

@@ -1,3 +1,5 @@
+> **Design archive** · This record describes the earlier design or compact alpha. Use the [iPeel beta handoff](HANDOFF.md) for current behavior.
+
 # Research ledger
 
 This record preserves early map research. Use the [phone review](PHONE.md) for the current design, illustrated routes and client limitations.

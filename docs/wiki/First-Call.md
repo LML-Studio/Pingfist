@@ -1,35 +1,31 @@
-# First call · Farm under pressure
+# First call · Three incoming at Blacksmith
 
-> **Forever alpha.12** · For the new phone try Call → INC → Blacksmith → 3. The practice line appears immediately. The following drill covers the older two-number control in the game. [Phone guide](Storyboard.md)
+**Start privately.** The [browser phone](https://lml-studio.github.io/iPeel/phone/) simulates every message. The phone inside Forever uses real battleground data. Its final selection can request live chat.
 
-With the default English template, aim for **Farm - 12 incoming, send 2!** The first number describes the threat. The second asks for exactly the help you want.
+[![Offline example of a local Blacksmith request](../media/native/sent.png)](../media/native/sent.png)
 
-## In the client
+*The Team thread records what this client requested. A second player confirms receipt.*
 
-1. Outside combat and away from a live battleground, enter `/pingfist lock` and `/pingfist test AB`. Check **PRACTICE / NO CHAT** on the score strip. Click Farm if it is not selected.
-2. Choose **INC**. Set **SEND** to **2**. Type **12** in **EXACT**. Check the yellow sentence. Enter leaves the field. Click **CALL EXACT** to confirm.
-3. Compare the private portrait bubble with the preview. If comic bubbles are off, look for a brief notice instead. The K.O. tally stays at zero. Choose **CLEAR** when the point is safe. Try one more immediate call to see the cooldown.
+## Rehearse both routes
 
-The blocked countdown clears when the first charge returns. A blocked request gets a short warning. The blocked call must never be sent later. [Recovery test](https://github.com/LML-Studio/Pingfist/issues/26)
+1. In the browser choose Arathi Basin. Open **Call → INC → Blacksmith → 3**. Find the resulting line in **Messages**.
+2. Wait for an available charge. Repeat with **Map → Blacksmith → INC → 3**. Compare both lines. They use the same template and enemy count.
+3. Begin a third route and cancel before choosing the number. No line should appear. A dismissed alert leaves its conversation available.
 
-![Farm with the number picker, two reinforcements, twelve incoming and the resulting sentence](../media/alpha/Count.png)
+[![Browser examples of both routes and the social apps](../media/phone/routes.jpg)](Storyboard.md)
 
-[Inspect the result at full size](../media/alpha/Result.png)
+## Check the game safely
 
-Use a band for a quick estimate. **A band confirms immediately**, so choose help first. The choices are 1–2, 3–5, 5–10 and 10+. The two shared boundaries are intentional. Exact counts accept 1 through 15 here and on Darkspear. Alterac accepts up to 40. Outside Arathi the middle bands are 3 to 5 and 6 to 9. Choose 1 to 2 for a flexible request. The dash omits a reinforcement request. Hold Shift on confirmation for two allies.
+Outside a battleground, type `/ipeel phone`, open **Call** and confirm the inactive field state. Switch to **Map**. No sample field should appear. Open **Settings** to inspect the templates. Editing text alone cannot request chat.
 
-When control changes, start a fresh count with the actions now available. Your old preview cannot send automatically. [Why this matters](https://github.com/LML-Studio/Pingfist/issues/13)
+During an eligible live Arathi match, verify the selected field, faction, phase, location and count. Use **one** route when the call is useful to consenting teammates. The last tap requests a send immediately. A local request cannot establish delivery. Ask one recipient to verify the line. Keep the incoming warning separate from a party invitation or a private whisper.
 
-## In the browser
+## Optional compact exercise
 
-Open [the Farm exercise](https://lml-studio.github.io/Pingfist/#AB). Check that Farm is the **Selected** objective. Choose **INC**, **2** under **Send help**, **12** under **Exact count**, then **Call exact**. Only the browser demo also accepts Enter in the count field. Press **A** for a separate ally alert. Both messages stay in your browser.
+The former Pingfist panel remains available for private tactical practice. Outside combat and a live battleground, type `/ipeel compact`, `/ipeel lock`, then `/ipeel test AB`. Check **PRACTICE / NO CHAT** before every exercise. Select Farm, open **INC**, choose an enemy count and confirm. Some historical builds included a separate reinforcement selector. Its old layout is shown below.
 
-[![Browser count picker for Farm with 12 incoming and 2 requested](../media/farm-picker.png)](../media/farm-call.gif)
+![Archived offline render of the Pingfist Farm picker](../media/alpha/Count.png)
 
-In **Game size**, the action row sits directly under the portrait. Select Stables on the map and check the objective above the actions. In a live Arathi match, **Local** follows a recognized nearby base. Selecting a base manually pins it. The pressure meter always describes your surroundings.
+Return with `/ipeel phone`. A mode change cancels the route. Recheck the current field before any live gesture.
 
-## Repeat with a different decision
-
-Choose Stables, report seven opponents and request one ally. Look for **Stables - 7 incoming, send 1!** Changing all three fields is a stronger check than accepting the sample. [How to compare with typing](https://github.com/LML-Studio/Pingfist/blob/main/docs/validation.md#can-a-teammate-act-on-the-call)
-
-**Check PRACTICE / NO CHAT before each drill.** Closing the board or entering a supported battleground ends the current practice session. To leave practice while in a match, use `/pingfist config` → **RETURN TO LIVE MAP**. Before a real call, verify your map, team and the actual game phase. A request to the client never proves another player saw it. [Channels and limits](Controls.md)
+[Controls and channels](Controls.md) · [Battlegrounds](Battlegrounds.md) · [Validation](Validation.md)

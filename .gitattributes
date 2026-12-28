@@ -9,4 +9,5 @@ storyboard/styles/* linguist-vendored
 *.tga binary
 *.ttf binary
 *.ogg binary
-Pingfist/Media/BarlowCondensed-OFL.txt -text whitespace=-trailing-space
+*.blp binary
+iPeel/Media/BarlowCondensed-OFL.txt -text whitespace=-trailing-space

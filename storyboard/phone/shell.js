@@ -176,7 +176,7 @@ function panel(){
  }else{
   el('guide').insertAdjacentHTML('beforeend','<a href="#ipeel">Return to iPeel '+symbol('next',17)+'</a>');
  }
- el('lab').innerHTML=heading('02','Live events')+duo(button('ally','messages','Ally call'),button('kill','bolt','K.O. +1'))+
+ el('lab').innerHTML=heading('02','Sample events')+duo(button('ally','messages','Ally call'),button('kill','bolt','K.O. +1'))+
  duo(button('boost','signal','Next tier'),button('death','cross','Death'))+
  duo(button('regen','regen','Regen'),button('berserk','bolt','Berserking'))+
  button('endMatch','flag','End match')+
@@ -250,9 +250,9 @@ function route(){
    '<h3>Kept</h3><p>Personal pickup timers from study 125. Heal and Dispel on the left edge. A home screen built for recent calls.</p><h3>Retired here</h3><p>Nearby pressure, the portrait, Focus, heading, automatic invites and the extra send step.</p>';
   lab.innerHTML=archive?heading('01','Earlier field guide')+'<p>The original canvas, maps and queue dashboard are preserved for comparison.</p><a href="../index.html#AB" class="jump">Original storyboard '+symbol('next',18)+'</a>':
    heading('01','Playable here')+'<p>Call and Map share one message. Each K.O. gets a simulated text in Messages. Heat fills at five and peaks at ten. Home includes Clock. Swipe left for Wuber and quick add-on controls. Adjust sounds in Settings.</p>'+heading('02','Requires Forever')+'<p>The launchers use sample data. Real add-on icons, clicks, group eligibility, delivery and the camera need client checks.</p>';
-  if(!archive)guide.innerHTML+='<h3>Tel&#39;Abim Mobile</h3><p>iPeel is the chosen phone. Its gold case and banana mark nod to an island in the South Seas. The installed package is still Pingfist.</p><a href="#ipeel">Replay startup '+symbol('next',17)+'</a><a href="#build">Explore the build plan '+symbol('next',17)+'</a><a href="#names-world">Revisit the names '+symbol('next',17)+'</a>';
-  lab.innerHTML+='<a class="jump" href="https://github.com/LML-Studio/Pingfist/blob/main/docs/PHONE.md">Read the project review '+symbol('next',17)+'</a>';
-  if(!archive)lab.innerHTML+='<a class="jump" href="https://github.com/LML-Studio/Pingfist/blob/main/docs/HANDOFF.md">Project handoff '+symbol('next',17)+'</a>';
+  if(!archive)guide.innerHTML+='<h3>Tel&#39;Abim Mobile</h3><p>iPeel 0.9.0-beta.1 opens the phone by default in Forever. Its gold case and banana mark nod to an island in the South Seas.</p><a href="#ipeel">Replay startup '+symbol('next',17)+'</a><a href="#build">Explore the build plan '+symbol('next',17)+'</a><a href="#names-world">Revisit the names '+symbol('next',17)+'</a>';
+  lab.innerHTML+='<a class="jump" href="https://github.com/LML-Studio/iPeel/blob/main/docs/PHONE.md">Read the project review '+symbol('next',17)+'</a>';
+  if(!archive)lab.innerHTML+='<a class="jump" href="https://github.com/LML-Studio/iPeel/blob/main/docs/HANDOFF.md">Project handoff '+symbol('next',17)+'</a>';
  }
 }
 el('guide').onclick=e=>{

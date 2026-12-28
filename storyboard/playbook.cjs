@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 module.exports = function buildPlaybook(dist,web,include) {
   const lab = path.join(dist,'playbook');
-  const media = path.join(__dirname,'..','Pingfist','Media');
+  const media = path.join(__dirname,'..','iPeel','Media');
   const read = name => fs.readFileSync(path.join(__dirname,'lab',name),'utf8');
   const data = (file,mime) => 'data:'+mime+';base64,'+fs.readFileSync(file,'base64');
   const names = ['arena','roster','fighters','moves','sites'];
@@ -15,7 +15,8 @@ module.exports = function buildPlaybook(dist,web,include) {
   let html=read('index.html');
   const styles=[...html.matchAll(/<link rel="stylesheet" href="([\w-]+\.css)">/g)].map(m=>m[1]);
   const scripts=[...html.matchAll(/<script src="([\w-]+\.js)"><\/script>/g)].map(m=>m[1]);
-  let css=styles.map(read).join('\n').replace('../../Pingfist/Media/'+font, () =>
+  // Accept the original archive path as well as the current font location.
+  let css=styles.map(read).join('\n').replace(/\.\.\/\.\.\/(?:Pingfist|iPeel)\/Media\/BarlowCondensed-Bold\.ttf/, () =>
     web ? './'+font : data(path.join(media,font),'font/ttf'));
   html=html.replace(/<link rel="stylesheet" href="(?!studio\.css)[\w-]+\.css">\s*/g,'');
   const terrain='art/gulch.svg';

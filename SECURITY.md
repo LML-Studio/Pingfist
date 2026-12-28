@@ -1,8 +1,8 @@
 # Security and privacy
 
-The current scope includes the Forever source alpha, its build tooling and the browser storyboard. Only a deliberate player action in live mode should request a chat message. Report accidental sends, leaks or unsafe execution privately.
+The current scope includes the Forever beta, its build tooling and the browser storyboard. Only a deliberate player action in live mode should request a chat message. Report accidental sends, leaks or unsafe execution privately.
 
-Use [Report a vulnerability](https://github.com/LML-Studio/Pingfist/security/advisories/new) for a private report. Include the revision or link, client build or browser, reproducible steps, expected behavior and impact. Use synthetic data. Keep sensitive findings out of public issues, discussions, recordings and pull requests.
+Use [Report a vulnerability](https://github.com/LML-Studio/iPeel/security/advisories/new) for a private report. Include the revision or link, client build or browser, reproducible steps, expected behavior and impact. Use synthetic data. Keep sensitive findings out of public issues, discussions, recordings and pull requests.
 
 - Never send credentials, authentication tokens, account identifiers, player names, chat logs, saved game settings or unfiltered exports.
 - Review notes and preferences can be stored locally in the browser. Review exports may contain your own words. Only import files you trust.

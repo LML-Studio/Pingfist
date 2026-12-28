@@ -1,8 +1,10 @@
+> **Design archive** · This record describes the earlier design or compact alpha. Use the [iPeel beta handoff](../docs/HANDOFF.md) for current behavior.
+
 # The design behind Pingfist
 
 **Archive.** The current [phone design](../docs/PHONE.md) is free to change these earlier visual choices. This record explains the compact alpha.
 
-[See the live studies](https://lml-studio.github.io/Pingfist/#styles) · [Terrain notebook](history/terrain.fr.md) · [Decisions](../docs/decisions.md)
+[See the live studies](https://lml-studio.github.io/iPeel/#styles) · [Terrain notebook](history/terrain.fr.md) · [Decisions](../docs/decisions.md)
 
 ## A fist, a glance, a call
 
@@ -14,8 +16,8 @@ The early comparison explored illustration styles. The useful question was how f
 
 ## Review at corner size
 
-1. Compare **Studio** and **Game size** on [Arathi](https://lml-studio.github.io/Pingfist/#AB). Identify objectives by silhouette. Compare both factions against the same terrain.
-2. Trace the three approaches on each map in the [route viewer](https://lml-studio.github.io/Pingfist/#relief). Check the elevation change at the mine, the overhead ledge at the tunnel, the sand crossing and the single northern bridge.
+1. Compare **Studio** and **Game size** on [Arathi](https://lml-studio.github.io/iPeel/#AB). Identify objectives by silhouette. Compare both factions against the same terrain.
+2. Trace the three approaches on each map in the [route viewer](https://lml-studio.github.io/iPeel/#relief). Check the elevation change at the mine, the overhead ledge at the tunnel, the sand crossing and the single northern bridge.
 3. In **Game size**, unlock the layout in **Settings** and drag the portrait to the opposite half of the screen. Lock it with the floating padlock. Fold the panel with the chevrons, move the edge tab vertically and restore it. Both states point left on the right half and right on the left half. Check that the map follows the actions without a duplicate footer.
 4. Turn sound and movement off. An accepted call, a refusal and an unknown observation still need distinct readable outcomes.
 

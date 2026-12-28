@@ -85,7 +85,7 @@ function paintNamePreview(){
   heading('02','Sound check')+'<p>'+risk+'</p>'+
   '<a class="jump" href="#preview-name">Try this identity '+symbol('next',17)+'</a>'+
   '<a class="jump" target="_blank" rel="noopener noreferrer" href="'+query+'">Search CurseForge '+symbol('next',17)+'</a>'+
-  '<p class="scope">'+(nameIndex>=78?'No exact WoW add-on title surfaced in our sample. ':wordplay?'No matching WoW listing found in the public sample on Dec 28, 2026. ':'Earlier candidate. ')+'Availability is unconfirmed. Pingfist is still the installed package.</p>';
+  '<p class="scope">'+(nameIndex>=78?'No exact WoW add-on title surfaced in our sample. ':wordplay?'No matching WoW listing found in the public sample on Dec 28, 2026. ':'Earlier candidate. ')+'Availability is unconfirmed. The Forever beta uses iPeel. Name changes here affect only this preview.</p>';
  if(el('bootDemo')){
   if(el('peelDemo'))el('peelDemo').onclick=e=>previewDevice('peel',e.currentTarget);
   el('bootDemo').onclick=e=>previewDevice('boot',e.currentTarget);

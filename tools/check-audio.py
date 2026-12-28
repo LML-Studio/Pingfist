@@ -11,7 +11,7 @@ CUES = "TapA TapB TapC Focus Blocked Call Shield Cleanse Mend KO Double Surge".s
 
 def measure(name):
     # Never resolve KO against the installed client or local voice slot.
-    path = "tools/assets/Knockout.ogg" if name == "KO" else f"Pingfist/Media/{name}.ogg"
+    path = "tools/assets/Knockout.ogg" if name == "KO" else f"iPeel/Media/{name}.ogg"
     blob = subprocess.check_output(["git", "show", "HEAD:" + path], cwd=ROOT)
     # A non-seekable decode can include the final padded Vorbis block.
     # Match timing by the stream's ending granule, including encoder delay.

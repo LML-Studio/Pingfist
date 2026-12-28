@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const {chromium} = require('playwright-core');
-const media = path.resolve(__dirname, '../Pingfist/Media');
+const media = path.resolve(__dirname, '../iPeel/Media');
 
 
 function draw() {

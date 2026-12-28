@@ -7,7 +7,7 @@ function StopSound(handle,fade)
     assert(audio[handle] and fade<=60)
     stopped[handle]=true
 end
-PingfistDB={mix={keys="broken",calls=-1,ko=0},muted="bad",mixer={s=0/0},glints=false}
+PingfistDB={phone={compact=true},mix={keys="broken",calls=-1,ko=0},muted="bad",mixer={s=0/0},glints=false}
 fire("PLAYER_LOGIN")
 fire("PLAYER_ENTERING_WORLD")
 press(P.guide.dismiss)

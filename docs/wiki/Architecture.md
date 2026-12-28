@@ -1,12 +1,14 @@
-# Inside the Forever alpha
+# Inside the iPeel beta
 
-[Manifest](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Pingfist.toc) · [Source](https://github.com/LML-Studio/Pingfist/tree/main/Pingfist) · [Offline tests](https://github.com/LML-Studio/Pingfist/tree/main/tests/alpha)
+[Manifest](https://github.com/LML-Studio/iPeel/blob/main/iPeel/iPeel.toc) · [Source](https://github.com/LML-Studio/iPeel/tree/main/iPeel) · [Offline tests](https://github.com/LML-Studio/iPeel/tree/main/tests)
 
 ## Follow one click
 
 ```mermaid
 flowchart TD
-    Input["Click a map action"] --> Text["Check the selected point and compose the line"]
+    Action["Call, then a location"] --> Input
+    Map["Map, then an action"] --> Input
+    Input["Commit the final required choice"] --> Text["Check the selected point and compose the line"]
     Text --> Mode{"Practice?"}
     Mode -->|Yes| Private["Local result and practice cooldown"]
     Mode -->|No| Rules["Check match, action, quota and carrier state"]
@@ -16,38 +18,58 @@ flowchart TD
     Channel -->|Yes| Attempt["One request, one live charge, no automatic retry"]
     Attempt -->|Eligible team call| Relay["Optional logged group message"]
     Relay --> Roster["Check sender, map, phase, freshness and rate"]
-    Roster -->|Valid| Banner["Transient horn alert with no reply"]
+    Roster -->|Valid| View{"Active view"}
+    View -->|Phone| Thread["Team thread and notification"]
+    View -->|Compact| Banner["Transient horn alert"]
 ```
 
-The diagram describes the decision boundaries. A request can still be rejected by the client. The HUD and send path both check preparation. An active phase or current match-active signal is required for ordinary calls. An expired clock, an unreadable phase on entry or an ending phase cannot authorize a send. [Timing checks](https://github.com/LML-Studio/Pingfist/issues/12).
+The practice branch belongs to compact mode. Match uses a separate peer protocol. Only an explicit Invite can reach the party API. A request can still be rejected by the client. The HUD and send path both check preparation. An active phase or current match-active signal is required for ordinary calls. An expired clock, an unreadable phase on entry or an ending phase cannot authorize a send. [Timing checks](https://github.com/LML-Studio/iPeel/issues/12).
 
 ## Load order
 
 | Module | Responsibility |
 | --- | --- |
-| [Language](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Language.lua), [Locales](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Locales.lua) and [ReportLocales](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/ReportLocales.lua) | Stable English keys, client fallback, font selection and measured label fitting |
-| [Core](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Core.lua) | Shared controls, fonts, safe reads, settings and media playback |
-| [Calls](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Calls.lua) | 48 anchors, ownership, flag observations, composition, budget and dispatch |
-| [Messages](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Messages.lua) | Validated templates, drafts, character and language preferences. Only Calls can request chat. |
-| [Ledger](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Ledger.lua) | Per-character outcomes, late scorecard updates, session checkpoints, record corrections and reputation projections |
-| [Signals](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Signals.lua) | Queue tickets, match state, reputation, PvP rank readings and forecasts, contact sampling and personal outcomes |
-| [Readings](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Readings.lua) | Local pressure breakdown and conditional score details |
-| [Effects](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Effects.lua) | Local K.O., test mode, portrait reaction, placement and timing |
-| [Field](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Field.lua) | Named selection, siege index, private pickup notes, briefing, layout and opt-in shortcuts |
-| [Board](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Board.lua) | Tactical scene, input, picker, fold and restore |
-| [Dashboard](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Dashboard.lua) | Five report views, ticket selection, mini clock, independent drag and size, isolated demo and motion |
-| [Panels](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Panels.lua) | Settings, lobby, tutorial and update highlights |
-| [Integration](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Integration.lua) | One minimap launcher, recovery commands and native Settings |
-| [Alerts](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Alerts.lua) | Optional team channel checks, payload validation and transient alerts |
-| [Main](https://github.com/LML-Studio/Pingfist/blob/main/Pingfist/Main.lua) | Initialization and synchronization between surfaces |
+| [Language](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Language.lua), [Locales](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Locales.lua) and [ReportLocales](https://github.com/LML-Studio/iPeel/blob/main/iPeel/ReportLocales.lua) | Stable English keys, client fallback, font selection and measured label fitting |
+| [Core](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Core.lua) | Shared controls, fonts, safe reads, settings and media playback |
+| [Calls](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Calls.lua) | 48 anchors, ownership, flag observations, composition, budget and dispatch |
+| [Messages](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Messages.lua) | Validated templates, drafts, character and language preferences. Tactical chat uses Calls. |
+| [Ledger](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Ledger.lua) | Per-character outcomes, late scorecard updates, session checkpoints, record corrections and reputation projections |
+| [Signals](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Signals.lua) | Queue tickets, match state, reputation, PvP rank readings and forecasts, compact-only pressure sampling and personal outcomes |
+| [Readings](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Readings.lua) | Local pressure breakdown and conditional score details |
+| [Effects](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Effects.lua) | Local K.O., test mode, portrait reaction, placement and timing |
+| [Field](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Field.lua) | Named selection, siege index, private pickup notes, briefing, layout and opt-in shortcuts |
+| [Board](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Board.lua) | Tactical scene, input, picker, fold and restore |
+| [Dashboard](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Dashboard.lua) | Five report views, ticket selection, mini clock, independent drag and size, isolated demo and motion |
+| [Panels](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Panels.lua) | Settings, lobby, tutorial and update highlights |
+| [Integration](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Integration.lua) | One minimap launcher, recovery commands and native Settings |
+| [Alerts](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Alerts.lua) | Optional team channel checks, payload validation and transient alerts |
+| [Phone](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Phone.lua) | Shell, reusable controls, power, optional keyboard focus, screen transitions and local alerts |
+| [Texts](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Texts.lua) | Local message catalogs for fictional reactions |
+| [Home](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Home.lua) | App grid, recent notifications, heat, totals and personal pickup timers |
+| [Inbox](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Inbox.lua) | Team thread, simulated cheers, partner history, album and viewer |
+| [Dial](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Dial.lua) | Action and place selection, cancellation and eligibility before calling the shared dispatcher |
+| [Atlas](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Atlas.lua) | Map pins, Places, Explore, zoom and pan |
+| [Social](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Social.lua) | Voluntary profile announcements, session-scoped likes, matching and remembered names |
+| [Contacts](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Contacts.lua) | Source-specific rosters, private whispers, invitation checks and local seat holds |
+| [Clock](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Clock.lua) | Countdown, laps, local alarms and dismissal |
+| [Camera](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Camera.lua) | Guarded screenshot requests, restore logic and the local capture list |
+| [Launchers](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Launchers.lua) | Page two, capability checks and handoff to other add-ons |
+| [Device](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Device.lua) | View switching, fallback, recovery and phone integration |
+| [Main](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Main.lua) | Initialization and synchronization between surfaces |
 
-**Persistent scope** · `PingfistWelcomeDB` stores account-wide guide state. `PingfistDB` stores character preferences, anchors, aggregate results and the last 64 detailed results for each supported map. Session checkpoints retain up to 256 rows for a confirmed UI reload. A new login starts a fresh session. Forever counters are read separately and never imported into the ledger. [Data coverage](Queue.md). Character greeting text is read for display. Temporary queues, cooldowns and recent-victim deduplication stay in memory. Inputs from restricted APIs can be absent. Use the [pressure interpretation guide](Nearby-Pressure.md).
+**Persistent scope** · `iPeelWelcomeDB` stores account-wide guide state. `iPeelDB` stores character preferences, anchors, aggregate results and the last 64 detailed results for each supported map. Session checkpoints retain up to 256 rows for a confirmed UI reload. A new login starts a fresh session. Forever counters are read separately and never imported into the ledger. [Data coverage](Queue.md). The nested phone preferences include display and clock settings and up to 20 fictional partner messages. Each explicitly remembered mutual match stores only character name, realm ID and region. The phone never saves real chat, BattleTags, peer bios or pending invitations. Temporary queues, cooldowns and recent-victim deduplication stay in memory. Inputs from restricted APIs can be absent. Use the [pressure interpretation guide](Nearby-Pressure.md).
+
+## Social protocol
+
+**Match** begins hidden. Logged add-on messages use the `iPeelPvP1` prefix. Profiles expire after 95 seconds. Likes refer to two current sessions. No incoming packet can trigger a party invitation or player whisper. Guild and group profiles use roster checks. A known contact can offer a direct profile. An opted-in client may respond with a rate-limited add-on profile.
+
+**Contacts** reads the requested source again at action time. A 35-second hold represents an attempted invitation. Joining the party, a changed roster, local release or timeout can clear that hold. The app never removes a party member. [Two-client Lua exercise](https://github.com/LML-Studio/iPeel/blob/main/tests/social.lua).
 
 ## Browser architecture
 
-[The phone](https://github.com/LML-Studio/Pingfist/tree/main/storyboard/phone) uses a dedicated shell. The atlas returns a location to the same call flow used by the action list. The social module owns both Match and Contacts. Theme, name and template storage are separate from the archived studies. [Build details](https://github.com/LML-Studio/Pingfist/blob/main/storyboard/README.md).
+[The phone](https://github.com/LML-Studio/iPeel/tree/main/storyboard/phone) uses a dedicated shell. The atlas returns a location to the same call flow used by the action list. The social module owns both Match and Contacts. Theme, name and template storage are separate from the archived studies. [Build details](https://github.com/LML-Studio/iPeel/blob/main/storyboard/README.md).
 
-The [storyboard source](https://github.com/LML-Studio/Pingfist/tree/main/storyboard) builds a browser preview. The interaction rules are executable design examples. Every observation is simulated. No part of the preview reads a WoW client or writes to its chat.
+The [storyboard source](https://github.com/LML-Studio/iPeel/tree/main/storyboard) builds a browser preview. The interaction rules are executable design examples. Every observation is simulated. No part of the preview reads a WoW client or writes to its chat.
 
 ## Original map architecture
 
@@ -59,7 +81,7 @@ The [storyboard source](https://github.com/LML-Studio/Pingfist/tree/main/storybo
 | `arcade.js` | Sound mixing, portrait reactions and motion settings |
 | `tools.js` and `names.js` | Scenario and settings panels, design studies, review notes and exports |
 
-## A call from input to confirmation
+## Archived browser map flow
 
 | Stage | Example | Boundary |
 | --- | --- | --- |
@@ -87,4 +109,4 @@ Two accepted calls can coexist in a rolling five-second window across all four m
 | Browser preferences | Panel position, launcher choice, size, opacity, sound and motion preferences where storage is available |
 | Exportable review | Notes, votes, opening lines and selected design elements |
 
-For the native alpha, verify each input in the actual Forever build. If the client cannot establish an observation, preserve an unknown state or leave the action unavailable. The [decision log](https://github.com/LML-Studio/Pingfist/blob/main/docs/decisions.md) and [validation plan](Validation.md) capture the reasons and checks.
+For the native beta, verify each input in the actual Forever build. If the client cannot establish an observation, preserve an unknown state or leave the action unavailable. The [decision log](https://github.com/LML-Studio/iPeel/blob/main/docs/decisions.md) and [validation plan](Validation.md) capture the reasons and checks.

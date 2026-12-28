@@ -55,7 +55,7 @@ local function send(msg,channel)
     sent[#sent+1] = {msg,channel}
 end
 C_ChatInfo = { SendChatMessage=send }
-loadCalls("Pingfist",P)
+loadCalls("iPeel",P)
 P:InitCalls()
 local frame=P.callObserver
 P:InitCalls()

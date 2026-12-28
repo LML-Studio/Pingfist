@@ -1,14 +1,14 @@
 # The PvP report
 
-> **Forever alpha.12** · The phone uses sample summaries. Keep these native queue, PvP rank, history and reputation checks for the port. [Phone guide](Storyboard.md)
+> **Forever beta.** Open PvP Stats on the phone for your current data. The detailed report retains its independent layout. Earlier offline images can still show the Pingfist label.
 
-Use `/pingfist stats` or **View Stats** in `/pingfist config` outside a battleground or invitation. Turn on **Queue stats** to open it when you join a queue. Use `/pingfist stats demo` to try every view without playing a match.
+Open `/ipeel stats` or choose **PvP Stats**. Review the full report outside an active battleground or invitation. To rehearse the earlier demo, first enter `/ipeel compact`, then use `/ipeel stats demo`. Return with `/ipeel phone`.
 
 [One ticket](../media/alpha/LobbySolo.png) · [Character totals](../media/alpha/LobbyCharacter.png) · [First visit without data](../media/alpha/LobbyFresh.png) · [Demo entry](../media/alpha/LobbyLog.png) · [Design reference](../media/queues.jpg)
 
 ![Offline Lua demo with four tickets, the Alliance sample and the last twelve matches](../media/alpha/Lobby.png)
 
-The Lua screenshots were rendered offline. The linked design reference comes from the English browser storyboard. All example matches are fictional. **Forever** shows character totals where the client exposes them. **Pingfist** shows your local log. **Demo** uses a temporary profile for the player's faction.
+The Lua screenshots were rendered offline. The linked design reference comes from the English browser storyboard. All example matches are fictional. **Forever** shows character totals where the client exposes them. **iPeel** shows your local log. **Demo** uses a temporary profile for the player's faction.
 
 ## Fit the report to your screen
 
@@ -17,20 +17,20 @@ The Lua screenshots were rendered offline. The linked design reference comes fro
 1. Open the padlock beside the queue count. Only the report unlocks. The tactical map, K.O. and chat controls keep their own state.
 2. Drag the portrait or left heading. Scroll over that same area to scale the panel. The first downward step starts at the size actually on screen.
 3. Pull the striped corner diagonally to resize around the top-left corner. The report fits inside the viewport. Lock again to prevent accidental movement. The map lock does not move it.
-4. Minimize to the clock and restore. On the next login your character retains position, scale and lock. `/pingfist reset` restores all layout defaults, including the report.
+4. Minimize to the clock and restore. On the next login your character retains position, scale and lock. `/ipeel reset` restores all layout defaults, including the report.
 
 ## One to four waits
 
 - Select a ticket to follow its **WAIT** clock. **AVG** is the game's estimate of the average wait. An invitation can arrive earlier or later. **PAUSED** and **N/A** mean suspended and unavailable respectively.
 - Use the minus button to keep a small clock. Click the clock to restore the report. Unlock the header for drag and mouse wheel scaling. Lock it when finished.
 - Choose a map in **Overview** to change the history filter independently. You can watch the Alterac clock and compare your Warsong matches. An unrecognized ticket keeps its own name and wait. Select the appropriate map manually to plan its reputation.
-- Close the report to hide it. Waiting continues. A real invitation takes priority over the report. If it expires or is declined while another ticket remains, automatic display restores the previous full or compact view unless you dismissed it. Accept or decline in the game itself. Pingfist cannot accept, join or cancel a real queue.
+- Close the report to hide it. Waiting continues. A real invitation takes priority over the report. If it expires or is declined while another ticket remains, automatic display restores the previous full or compact view unless you dismissed it. Accept or decline in the game itself. iPeel cannot accept, join or cancel a real queue.
 
 ## Overview
 
 ![Simulated native counters for all four battlegrounds](../media/alpha/LobbyCharacter.png)
 
-**Forever** uses the counters from the character's Statistics tab. Check wins, matches and map objectives even before your first local match. Choose **Pingfist** for the local trend and session summary. Counters from the two sources never add together. A missing reading stays unavailable. Select **Forever** to retry a read if the report opens on the local view.
+**Forever** uses the counters from the character's Statistics tab. Check wins, matches and map objectives even before your first local match. Choose **iPeel** for the local trend and session summary. Counters from the two sources never add together. A missing reading stays unavailable. Select **Forever** to retry a read if the report opens on the local view.
 
 | Map | Statistic IDs (battles / wins) | Other counters |
 | --- | --- | --- |
@@ -45,7 +45,7 @@ The IDs come from [Forever build 71619](https://wago.tools/db2/Achievement/csv?b
 
 The ring shows wins divided by all recorded results. In the Alliance demo, 91 wins in 154 matches give **59.1%**. The bar for each battleground shows its own results. Select **All BGs** to undo a filter.
 
-In **Pingfist**, choose **K.O.**, **Deaths**, **Honor**, **Rep** or **RP** (rank points) for the latest 12 results. Point at a match to read its map, outcome, value and duration. Click to keep it selected. Missing values leave gaps in the line. The chart reports how many values it measured and compares averages only when both 12-match windows are complete. Lower deaths count as an improvement. The reduced motion option skips the entrance animation.
+In **iPeel**, choose **K.O.**, **Deaths**, **Honor**, **Rep** or **RP** (rank points) for the latest 12 results. Point at a match to read its map, outcome, value and duration. Click to keep it selected. Missing values leave gaps in the line. The chart reports how many values it measured and compares averages only when both 12-match windows are complete. Lower deaths count as an improvement. The reduced motion option skips the entrance animation.
 
 ## Session
 
@@ -67,7 +67,7 @@ Compare highest K.O. count, best finite K/D and its scorecard, best deathless ga
 
 ![Per-map standing, three estimates and the win rate slider](../media/alpha/LobbyRep.png)
 
-Open **Projection** or select **Reputations**. Pick a map for its faction, standing within the rank and points left to Exalted. Pingfist compares the starting standing to the same faction at match end. Joining in progress without a starting reading still gives a result but no full-match gain. Bonuses can affect the sample. Changes after leaving may be missed.
+Open **Projection** or select **Reputations**. Pick a map for its faction, standing within the rank and points left to Exalted. iPeel compares the starting standing to the same faction at match end. Joining in progress without a starting reading still gives a result but no full-match gain. Bonuses can affect the sample. Changes after leaving may be missed.
 
 The model looks back at most 20 recorded matches on this map. It counts measured changes for the matching faction, including measured zeroes. Divide remaining points by average gain and round up. In the example, 1,950 points at 348.6 points per match give **6 matches** at the observed pace.
 
@@ -79,7 +79,7 @@ Compare wins only, observed pace and losses only. Drag the slider, use the wheel
 
 Use **PvP Rank** to check the next rank, season total and weekly ceiling. This page reads the [same progression as the native PvP panel](https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_UIPanels_Game/Camelot/PVPRankFrame.lua) for faction 2800. Rank points (RP), spendable honor and progress to Exalted are separate. The cap or maximum rank stops the forecast.
 
-Each line estimates matches at three win rates. Compare winning every game, your current map rate and losing every game. Pingfist uses your character's rate when readable, then your tracked rate, then an explicit 50% scenario. These projections describe an average pace. A particular run can differ.
+Each line estimates matches at three win rates. Compare winning every game, your current map rate and losing every game. iPeel uses your character's rate when readable, then your tracked rate, then an explicit 50% scenario. These projections describe an average pace. A particular run can differ.
 
 - **Measured** uses up to 20 readable RP changes on that map in the same bonus context. Normal, Call to Arms and unknown weeks stay separate. Only uncapped readings from a known match start and end qualify. Late changes can update one scorecard for up to 12 seconds in the same match.
 - A **~** before the win rate indicates a 50% assumption. A **~** before a match count indicates provisional rewards. [WoW Honor](https://wowhonor.com/guides/honor-and-rank-points/) reports 100/25 points per win/loss or 150/35 during Call to Arms. [Wowhead](https://www.wowhead.com/forever/guide/pvp-overview-ranking-rewards) lists 150/35. When the bonus state is unknown, provisional estimates show a range if the rounded totals differ. A measured win or loss replaces only its own assumption.
@@ -87,14 +87,14 @@ Each line estimates matches at three win rates. Compare winning every game, your
 
 ## Try the Lua demo without a queue
 
-1. Open `/pingfist stats demo`. Select **+ BG** then **All four**. Pick Arathi's ticket and Warsong's history.
+1. Switch to `/ipeel compact` and open `/ipeel stats demo`. Select **+ BG** then **All four**. Pick Arathi's ticket and Warsong's history.
 2. Choose **Mock invite**. Restore the report from the small clock. Only the invited example ticket is removed.
 3. Use **+ Demo result**. Cycle map and outcome, enter 24 killing blows and zero deaths, then choose **Add to session**. Check **Records** for a deathless game. The draft survives minimization.
 4. Close the demo and open **View Stats** again. The real profile should be unchanged. No demo action sends chat or changes matchmaking.
 
 ## Compare the browser demo
 
-Open the [queue storyboard](https://lml-studio.github.io/Pingfist/#queue). On desktop, unlock the report using the padlock on the portrait. Drag the heading to move it. Scroll over the heading or drag the lower-right grip to resize. The tactical panel stays put. On smaller screens the report adjusts to the available space.
+Open the [queue storyboard](https://lml-studio.github.io/iPeel/#queue). On desktop, unlock the report using the padlock on the portrait. Drag the heading to move it. Scroll over the heading or drag the lower-right grip to resize. The tactical panel stays put. On smaller screens the report adjusts to the available space.
 
 Choose **+ Queue** → **All 4 BGs**, select a ticket, then choose **Simulate invite**. Reopen the report from the small clock to see the other three waits continue. In the browser, the report's cross ends the simulated queues. Closing the report in the game only hides it.
 
@@ -104,6 +104,6 @@ Choose **+ Queue** → **All 4 BGs**, select a ticket, then choose **Simulate in
 
 Per-character totals and records persist. The detailed history retains up to 64 results per map. The session keeps at most 256 detail rows and continues accumulating totals. Its checkpoint belongs to this character. Old aggregate-only records remain available in totals. The chart cannot infer the old scores or their order. Native totals never generate synthetic match rows. Player names and opponent lists stay out of the ledger.
 
-A readable match completion with a known team is required. The result can arrive before the personal scorecard. A later reading can fill in that same result while the match context is available. Restricted values remain unavailable. A new character may see native totals alongside an empty Pingfist chart until a match is recorded.
+A readable match completion with a known team is required. The result can arrive before the personal scorecard. A later reading can fill in that same result while the match context is available. Restricted values remain unavailable. A new character may see native totals alongside an empty iPeel chart until a match is recorded.
 
-[Verify native data](https://github.com/LML-Studio/Pingfist/issues/5) · [Invitation recovery](https://github.com/LML-Studio/Pingfist/issues/16) · [Original layout review](https://github.com/LML-Studio/Pingfist/issues/39) · [Storyboard audit](https://github.com/LML-Studio/Pingfist/blob/main/docs/PARITY.md)
+[Verify native data](https://github.com/LML-Studio/iPeel/issues/5) · [Invitation recovery](https://github.com/LML-Studio/iPeel/issues/16) · [Original layout review](https://github.com/LML-Studio/iPeel/issues/39) · [Storyboard audit](https://github.com/LML-Studio/iPeel/blob/main/docs/PARITY.md)

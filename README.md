@@ -1,59 +1,57 @@
-# iPeel · Tel'Abim Mobile
+# iPeel by Tel'Abim Mobile
 
-**[Power on iPeel](https://lml-studio.github.io/Pingfist/phone/#ipeel)** · [Explore the build plan](https://lml-studio.github.io/Pingfist/phone/#build) · [Read the migration guide](docs/IPEEL-MIGRATION.md) · [Test Pingfist in Forever](docs/wiki/Installation.md)
+**A phone for World of Warcraft Forever.** Call three incoming at Blacksmith, find a teammate for the next queue, or set a timer and fold the phone away.
 
-[![iPeel, a gold phone with a Tel'Abim banana mark](docs/media/phone/ipeel.png)](https://lml-studio.github.io/Pingfist/phone/#ipeel)
+[Install the beta](docs/INSTALL.md) · [Try the browser phone](https://lml-studio.github.io/iPeel/phone/) · [Controls](https://github.com/LML-Studio/iPeel/wiki/Controls) · [Report a problem](https://github.com/LML-Studio/iPeel/issues/new/choose)
 
-[Watch the 14-second browser demo](docs/media/phone/ipeel-preview.mp4) · [See the logo and motion guide](design/ipeel/README.md)
+<p align="center">
+  <a href="docs/media/native/home.png"><img src="docs/media/native/home.png" width="252" alt="An empty message tray and pickup timers above the app dock"></a>
+  <a href="docs/media/native/basin.png"><img src="docs/media/native/basin.png" width="252" alt="Arathi Basin with five selectable pins and unknown control"></a>
+  <a href="docs/media/native/heat.png"><img src="docs/media/native/heat.png" width="252" alt="Two private cheers, ten personal K.O.s and a full heat bar"></a>
+</p>
 
-**Peel to unlock.** Swipe up, tap or press Enter. Open the team thread, find a party or set a timer. iPeel is the selected phone design. The [Forever alpha](docs/LOCAL-ALPHA.md) still ships as **Pingfist** with the compact panel.
+*Offline renders of the Lua interface with test data. Fonts, effects and spacing still need a check in Forever.*
 
-Three opponents are riding toward Blacksmith. Open **Call**, tap **INC**, **Blacksmith**, then **3**. If you know the landmark first, open **Map** and tap **Blacksmith**, **INC**, then **3**. Either way your team thread gets one line.
+## Start in a quiet spot
 
-> INC Blacksmith ×3!
+**0.9.0-beta.1** targets Forever 1.60.1.71619. [Build the test ZIP](docs/INSTALL.md) with Git and Python 3.10 or later. In a committed checkout, run `python tools/kit.py`. Upgrading from the compact alpha? Read the [profile transfer steps](docs/INSTALL.md#carry-over-a-pingfist-profile) before your first login. Load only one copy.
 
-[![Phone studio with two recent team messages, the match K.O. total, personal pickups, apps and the Call, Messages, Map and Camera dock](docs/media/phone/tour-home.jpg)](https://lml-studio.github.io/Pingfist/phone/)
+Open `/ipeel phone`. Try a [five-second timer](docs/PLAYTEST.md#first-minute) before you queue. Tap the side key to dock, or hold it for three seconds to power down. Type `/ipeel` to wake it. The launcher, **Esc > Options > AddOns > iPeel** and a key binding provide other ways in. [Recover a hidden phone](docs/wiki/Troubleshooting.md).
 
-The phone is an **interactive browser prototype**. Try it with sample players, even on a touch screen. No login, game connection, real invitations or messages. Explore [11 features and their Forever checks](https://lml-studio.github.io/Pingfist/phone/#build), [the design history](docs/WORLD-NAMES.md) and the [handoff for the next build](docs/HANDOFF.md).
+## One call, two paths
 
-## Try a match
-
-| In the phone | What to look for |
+| Start with the order | Start with the location |
 | --- | --- |
-| **Call** or **Map** | Try 48 landmarks across four battlegrounds. Choose an action, use pins or step into an illustrated place in Explore. In Warsong, Protect needs no position. |
-| **Messages** | Swipe an alert left. The line stays in the thread. Press the left side keys for a heal or dispel. |
-| **K.O.** and pickups | Fill the bar at five, reach Inferno at ten and try Death. The match total stays. Time your own Regen and Berserking pickups. |
-| **Match** and **Contacts** | Enable a sample profile, like Vesper and use a quick opener. Invite separately. Compare a full party, an offline friend and a different realm type. |
-| **K.O. texts** | Tap **K.O. +1** and open the private banner. Simulated teammates draw from 60 lines. The team thread stays untouched. |
-| **End match** | Get a fictional partner's reaction to the match total. Choose **Settings → Partner texts → Preview album** for the 12 photos each partner can send. In **Messages → Partner**, tap a photo to browse the last 20 texts in full screen. |
-| **Clock** | Set a timer, record split times or add a daily alarm. Keep the page open for alerts. |
-| **Minimap** | Swipe left across the apps or tap the second dot. Try Wuber on page two or search the 12 sample shortcuts. Compare a tap, right-click and Shift-click on AtlasLoot. |
-| **Settings** | Set the sound level, change the theme or customize call text. Repeat the same call from both entry points. |
+| Call → INC → Blacksmith → 3 | Map → Blacksmith → INC → 3 |
 
-[![Four battlegrounds with roads, terrain and clickable objectives](docs/media/phone/maps.jpg)](docs/PHONE.md)
+<p align="center">
+  <a href="docs/media/native/dial.png"><img src="docs/media/native/dial.png" width="252" alt="Call with the INC action available"></a>
+  <a href="docs/media/native/sent.png"><img src="docs/media/native/sent.png" width="252" alt="The local Team entry reads Blacksmith - 3 incoming!"></a>
+</p>
 
-[![Heat, the second home screen and simulated add-on shortcuts](docs/media/phone/launchers.jpg)](docs/PHONE.md)
+*Example with unknown ownership. The local Team entry records the request. Only another player can confirm receipt. Select any image for a full-size view.*
 
-[![Clock with a countdown, stopwatch and daily alarms](docs/media/phone/clock.jpg)](docs/PHONE.md#clock-and-sounds)
+**The final tap can send to your team.** Try both routes [privately in the storyboard](https://lml-studio.github.io/iPeel/phone/) first. In game, Call and Map require a supported battleground. The four fields are Arathi Basin, Warsong Gulch, Darkspear Islands and Alterac Valley. The two side keys request healing and a dispel. [Field guide](docs/wiki/Battlegrounds.md)
 
-[![Four photos of the same partner as the match total climbs](docs/media/phone/album.jpg)](docs/PHONE.md#end-a-match)
+## Between matches
 
-[Full walkthrough](docs/PHONE.md) · [Build offline](storyboard/README.md) · [Design archive](https://lml-studio.github.io/Pingfist/phone/#archive) · [Share feedback](https://github.com/LML-Studio/Pingfist/discussions/21)
+<p align="center">
+  <a href="docs/media/native/clock.png"><img src="docs/media/native/clock.png" width="252" alt="A five-minute timer, stopwatch and alarms"></a>
+  <a href="docs/media/native/match.png"><img src="docs/media/native/match.png" width="252" alt="Profile hidden until the player opts in to share information"></a>
+  <a href="docs/media/native/camera.png"><img src="docs/media/native/camera.png" width="252" alt="Three-second capture and optional Selfie on a supported client"></a>
+</p>
 
-## Playing in WoW Forever
+*These screens use the same offline test harness.*
 
-The **0.1.0-alpha.12** source build uses a compact map, team alerts, customizable calls, personal K.O. effects and a queue report. The browser phone is a separate design study. There is no public release package.
+- **Match starts hidden.** Turning it on shares your character profile with your guild and current group. A mutual like lets you choose a whisper or an invitation. Save a name separately to keep it in Contacts. [Social controls](docs/wiki/Controls.md)
+- **Messages separates team calls from fiction.** Simulated K.O. cheers stay private. A fictional partner can react to a completed result and send an illustrated attachment. Change or disable these texts in Settings.
+- **Clock runs while the phone is put away.** Set a timer, record a lap or add an alarm. Camera saves through WoW. Open the Screenshots folder on your computer to view captures.
+- **Swipe left for add-ons.** Compatible shortcuts open the installed add-on's own interface. Music is reserved for a future update.
 
-1. [Build the developer kit](docs/wiki/Installation.md) for the Forever client. Read the [current findings](docs/qa.md).
-2. Outside combat, try `/pingfist test AB` and confirm **PRACTICE / NO CHAT**. The [native drill](docs/wiki/First-Call.md) uses the alpha’s own count and reinforcement controls.
-3. Try `/pingfist stats demo` for the [queue and character report](docs/wiki/Queue.md). Keep browser samples separate from character evidence.
+## Follow development
 
-[Controls](docs/wiki/Controls.md) · [Battlegrounds](docs/wiki/Battlegrounds.md) · [Troubleshooting](docs/wiki/Troubleshooting.md) · [Native checklist](docs/PLAYTEST.md)
+[Native source](iPeel/iPeel.toc) · [Design comparison](docs/PARITY.md) · [Game checklist](docs/PLAYTEST.md) · [Open qualification](https://github.com/LML-Studio/iPeel/issues/53) · [Wiki](https://github.com/LML-Studio/iPeel/wiki)
 
-## Project status
+The beta is for testing. The [browser storyboard](storyboard/README.md) uses examples and cannot send game messages. The [compact panel and earlier project history](CHANGELOG.md) remain available for comparison. [Contributor checks](CONTRIBUTING.md) cover both interfaces.
 
-[Phone migration](https://github.com/LML-Studio/Pingfist/issues/53) tracks what needs a real client. [All open issues](https://github.com/LML-Studio/Pingfist/issues?q=is%3Aissue%20is%3Aopen) count toward the release decision. [Zero open issues](docs/roadmap.md) is a prerequisite for a candidate. Browser tests alone cannot qualify it.
-
-[Product brief](docs/product.md) · [Design and native differences](docs/PARITY.md) · [Review register](docs/V1-REVIEW.md) · [Contribute](CONTRIBUTING.md) · [Actions](https://github.com/LML-Studio/Pingfist/actions/workflows/storyboard.yml) · [Changelog](CHANGELOG.md)
-
-Independent project by **LML Studio**, unaffiliated with Blizzard Entertainment. [Credits and permissions](NOTICE.md) · [Privacy and reporting](SECURITY.md)
+Independent project by LML Studio. The test kit uses studio effects. Personal audio is excluded. See [credits and usage](NOTICE.md) and [private reporting](SECURITY.md).

@@ -77,7 +77,7 @@ const socialView = (() => {
  const otherSlots=[5,6,9,0,1,2,3,4,8,9,7,6,0,4,1,5,7,3,2,8];
  let priests=0,others=0;
  for(const a of roster)a.art=faces[a.source==='match'&&a.spec.endsWith('Priest')?priests++:otherSlots[others++]];
- // Two original spirit masks complement the eight Pingfist portraits.
+ // Two original spirit masks complement the eight portraits from the archived panel.
  const owl='<path fill="#debaff" d="M9 11Q33 19 50 30Q68 19 91 11L85 47L89 68L72 83L50 97L27 83L11 68L15 47Z"/><path fill="#2d174a" d="M7 16L50 43L93 16L79 36L82 65L65 75L50 67L35 75L18 65L21 36Z"/><path fill="#8759e4" d="M26 23Q50 8 74 23L50 42Z"/><path fill="#ffeaa1" d="M50 11L59 24L50 36L41 24ZM13 27L44 45L44 51L26 44ZM87 27L56 45L56 51L74 44ZM50 57L58 64L50 82L42 64Z"/><circle cx="33" cy="55" r="11" fill="#ffd857"/><circle cx="67" cy="55" r="11" fill="#ffd857"/><circle cx="33" cy="55" r="6"/><circle cx="67" cy="55" r="6"/><circle cx="35" cy="53" r="2.5" fill="white"/><circle cx="69" cy="53" r="2.5" fill="white"/>';
  const fox='<path fill="#ffd499" d="M9 7L40 26L60 26L91 7L85 41L96 62L72 72L50 94L28 72L4 62L15 41Z"/><path fill="#651c45" d="M18 20L36 32L19 40ZM82 20L64 32L81 40Z"/><path fill="#ed5a49" d="M4 49L32 30L50 23L68 30L96 49L72 56L50 88L28 56Z"/><path fill="#fff8d0" d="M7 59L36 64L50 84L64 64L93 59L72 75L50 94L28 75ZM50 32L56 44L50 60L44 44Z"/><path fill="#45133d" d="M15 46L42 55L35 59L25 55ZM85 46L58 55L65 59L75 55ZM40 78L50 75L60 78L50 87Z"/>';
  const tint=['#4866f4','#fd734c','#00b5aa','#a769f8','#ca4ba0','#228ee3','#ef5361','#3e9c84','#885bc3','#d46a3c'];

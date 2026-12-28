@@ -1,0 +1,40 @@
+## Interface: 16001
+## AllowLoadGameType: camelot
+## Title: |cffffda55iPeel|r  |cff82cfffTel'Abim Mobile|r
+## Notes: Your in-game phone for PvP calls, maps, messages, contacts, timers and stats. /ipeel
+## Notes-frFR: Téléphone, appels PvP, cartes, contacts, messages et statistiques. /ipeel
+## Author: LML Studio
+## Version: 0.9.0-beta.1
+## IconTexture: Interface\AddOns\iPeel\Media\Phone\Key.tga
+## SavedVariables: PingfistWelcomeDB
+## SavedVariablesPerCharacter: PingfistDB
+
+Language.lua
+Locales.lua
+ReportLocales.lua
+Core.lua
+Calls.lua
+Messages.lua
+Ledger.lua
+Signals.lua
+Readings.lua
+Effects.lua
+Field.lua
+Board.lua
+Dashboard.lua
+Panels.lua
+Integration.lua
+Alerts.lua
+Phone.lua
+Texts.lua
+Home.lua
+Inbox.lua
+Dial.lua
+Atlas.lua
+Social.lua
+Contacts.lua
+Clock.lua
+Camera.lua
+Launchers.lua
+Device.lua
+Main.lua
