@@ -11,8 +11,8 @@ async function exercise(browser,root){
  const context=await browser.newContext({viewport:{width:1366,height:768},reducedMotion:'reduce',hasTouch:true});
  const page=await context.newPage();
  page.setDefaultTimeout(6000);
- const errors=[];
- page.on('requestfailed',r=>errors.push(r.resourceType()+' '+r.url().slice(-48)+' '+r.failure().errorText));
+ const errors=[],failures=[];
+ page.on('requestfailed',r=>failures.push(r));
  page.on('pageerror',e=>errors.push(e.message));
  page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(root))errors.push('External resource')});
  const find=s=>page.locator(s);
@@ -30,8 +30,11 @@ async function exercise(browser,root){
   assert.equal(await find('#heat').getAttribute('data-tier'),String(t));
  };
  try{
-  await page.goto(root+'index.html',{waitUntil:'commit'});
-  await page.waitForURL('**/phone/index.html');
+  // The entry document calls location.replace before Chrome necessarily finishes
+  // downloading the archived storyboard. Only that first response may be cancelled.
+  const entry=await page.goto(root+'index.html',{waitUntil:'commit'});
+  assert.equal(entry.status(),200);
+  await page.waitForURL(root+'phone/index.html');
   await find('#clock').waitFor();
   assert.equal(await find('#apps .application').count(),8);
   assert.equal(await find('#dock .application').count(),4);
@@ -221,6 +224,11 @@ async function exercise(browser,root){
   }
   await tab('archive');assert.equal(await find('#guide a').count(),5);
   await tab('direction');assert.match(await read('#lab'),/Requires Forever/);
+  for(const request of failures){
+   const reason=request.failure().errorText;
+   if(request===entry.request()&&reason==='net::ERR_ABORTED')continue;
+   errors.push(request.resourceType()+' '+request.url().slice(-48)+' '+reason);
+  }
   assert.deepEqual(errors,[]);
  }finally{await context.close()}
 }
