@@ -132,7 +132,8 @@ const romance=(()=>{
     if(!Number.isSafeInteger(ko)||ko<0||!Number.isInteger(time)||time<0||time>8640000000000000)continue;
     if(typeof text!=='string'||!text.trim()||text.length>280)continue;
     const tier=tierOf(ko),sex=genders.indexOf(gender);
-    history.push({race,gender,name:senders[race][sex],cell:races.indexOf(race)*2+sex,field,ko,time,text,tier});
+    history.push({race,gender,name:senders[race][sex],cell:races.indexOf(race)*2+sex,field,ko,time,text,tier,
+      ...partnerAlbum.restore(row)});
     const i=lines[tier].findIndex(line=>line.replace('{score}',score(ko))===text);
     if(i>=0)nextLine[tier]=(i+1)%lines[tier].length;
    }
@@ -141,7 +142,7 @@ const romance=(()=>{
  function persist(){
   try{
    if(!history.length)localStorage.removeItem(historyKey);
-   else localStorage.setItem(historyKey,JSON.stringify(history.map(({race,gender,ko,field,time,text})=>({race,gender,ko,field,time,text}))));
+   else localStorage.setItem(historyKey,JSON.stringify(history.map(({race,gender,ko,field,time,text,photo,used})=>({race,gender,ko,field,time,text,photo,used}))));
    transient=false;
   }catch{transient=true}
  }
@@ -152,9 +153,15 @@ const romance=(()=>{
   const pool=lines[tier];
   const i=nextLine[tier]??Math.floor(Math.random()*pool.length);
   nextLine[tier]=(i+1)%pool.length;
-  return {...sender(),ko,field,tier,time:Date.now(),text:pool[i].replace('{score}',score(ko))};
+  const identity=sender();
+  return {...identity,ko,field,tier,time:Date.now(),text:pool[i].replace('{score}',score(ko)),
+   ...partnerAlbum.draw(history,identity.cell,ko)};
  }
  function hide(){
+  partnerAlbum.close(false);
+  hidePeek();
+ }
+ function hidePeek(){
   clearTimeout(peekTimer);
   el('partnerPeek')?.remove();
  }
@@ -176,13 +183,13 @@ const romance=(()=>{
   if(history.length>limit)history.shift();
   persist();
   if(mode!=='off')phoneSounds.notify();
-  if(el('partnerThread')){paint();return}
+  if(el('partnerThread')){partnerAlbum.close(false);paint();return}
   unread=true;
   const card=document.createElement('div');
   card.id='partnerNote';
   card.dataset.noPage='';
   card.setAttribute('aria-live','polite');
-  card.innerHTML='<button id="partnerAlert">'+portrait(m)+'<span><b>'+m.name+' ♥ <small>Simulated · Partner</small></b><span>'+esc(m.text)+'</span></span></button>'+
+  card.innerHTML='<button id="partnerAlert">'+portrait(m)+'<span><b>'+m.name+' ♥ <small>'+symbol('camera',14)+' Simulated · Partner</small></b><span>'+esc(m.text)+'</span></span></button>'+
    '<button aria-label="Dismiss partner notification">'+symbol('cross',16)+'</button>';
   card.firstChild.onclick=open;
   card.lastChild.onclick=start;
@@ -192,7 +199,7 @@ const romance=(()=>{
    peek.id='partnerPeek';peek.setAttribute('aria-live','polite');
    peek.innerHTML=card.firstChild.innerHTML;
    peek.onclick=open;el('glass').append(peek);
-   peekTimer=setTimeout(hide,6000);
+   peekTimer=setTimeout(hidePeek,6000);
   }
  }
  function controls(confirm=false){
@@ -215,22 +222,17 @@ const romance=(()=>{
   const feed=el('partnerThread');
   feed.innerHTML=history.length?history.map(m=>
    '<article data-ko="'+m.ko+'" data-tier="'+m.tier+'">'+
-   '<header><button class="partnerSelfie" aria-expanded="false" aria-label="Selfie from '+m.name+'">'+portrait(m)+'</button><div><strong>'+m.name+' <span>♥</span></strong><small>'+m.race+' · '+m.gender+'</small></div></header>'+
+   '<header>'+portrait(m)+'<div><strong>'+m.name+' <span>♥</span></strong><small>'+m.race+' · '+m.gender+'</small></div></header>'+
    '<div class="partnerScore">'+m.field+' · '+score(m.ko)+' · <time>'+new Date(m.time).toLocaleDateString('en-US',{month:'short',day:'numeric'})+' · '+clock(m.time)+'</time></div>'+
-   '<p>'+esc(m.text)+'</p></article>'
+   '<p>'+esc(m.text)+'</p><button class="partnerSelfie" aria-haspopup="dialog" aria-expanded="false" aria-label="Open photo from '+m.name+'">'+
+   '<span aria-hidden="true">'+symbol('camera',16)+'</span></button></article>'
   ).join(''):'<div class="partnerEmpty">'+portrait(sender())+'<strong>'+sender().name+'</strong><p>'+
    (prefs.enabled?'Choose End match to get a text about your final K.O. total.':'Turn on partner texts in Settings for your next match.')+'</p></div>';
   controls();
-  for(const button of feed.querySelectorAll('.partnerSelfie')){
-   button.onclick=()=>{
-    const expanded=button.getAttribute('aria-expanded')==='true';
-    button.setAttribute('aria-expanded',String(!expanded));
-    const row=button.closest('article');
-    row.classList.toggle('expanded',!expanded);
-    // Stay in thread coordinates even when the phone has a CSS scale.
-    feed.scrollTop=row.offsetTop;
-   };
-  }
+  feed.querySelectorAll('.partnerSelfie').forEach((button,i)=>{
+   partnerAlbum.attach(button,history[i],portrait);
+   button.onclick=()=>partnerAlbum.open(button,history,i,portrait);
+  });
   feed.scrollTop=feed.scrollHeight;
  }
  function open(){
@@ -262,7 +264,10 @@ const romance=(()=>{
    '<div class="partnerChoices">'+select('playerRace','Your race')+select('playerGender','Your gender')+
    select('partnerRace','Partner race')+select('partnerGender','Partner gender')+'</div>'+
    '<p>Auto picks your race and the opposite gender. Change either one for future texts.</p>'+
+   `<button id="partnerAlbumPreview">${symbol('photos',20)} Preview album ${symbol('next',16)}</button>`+
    '<small role="status"></small>';
+  const album=panel.querySelector('#partnerAlbumPreview');
+  album.onclick=()=>partnerAlbum.preview(album,sender(),portrait);
   function update(){
    const m=sender();
    panel.querySelector('#partnerPreview').innerHTML=portrait(m)+'<div><strong>'+m.name+' <span>♥</span></strong> · '+m.race+' · '+m.gender+

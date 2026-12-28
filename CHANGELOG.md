@@ -1,5 +1,11 @@
 # Pingfist history
 
+## Partner albums · Browser only
+
+- Each of 16 fictional partners has 12 illustrated photos. End a match for one photo from a shuffled set of three. The final set unlocks at ten K.O.s.
+- Browse the [album preview](docs/PHONE.md#preview-the-photos) in Settings. Tap an attachment to open the full phone viewer and swipe between saved photos. Earlier messages keep their original portraits.
+- Web photos load on demand. The offline phone includes all 192 photos.
+
 ## End-of-match texts and 50 new names · Browser only
 
 - Scroll back through the last 20 partner texts in the same browser, enlarge a selfie or confirm clearing the history. Each score range now has 20 reactions.
