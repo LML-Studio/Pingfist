@@ -44,6 +44,8 @@ jobs:
       - run: node tests/phone-routes.cjs
       - run: node tests/phone-social.cjs
       - run: node tests/direction.cjs
+      - run: node tests/identities.cjs
+      - run: node tests/ipeel.cjs
       - run: node tests/launchers.cjs
       - run: node tests/timepiece.cjs
       - run: node tests/feedback.cjs

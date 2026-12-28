@@ -24,7 +24,8 @@ const brands=[
  ['Battletone','tone','A small sound that calls the group together.','Distinct rhythm. Might be mistaken for a sound pack.'],
  ['HonorWire','wire','The shared channel for messages, friends and groups.','Fits Contacts and Match. Needs a clear PvP subtitle.'],
  ...newNames,
- ...phoneNames
+ ...phoneNames,
+ ...worldNames
 ];
 const el=id=>document.getElementById(id);
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -34,8 +35,8 @@ let saved={};
 try {saved=JSON.parse(localStorage.getItem(localKey))||{}}catch{}
 const themes=['Twilight','Lagoon','Dusk'];
 let nameIndex=brands.findIndex(([n])=>n===saved.name);
-if(nameIndex<0)nameIndex=0;
 let nameReviewed=saved.nameReviewed===true||nameIndex>0;
+if(nameIndex<0||!nameReviewed)nameIndex=peelIndex;
 let theme=themes.includes(saved.theme)?saved.theme:themes[0];
 const wording={...phDefaults};
 function valid(key,value){

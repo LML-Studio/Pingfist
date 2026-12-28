@@ -170,6 +170,7 @@ async function exercise(browser,root){
   await page.fill('#off input','/pingfist');await page.keyboard.press('Enter');
   assert.equal(await find('#home').isVisible(),true);
   await tab('names');assert.equal(await find('[data-name]').count(),50);
+  await click('[data-group="0"]');
   await click('[data-name="28"]');assert.equal(await read('#phoneName'),'iPhonor');
   await click('#namePrev');assert.equal(await read('#phoneName'),'GankTime');
   await click('#nameNext');assert.equal(await read('#phoneName'),'iPhonor');

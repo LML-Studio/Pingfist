@@ -28,7 +28,9 @@ Use sample data. For each run, record the revision, browser, viewport, battlegro
 After building both versions, run these checks from the repository root.
 
 - `node tests/phone-routes.cjs` compares [Call and Map](../tests/phone-routes.cjs) across 48 locations, both factions and both flag states.
-- `node tests/direction.cjs` checks the home screen, edits, streaks, alerts, camera, launcher, six sizes, 78 identity previews, five new families, the 50 CurseForge links, comparison and shortlist persistence.
+- `node tests/direction.cjs` checks the home screen, edits, streaks, alerts, camera, launcher, six sizes, the older 78 identity previews, five PvP families, the 50 CurseForge links, comparison and shortlist persistence.
+- `node tests/identities.cjs` checks the 50 Azeroth names, original favorites, six finalists, direct links, touch, mouse and keyboard, including short gestures and taps above Settings.
+- `node tests/ipeel.cjs` compares 48 locations and 12 call template shapes with the Lua source. It exercises both startup paths, all 11 planning topics and 22 preview actions. The 33 listed Forever checks remain manual.
 - `node tests/romance.cjs` checks 16 portrait choices in both builds, the automatic race and gender defaults, overrides, opt-out, private delivery and final scores of 0, 1, 4, 5, 10 and 11. It exercises 80 distinct reactions, the 20-text limit, a new tab, reloads, invalid saved rows, clear and cancel actions and photo framing on compact, laptop and large screens. It checks the shuffle and earlier portrait-only messages.
 - `node tests/partner-albums.cjs` opens all 192 attachments in each build. It checks local file uniqueness and size, WebP decoding, score labels, touch and keyboard navigation, focus recovery, wake, empty history after preview and zero album requests at web startup.
 - `node tests/timepiece.cjs` checks presets, custom durations, lap splits, reloads, date boundaries, clock changes and alert dismissal.

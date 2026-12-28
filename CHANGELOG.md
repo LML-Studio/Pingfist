@@ -1,5 +1,11 @@
 # Pingfist history
 
+## iPeel by Tel'Abim Mobile · Browser and migration planning
+
+- Start the device, flip the gold case and peel the lock screen up to reveal Home. Short gestures cancel. Tap, keyboard and reduced motion are supported.
+- Review 11 features, 22 previews and 33 Forever checks in [Build plan](https://lml-studio.github.io/Pingfist/phone/#build). Compare all 48 sites and 12 call template formats to the alpha before porting the UI.
+- Keep all 50 new [name studies](docs/WORLD-NAMES.md) alongside the previous 78. The selected identity is iPeel. The Forever package and saved data remain unchanged.
+
 ## Partner albums · Browser only
 
 - Each of 16 fictional partners has 12 illustrated photos. End a match for one photo from a shuffled set of three. The final set unlocks at ten K.O.s.

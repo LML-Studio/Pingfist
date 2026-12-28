@@ -1,0 +1,36 @@
+/* Build plan lives outside the device. Selecting a topic leaves the simulation alone. */
+#studio[data-tab=build] h1{font-size:clamp(36px,3.4vw,46px);margin-top:6px}
+#studio[data-tab=build] #context p{margin:8px 0 0}
+#studio[data-tab=build] #guide{margin-top:14px;padding-top:12px}
+#studio[data-tab=build] #guide .buildPicker{display:none}
+#guide .buildList{display:grid;gap:3px}
+#guide .buildList button{min-height:40px;gap:10px;margin:0;padding:7px 10px;border-radius:11px;font-size:14px;background:transparent;border-color:transparent;backdrop-filter:none}
+#guide .buildList button:hover{background:#d7eaff20;border-color:var(--line)}
+#guide .buildList button[aria-pressed=true],#lab #buildDetail .buildActions button:first-child{background:var(--sea);color:#082438;border-color:var(--sea);font-weight:650;text-shadow:none}
+#guide .buildList button[aria-pressed=true]>svg{color:inherit;opacity:1}
+#guide .buildList button[aria-pressed=false]:not(:hover)>svg:last-child{opacity:.36}
+#buildTitle{margin:6px 0 0;font-size:clamp(23px,2vw,31px);line-height:1.15;letter-spacing:-.045em;font-weight:640}
+#lab #buildDetail p{margin:10px 0 14px;line-height:1.48}
+#buildDetail .buildActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#lab #buildDetail .buildActions button{white-space:normal;text-align:center;padding:10px 6px;min-height:44px}
+#lab #buildDetail .buildActions button:first-child:hover{background:#c5ffef}
+#buildDetail details{border-top:1px solid var(--line);margin-top:20px;padding-top:9px}
+#buildDetail summary{cursor:pointer;padding:7px 0;font-size:17px;line-height:1.3;font-weight:630;letter-spacing:-.03em}
+#buildDetail summary:focus-visible{outline:3px solid #56bfff;outline-offset:2px}
+#buildDetail summary::marker,#buildDetail li::marker{color:var(--sea);font-weight:650}
+#lab #buildDetail details p{margin:4px 0 12px}
+#buildDetail ol{padding-left:20px;margin:0;font-size:14px;line-height:1.45}
+#buildDetail li{padding-left:3px;text-wrap:pretty}
+#buildDetail li+li{margin-top:10px}
+#buildDetail a{color:var(--sea);display:inline-flex;align-items:center;font-size:13px;min-height:44px;margin-top:4px;gap:4px}
+#buildDetail a:hover{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:935px){
+ #studio[data-tab=build] #guide .buildPicker{display:block}
+ #guide .buildList{display:none}
+ #studio[data-tab=build] #guide{border:0;margin-top:12px;padding:0}
+}
+@media(max-width:700px){
+ #studio[data-tab=build] #lab{order:-2;padding-top:0}
+ #studio[data-tab=build] #context p{font-size:13px}
+ #buildDetail details{margin-top:10px;padding-top:4px}
+}

@@ -116,6 +116,7 @@ function photos(i=0){
  page.querySelectorAll('[data-shot]').forEach(b=>b.onclick=()=>photos(+b.dataset.shot));
 }
 function openApp(key,spot=null,moveFocus=true){
+ endDemo();
  if(mode!=='open')return;
  if(key==='music'){toast('Music is a placeholder.');return}
  const page=el('page');

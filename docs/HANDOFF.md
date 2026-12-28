@@ -4,7 +4,9 @@
 
 ## Start here
 
-The current design is one phone. The shipped code under [Pingfist](../Pingfist) is the compact Forever alpha. This iteration updates the browser prototype, tests and documentation. No game integration, character data, package migration or rename is part of it.
+**Decision.** The phone is **iPeel**. Its fictional maker is **Tel'Abim Mobile**. Use **Peel to unlock** and the gold banana in the [animated storyboard](https://lml-studio.github.io/Pingfist/phone/#ipeel). The [Forever alpha](../Pingfist) remains Pingfist. Keep its package, repository, profiles, launcher and old commands compatible. The 128 name studies are history, not an open vote.
+
+**Next build.** Use [Build plan](https://lml-studio.github.io/Pingfist/phone/#build) to walk through 11 features, 22 previews and 33 native checks. Read the [native migration plan](IPEEL-MIGRATION.md) and [device specification](../design/ipeel/README.md). Start with a reversible, practice-only Arathi test using both routes to Blacksmith. Separate call permission from Board visibility before hiding it. Do not use a browser demo as evidence that chat, score updates or invites work in Forever.
 
 | Question | Where to look |
 | --- | --- |
@@ -26,7 +28,7 @@ The current design is one phone. The shipped code under [Pingfist](../Pingfist) 
 - **Partner photos.** [Twelve scenes per sender](PARTNER-ART.md) rotate in sets of three by match total, with boundaries at 1, 5 and 10. The most affectionate photos start at ten. The text changes again at eleven. **Settings → Partner texts → Preview album** shows the whole set without a match. Keep image selection tied to the stored sender and score. Store indices and rotation state, never image data or external URLs in history. Confirm before clearing the thread. Muting skips new messages and keeps previous ones. No social interaction or invitation.
 - **Utilities.** Clock replaces Wuber on page one. Retain the four minute presets, custom duration, split times and local daily alarms. Timer state can survive a same-tab reload. Stopwatch laps cannot. Local phone sounds have separate mute and volume. The page must stay open for alerts.
 - **Add-ons.** Page two presents twelve sample shortcuts with search. Compare DBM rehearsal, Details! drill-down and AtlasLoot gesture variants with Wuber's explicit Ride or Drive handoff and the Leatrix Plus fallback. Use supported actions, preserve other owners' controls and degrade gracefully when data is missing. No real owner settings are read or written.
-- **Naming.** [Compare the candidates](https://lml-studio.github.io/Pingfist/phone/#names) in four groups. [Fifty new phone and PvP names](NAMING.md) join the previous 28. No exact WoW match surfaced in the public sample. That check does not reserve a name. Use **PvP Battlegrounds** as the descriptor. No final selection has been made. Check availability and test upgrades, old commands, database keys, links and rollback before changing the project identity.
+- **Naming.** [The final fifty studies](WORLD-NAMES.md) follow 78 earlier proposals. No direct WoW match surfaced for iPeel in the incomplete sample. Recheck the listing and command conflicts before distribution. The browser recognizes `/ipeel` and `/pingfist` as examples. The native alpha still uses `/pingfist`.
 
 ## What a browser pass cannot establish
 

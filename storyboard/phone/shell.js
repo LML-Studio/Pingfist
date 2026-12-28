@@ -99,10 +99,10 @@ function setup(){
  phone.addEventListener('keydown',e=>{
   if(e.repeat&&[' ','Enter'].includes(e.key)&&e.target.closest('button'))e.preventDefault();
  },true);
- el('launcher').onclick=()=>change('open');
+ el('launcher').onclick=powerOn;
  el('off').onsubmit=e=>{
   e.preventDefault();const input=e.target.querySelector('input');
-  if(input.value.trim().toLowerCase()==='/pingfist'){input.value='';change('open')}else input.select();
+  if(['/ipeel','/pingfist'].includes(input.value.trim().toLowerCase())){input.value='';powerOn()}else input.select();
  };
  const power=el('power');
  let hold,pressed=false;
@@ -130,6 +130,7 @@ function setup(){
  setInterval(clockTick,1000);
 }
 function change(next){
+ endDemo();
  kudos.hide();
  if(mode==='open')openApp('',null,false);
  mode=next;el('stage').dataset.mode=mode;
@@ -155,14 +156,26 @@ function syncMatch(){
  if(ended)el('endMatch').innerHTML=symbol('done',19)+'Final · '+total+' K.O.';
  syncTeam();
 }
+function paintStudioMark(){
+ el('wordmark').innerHTML=nameCard(peelIndex)+'<b>iPeel <span>/ Studio</span></b>';
+ phone.dataset.edition=nameIndex===peelIndex?'gold':'study';
+}
 function panel(){
- el('context').innerHTML='<div class="eyebrow">'+symbol('signal',18)+' Battleground phone</div><h1>'+brands[nameIndex][0]+'</h1><p class="lead">PvP Battlegrounds</p>'+
+ el('context').innerHTML='<div class="eyebrow">'+symbol('signal',18)+' Tel&#39;Abim Mobile</div><h1>'+brands[nameIndex][0]+'</h1><p class="lead">'+deviceTitle(nameIndex)+'</p>'+
  choice('field','Battlefield',maps,null,map)+duo(choice('team','Faction',['Alliance','Horde'],['A','H'],team==='H'?1:0),choice('group','Party size',['1 / 5','2 / 5','3 / 5','4 / 5','5 / 5'],[1,2,3,4,5],group-1))+
  (map===2?'<label class="held"><input id="flag" type="checkbox" '+(hasFlag?'checked':'')+'> Our team has the flag</label>':'');
  el('guide').innerHTML=heading('01','Try both routes')+
  '<button data-demo="call">'+symbol('call')+'<span><b>Call</b>Choose an action first</span>'+symbol('next',18)+'</button>'+
  '<button data-demo="map">'+symbol('map')+'<span><b>Map</b>Start with a location</span>'+symbol('next',18)+'</button><p>'+
  ['Report the enemy carrier at North tunnel. Protect sends immediately.','Try INC, Blacksmith, then 3. The last tap sends the call.','Try Midfield with and without the flag.','Try INC at Icewing Bunker. Use the list to find all 21 locations.'][map]+'</p>';
+ if(nameIndex===peelIndex){
+  el('guide').insertAdjacentHTML('beforeend','<div class="deviceTours"><button id="runIntro">Power on</button><button id="flipPhone">View back</button><button id="unlockPhone">Peel to unlock</button></div>');
+  el('runIntro').onclick=e=>startup(e.currentTarget);
+  el('flipPhone').onclick=e=>previewDevice('back',e.currentTarget);
+  el('unlockPhone').onclick=e=>previewDevice('peel',e.currentTarget);
+ }else{
+  el('guide').insertAdjacentHTML('beforeend','<a href="#ipeel">Return to iPeel '+symbol('next',17)+'</a>');
+ }
  el('lab').innerHTML=heading('02','Live events')+duo(button('ally','messages','Ally call'),button('kill','bolt','K.O. +1'))+
  duo(button('boost','signal','Next tier'),button('death','cross','Death'))+
  duo(button('regen','regen','Regen'),button('berserk','bolt','Berserking'))+
@@ -203,26 +216,41 @@ function panel(){
  for(const k of ['regen','berserk'])el(k).onclick=()=>{if(ended)return;deadlines[k]=Date.now()+(k==='regen'?30000:120000);clockTick()};
 }
 function route(){
- const tab=location.hash==='#names-pvp'?'names':['names','archive','direction'].includes(location.hash.slice(1))?location.hash.slice(1):'home';
+ endDemo();
+ const tab=['#names-world','#names-pvp','#names-ipeel'].includes(location.hash)?'names':['names','archive','direction','build'].includes(location.hash.slice(1))?location.hash.slice(1):'home';
  document.querySelectorAll('#mast nav a').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+tab?'page':'false'));
- const [n,ico,pitch,risk]=brands[nameIndex];
+ const context=el('context'),guide=el('guide'),lab=el('lab');
+ const intro=location.hash==='#ipeel';
+ if(tab==='build'||intro||!location.hash||location.hash==='#home')nameIndex=peelIndex;
+ const [n]=brands[nameIndex];
  el('launcher').innerHTML=nameCard(nameIndex);
- el('wordmark').innerHTML=nameCard(nameIndex)+'<b>Pingfist <span>/ Studio</span></b>';
+ paintStudioMark();
  el('studio').dataset.tab=tab;
  el('phoneName').textContent=n;
- if(tab==='home'){panel();return}
+ if(tab==='home'){
+  panel();
+  if(intro){
+   history.replaceState(null,'','#home');
+   startup(el('runIntro'));
+  }
+  return;
+ }
+ if(tab==='build'){
+  change('open');
+  buildReview(context,guide,lab);
+  return;
+ }
  if(tab==='names'&&(app||mode!=='open'||isLibrary()))change('open');
- const context=el('context'),guide=el('guide'),lab=el('lab');
  if(tab==='names'){
   identityReview(context,guide,lab);
  }else{
   const archive=tab==='archive';
-  context.innerHTML='<div class="eyebrow">Pingfist / '+(archive?'Archive':'Direction')+'</div><h1>'+(archive?'140 studies':'One phone')+'</h1><p>'+(archive?'Revisit the options that led here. Older controls and visual rules belong to those studies.':'Start with an action or a location. The same call reaches the same team thread.')+'</p>';
+  context.innerHTML='<div class="eyebrow">iPeel / '+(archive?'Archive':'Direction')+'</div><h1>'+(archive?'140 studies':'One phone')+'</h1><p>'+(archive?'Revisit the options that led here. Older controls and visual rules belong to those studies.':'Start with an action or a location. The same call reaches the same team thread.')+'</p>';
   guide.innerHTML=archive?['01 · Controls / 1 to 30','02 · Shapes / 31 to 80','03 · Devices / 81 to 100','04 · Realism / 101 to 120','05 · Widgets / 121 to 140'].map((name,i)=>'<a href="../playbook/index.html#'+[1,31,81,101,125][i]+'">'+name+symbol('next',17)+'</a>').join(''):
    '<h3>Kept</h3><p>Personal pickup timers from study 125. Heal and Dispel on the left edge. A home screen built for recent calls.</p><h3>Retired here</h3><p>Nearby pressure, the portrait, Focus, heading, automatic invites and the extra send step.</p>';
   lab.innerHTML=archive?heading('01','Earlier field guide')+'<p>The original canvas, maps and queue dashboard are preserved for comparison.</p><a href="../index.html#AB" class="jump">Original storyboard '+symbol('next',18)+'</a>':
    heading('01','Playable here')+'<p>Call and Map share one message. Each K.O. gets a simulated text in Messages. Heat fills at five and peaks at ten. Home includes Clock. Swipe left for Wuber and quick add-on controls. Adjust sounds in Settings.</p>'+heading('02','Requires Forever')+'<p>The launchers use sample data. Real add-on icons, clicks, group eligibility, delivery and the camera need client checks.</p>';
-  if(!archive)guide.innerHTML+='<h3>Next review</h3><p>Compare 50 new phone and PvP names with the previous 28. Pingfist stays in place until a name is approved.</p><a href="#names-pvp">Open the shortlist '+symbol('next',17)+'</a>';
+  if(!archive)guide.innerHTML+='<h3>Tel&#39;Abim Mobile</h3><p>iPeel is the chosen phone. Its gold case and banana mark nod to an island in the South Seas. The installed package is still Pingfist.</p><a href="#ipeel">Replay startup '+symbol('next',17)+'</a><a href="#build">Explore the build plan '+symbol('next',17)+'</a><a href="#names-world">Revisit the names '+symbol('next',17)+'</a>';
   lab.innerHTML+='<a class="jump" href="https://github.com/LML-Studio/Pingfist/blob/main/docs/PHONE.md">Read the project review '+symbol('next',17)+'</a>';
   if(!archive)lab.innerHTML+='<a class="jump" href="https://github.com/LML-Studio/Pingfist/blob/main/docs/HANDOFF.md">Project handoff '+symbol('next',17)+'</a>';
  }
@@ -244,3 +272,5 @@ setup();
 phoneSounds.init();
 kudos.init();
 initTimepiece();
+// A plain entry plays a short cold start. Direct links bypass it. Never gate a wake or a live alert.
+if(!location.hash&&!reducedMotion()&&!document.querySelector('dialog[open]'))previewDevice('boot',el('gesture'),false);

@@ -1,14 +1,18 @@
-# Pingfist · PvP Battlegrounds
+# iPeel · Tel'Abim Mobile
 
-**[Try the phone](https://lml-studio.github.io/Pingfist/phone/)** · [Compare 50 new names](https://lml-studio.github.io/Pingfist/phone/#names-pvp) · [Project handoff](docs/HANDOFF.md) · [Forever alpha guide](docs/wiki/Installation.md)
+**[Power on iPeel](https://lml-studio.github.io/Pingfist/phone/#ipeel)** · [Explore the build plan](https://lml-studio.github.io/Pingfist/phone/#build) · [Read the migration guide](docs/IPEEL-MIGRATION.md) · [Test Pingfist in Forever](docs/wiki/Installation.md)
+
+[![iPeel, a gold phone with a Tel'Abim banana mark](docs/media/phone/ipeel.png)](https://lml-studio.github.io/Pingfist/phone/#ipeel)
+
+**Peel to unlock.** Swipe up, tap or press Enter. Open the team thread, find a party or set a timer. iPeel is the selected phone design. The [Forever alpha](docs/LOCAL-ALPHA.md) still ships as **Pingfist** with the compact panel.
 
 Three opponents are riding toward Blacksmith. Open **Call**, tap **INC**, **Blacksmith**, then **3**. If you know the landmark first, open **Map** and tap **Blacksmith**, **INC**, then **3**. Either way your team thread gets one line.
 
 > INC Blacksmith ×3!
 
-[![Phone studio with two recent team messages, the match K.O. total, personal pickups, apps and the Call, Messages, Map and Camera dock](docs/media/phone/studio.jpg)](https://lml-studio.github.io/Pingfist/phone/)
+[![Phone studio with two recent team messages, the match K.O. total, personal pickups, apps and the Call, Messages, Map and Camera dock](docs/media/phone/tour-home.jpg)](https://lml-studio.github.io/Pingfist/phone/)
 
-The phone is an **interactive browser prototype**. Try it with sample players, even on a touch screen. No login, game connection, real invitations or messages. Try **iPhonor**, **PvPhone** or **Hordroid** in the [new name review](docs/NAMING.md) and star your favorites. The project and installed add-on are still Pingfist.
+The phone is an **interactive browser prototype**. Try it with sample players, even on a touch screen. No login, game connection, real invitations or messages. Explore [11 features and their Forever checks](https://lml-studio.github.io/Pingfist/phone/#build), [the design history](docs/WORLD-NAMES.md) and the [handoff for the next build](docs/HANDOFF.md).
 
 ## Try a match
 
