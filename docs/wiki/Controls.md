@@ -25,6 +25,8 @@
 | `/ipeel test AB` | Compact practice only. WSG, DS and AV select other fields. |
 | `/ipeel stats demo` | Compact report rehearsal only |
 
+For keyboard review, bind **Next phone control**, **Previous phone control**, **Activate selected control** and **Back or dock**. The highlight expires after eight seconds. **PvP Stats or next report tab** opens the summary or moves through the full report. Keyboard navigation stops during combat or text entry.
+
 ## Who hears a call?
 
 | Live action | Intended route |

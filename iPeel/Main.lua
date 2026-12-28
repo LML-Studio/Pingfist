@@ -58,6 +58,7 @@ local function login()
     P:InitCalls()
     P:InitIntegration()
     P.Phone:Start()
+    P:FieldBindings()
     P:InitSignals()
     if P.InitAlerts then P:InitAlerts() end
     P:RefreshConfig()

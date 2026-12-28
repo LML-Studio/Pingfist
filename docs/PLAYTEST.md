@@ -50,7 +50,7 @@ These are expected results to verify in game. Mark each case **pass**, **fail** 
 | --- | --- |
 | [#61](https://github.com/LML-Studio/iPeel/issues/61) | Outside a field, no Arathi fallback or live action. In a field, both Blacksmith paths work with the compact board hidden. Changing screen, phase, objective, wording or field during a press cancels it. |
 | [#62](https://github.com/LML-Studio/iPeel/issues/62) | After a final death, a late scoreboard update, power off or a reload on the results screen, check the final ledger row and one eligible exit reaction. Old credit cannot restart a streak. |
-| [#63](https://github.com/LML-Studio/iPeel/issues/63) | A draft begun before a field change cannot send into the new instance. Replacing a notification mid-click must leave the new one intact. Check the chosen thread and scroll position. |
+| [#63](https://github.com/LML-Studio/iPeel/issues/63) | A draft begun before a field change cannot send into the new instance. Replacing a notification mid-click must leave the new one intact. Check the chosen thread and scroll position. Try sliding left or right between retained partner photos, then swipe down to return. |
 | [#64](https://github.com/LML-Studio/iPeel/issues/64) | With partner texts off, compare final K.O.s to the scoreboard. Switch through compact mode and check for stale heat or an overlapping K.O. editor on an unlocked profile. |
 | [#65](https://github.com/LML-Studio/iPeel/issues/65) | A keyboard selection must expire across combat. Hidden controls must ignore input. Start **Forget match**, dock, then return. Deletion must require fresh confirmation. |
 

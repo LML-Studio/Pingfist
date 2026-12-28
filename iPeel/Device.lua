@@ -35,6 +35,7 @@ function F:Switch(phone)
         P:EditKO()
         self:Home()
     end
+    P:FieldBindings()
     P:ProbeEvents()
     P:RefreshConfig()
 end

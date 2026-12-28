@@ -1,10 +1,10 @@
 # Review checklist
 
-[Run the V1 playtest checklist](https://github.com/LML-Studio/iPeel/blob/main/docs/PLAYTEST.md) · Separate solo checks, native queue observations, consenting team tests and unresolved implementation work.
+[Run the native phone checklist](https://github.com/LML-Studio/iPeel/blob/main/docs/PLAYTEST.md) · Separate solo checks, native queue observations, consenting team tests and unresolved implementation work.
 
 **Forever 0.9.0-beta.1** · Begin with [the private exercise](First-Call.md). Keep earlier [regression checks](https://github.com/LML-Studio/iPeel/blob/main/docs/qa.md) separate from phone acceptance. A live call, direct profile offer, whisper or invitation can reach other players. Arrange a consenting group and use a test guild for discovery.
 
-[Current review register](https://github.com/LML-Studio/iPeel/blob/main/docs/V1-REVIEW.md) · Attach evidence to the linked open review. A reproduced failure deserves its own report. Global issue count and field evidence remain separate requirements.
+[Current review register](https://github.com/LML-Studio/iPeel/issues/53) · Attach evidence to the linked open review. A reproduced failure deserves its own report. Global issue count and field evidence remain separate requirements.
 
 ## Native phone checks
 
@@ -46,4 +46,4 @@ For each case, record revision, environment, preconditions, input, expected outp
 4. Which timers, score changes, queue data and match results can be observed reliably? Verify each battleground independently, including draws and missing data.
 5. Can the player reopen the panel after hiding it, reloading and changing UI scale? Test both native menus, the launcher with SMBHUD active and inactive, command access and keybinding separately.
 
-For native results also include the exact client build, add-on revision and combat state. A browser pass cannot answer these questions. See the [repository validation plan](https://github.com/LML-Studio/iPeel/blob/main/docs/validation.md).
+For native results also include the exact client build, add-on revision and combat state. A browser pass cannot answer these questions. See the [field checklist](https://github.com/LML-Studio/iPeel/blob/main/docs/PLAYTEST.md).

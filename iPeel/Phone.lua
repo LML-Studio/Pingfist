@@ -284,6 +284,7 @@ function F:Open(name)
     self.app=name
     self.cover:Hide()
     self.toast:Hide()
+    self.root:SetFrameStrata(SettingsPanel and SettingsPanel:IsShown() and "DIALOG" or "HIGH")
     self.root:Show()
     if self.escape then self.escape:Show() end
     self.root:Raise()
@@ -328,7 +329,7 @@ function F:Place()
     local dx=math.max(0,w/2/r:GetScale()-238)
     local dy=math.max(0,h/2/r:GetScale()-412)
     local x=math.max(-dx,math.min(dx,self.db.x*w/r:GetScale()))
-    if self.mode=="dock" then r:SetPoint("TOP",UIParent,"BOTTOM",x,338)
+    if self.mode=="dock" then r:SetPoint("TOP",UIParent,"BOTTOM",x,400)
     else r:SetPoint("CENTER",UIParent,"CENTER",x,math.max(-dy,math.min(dy,self.db.y*h/r:GetScale()))) end
 end
 function F:Key(key)
@@ -337,6 +338,7 @@ function F:Key(key)
     if key=="BACK" then self:Back() return end
     if self.mode=="dock" then self:Home() return end
     if key=="INDEX" then self:Open("map") return end
+    if key=="REPORT" then self:Open("stats") return end
     local p=self.pool.Button
     if not p or p.used==0 then return end
     if self.selectedAt and GetTime()-self.selectedAt>=8 then self:Blur() end

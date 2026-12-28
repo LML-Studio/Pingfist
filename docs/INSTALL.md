@@ -2,6 +2,10 @@
 
 The **0.9.0-beta.1** test build targets Forever 1.60.1.71619, Interface 16001. Use one add-on folder named **iPeel**. Pingfist and iPeel share their saved variable names and binding IDs. Never load both together.
 
+## Before you extract
+
+Building from source requires Git and Python 3.10 or later. Use the [wiki installation steps](https://github.com/LML-Studio/iPeel/wiki/Installation) to select the exact reviewed commit. Run `python tools/kit.py` from the repository root. Check for 398 files, 29 Lua modules and 13 public audio replacements. Record the SHA-256 printed by the builder.
+
 ## Install or upgrade
 
 1. Close all WoW clients. Keep the previous add-on folder and any personal sounds in a private location outside the game. If upgrading from Pingfist, move its folder out of `_forever_/Interface/AddOns`. Leave its saves in place.

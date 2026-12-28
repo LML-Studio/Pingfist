@@ -465,7 +465,11 @@ end
 local bindings={NEXT="Next objective",PREV="Previous objective",FOCUS="Preview next action",
     USE="Use previewed action",BACK="Cancel preview",REPORT="Next report tab",INDEX="Map index"}
 function P:FieldBindings()
-    for id,name in pairs(bindings) do _G["BINDING_NAME_PINGFIST_"..id]=L(name) end
+    local phone=self.Phone and self.db and self.db.phone
+    local phoneNames=phone and not phone.compact and {
+        NEXT="Next phone control",PREV="Previous phone control",FOCUS="Highlight next control",
+        USE="Activate selected control",BACK="Back or dock",REPORT="PvP Stats or next report tab",INDEX="Open Map"}
+    for id,name in pairs(bindings) do _G["BINDING_NAME_PINGFIST_"..id]=phoneNames and phoneNames[id] or L(name) end
 end
 local selected
 function P:ClearFocusAction()
@@ -536,6 +540,7 @@ function Pingfist_FieldKey(id)
         (P.messages and P.messages:IsVisible()) or (P.guide and P.guide:IsVisible()) or
         (P.config and P.config:IsVisible()) or (P.mixer and P.mixer:IsVisible()) then
         P:ClearFocusAction()
+        if P.Phone and P.Phone.active then P.Phone:Blur() end
         return
     end
     local l=P.lobby

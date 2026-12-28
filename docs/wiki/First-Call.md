@@ -2,6 +2,10 @@
 
 **Start privately.** The [browser phone](https://lml-studio.github.io/iPeel/phone/) simulates every message. The phone inside Forever uses real battleground data. Its final selection can request live chat.
 
+[![Offline example of a local Blacksmith request](../media/native/sent.png)](../media/native/sent.png)
+
+*The Team thread records what this client requested. A second player confirms receipt.*
+
 ## Rehearse both routes
 
 1. In the browser choose Arathi Basin. Open **Call → INC → Blacksmith → 3**. Find the resulting line in **Messages**.

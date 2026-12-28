@@ -11,6 +11,14 @@ function UnitGUID(unit) return unit=="player" and "Player-1-AFAC" or "Player-1-B
 function UnitIsFriend() return true end
 function UnitIsUnit(a,b) return a==b end
 function GetNumGroupMembers() return 2 end
+function Screenshot() error("no real capture") end
+function SetUIVisibility() end
+function FlipCameraYaw() end
+function GetCameraZoom() return 8 end
+function IsMouselooking() return false end
+function GetUnitSpeed() return 0 end
+function UnitClass() return "Priest","PRIEST" end
+function UnitLevel() return 60 end
 function GetRealmID() return 7 end
 function UnitFullName() return "Scout","Test" end
 function GetCurrentRegion() return 1 end
@@ -157,6 +165,7 @@ F:Key("USE")
 assert(F.notes[#F.notes].text=="North" and F.app=="home")
 P.db.auto=false
 F:Thread("team")
+assert(not F.sendKey:IsEnabled())
 local e=F.teamEdit
 e:SetText("Draft for previous team")
 e:run("OnTextChanged",true)
@@ -211,5 +220,39 @@ old:SetParent(SMBMinimapiconsPopup)
 old:Show()
 flush()
 assert(not old:IsShown())
+F:Thread("team")
+assert(F.sendKey:IsEnabled())
+SettingsPanel=CreateFrame("Frame",nil,UIParent)
+F:Home()
+assert(F.root.strata=="DIALOG")
+SettingsPanel:Hide()
+F:Key("REPORT")
+assert(F.app=="stats" and F.root.strata=="HIGH")
+assert(BINDING_NAME_PINGFIST_NEXT=="Next phone control")
+local function pick(label)
+    local pool=F.pool.Button
+    for i=1,pool.used do
+        if pool[i].caption:GetText()==label then return ui.press(pool[i]) end
+    end
+    for i=1,F.pool.Text.used do
+        local text=F.pool.Text[i]
+        if text:GetText()==label then
+            local x,y=text.point[4]+text:GetWidth()/2,-text.point[5]+text:GetHeight()/2
+            for k=1,pool.used do
+                local key=pool[k]
+                local left,top=key.point[4],-key.point[5]
+                if x>left and x<left+key:GetWidth() and y>top and y<top+key:GetHeight() then return ui.press(key) end
+            end
+        end
+    end
+    error(label)
+end
+F:Open("call")
+pick("INC") pick("Blacksmith") pick("3")
+assert(#ui.sends==1 and ui.sends[1]:find("Blacksmith",1,true))
+advance(.5)
+F:Thread("team")
+advance(.3)
+capture("sent")
 print("PASS #63, #64 and #65 draft, alert identity, final score, keyboard context, compact state and launcher preference")
 print("PASS manifest, boot, unlock, dock, power, stale releases, every app, off-field guards, K.O., death, partner exit, album, 20 results and compact recovery")

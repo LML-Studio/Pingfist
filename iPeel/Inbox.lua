@@ -240,6 +240,22 @@ local function selectThread(k)
     F.thread=k
     F:Refresh()
 end
+local function updateSend(self)
+    if self.app~="messages" or self.thread~="team" or self.mode~="awake" or not self.active
+        or not self.sendKey or not self.sendKey:IsVisible() then return end
+    local enabled,why=self:CanCall("inc")
+    if enabled==self.sendReady and why==self.sendWhy then return end
+    self.sendReady,self.sendWhy=enabled,why
+    self.sendKey:SetEnabled(enabled==true)
+    self.sendKey:SetAlpha(enabled and 1 or .44)
+    self.teamStatus:SetText(enabled and "Battleground calls  /  Current field" or why or "Chat unavailable")
+end
+F:Tick(function(self,now)
+    if self.app=="messages" and now>=(self.nextSendCheck or 0) then
+        self.nextSendCheck=now+.5
+        updateSend(self)
+    end
+end)
 F:Register("messages",function(self)
     self:Title("Messages")
     local key=self.thread
@@ -251,7 +267,7 @@ F:Register("messages",function(self)
     local isPartner=key=="partner"
     local cap=isPartner and 2 or 4
     offset=math.min(offset,math.max(#rows-cap,0))
-    self:Text(5,45,365,28,key=="team" and "Battleground calls  /  Current field" or isPartner and "Private fiction  /  Last 20 results" or "Simulated  /  Private cheers",14,self.dim,"CENTER")
+    self.teamStatus=self:Text(5,45,365,28,key=="team" and "Battleground calls  /  Current field" or isPartner and "Private fiction  /  Last 20 results" or "Simulated  /  Private cheers",14,self.dim,"CENTER")
     if #rows==0 then
         self:Text(18,165,340,100,isPartner and "A private text arrives after a completed battleground with a known score." or key=="cheer" and "Your next killing blow starts the thread." or "Team calls appear here during a battleground.",17,self.dim,"CENTER")
     end
@@ -294,7 +310,8 @@ F:Register("messages",function(self)
         local function submit(text)
             if epoch~=self.teamGeneration or screen~=self.generation or not e:IsVisible() or
                 self.app~="messages" or self.thread~="team" then return end
-            if not self:CanCall("inc") or not P.SendTeamText then self:Toast("Team chat needs an active battleground.") return end
+            local enabled,why=self:CanCall("inc")
+            if not enabled or not P.SendTeamText then self:Toast(why or "Team chat unavailable.") return end
             local ok,reason=P:SendTeamText(text)
             if ok then self.draft=nil self:Sound("send") self:Team("You",text,true) offset=0 self:Refresh()
             else self:Toast(reason) end
@@ -306,7 +323,9 @@ F:Register("messages",function(self)
             changed(s,user)
             if user then self.draft=s:GetText() end
         end)
-        self:Button(290,580,81,47,"Send",function() submit(e:GetText()) end)
+        self.sendKey=self:Button(290,580,81,47,"Send",function() submit(e:GetText()) end)
+        self.sendReady,self.sendWhy=nil,nil
+        updateSend(self)
     else
         self:Button(6,579,365,46,"Private text settings",function() self:Open("partner") end)
     end

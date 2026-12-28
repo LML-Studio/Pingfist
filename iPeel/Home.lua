@@ -31,7 +31,7 @@ local function heat(now)
     t.phase:SetTextColor(P.rgb(n>=5 and "ffbd5c" or n>0 and "ffe7a4" or "cfe9ff"))
     t.energy=energy
     F.flame=active and (energy>0 or t.pct~=pct)
-    if F.flame then F:Animate() end
+    if F.flame and not P.db.reduce and F.mode=='awake' then F:Animate() end
     for i,s in ipairs(t.fire) do
         s:SetShown(active and n>=5)
         if n>=5 then s:SetAlpha(.18+energy*.068) end

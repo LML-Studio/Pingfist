@@ -31,6 +31,7 @@ for (const page of pages) {
       assert(!file.includes('..') && fs.existsSync(path.join(root,'docs','media',file)),file);
       return '](https://raw.githubusercontent.com/LML-Studio/iPeel/'+sha+'/docs/media/'+file+')';
     })
+    .replace('git rev-parse HEAD','git checkout --detach '+sha+'\ngit rev-parse HEAD')
     .replaceAll(prefix+'/blob/main/',prefix+'/blob/'+sha+'/')
     .replaceAll(prefix+'/tree/main/',prefix+'/tree/'+sha+'/');
   const dest = path.join(wiki,page);
