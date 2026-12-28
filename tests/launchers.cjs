@@ -35,9 +35,8 @@ async function run(browser,build){
  await page.locator('#done').click();
  await page.locator('#pageTwo').tap();
  assert.equal(await tile('wuber').count(),0,'Absent Wuber stays out of the minimap collection');
- const search=library.locator('input[type=search]');
- await search.fill('deadly');
- assert.equal(await library.locator('[data-launcher]').count(),1);
+ assert.equal(await library.locator('input[type=search]').count(),0);
+ assert.equal(await library.locator('[data-launcher]').count(),11);
  await tile('dbm').tap();
  await mode('Settings');
  const first=action('switch0'),was=await first.getAttribute('aria-checked');
@@ -53,9 +52,6 @@ async function run(browser,build){
  await page.keyboard.press('Escape');
  assert.equal(await sheet.isVisible(),false);
  assert.equal(await tile('dbm').evaluate(el=>document.activeElement===el),true);
- await search.fill('No results here');
- await action('clear').tap();
- assert.equal(await search.inputValue(),'');
  await tile('atlasloot').tap();
  await mode('Browse');
  await action('item1').click();
@@ -112,14 +108,11 @@ async function run(browser,build){
  assert.equal(await action('item0').count(),0,'Next deliberate tap removes favorite');
  await close();
  await cd.detach();
- await search.fill('LP');
- assert.equal(await library.locator('[data-launcher]').count(),1);
  assert.equal(await tile('leatrix').locator('[data-art=fallback]').count(),1);
  await tile('leatrix').tap();
  await mode('No action');
  assert.match(await sheet.innerText(),/Shortcut unavailable/);
  await close();
- await search.fill('');
  await tile('details').tap();
  await action('actor1').tap();
  assert.match(await sheet.innerText(),/Lyra · 35% of damage/);
@@ -146,10 +139,8 @@ async function run(browser,build){
  await action('more').tap();
  assert.equal(await sheet.locator('.lxQuantity strong').innerText(),'1g 44s');
  await close();
- await search.fill('Prat');
  await page.locator('#pageOne').tap();
  await page.locator('#pageTwo').tap();
- assert.equal(await search.inputValue(),'');
  assert.equal(await sheet.isVisible(),false);
  await tile('dbm').tap();
  assert.notEqual(await first.getAttribute('aria-checked'),was);
@@ -182,6 +173,20 @@ async function run(browser,build){
  assert.equal(await sheet.getAttribute('data-surface'),'phone');
  assert.equal(await sheet.locator('.lxExternal').count(),0);
  await close();
+ // One page per dozen launchers. Test even, uneven and shrinking collections.
+ await page.selectOption('#sampleApps','27');
+ assert.equal(await page.locator('#pager button').count(),4);
+ for(const [dot,count] of [['#pageTwo',12],['#page3',12],['#page4',3]]){
+  await page.locator(dot).click();
+  assert.equal(await library.locator('[data-launcher]').count(),count);
+  assert.equal(await page.locator('#dock').isVisible(),true);
+ }
+ await page.locator('#page4').press('ArrowLeft');
+ assert.equal(await page.locator('#page3').getAttribute('aria-pressed'),'true');
+ await page.selectOption('#sampleApps','24');
+ assert.equal(await page.locator('#pager button').count(),3);
+ await page.selectOption('#sampleApps','12');
+ assert.equal(await page.locator('#pageTwo').getAttribute('aria-pressed'),'true');
  // Check the whole grid at rendered scale, including optional launchers.
  const failures=await library.evaluate(root=>{
   const bad=[];
@@ -231,7 +236,7 @@ async function run(browser,build){
  assert.equal(await action('item2').evaluate(el=>el.classList.contains('picked')),false);
  await page.close();
  assert.deepEqual(errors,[]);
- console.log('PASS '+build+' · Minimap launchers, search, touch holds, page turns, session choices, settings, timers, meters, loot, inventory, prices, waypoints, Wuber handoff and fallbacks');
+ console.log('PASS '+build+' · Minimap launchers, pagination, touch holds, page turns, session choices, settings, timers, meters, loot, inventory, prices, waypoints, Wuber handoff and fallbacks');
 }
 (async()=>{
  const browser=await chromium.launch({channel:process.env.PF_BROWSER||(process.platform==='win32'?'msedge':'chrome'),headless:true});

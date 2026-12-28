@@ -79,7 +79,7 @@ function routes({field,team,flag,names}){
   if(owner===team)return ['INC','Help','Clear'];
   return field===1?['INC','Attack']:['Attack'];
  });
- hit('#done');
+ hit('#back');
  const available=[...new Set(menus.flat())];
  if(field===0){
   available.push('protect');
@@ -177,12 +177,26 @@ async function run(browser,build){
   await page.selectOption('#field','1');
   const before=await recent();
   await tap('.application[data-app="call"]');
+  assert.equal(await page.locator('#done').isVisible(),false);
+  assert.equal(await page.locator('#dock').isVisible(),false);
+  assert.equal(await page.locator('#title').textContent(),'Arathi Basin');
+  assert.equal(await page.locator('#page [data-back]').count(),0);
+  const pads=await page.locator('.dcAction .dcIcon').evaluateAll(nodes=>nodes.map(n=>[n.offsetTop,n.offsetWidth,n.offsetHeight,getComputedStyle(n).borderRadius]));
+  assert.equal(pads.length,4);
+  assert.ok(pads.every(([,w,h,r])=>w===h&&w>=78&&r==='50%'));
+  const rows=await page.locator('.dcAction').evaluateAll(nodes=>nodes.map(n=>n.offsetTop));
+  assert.equal(new Set(rows.slice(0,3)).size,1);
+  assert.ok(rows[3]>rows[0]);
   await tap('#page [data-action="INC"]');
   await tap('#page [data-location="4"]');
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#page [data-location]').count(),5);
-  await tap('#page [data-back]');
+  await tap('#back');
   await tap('#page [data-cancel]');
+  await tap('.application[data-app="map"]');
+  await tap('#page [data-spot="4"]');
+  await tap('#back');
+  assert.equal(await page.locator('#home').isVisible(),true);
   assert.deepEqual(await recent(),before);
   await tap('.application[data-app="map"]');
   await tap('#page .atlasExplore');

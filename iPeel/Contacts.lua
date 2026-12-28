@@ -4,9 +4,9 @@ local _,P=...
 local F=P.Phone
 local S=F.social
 local read,safe,plain,number=S.read,S.safe,S.plain,S.number
-local pink,blue="bf2055","1c63ba"
+local pink,blue=S.pink,"1c63ba"
 local presets={"Hey, up for a group?","Want to duo?","Join our five-player group?","One more game?"}
-local labels={wow="WoW",guild="Guild",bnet="Battle.net",match="Match",discover="Discover",
+local labels={all="All",wow="WoW",guild="Guild",bnet="Battle.net",match="Match",discover="Discover",
     matches="Matches",profile="My profile"}
 local function unlocked()
     if type(InCombatLockdown)~="function" then return false end
@@ -19,9 +19,34 @@ local function count(n,limit)
 end
 local function guildRow(i)
     local name,_,_,level,class,_,_,_,online,_,_,_,_,mobile=GetGuildRosterInfo(i)
-    if safe(name) and safe(level) and safe(class) and safe(online) and safe(mobile) then
-        return {name=name,level=level,class=class,online=online==true and not mobile}
+    if safe(name) then
+        return {name=name,level=level,class=class,online=safe(online) and safe(mobile) and online==true and not mobile}
     end
+end
+-- The guild club is an alternative source when no legacy roster has
+-- arrived. Never inspect account IDs, notes, or Battle.net display names.
+local function clubRow(club,member)
+    if not safe(member) then return end
+    local info=read(C_Club.GetMemberInfo,club,member)
+    if type(info)~="table" or not safe(info.isSelf) or info.isSelf or not safe(info.presence) then return end
+    local p=Enum and Enum.ClubMemberPresence
+    local active=p and info.presence~=nil and (info.presence==p.Online or info.presence==p.Away
+        or info.presence==p.Busy)
+    local class=number(info.classID,255) and C_CreatureInfo and read(C_CreatureInfo.GetClassInfo,info.classID)
+    local row={name=info.name,level=info.level,online=active==true}
+    if type(class)=="table" then row.class=class.className end
+    return row
+end
+local function clubRoster(add,find,seen)
+    local club=C_Club and read(C_Club.GetGuildClubId)
+    if not club then return false end
+    local members=read(C_Club.GetClubMembers,club)
+    if type(members)~="table" then return false end
+    for i=1,count(#members,2000) do
+        add(read(clubRow,club,members[i]))
+        if find and seen[find] then break end
+    end
+    return true
 end
 local function wowRow(i)
     local info=read(C_FriendList.GetFriendInfoByIndex,i)
@@ -36,36 +61,46 @@ local function bnetRow(i,j,c)
         or not safe(g.wowProjectID) or g.wowProjectID~=WOW_PROJECT_ID
         or not safe(g.isOnline) or not safe(g.isAppearOffline) then return end
     local reason
-    if not safe(g.regionID) or not safe(g.isInCurrentRegion) or g.isInCurrentRegion~=true or g.regionID~=c.region then
+    if not c.id then reason="View only"
+    elseif not safe(g.regionID) or not safe(g.isInCurrentRegion) or g.isInCurrentRegion~=true or g.regionID~=c.region then
         reason="Check region"
     elseif not safe(g.realmID) or g.realmID~=c.id then reason="Other realm"
     elseif not safe(g.factionName) or g.factionName~=c.team then reason="Check faction" end
     return {name=g.characterName,level=g.characterLevel,class=g.className,
         online=g.isOnline==true and g.isAppearOffline==false,reason=reason}
 end
+local sources={"match","wow","guild","bnet"}
 local function rows(source,c,find)
     local list,seen={},{}
-    if not c then return list,"Identity unavailable" end
     local function add(r)
         if not r then return end
         local name=S.localName(r.name,c.realm)
         if not name or name==c.name or find and name~=find then return end
-        if seen[name] then
-            if not r.reason and r.online then
-                seen[name].online,seen[name].reason=true,nil
-            end
-            return
-        end
-        r.source,r.name=source,name
+        r.source,r.name=r.source or source,name
         if not plain(r.class,48) then r.class=nil end
         if not number(r.level,255) then r.level=nil end
+        if seen[name] then
+            -- A single card must keep a single authoritative source. Prefer
+            -- the local, reachable character over a stale or foreign record.
+            local prior=seen[name]
+            if r.reason or (not prior.reason and (prior.online or not r.online)) then return end
+            r.index=prior.index
+        else r.index=#list+1 end
         seen[name]=r
-        list[#list+1]=r
+        list[r.index]=r
     end
-    if source=="guild" then
+    if source=="all" then
+        for _,id in ipairs(sources) do
+            local items=rows(id,c)
+            for _,r in ipairs(items) do add(r) end
+        end
+    elseif source=="guild" then
         if read(IsInGuild)~=true then return list,"No active guild" end
         local n=read(GetNumGuildMembers)
-        if not n or not GetGuildRosterInfo then return list,"Guild roster unavailable" end
+        if not GetGuildRosterInfo or count(n,2000)==0 then
+            if read(clubRoster,add,find,seen)~=true then return list,"Guild roster unavailable" end
+            return list
+        end
         for i=1,count(n,2000) do
             add(read(guildRow,i))
             if find and seen[find] then break end
@@ -90,7 +125,7 @@ local function rows(source,c,find)
             end
             if find and seen[find] and not seen[find].reason then break end
         end
-    elseif source=="match" then
+    elseif source=="match" and c.id and S.same(c,S.scope) then
         for name in pairs(S.matches) do
             local p=S.peers[name]
             if p then
@@ -105,6 +140,7 @@ local function rows(source,c,find)
     return list
 end
 function S.Online(source,name,c)
+    if not c or not c.id then return end
     local r=rows(source,c,name)[1]
     return r and r.online and not r.reason
 end
@@ -141,9 +177,9 @@ local function group()
     elseif inGroup~=true or not number(n,MAX_PARTY_MEMBERS+1) then return nil,"Check roster" end
     local g={size=n,capacity=MAX_PARTY_MEMBERS+1,members={}}
     for i=1,n-1 do
-        local who,realm=read(UnitFullName,"party"..i)
-        if not who or not S.scope or not plain(who,96) or (realm and not plain(realm,64)) then return nil,"Check roster" end
-        if not realm or realm=="" or realm==S.scope.realm then g.members[who]=true end
+        local who=S.scope and S.unitName("party"..i,S.scope.realm)
+        if not who then return nil,"Check roster" end
+        g.members[who]=true
     end
     return g
 end
@@ -202,12 +238,73 @@ local function inviteButton(person,x,y,w,g,why)
     else F:Button(x,y,w,37,"Invite",function() invite(person) end,blue,"ffffff",16) end
 end
 
--- Only track a conversation after its owner opens it. Neither the whispers,
--- drafts nor the list of other open conversations is written to disk.
+-- Only track a conversation after its owner opens it. Keep at most 20
+-- contacts with 20 lines per conversation for this login. A timestamp is
+-- used to order the unified inbox. A local sequence breaks same-second ties.
+local sequence=0
+local function touch(thread)
+    sequence=sequence+1
+    thread.seq=sequence
+end
+local function reserve()
+    if S.total(S.threads)<20 then return end
+    local oldest
+    for id,t in pairs(S.threads) do
+        local first=oldest and S.threads[oldest]
+        local blank=#t.lines==0 and not t.draft
+        local other=first and #first.lines==0 and not first.draft
+        if not first or blank and not other or blank==other and t.seq<first.seq then oldest=id end
+    end
+    S.threads[oldest]=nil
+end
 local function rememberLine(thread,body,mine)
-    if #thread.lines>=18 then table.remove(thread.lines,1) end
-    table.insert(thread.lines,{body=body,mine=mine})
-    if thread.older and thread.older>0 then thread.older=thread.older+1 end
+    if #thread.lines>=20 then table.remove(thread.lines,1) end
+    thread.at=read(time) or read(GetServerTime) or 0
+    table.insert(thread.lines,{body=body,mine=mine,at=thread.at})
+    touch(thread)
+    if thread.older and thread.older>0 then thread.older=math.min(#thread.lines-3,thread.older+1) end
+end
+local function available(id,thread)
+    local person=thread.person
+    return S.threads[id]==thread and #thread.lines>0 and S.allowed(person.name)
+        and not S.blocked[person.name] and (person.source~="match" or S.visible and S.matches[person.name]
+        and S.peers[person.name] and S.peers[person.name].session==person.session
+        and S.peers[person.name].untilTime>GetTime())
+end
+function F:NewContactMessage()
+    S.person,S.paint,S.openThread,S.fromMessages=nil,nil,nil,nil
+    S.lastApp,S.query,S.starred,S.source,S.page=nil,nil,nil,"all",1
+    self:Open("contacts")
+end
+function F:MessageContacts()
+    local items={}
+    if not next(S.threads) or not S.open() or not S.chat() or not S.same(S.context(),S.scope) then return items end
+    for id,thread in pairs(S.threads) do
+        if available(id,thread) then
+            local person=thread.person
+            local line=thread.lines[#thread.lines]
+            items[#items+1]={id=id,name=person.name,source=person.source,text=line.body,mine=line.mine,
+                at=thread.at,seq=thread.seq,open=function()
+                    if F.app~="messages" or F.mode~="awake" or not S.open() or not S.chat()
+                        or not S.same(S.context(),S.scope) or not available(id,thread) then return end
+                    local r=rows(person.source,S.scope,person.name)[1]
+                    if not r or r.session~=person.session or r.reason then return F:Toast("Contact changed") end
+                    if r.source=="match" and not S.Live(r.name) then return F:Toast("Check this match again") end
+                    thread.older=0
+                    S.openThread=r
+                    F:Open("contacts")
+                end}
+        end
+    end
+    table.sort(items,function(a,b) return a.seq>b.seq end)
+    local recent,seen={},{}
+    for _,item in ipairs(items) do
+        if not seen[item.name] then
+            recent[#recent+1]=item
+            seen[item.name]=true
+        end
+    end
+    return recent
 end
 function S.OnEvent(event,text,sender)
     if event=="CHAT_MSG_WHISPER" then
@@ -225,26 +322,104 @@ function S.OnEvent(event,text,sender)
         if touched then
             if F.mode=="awake" and S.person and S.person.name==who and S.paint
                 and (F.app=="contacts" or F.app=="match") then S.paint()
-            else F:Notify("contacts","New whisper","Check your open conversations.","contacts") end
+            else
+                F:Notify("contacts","New whisper","Check your open conversations.","messages")
+                if F.mode=="awake" and F.app=="messages" and not F.thread then F:Refresh() end
+            end
         end
         return
     end
-    if not (S.visible or next(S.pending) or F.app=="contacts" or F.app=="match") then return end
+    if event=="PLAYER_ENTERING_WORLD" and F.mode=="awake" and (F.app=="contacts" or F.app=="match")
+        and S.rendered~=F.generation then
+        -- Leaving a zone invalidates the previous page's input generation.
+        if S.editor and F.app=="match" and S.tab=="profile" then S.bioDraft=read(S.editor.GetText,S.editor) end
+        F:Refresh()
+    end
     if event=="IGNORELIST_UPDATE" then
+        for id,thread in pairs(S.threads) do
+            if not S.allowed(thread.person.name) then
+                S.threads[id]=nil
+                if S.person and S.person.name==thread.person.name then S.person,S.paint,S.editing=nil,nil,nil end
+            end
+        end
         for name in pairs(S.peers) do
             if not S.allowed(name) then
                 S.peers[name],S.matches[name],S.threads["match:"..name]=nil,nil,nil
                 if S.person and S.person.name==name then S.person=nil end
             end
         end
+        if F.app=="messages" and F.mode=="awake" and not F.thread then F:Refresh() end
     end
-    if next(S.pending) then S.Reconcile(GetTime(),true) end
+    if not (S.visible or next(S.pending) or F.app=="contacts" or F.app=="match") then return end
+    if next(S.pending) and event=="GROUP_ROSTER_UPDATE" then S.Reconcile(GetTime(),true) end
     S.dirty=true
 end
 local function closePerson()
     if S.person and S.person.source=="match" then S.tab="matches" end
     S.person,S.paint=nil,nil
+    if S.fromMessages then
+        S.fromMessages=nil
+        return F:Open("messages")
+    end
     F:Refresh()
+end
+local function conversationBubbles(thread,peer,matched)
+    local bubbles,expanded={},nil
+    local function shift(step)
+        expanded=nil
+        thread.older=math.max(0,math.min(#thread.lines-3,(thread.older or 0)+step))
+        S.paint()
+    end
+    for i=1,3 do
+        local y=174+(i-1)*60
+        local b={bg=F:Box(14,y,304,56,F.card),body=S.Wrap(26,y+4,280,48,"",15,F.fg,"LEFT")}
+        bubbles[i]=b
+        local hit=F:Button(14,y,348,56,"",function()
+            if b.down~=b.line then return end
+            if expanded then expanded=nil else expanded=b.line end
+            S.paint()
+        end,false)
+        hit.phoneDown=function() b.down=b.line end
+        if hit.EnableMouseWheel then
+            hit:EnableMouseWheel(true)
+            hit:SetScript("OnMouseWheel",function(_,n) shift(n>0 and 1 or -1) end)
+        end
+        F:Swipe(hit,function(dx,dy)
+            if math.abs(dy)>28 and math.abs(dy)>math.abs(dx) then shift(dy>0 and -1 or 1) end
+        end)
+    end
+    S.paint=function()
+        local n=#thread.lines-(thread.older or 0)
+        if expanded and thread.lines[n]~=expanded and thread.lines[n-1]~=expanded
+            and thread.lines[n-2]~=expanded then expanded=nil end
+        for i,b in ipairs(bubbles) do
+            local line=thread.lines[n-3+i]
+            b.line=line
+            local content
+            if line then
+                local when=read(date,"%H:%M",line.at)
+                content=(when and when.."   " or "")..line.body
+            elseif i==3 and n==0 then
+                content=peer and peer.bio~="" and peer.bio or "Whispers appear here after you open this chat."
+            end
+            local mine=line and line.mine
+            if expanded and expanded~=line then content=nil end
+            local x=not expanded and mine and 58 or 14
+            local y=expanded and 174 or 174+(i-1)*60
+            local w,h=expanded and 348 or 304,expanded and 176 or 56
+            P.at(b.bg,x,y,w,h)
+            P.at(b.body,x+11,y+4,w-22,h-8)
+            b.bg:SetVertexColor(P.rgb(mine and (matched and pink or blue) or F.card))
+            b.body:SetTextColor(P.rgb(mine and "ffffff" or F.fg))
+            b.bg:SetAlpha(content and 1 or 0)
+            b.body:SetText(content or "")
+        end
+    end
+    S.paint()
+    for i,caption in ipairs({"Older","Newer","Latest"}) do
+        local step=i==1 and 3 or i==2 and -3 or -20
+        F:Button(14+(i-1)*70,358,66,31,caption,function() shift(step) end,F.card,F.fg,14)
+    end
 end
 local function conversation(person)
     local name,id=person.name,key(person)
@@ -253,17 +428,30 @@ local function conversation(person)
     local known=matched and S.saved[name]
     local usable,reasonText=current(person)
     local thread=S.threads[id]
+    if not thread and not matched and not person.reason then
+        -- WoW, Guild and Battle.net can list the very same local character.
+        -- The Match channel keeps its own lifetime and mutual-consent checks.
+        for previous,t in pairs(S.threads) do
+            if t.person.source~="match" and t.person.name==name and not t.person.reason then
+                thread,t.person=t,person
+                S.threads[previous],S.threads[id]=nil,t
+                break
+            end
+        end
+    end
     if not thread then
-        if S.total(S.threads)>=32 then S.threads[next(S.threads)]=nil end
+        reserve()
         thread={person=person,lines={}}
         S.threads[id]=thread
     end
+    touch(thread)
     local g,why=group()
     F:Title(person.mutual and "You matched!" or labels[person.source],closePerson)
-    F:Box(14,8,348,80,F.card)
+    F:Box(14,8,348,80,matched and "911047" or F.card)
     S.Face(name,25,18,60)
-    F:Text(99,17,250,29,name,21)
-    F:Text(99,48,249,23,labels[person.source].."  ·  "..(reasonText or "Online")..(known and "  ·  Saved" or ""),15,F.dim)
+    if matched then S.cupid(307,22,41) end
+    F:Text(99,17,matched and 203 or 250,29,name,21,matched and "ffffff" or F.fg)
+    F:Text(99,48,matched and 204 or 249,23,labels[person.source].."  ·  "..(reasonText or "Online")..(known and "  ·  Saved" or ""),15,matched and "ffe1eb" or F.dim)
     local starred=S.stars[id]
     F:Button(14,98,104,37,starred and "Unstar" or "Star",function()
         S.stars[id]=not starred
@@ -287,28 +475,7 @@ local function conversation(person)
     if matched then
         F:Text(14,141,348,24,known and "Saved on this character. Re-match after login." or "Save name keeps only the character, region and realm.",14,F.dim,"CENTER")
     else F:Text(14,141,348,24,"Stars and chat reset on reload.",14,F.dim,"CENTER") end
-    local bubbles={}
-    for i=1,3 do
-        local y=174+(i-1)*60
-        F:Box(14,y,348,56,F.card)
-        bubbles[i]=S.Wrap(25,y+3,326,50,"",15,F.fg,"LEFT")
-    end
-    S.paint=function()
-        local n=#thread.lines-(thread.older or 0)
-        for i,b in ipairs(bubbles) do
-            local line=thread.lines[n-3+i]
-            local content=""
-            if line then content=(line.mine and "You (requested)  " or "Received  ")..line.body
-            elseif i==3 and n==0 then content=peer and peer.bio~="" and peer.bio or "Whispers appear here after you open this chat." end
-            b:SetText(content)
-        end
-    end
-    S.paint()
-    F:Button(14,358,84,31,"Older",function()
-        thread.older=math.min(math.max(0,#thread.lines-3),(thread.older or 0)+3)
-        S.paint()
-    end,F.card,F.fg,15)
-    F:Button(104,358,84,31,"Latest",function() thread.older=0 S.paint() end,F.card,F.fg,15)
+    conversationBubbles(thread,peer,matched)
     if matched then
         F:Button(228,358,134,31,"Forget match",function()
             if not person.confirm or person.confirmPage~=F.generation or GetTime()>person.confirm then
@@ -326,9 +493,10 @@ local function conversation(person)
             F:Refresh()
         end,F.card,F.fg,15)
     end
-    local box
+    local box,generation=nil,F.generation
     local function send(text,preset)
-        if person~=S.person or not plain(text,240) or not text:find("[%w\128-\255]") then
+        if person~=S.person or not S.ActiveInput(box,generation) then return end
+        if not plain(text,240) or not text:find("[%w\128-\255]") then
             return F:Toast("Use plain text up to 240 bytes")
         end
         local r,problem=current(person)
@@ -357,7 +525,7 @@ local function conversation(person)
     local update=box:GetScript("OnTextChanged")
     box:SetScript("OnTextChanged",function(edit,byUser)
         if update then update(edit,byUser) end
-        if byUser and S.person==person then
+        if byUser and S.person==person and S.ActiveInput(box,generation) then
             local text=read(edit.GetText,edit)
             if plain(text,512) then thread.draft=text end
         end
@@ -368,17 +536,35 @@ local function conversation(person)
             S.person,S.paint,S.tab=nil,nil,"discover"
             F:Open("match")
         end,pink,"ffffff",16)
-    else F:Button(14,565,165,39,"Back to contacts",closePerson,F.card,F.fg,16) end
+    else F:Button(14,565,165,39,S.fromMessages and "Back to messages" or "Back to contacts",closePerson,F.card,F.fg,16) end
     F:Button(186,565,176,39,"Check status",function() F:Refresh() end,F.card,F.fg,16)
-    F:Text(15,607,346,20,"A request does not confirm delivery or a party join.",14,F.dim,"CENTER")
+    F:Text(15,607,346,20,"Right side shows requests. Confirm in WoW chat.",14,F.dim,"CENTER")
 end
-local function list(source,g,why)
-    local roster,message=rows(source,S.scope)
-    local selected={}
-    local function search(text)
-        if plain(text,160) then S.query=text S.page=1 F:Refresh() end
+-- Query only on an explicit visit or refresh. A roster event redraws the
+-- list, never requests another update in a loop.
+local function request(source,manual)
+    if not unlocked() then return end
+    local now=GetTime()
+    if (source=="all" or source=="guild") and read(IsInGuild)==true and C_GuildInfo
+        and (not S.lastGuild or now-S.lastGuild>=(manual and 5 or 30)) then
+        S.lastGuild=now
+        read(C_GuildInfo.GuildRoster)
     end
-    local find=F:Input(14,82,198,37,S.query or "",40,search,"Find a player")
+    if (source=="all" or source=="wow") and C_FriendList
+        and (not C_FriendList.IsLegacyFriendSystemEnabled or read(C_FriendList.IsLegacyFriendSystemEnabled)==true)
+        and (not S.lastFriends or now-S.lastFriends>=(manual and 5 or 30)) then
+        S.lastFriends=now
+        read(C_FriendList.ShowFriends)
+    end
+end
+local function list(source,g,why,c)
+    local roster,message=rows(source,c)
+    local selected={}
+    local find,generation=nil,F.generation
+    local function search(text)
+        if S.ActiveInput(find,generation) and plain(text,160) then S.query=text S.page=1 F:Refresh() end
+    end
+    find=F:Input(14,82,198,37,S.query or "",40,search,"Find a player")
     S.editing=find
     F:Button(218,82,56,37,"Find",function() search(read(find.GetText,find)) end)
     F:Button(280,82,82,37,S.starred and "All" or "Starred",function()
@@ -410,17 +596,21 @@ local function list(source,g,why)
         F:Box(14,y,348,73,F.card)
         S.Face(r.name,25,y+12,49)
         F:Text(83,y+6,156,23,(S.stars[key(r)] and "* " or "")..r.name,18)
-        F:Text(83,y+30,156,18,r.class or labels[source],14,F.dim)
+        local detail=r.class and ((r.level and r.level.." " or "")..r.class)
+        F:Text(83,y+30,156,18,source=="all" and labels[r.source] or detail or labels[r.source],14,F.dim)
         F:Text(83,y+49,156,18,r.reason or (r.online and "Online" or "Offline"),14,F.dim)
-        F:Button(14,y,222,73,"",function()
-            S.person=r
-            F:Refresh()
-        end,false)
-        inviteButton(r,242,y+18,114,g,why)
+        if c.id and (not r.reason or r.source=="match") then
+            F:Button(14,y,222,73,"",function()
+                S.person,S.fromMessages=r,nil
+                F:Refresh()
+            end,false)
+            if r.online or S.pending[r.name] then inviteButton(r,242,y+18,114,g,why)
+            else F:Text(242,y+18,107,37,">",20,F.dim,"RIGHT") end
+        elseif r.reason~="View only" then F:Text(242,y+18,114,37,"View only",15,F.dim,"CENTER") end
     end
     if S.page>1 then F:Button(14,532,105,36,"Previous",function() S.page=S.page-1 F:Refresh() end) end
     F:Button(125,532,126,36,"Refresh "..S.page.."/"..pages,function()
-        if source=="guild" and C_GuildInfo and unlocked() then read(C_GuildInfo.GuildRoster) end
+        request(source,true)
         S.query=""
         F:Refresh()
     end)
@@ -428,39 +618,59 @@ local function list(source,g,why)
     local hint=source=="bnet" and "Only Forever character names are shown."
         or source=="match" and "Remembered names need fresh mutual interest."
         or "Tap a name to whisper or share a Match profile."
-    S.Wrap(16,573,344,48,hint.." Releasing a hold only affects iPeel.",14,F.dim,"CENTER")
+    local note=c.id and hint.." Releasing a hold only affects iPeel."
+        or "You can browse available characters now. Refresh once the client can verify your identity."
+    S.Wrap(16,573,344,48,note,14,F.dim,"CENTER")
 end
 local function page(contacts)
-    local c=S.context()
-    if not c then
-        F:Title(contacts and "Contacts" or "Match")
-        S.Wrap(25,183,326,94,"Waiting for a readable character, faction, region and realm. Try again outside combat.",17,F.dim,"CENTER")
-        if S.visible then F:Button(18,325,340,43,"Hide my profile",function() S.Hide() F:Refresh() end) end
-        return
+    local c,missing,partial=S.context()
+    if c then S.Scope(c) end
+    S.rendered,S.editing,S.editor,S.dirty,S.paint=F.generation,nil,nil,nil,nil
+    if S.lastApp~=F.app then
+        S.person,S.query,S.starred,S.page,S.fromMessages=nil,nil,nil,1,nil
+        if contacts and not S.openThread then request(S.source) end
     end
-    S.Scope(c)
-    S.editing,S.dirty,S.paint=nil,nil,nil
-    if S.lastApp~=F.app then S.person,S.query,S.starred,S.page=nil,nil,nil,1 end
     S.lastApp=F.app
+    if not c then
+        S.person,S.fromMessages,S.openThread=nil,nil,nil
+        if not contacts then
+            F:Title("Match")
+            S.cupid(135,105,106)
+            S.Wrap(25,229,326,72,"Match is paused. Your "..missing.." is unavailable.",19,F.fg,"CENTER")
+            F:Button(18,315,340,43,"Check again",function() F:Refresh() end,pink,"ffffff")
+            F:Button(18,370,340,43,"Browse Contacts",function() F:Open("contacts") end)
+            if S.visible then F:Button(18,425,340,43,"Hide my profile",function() S.Hide() F:Refresh() end) end
+            return
+        end
+    end
+    if contacts and S.openThread then
+        S.person,S.openThread,S.fromMessages=S.openThread,nil,true
+    end
     if S.person then return conversation(S.person) end
     F:Title(contacts and "Contacts" or "Match")
-    local tabs=contacts and {"bnet","wow","guild","match"} or {"discover","matches","profile"}
-    local width=math.floor(348/#tabs)
+    local tabs=contacts and {"all","wow","guild","bnet","match"} or {"discover","matches","profile"}
+    local widths=contacts and {46,63,64,98,77} or {116,116,116}
+    local x=14
     for i,id in ipairs(tabs) do
         local target=id
         local selected=(contacts and S.source or S.tab)==target
-        F:Button(14+(i-1)*width,6,width-4,36,labels[id],function()
-            if contacts then S.source=target else S.tab=target end
+        F:Button(x,6,widths[i]-3,36,labels[id],function()
+            if contacts then S.source=target request(target) else S.tab=target end
             S.query,S.page,S.starred=nil,1,nil
             F:Refresh()
         end,selected and (contacts and blue or pink) or F.card,selected and "ffffff" or F.fg,15)
+        x=x+widths[i]
+    end
+    if not c then
+        F:Text(18,47,344,24,"View only   ·   Waiting for "..missing,15,F.dim)
+        return list(S.source,nil,nil,partial)
     end
     local g,why=group()
-    local region=read(GetCurrentRegionName)
-    F:Text(18,47,175,24,(plain(region,12) and region or "Region "..c.region).."  ·  "..c.realm,15,F.dim)
+    local region=({[1]="NA",[2]="KR",[3]="EU",[4]="TW",[5]="CN"})[c.region]
+    F:Text(18,47,175,24,(region or "Region "..c.region).."  ·  "..(c.realm or "Realm "..c.id),15,F.dim)
     local held=S.total(S.pending)
     F:Text(196,47,162,24,g and "Group "..g.size.."/"..g.capacity..(held>0 and "  ·  "..held.." held" or "") or why,15,F.dim,"RIGHT")
-    if contacts or S.tab=="matches" then list(contacts and S.source or "match",g,why)
+    if contacts or S.tab=="matches" then list(contacts and S.source or "match",g,why,c)
     elseif S.tab=="profile" then S.editing=true S.edit()
     else S.discover() end
 end

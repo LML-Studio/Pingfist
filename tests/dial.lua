@@ -69,7 +69,7 @@ local function field(map)
     advance(6)
 end
 local function find(label)
-    local buttons=F.pool.Button
+    local buttons=F.pool.Button or {used=0}
     for i=1,buttons.used do
         local b=buttons[i]
         local text=b.caption:GetText()
@@ -232,9 +232,11 @@ assert(#sends==10)
 hit("Explore")
 hit("North tunnel")
 hit("Map")
+hit("Layers")
 hit("+")
 hit("150%")
 hit("Simple")
+hit("Done")
 hit("Places")
 assert(#sends==10)
 hit("South Berserker Hut")
@@ -303,7 +305,7 @@ for _,map in ipairs(P.order) do
         local b=F.pool.Button[i+1]
         assert(b:IsVisible() and b.phoneDown and b.phoneMove and b.swipe)
         local x,y=b.point[4],-b.point[5]
-        assert(x>=4 and y>=48 and x+b:GetWidth()<=372 and y+b:GetHeight()<=480)
+        assert(x>=-11 and y>=56 and x+b:GetWidth()<=387 and y+b:GetHeight()<=569)
         for j=1,i-1 do
             local a=F.pool.Button[j+1]
             local l,t=a.point[4],-a.point[5]
@@ -313,4 +315,6 @@ for _,map in ipairs(P.order) do
     end
 end
 assert(#sends==16)
+ui.press(F.backKey)
+assert(F.app=="home" and #sends==16)
 print("PASS synthetic fields, both call routes, roster alerts, rolling charges, side keys, stale input, Explore and explicit team text")

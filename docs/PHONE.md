@@ -1,6 +1,12 @@
-> **Design archive** · This record describes the earlier design or compact alpha. Use the [iPeel beta handoff](HANDOFF.md) for current behavior.
+> **Interactive browser guide** · Use only fictional data here. Use the [iPeel beta handoff](HANDOFF.md) for current behavior.
 
 # iPeel · Tel'Abim Mobile
+
+## One phone, several Home pages
+
+Unlock with the padlock beside the region. Try separate sizes when open and docked. Swipe sideways through add-ons, twelve at a time. The bottom grip folds the phone from any Home page. Opening an app hides the dock. Explore a dated conversation, try the round speed dial and tap the chart in PvP Stats. The new phone views below use sample data. Older study images farther down document earlier designs.
+
+[Home](media/phone/review-home.png) · [Add-ons](media/phone/review-extras.png) · [Call](media/phone/review-call.png) · [Messages](media/phone/review-inbox.png) · [PvP Stats](media/phone/review-stats.png)
 
 [Project handoff](HANDOFF.md) · [Open the phone](https://lml-studio.github.io/iPeel/phone/) · [Build plan](https://lml-studio.github.io/iPeel/phone/#build) · [Compare archived studies](https://lml-studio.github.io/iPeel/phone/#archive) · [Native migration](https://github.com/LML-Studio/iPeel/issues/53)
 
@@ -10,9 +16,9 @@
 
 [![Compare Call and Map in the migration guide](media/phone/tour-build.jpg)](https://lml-studio.github.io/iPeel/phone/#build)
 
-The phone is the current design. The [Lua alpha](LOCAL-ALPHA.md) still uses a compact map. The [140 studies](PLAYBOOK.md) explain the alternatives, including [Green Valley](https://lml-studio.github.io/iPeel/playbook/#125) and its pickup timers. The palette and arcade framing of study 26 no longer constrain the phone.
+The phone is the current design. The [native beta](BETA2.md) has a phone and a compact fallback. The [Lua alpha](LOCAL-ALPHA.md) documents the earlier panel. The [140 studies](PLAYBOOK.md) explain the alternatives, including [Green Valley](https://lml-studio.github.io/iPeel/playbook/#125) and its pickup timers. The palette and arcade framing of study 26 no longer constrain the phone.
 
-[![Current phone studio](media/phone/tour-home.jpg)](https://lml-studio.github.io/iPeel/phone/)
+[![Current Home and notification controls](media/phone/review-home.png)](https://lml-studio.github.io/iPeel/phone/)
 
 ## Two ways to warn a team
 
@@ -37,19 +43,19 @@ Try **Map → Explore**. Choose a landmark and step to an adjacent location. Eac
 | Darkspear Islands | Check four bases and Midfield. Toggle the flag in the studio. Take mid gives way to Hold or Cap now when your team carries it. A field change clears stale choices. |
 | Alterac Valley | Search 21 landmarks including commanders. Compare an incoming call of 40 from the list and from a pin. |
 
-[![Action list, interactive map, Match and Contacts](media/phone/routes.jpg)](https://lml-studio.github.io/iPeel/phone/)
+[![Round speed dial in Arathi Basin](media/phone/review-call.png)](https://lml-studio.github.io/iPeel/phone/)
 
 ## One life, one match
 
 - **Ally call** adds a notification above the match counter. Drag left to clear it or use its close control. The thread keeps the message. Tap it to reply in the practice chat.
 - **New game** clears the match. **K.O. +1** adds a finishing blow. **Next tier** jumps to 3, 5 or 10 this life. The bar fills by one fifth per K.O. At five it is full. Use **K.O. +1** to see the fire grow with each additional kill through ten. Inferno holds above ten. **Death** extinguishes the bar and preserves the match total. These are sample events, independent of the native scoreboard.
 - **Regen** and **Berserking** start personal countdowns of approximately 30 and 120 seconds. These are estimates for local pickups. They do not confirm an item is available. An expired timer returns to Off.
-- The portrait, Focus toggle, Nearby gauge and range sampler have no place on this home screen. The native retirement needs a separate implementation and evidence. Preserve genuine match and objective signals.
-- The left buttons call for Heal and Dispel, including while docked. Tap the right power key to dock or wake. Hold for three seconds to close. Use the simulated minimap icon or type `/ipeel` or `/pingfist` in the recovery field. Only `/pingfist` of those two works in the installed alpha. The bottom gesture returns home or docks the device.
+- The portrait, Focus toggle, Nearby gauge and range sampler have no place on this home screen. The compact panel retains its independent controls. Preserve genuine match and objective signals.
+- The left buttons call for Heal and Dispel, including while docked. Tap the right power key to dock or wake. Hold for three seconds to close. Use the simulated minimap icon or type `/ipeel` or `/pingfist` in the recovery field. In the native beta, prefer `/ipeel`. The bottom gesture returns home or docks the device.
 
 ### A private text for every new K.O.
 
-Try **New game**, then **K.O. +1** twice. Tap a banner or open **Messages → K.O. texts**. Each new finishing blow adds one message to this separate, newest-first inbox. A burst queues previews. Open the inbox for the complete run even if you switched apps or closed the phone. The initial scoreboard sample creates no fictional backstory.
+Try **New game**, then **K.O. +1** twice. Tap a banner or open **Messages → Announcer**. Each new finishing blow adds one message to this separate, newest-first inbox. A burst queues previews. Open the inbox for the complete run even if you switched apps or closed the phone. The initial scoreboard sample creates no fictional backstory.
 
 The banner says **Simulated**. A shuffled pool of 60 lines runs through every line before repeating. The roster shuffles separately. Warsong has nine possible senders, Arathi and Darkspear have fourteen each, and Alterac has thirty-nine. The sample player never appears as a sender. There is no add-on check, network lookup, group request, team post or whisper. Death keeps this inbox. Changing the field or faction, starting a game or reloading clears it.
 
@@ -57,7 +63,7 @@ The banner says **Simulated**. A shuffled pool of 60 lines runs through every li
 
 [![Selene at five K.O.s, from partner preferences to the full-length mirror selfie](media/phone/partner.jpg)](https://lml-studio.github.io/iPeel/phone/)
 
-**New game** starts at zero. Choose **K.O. +1** or **Next tier** to simulate finishing blows. Tap **End match** once and read the alert on Home or go to **Messages → Partner**. The sender is fictional. Partner texts, team messages, individual K.O. cheers and Match contacts stay separate. End match freezes the result. Start a new game to make calls again.
+**New game** starts at zero. Choose **K.O. +1** or **Next tier** to simulate finishing blows. Tap **End match** once and read the alert on Home or go to **Messages → your fictional sender**. The sender is fictional. Partner texts, team messages, individual K.O. cheers and Match contacts stay separate. End match freezes the result. Start a new game to make calls again.
 
 | Match K.O.s | Text | One photo drawn from |
 | --- | --- | --- |
@@ -81,7 +87,7 @@ For each partner and photo range, the phone shuffles three photos. You see all t
 
 [![The newest text, the oldest saved photo and the adjacent photo in the viewer](media/phone/history.jpg)](https://lml-studio.github.io/iPeel/phone/)
 
-**Messages → Partner** opens at the newest result. Scroll up for earlier games. Tap a photo to fill the phone screen. Swipe sideways or use the arrows to browse the attachments. Swipe down, use the back arrow or press Escape to return to your place in the thread. Messages from before the albums keep their original portrait. Every text keeps its original sender, photo, battleground, K.O. total, date and time, even after a change in Settings.
+**Messages → your fictional sender** opens at the newest result. Scroll up for earlier games. Tap a photo to fill the phone screen. Swipe sideways or use the arrows to browse the attachments. Swipe down, use the back arrow or press Escape to return to your place in the thread. Messages from before the albums keep their original portrait. Every text keeps its original sender, photo, battleground, K.O. total, date and time, even after a change in Settings.
 
 The phone keeps the latest **20 partner texts**. The 21st replaces the oldest. Turning off notifications keeps the saved thread and skips future results until you turn it back on. **Clear history** asks for confirmation and only removes this thread.
 
@@ -105,17 +111,17 @@ Open **Settings** to adjust phone sounds or mute them. Try opening an app, typin
 
 ## Minimap shortcuts on page two
 
-Swipe left across the home apps or tap the second page indicator. With a keyboard, focus a page indicator and press the left or right arrow. Swipe a notification instead to dismiss just that message. The four dock apps remain in place.
+Swipe left across the home apps or tap the second page indicator. With a keyboard, focus a page indicator and press the left or right arrow. Swipe a notification instead to dismiss just that message. The four dock apps stay on Home pages and disappear inside apps.
 
-[![A simulated K.O. text, the add-on grid, quick settings and the Wuber handoff](media/phone/launchers.jpg)](https://lml-studio.github.io/iPeel/phone/)
+[![Twelve quick launchers and the four app dock](media/phone/review-extras.png)](https://lml-studio.github.io/iPeel/phone/)
 
-1. Search for **DBM** and tap its icon to try a setting. Tap the close control to return to the list.
+1. Tap **DBM** to try a setting. Tap the close control to return to the list.
 2. Tap **AtlasLoot** to browse. Star an item. Right-click or hold its icon to see Favorites. Shift-click opens Options. The keyboard alternatives are **Shift+F10** and **Shift+Enter**.
-3. Search for **Leatrix Plus** or **LP**. This example uses initials when art is missing. If the action is unavailable, the preview points back to the original control.
+3. Try **Leatrix Plus**. This example uses initials when art is missing. If the action is unavailable, the preview points back to the original control.
 4. Open **Wuber** on page two. Compare a tap for Ride with a right-click for Drive, preview the handoff and return. No request leaves the browser. Disable the sample in **Settings** to check the missing tile.
 5. Start a short **DBM** rehearsal. In **Details!**, change encounter and compare damage with healing, then select a player. Try stack prices in **Auctionator**, the inventory in **Bagnon** and waypoints in **TomTom**.
 
-The 12 sample shortcuts use fictional data and original icons. Their panels illustrate how a shortcut might behave. The browser cannot enumerate your installed add-ons or change their settings.
+The sample pages of up to 12 shortcuts each use fictional data and original icons. Their panels illustrate how a shortcut might behave. The browser cannot enumerate your installed add-ons or change their settings.
 
 ### What to verify in Forever
 
@@ -138,7 +144,7 @@ Use fictional text. The browser stores the selected name, theme, call templates,
 
 | App | Scope |
 | --- | --- |
-| PvP Stats and Factions | Sample win rates and reputation by battleground. All non-wins count as losses. The [native report](wiki/Queue.md) has deeper queue, rank, history and projection tools. Preserve those during migration. |
+| PvP Stats and Factions | Sample win rates, per-field trends, session rank projections and reputation. All non-wins count as losses. The [native report](wiki/Queue.md) has deeper queue, rank, history and projection tools. Preserve those during migration. |
 | Camera and Photos | Take a selfie or scenery shot from two bundled art layers. The countdown disappears before capture. Click or press Escape to cancel. Export a PNG or keep six temporary photos. Actual client framing, screenshots, UI restoration and gallery access are unverified. |
 | Wuber | The sample starts on page two. Toggle its availability in Settings to see how the grid changes. In Forever, check availability before attempting an explicit open. Never request a ride automatically. |
 | Settings | Compare Twilight, Lagoon and Dusk. Edit templates for the phone’s actions. Installing external skins and porting all 25 native templates are separate work. |
@@ -148,7 +154,7 @@ Use fictional text. The browser stores the selected name, theme, call templates,
 
 **iPeel** is the selected name. [Review the last 50 candidates](WORLD-NAMES.md), [the earlier PvP round](NAMING.md) or [the iPeel study](https://lml-studio.github.io/iPeel/phone/#names-ipeel). The 50 new previews use **In-Game Smartphone** as their subtitle. The 78 earlier proposals retain the original **PvP Battlegrounds** label.
 
-The list, arrows, startup, back cover and saved shortlist are still available. **Try this identity** previews a different name. Choose **Phone** to return to iPeel. No selection changes the installed alpha, and the phone never sends your choices to a service.
+The list, arrows, startup, back cover and saved shortlist are still available. **Try this identity** previews a different name. Choose **Phone** to return to iPeel. No selection changes the installed phone, and the phone never sends your choices to a service.
 
 [![Six final studies in the naming studio](media/phone/names1440.jpg)](https://lml-studio.github.io/iPeel/phone/#names-world)
 
@@ -192,11 +198,11 @@ The list, arrows, startup, back cover and saved shortlist are still available. *
 | Battletone | Memorable sound and rhythm | Could suggest a sound pack |
 | HonorWire | Friends, messages and parties | Needs the PvP descriptor |
 
-These earlier proposals are archived. The iPeel decision does not reserve the name or confirm domain and store availability. Before a package rename, recheck conflicting projects and handles, rehearse saved-data migration and rollback, keep the old command usable, protect existing bindings and test upgrades on a separate profile. Inventory the folder, manifest, package, translations, repository, remotes, Pages paths, wiki links, issue templates and release automation. Verify redirects, installation and access to prior history before retiring any old route. The technical package is unchanged.
+These earlier proposals are archived. The iPeel decision does not reserve the name or confirm domain and store availability. Before a package rename, recheck conflicting projects and handles, rehearse saved-data migration and rollback, keep the old command usable, protect existing bindings and test upgrades on a separate profile. Inventory the folder, manifest, package, translations, repository, remotes, Pages paths, wiki links, issue templates and release automation. Verify redirects, installation and access to prior history before retiring any old route. The native beta now uses the iPeel folder and retains legacy save keys.
 
 ## Regression and issue audit
 
-The [review register](V1-REVIEW.md) retains all 35 original reports. **27 closed** reports preserve their historical evidence. The eight continuing reviews have a phone-specific scope note. The [migration checklist](https://github.com/LML-Studio/iPeel/issues/53) tracks the additional work as one item. No native pass is inferred. See the [live list](https://github.com/LML-Studio/iPeel/issues?q=is%3Aissue%20is%3Aopen) for current state.
+The [review register](V1-REVIEW.md) retains all 35 original reports. The counts and former open items below are historical evidence. The [migration checklist](https://github.com/LML-Studio/iPeel/issues/53) tracks the additional work as one item. No native pass is inferred. See the [live list](https://github.com/LML-Studio/iPeel/issues?q=is%3Aissue%20is%3Aopen) for current state.
 
 | Review | What still matters |
 | --- | --- |

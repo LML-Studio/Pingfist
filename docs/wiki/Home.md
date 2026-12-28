@@ -1,6 +1,10 @@
 # iPeel by Tel'Abim Mobile
 
-**WoW Forever · 0.9.0-beta.1** · Type `/ipeel` to wake or dock the phone. Open **Map** to see the current field or **Call** to start with an action. You need a supported live battleground and an eligible phase for tactical calls. The last required tap can send a real message.
+Welcome to Tel'Abim Mobile. Our five gnomes are on standby. Please stop asking if that counts as 5G.
+
+[What changed in town](https://github.com/LML-Studio/iPeel/blob/main/docs/BETA2.md) · [One match in Forever](https://github.com/LML-Studio/iPeel/blob/main/docs/BETA2.md#one-match-in-forever) · [Bring your photos](https://github.com/LML-Studio/iPeel/blob/main/docs/BETA2.md#private-camera-roll)
+
+**WoW Forever · 0.9.0-beta.2** · Type `/ipeel` to wake or dock the phone. Open **Map** to see the current field or **Call** to start with an action. You need a supported live battleground and an eligible phase for tactical calls. The last required tap can send a real message.
 
 [Install or upgrade](Installation.md) · [Recover the interface](Troubleshooting.md) · [Try the browser phone privately](https://lml-studio.github.io/iPeel/phone/)
 

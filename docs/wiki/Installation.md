@@ -11,6 +11,8 @@ Target **1.60.1.71619 · Interface 16001**. Use an approved beta package or buil
 
 ## Fresh installation
 
+Upgrading an existing iPeel test? Save the private audio, `LocalPhotos.lua` index and `Media/Local` together in a safe location outside WoW. The public kit has 405 files and uses an empty photo index. [Private camera instructions](https://github.com/LML-Studio/iPeel/blob/main/docs/BETA2.md#private-camera-roll).
+
 1. With Forever closed, extract the one **iPeel** directory into the Forever client's `Interface/AddOns` folder. Confirm the exact path `Interface/AddOns/iPeel/iPeel.toc`.
 2. Restart Forever to discover the folder and media. Open **Esc → AddOns** and check the branded iPeel entry. Enable it for the intended character.
 3. Type `/ipeel`. Use **Esc → Options → AddOns → iPeel** for settings, position recovery and the view selector. The minimap launcher can be collected or suppressed while SMBHUD is active.

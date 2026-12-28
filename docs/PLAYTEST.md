@@ -1,6 +1,6 @@
 # iPeel field checklist
 
-**0.9.0-beta.1 for WoW Forever 1.60.1.71619** · [Install or upgrade](INSTALL.md) · [Native review #53](https://github.com/LML-Studio/iPeel/issues/53)
+**0.9.0-beta.2 for WoW Forever 1.60.1.71619** · [Install or upgrade](INSTALL.md) · [Native review #53](https://github.com/LML-Studio/iPeel/issues/53)
 
 These are expected results to verify in game. Mark each case **pass**, **fail** or **blocked** in your own notes. Keep Match hidden and start outside a battleground. No chat, invitations or real screenshots are needed for the first minute.
 
@@ -13,12 +13,16 @@ These are expected results to verify in game. Mark each case **pass**, **fail** 
 
 ## Solo checks
 
+- [ ] **In town.** Tap the padlock on both sizes. Move and resize each independently, lock and reload. Hover the entire notification and test the top strip against the clock. Scroll Settings from wallpaper to the last option. Check the home grip on add-on pages and the back arrow inside apps.
+- [ ] **Address book.** Check native friend and guild sources separately while discovery is hidden. Missing discovery information should name the unavailable capability. Open Messages from a contact. Return without sending and check the draft stays with the right person.
+- [ ] **Before the queue.** If collecting one local check, follow the [one-match procedure](BETA2.md#one-match-in-forever). Keep the phone in phone mode. Never post a character save.
+
 - [ ] **Access.** Open **Esc > Options > AddOns > iPeel**. Try **Open iPeel**, a temporary **Toggle iPeel** key binding and the launcher. Left click toggles the phone. Right click opens settings. Move the icon, hide it with `/ipeel icon` and reload. Verify the preference both ways. With SMBHUD loaded, check the drawer or local suppression. With SMBHUD inactive, verify the saved preference and position.
 - [ ] **Power and layout.** In Settings, enable **Peel lock** and choose **Replay startup**. Test tap, upward swipe and a navigation binding. The unlock gesture should open Home without selecting an app. Test reduced motion, a short power tap, moving off the button during a hold and a full three-second hold. Wake with `/ipeel`. Unlock the layout, drag the status bar, change size and lock it again. Check text and touch targets at two UI scales. Use **Reset size and position** on a test layout if needed.
 - [ ] **Fallback.** Outside a match, run `/ipeel compact`, then `/ipeel test AB`. Verify the practice label and a local call with no chat. Return with `/ipeel phone`. Confirm only one tactical interface is active. Compare call wording, minimap choice, bindings and history before and after logout on a migrated profile.
 - [ ] **Clock.** Check the 5, 10, 15 and 20 minute presets. Pause and resume a custom timer across `/reload`. Record two stopwatch laps. Set a local alarm for the next minute and power off the phone while leaving WoW running. Look for one dismissible alert and at most six sound pulses. Remove the test alarm. Compare Off, Soft and Full with the game sound settings unchanged. Record whether you used the public kit or private local effects.
-- [ ] **Add-ons.** Swipe left on Home or use **Settings > Add-on shortcuts**. Search for a missing add-on. With supported versions installed, check DBM and Details! settings, AtlasLoot left click, right click and Shift-click, then Wuber's Ride and Drive tabs. Confirm that no ride starts, original controls still work and unsupported or combat-blocked actions do nothing.
-- [ ] **Camera.** In a safe location, identify your game **Toggle UI** binding first. Cancel one countdown. Try Scenery and, if offered, Selfie while stationary with the camera behind you. Check the file in `_forever_/Screenshots` for a clean frame after zero. Check that the HUD and camera return. Compare the session log in Photos. If capture is unavailable, record that limit and use WoW's screenshot key. If the UI stays hidden, use **Toggle UI** and stop camera testing.
+- [ ] **Add-ons.** Swipe left on Home or use **Settings > Add-on shortcuts**. Verify a new page after each twelve discoverable shortcuts and keep the same dock. Check a missing shortcut against its original control. With supported versions installed, check DBM and Details! settings, AtlasLoot left click, right click and Shift-click, then Wuber's Ride and Drive tabs. Confirm that no ride starts, original controls still work and unsupported or combat-blocked actions do nothing.
+- [ ] **Camera.** In a safe location, identify your game **Toggle UI** binding first. Cancel one countdown. Try Scenery and, if offered, Selfie while stationary with the camera behind you. Check the file in `_forever_/Screenshots` for a clean frame after zero. Check that the HUD and camera return. Verify HUD hide and camera turn before the count, then a one-second hold after the request. Compare the session log with [local imports](BETA2.md#private-camera-roll) separately. If capture is unavailable, record that limit and use WoW's screenshot key. If the UI stays hidden, use **Toggle UI** and stop camera testing.
 
 ## Live battlegrounds
 
@@ -26,14 +30,14 @@ These are expected results to verify in game. Mark each case **pass**, **fail** 
 
 | Field | Check |
 | --- | --- |
-| Arathi Basin, 5 sites | Try **Call > INC > Blacksmith > 3**, then **Map > Blacksmith > INC > 3** on a separate suitable occasion. Expect the same wording once per action. Repeat at Farm. Try Back and Cancel before choosing the count. INC covers all five bases. Check the other orders against control. |
+| Arathi Basin, 5 sites | Try **Call > INC > Blacksmith > 3**, then **Map > Blacksmith > INC > 3** on a separate suitable occasion. Expect the same wording once per action. Repeat at Farm. Try the arrow and Cancel before choosing the count. INC covers all five bases. Check the other orders against control. |
 | Warsong Gulch, 17 sites | Use **Explore** to browse safely. A normal map pin or Places selection can report the enemy carrier directly. Check north and south from both factions. **Protect** asks for support. A flag at base or dropped should block the report. Unknown possession requires the same action again within three seconds. No action should target a player. |
 | Darkspear Islands, 5 sites | Check all four bases and Midfield. Allied possession offers **Hold the flag** and **Cap now**. Other known states offer **Take mid**. Unreadable possession should offer none. A change during a press must cancel it. |
 | Alterac Valley, 21 sites | Use **Places** to distinguish Stonehearth Graveyard and Bunker. Find both generals. Check the count selector reaches 40. Inspect the smallest layout for overlapping pins. |
 
 - [ ] Pan, zoom, change the map detail and browse illustrated landmarks. None of those gestures should send. Compare actual terrain, faction colors and unknown markers. Treat **Call here** and **Report EFC here** as tactical controls.
 - [ ] During confirmed preparation, check **Opening**. Unknown phase and a finished match must block sending. Ordinary tactical calls use instance chat. Only an eligible instance raid leader without a home group can issue Help or Opening as a raid warning. Heal and Dispel request SAY, including while docked. Check the optional **Team alerts** relay separately.
-- [ ] **Messages > Team** can send plain text with **Send** or Enter. Free text has no tactical relay. Calls, side keys and team text share two attempts per rolling five seconds. Check the limit offline to avoid spamming. Refused requests must never retry or fall back to a home group or guild.
+- [ ] **Messages > current field** can send plain text with **Send** or Enter. Free text has no tactical relay. Calls, side keys and team text share two attempts per rolling five seconds. Check the limit offline to avoid spamming. Refused requests must never retry or fall back to a home group or guild.
 - [ ] Compare actual queue waits, invitations, personal Regen and Berserking estimates, K.O.s, reputation and end scores with WoW. Leave the queue decision to the player. After leaving the field, open **PvP Stats > Open full PvP report**. Verify one row per completed match, even across reloads and consecutive games on the same map.
 
 ## Private messages and Match

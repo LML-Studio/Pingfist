@@ -428,6 +428,7 @@ local function recordResult()
     if result.saved then
         local old=result.saved.result
         local changed=ledger:Amend(result.saved,row,true)
+        if changed and P.Phone and P.Phone.TraceResult then P.Phone:TraceResult(result.saved) end
         if changed and P.Phone and P.Phone.active then P.Phone:FinalScore(result.saved) end
         if changed and old~=outcome and not result.careerOnly then
             local keys={[0]="losses","wins","draws"}
@@ -438,6 +439,7 @@ local function recordResult()
     end
     result.saved=ledger:Add(row,result.careerOnly)
     if not result.saved then return false end
+    if P.Phone and P.Phone.TraceResult then P.Phone:TraceResult(result.saved) end
     if P.Phone and P.Phone.active then P.Phone:FinalScore(result.saved) end
     if not result.careerOnly then
         local key = outcome==2 and "draws" or outcome==1 and "wins" or "losses"
@@ -815,6 +817,7 @@ local function beginResult(winner,seconds)
 end
 
 local function newMatch(code)
+    if P.Phone and P.Phone.TraceField then P.Phone:TraceField(code) end
     if P.Phone and P.Phone.root then P.Phone:NewField(code) end
     resetKills()
     P.practiceKills=0
@@ -929,6 +932,7 @@ local function dispatch(_, event, first, second)
                 P.Phone.life=0
                 if kills.due then kills.cold=true end
             end
+            if P.Phone and P.Phone.TraceEvent then P.Phone:TraceEvent("deaths") end
             session.deaths = session.deaths + 1
             dead, P.pressure = true, nil
             P:OnSignals()

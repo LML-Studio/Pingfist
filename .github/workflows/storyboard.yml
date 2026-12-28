@@ -23,8 +23,12 @@ jobs:
       - run: lua5.1 tests/phone.lua
       - run: lua5.1 tests/dial.lua
       - run: lua5.1 tests/social.lua
+      - run: lua5.1 tests/insights.lua
+      - run: lua5.1 tests/inbox.lua
       - run: lua5.1 tests/utilities.lua
       - run: python3 tests/migrate-profile.py
+      - run: python3 tests/read-field-check.py
+      - run: python3 tests/photos.py
       - run: python3 tools/kit.py
       - name: Enforce all thirteen alpha regressions
         run: |

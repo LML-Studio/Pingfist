@@ -2,7 +2,7 @@
 -- running while the game's UI is hidden. No CVar, saved view or zoom edits.
 local _, P = ...
 local F = P.Phone
-local worker, shot, countdown, recovery
+local worker, shot, countdown, recovery, overlay
 local roll, selfie = {}, false
 local INK = "172033"
 
@@ -107,6 +107,7 @@ end
 local function finish(message,saved)
     local s=shot
     if not s then return end
+    if overlay then overlay:Hide() end
     s.phase="restore"
     s.message=s.message or message
     if saved then s.saved=true end
@@ -145,8 +146,9 @@ local function watch()
         return
     end
     if s.phase=="requested" then
-        -- Return the HUD immediately after the capture frame, even if the
-        -- client never confirms a write. Events carry no filename or token.
+        -- Let the client finish drawing and saving before moving the view.
+        if now<s.releaseAt then return end
+        if s.saved then return finish("Screenshot saved.",true) end
         if not s.released and (not s.retry or now>=s.retry) then
             s.released=restore(s)
             s.retry=now+.5
@@ -156,7 +158,7 @@ local function watch()
     end
     if not current() or not F.root:IsShown() then return F:CancelCamera() end
     if s.phase=="count" then
-        if not shown() then return F:CancelCamera() end
+        if shown()~=false then return F:CancelCamera() end
         local n=math.max(0,math.ceil(s.at-now))
         if s.number~=n then
             s.number=n
@@ -167,17 +169,9 @@ local function watch()
         if n>0 or now-s.zero<.22 then return end
         local reason=blocked(s.selfie)
         if reason then return finish(reason) end
+        overlay:Hide()
         s.phase="blank"
-        s.hidden=true
-        local result,ok=read(s.visibility,false)
-        if not ok or result==false or shown()~=false then return finish("Could not hide the UI.") end
-        if s.selfie then
-            local moved,accepted=read(s.turn,180)
-            if not accepted or moved==false then return finish("Automatic turn unavailable.") end
-            s.turned=true
-        end
-        -- This OnUpdate completes with the UI hidden. The next frame may
-        -- request the shot only if that hidden state still belongs to us.
+        -- Leave one clean frame between the countdown and the capture.
         return
     end
     if s.phase=="blank" then
@@ -185,7 +179,7 @@ local function watch()
         local reason=blocked(s.selfie)
         if reason then return finish(reason) end
         s.stamp=read(date,"%H:%M:%S") or "This session"
-        s.phase,s.timeout="requested",now+2
+        s.phase,s.timeout,s.releaseAt="requested",now+3,now+1
         if countdown then countdown:SetText("") end
         local result,ok=read(Screenshot)
         if shot==s and (not ok or result==false) then finish("Screenshot request failed.") end
@@ -198,7 +192,11 @@ local function onEvent(_,event)
     if not shot then return end
     if event=="SCREENSHOT_SUCCEEDED" or event=="SCREENSHOT_FAILED" then
         if shot.phase~="requested" then return end
-        if event=="SCREENSHOT_SUCCEEDED" then finish("Screenshot saved.",true)
+        if shot.saved then return end
+        if event=="SCREENSHOT_SUCCEEDED" then
+            shot.saved=true
+            shot.message="Screenshot saved."
+            if GetTime()>=shot.releaseAt then finish(shot.message,true) end
         else finish("Screenshot failed.") end
     elseif event=="PLAYER_REGEN_ENABLED" then
         if shot.phase=="restore" then finish(shot.message) end
@@ -220,14 +218,42 @@ local function begin()
             pcall(worker.RegisterEvent,worker,event)
         end
     end
+    if not overlay then
+        overlay=CreateFrame("Frame")
+        overlay:Hide()
+        overlay:SetFrameStrata("DIALOG")
+        overlay:SetSize(230,134)
+        overlay:SetPoint("TOP",UIParent,"TOP",0,-42)
+        countdown=P.label(overlay,"",0,0,230,82,70,"ffffff")
+        countdown:SetShadowOffset(1,-2)
+        local cancel=CreateFrame("Button",nil,overlay)
+        P.at(cancel,53,88,124,40)
+        local bg=cancel:CreateTexture(nil,"BACKGROUND")
+        bg:SetAllPoints()
+        bg:SetTexture(F.path.."Row.tga")
+        bg:SetVertexColor(.08,.13,.21,.85)
+        P.label(cancel,"Cancel",0,0,124,40,18,"ffffff")
+        cancel:SetScript("OnClick",function() F:CancelCamera() end)
+    end
     local request={at=GetTime()+3,phase="count",number=3,selfie=selfie,turn=FlipCameraYaw,visibility=SetUIVisibility}
-    local armed=pcall(C_Timer.After,6,function()
+    local armed=pcall(C_Timer.After,8,function()
         if shot==request then finish("Capture timed out. Check Screenshots.") end
     end)
     if not armed then return F:Toast("Recovery timer unavailable.") end
     shot=request
     worker:SetScript("OnUpdate",guardedWatch)
-    F:Refresh()
+    request.hidden=true
+    local result,ok=read(request.visibility,false)
+    if not ok or result==false or shown()~=false then return finish("Could not hide the UI.") end
+    if selfie then
+        local moved,accepted=read(request.turn,180)
+        if not accepted or moved==false then return finish("Automatic turn unavailable.") end
+        request.turned=true
+    end
+    countdown:SetText("3")
+    overlay:Show()
+    F.captureOverlay=overlay
+    F.captureNumber=countdown
 end
 
 F:Register("camera",function(self)
@@ -240,7 +266,7 @@ F:Register("camera",function(self)
     if shot then
         local counting=shot.phase=="count"
         self:Text(25,108,326,30,shot.selfie and "SELFIE" or "SCENERY",18,self.dim,"CENTER")
-        countdown=self:Text(24,138,328,137,counting and tostring(shot.number) or "Saving",counting and 104 or 42,
+        self:Text(24,138,328,137,counting and tostring(shot.number) or "Saving",counting and 104 or 42,
             self.accent,"CENTER")
         self:Text(26,289,324,34,counting and "Hold still until the UI returns." or "Waiting for WoW",18,self.fg,"CENTER")
         if counting then
@@ -249,12 +275,11 @@ F:Register("camera",function(self)
         end
         return
     end
-    countdown=nil
     self:Icon("camera",148,103,80)
     self:Text(24,205,328,34,selfie and "Front view" or "Current view",26,self.fg,"CENTER")
     self:Text(25,252,326,25,selfie and "Start directly behind your character." or "Frame the scene with your mouse.",17,self.fg,"CENTER")
     self:Text(25,279,326,25,selfie and "The camera turns 180 degrees and back." or "Your camera stays where you put it.",16,self.dim,"CENTER")
-    self:Text(25,306,326,26,"The game UI hides for the shot.",16,self.dim,"CENTER")
+    self:Text(25,306,326,26,"The UI hides for the countdown.",16,self.dim,"CENTER")
     self:Button(18,372,164,44,"Scenery",function()
         selfie=false
         self:Refresh()
@@ -274,25 +299,82 @@ F:Register("camera",function(self)
     self:Button(18,558,340,46,"Photos",function() self:Open("photos") end)
 end)
 
+-- The client has no directory reader. A player may convert selected
+-- screenshots locally while WoW is closed. Original files stay untouched.
+local gallery=P.LocalPhotos or {}
+local offset,index,fill=0,1,false
+local function texture(i)
+    return P.media.."Local\\"..gallery[i].key..".tga"
+end
+local function crop(pic,ratio,target)
+    local w,h=math.min(1,target/ratio),math.min(1,ratio/target)
+    pic:SetTexCoord((1-w)/2,(1+w)/2,(1-h)/2,(1+h)/2)
+end
+F:Register("photo",function(self)
+    if not gallery[index] then return self:Open("photos") end
+    self:Title(index.." of "..#gallery,function() self:Open("photos") end)
+    local item=gallery[index]
+    local w,h=376,540
+    if not fill then
+        w=math.min(w,h*item.ratio)
+        h=w/item.ratio
+    end
+    self:Box(0,12,376,544,"050911")
+    local pic=self:Image((376-w)/2,14+(540-h)/2,w,h,texture(index))
+    if fill then crop(pic,item.ratio,376/540) end
+    local function step(d)
+        index=math.min(#gallery,math.max(1,index+d))
+        self:Refresh()
+    end
+    self:Swipe(self:Button(0,12,376,544,"",function() fill=not fill self:Refresh() end,false),function(dx,dy)
+        if -dy>55 and math.abs(dx)<-dy then self:Open("photos")
+        elseif math.abs(dx)>52 then step(dx>0 and -1 or 1) end
+    end)
+    self:Text(0,564,376,27,item.stamp,16,nil,"CENTER")
+    self:Button(5,605,98,44,"Previous",function() step(-1) end,false,self.accent)
+    self:Button(110,605,156,44,fill and "Fit image" or "Fill screen",function() fill=not fill self:Refresh() end)
+    self:Button(273,605,98,44,"Next",function() step(1) end,false,self.accent)
+end)
 F:Register("photos",function(self)
-    INK=self.db.theme=="Light" and "FFFFFF" or "172033"
     self:Title("Photos")
-    self:Icon("photos",155,77,66)
-    self:Text(18,154,340,34,"Screenshots",26,self.fg,"CENTER")
-    self:Text(10,193,356,24,"Open _forever_ / Screenshots on your PC.",16,self.dim,"CENTER")
-    self:Text(10,219,356,24,"WoW cannot display saved files here.",16,self.dim,"CENTER")
-    self:Text(20,266,336,24,"Recent captures this session",17,self.dim)
-    if #roll==0 then self:Text(18,367,340,35,"No captures yet",20,self.fg,"CENTER") end
+    self:Text(9,10,355,36,"Camera roll",25)
+    if #gallery>0 then
+        local function scroll(d)
+            offset=math.min(6*math.floor((#gallery-1)/6),math.max(0,offset+d*6))
+            self:Refresh()
+        end
+        for i=offset+1,math.min(offset+6,#gallery) do
+            local n=i-offset-1
+            local x,y=7+n%3*122,58+math.floor(n/3)*103
+            crop(self:Image(x,y,118,99,texture(i)),gallery[i].ratio,118/99)
+            local b=self:Button(x,y,118,99,"",function() index,fill=i,false self:Open("photo") end,false)
+            b:EnableMouseWheel(true)
+            b:SetScript("OnMouseWheel",function(_,d) scroll(d>0 and -1 or 1) end)
+            self:Swipe(b,function(dx,dy)
+                if math.abs(dy)>32 then scroll(dy>0 and 1 or -1)
+                elseif math.abs(dx)>38 then scroll(dx<0 and 1 or -1) end
+            end)
+        end
+        if #gallery>6 then
+            self:Button(12,264,89,31,"Previous",function() scroll(-1) end,false,self.accent)
+            self:Button(275,264,89,31,"Next",function() scroll(1) end,false,self.accent)
+        end
+        self:Text(109,264,158,31,(offset+1).." - "..math.min(offset+6,#gallery).." of "..#gallery,15,self.dim,"CENTER")
+    else
+        self:Icon("photos",156,83,64)
+        self:Text(10,158,356,31,"No imports yet",19,nil,"CENTER")
+        self:Text(11,191,354,67,"Your shots live in WoW's Screenshots folder. Import selected photos while the game is closed.",15,self.dim,"CENTER")
+    end
+    self:Text(10,300,360,25,"This session   /   Awaiting import",16,self.dim)
+    if #roll==0 then self:Text(10,366,354,35,"No new captures",18,self.fg,"CENTER") end
     for i,item in ipairs(roll) do
-        local y=299+(i-1)*40
-        self:Box(18,y,340,36,self.card)
-        self:Text(31,y,147,36,item.mode,18)
-        self:Text(191,y,154,36,item.stamp,17,self.dim,"RIGHT")
+        local y=329+(i-1)*37
+        self:Box(9,y,358,34,self.card)
+        self:Text(22,y,150,34,item.mode,17)
+        self:Text(192,y,155,34,item.stamp,16,self.dim,"RIGHT")
     end
-    if self.apps.album then
-        self:Button(18,555,166,51,"Partner album",function() self:Open("album") end)
-        self:Button(192,555,166,51,"Open Camera",function() self:Open("camera") end,self.accent,INK,18)
-        return
-    end
-    self:Button(18,560,340,48,"Open Camera",function() self:Open("camera") end,self.accent,INK,18)
+    self:Button(9,572,172,55,"Partner album",function()
+        if self.apps.album then self:Open("album") end
+    end)
+    self:Button(193,572,174,55,"Open Camera",function() self:Open("camera") end,self.accent,INK,18)
 end)

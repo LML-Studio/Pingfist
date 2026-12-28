@@ -2,11 +2,13 @@
 
 [Run the native phone checklist](https://github.com/LML-Studio/iPeel/blob/main/docs/PLAYTEST.md) · Separate solo checks, native queue observations, consenting team tests and unresolved implementation work.
 
-**Forever 0.9.0-beta.1** · Begin with [the private exercise](First-Call.md). Keep earlier [regression checks](https://github.com/LML-Studio/iPeel/blob/main/docs/qa.md) separate from phone acceptance. A live call, direct profile offer, whisper or invitation can reach other players. Arrange a consenting group and use a test guild for discovery.
+**Forever 0.9.0-beta.2** · Begin with [the private exercise](First-Call.md). Keep earlier [regression checks](https://github.com/LML-Studio/iPeel/blob/main/docs/qa.md) separate from phone acceptance. A live call, direct profile offer, whisper or invitation can reach other players. Arrange a consenting group and use a test guild for discovery.
 
 [Current review register](https://github.com/LML-Studio/iPeel/issues/53) · Attach evidence to the linked open review. A reproduced failure deserves its own report. Global issue count and field evidence remain separate requirements.
 
 ## Native phone checks
+
+For a single live field, start with [this short checklist](https://github.com/LML-Studio/iPeel/blob/main/docs/BETA2.md#one-match-in-forever). A fresh recording is optional and off by default. Record previous alarm and stopwatch observations as beta 1 evidence only.
 
 1. Verify the clean install and a separate migrated profile. Recover through the launcher, Settings, slash command and optional binding. Check dock, wake, power off, reduced motion, compact fallback and return to phone.
 2. In eligible live fields, compare Call and Map in separate appropriate situations. Verify receipt with a consenting player. Try cancellation, a phase transition, an objective change and a blocked request. A roster change must never redirect a send.

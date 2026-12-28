@@ -18,6 +18,7 @@
 | `/ipeel messages` | Open the phone inbox. In compact mode this opens the template editor. |
 | `/ipeel match` or `/ipeel contacts` | Browse the corresponding phone app |
 | `/ipeel stats` | Open [PvP Stats](Queue.md) |
+| `/ipeel fieldcheck` | Arm, stop or read one optional local match check in phone mode |
 | `/ipeel coverage` | Inspect personal K.O. counters privately |
 | `/ipeel config` | Open settings |
 | `/ipeel unlock` or `/ipeel lock` | Move the interface or restore tactical input |
@@ -41,6 +42,8 @@ Two tactical attempts share a rolling five-second budget. A request spends a cha
 Team alerts use the optional `Pingfist1` logged add-on relay. Both players need an eligible group, phase, interface state and compatible settings. The relay can include custom wording. Check ordinary chat and the recipient's alert separately. Practice, Heal and Dispel stay outside this relay.
 
 ## Match and Contacts
+
+Open Contacts even while Match is hidden. Each readable roster can load separately. Discovery and live actions still need enough information to verify the intended character and destination. See the capability label in Field check if something is missing.
 
 **Discovery begins hidden each login.** Edit **My profile** and save your short PvP note. **Turn on Match** shares your character name, class, level, field preference, group status and note through logged add-on messages with your guild and current group, including battleground allies. Others listening to the prefix can read these profiles. Avoid private information. Profiles refresh every 40 seconds while enabled and can remain visible remotely for 95 seconds.
 

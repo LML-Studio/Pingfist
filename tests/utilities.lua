@@ -31,8 +31,11 @@ function P:EditKO() end
 F:Register("home",function() end)
 function F:UpdateHome() end
 load("Clock")
+load("Home")
+P.LocalPhotos={{key="abc",stamp="Monday",ratio=2},{key="xyz",stamp="Tuesday",ratio=.8}}
 load("Camera")
 load("Launchers")
+load("FieldCheck")
 F:Start()
 
 local function widget(kind,text)
@@ -66,6 +69,15 @@ end
 F:Open("clock")
 local cfg=F.db.clock
 assert(cfg.period==300 and #cfg.alarms==0)
+local staleInput=F.pool.EditBox[1]
+local staleHandler=staleInput:GetScript("OnEnterPressed")
+F:Home()
+staleInput:SetText("23:00")
+staleHandler(staleInput)
+assert(not cfg.due and cfg.period==300,"hidden timer edit")
+F:Open("clock")
+staleHandler(staleInput)
+assert(not cfg.due,"reused timer edit")
 for _,n in ipairs({5,10,15,20}) do
     tap(n.." min")
     assert(cfg.period==60*n)
@@ -162,22 +174,23 @@ function Screenshot()
 end
 local function prepare()
     tap("Take photo   /   3s")
-    checkText("3")
-    for i=2,0,-1 do advance(1) checkText(tostring(i)) end
-    assert(UIParent:IsShown(),"wait for zero to leave screen")
+    assert(not UIParent:IsShown() and F.captureOverlay:IsVisible() and F.captureNumber:GetText()=="3")
+    for i=2,0,-1 do advance(1) assert(F.captureNumber:GetText()==tostring(i)) end
+    assert(not UIParent:IsShown(),"UI must stay hidden")
     local before=count
     advance(.24)
     assert(not UIParent:IsShown() and count==before,"clean rendered frame required")
 end
 F:Open("camera")
 tap("Take photo   /   3s")
-tap("Cancel")
+assert(not UIParent:IsShown())
+F:CancelCamera()
 advance(4)
-assert(count==0 and blank==0)
+assert(count==0 and blank==1 and UIParent:IsShown())
 P.invited=true
 tap("Take photo   /   3s")
 advance(4)
-assert(blank==0)
+assert(blank==1)
 P.invited=nil
 tap("Selfie")
 prepare()
@@ -185,11 +198,22 @@ assert(turn==180)
 advance(.02)
 assert(count==1)
 advance(.02)
+assert(turn==180 and not UIParent:IsShown())
+fire("SCREENSHOT_SUCCEEDED")
+fire("SCREENSHOT_SUCCEEDED")
+advance(.86)
+assert(turn==180 and not UIParent:IsShown())
+advance(.14)
 assert(turn==0 and UIParent:IsShown())
-fire("SCREENSHOT_SUCCEEDED")
-fire("SCREENSHOT_SUCCEEDED")
 tap("Photos")
 checkText("Selfie")
+ui.press(F.pool.Button[1])
+assert(F.app=="photo" and F.pool.Image[1].file:match("abc.tga"))
+F.pool.Button[1].swipe(-80,0)
+assert(F.pool.Image[1].file:match("xyz.tga"))
+tap("Fill screen")
+tap("Fit image")
+F:Back()
 tap("Open Camera")
 raiseError=true
 prepare()
@@ -246,7 +270,7 @@ function SetUIVisibility(show)
 end
 prepare()
 advance(.02)
-advance(.02)
+advance(1.1)
 assert(UIParent:IsShown() and turn==0 and count==5,"restore fallback")
 fire("SCREENSHOT_SUCCEEDED")
 SetUIVisibility=toggle
@@ -254,6 +278,7 @@ for i=1,6 do
     prepare()
     advance(.02)
     fire("SCREENSHOT_SUCCEEDED")
+    advance(1.01)
 end
 tap("Photos")
 local confirmed=0
@@ -319,10 +344,7 @@ ctrl=false
 loaded["DBM-Core"]=false
 ui.press(tile("DBM"))
 assert(#calls==7,"combat, unsupported and late unload")
-enter("details")
-checkText("Details!")
-checkText("Not loaded")
-ui.press(tile("Details!"))
+assert(not widget("Text","Details!") and not widget("Button","Find") and not F.bar:IsShown())
 assert(#calls==7)
 local meter={}
 loaded.Details=true
@@ -334,7 +356,26 @@ assert(calls[8]=="details")
 Details.OpenOptionsWindow=nil
 ui.press(tile("Details!"))
 assert(#calls==8 and F.toast.caption:GetText():find("could not open"))
-tap("X")
+local names={}
+for i=1,25 do
+    local name="Owner"..(100+i)
+    names[i]=name
+    loaded[name]=true
+end
+LibStub={GetLibrary=function() return {GetButtonList=function() return names end} end}
+F:Refresh()
+assert(F.addonPages==3)
+local function desktop()
+    for _,key in ipairs({"Call","Map","Messages","Camera"}) do checkText(key) end
+    assert(not F.bar:IsShown() and not widget("Button","X"))
+end
+desktop()
+tile("Wuber").swipe(-99,1)
+desktop()
+tile("Owner109").swipe(-99,1)
+desktop()
+tile("Owner125").swipe(99,1)
+tile("Owner109").swipe(99,1)
 tile("Wuber").swipe(99,1)
 assert(F.app=="home" and #ui.sends==0)
 print("iPeel utilities passed in Lua 5.1: clock, alarms, capture recovery and launchers")

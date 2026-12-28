@@ -102,9 +102,9 @@ const kudos=(()=>{
   lastFrom=draw(names,pool,lastFrom)||'Team';
   lastLine=draw(lines,phrases,lastLine);
   const m={from:lastFrom,line:lastLine,time:Date.now(),ko};
-  history.push(m);
+  history.push(m);if(history.length>20)history.shift();
   if(el('koThread'))paint();
-  if(el('openCheers'))el('openCheers').textContent='K.O. texts · '+history.length;
+  if(el('openCheers'))thread();
   if(mode==='off')return;
   pending.push(m);
   if(!timer)display();
@@ -118,7 +118,7 @@ const kudos=(()=>{
  }
  function open(){
   hide();
-  el('page').innerHTML='<div class="thread"><div class="threadName"><button id="returnTeam">'+symbol('back',16)+' Team</button> K.O. texts</div><div class="simHint">Simulated teammates · Only you see these</div><div id="koThread" role="log" tabindex="0"></div></div>';
+  el('page').innerHTML='<div class="thread"><div class="threadName"><button id="returnTeam">'+symbol('back',16)+' Messages</button> Announcer</div><div class="simHint">Simulated teammates · Only you see these</div><div id="koThread" role="log" tabindex="0"></div></div>';
   el('returnTeam').onclick=()=>{thread();el('openCheers').focus({preventScroll:true})};
   paint();el('returnTeam').focus({preventScroll:true});
  }
@@ -128,5 +128,5 @@ const kudos=(()=>{
   card.onclick=()=>{if(mode==='open'){if(app!=='messages')openApp('messages');open()}};
   el('glass').append(card);
  }
- return {init,start,gain,hide,open,count:()=>history.length};
+ return {init,start,gain,hide,open,latest:()=>history.at(-1),count:()=>history.length};
 })();

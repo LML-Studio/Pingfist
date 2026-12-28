@@ -7,6 +7,7 @@ function dialView({map,names,short,owners,team,hasFlag,spot,send,close}) {
  screen.className='dialApp';
  screen.setAttribute('aria-label','Team calls');
  const field=['Warsong Gulch','Arathi Basin','Darkspear Islands','Alterac Valley'][map];
+ screen.field=field;
  const ownerName={A:'Alliance',H:'Horde',N:'Neutral',C:'Contested'};
  const source=Number.isInteger(spot)?spot:null;
  const limit=map===3?40:15;
@@ -33,7 +34,6 @@ function dialView({map,names,short,owners,team,hasFlag,spot,send,close}) {
   'Take Mid':'M4 21V4c5-4 11 3 16 0v10c-5 3-11-4-16 0',
   'Cap Now':'M4 21V4h16l-4 5 4 5H4M8 9l2 2 3-4',
   sent:'M3 11 21 3l-8 18-2-8zM11 13 21 3',
-  back:'m15 5-7 7 7 7',
   next:'m9 5 7 7-7 7'
  };
  const icon=(key,size=24)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="${drawing[key==='protect'?'Defend':key]}"/></svg>`;
@@ -60,21 +60,20 @@ function dialView({map,names,short,owners,team,hasFlag,spot,send,close}) {
  const control=i=>map===2&&i===4?(hasFlag?'Allied carrier':'No allied carrier'):ownerName[owners[i]];
  const marker=i=>`<span aria-hidden="true" class="dcMark dc${owners[i]}">${owners[i]==='C'?'!':owners[i]}</span>`;
  function top(title,tip) {
-  return `<div class="dcNav">${action===null?'<span></span>':'<button data-back aria-label="Back">'+icon('back',17)+'Back</button>'}
-   <span>${field}</span><button data-cancel>Cancel</button></div>
+  return `<div class="dcNav"><span>Speed dial</span><button data-cancel>Cancel</button></div>
    <div class="dcIntro" aria-live="polite"><h2>${title}</h2><div>${tip}</div></div>`;
  }
  function menu() {
   const contextual=source!==null;
   const keys=actions.filter(k=>contextual?eligible(k,source):direct(k)||places(k).length);
   const tip=contextual?`${map===2&&source===4?'':marker(source)}${control(source)} · Available calls`:
-   map===0?'Support your carrier or report the enemy.':map===2?(hasFlag?'Your team holds the flag.':'Your team does not hold the flag.'):'Available calls depend on control.';
+   map===0?'Support your carrier or report the enemy.':map===2?(hasFlag?'Your team holds the flag.':'Your team does not hold the flag.'):'Choose an order, then a location.';
   const rows=keys.map(key=>{
    const now=direct(key)||(contextual&&key!=='INC');
    const title=labels[key][0],sub=labels[key][contextual?2:1];
-   return `<button class="dcAction" data-action="${key}" aria-label="${title}. ${sub}. ${now?'Send now':key==='INC'&&contextual?'Pick a count':'Choose a location'}">
-    <span class="dcIcon">${icon(key,26)}</span><span class="dcText"><b>${title}</b><small>${sub}</small></span>
-    <span class="dcStep ${now?'dcSend':''}">${icon(now?'sent':'next',19)}</span></button>`;
+   const tip=sub+' · '+(now?'Tap to call':key==='INC'&&contextual?'Pick a count':'Choose a location');
+   return `<button class="dcAction" data-action="${key}" aria-label="${title}. ${sub}. ${now?'Send now':key==='INC'&&contextual?'Pick a count':'Choose a location'}" title="${tip}">
+    <span class="dcIcon">${icon(key,40)}</span><b>${title}</b></button>`;
   });
   return top(contextual?here():'Team calls',tip)+`<div class="dcCards dcN${rows.length}">${rows.join('')}</div>`;
  }
@@ -105,12 +104,13 @@ function dialView({map,names,short,owners,team,hasFlag,spot,send,close}) {
   screen.innerHTML=phase()==='actions'?menu():phase()==='locations'?choices():numbers();
   if(focus)screen.querySelector(focus)?.focus({preventScroll:true});
  }
- function cancel() {
+ function cancel(home=false) {
   finished=true;
-  close();
+  close(home);
  }
  function back() {
-  if(action===null)return cancel();
+  if(finished)return;
+  if(source!==null||action===null)return cancel(true);
   if(location!==null&&source===null) {
    const previous=location;
    location=null;
@@ -131,7 +131,6 @@ function dialView({map,names,short,owners,team,hasFlag,spot,send,close}) {
   if(finished||!button||!screen.contains(button))return;
   const step=button.dataset;
   if('cancel' in step)return cancel();
-  if('back' in step)return back();
   if('action' in step&&phase()==='actions') {
    const key=step.action;
    if(!actions.includes(key)||source!==null&&!eligible(key,source))return;
@@ -183,6 +182,7 @@ function dialView({map,names,short,owners,team,hasFlag,spot,send,close}) {
   event.stopPropagation();
   next?.focus({preventScroll:true});
  });
+ screen.goBack=back;
  render();
  return screen;
 }

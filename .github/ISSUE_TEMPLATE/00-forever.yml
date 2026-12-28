@@ -5,12 +5,12 @@ labels: [bug, forever]
 body:
   - type: markdown
     attributes:
-      value: Check the [field checklist](https://github.com/LML-Studio/iPeel/blob/main/docs/qa.md) first. Never include account data, character names, chat logs, private recordings or saved profiles. Use the private security form for sensitive issues.
+      value: Check the [field checklist](https://github.com/LML-Studio/iPeel/blob/main/docs/PLAYTEST.md) first. Never include account data, character names, chat logs, private recordings, personal screenshots or saved profiles. Use the private security form for sensitive issues.
   - type: input
     id: build
     attributes:
       label: Add-on revision and Forever build
-      placeholder: 0.9.0-beta.1 · Forever 1.60.1 · exact build · locale
+      placeholder: 0.9.0-beta.2 · Forever 1.60.1 · exact build · locale
     validations:
       required: true
   - type: dropdown

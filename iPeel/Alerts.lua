@@ -34,6 +34,18 @@ local function teammate(sender)
     local size,raid=read(GetNumGroupMembers,cat),read(IsInRaid,cat)
     if type(raid)~="boolean" or type(size)~="number" or size<2 or size>40 or size%1~=0 then return end
     local home=read(GetNormalizedRealmName)
+    if type(home)~="string" or home=="" then home=read(GetRealmName) end
+    local social=P.Phone and P.Phone.social
+    local surnames=social and social.addresses()
+    local function address(unit)
+        if surnames then
+            -- On Forever the second unmodified name is a surname. The
+            -- client helper builds the address and rejects foreign units.
+            if type(home)~="string" or home=="" then return end
+            return social.unitName(unit,home),home
+        end
+        return read(UnitFullName,unit)
+    end
     local function key(name,realm)
         if type(name)~="string" or name=="" then return end
         if realm==nil or realm=="" then realm=home end
@@ -43,14 +55,15 @@ local function teammate(sender)
     end
     local name,realm=sender:match("^([^%-]+)%-(.+)$")
     local who=key(name or sender,realm)
-    local me=key(read(UnitFullName,"player"))
+    local me=key(address("player"))
     if not me or not who or who==me then return end
     local stem=raid and "raid" or "party"
     for i=1,raid and size or math.min(size-1,4) do
         local token=stem..i
-        local short,world=read(UnitFullName,token)
+        local short,world=address(token)
         if key(short,world)==who and validText(short) then
             if C_FriendList and C_FriendList.IsIgnored and read(C_FriendList.IsIgnored,token)~=false then return end
+            if C_FriendList and C_FriendList.IsOnIgnoredList and read(C_FriendList.IsOnIgnoredList,sender)~=false then return end
             return who,short
         end
     end

@@ -2,7 +2,7 @@
 -- Discovery is read-only. Only explicitly supported integrations can run.
 local _,P=...
 local F=P.Phone
-local page,query,selected=1,"",nil
+local page,selected=1,nil
 local function readable(value)
     return not (issecretvalue and issecretvalue(value)) and
         (not canaccessvalue or canaccessvalue(value)) and
@@ -76,7 +76,7 @@ local function launch(item,action,button,key)
     return false
 end
 -- The item list is deliberately independent of the browser's sample catalog.
--- If an owner isn't installed, a search can still explain why it is missing.
+-- Never pad a page with missing add-ons.
 local catalog={
     {owner="Wuber",name="Wuber",main="Ride",right="Drive",choose=true},
     {owner="DBM-Core",name="DBM",main="Settings",alias="Deadly Boss Mods"},
@@ -106,19 +106,13 @@ local function texture(owner)
 end
 local function list()
     local out,seen={}, {ipeel=true,pingfist=true}
-    local search=query:lower()
-    local function include(item)
-        if search=="" or item.name:lower():find(search,1,true) or item.owner:lower():find(search,1,true)
-            or item.alias and item.alias:lower():find(search,1,true) then
-            out[#out+1]=item
-        end
-    end
+    local function include(item) out[#out+1]=item end
     for _,item in ipairs(catalog) do
         seen[slug(item.owner)]=true
         seen[slug(item.name)]=true
         if item.alias then seen[slug(item.alias)]=true end
         if item.broker then seen[slug(item.broker)]=true end
-        if loaded(item.owner) or search~="" then include(item) end
+        if loaded(item.owner) then include(item) end
     end
     -- Other owners are visible for discovery only. Never take an action,
     -- icon path, tooltip script or slash text from an unknown broker.
@@ -143,15 +137,24 @@ local function list()
     return out
 end
 
-local function swipe(dx,dy)
-    if dx>55 and dx>math.abs(dy) then
-        selected=nil
-        F:Home()
+local function navigate(n)
+    if n<1 then page=1 F:Home() return end
+    if n>(F.addonPages or 1) then return end
+    local dir=n>page and 1 or -1
+    page=n
+    F:Refresh()
+    if not P.db.reduce then
+        F.slide,F.fade=dir,GetTime()
+        F:Animate()
     end
 end
+local function swipe(dx,dy)
+    if math.abs(dx)>50 and math.abs(dx)>math.abs(dy) then navigate(page+(dx>0 and -1 or 1)) end
+end
+F.launchSwipe=swipe
 local function close()
     selected=nil
-    F:Refresh()
+    F:Open("launchers")
 end
 local function safeGesture()
     local lock,_,known=read(InCombatLockdown)
@@ -174,7 +177,7 @@ local function handoff(item,button,key,choice)
     if not action then return F:Toast("This gesture is unavailable.") end
     if item.choose and not choice and key=="LeftButton" then
         selected=item
-        return F:Refresh()
+        return F:Open("wuber")
     end
     local result,_,ok=read(launch,item,action,button,key)
     if not ok or result==false then return F:Toast(item.name.." could not open that view.") end
@@ -192,7 +195,7 @@ local function icon(item,x,y,size)
 end
 local function wuber(self)
     local item=selected
-    selected=nil
+    if not item then return self:Home() end
     self:Title("Wuber",close)
     icon(item,139,84,98)
     self:Text(16,210,344,40,"Open Wuber",27,self.fg,"CENTER")
@@ -201,7 +204,7 @@ local function wuber(self)
         local b=self:Button(21+(i-1)*171,332,163,56,label,function(b,key)
             handoff(item,b,key,label)
         end,self.card,self.accent,21)
-        self:Swipe(b,swipe)
+        self:Swipe(b,function(dx,dy) if dx>55 and dx>math.abs(dy) then close() end end)
     end
     self:Text(21,415,334,52,"No ride or driver service starts here.",16,self.dim,"CENTER")
     self:Button(50,535,276,48,"Back to add-ons",close)
@@ -212,46 +215,41 @@ local function gestureHint(item)
     if item.shift then hint=hint.."   /   Shift click "..item.shift end
     return hint
 end
+F:Register("wuber",wuber)
 F:Register("launchers",function(self)
-    if selected then return wuber(self) end
-    self:Title("Add-ons")
-    local function search(value)
-        query=value:gsub("[%c|]",""):match("^%s*(.-)%s*$")
-        page=1
-        self:Refresh()
-    end
-    local input=self:Input(15,13,221,41,query,48,search,"Find an add-on")
-    self:Button(242,13,70,41,"Find",function() search(input:GetText()) end)
-    self:Button(318,13,44,41,"X",function() search("") end)
+    if self.firstPage then page=1 self.firstPage=nil end
     local items=list()
     local pages=math.max(1,math.ceil(#items/12))
     page=math.min(pages,page)
-    local rest="Swipe right for Home"
-    local detail=self:Text(8,531,360,42,rest,14,self.dim,"CENTER")
-    if #items==0 then
-        self:Text(16,215,344,64,query=="" and "No supported add-ons loaded." or "No matching add-ons.",20,self.fg,"CENTER")
-        self:Text(16,285,344,48,"Try the original minimap button.",16,self.dim,"CENTER")
-    end
+    self.addonPages=pages
+    self:Text(14,34,348,41,"Add-ons",29,"ffffff")
+    self:Text(14,78,348,27,#items>0 and (#items.." installed shortcuts") or "No add-on shortcuts found",16,"e0eaff")
     for i=1,12 do
         local item=items[(page-1)*12+i]
         if not item then break end
-        local x,y=9+((i-1)%3)*120,70+math.floor((i-1)/3)*114
-        local available=loaded(item.owner)
-        local name=#item.name>14 and item.name:sub(1,12)..".." or item.name
-        icon(item,x+28,y,62)
-        self:Text(x,y+64,116,24,name,15,self.fg,"CENTER")
-        self:Text(x,y+86,116,20,not available and "Not loaded" or item.choose and "Ride / Drive" or
-            item.main or "Original only",13,self.dim,"CENTER")
-        local b=self:Button(x,y,116,107,"",function(button,key)
+        local x,y=4+((i-1)%4)*92,146+math.floor((i-1)/4)*135
+        local name=#item.name>12 and item.name:sub(1,10)..".." or item.name
+        icon(item,x+16,y,59)
+        local caption=self:Text(x,y+64,91,40,name,14,"ffffff","CENTER")
+        if P.Fit then P.Fit(caption,name,true) end
+        local b=self:Button(x,y,91,107,"",function(button,key)
             handoff(item,button,key)
         end,false)
         b:RegisterForClicks("LeftButtonUp","RightButtonUp")
         self:Swipe(b,swipe)
-        b:SetScript("OnEnter",function() detail:SetText(available and gestureHint(item) or "Not loaded") end)
-        b:SetScript("OnLeave",function() detail:SetText(rest) end)
+        b:SetScript("OnEnter",function(s)
+            if GameTooltip then
+                GameTooltip:SetOwner(s,"ANCHOR_TOP")
+                GameTooltip:SetText(item.name.."   /   "..gestureHint(item),1,1,1)
+                GameTooltip:Show()
+            end
+        end)
+        b:SetScript("OnLeave",function(s)
+            if GameTooltip and GameTooltip:IsOwned(s) then GameTooltip:Hide() end
+        end)
     end
-    if page>1 then self:Button(15,578,94,40,"Previous",function() page=page-1 self:Refresh() end) end
-    local home=self:Button(115,578,146,40,"Home   /   "..page.." of "..pages,function() self:Home() end)
-    self:Swipe(home,swipe)
-    if page<pages then self:Button(267,578,94,40,"Next",function() page=page+1 self:Refresh() end) end
+    self:DesktopDock(page+1,pages+1,swipe,function()
+        navigate(page==pages and 0 or page+1)
+    end)
 end)
+F:Init(function(self) self.addonPages=math.max(1,math.ceil(#list()/12)) end)

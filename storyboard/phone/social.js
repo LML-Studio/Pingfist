@@ -99,7 +99,7 @@ const socialView = (() => {
   const letters={},pending={};
   for(const player of roster.filter(eligible)){
    const list=o.letters?.[player.id],until=o.pending?.[player.id];
-   if(Array.isArray(list))letters[player.id]=list.slice(-24).map(t=>clean(t,128)).filter(readable);
+   if(Array.isArray(list))letters[player.id]=list.slice(-20).map(t=>clean(t,128)).filter(readable);
    if(!player.reason&&player.online&&Number.isSafeInteger(until)&&until>Date.now()&&until<=Date.now()+60000)pending[player.id]=until;
   }
   return {visible:o.visible===true,bio:clean(o.bio),likes,passes,matches,friends,pending,letters};
@@ -130,7 +130,7 @@ const socialView = (() => {
    snapshot=next;localOnly=false;
   }catch{localOnly=true}
  }
- function socialView({app,region='NA',realm='PvP',group=1,capacity=5}={}){
+ function socialView({app,region='NA',realm='PvP',group=1,capacity=5,conversationId}={}){
   const contacts=app==='contacts',district=region+'.'+realm;
   const data=db.realms[district],root=document.createElement('section');
   if(!data){root.textContent='Choose a region and realm type.';return root}
@@ -177,6 +177,11 @@ const socialView = (() => {
   };
   const go=tab=>{ui.tab=tab;ui.info='';ui.query='';ui.friends=false};
   const viewPlayer=p=>{ui.person=p.id;ui.returnTo=ui.tab==='mutual'?'matches':ui.tab;ui.tab='chat';ui.info=''};
+  const requested=byId.get(conversationId);
+  if(contacts&&requested&&recent(requested)&&data.letters[requested.id]?.length){
+   ui.tab=requested.source;
+   viewPlayer(requested);
+  }
   const press=(txt,active)=>'<span class="soSeg'+(active?' selected':'')+'">'+txt+'</span>';
   const tabName={discover:'Discover',matches:'Matches',profile:'My profile'};
   function tabs(){
@@ -273,7 +278,9 @@ const socialView = (() => {
    function send(text){
     const line=clean(text,128);
     if(!readable(line)){ui.info='Type a message first.';return}
-    data.letters[p.id]=(data.letters[p.id]||[]).slice(-23).concat(line);
+    const messages=(data.letters[p.id]||[]).slice(-19).concat(line);
+    delete data.letters[p.id];
+    data.letters[p.id]=messages;
     if(text===ui.drafts[p.id])ui.drafts[p.id]='';
     ui.tab='chat';ui.info='Message saved in this demo.';save();
    }
@@ -393,5 +400,13 @@ const socialView = (() => {
   render();
   return root;
  }
+ socialView.recent=(region,realm)=>{
+  const data=db.realms[region+'.'+realm];
+  if(!data)return [];
+  return Object.entries(data.letters).reverse().filter(([id,lines])=>byId.has(id)&&lines.length).map(([id,lines])=>{
+   const p=byId.get(id);
+   return {id,name:p.name,source:labels[p.source],line:lines.at(-1)};
+  });
+ };
  return socialView;
 })();

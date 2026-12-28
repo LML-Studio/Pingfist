@@ -160,6 +160,7 @@ function P:GetStats(code)
 end
 function Ledger:ResetSession()
     self.session={stats=newTotals(),rows={}}
+    self.revision=(self.revision or 0)+1
     self.db.ledger.checkpoint=nil
     self.beforeSession=nil
     if self.player and self.player.ResetObservedSession then self.player:ResetObservedSession() end
@@ -206,6 +207,7 @@ function P:InitSessionCheckpoint()
         if reload~=true or initial==true or type(previous)~="table" or previous.schema~=2
             or #data.session.rows>0 then return end
         data.session=checkpoint(previous)
+        data.revision=(data.revision or 0)+1
         data.beforeSession=nil
         if self.lobby and self.lobby.data==data and self.lobby:IsShown() then self:DrawReport() end
     end)
@@ -222,6 +224,7 @@ end
 local function commit(self,r)
     recalculate(self.db.stats[r.code],self.before,r)
     if self.beforeSession then recalculate(self.session.stats[r.code],self.beforeSession,r) end
+    self.revision=(self.revision or 0)+1
 end
 function Ledger:Add(data,careerOnly)
     local r = rowOf(data)
@@ -379,6 +382,65 @@ function Ledger:RankSample(code,bonus)
     end
     return averages(s)
 end
+
+-- The phone estimates the next rank from this session only. A filtered
+-- slice must keep each field's current bonus status (including unknown).
+-- Keep partially scored results in the win rate, but never convert a
+-- missing rank delta to zero. Draws take the loss branch.
+function Ledger:SessionPlan(rank,code,bonus)
+    bonus=bonus or {}
+    local s=sample()
+    s.won,s.lost,s.filtered=0,0,0
+    local timed,seconds=0,0
+    for _,r in ipairs(self.session.rows) do
+        if not code or code==r.code then
+            if r.rpBonus==bonus[r.code] then
+                s.played=s.played+1
+                if r.result==1 then s.won=s.won+1 else s.lost=s.lost+1 end
+                if r.rp then
+                    measure(s,r.result,r.rp)
+                    if r.seconds then timed,seconds=timed+1,seconds+r.seconds end
+                end
+            else
+                s.filtered=s.filtered+1
+            end
+        end
+    end
+    averages(s)
+    s.rate=ratio(s.won,s.played)
+    if not rank then s.state="unknown" return s end
+    if rank.maxed then s.state="max" return s end
+    local left=rank.remaining
+    if rank.capped or rank.weekLeft and left and rank.weekLeft<left then
+        s.state="capped" return s
+    end
+    if not count(left) or left==0 then s.state="pending" return s end
+    s.allWins=estimate(left,s.sumV,s.w)
+    s.allLosses=estimate(left,s.sumD,s.l)
+    if s.played==0 then s.state="empty" return s end
+    if s.won>0 and not s.gainV or s.lost>0 and not s.gainD then
+        s.state="missing" return s
+    end
+    -- Compute in integer sample units to avoid under-counting at an exact
+    -- threshold. The rounded win/loss split has to reach the target too.
+    local w,l=math.max(s.w,1),math.max(s.l,1)
+    local win,loss,target=s.sumV*l,s.sumD*w,left*w*l
+    local pace=s.won*win+s.lost*loss
+    if pace==0 then s.state="flat" return s end
+    local first=math.ceil(target*s.played/pace)
+    for total=first,first+s.played do
+        local wins=math.floor((total*s.won+s.played*.5)/s.played)
+        if wins*win+(total-wins)*loss>=target then
+            s.matches,s.wins,s.losses=total,wins,total-wins
+            if timed>0 then s.playTime=math.ceil(seconds*total/timed) end
+            s.state="measured"
+            return s
+        end
+    end
+    s.state="pending"
+    return s
+end
+
 function Ledger:Rep(code)
     local src = self.standing[code]
     if self.player then src = self.player:GetReputation(code) end

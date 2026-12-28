@@ -97,6 +97,15 @@ async function run(browser,build){
  await tap('cancel');
  assert.deepEqual(Object.keys((await current()).pending),['p0']);
 
+ // Only a direct message started in this sample region may appear in Messages.
+ await home();
+ await page.locator('#dock [data-app=messages]').tap();
+ const contact=page.locator('#contact-p0');
+ assert.ok((await contact.textContent()).includes(reply));
+ assert.equal(await contact.locator('i').count(),1,'Rendered as plain text');
+ await contact.tap();
+ assert.equal(await screen.locator('.soSent').last().textContent(),reply);
+ await home();
  // A full party can still discover and message people for a future match.
  await page.selectOption('#group','5');
  await open('match');

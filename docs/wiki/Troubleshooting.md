@@ -13,10 +13,11 @@
 | Carrier report asks again | Recheck possession. A drop or return blocks the report. [Field notes](Battlegrounds.md) |
 | No nearby meter | Only the [compact fallback](Nearby-Pressure.md) samples it. |
 | Missing K.O. or pickup clock | Compare your scoreboard row and `/ipeel coverage`. Pickup estimates require a new readable personal gain. [Home and K.O.s](Arcade-and-Layout.md) |
+| Contacts empty | Check the corresponding native roster. Use `/ipeel fieldcheck` for the missing Match capability. Do not share names. |
 | Match deck empty | Both players must opt in this login, be online in a compatible realm and share a supported roster or direct offer. Try **All classes** and allow one profile refresh. |
 | Invite unavailable | Check the current party, leader, combat state, capacity, local holds and contact presence. Saved matches need fresh mutual interest. [Social guide](Controls.md#match-and-contacts) |
 | Shortcut missing or blocked | Check that its owner is loaded. Use the original control when the phone cannot offer a supported action. |
-| Photo missing | Check the game's Screenshots folder. The Photos page has no access to previously saved image files. |
+| Photo missing | Check the game's Screenshots folder. Photos lists confirmations separately. Use the [offline import](https://github.com/LML-Studio/iPeel/blob/main/docs/BETA2.md#private-camera-roll) to add actual thumbnails. |
 | Queue report or final score seems wrong | Compare the [report](Queue.md) with native statistics and the final scoreboard. Include missing readings in the test result. |
 
 ## One launcher

@@ -230,7 +230,7 @@ async function run(browser,build){
    if(ko===4)await click('#pageTwo');
    if(ko===11){
     await messages();
-    await page.fill('#reply input','Unsent team draft');
+    await click('#openTeam');await page.fill('#reply input','Unsent team draft');
    }
    if(ko===0)await end.press('Enter');
    else await end.click();
@@ -262,7 +262,7 @@ async function run(browser,build){
    await portrait(items.first(),'Gnome','Male');
    await fits('#partnerThread');
    await fits('body');
-   await click('#returnTeam');
+   await click('#returnTeam');await click('#openTeam');
    if(ko===11){
     assert.equal(await page.inputValue('#reply input'),'Unsent team draft');
     assert.equal(await find('#reply input').isEditable(),false);
@@ -270,7 +270,7 @@ async function run(browser,build){
     await find('#reply').evaluate(form=>form.requestSubmit());
    }
    assert.deepEqual(await feed(),prior.slice().reverse(),'No team sends');
-   await click('#openCheers');
+   await click('#back');await click('#openCheers');
    assert.equal(await find('#koThread article').count(),ko,'K.O. cheers remain separate');
    await click('#done');
   }
@@ -281,7 +281,7 @@ async function run(browser,build){
   await page.reload();
   await score(startingScore);
   await messages();
-  assert.equal(await page.inputValue('#reply input'),'');
+  await click('#openTeam');assert.equal(await page.inputValue('#reply input'),'');await click('#back');
   await click('#openPartner');
   assert.deepEqual(await readThread(),history);
   await atBottom();
@@ -359,7 +359,7 @@ async function run(browser,build){
   }finally{await reopened.close()}
   await page.reload();
   await messages();
-  const team=await feed();
+  await click('#openTeam');const team=await feed();await click('#back');
   await click('#openPartner');
   assert.deepEqual(await readThread(),history);
   assert.deepEqual(await stored(),full,'Reload must keep all 20 photo selections');
@@ -373,7 +373,7 @@ async function run(browser,build){
   assert.equal(await items.count(),0);
   assert.deepEqual(await stored(),[]);
   await click('#returnTeam');
-  assert.deepEqual(await feed(),team,'Clearing private texts cannot change team chat');
+  await click('#openTeam');assert.deepEqual(await feed(),team,'Clearing private texts cannot change team chat');
   await page.reload();
   await messages();
   await click('#openPartner');

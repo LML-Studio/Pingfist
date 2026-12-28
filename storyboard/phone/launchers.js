@@ -41,9 +41,7 @@ const launcherView=(()=>{
     '<path d="m12 18 9 29 11-26 11 26 9-29" fill="none" stroke="white" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>']
  };
  const line=(d,size=22)=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="'+size+'" height="'+size+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
- const search=line('M17 17l4 4M3 11a8 8 0 1 0 16 0a8 8 0 0 0-16 0',19);
  const cross=line('M6 6l12 12M6 18 18 6',20);
- const hand=line('M8 12V4a1.5 1.5 0 1 1 3 0v8-3a1.5 1.5 0 1 1 3 0v3-2a1.5 1.5 0 1 1 3 0v3-2a1.5 1.5 0 1 1 3 0v5q0 6-6 6H12q-3 0-5-3l-4-6a2 2 0 0 1 3-1l2 2Z',24);
  const xml=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
  const cleanLabel=t=>typeof t==='string'?t.replace(/\|c[0-9a-f]{8}|\|r/ig,'').replace(/[\p{Cf}\p{Cc}]/gu,'').replaceAll(String.fromCharCode(8212),'-').trim().slice(0,80):'';
  // Input is display data only. Unknown icons become initials. No URL, command or
@@ -102,31 +100,25 @@ const launcherView=(()=>{
  const pinned=line('m12 2 3.1 6.4L22 9.5l-5 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5-5 6.9-1.1Z');
 
  // The desktop remounts on page turns. Keep only simulated add-on choices for
- // this document's lifetime, with a fresh search and closed preview each time.
+ // this document's lifetime, with a closed preview each time.
  const toggles=new Map(),favorites=new Set([0]),selected=new Map();
  const enabled=(id,i)=>toggles.get(id+i)??(id==='dbm'||i!==1);
  const silver=value=>value<100?value+'s':Math.floor(value/100)+'g '+value%100+'s';
- function launcherView({wuber=false,entries=catalog}={}){
-  const apps=sampleEntries(Array.isArray(entries)?entries:catalog,wuber);
+ function launcherView({wuber=false,entries=catalog,offset=0,count=12}={}){
+  const extras=['Bank Ledger','Party Notes','Travel Log','Lunar Calendar','Recipe Box','Fishing Journal','Bag Tags','Market Watch','Raid Queue','World Clock','Spell Notes','Material List','Loot List','Dungeon Log','Mail Helper'];
+  const selectedApps=entries===catalog?[...catalog,...extras.slice(0,count-12).map((name,id)=>({id:'sample'+id,name}))]:entries;
+  const apps=sampleEntries(Array.isArray(selectedApps)?selectedApps:catalog,wuber);
   const page=document.createElement('section');
   page.className='launcherPage';
   page.setAttribute('aria-label','Minimap shortcuts');
-  page.innerHTML='<div class="lxLanding"><div class="lxHeader"><strong>Minimap</strong><span aria-live="polite"></span></div>'+
-   '<label class="lxSearch" data-no-page>'+search+'<input type="search" aria-label="Find an add-on" placeholder="Search add-ons" autocomplete="off" maxlength="80" spellcheck="false"></label>'+
-   '<div class="launcherGrid"></div><div class="lxEmpty" hidden><b>No add-ons found</b>Try another name.'+cue('clear','Clear search')+'</div>'+
-   '<div class="lxHint">'+hand+'<div><strong>Tap to open</strong><small>Hold or right-click for more actions.</small></div></div></div>'+
+  page.innerHTML='<div class="lxLanding"><div class="launcherGrid"></div></div>'+
    '<div class="lxSheet" role="dialog" aria-label="Preview" data-no-page hidden></div>';
   const q=s=>page.querySelector(s);
-  const input=q('input'),grid=q('.launcherGrid'),sheet=q('.lxSheet'),landing=q('.lxLanding');
+  const grid=q('.launcherGrid'),sheet=q('.lxSheet'),landing=q('.lxLanding');
   let active,mode,source,drag,spoken='',held=false;
   let deadline=0,tick,external=false;
   function display(){
-   const query=input.value.trim().toLowerCase();
-   const visible=apps.filter(a=>[a.id,a.name,a.title,a.icon?'':initials(a)].join(' ').toLowerCase().includes(query));
-   q('.lxHeader span').textContent=visible.length+(visible.length===1?' demo app':' demo apps');
-   q('.lxEmpty').hidden=!!visible.length;
-   grid.hidden=!visible.length;
-   grid.toggleAttribute('data-no-page',visible.length>12);
+   const visible=apps.slice(offset,offset+12);
    grid.innerHTML=visible.map(a=>{
     const hints=[a.title,a.right?'Right-click for '+a.right:'',a.shift?'Shift-click for '+a.shift:''].filter(Boolean);
     return '<button type="button" data-launcher="'+a.id+'" aria-label="'+xml(a.name)+'" title="'+xml(hints.join(' · '))+'">'+badge(a)+'<span class="lxName">'+xml(a.name).replace(/([a-z])(?=[A-Z])/g,'$1<wbr>')+'</span></button>';
@@ -307,7 +299,6 @@ const launcherView=(()=>{
    else if(key==='trip')external=!external;
    render(key);
   }
-  input.addEventListener('input',display);
   // Some touch devices synthesize a click on whichever sheet control appears
   // under a held finger. The next fresh press or keyboard action is deliberate.
   page.addEventListener('pointerdown',()=>{held=false},true);
@@ -318,7 +309,6 @@ const launcherView=(()=>{
    if(held&&e.detail){held=false;e.preventDefault();e.stopPropagation();return}
    const tile=e.target.closest('[data-launcher]'),key=e.target.closest('[data-lx]')?.dataset.lx;
    if(tile)launch(tile,e.shiftKey?'shift':'main');
-   else if(key==='clear'){input.value='';display();input.focus()}
    else if(key&&active)respond(key);
   });
   page.addEventListener('contextmenu',e=>{
@@ -332,15 +322,12 @@ const launcherView=(()=>{
    const tile=e.target.closest('[data-launcher]');
    if(e.key==='Escape'){
     if(!sheet.hidden)close();
-    else if(input.value){input.value='';display();input.focus()}
     else return;
     e.preventDefault();e.stopPropagation();
    }else if(tile&&(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10'))){
     e.preventDefault();launch(tile,'right');
    }else if(tile&&e.shiftKey&&e.key==='Enter'){
     e.preventDefault();if(!e.repeat)launch(tile,'shift');
-   }else if(e.target===input&&e.key==='Enter'){
-    e.preventDefault();q('[data-launcher]')?.focus();
    }
   });
   // Allow a horizontal page turn to win over the hold gesture. No pointer capture

@@ -552,6 +552,7 @@ local objectiveKeys={
     DS={"Bases assaulted","Bases defended","Flags captured"},
     AV={"Towers captured","Towers defended"},
 }
+P.objectiveLabels=objectiveKeys
 local function objectives(p)
     art(p,"DashFlash",15,12,501,85)
     glyph(p,3,25,26,52,52,gold)

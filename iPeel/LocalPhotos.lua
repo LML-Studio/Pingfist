@@ -1,0 +1,3 @@
+-- Empty on distribution. tools/import-photos.py supplies local entries only.
+local _,P=...
+P.LocalPhotos={}

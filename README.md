@@ -1,57 +1,48 @@
-# iPeel by Tel'Abim Mobile
+[![iPeel by Tel'Abim Mobile. Your hearthstone has one button. We got carried away.](docs/media/native/hello.png)](https://lml-studio.github.io/iPeel/phone/)
 
-**A phone for World of Warcraft Forever.** Call three incoming at Blacksmith, find a teammate for the next queue, or set a timer and fold the phone away.
+# iPeel for WoW Forever
 
-[Install the beta](docs/INSTALL.md) · [Try the browser phone](https://lml-studio.github.io/iPeel/phone/) · [Controls](https://github.com/LML-Studio/iPeel/wiki/Controls) · [Report a problem](https://github.com/LML-Studio/iPeel/issues/new/choose)
+Somewhere on Tel'Abim, a gnome figured out how to make a banana ring. Now your healer has a phone.
 
-<p align="center">
-  <a href="docs/media/native/home.png"><img src="docs/media/native/home.png" width="252" alt="An empty message tray and pickup timers above the app dock"></a>
-  <a href="docs/media/native/basin.png"><img src="docs/media/native/basin.png" width="252" alt="Arathi Basin with five selectable pins and unknown control"></a>
-  <a href="docs/media/native/heat.png"><img src="docs/media/native/heat.png" width="252" alt="Two private cheers, ten personal K.O.s and a full heat bar"></a>
-</p>
+**[Take one for a spin](https://lml-studio.github.io/iPeel/phone/)** · [Build and install the free beta](docs/INSTALL.md) · [Pocket guide](https://github.com/LML-Studio/iPeel/wiki) · [What's new](docs/BETA2.md)
 
-*Offline renders of the Lua interface with test data. Fonts, effects and spacing still need a check in Forever.*
+Open `/ipeel` in **World of Warcraft Forever**. Call for help, find a teammate, compare your last few battlegrounds or set a five-minute timer for the pasta. The phone fits in a corner. The pasta is still your responsibility.
 
-## Start in a quiet spot
+## Three at Blacksmith. Both hands busy.
 
-**0.9.0-beta.1** targets Forever 1.60.1.71619. [Build the test ZIP](docs/INSTALL.md) with Git and Python 3.10 or later. In a committed checkout, run `python tools/kit.py`. Upgrading from the compact alpha? Read the [profile transfer steps](docs/INSTALL.md#carry-over-a-pingfist-profile) before your first login. Load only one copy.
+<a href="docs/media/native/dial.png"><img src="docs/media/native/dial.png" width="248" alt="Speed dial with four available orders"></a>
+<a href="docs/media/native/basin.png"><img src="docs/media/native/basin.png" width="248" alt="Arathi Basin with a contested Blacksmith"></a>
+<a href="docs/media/native/threads.png"><img src="docs/media/native/threads.png" width="248" alt="A dated battleground, the announcer and Selene in Messages"></a>
 
-Open `/ipeel phone`. Try a [five-second timer](docs/PLAYTEST.md#first-minute) before you queue. Tap the side key to dock, or hold it for three seconds to power down. Type `/ipeel` to wake it. The launcher, **Esc > Options > AddOns > iPeel** and a key binding provide other ways in. [Recover a hidden phone](docs/wiki/Troubleshooting.md).
+Start with **Call → INC → Blacksmith → 3** or **Map → Blacksmith → INC → 3**. Both request the same line. The chevron lets you leave quietly. Once a live call goes through, you're back on Home.
 
-## One call, two paths
+The **last required tap can send a real message**. Try it [in the browser](https://lml-studio.github.io/iPeel/phone/#build) first. In Forever, Call and Map need an active supported field. [Explore 48 locations across four battlegrounds](docs/wiki/Battlegrounds.md).
 
-| Start with the order | Start with the location |
-| --- | --- |
-| Call → INC → Blacksmith → 3 | Map → Blacksmith → INC → 3 |
+## The only phone that gets hotter when you win a fight
 
-<p align="center">
-  <a href="docs/media/native/dial.png"><img src="docs/media/native/dial.png" width="252" alt="Call with the INC action available"></a>
-  <a href="docs/media/native/sent.png"><img src="docs/media/native/sent.png" width="252" alt="The local Team entry reads Blacksmith - 3 incoming!"></a>
-</p>
+<a href="docs/media/native/heat.png"><img src="docs/media/native/heat.png" width="248" alt="Ten finishing blows and two private cheers"></a>
+<a href="docs/media/native/performance.png"><img src="docs/media/native/performance.png" width="248" alt="Filter the win rate, K.O.s and honor by session or map"></a>
+<a href="docs/media/native/rank.png"><img src="docs/media/native/rank.png" width="248" alt="How many games until the next rank, using measured gains"></a>
 
-*Example with unknown ownership. The local Team entry records the request. Only another player can confirm receipt. Select any image for a full-size view.*
+Five finishing blows fill the meter. By ten, the warranty department is nervous. Death cools the streak and keeps your total. **PvP Stats** shows the games behind your pace. Tap the win ring, inspect a result or compare how many wins and losses might get you to the next rank. [How estimates work](docs/wiki/Queue.md).
 
-**The final tap can send to your team.** Try both routes [privately in the storyboard](https://lml-studio.github.io/iPeel/phone/) first. In game, Call and Map require a supported battleground. The four fields are Arathi Basin, Warsong Gulch, Darkspear Islands and Alterac Valley. The two side keys request healing and a dispel. [Field guide](docs/wiki/Battlegrounds.md)
+## And while the queue says “soon”...
 
-## Between matches
+<a href="docs/media/native/match.png"><img src="docs/media/native/match.png" width="248" alt="Pink Match discovery card with your profile hidden"></a>
+<a href="docs/media/native/clock.png"><img src="docs/media/native/clock.png" width="248" alt="Timer, stopwatch and daily alarms"></a>
+<a href="docs/media/native/camera.png"><img src="docs/media/native/camera.png" width="248" alt="Scenery and Selfie modes with a three-second countdown"></a>
 
-<p align="center">
-  <a href="docs/media/native/clock.png"><img src="docs/media/native/clock.png" width="252" alt="A five-minute timer, stopwatch and alarms"></a>
-  <a href="docs/media/native/match.png"><img src="docs/media/native/match.png" width="252" alt="Profile hidden until the player opts in to share information"></a>
-  <a href="docs/media/native/camera.png"><img src="docs/media/native/camera.png" width="252" alt="Three-second capture and optional Selfie on a supported client"></a>
-</p>
+- **Meet your next teammate.** Match starts hidden. Turn it on to share a profile with your guild and current group. Like someone back, send a whisper or invite them. Your friends and guild have their own place in [Contacts](docs/wiki/Controls.md#match-and-contacts).
+- **Hear from the fan club.** The Announcer and your optional fictional sweetheart keep their comments private. Your teammates will never know what Selene thought of that last match.
+- **Frame the evidence.** WoW saves screenshots. [Bring selected photos back into your phone](docs/BETA2.md#private-camera-roll) with an optional local import between sessions.
+- **Swipe for more.** Get twelve minimap shortcuts per page. Unlock the padlock to drag and resize the open and docked phone separately. The timer keeps running while you play.
 
-*These screens use the same offline test harness.*
+*All phone images above are offline renders of the Lua interface with fictional test data. Click any screen to enlarge it. The browser uses a separate interactive prototype.*
 
-- **Match starts hidden.** Turning it on shares your character profile with your guild and current group. A mutual like lets you choose a whisper or an invitation. Save a name separately to keep it in Contacts. [Social controls](docs/wiki/Controls.md)
-- **Messages separates team calls from fiction.** Simulated K.O. cheers stay private. A fictional partner can react to a completed result and send an illustrated attachment. Change or disable these texts in Settings.
-- **Clock runs while the phone is put away.** Set a timer, record a lap or add an alarm. Camera saves through WoW. Open the Screenshots folder on your computer to view captures.
-- **Swipe left for add-ons.** Compatible shortcuts open the installed add-on's own interface. Music is reserved for a future update.
+### From the Tel'Abim test bench
 
-## Follow development
+**0.9.0-beta.2** targets Forever 1.60.1.71619. Native testing is [still open](https://github.com/LML-Studio/iPeel/issues/53). [One-match checklist](docs/BETA2.md#one-match-in-forever) · [Known limits](docs/roadmap.md) · [Report an issue](https://github.com/LML-Studio/iPeel/issues/new/choose)
 
-[Native source](iPeel/iPeel.toc) · [Design comparison](docs/PARITY.md) · [Game checklist](docs/PLAYTEST.md) · [Open qualification](https://github.com/LML-Studio/iPeel/issues/53) · [Wiki](https://github.com/LML-Studio/iPeel/wiki)
+[Source](iPeel/iPeel.toc) · [Storyboard comparison](docs/PARITY.md) · [Project handoff](docs/HANDOFF.md) · [Contributor tests](CONTRIBUTING.md) · [Change log](CHANGELOG.md) · [Credits](NOTICE.md) · [Private reports](SECURITY.md)
 
-The beta is for testing. The [browser storyboard](storyboard/README.md) uses examples and cannot send game messages. The [compact panel and earlier project history](CHANGELOG.md) remain available for comparison. [Contributor checks](CONTRIBUTING.md) cover both interfaces.
-
-Independent project by LML Studio. The test kit uses studio effects. Personal audio is excluded. See [credits and usage](NOTICE.md) and [private reporting](SECURITY.md).
+Free community add-on by LML Studio. The public kit uses studio sound effects. Personal audio, screenshots and character files stay local.

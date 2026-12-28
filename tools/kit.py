@@ -20,8 +20,8 @@ FONT_DIGEST = "e476562ec9c1e16cf16475895b511f08c804f438cc9a9f80a44ea50a0eeb5b65"
 # renamed asset or extra file in the committed add-on requires explicit review.
 MODULES = [name + ".lua" for name in (
     "Language Locales ReportLocales Core Calls Messages Ledger Signals Readings Effects "
-    "Field Board Dashboard Panels Integration Alerts Phone Texts Home Inbox Dial Atlas "
-    "Social Contacts Clock Camera Launchers Device Main"
+    "Field Board Dashboard Panels Integration Alerts Phone Texts Home Insights Inbox Dial Atlas "
+    "Social Contacts Clock LocalPhotos Camera Launchers Device FieldCheck Main"
 ).split()]
 SOUNDS = [name + suffix + ".ogg"
           for name in "Blocked Call Cleanse Mend Shield TapA TapB TapC Focus Double Surge".split()
@@ -43,7 +43,7 @@ def require(condition, message):
 
 def textures():
     sizes = {
-        (64, 64): "Logo Phone/Dot Phone/Key Phone/Peel64 Phone/Spark",
+        (64, 64): "Logo Phone/Dot Phone/Key Phone/Peel64 Phone/Spark Phone/Chevron Phone/Locked Phone/Unlocked",
         (128, 64): "Phone/Pill",
         (128, 128): "ABA ABH AVA AVH DSA DSH WSGA WSGH Phone/App",
         (256, 64): "DashSelected DashTab Plate Phone/Row",
@@ -52,7 +52,7 @@ def textures():
         (512, 16): "DashGauge Phone/Rail",
         (512, 128): "Call DashFlash Portrait",
         (512, 256): "KO0 KO1 KO2 Atlas/Glyphs",
-        (512, 512): "AB AV DashPane DS Edge Heat WSG",
+        (512, 512): "AB AV DashPane DS Edge Heat WSG Phone/DialFace",
         (512, 1024): "Speech Phone/Back Phone/Boot Phone/Dusk Phone/Lagoon Phone/Lake Phone/Light Phone/Lock Phone/Night",
         (1024, 512): "DashHeroes",
         (1024, 1024): "DashFrame DashSlices",
@@ -76,7 +76,7 @@ TGA = textures()
 def inventory():
     files = {PREFIX + name for name in ["iPeel.toc", "Bindings.xml", *MODULES]}
     files.update(MEDIA + name for name in [*TGA, *ALBUM, *SOUNDS, "BarlowCondensed-Bold.ttf", "BarlowCondensed-OFL.txt"])
-    require(len(files) == len({name.casefold() for name in files}) == 385, "Review file inventory")
+    require(len(files) == len({name.casefold() for name in files}) == 392, "Review file inventory")
     return files
 
 
@@ -128,6 +128,10 @@ def validate(contents):
     for name in MODULES:
         body = contents[PREFIX + name].decode("utf-8-sig")
         require(body.strip() and "\x00" not in body and chr(8212) not in body, name)
+    require(contents[PREFIX + "LocalPhotos.lua"].decode("utf-8-sig").splitlines() == [
+        "-- Empty on distribution. tools/import-photos.py supplies local entries only.",
+        "local _,P=...", "P.LocalPhotos={}",
+    ], "Private camera index is not distributable")
     bindings = ET.fromstring(contents[PREFIX + "Bindings.xml"])
     ids = "TOGGLE INDEX NEXT PREV FOCUS USE BACK REPORT".split()
     require([node.get("name") for node in bindings] == ["PINGFIST_" + key for key in ids], "Review binding IDs")
@@ -166,7 +170,7 @@ def public_kit(sources):
     for slot, original in REPLACEMENTS.items():
         for suffix in (".ogg", "Soft.ogg"):
             contents[MEDIA + slot + suffix] = sources[MEDIA + original + suffix]
-    require(len(contents) == 398 and len({name.casefold() for name in contents}) == 398, "Review public kit")
+    require(len(contents) == 405 and len({name.casefold() for name in contents}) == 405, "Review public kit")
     return version, contents
 
 

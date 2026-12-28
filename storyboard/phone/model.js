@@ -49,6 +49,8 @@ function save(){
  try{localStorage.setItem(localKey,JSON.stringify({name:brands[nameIndex][0],nameReviewed,theme,wording}))}catch{toast('Settings last for this visit only.')}
 }
 let map=1,team='A',hasFlag=false,region='NA',realm='PvP',group=1,transport=true;
+let chatMap=map;
+const matchThreads=[];
 let teamDraft='',app='',mode='open',chat=[],nextId=0,shots=[],scenery=false,objective=null;
 let total=9,streak=5,deadlines={},ended=false;
 const scores=[[86,48],[55,33],[36,22],[48,25]];
@@ -61,7 +63,7 @@ function field(){
 }
 function receive(from,text){
  chat.push({from,text,id:++nextId,time:Date.now(),seen:false});
- if(chat.length>80)chat.shift();
+ if(chat.length>20)chat.shift();
 }
 const reports=[
  ['EFC at north tunnel!','Heading to midfield.'],
@@ -70,6 +72,11 @@ const reports=[
  ['Incoming at Icewing Bunker!','On my way to Stonehearth.']
 ];
 function reset(fresh=true){
+ if(chat.length){
+  matchThreads.unshift({map:chatMap,time:Date.now(),messages:chat});
+  matchThreads.splice(17);
+ }
+ chatMap=map;
  ended=false;romance.start();
  kudos.start(map);teamDraft='';
  chat=[];
