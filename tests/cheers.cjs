@@ -29,37 +29,40 @@ async function run(browser,build){
  assert.equal(await page.locator('#reply').count(),0);
  await click('#ally');
  assert.equal(await items.count(),1);
- await click('#back');
+ await click('#back');await click('#openTeam');
  assert.equal(await page.locator('#feed>div').count(),3);
  await click('#done');
  await click('#reset');
  assert.deepEqual(await alerts(),prior);
  await click('#dock [data-app=messages]');
- await page.fill('#reply input','Unsaved call');
+ await click('#openTeam');await page.fill('#reply input','Unsaved call');
  await click('#kill');
  await page.locator('#koText').tap();
  assert.equal(await items.count(),1);
- await click('#returnTeam');
+ await click('#returnTeam');await click('#openTeam');
  assert.equal(await page.inputValue('#reply input'),'Unsaved call');
- await click('#openCheers');
- await click('#back');
+ await click('#back');await click('#openCheers');
+ await click('#back');await click('#openTeam');
  assert.equal(await page.inputValue('#reply input'),'Unsaved call');
  await click('#done');await click('#reset');
  await click('#dock [data-app=messages]');
- assert.equal(await page.inputValue('#reply input'),'');
+ await click('#openTeam');assert.equal(await page.inputValue('#reply input'),'');
  await click('#done');
  for(const [field,n] of [9,14,14,39].entries()){
   await page.selectOption('#field',String(field));
   await click('#reset');
   const initial=await alerts();
-  await page.evaluate(()=>{
-   for(let i=0;i<61;i++)document.querySelector('#kill').click();
-  });
+  const rows=await page.evaluate(()=>Array.from({length:61},()=>{
+   document.querySelector('#kill').click();
+   const {from,line}=kudos.latest();
+   return [from,line];
+  }));
   await click('#death');
   assert.deepEqual(await alerts(),initial);
   await log();
-  assert.equal(await items.count(),61);
-  const rows=await items.evaluateAll(rr=>rr.reverse().map(r=>[r.querySelector('strong').textContent,r.querySelector('p').textContent]));
+  assert.equal(await items.count(),20);
+  const visible=await items.evaluateAll(rr=>rr.reverse().map(r=>[r.querySelector('strong').textContent,r.querySelector('p').textContent]));
+  assert.deepEqual(visible,rows.slice(-20));
   const players=rows.map(([name])=>name),lines=rows.map(([,line])=>line);
   assert.ok(!players.includes('You'));
   assert.equal(new Set(players.slice(0,n)).size,n);
@@ -70,8 +73,8 @@ async function run(browser,build){
    assert.notEqual(players[i-1],players[i]);
   }
   await click('#kill');
-  assert.equal(await items.count(),62);
-  await click('#returnTeam');
+  assert.equal(await items.count(),20);
+  await click('#returnTeam');await click('#openTeam');
   assert.equal(await page.locator('#feed>div').count(),2);
   await click('#done');
   await click('#reset');

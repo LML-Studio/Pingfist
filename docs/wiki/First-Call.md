@@ -12,7 +12,7 @@
 2. Wait for an available charge. Repeat with **Map → Blacksmith → INC → 3**. Compare both lines. They use the same template and enemy count.
 3. Begin a third route and cancel before choosing the number. No line should appear. A dismissed alert leaves its conversation available.
 
-[![Browser examples of both routes and the social apps](../media/phone/routes.jpg)](Storyboard.md)
+[![Start with the round speed dial](../media/phone/review-call.png)](Storyboard.md)
 
 ## Check the game safely
 

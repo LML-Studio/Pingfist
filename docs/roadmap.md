@@ -4,19 +4,19 @@ The priority for **WoW Forever 1.60.1.71619** is to qualify the native phone in 
 
 ## What changed from the storyboard
 
-The [browser phone](../storyboard/phone) is a design reference. This table describes the beta code. Every row still needs player evidence.
+The [browser phone](../storyboard/phone) is a design reference. This table describes the beta code. The [town review](BETA2.md) records earlier observations and defines this iteration.
 
 | Area | What to expect in Forever |
 | --- | --- |
 | Device and language | The gold startup, optional Peel lock, dock, power hold, themes and sizing use WoW frames and textures. The status bar relies on the client region and realm name. A realm name alone cannot establish grouping eligibility. New phone screens use English. Existing translated controls, reports and call templates need separate language and font checks. |
 | Practice and calls | Sample matches stay in the browser. Only compact mode offers local practice. Phone calls need a supported live field and valid phase. Both paths share custom wording and a rolling budget. Unknown flag possession in Warsong requires a second tap. Carrier reports never target a unit. |
 | Map | All 48 destinations have illustrated views. Pins, Places, pan, zoom and the detail layer require comparison with real landmarks. The art supplies no player position or line of sight. The phone omits Nearby sampling. The compact board retains its own controls. |
-| Messages and scores | The Team thread shows local requests and eligible add-on alerts. Use native chat to check actual delivery. Personal pickup clocks are estimates. PvP Stats summarizes locally recorded matches. The full report opens outside a battleground when no invitation is pending. |
+| Messages and scores | A dated field conversation shows local requests and eligible add-on alerts. Team history is on by default and configurable in Messages. Use native chat to check actual delivery. Personal pickup clocks are estimates. PvP Stats separates Forever, iPeel and Session. Rank projections require measured session gains. A [one-match check](BETA2.md#one-match-in-forever) is optional. The full report opens outside a battleground when no invitation is pending. |
 | Private fiction | Simulated cheers and partner texts stay local. Partner history keeps up to 20 results per character, with references to 16 portraits and 192 illustrated attachments. **Photos > Partner album** shows only pictures from retained results. The full collection preview belongs to the browser study. |
 | Match and Contacts | Discovery uses eligible players who opt in on the same realm and faction. Only **Save name** keeps a matched identity across logins. Quick phrases send real character whispers. An invitation reserves a local seat for up to 35 seconds. **Release hold** leaves the game's invitation alone. |
 | Clock and Music | Timer state and alarm settings can survive a reload. Stopwatch laps are session-only. A powered-down phone can still show a Clock alert while WoW is running. Music remains a placeholder. |
-| Camera and Photos | Supported clients can request a screenshot and optionally turn the camera for a selfie. Photos lists the six latest confirmed captures this session by time and mode. Inspect the actual files in `_forever_/Screenshots`. There is no image reader or automatic face framing. |
-| Second Home page | [Add-ons](../iPeel/Launchers.lua) searches known integrations and can list additional registered minimap buttons. A recognized handoff opens the owner's UI. DBM and Details! open settings. Wuber opens Ride or Drive. The browser's embedded examples do not imply support for arbitrary buttons. |
+| Camera and Photos | Supported clients can request a screenshot and optionally turn the camera for a selfie. Photos lists the six latest confirmed captures this session by time and mode. Inspect the actual files in `_forever_/Screenshots`. An optional [closed-client importer](BETA2.md#private-camera-roll) supplies up to 20 viewable photos. Live file reading and face tracking are unavailable. |
+| Home pages | [Add-ons](../iPeel/Launchers.lua) paginates known integrations and available minimap buttons in groups of 12. The dock stays on these pages only and Home. A recognized handoff opens the owner's UI. DBM and Details! open settings. Wuber opens Ride or Drive. The browser's embedded examples do not imply support for arbitrary buttons. |
 
 ## Qualification order
 

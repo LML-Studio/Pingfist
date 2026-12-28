@@ -133,6 +133,7 @@ end
 local function dispatch(key,index,count)
     local ownerKey=index and route.map~="WSG" and P:Control(index) or nil
     local ok,text,channel=P:SendBoardCall(key,index,count,nil,ownerKey,F)
+    if F.TraceEvent then F:TraceEvent(ok and "sends" or "declined") end
     if ok then
         F:Home()
         F:Toast((channel=="RAID_WARNING" and "Raid warning" or "Team call").." requested.")
@@ -155,6 +156,7 @@ function F:Quick(key)
         or press.generation~=P.callGeneration or press.template~=P:MessageTemplate(key) then return end
     if not press.allowed then self:Toast(press.why) return end
     local ok,text=P:SendBoardCall(key,nil,nil,nil,nil,self)
+    if self.TraceEvent then self:TraceEvent(ok and "sends" or "declined") end
     if route then self:RoutesChanged(true) end
     self:Toast(ok and ("SAY  /  "..text) or text or "Call unavailable.")
 end
@@ -184,8 +186,8 @@ local function goBack()
     redraw()
 end
 local function top(r,title,tip)
-    F:Title(P.mapNames[r.map],goBack)
-    F:Text(14,14,348,32,r.phase==3 and "TEAM CALLS" or "PREPARATION",14,F.accent)
+    F:Title(P.mapNames[r.map],r.app=="map" and function() F:Home() end or goBack)
+    F:Text(14,14,348,32,r.phase==3 and "SPEED DIAL" or "PREPARATION",14,F.accent)
     F:Text(14,58,270,35,title,23)
     F:Button(292,57,74,36,"Cancel",function()
         if r.source then r.index,r.action,r.source=nil,nil,nil redraw()
@@ -209,7 +211,7 @@ local function menu(r)
             if available(r,key) then list[#list+1]=key end
         end
     end
-    local tip="Available calls depend on control."
+    local tip="Choose an order, then a location."
     if r.source then tip=F:SiteBadge(r,r.source).."  /  Available calls"
     elseif list[1]=="opening" then tip="Preparation  /  Tap to announce the plan."
     elseif r.map=="WSG" then tip="Protect your carrier or report the enemy."
@@ -222,25 +224,46 @@ local function menu(r)
         F:Text(20,180,336,54,"Waiting for objective data.",18,F.dim,"CENTER")
         return
     end
-    local stride=math.min(121,math.floor(465/#list))
+    -- A phone keypad for actions. Only a final, explicit choice can send.
+    local small=#list>2
+    local cols=small and 3 or #list
+    local step=small and 121 or 169
     for i,key in ipairs(list) do
         local row=info[key]
-        local y=128+(i-1)*stride
-        local cy=y+(stride-8)/2
+        local idx=i-1
+        local col=idx%cols
+        local n=math.min(cols,#list-math.floor(idx/cols)*cols)
+        local cx=188+(col-(n-1)*.5)*step
+        local y=(small and 147 or 161)+math.floor(idx/cols)*142
+        local diameter=small and 78 or 92
         local direct=atMid[key] or key=="opening" or key=="guard" or r.source and key~="inc"
-        local size=#list>3 and 44 or 54
-        F:Box(10,y,356,stride-8,F.card)
-        F:Box(23,cy-size/2,size,size,row[4])
-        F:MapGlyph(23+size*.18,cy-size*.32,size*.64,row[3])
-        F:Text(88,cy-24,220,26,row[1],21)
-        F:Text(88,cy+3,220,22,r.source and key=="inc" and "Choose an enemy count" or row[2],15,F.dim)
-        F:MapGlyph(322,cy-12,24,direct and 9 or 10,direct and F.accent or F.dim)
-        F:RouteButton(r,10,y,356,stride-8,"",function() choice(r,key) end,false)
+        local circle=F:Box(cx-diameter/2,y,diameter,diameter,row[4],1)
+        circle:SetTexture(F.path.."DialFace.tga")
+        F:MapGlyph(cx-20,y+diameter/2-20,40,row[3],"ffffff")
+        F:Text(cx-step/2,y+diameter+4,step,31,row[1],small and 16 or 18,F.fg,"CENTER")
+        local b=F:RouteButton(r,cx-step/2+3,y,step-6,diameter+39,"",function() choice(r,key) end,false)
+        b.shine:ClearAllPoints()
+        P.at(b.shine,(step-6-diameter)/2,0,diameter,diameter)
+        b.shine:SetTexture(F.path.."DialFace.tga")
+        b:SetScript("OnEnter",function()
+            if GameTooltip then
+                GameTooltip:SetOwner(b,"ANCHOR_TOP")
+                GameTooltip:SetText(row[2]..(direct and "  /  Tap to call" or "  /  Choose details"),1,1,1)
+                GameTooltip:Show()
+            end
+        end)
+        b:SetScript("OnLeave",function()
+            if GameTooltip and GameTooltip:IsOwned(b) then GameTooltip:Hide() end
+        end)
     end
     if list[1]=="opening" then
         local line=P:Describe("opening")
-        local t=F:Text(22,264,332,235,line or "Waiting for team data.",17,F.fg)
+        local t=F:Text(22,313,332,235,line or "Waiting for team data.",17,F.fg)
         t:SetWordWrap(true)
+    elseif #list==1 and list[1]=="inc" then
+        F:Box(14,365,348,111,F.card)
+        F:Text(29,378,318,34,"Incoming is available",18,F.accent)
+        F:Text(29,416,318,46,"More calls appear when the game reports who holds a base.",16,F.dim)
     elseif r.map=="WSG" then
         local status={base="At base",ground="Dropped",held="Carried",unknown="Unknown"}
         F:Text(16,402,344,32,"Your carrier  /  "..status[r.ffc],17)
@@ -298,9 +321,12 @@ local function counts(r)
     for i=1,limit do
         local x=(376-w*columns)/2+((i-1)%columns)*w
         local y=126+math.floor((i-1)/columns)*h
-        F:RouteButton(r,x+3,y,w-6,h-7,tostring(i),function()
+        local d=math.min(w,h)-6
+        local key=F:RouteButton(r,x+(w-d)/2,y,d,d,tostring(i),function()
             dispatch("inc",index,i)
         end,F.card,F.fg,limit==40 and 23 or 30)
+        key.face:SetTexture(F.path.."DialFace.tga")
+        key.shine:SetTexture(F.path.."DialFace.tga")
     end
 end
 function F:DialView()

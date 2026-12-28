@@ -22,8 +22,8 @@ module.exports=function(dist,web,include){
   album[path.parse(name).name]=web?'../art/partners/'+name:'data:image/webp;base64,'+bytes.toString('base64');
  }
  if(Object.keys(album).length!==192)throw Error('Expected 16 albums of 12 photos each');
- const css=['screen','dial','atlas','social','launchers','identity','partner-art','feedback','timepiece','cheers','romance','album','device','migration'].map(name=>file(name+'.css')).join('\n');
- const js='const partnerAssets='+JSON.stringify(album)+';\n'+['icons','wall','dial','scenic','atlas','social','proposals','world','identity','cheers','album','romance','model','launchers','desktop','feedback','timepiece','apps','migration','shell'].map(name=>file(name+'.js')).join('\n;\n');
+ const css=['screen','dial','atlas','social','launchers','identity','partner-art','feedback','timepiece','cheers','romance','album','device','migration','review'].map(name=>file(name+'.css')).join('\n');
+ const js='const partnerAssets='+JSON.stringify(album)+';\n'+['icons','wall','dial','scenic','atlas','social','proposals','world','identity','cheers','album','romance','model','launchers','desktop','feedback','timepiece','apps','migration','review','shell'].map(name=>file(name+'.js')).join('\n;\n');
  const html=file('index.html').replace('/* style */',()=>art(css)).replace('/* run */',()=>js);
  fs.writeFileSync(path.join(dir,'index.html'),html);
 };

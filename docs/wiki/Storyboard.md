@@ -1,5 +1,11 @@
 # iPeel storyboard
 
+## One phone, several Home pages
+
+Unlock with the padlock beside the region. Try separate sizes when open and docked. Swipe sideways through add-ons, twelve at a time. The bottom grip folds the phone from any Home page. Opening an app hides the dock. Explore a dated conversation, try the round speed dial and tap the chart in PvP Stats. The new phone views below use sample data. Older study images farther down document earlier designs.
+
+[Home](../media/phone/review-home.png) · [Add-ons](../media/phone/review-extras.png) · [Call](../media/phone/review-call.png) · [Messages](../media/phone/review-inbox.png) · [PvP Stats](../media/phone/review-stats.png)
+
 [Start iPeel](https://lml-studio.github.io/iPeel/phone/#ipeel). After the startup logo, swipe up, tap or press Enter to unlock. Use **View back** to see the Tel'Abim Mobile case.
 
 [![Call preview in the interactive build plan](../media/phone/tour-build.jpg)](https://lml-studio.github.io/iPeel/phone/#build)
@@ -10,7 +16,7 @@ In [Build plan](https://lml-studio.github.io/iPeel/phone/#build), choose a featu
 
 ## Call by action or by place
 
-[![The action picker, map, Match and Contacts](../media/phone/routes.jpg)](https://lml-studio.github.io/iPeel/phone/)
+[![Round speed dial inside the phone](../media/phone/review-call.png)](https://lml-studio.github.io/iPeel/phone/)
 
 On Arathi, select **Call → INC → Blacksmith → 3**. Repeat using **Map → Blacksmith → INC → 3**. Read both lines in **Messages**. Call keeps the map closed. The final count sends directly. Settings can change both messages with a single template.
 
@@ -31,7 +37,7 @@ Choose **Map → Explore** for an illustrated view from a landmark. Follow a nei
 
 ## Partner texts
 
-Tap **New game**, add five K.O.s, try **Death** and choose **End match**. The simulated partner reacts to five, even when the streak reads zero. Compare zero with 1 to 4, 5 to 10 and 11 or more. Read the private history in **Messages → Partner**. The thread opens at the newest match. Scroll up for earlier results. The last 20 texts survive reloading in the same browser when storage is available. The next text replaces the oldest. **Clear history** asks for confirmation.
+Tap **New game**, add five K.O.s, try **Death** and choose **End match**. The simulated partner reacts to five, even when the streak reads zero. Compare zero with 1 to 4, 5 to 10 and 11 or more. Read the private history in **Messages → your fictional sender**. The thread opens at the newest match. Scroll up for earlier results. The last 20 texts survive reloading in the same browser when storage is available. The next text replaces the oldest. **Clear history** asks for confirmation.
 
 ![Choosing a partner, reading an alert and opening a mirror selfie](../media/phone/partner.jpg)
 
@@ -49,13 +55,13 @@ Open Clock on the first screen. Pick 5, 10, 15 or 20 minutes or enter a duration
 
 ![Clock tools](../media/phone/clock.jpg)
 
-Tap **K.O. +1**. Open the simulated banner or choose **Messages → K.O. texts** to read the private thread. The phone shuffles 60 lines and a sample roster of teammates. Death keeps the texts, while **New game** clears them. Nothing is published to team chat.
+Tap **K.O. +1**. Open the simulated banner or choose **Messages → Announcer** to read the private thread. The phone shuffles 60 lines and a sample roster of teammates. Death keeps the texts, while **New game** clears them. Nothing is published to team chat.
 
 ## Swipe to Minimap
 
-Swipe left across the home apps or tap the second page dot. Search for DBM to try settings. Tap AtlasLoot to browse, right-click or hold for Favorites, and Shift-click for Options. Try the initials on Leatrix Plus for a missing shortcut. Find Wuber on page two and compare Ride with Drive. Switch the sample off in Settings to remove its tile.
+Swipe left across the home apps or tap the second page dot. Tap DBM to try settings. Tap AtlasLoot to browse, right-click or hold for Favorites, and Shift-click for Options. Try the initials on Leatrix Plus for a missing shortcut. Find Wuber on page two and compare Ride with Drive. Switch the sample off in Settings to remove its tile.
 
-![Heat at ten and the simulated add-on page](../media/phone/launchers.jpg)
+![The second Home page with twelve sample add-ons](../media/phone/review-extras.png)
 
 These are demo icons and actions. Real add-ons may use custom buttons and different gestures. [Native integration checks](https://github.com/LML-Studio/iPeel/issues/53) remain open.
 

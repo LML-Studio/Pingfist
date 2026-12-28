@@ -1,5 +1,9 @@
 # The PvP report
 
+[Offline Results view](../media/native/performance.png) · [Next rank](../media/native/rank.png) · [Scenarios](../media/native/scenarios.png) · [Trends](../media/native/trends.png) · [Map comparison](../media/native/fields.png)
+
+Use the four phone tabs. Tap the Results ring to switch between wins and losses. Select a field or source. Rank uses the current session and comparable bonus periods. A measured pace gives a rounded mix that covers the actual target. No eligible sample means no pace. Compare rank scenarios separately using logged results. In Trends, pick a metric and a game to inspect it. Maps compares fields. All linked renders use synthetic data.
+
 > **Forever beta.** Open PvP Stats on the phone for your current data. The detailed report retains its independent layout. Earlier offline images can still show the Pingfist label.
 
 Open `/ipeel stats` or choose **PvP Stats**. Review the full report outside an active battleground or invitation. To rehearse the earlier demo, first enter `/ipeel compact`, then use `/ipeel stats demo`. Return with `/ipeel phone`.

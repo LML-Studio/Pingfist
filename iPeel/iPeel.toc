@@ -4,7 +4,7 @@
 ## Notes: Your in-game phone for PvP calls, maps, messages, contacts, timers and stats. /ipeel
 ## Notes-frFR: Téléphone, appels PvP, cartes, contacts, messages et statistiques. /ipeel
 ## Author: LML Studio
-## Version: 0.9.0-beta.1
+## Version: 0.9.0-beta.2
 ## IconTexture: Interface\AddOns\iPeel\Media\Phone\Key.tga
 ## SavedVariables: PingfistWelcomeDB
 ## SavedVariablesPerCharacter: PingfistDB
@@ -28,13 +28,16 @@ Alerts.lua
 Phone.lua
 Texts.lua
 Home.lua
+Insights.lua
 Inbox.lua
 Dial.lua
 Atlas.lua
 Social.lua
 Contacts.lua
 Clock.lua
+LocalPhotos.lua
 Camera.lua
 Launchers.lua
 Device.lua
+FieldCheck.lua
 Main.lua

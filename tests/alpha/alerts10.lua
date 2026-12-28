@@ -237,6 +237,35 @@ ui.press(tunnel,"RightButton")
 assert(#out==9 and #sends==12 and out[9]:match("^WSG:ffc:"))
 emit(out[9],"Mia")
 assert(f.line:GetText()==P:Describe("ffc",2))
+
+-- Forever's address helper preserves a surname independently of the realm.
+-- The same first name on a different server must never validate a packet.
+P:ClearAlert()
+advance(6)
+LE_REALM_RELATION_SAME=1
+local address={player="Rowan Elm",party1="Mia Rose",party2="Mia Thorn"}
+NameUtil={GetUnmodifiedUnitFullName=function(unit) return address[unit] end}
+function UnitRealmRelationship(unit) return unit=="party2" and 3 or 1 end
+local sighting=packet(42,"efc","Enemy in tunnel","WSG")
+for _,name in ipairs({"Mia","Mia Thorn","Mia Thorn-Home","Mia Rose-Far","Rowan Elm","Mia-Rose"}) do
+    emit(sighting,name)
+    assert(not f:IsShown(),name)
+end
+address.party1=secret
+emit(sighting,"Mia Rose-Home")
+assert(not f:IsShown())
+address.party1="Mia Rose"
+address.player=secret
+emit(sighting,"Mia Rose-Home")
+assert(not f:IsShown())
+address.player="Rowan Elm"
+ignored="party1"
+emit(sighting,"Mia Rose-Home")
+assert(not f:IsShown())
+ignored=nil
+emit(sighting,"Mia Rose-Home")
+assert(f:IsShown() and f.tag:GetText():find("Mia Rose") and f.line:GetText()=="Enemy in tunnel")
+NameUtil,UnitRealmRelationship,LE_REALM_RELATION_SAME=nil,nil,nil
 phase=5
 fire("PVP_MATCH_COMPLETE")
 assert(not f:IsShown())

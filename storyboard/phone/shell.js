@@ -7,12 +7,7 @@ const nameCard=i=>brandTile(brands[i],i);
 function applyTheme(){
  glass.dataset.theme=theme;
 }
-function layout(){
- const stage=el('stage');
- const scale=Math.min(1.14,(stage.clientWidth-44)/430,(stage.clientHeight-8)/(mode==='dock'?339:820));
- el('fit').style.cssText='width:'+430*scale+'px;height:'+(mode==='dock'?339:820)*scale+'px';
- phone.style.transform='scale('+scale+')';
-}
+function layout(){handsetLayout.fit()}
 new ResizeObserver(layout).observe(el('stage'));
 function clockTick(){
  if(!el('clock'))return;
@@ -69,7 +64,7 @@ function notifications(){
    x=null;node.style.transform='';
    if(d< -node.getBoundingClientRect().width*.2)dismiss();
   };
-  row.onclick=e=>{if(node.isConnected&&(Math.abs(d)<6||!e.detail))openApp('messages')};
+  row.onclick=e=>{if(node.isConnected&&(Math.abs(d)<6||!e.detail)){openApp('messages');openTeam()}};
  });
 }
 function updateHome(){
@@ -88,9 +83,10 @@ function setup(){
  el('heal').onclick=()=>send('heal');el('dispel').onclick=()=>send('dispel');
  glass.onclick=e=>{const b=e.target.closest('button[data-app]');if(b&&glass.contains(b))openApp(b.dataset.app)};
  el('back').onclick=back;el('done').onclick=()=>openApp('');
- initDesktops();
- el('gesture').onclick=()=>app||isLibrary()?openApp(''):change('dock');
+ initDesktops();handsetLayout.init();
+ el('gesture').onclick=()=>app?openApp(''):change('dock');
  el('server').onclick=()=>{
+  if(mode!=='open'||!handsetLayout.locked())return;
   if(!el('region')){
    window.addEventListener('hashchange',()=>el('region')?.focus(),{once:true});
    location.hash='home';
@@ -122,7 +118,7 @@ function setup(){
  power.onkeyup=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();release()}};
  power.onclick=e=>{if(e.detail===0&&!pressed&&mode!=='off')toggle()};
  window.addEventListener('blur',stop);
- el('fit').addEventListener('click',e=>{if(mode==='dock'&&!e.target.closest('.side')){e.stopPropagation();change('open')}},true);
+ el('fit').addEventListener('click',e=>{if(mode==='dock'&&!e.target.closest('.side,#head')){e.stopPropagation();change('open')}},true);
  window.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!e.defaultPrevented&&mode==='open'&&app&&!document.querySelector('dialog[open]'))back();
  });
@@ -135,7 +131,8 @@ function change(next){
  if(mode==='open')openApp('',null,false);
  mode=next;el('stage').dataset.mode=mode;
  el('fit').hidden=mode==='off';el('off').hidden=mode!=='off';
- glass.inert=mode!=='open';
+ glass.inert=mode==='off';
+ for(const id of ['desktops','dock','gesture'])el(id).inert=mode!=='open';
  el('fit').tabIndex=mode==='dock'?0:-1;
  el('fit').setAttribute('aria-label',mode==='dock'?'Wake phone':'Phone');
  el('fit').onkeydown=e=>{
@@ -181,9 +178,11 @@ function panel(){
  duo(button('regen','regen','Regen'),button('berserk','bolt','Berserking'))+
  button('endMatch','flag','End match')+
  heading('03','Match region')+duo(choice('region','Region',['NA','EU'],['NA','EU'],region==='NA'?0:1),choice('realm','Realm type',['PvP','PvE','RP-PvP'],['PvP','PvE','RP-PvP'],['PvP','PvE','RP-PvP'].indexOf(realm)))+
- '<p>Find Clock on Home. Swipe left on the apps for Wuber and add-ons.</p>'+duo(button('sleep','moon','Dock phone'),button('reset','restart','New game'))+'<p>Hold power for 3 seconds to close.</p>';
+ choice('sampleApps','Sample add-ons',['12','24','27'],[12,24,27],[12,24,27].indexOf(sampleApps))+
+ '<p>Swipe left for add-ons. Unlock at the top to drag the status bar or resize with the wheel. Each view remembers its size.</p>'+duo(button('sleep','moon','Dock phone'),button('reset','restart','New game'))+'<p>Hold power for 3 seconds to close.</p>';
  syncPower();syncMatch();
  const refresh=()=>{if(mode==='open')openApp('',null,false);updateHome();panel()};
+ el('sampleApps').onchange=e=>{sampleApps=+e.target.value;refreshPages()};
  el('field').onchange=e=>{map=+e.target.value;reset();refresh()};
  el('team').onchange=e=>{team=e.target.value;reset();refresh()};
  if(el('flag'))el('flag').onchange=e=>{hasFlag=e.target.checked;refresh()};
@@ -250,7 +249,7 @@ function route(){
    '<h3>Kept</h3><p>Personal pickup timers from study 125. Heal and Dispel on the left edge. A home screen built for recent calls.</p><h3>Retired here</h3><p>Nearby pressure, the portrait, Focus, heading, automatic invites and the extra send step.</p>';
   lab.innerHTML=archive?heading('01','Earlier field guide')+'<p>The original canvas, maps and queue dashboard are preserved for comparison.</p><a href="../index.html#AB" class="jump">Original storyboard '+symbol('next',18)+'</a>':
    heading('01','Playable here')+'<p>Call and Map share one message. Each K.O. gets a simulated text in Messages. Heat fills at five and peaks at ten. Home includes Clock. Swipe left for Wuber and quick add-on controls. Adjust sounds in Settings.</p>'+heading('02','Requires Forever')+'<p>The launchers use sample data. Real add-on icons, clicks, group eligibility, delivery and the camera need client checks.</p>';
-  if(!archive)guide.innerHTML+='<h3>Tel&#39;Abim Mobile</h3><p>iPeel 0.9.0-beta.1 opens the phone by default in Forever. Its gold case and banana mark nod to an island in the South Seas.</p><a href="#ipeel">Replay startup '+symbol('next',17)+'</a><a href="#build">Explore the build plan '+symbol('next',17)+'</a><a href="#names-world">Revisit the names '+symbol('next',17)+'</a>';
+  if(!archive)guide.innerHTML+='<h3>Tel&#39;Abim Mobile</h3><p>iPeel 0.9.0-beta.2 opens the phone by default in Forever. Its gold case and banana mark nod to an island in the South Seas.</p><a href="#ipeel">Replay startup '+symbol('next',17)+'</a><a href="#build">Explore the build plan '+symbol('next',17)+'</a><a href="#names-world">Revisit the names '+symbol('next',17)+'</a>';
   lab.innerHTML+='<a class="jump" href="https://github.com/LML-Studio/iPeel/blob/main/docs/PHONE.md">Read the project review '+symbol('next',17)+'</a>';
   if(!archive)lab.innerHTML+='<a class="jump" href="https://github.com/LML-Studio/iPeel/blob/main/docs/HANDOFF.md">Project handoff '+symbol('next',17)+'</a>';
  }
@@ -262,6 +261,7 @@ el('guide').onclick=e=>{
  if(b.dataset.name!==undefined)previewName(Number(b.dataset.name));
 };
 window.addEventListener('rosterchange',()=>{
+ if(el('inbox'))thread();
  if(app==='match'||app==='contacts'){
   openApp('');
   toast('Contacts changed in another tab. Reopen to review.');

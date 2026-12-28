@@ -1,5 +1,13 @@
 # iPeel changelog
 
+## 0.9.0-beta.2
+
+- Resize the phone and its dock separately. Browse twelve add-on shortcuts at a time. Use one back arrow inside apps.
+- Follow individual conversations, past battleground calls and named fictional senders. Use available rosters even if Match is still checking your identity.
+- Try the new PvP report, compare your pace with the next rank and optionally record a single [private field check](docs/BETA2.md#one-match-in-forever).
+- Set up the camera during the countdown and bring selected screenshots into Photos with the [offline importer](docs/BETA2.md#private-camera-roll).
+- Revisit the [interactive storyboard](docs/PHONE.md) and [town review](docs/BETA2.md). These are changes for the next native test.
+
 ## 0.9.0-beta.1
 
 The phone is the default interface. The new folder uses the existing save keys and optional compact controls. See the [native guide](docs/HANDOFF.md), [installation](docs/INSTALL.md) and [qualification checklist](docs/PLAYTEST.md).

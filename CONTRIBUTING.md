@@ -21,8 +21,12 @@ lua5.1 tests/alpha/run.lua --regressions
 lua5.1 tests/phone.lua
 lua5.1 tests/dial.lua
 lua5.1 tests/social.lua
+lua5.1 tests/insights.lua
+lua5.1 tests/inbox.lua
 lua5.1 tests/utilities.lua
 python tests/migrate-profile.py
+python tests/photos.py
+python tests/read-field-check.py
 python tools/kit.py
 ```
 

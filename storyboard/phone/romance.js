@@ -239,7 +239,7 @@ const romance=(()=>{
   if(mode!=='open')return;
   kudos.hide();start();unread=false;restore();
   if(app!=='messages')openApp('messages',null,false);
-  el('page').innerHTML='<div class="thread"><div class="threadName"><button id="returnTeam">'+symbol('back',16)+' Team</button>Partner texts'+
+  el('page').innerHTML='<div class="thread"><div class="threadName"><button id="returnTeam">'+symbol('back',16)+' Messages</button>'+esc((history.at(-1)||sender()).name)+' ♥'+
    '<button id="partnerSettings" aria-label="Partner settings">'+symbol('settings',20)+'</button></div>'+
    '<div class="simHint">Simulated · Only you can see these texts</div>'+
    '<div id="partnerThread" role="region" aria-label="Partner texts" tabindex="0"></div>'+
@@ -285,5 +285,10 @@ const romance=(()=>{
   };
   update();return panel;
  }
- return {start,finish,hide,badge,open,settings};
+ function summary(){
+  restore();
+  const entry=history.at(-1)||sender();
+  return {...entry,image:portrait(entry)};
+ }
+ return {start,finish,hide,badge,open,settings,summary};
 })();

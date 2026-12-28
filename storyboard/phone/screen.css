@@ -57,11 +57,12 @@ option{color:white;background:#18253b}
 #fit{position:relative;flex:none}
 #handset{position:absolute;width:430px;height:820px;inset:0;transform-origin:top left;border-radius:65px;padding:15px;background:linear-gradient(128deg,#47505a,#e4e4ea 7%,#5e6775 16%,#383e48 44%,#919fad 72%,#c7d2dd 87%,#454756 97%);box-shadow:inset 0 0 2px 2px #232535,0 24px 32px #03081270,0 1px 5px 2px #0005}
 #handset:before{position:absolute;content:"";inset:5px;border-radius:61px;background:#050609;box-shadow:inset 0 0 0 1px #181821,0 0 0 1px #0009}
-.side{position:absolute;width:21px;border-radius:6px;box-shadow:inset 1px 0 1px #ffffff90,inset -2px 0 3px #0008,0 2px 3px #040b1b9c;background:linear-gradient(90deg,#6c7989,#394456 62%,#1b2635);height:72px;left:-16px;top:158px;touch-action:none;user-select:none}
-.side:before{position:absolute;content:"";inset:-2px -5px}
+.side{position:absolute;width:10px;border-radius:4px 2px 2px 4px;box-shadow:inset 1px 1px 1px #fff9,inset -2px 0 3px #0007,0 2px 2px #040b1b85;background:linear-gradient(90deg,#6c7989,#394456 62%,#1b2635);height:64px;left:-6px;top:162px;touch-action:none;user-select:none}
+.side svg{width:10px;height:13px;position:absolute;top:calc(50% - 6px);left:0}
+.side:before{position:absolute;content:"";inset:-7px -9px}
 .side:hover{filter:brightness(1.5)}
 #heal{color:#95ffcf}#dispel{top:247px;color:#a2e7ff}
-#power{left:auto;right:-15px;top:213px;transform:scaleX(-1);height:94px}
+#power{left:auto;right:-6px;top:216px;transform:scaleX(-1);height:94px}
 #power.press:after{position:absolute;content:"";height:100%;inset:0;background:#fe7964a3;transform-origin:bottom;animation:press 3s linear}
 @keyframes press{from{transform:scaleY(0)}}
 #glass{position:relative;width:400px;height:790px;overflow:hidden;border-radius:51px;background:#121735;color:white;--ink:#111c2a;--panel:#fff;--paper:#f0f2f7;--muted:#596373;--accent:#0866cf;--frost:#132747b0;--frame:#eff5ff39;--tint:#fff1;color-scheme:light}
@@ -132,7 +133,7 @@ option{color:white;background:#18253b}
 .application:active i{transform:scale(.91)}
 .icon-stats{background:linear-gradient(#5fb2ff,#1e57ed)}
 .icon-reputation{background:linear-gradient(#ffc94d,#f16a1d)}
-.icon-match{background:linear-gradient(150deg,#ff8464,#f02365)}
+.icon-match{background:linear-gradient(148deg,#ff7bcc,#f30673 61%,#bd0161)}
 .icon-contacts{background:linear-gradient(#f5e3cf,#b69b82);color:#866957}
 .icon-photos{background:white}
 .icon-clock{background:linear-gradient(#222731,#000)}

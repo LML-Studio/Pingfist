@@ -50,6 +50,22 @@ for(const size of [64,256])fs.copyFileSync(path.join(root,'design/ipeel/Peel'+si
    },{id,bg});
    await capture(id,'#handset',512,1024,20);
   }
+  await p.evaluate(()=>document.querySelector('#handset').style.visibility='hidden');
+  for(const [name,shape] of [
+   ['Locked','<path d="M7 10V7a5 5 0 0 1 10 0v3"/><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M12 15v2"/>'],
+   ['Unlocked','<path d="M7 10V7a5 5 0 0 1 10 0"/><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M12 15v2"/>'],
+   ['Chevron','<path d="M15.6 3 6.6 12l9 9"/>'],
+   ['DialFace','<circle cx="12" cy="12" r="11.82" fill="white" stroke="none"/>']
+  ]){
+   const s=name==='DialFace'?512:64;
+   await p.evaluate(({shape,s})=>{
+    const node=document.querySelector('#export');
+    node.style.cssText='position:absolute;top:0;left:0;width:'+s+'px;height:'+s+'px';
+    node.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" width="100%" height="100%">'+shape+'</svg>';
+   },{shape,s});
+   await capture(name,'#export',s,s);
+  }
+  await p.evaluate(()=>document.querySelector('#handset').style.visibility='');
   await p.evaluate(()=>previewDevice('back',null,false));
   await capture('Back','#handset',512,1024,20);
   for(const [name,w,h,r,bg] of [['Card',256,128,22,'white'],['Row',256,64,14,'white'],['Pill',128,64,31,'white'],['App',128,128,31,'white'],['Dot',64,64,32,'white'],['Spark',64,64,32,'radial-gradient(white 5%, #ffffffaa 20%, transparent 70%)'],['Rail',512,16,8,'linear-gradient(90deg,#ff4644,#ff8b2d,#ffe87c)'],['Key',64,64,16,'linear-gradient(145deg,#b17521,#281402)']]){

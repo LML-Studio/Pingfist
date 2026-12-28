@@ -3,11 +3,11 @@ function buildReview(context,guide,lab){
  const packets=[
   {
    id:'startup',title:'Startup & docking',icon:'power',
-   tryIt:'Start the phone. Skip the logo and swipe up to unlock. Tap power to dock, wake it and hold power for three seconds to close. Reopen with the launcher.',
+   tryIt:'Unlock the layout with the padlock. Drag the status bar and resize using the wheel. Tap power to dock. Set a different size, wake the phone and relock it.',
    actions:[['boot','Start phone'],['home','Home']],
    gap:'The beta opens the phone by default. Use /ipeel compact for the older panel and /ipeel phone to return.',
    checks:['Sign in during a queue. Combat and invitations must take priority over startup.',
-    'Dock, wake and close at two UI scales. Check keyboard access, reduced motion and a cancelled hold.',
+    'Dock, wake and close at two independent scales. Check keyboard access, reduced motion and a cancelled hold.',
     'Recover via the command and bindings. Keep the saved anchor when another UI manages the minimap.']
   },{
    id:'calls',title:'Calls & maps',icon:'call',
@@ -19,7 +19,7 @@ function buildReview(context,guide,lab){
     'In Darkspear, gate Hold and Cap Now on confirmed possession. Cancel stale selections and enforce the call limit.']
   },{
    id:'messages',title:'Team messages',icon:'messages',
-   tryIt:'Return Home and tap the left Heal key. Dismiss the alert with a left swipe. Find the same line in Messages, then try Dispel while docked.',
+   tryIt:'Return Home and tap the left Heal key. Dismiss the alert with a left swipe. Open Messages and the live match. Start a new game and read the previous thread by date.',
    actions:[['home','Home'],['messages','Messages']],
    gap:'In the beta, Heal and Dispel use SAY. Team messages use instance chat. A local receipt records the attempt. Check delivery on another client.',
    checks:['With a willing teammate, compare one outbound call with one received alert. Reject echoes and unrelated senders.',
@@ -35,7 +35,7 @@ function buildReview(context,guide,lab){
     'Time personal pickups against actual respawns. For every new K.O., show one private simulation and exclude self and opponents.']
   },{
    id:'partner',title:'Partner texts',icon:'match',
-   tryIt:'In Settings, open Partner texts → Preview album. On the Phone tab, end a game. Open Messages → Partner, tap an attachment and swipe between photos.',
+   tryIt:'In Settings, open Partner texts → Preview album. On the Phone tab, end a game. In Messages, choose the sender with a heart. Tap an attachment and swipe between photos.',
    actions:[['settings','Settings'],['messages','Messages']],
    gap:'The beta includes 16 fictional partners and 192 illustrated photos. Check the final score on exit and inspect the images in the client.',
    checks:['Test 0, 1, 4, 5, 9, 10 and 11 after a death. Photos change at ten and the text intensifies at eleven. Never read a missing score as zero.',
@@ -43,7 +43,7 @@ function buildReview(context,guide,lab){
     'After 21 results keep the last 20 per character. Test mute and confirmed clearing. Never whisper or invite.']
   },{
    id:'stats',title:'Stats & factions',icon:'stats',
-   tryIt:'Compare each field in PvP Stats and Factions. Change faction on the Phone tab and revisit Factions. All values on this phone are samples.',
+   tryIt:'In PvP Stats, tap the result ring to see losses. Pick a field and compare Rank with Trends. All values here are examples.',
    actions:[['stats','PvP Stats'],['reputation','Factions']],
    gap:'The beta keeps the detailed report. Compare the phone with the report and the game, separating character totals, local games, session results and reputation.',
    checks:['Compare all four native counts before and after a game. Losses equal played minus wins, including draws.',
@@ -67,7 +67,7 @@ function buildReview(context,guide,lab){
     'Test withdrawal and reconnect. Keep guild, WoW, Battle.net and Match sources distinct.']
   },{
    id:'addons',title:'Add-on shortcuts',icon:'dial',
-   tryIt:'Open the second page. Compare a click, right-click and Shift-click on AtlasLoot. In Settings, hide Wuber and revisit the list.',
+   tryIt:'Compare click, right-click and Shift-click on AtlasLoot. Select 27 sample add-ons on the Phone tab, then swipe through pages of 12.',
    actions:[['library','Page two'],['settings','Settings']],
    gap:'The browser uses sample panels. In the beta, available shortcuts depend on loaded add-ons and the actions they expose.',
    checks:['Test installed, hidden, missing and disabled add-ons. Keep original buttons in place and use a fallback for missing art.',
@@ -75,9 +75,9 @@ function buildReview(context,guide,lab){
     'Try combat and a failed handoff. Preserve focus and leave other settings unchanged.']
   },{
    id:'camera',title:'Camera & photos',icon:'camera',
-   tryIt:'Switch between Selfie and Scenery. Cancel one countdown, finish another and review Photos. Reloading clears the six most recent practice shots.',
+   tryIt:'Switch between Selfie and Scenery. Cancel one countdown and finish another. Tap a photo to enlarge it. Reloading clears the practice roll.',
    actions:[['camera','Camera'],['photos','Photos']],
-   gap:'The browser uses illustrations. The beta requests a screenshot when the client allows it. Photos lists capture times. Open Screenshots to view the files.',
+   gap:'The browser uses illustrations. Native captures stay in Screenshots. In the beta, check the file and compare it with the time in Photos.',
    checks:['Cancel during countdown and enter combat. Restore the original view and UI every time.',
     'On a deliberate capture, wait for the countdown to disappear. Verify exactly one file in Screenshots.',
     'Compare the time in Photos with the saved file. Check the fallback when screenshot or camera controls are unavailable.']
@@ -92,7 +92,7 @@ function buildReview(context,guide,lab){
   }
  ];
  context.innerHTML='<div class="eyebrow">iPeel · Tel&#39;Abim Mobile</div><h1>Build plan</h1>'+
-  '<p>iPeel 0.9.0-beta.1 opens the phone by default in Forever. Try each feature with samples here. In-game checks remain open.</p>';
+  '<p>iPeel 0.9.0-beta.2 opens the phone by default in Forever. Try each feature with samples here. In-game checks remain open.</p>';
  guide.innerHTML='<label class="buildPicker">Choose a feature<select id="buildSelect"></select></label>'+
   '<div class="buildList" role="group" aria-label="Choose a feature"></div>';
  const list=guide.querySelector('.buildList'),select=guide.querySelector('#buildSelect');

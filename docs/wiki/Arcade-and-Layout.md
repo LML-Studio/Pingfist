@@ -2,19 +2,19 @@
 
 ## Phone layout
 
-Type `/ipeel unlock` and drag the top strip of the awake phone. Use `/ipeel lock` before calling. Tap the power key to dock or wake it. Hold power for three seconds to turn it off. The Heal and Dispel side keys remain available while docked when live calls are allowed. Use `/ipeel reset` for position recovery.
+Tap the padlock beside the region or type `/ipeel unlock`. Drag the status strip and resize with the mouse wheel. Awake and docked geometry are saved separately. Swipe sideways through groups of 12 add-on shortcuts. The dock stays on Home pages and hides in apps. Use `/ipeel lock` before calling. Tap the power key to dock or wake it. Hold power for three seconds to turn it off. The Heal and Dispel side keys remain available while docked when live calls are allowed. Use `/ipeel reset` for position recovery.
 
 The home screen keeps the two most recent alerts above the match total. A dismissed preview leaves the conversation intact. The heat bar fills at five personal K.O.s this life. Flames grow through ten. Death clears this streak while the match tally remains. [Personal timers](Battlegrounds.md) depend on observed pickup gains.
 
 ## Private messages
 
-**Messages** separates team traffic from simulated K.O. reactions and the fictional partner. Partner history keeps the latest 20 entries for this character. The photo range changes at 1, 5 and 10 personal K.O.s, while the final text range begins at 11. Read the latest message, browse earlier ones and open a photo to see it enlarged. Changing the sender selection leaves old pictures tied to their original sender. Check the partner settings before opting out or clearing the history.
+**Messages** lists dated field threads, Announcer, your fictional sender by name and recent direct chats. Team history keeps submitted text and iPeel alerts without sender labels. Use History to manage it. Direct chats end at logout or reload. Partner history keeps the latest 20 entries for this character. The photo range changes at 1, 5 and 10 personal K.O.s, while the final text range begins at 11. Read the latest message, browse earlier ones and open a photo to see it enlarged. Changing the sender selection leaves old pictures tied to their original sender. Check the partner settings before opting out or clearing the history.
 
 **Match** and **Contacts** are separate. A fictional reaction cannot invite a player. See [real whispers and invitations](Controls.md#match-and-contacts).
 
 ## Local tools
 
-Clock offers a timer, stopwatch and local daily alarms. Keep the game running for alerts. Camera can request a game screenshot outside combat if the required functions are available. Photos shows a local record of captures. Open `_forever_/Screenshots` to view the files. The illustrated partner album is separate from your screenshots.
+Clock offers a timer, stopwatch and local daily alarms. Keep the game running for alerts. Camera can request a game screenshot outside combat if the required functions are available. Photos lists session confirmations and displays selected files from a [private import](https://github.com/LML-Studio/iPeel/blob/main/docs/BETA2.md#private-camera-roll). Open `_forever_/Screenshots` to view the files. The illustrated partner album is separate from your screenshots.
 
 ## Compact fallback
 

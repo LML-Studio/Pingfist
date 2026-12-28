@@ -79,7 +79,7 @@ const partnerAlbum=(()=>{
    '<div><strong></strong><small></small></div><span></span></header>'+
    '<div class="albumFrame"></div><footer><button id="albumPrev" aria-label="Previous photo">'+symbol('back',24)+'</button>'+
    '<div role="status" aria-atomic="true"><strong></strong><small></small></div><button id="albumNext" aria-label="Next photo">'+symbol('next',24)+'</button></footer>';
-  const blocked=['opened','dock','gesture','server'].map(el).filter(n=>!n.inert);
+  const blocked=['opened','dock','gesture','server','layoutLock'].map(el).filter(n=>!n.inert);
   blocked.forEach(n=>n.inert=true);
   active={view,trigger,blocked};
   trigger.setAttribute('aria-expanded','true');

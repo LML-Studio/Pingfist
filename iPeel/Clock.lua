@@ -206,12 +206,12 @@ local function timer()
     local now=GetTime()
     local dot=F.path.."Dot.tga"
     local amber=F.db.theme=="Light" and "BF6400" or "FFB547"
-    F:Box(55,13,266,266,F.card):SetTexture(dot)
+    F:Box(55,13,266,266,F.card):SetTexture(F.path.."DialFace.tga")
     -- Reuse the shell's rounded masks. Only the alpha of the minute marks
     -- changes during a countdown, including after a long frame or a pause.
     for i=1,60 do
         local angle=(i-1)*math.pi/30
-        local d=i%5==1 and 10 or 6
+        local d=i%5==1 and 9 or 4
         local x=188+121*math.sin(angle)-d/2
         local y=146-121*math.cos(angle)-d/2
         marks[i]=F:Box(x,y,d,d,amber)

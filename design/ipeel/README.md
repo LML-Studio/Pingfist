@@ -24,7 +24,7 @@
 
 ## Dimensions and textures
 
-Use [screen.css](../../storyboard/phone/screen.css) for reference geometry and [device.css](../../storyboard/phone/device.css) for materials. The 430 × 820 reference body has a 15-unit lip and 400 × 790 display. Body and glass corner radii are 65 and 51. The three side keys sit outside the display. Keep their hit areas within screen bounds after scaling. The 45-unit status bar is above both home pages. The app dock stays reachable when a subpage is open.
+Use [screen.css](../../storyboard/phone/screen.css) for reference geometry and [device.css](../../storyboard/phone/device.css) for materials. The 430 × 820 reference body has a 15-unit lip and 400 × 790 display. Body and glass corner radii are 65 and 51. The three side keys sit outside the display. Keep their hit areas within screen bounds after scaling. The status bar and dock stay on Home and every add-on page. Inside apps, a chevron replaces the extra dock and navigation buttons. The status lock controls independent docked and open sizing.
 
 | Asset | Usage |
 | --- | --- |

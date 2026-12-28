@@ -1,6 +1,9 @@
 -- Launch the shipped manifest with an ordinary new profile. Fixtures here
 -- are private to this process and never enter the game package.
 local ui=dofile("tests/alpha/wow.lua")
+local api=getmetatable(UIParent).__index
+function api:StartMoving() self.moving=true end
+function api:StopMovingOrSizing() self.moving=false end
 local phase=0
 local now=1800000000
 function GetServerTime() return now end
@@ -55,6 +58,36 @@ for _,key in ipairs({"map","call","clock","match","contacts","photos","camera","
     end
 end
 F:Home()
+assert(F.homeData.rows[1].open:GetWidth()==F.homeData.rows[1].panel:GetWidth())
+ui.press(F.dragger)
+assert(not F.toast:IsShown() and F.homeData.hour:IsVisible())
+assert(P.db.locked)
+ui.press(F.layoutKey)
+assert(not P.db.locked)
+F.dragger:run("OnMouseWheel",1)
+local expanded=F.db.scale
+assert(expanded>.84 and F.db.dockScale==.84)
+F:Dock()
+assert(F.root:GetHeight()==400 and not F.grip:IsShown())
+F.root:run("OnMouseWheel",-1)
+assert(F.db.dockScale<.84 and F.db.scale==expanded)
+local old=F.db.x
+F.dragger:run("OnDragStart")
+assert(F.dragging)
+F.dragger:run("OnDragStop")
+assert(not F.dragging and F.db.dockX~=old and F.db.x==old)
+ui.press(F.layoutKey)
+assert(P.db.locked and F.mode=="dock")
+local scale=F.db.dockScale
+F.root:run("OnMouseWheel",1)
+assert(F.db.dockScale==scale)
+F:Home()
+assert(F.root:GetHeight()==820 and F.db.scale==expanded)
+F:ResetLayout()
+F:Open("settings")
+F.pool.Button[1]:run("OnMouseWheel",-1)
+assert(F.settingStart==2)
+F:Home()
 local b=F.pool.Button[1]
 b:run("OnMouseDown","LeftButton")
 F:Open("settings")
@@ -97,7 +130,13 @@ local function finish()
     fire("PLAYER_ENTERING_WORLD")
     now=now+700
 end
+assert(F:TraceLabel()=="Off")
+F:Open("fieldcheck")
+ui.press(F.pool.Button[1])
+assert(F:TraceLabel()=="Armed")
+F:Home()
 enter()
+assert(F:TraceLabel()=="Live")
 score(5)
 assert(P.matchKills==5 and F.life==5,"five personal hits")
 F:Home()
@@ -112,6 +151,16 @@ assert(#F.notes==10 and F.notes[1].title=="Simulated / Ally")
 fire("PLAYER_DEAD")
 assert(F.life==0 and P.matchKills==10)
 finish()
+local check=F.db.fieldCheck
+assert(F:TraceLabel()=="Saved" and check.k==10 and check.deaths==1 and not check.incomplete)
+assert(#check.samples>=1 and #check.samples<=180 and check.samples[#check.samples].ko==10)
+local function safe(t)
+    for _,v in pairs(t) do
+        if type(v)=="table" then safe(v)
+        elseif type(v)=="string" then assert(v=="AB" or v=="done" or v==P.version or v:match("^[AHNC?]+$"),v) end
+    end
+end
+safe(check)
 local rows=F.db.partner.history
 assert(#rows==1 and rows[1].id==6 and rows[1].k==10 and rows[1].photo>=9,"verified exit")
 F:Deliver()
@@ -123,11 +172,12 @@ for i=2,21 do
     score(i<=5 and 0 or i<=9 and 4 or i<=15 and 9 or 11)
     finish()
 end
+assert(check==F.db.fieldCheck and check.k==10 and F:TraceLabel()=="Saved")
 assert(#rows==20 and rows[1].k==0 and rows[20].k==11)
 assert(rows[1].photo~=rows[2].photo and rows[2].photo~=rows[3].photo and rows[3].photo~=rows[1].photo)
-F.thread="partner" F:Open("messages")
+F:Thread("partner")
 capture("history")
-ui.press(F.pool.Button[4])
+ui.press(F.pool.Button[1])
 assert(F.app=="attachment")
 capture("gallery")
 F:Back()
@@ -288,6 +338,24 @@ for _,reduce in ipairs({false,true}) do
         assert(not F.root:GetScript("OnUpdate"))
     end
 end
+-- Same map re-entry must seal the first receipt, even without a nil map.
+F.db.fieldCheck={state="armed"}
+F:TraceField("AB")
+F:Open("fieldcheck")
+F:TraceEvent("sends")
+for i=1,600 do advance(.23) end
+local function hasText(v)
+    for i=1,F.pool.Text.used do if F.pool.Text[i]:GetText()==v then return true end end
+end
+assert(hasText("Calls   1 out    0 in    0 blocked"))
+local traced=F.db.fieldCheck
+assert(traced.elapsed>=136 and traced.elapsed<=138,"lost fractional sampling time")
+F:TraceResult({code="AB",k=12})
+F:TraceField("AB")
+F:TraceResult({code="AB",k=1})
+advance(1.2)
+assert(hasText("Saved"))
+assert(traced.k==12 and F:TraceLabel()=="Saved","first recording replaced")
 print("PASS #67 docked meter, reduced motion, typing, instance channel and rolling budget")
 print("PASS #63, #64 and #65 draft, alert identity, final score, keyboard context, compact state and launcher preference")
 print("PASS manifest, boot, unlock, dock, power, stale releases, every app, off-field guards, K.O., death, partner exit, album, 20 results and compact recovery")

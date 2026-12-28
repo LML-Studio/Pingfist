@@ -56,7 +56,7 @@ function F:Text(x,y,w,h,text,size,color,align)
     local f=at(acquire("Text"),x,y,w,h)
     label(f,text,size,color,align)
     f:SetShadowOffset(0,0)
-    if self.app=="home" then f:SetShadowColor(0,0,0,.7) f:SetShadowOffset(0,-1) end
+    if self:IsDesktop() then f:SetShadowColor(0,0,0,.7) f:SetShadowOffset(0,-1) end
     return f
 end
 function F:Box(x,y,w,h,c,a)
@@ -128,6 +128,10 @@ local function setupButton(b,x,y,w,h,text,fn,bg,fg,size)
         b.shine:SetAllPoints()
         b.shine:SetAlpha(.12)
     end
+    b.shine:ClearAllPoints()
+    b.shine:SetAllPoints(b)
+    b.shine:SetAlpha(.12)
+    b:SetFrameLevel(b:GetParent():GetFrameLevel()+1)
     b.face:SetTexture(skin(w,h))
     b.shine:SetTexture(skin(w,h))
     b.face:SetVertexColor(rgb(bg or F.card))
@@ -173,12 +177,14 @@ function F:Input(x,y,w,h,text,max,fn,hint)
     e:SetCursorPosition(0)
     e:SetScript("OnEscapePressed",function(s) s:ClearFocus() end)
     e:SetScript("OnEditFocusGained",function() F:Sound("tap") end)
-    e:SetScript("OnEnterPressed",function(s)
+    local function submit(s)
+        if not F.active or F.mode~="awake" or not s:IsVisible() or s:GetScript("OnEnterPressed")~=submit then return end
         local v=s:GetText()
         s:ClearFocus()
         F:Sound("tap")
         if fn then fn(v) end
-    end)
+    end
+    e:SetScript("OnEnterPressed",submit)
     return e
 end
 function F:Blur()
@@ -246,27 +252,30 @@ function F:Follow(n)
     end
 end
 function F:Home() self:Open("home") end
+function F:IsDesktop()
+    return self.app=="home" or self.app=="launchers"
+end
 local function draw()
     clear()
-    local home=F.app=="home"
+    local home=F:IsDesktop()
     local light=F.db.theme=="Light"
     F.fg,F.dim,F.card,F.accent="f8faff","b9cce2","273957","8cdcff"
     if light and not home then F.fg,F.dim,F.card,F.accent="152745","495a70","d4e4f6","105bab" end
     F.case:SetTexture(path..(home and (light and "Lake" or F.db.theme) or light and "Light" or "Night")..".tga")
     F.bar:SetShown(not home)
+    F.backGlyph:SetVertexColor(rgb(F.accent))
+    F.lockGlyph:SetTexture(path..(P.db.locked and "Locked" or "Unlocked")..".tga")
+    F.lockGlyph:SetVertexColor(rgb(not P.db.locked and (light and not home and "965016" or "ffcf5c") or F.fg))
+    F.grip:SetShown(F.mode~="dock")
+    F.grip.mark:SetVertexColor(rgb(F.fg))
+    F.root:EnableMouseWheel(not P.db.locked)
+    F.dragger:EnableMouseWheel(not P.db.locked)
     F.status:SetTextColor(rgb(F.fg))
     F.back=nil
     F.bar.title:SetTextColor(rgb(F.fg))
     at(F.body,47,home and 60 or 100,376,home and 751 or 640)
     F:Title("iPeel")
     F.apps[F.app](F)
-    if not home then
-        for i,name in ipairs({"call","messages","map","camera"}) do
-            local x=66+(i-1)*70
-            F:Icon(name,x,646,34)
-            F:Button(x-6,643,46,41,"",function() F:Open(name) end,false)
-        end
-    end
 end
 function F:Refresh()
     if not self.active or self.mode=="off" or self.cover:IsShown() then return end
@@ -281,6 +290,10 @@ function F:Open(name)
     if self.mode~="awake" then self.mode="awake" self:Place() end
     self.db.off=nil
     self.db.docked=nil
+    if name=="launchers" and last~="wuber" then self.firstPage=true end
+    if name=="settings" then self.settingStart=nil end
+    if name=="messages" and self.EnterMessages then self:EnterMessages() end
+    if self.social and last~=name and (name=="contacts" or name=="match") then self.social.lastApp=nil end
     self.app=name
     self.cover:Hide()
     self.toast:Hide()
@@ -301,7 +314,7 @@ function F:Dock()
     self.db.docked=true
     if self.escape then self.escape:Hide() end
     self:Place()
-    self:UpdateHome(true)
+    self:Refresh()
 end
 function F:Off()
     if self.app=="camera" then self:CancelCamera() end
@@ -319,18 +332,51 @@ function F:Interrupt()
     self.gesture=(self.gesture or 0)+1
     self.powerStart=nil
 end
+function F:ResetLayout()
+    local t=self.db
+    t.x,t.y,t.scale=.3,0,.84
+    t.dockX,t.dockY,t.dockScale=.3,0,.84
+    self:Place()
+end
 function F:Place()
     self:Interrupt()
     local r=self.root
+    if self.dragging then r:StopMovingOrSizing() self.dragging=nil end
+    local dock=self.mode=="dock"
+    local height=dock and 400 or 820
     r:ClearAllPoints()
+    r:SetSize(470,height)
+    self.case:SetSize(470,height)
+    self.case:SetTexCoord(0,1,0,height/820)
     local w,h=UIParent:GetWidth(),UIParent:GetHeight()
-    local scale=math.min((h-14)/820,(w-8)/470,self.db.scale)
-    r:SetScale(math.max(.2,scale))
-    local dx=math.max(0,w/2/r:GetScale()-238)
-    local dy=math.max(0,h/2/r:GetScale()-412)
-    local x=math.max(-dx,math.min(dx,self.db.x*w/r:GetScale()))
-    if self.mode=="dock" then r:SetPoint("TOP",UIParent,"BOTTOM",x,400)
-    else r:SetPoint("CENTER",UIParent,"CENTER",x,math.max(-dy,math.min(dy,self.db.y*h/r:GetScale()))) end
+    local t=self.db
+    local scale=math.max(.2,math.min((h-14)/height,(w-8)/470,dock and t.dockScale or t.scale))
+    r:SetScale(scale)
+    local dx=math.max(0,w/2/scale-238)
+    local dy=math.max(0,h/2/scale-412)
+    local x=math.max(-dx,math.min(dx,(dock and t.dockX or t.x)*w/scale))
+    if dock then
+        local bottom=math.max(0,math.min(h/scale-height,t.dockY*h/scale))
+        r:SetPoint("BOTTOM",UIParent,"BOTTOM",x,bottom)
+    else
+        r:SetPoint("CENTER",UIParent,"CENTER",x,math.max(-dy,math.min(dy,t.y*h/scale)))
+    end
+end
+function F:Resize(delta)
+    if self.dragging or delta==0 then return end
+    local k=self.mode=="dock" and "dockScale" or "scale"
+    local t=self.db
+    local h=self.mode=="dock" and 400 or 820
+    local fit=math.min(1.1,(UIParent:GetWidth()-8)/470,(UIParent:GetHeight()-14)/h)
+    t[k]=math.max(.55,math.min(fit,math.min(fit,t[k])+(delta>0 and .05 or -.05)))
+    self:Place()
+end
+function F:ToggleLayout()
+    self:Interrupt()
+    P.db.locked=not P.db.locked
+    if self.ResetRoutes then self:ResetRoutes() end
+    self:Refresh()
+    if P.config and P.config:IsShown() then P:RefreshConfig() end
 end
 function F:Key(key)
     if not self.active or self.mode=="off" or not self.root:IsVisible() then self:Blur() return end
@@ -379,37 +425,79 @@ local function initControls(r)
     focus:EnableMouse(false)
     F.focusRing=focus:CreateTexture(nil,"OVERLAY")
     F.focusRing:Hide()
-    r:SetScript("OnHide",function() F:Interrupt() end)
     F.focusRing:SetColorTexture(.98,.8,.25)
     local bar=at(CreateFrame("Frame",nil,r),47,60,376,40)
     F.bar=bar
     bar.title=P.label(bar,"",63,0,250,40,21,"ffffff")
-    button(bar,0,0,60,38,"Back",function() F:Back() end,"204683","ffffff",14)
-    button(bar,316,0,60,38,"Home",function() F:Home() end,"204683","ffffff",14)
+    F.backKey=button(bar,0,0,56,40,"",function() F:Back() end,false)
+    F.backGlyph=P.art(F.backKey,"Phone\\Chevron",5,5,30,30)
     F.toast=button(r,55,68,360,56,"",nil,"0f3058","ffffff",15)
     F.toast:Hide()
     F.toast:SetFrameLevel(r:GetFrameLevel()+28)
-    F.status=P.label(r,"",57,23,114,28,15,"ffffff")
+    F.status=P.label(r,"",78,23,97,28,14,"ffffff")
     local name=F:Read(GetRealmName) or ""
     local region=({[1]="NA",[2]="KR",[3]="EU",[4]="TW",[5]="CN"})[F:Read(GetCurrentRegion)]
     local rule=name:upper():match("RP.?PVP") and "RP PvP" or name:upper():match("PVP") and "PvP" or name:upper():match("PVE") and "PvE"
     F.status:SetText((region and region.." / " or "")..(rule or (name~="" and name or "iPeel")))
-    local dragger=button(r,52,16,367,44,"",function() if F.mode=="dock" then F:Home() else F:Toast(name) end end,false)
+    local dragger=button(r,79,16,342,43,"",function()
+        if F.mode=="dock" and P.db.locked then F:Home() end
+    end,false)
+    dragger.shine:SetAlpha(0)
+    F.dragger=dragger
+    F.layoutKey=button(r,44,16,35,43,"",function() F:ToggleLayout() end,false)
+    F.lockGlyph=P.art(F.layoutKey,"Phone\\Locked",8,10,20,22)
+    F.layoutKey.tip=function() return P.db.locked and "Unlock to move and resize" or "Drag the status bar. Scroll to resize. Tap to lock." end
+    F.layoutKey.rawTip=true
+    F.layoutKey:SetScript("OnEnter",function(b) P:Tip(b) end)
+    F.layoutKey:SetScript("OnLeave",function() if GameTooltip then GameTooltip:Hide() end end)
+    local function wheel(_,delta)
+        if not P.db.locked and F.active and not F.cover:IsShown() then F:Resize(delta) end
+    end
+    r:SetScript("OnMouseWheel",wheel)
+    dragger:SetScript("OnMouseWheel",wheel)
     dragger:RegisterForDrag("LeftButton")
     dragger:SetScript("OnDragStart",function(b)
-        if F.mode=="awake" and not P.db.locked then b.arm=nil r:StartMoving() F.dragging=true end
+        if F.mode~="off" and not P.db.locked then
+            F:Interrupt()
+            b.arm=nil
+            r:StartMoving()
+            F.dragging=true
+        end
     end)
     dragger:SetScript("OnDragStop",function()
         if not F.dragging then return end
         r:StopMovingOrSizing()
-        F.dragging=false
+        F.dragging=nil
         local x,y=r:GetCenter()
-        F.db.x=x*r:GetScale()/UIParent:GetWidth()-.5
-        F.db.y=y*r:GetScale()/UIParent:GetHeight()-.5
+        if x and y then
+            local nx=x*r:GetScale()/UIParent:GetWidth()-.5
+            if F.mode=="dock" then
+                F.db.dockX,F.db.dockY=nx,math.max(0,(y-200)*r:GetScale()/UIParent:GetHeight())
+            else
+                F.db.x,F.db.y=nx,y*r:GetScale()/UIParent:GetHeight()-.5
+            end
+        end
         F:Place()
+    end)
+    r:SetScript("OnHide",function()
+        if F.dragging then r:StopMovingOrSizing() F.dragging=nil end
+        F:Interrupt()
+    end)
+    r:SetScript("OnMouseDown",function(_,key)
+        if key=="LeftButton" and F:IsDesktop() then
+            F.startX,F.startY=cursor()
+            F.arm,F.pressGesture=F.generation,F.gesture
+        end
+    end)
+    r:SetScript("OnMouseUp",function(_,key)
+        if F.arm==F.generation and F.gesture==F.pressGesture and F.PageSwipe and key=="LeftButton" then
+            F:PageSwipe(delta(F))
+        end
+        F.arm=nil
     end)
     for i,key in ipairs({"heal","dispel"}) do
         local b=button(r,0,155+(i-1)*89,28,80,"",function() F:Quick(key) end,false)
+        b.shine:SetAlpha(.04)
         b.phoneDown=function() F:ArmQuick(key) end
         b.tip=i==1 and "Heal me" or "Dispel me"
         b:SetScript("OnEnter",function() P:Tip(b) end)
@@ -418,6 +506,7 @@ local function initControls(r)
     local power=button(r,442,209,28,104,"",function()
         if F.mode=="dock" then F:Home() else F:Dock() end
     end,false)
+    power.shine:SetAlpha(.04)
     power.phoneDown=function() F.powerStart=GetTime() F:Animate() end
     power:HookScript("OnMouseUp",function() F.powerStart=nil end)
     power:SetScript("OnLeave",function() F.powerStart=nil power.arm=nil end)
@@ -426,7 +515,8 @@ local function initControls(r)
     F.hold=P.art(r,"Phone\\Row",441,213,3,1)
     F.hold:SetVertexColor(1,.8,.18)
     F.hold:Hide()
-    button(r,161,778,148,22,"",function() if F.app=="home" then F:Dock() else F:Home() end end,false)
+    F.grip=button(r,161,775,148,26,"",function() if F:IsDesktop() then F:Dock() else F:Home() end end,false)
+    F.grip.mark=P.art(F.grip,"Phone\\Row",10,10,128,5)
 end
 local function bootTick(f,dt)
     local v=math.min(1,(GetTime()-f.since)/2.18)
@@ -497,7 +587,7 @@ local function animate(r)
         local p=math.min(1,(now-F.fade)/.19)
         F.body:SetAlpha(.48+.52*(1-(1-p)^3))
         if F.slide then
-            at(F.body,47+F.slide*18*(1-p)^3,F.app=="home" and 60 or 100)
+            at(F.body,47+F.slide*18*(1-p)^3,F:IsDesktop() and 60 or 100)
         end
         if p>=1 then F.fade,F.slide=nil,nil end
     end
@@ -519,6 +609,8 @@ function F:Start()
     t.x,t.y=P.clamp(t.x,-.5,.5,.3),P.clamp(t.y,-.5,.5,0)
     t.scale=P.clamp(t.scale,.55,1.1,.84)
     if t.theme~="Lagoon" and t.theme~="Dusk" and t.theme~="Light" then t.theme="Lake" end
+    t.dockX,t.dockY=P.clamp(t.dockX,-.5,.5,t.x),P.clamp(t.dockY,0,1,0)
+    t.dockScale=P.clamp(t.dockScale,.55,1.1,t.scale)
     t.audio=math.floor(P.clamp(t.audio,0,2,2))
     if t.compact then self.active=false return end
     self.active=true

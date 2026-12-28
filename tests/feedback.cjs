@@ -54,6 +54,7 @@ async function run(browser,build){
   await page.evaluate(()=>{phoneSounds.init();phoneSounds.ring()});
   assert.equal((await audio()).contexts,0,'Audio is lazy');
   const opening=await expectTap(app('messages'));
+  await expectTap('#openTeam');
   const key=await once('Team input',()=>page.locator('#reply input').press('a'));
   assert.notEqual(key,opening);
   await once('Send with Enter',()=>page.locator('#reply input').press('Enter'));

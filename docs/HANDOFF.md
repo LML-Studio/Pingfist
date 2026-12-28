@@ -1,8 +1,12 @@
 # iPeel by Tel'Abim Mobile
 
-**0.9.0-beta.1 targets WoW Forever 1.60.1.71619, Interface 16001.** The phone is the default interface for new profiles. The compact panel remains available in the same add-on. [Install or migrate](INSTALL.md), then try the [five-second timer](PLAYTEST.md#first-minute). Native qualification is pending in [#53](https://github.com/LML-Studio/iPeel/issues/53).
+**0.9.0-beta.2 targets WoW Forever 1.60.1.71619, Interface 16001.** The phone is the default interface for new profiles. The compact panel remains available in the same add-on. [Install or migrate](INSTALL.md), then try the [five-second timer](PLAYTEST.md#first-minute). Native qualification is pending in [#53](https://github.com/LML-Studio/iPeel/issues/53).
 
 ## What runs where
+
+[Town review and current decisions](BETA2.md) · [One-match procedure](BETA2.md#one-match-in-forever) · [Photo roll](BETA2.md#private-camera-roll)
+
+The first native review covered town in beta 1. Clock alerts, dismissal, daily controls and lap controls worked there. The new targets are independent geometry, the add-on grid, app navigation, roster access, conversations, capture timing and session projections. Check the [delivery map](PARITY.md) before reopening historical work. Keep private sounds, imported textures and their local index outside the public kit. A prepared update and an installed build are different states. Check the local deployment receipt for the installed revision.
 
 | Surface | Source and purpose |
 | --- | --- |

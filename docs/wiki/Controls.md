@@ -18,6 +18,7 @@
 | `/ipeel messages` | Open the phone inbox. In compact mode this opens the template editor. |
 | `/ipeel match` or `/ipeel contacts` | Browse the corresponding phone app |
 | `/ipeel stats` | Open [PvP Stats](Queue.md) |
+| `/ipeel fieldcheck` | Arm, stop or read one optional local match check in phone mode |
 | `/ipeel coverage` | Inspect personal K.O. counters privately |
 | `/ipeel config` | Open settings |
 | `/ipeel unlock` or `/ipeel lock` | Move the interface or restore tactical input |
@@ -42,6 +43,8 @@ Team alerts use the optional `Pingfist1` logged add-on relay. Both players need 
 
 ## Match and Contacts
 
+Open Contacts even while Match is hidden. Each readable roster can load separately. Discovery and live actions still need enough information to verify the intended character and destination. See the capability label in Field check if something is missing.
+
 **Discovery begins hidden each login.** Edit **My profile** and save your short PvP note. **Turn on Match** shares your character name, class, level, field preference, group status and note through logged add-on messages with your guild and current group, including battleground allies. Others listening to the prefix can read these profiles. Avoid private information. Profiles refresh every 40 seconds while enabled and can remain visible remotely for 95 seconds.
 
 - Browse the same realm and faction, even in a full party. Select **Priests** to narrow the deck. Swipe left to pass, right to like, or use the buttons. Review skipped cards after reaching the end.
@@ -52,7 +55,7 @@ Team alerts use the optional `Pingfist1` logged add-on relay. Both players need 
 
 ## Customize tactical text
 
-Use the message editor for the shared call templates. Keep each required token exactly once. For example, an incoming warning can use `{site} - {count} incoming!`. The carrier position uses `{position}`. Expanded text must fit in 255 UTF-8 bytes. Commands, markup, hidden controls and unknown fields are rejected. Save the text and begin a fresh call. The editor itself never sends.
+Use the message editor for the shared call templates. Review the [local history policy](https://github.com/LML-Studio/iPeel/blob/main/docs/BETA2.md#who-actually-sent-that) before including private details. Keep each required token exactly once. For example, an incoming warning can use `{site} - {count} incoming!`. The carrier position uses `{position}`. Expanded text must fit in 255 UTF-8 bytes. Commands, markup, hidden controls and unknown fields are rejected. Save the text and begin a fresh call. The editor itself never sends.
 
 Outgoing defaults support English, French, Spanish, Russian, German, Simplified Chinese and Korean. Saved wording stays separate by character and language. Phone app labels use English. Verify fonts with the actual game client.
 

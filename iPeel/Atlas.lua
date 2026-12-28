@@ -65,7 +65,7 @@ local _,P=...
 local F=P.Phone
 local art=P.media.."Atlas\\"
 local first={AB=3,WSG=6,DS=5,AV=9}
-local W,H,X,Y=368,432,4,48
+local W,H,X,Y=398,513,-11,56
 local function clamp(value,lo,hi)
     return math.max(lo,math.min(hi,value))
 end
@@ -169,7 +169,6 @@ local function pins(r)
     F:Title(P.mapNames[r.map])
     local instruction=r.map=="WSG" and "Tap a pin to report the enemy carrier." or "Tap a pin to choose a call."
     if r.phase~=3 then instruction="Preparation  /  Explore the field." end
-    F:Text(9,3,358,43,instruction,16,F.fg,"CENTER")
     local image=F:Image(X,Y,W,H,art..r.map..(r.simple and "Simple" or "")..".tga")
     local wide=r.map=="AB" or r.map=="DS"
     local chart=sites[r.map]
@@ -246,13 +245,17 @@ local function pins(r)
         local long=r.scale>=2.15
         local label=long and F:SiteLabel(r.map,i) or s[4]
         local width=wide and 127 or long and 142 or r.map=="AV" and 80 or 74
-        local height=wide and 61 or long and 49 or 33
+        local height=wide and 51 or long and 49 or 33
         local size=wide and 15 or long and 14 or 12
         local icon="|T"..art.."Glyphs.tga:20:20:0:0:512:256:"
         local u,v=(s[3]%8)*64,math.floor(s[3]/8)*64
         local badge=icon..u..":"..(u+64)..":"..v..":"..(v+64).."|t"
-        if wide then label=badge.."  "..tag.."\n"..label end
+        if wide and tag~="?" then label=badge.."  "..tag.."\n"..label end
         local b=F:RouteButton(r,0,0,width,height,label,function() report(r,i) end,color,"ffffff",size)
+        if wide then
+            b.face:SetTexture(F.path.."Pill.tga")
+            b.shine:SetTexture(F.path.."Pill.tga")
+        end
         buttons[i]=b
         b:SetFrameLevel(port:GetFrameLevel()+1)
         pan(b)
@@ -269,22 +272,28 @@ local function pins(r)
     position(r.x,r.y)
     for i,entry in ipairs({{"Alliance","2965bb"},{"Horde","b52e3a"},{"Contested","7745a1"}}) do
         local left=6+(i-1)*123
-        F:Box(left,486,118,25,entry[2])
-        F:Text(left,486,118,25,entry[1],14,"ffffff","CENTER")
+        F:Box(left,584,118,25,entry[2])
+        F:Text(left,584,118,25,entry[1],14,"ffffff","CENTER")
     end
-    F:Text(7,513,362,26,"Drag to pan. Scroll to zoom. Tap % to reset.",14,F.dim,"CENTER")
-    F:Button(5,551,76,50,"Places",function() view(r,"places") end,"105cca","ffffff",15)
-    F:Button(85,551,80,50,"Explore",function() walk(r,r.scene or first[r.map]) end,F.card,F.accent,15)
-    F:Button(169,551,61,50,r.simple and "Detail" or "Simple",function()
-        r.simple=not r.simple
-        F:Refresh()
-    end,F.card,F.fg,13)
-    F:Button(234,551,36,50,"-",function() zoom(1/1.5) end,F.card,F.fg,25)
-    F:Button(273,551,59,50,math.floor(r.scale*100+.5).."%",function()
-        r.scale,r.x,r.y=1,0,0
-        F:Refresh()
-    end,F.card,F.fg,14)
-    F:Button(335,551,36,50,"+",function() zoom(1.5) end,F.card,F.fg,24)
+    F:Text(6,617,365,29,instruction,15,F.dim,"CENTER")
+    local function toggle() r.tools=not r.tools F:Refresh() end
+    if not r.tools then
+        F:Button(3,3,114,43,"Places",function() view(r,"places") end,F.card,F.accent,16)
+        F:Button(123,3,124,43,"Explore",function() walk(r,r.scene or first[r.map]) end,F.card,F.accent,16)
+        F:Button(253,3,120,43,"Layers",toggle,F.card,F.accent,16)
+    else
+        F:Button(3,3,98,43,r.simple and "Detail" or "Simple",function()
+            r.simple=not r.simple
+            F:Refresh()
+        end,F.card,F.fg,15)
+        F:Button(109,3,49,43,"-",function() zoom(1/1.5) end,F.card,F.fg,22)
+        F:Button(163,3,72,43,math.floor(r.scale*100+.5).."%",function()
+            r.scale,r.x,r.y=1,0,0
+            F:Refresh()
+        end,F.card,F.fg,15)
+        F:Button(240,3,49,43,"+",function() zoom(1.5) end,F.card,F.fg,22)
+        F:Button(294,3,79,43,"Done",toggle,false,F.accent,16)
+    end
 end
 function F:DrawAtlas(r)
     if not r.scale then r.scale,r.x,r.y=1,0,0 end

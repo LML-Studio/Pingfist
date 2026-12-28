@@ -46,18 +46,21 @@ The practice branch belongs to compact mode. Match uses a separate peer protocol
 | [Phone](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Phone.lua) | Shell, reusable controls, power, optional keyboard focus, screen transitions and local alerts |
 | [Texts](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Texts.lua) | Local message catalogs for fictional reactions |
 | [Home](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Home.lua) | App grid, recent notifications, heat, totals and personal pickup timers |
+| [Insights](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Insights.lua) | Five linked views of performance, rank, session scenarios, fields and trends |
 | [Inbox](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Inbox.lua) | Team thread, simulated cheers, partner history, album and viewer |
 | [Dial](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Dial.lua) | Action and place selection, cancellation and eligibility before calling the shared dispatcher |
 | [Atlas](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Atlas.lua) | Map pins, Places, Explore, zoom and pan |
 | [Social](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Social.lua) | Voluntary profile announcements, session-scoped likes, matching and remembered names |
 | [Contacts](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Contacts.lua) | Source-specific rosters, private whispers, invitation checks and local seat holds |
 | [Clock](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Clock.lua) | Countdown, laps, local alarms and dismissal |
+| [LocalPhotos](https://github.com/LML-Studio/iPeel/blob/main/iPeel/LocalPhotos.lua) | Empty public index, filled locally by the optional photo importer |
 | [Camera](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Camera.lua) | Guarded screenshot requests, restore logic and the local capture list |
-| [Launchers](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Launchers.lua) | Page two, capability checks and handoff to other add-ons |
+| [Launchers](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Launchers.lua) | Paged grids of 12, capability checks and handoff to other add-ons |
 | [Device](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Device.lua) | View switching, fallback, recovery and phone integration |
+| [FieldCheck](https://github.com/LML-Studio/iPeel/blob/main/iPeel/FieldCheck.lua) | One optional character-local match receipt, capped at 180 samples |
 | [Main](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Main.lua) | Initialization and synchronization between surfaces |
 
-**Persistent scope** · `iPeelWelcomeDB` stores account-wide guide state. `iPeelDB` stores character preferences, anchors, aggregate results and the last 64 detailed results for each supported map. Session checkpoints retain up to 256 rows for a confirmed UI reload. A new login starts a fresh session. Forever counters are read separately and never imported into the ledger. [Data coverage](Queue.md). The nested phone preferences include display and clock settings and up to 20 fictional partner messages. Each explicitly remembered mutual match stores only character name, realm ID and region. The phone never saves real chat, BattleTags, peer bios or pending invitations. Temporary queues, cooldowns and recent-victim deduplication stay in memory. Inputs from restricted APIs can be absent. Use the [pressure interpretation guide](Nearby-Pressure.md).
+**Persistent scope** · `PingfistWelcomeDB` stores account-wide guide state. `PingfistDB` stores character preferences, anchors, aggregate results and the last 64 detailed results for each supported map. Session checkpoints retain up to 256 rows for a confirmed UI reload. A new login starts a fresh session. Forever counters are read separately and never imported into the ledger. [Data coverage](Queue.md). The nested phone preferences include display and clock settings and up to 20 fictional partner messages. Each explicitly remembered mutual match stores only character name, realm ID and region. Saved team history includes iPeel call text and submitted team lines without sender labels. The Messages list is capped at 20 conversations with 20 entries each. Real direct conversations stay in memory. BattleTags, peer bios and pending invitations are excluded. Optional field diagnostics store up to 180 samples on one character. Imported photo textures are local to the installation. Temporary queues, cooldowns and recent-victim deduplication stay in memory. Inputs from restricted APIs can be absent. Use the [pressure interpretation guide](Nearby-Pressure.md).
 
 ## Social protocol
 
@@ -101,7 +104,7 @@ Two accepted calls can coexist in a rolling five-second window across all four m
 - **Queue and analysis.** Each battleground ticket has a join timestamp. The active ticket controls the simulated invitation and minimized clock. The chart filter controls the sample. Removing a ticket leaves match history intact.
 - **Feedback and evidence.** A KO bubble, impact or sound is a local effect. Rehearsing a KO never creates a match record or a tactical message.
 
-## Data lifetime
+## Browser data lifetime
 
 | Scope | Examples |
 | --- | --- |

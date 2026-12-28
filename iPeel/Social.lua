@@ -2,7 +2,7 @@
 -- action may put a mutual contact's character name in per-character saves.
 local _,P=...
 local F=P.Phone
-local S={peers={},saved={},pending={},threads={},stars={},tab="discover",source="bnet",
+local S={peers={},saved={},pending={},threads={},stars={},tab="discover",source="all",
     bio="",field=1,pass={},matches={},blocked={},faces={},portrait=0}
 F.social=S
 local prefix="iPeelPvP1"
@@ -10,7 +10,8 @@ local routes={"GUILD","PARTY","RAID","INSTANCE_CHAT"}
 local classes={DRUID="Druid",HUNTER="Hunter",MAGE="Mage",PALADIN="Paladin",PRIEST="Priest",
     ROGUE="Rogue",SHAMAN="Shaman",WARLOCK="Warlock",WARRIOR="Warrior"}
 local fields={"Any battleground","Warsong Gulch","Arathi Basin","Darkspear Islands","Alterac Valley"}
-local pink="c7225c"
+local pink="d3095c"
+S.pink=pink
 local function safe(v)
     return (not issecretvalue or not issecretvalue(v)) and (not canaccessvalue or canaccessvalue(v))
 end
@@ -36,26 +37,77 @@ local function norm(realm) return realm:lower():gsub("%s+","") end
 local function localName(full,realm)
     if not plain(full,160) then return end
     local name,world=full:match("^([^%-]+)%-(.+)$")
-    if world and norm(world)~=norm(realm) then return end
+    if world and (not realm or norm(world)~=norm(realm)) then return end
     name=name or full
     if validName(name) then return name end
 end
+-- Forever's Camelot/NameUtil joins *first name + surname*. Treating the
+-- second result as a realm breaks surnamed players, even out of combat.
+-- Use the client's address helper, with a strict fallback for older APIs.
+local function addresses()
+    return NameUtil and type(NameUtil.GetUnmodifiedUnitFullName)=="function"
+        or type(UnitNameUnmodified)=="function" and read(RegionalUniqueNamesEnabled)==true
+end
+S.addresses=addresses
+local function unitName(unit,realm)
+    if unit~="player" and LE_REALM_RELATION_SAME and type(UnitRealmRelationship)=="function"
+        and read(UnitRealmRelationship,unit)~=LE_REALM_RELATION_SAME then return end
+    if NameUtil and type(NameUtil.GetUnmodifiedUnitFullName)=="function" then
+        local full=read(NameUtil.GetUnmodifiedUnitFullName,unit)
+        -- The Camelot helper concatenates an empty but non-nil surname.
+        -- Only accept the short form after checking both unmodified parts.
+        if type(full)=="string" and full:sub(-1)==" " then
+            local first,last=read(UnitNameUnmodified,unit)
+            if last=="" and validName(first) and full==first.." " then return first end
+        end
+        return localName(full,realm)
+    end
+    if type(UnitNameUnmodified)=="function" and read(RegionalUniqueNamesEnabled)==true then
+        local first,last=read(UnitNameUnmodified,unit)
+        if not validName(first) then return end
+        if not last or last=="" then return first end
+        local k=Constants and Constants.CharacterNameSeparatorConsts
+        local sep=k and k.CHARACTERNAME_SURNAME_SEPARATOR
+        if sep==" " and validName(last) then return localName(first..sep..last,realm) end
+        return
+    end
+    local full,world=read(UnitFullName,unit)
+    if world and (not plain(world,64) or world~="" and (not realm or norm(world)~=norm(realm))) then return end
+    return localName(full,realm)
+end
+S.unitName=unitName
+local function address()
+    local realm=read(GetNormalizedRealmName)
+    if not plain(realm,64) or realm=="" then realm=read(GetRealmName) end
+    if not plain(realm,64) or realm=="" then realm=nil end
+    return {realm=realm,name=unitName("player",realm)}
+end
+S.address=address
 local function context()
-    local realm=read(GetNormalizedRealmName) or read(GetRealmName)
-    local id,region=read(GetRealmID),read(GetCurrentRegion)
+    local c=address()
+    if not c.name then return nil,"character name",c end
+    local id=read(GetRealmID)
+    if not number(id,2147483647) then id=read(GetNativeRealmID) end
+    if not number(id,2147483647) then
+        local guid=read(UnitGUID,"player")
+        id=type(guid)=="string" and tonumber(guid:match("^Player%-(%d+)%-%x+$") or "")
+    end
+    if not number(id,2147483647) then return nil,"realm ID",c end
+    local region=read(GetCurrentRegion)
+    if not number(region,100) then return nil,"region",c end
     local team=read(UnitFactionGroup,"player")
-    local name,world=read(UnitFullName,"player")
-    if not plain(realm,64) or realm=="" or not number(id,1000000) or not number(region,100)
-        or (team~="Alliance" and team~="Horde") or not validName(name)
-        or (world and (not plain(world,64) or world~="" and norm(world)~=norm(realm))) then return end
-    return {realm=realm,id=id,region=region,name=name,team=team}
+    if team~="Alliance" and team~="Horde" then return nil,"faction",c end
+    c.id,c.region,c.team=id,region,team
+    return c
 end
 local function same(a,b)
     return a and b and a.id==b.id and a.region==b.region and a.name==b.name and a.team==b.team
 end
 local function allowed(name)
     local api=C_FriendList
-    return validName(name) and api and read(api.IsIgnored,name)==false
+    if not validName(name) or not api or not (api.IsOnIgnoredList or api.IsIgnored) then return false end
+    return (not api.IsOnIgnoredList or read(api.IsOnIgnoredList,name)==false)
+        and (not api.IsIgnored or read(api.IsIgnored,name)==false)
 end
 local function chat()
     local r=C_SocialRestrictions
@@ -73,6 +125,12 @@ local function total(t)
 end
 S.safe,S.read,S.number,S.plain,S.localName,S.context=safe,read,number,plain,localName,context
 S.allowed,S.chat,S.open,S.same,S.total=allowed,chat,open,same,total
+-- Edit boxes are pooled. A delayed Enter must never send from an old screen.
+function S.ActiveInput(box,generation)
+    return F.generation==generation and open() and F.mode=="awake"
+        and (F.app=="contacts" or F.app=="match") and box
+        and (not box.IsVisible or read(box.IsVisible,box)==true)
+end
 function S.Art(name)
     local i=S.faces[name]
     if not i then
@@ -93,7 +151,7 @@ local function load()
     if type(old)=="table" and type(old.remembered)=="table" then
         for i=1,40 do
             local r=old.remembered[i]
-            if type(r)=="table" and validName(r.name) and number(r.realm,1000000) and number(r.region,100) then
+            if type(r)=="table" and validName(r.name) and number(r.realm,2147483647) and number(r.region,100) then
                 local clean={name=r.name,realm=r.realm,region=r.region}
                 table.insert(saved.remembered,clean)
             end
@@ -105,7 +163,7 @@ end
 function S.Scope(c)
     if same(c,S.scope) then return end
     S.scope,S.saved,S.stars,S.peers,S.pass,S.matches,S.threads,S.blocked,S.pending=c,{},{},{},{},{},{},{},{}
-    S.fieldDraft,S.bioDraft=nil,nil
+    S.fieldDraft,S.bioDraft,S.fromMessages,S.openThread=nil,nil,nil,nil
     S.visible,S.person,S.draft,S.bio,S.tab=nil,nil,nil,"","discover"
     if c and S.book then
         for _,r in ipairs(S.book) do
@@ -142,9 +200,8 @@ local function inRoster(channel,name,c)
     if type(raid)~="boolean" or not number(n,40) then return end
     for i=1,raid and n or n-1 do
         local unit=(raid and "raid" or "party")..i
-        local who,realm=read(UnitFullName,unit)
-        if who==name and (not realm or realm=="" or plain(realm,64) and norm(realm)==norm(c.realm))
-            and read(UnitIsConnected,unit)==true then return true end
+        local who=unitName(unit,c.realm)
+        if who==name and read(UnitIsConnected,unit)==true then return true end
     end
 end
 local function stamp()
@@ -178,6 +235,23 @@ local function profile()
     if type(grouped)~="boolean" then return end
     return table.concat({class,level,S.field,grouped and 1 or 0,S.bio},":")
 end
+-- One-field probe. 0 ready, 1 character, 2 realm, 3 region, 4 faction,
+-- 5 logged transport, 6 restricted chat, 7 class/level/group, 8 clock,
+-- 9 unreadable. Never include names, rosters, profile text or identifiers.
+local identityCode={["character name"]=1,["realm ID"]=2,region=3,faction=4}
+local function diagnostic()
+    local c,missing=context()
+    if not c then return identityCode[missing] or 9 end
+    if not S.ready then return 5 end
+    if not chat() then return 6 end
+    if not profile() then return 7 end
+    if not stamp() then return 8 end
+    return 0
+end
+function S.Diagnostic()
+    local ok,n=pcall(diagnostic)
+    return ok and n or 9
+end
 local function announce(hide)
     local data=not hide and profile()
     if not hide and not data then return end
@@ -200,8 +274,11 @@ function S.Share(name)
     F:Toast(transmit("WHISPER","Q",data,name) and "Profile offered to this contact" or "Profile unavailable")
 end
 local function withdraw(name)
+    if S.threads["match:"..name] then S.inboxDirty=true end
     S.peers[name],S.threads["match:"..name],S.matches[name],S.stars["match:"..name]=nil,nil,nil,nil
-    if S.person and S.person.source=="match" and S.person.name==name then S.person=nil end
+    if S.person and S.person.source=="match" and S.person.name==name then
+        S.person,S.paint,S.editing=nil,nil,nil
+    end
     S.dirty=true
 end
 function S.Forget(name)
@@ -303,9 +380,11 @@ local function choose(p,like)
     F:Refresh()
 end
 local function enable()
-    if not S.ready or not S.scope or not same(context(),S.scope) or not profile() or not stamp() or not open() or not chat() then
-        return F:Toast("Match unavailable here")
-    end
+    if not open() or not S.scope or not same(context(),S.scope) then return F:Toast("Check your character again") end
+    if not S.ready then return F:Toast("Logged profile sharing unavailable") end
+    if not chat() then return F:Toast("Chat restricted here") end
+    if not profile() then return F:Toast("Check class, level and group") end
+    if not stamp() then return F:Toast("Server time unavailable") end
     S.visible,S.tab,S.closed=true,"discover",{}
     S.id=stamp()..string.format("%06d",math.floor(GetTime()*1000)%1000000)
     S.next=GetTime()+40
@@ -328,27 +407,35 @@ local function myClass()
     local level=read(UnitLevel,"player")
     return (classes[class] or "Class unavailable")..(number(level,255) and "  ·  Level "..level or "")
 end
+local function cupid(x,y,size)
+    F:Image(x,y,size,size,P.media.."Phone\\match.tga")
+end
+S.cupid=cupid
 local function intro()
-    S.Face("1",53,104,92)
-    S.Face("2",231,104,92)
-    S.Face("3",124,87,128)
-    center(223,41,"Find your PvP team",29)
-    S.Wrap(20,269,336,70,"While on, share your name, class, level, group status and bio via logged add-on messages with your guild and group, including PvP allies.",16,F.fg,"CENTER")
-    F:Box(20,353,336,71,F.card)
-    S.Face("self",33,362,52)
-    F:Text(97,362,250,26,"My profile is hidden",19)
-    F:Text(97,388,250,22,myClass(),15,F.dim)
-    center(436,22,"Same realm and faction only. Opt in each login.",15,F.dim)
-    center(458,22,"Likes never send an invitation.",15,F.dim)
-    F:Button(20,495,336,50,"Turn on Match",enable,pink,"ffffff",19)
-    F:Button(20,556,336,43,"Edit my profile",function() S.tab="profile" F:Refresh() end)
+    F:Box(14,82,348,169,"891146")
+    F:Box(19,87,338,159,"bd0c57")
+    S.Face("1",73,101,99)
+    S.Face("2",204,101,99)
+    cupid(157,123,62)
+    center(202,37,"Find your PvP match",26,"ffffff")
+    S.Wrap(18,263,340,79,"While on, share your name, class, level, goal, group status and bio via logged add-on messages with your guild and group, including PvP allies.",16,F.fg,"CENTER")
+    F:Box(20,355,336,72,F.card)
+    S.Face("self",33,365,52)
+    F:Text(97,364,250,26,"My profile is hidden",19)
+    F:Text(97,390,250,22,myClass(),15,F.dim)
+    center(439,22,"Same realm and faction only. Opt in each login.",15,F.dim)
+    center(461,22,"Likes never send an invitation.",15,F.dim)
+    F:Button(20,499,336,50,"Turn on Match",enable,pink,"ffffff",19)
+    F:Button(20,561,336,43,"Edit my profile",function() S.tab="profile" F:Refresh() end)
 end
 local function edit()
     S.Face("self",139,81,98)
+    cupid(209,144,41)
     center(190,30,myClass(),22)
     center(227,22,"What would you like to play?",16,F.dim)
-    local editBox
+    local editBox,generation=nil,F.generation
     local function save(turnOn)
+        if not S.ActiveInput(editBox,generation) or F.app~="match" or S.tab~="profile" then return end
         local value=read(editBox.GetText,editBox)
         if not plain(value,144) or value~="" and not value:find("[%w\128-\255]") then
             return F:Toast("Use plain text up to 144 bytes")
@@ -363,6 +450,7 @@ local function edit()
         F:Toast("Saved for this session")
     end
     editBox=F:Input(18,259,340,45,S.bio,84,function() save(false) end,"Short PvP message")
+    S.editor=editBox
     F:Button(18,316,340,42,fields[S.fieldDraft or S.field],function()
         S.fieldDraft=(S.fieldDraft or S.field)%#fields+1
         S.bioDraft=read(editBox.GetText,editBox)
@@ -395,7 +483,7 @@ local function discover()
     F:Text(231,80,131,35,n.." available",15,F.dim,"RIGHT")
     local p=candidate
     if not p then
-        S.Face("3",137,160,102)
+        cupid(137,160,102)
         center(284,34,"All caught up",26)
         S.Wrap(24,328,328,68,"Looking for players with Match on in your guild and group. You can also share your profile from Contacts.",16,F.dim,"CENTER")
         if next(S.pass) then
@@ -405,14 +493,16 @@ local function discover()
         F:Button(22,532,332,42,"Open Contacts",function() F:Open("contacts") end)
         return
     end
-    F:Box(14,127,348,383,"422961")
+    F:Box(14,127,348,220,"b40e56")
+    F:Box(14,305,348,205,"b40e56")
     local portrait=S.Face(p.name,88,139,200)
-    F:Box(23,345,330,155,"191223")
+    F:Box(23,345,330,155,"371129")
+    cupid(277,303,38)
     F:Text(36,351,231,31,p.name,24,"ffffff")
     F:Text(272,352,70,28,"Online",15,"88ffcb","RIGHT")
     F:Text(36,383,304,22,"Level "..p.level.."  ·  "..classes[p.class]..(p.grouped and "  ·  In a group" or ""),16,"ffda94")
     S.Wrap(36,406,302,59,p.bio,15,"ffffff","LEFT")
-    F:Text(36,469,304,22,fields[p.field],15,"dec4ff")
+    F:Text(36,469,304,22,fields[p.field],15,"ffc2da")
     local hit=F:Button(14,127,348,383,"",function() end,false)
     local stamp=F:Text(36,152,304,34,"",21,"ffffff","CENTER")
     local function motion(_,dx,dy)
@@ -446,12 +536,14 @@ F:Init(function()
         end
     end
     for _,event in ipairs({"GROUP_ROSTER_UPDATE","CHAT_MSG_WHISPER","GUILD_ROSTER_UPDATE",
-        "FRIENDLIST_UPDATE","BN_FRIEND_INFO_CHANGED","IGNORELIST_UPDATE"}) do
+        "FRIENDLIST_UPDATE","BN_FRIEND_INFO_CHANGED","IGNORELIST_UPDATE","BN_FRIEND_ACCOUNT_ONLINE",
+        "BN_FRIEND_ACCOUNT_OFFLINE","PLAYER_ENTERING_WORLD","PLAYER_REGEN_ENABLED","PLAYER_GUILD_UPDATE",
+        "CLUB_MEMBER_UPDATED","LEGACY_FRIEND_SYSTEM_STATUS_UPDATED"}) do
         pcall(frame.RegisterEvent,frame,event)
     end
     frame:SetScript("OnEvent",function(_,event,...)
         if event=="CHAT_MSG_ADDON_LOGGED" then receive(...)
-        elseif S.OnEvent and S.scope then S.OnEvent(event,...) end
+        elseif S.OnEvent then S.OnEvent(event,...) end
     end)
 end)
 F:Tick(function(self,now)
@@ -466,6 +558,10 @@ F:Tick(function(self,now)
         for name,p in pairs(S.peers) do if now>=p.untilTime then withdraw(name) end end
     end
     if next(S.pending) then S.Reconcile(now) end
+    if S.inboxDirty then
+        S.inboxDirty=nil
+        if F.active and F.mode=="awake" and F.app=="messages" and not F.thread then F:Refresh() end
+    end
     if S.dirty and F.mode=="awake" and F.active and (F.app=="match" or F.app=="contacts") then
         local typing=S.editing and (S.editing==true or read(S.editing.HasFocus,S.editing))
         if not typing and (not IsMouseButtonDown or not IsMouseButtonDown("LeftButton")) then

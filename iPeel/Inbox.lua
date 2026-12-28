@@ -1,4 +1,4 @@
--- Two private fiction channels. No incoming player text or roster name is persisted.
+-- Team call archive, session-only direct chats and two private fiction channels.
 local _,P=...
 local F=P.Phone
 local races={"Human","Dwarf","Night Elf","Gnome","Orc","Undead","Tauren","Troll"}
@@ -45,21 +45,122 @@ local function soundName()
     end
     return #eligible>0 and eligible[math.random(#eligible)] or "Teammate"
 end
+-- Only calls accepted by iPeel enter this archive. Incoming roster names,
+-- manual drafts and direct whispers never go into SavedVariables.
+local battles,field={},nil
+local selected,selectedId,opening,scroll=nil,nil,nil,0
+local expanded
+local names=setmetatable({},{__mode="k"})
+local function clock()
+    local t=F:Read(GetServerTime) or F:Read(time)
+    return integer(t,1,4294967295) and t or nil
+end
+local function dateAt(fmt,t)
+    return t and F:Read(date,fmt,t) or ""
+end
+local function safeBody(text)
+    return (not issecretvalue or not issecretvalue(text)) and (not canaccessvalue or canaccessvalue(text))
+        and type(text)=="string" and #text<=255 and not text:find("[{}]") and P.PlainCallText(text)
+end
+local function push(rows,row)
+    if #rows>=20 then table.remove(rows,1) end
+    rows[#rows+1]=row
+end
+local function capArchive()
+    local seen,slots={},20-(#cheers>0 and 1 or 0)
+    for _,r in ipairs(history) do
+        if not seen[r.id] then seen[r.id]=true slots=slots-1 end
+    end
+    while #battles>slots do table.remove(battles,1) end
+end
+local function loadInbox(self)
+    local old=type(self.db.inbox)=="table" and self.db.inbox or {}
+    -- A disabled archive must never reattach a stale saved table to the
+    -- live chat. Subsequent pushes would write through that reference.
+    local logs=old.save~=false and type(old.battles)=="table" and old.battles or {}
+    local lines=type(old.cheers)=="table" and old.cheers or {}
+    battles,cheers={},{}
+    for i=math.max(1,#logs-19),#logs do
+        local b=logs[i]
+        if type(b)=="table" and type(b.code)=="string" and P.mapNames[b.code] and integer(b.at,1,4294967295)
+            and type(b.rows)=="table" then
+            local v={code=b.code,at=b.at,rows={}}
+            if integer(b.start,1,b.at+86400) then v.start=b.start end
+            for j=math.max(1,#b.rows-19),#b.rows do
+                local r=b.rows[j]
+                if type(r)=="table" and integer(r.at,1,4294967295) and safeBody(r.text) then
+                    push(v.rows,{at=r.at,mine=r.mine==true,text=r.text})
+                end
+            end
+            if #v.rows>0 then push(battles,v) end
+        end
+    end
+    for i=math.max(1,#lines-19),#lines do
+        local row=lines[i]
+        if type(row)=="table" and integer(row.at,1,4294967295) and integer(row.line,1,#P.cheers) then
+            push(cheers,{line=row.line,at=row.at})
+        end
+    end
+    capArchive()
+    self.db.inbox={battles=battles,cheers=cheers,save=old.save~=false}
+end
+-- Reconnect after /reload only with the same field and a confirmed match
+-- start. A match name, date or elapsed local time alone is not enough.
+local function matchStart(at)
+    local seconds=F:Read(C_PvP and C_PvP.GetActiveMatchDuration)
+    if at and integer(seconds,1,86400) and at>seconds and F:Read(C_PvP and C_PvP.GetActiveMatchState)==3 then
+        return at-seconds
+    end
+end
+local function beginField(code)
+    local at=clock()
+    local start=code and matchStart(at)
+    local recent=battles[#battles]
+    field=nil
+    team={}
+    if not code or not P.mapNames[code] then return end
+    if start and recent and recent.start and recent.code==code and math.abs(start-recent.start)<=2 then
+        field=recent
+        team=field.rows
+    else
+        field={at=at,code=code,rows=team,start=start}
+    end
+end
+local function remember()
+    if not (F.db.inbox.save and field and field.at and #team>0) then return end
+    if not field.start then field.start=matchStart(clock()) end
+    if battles[#battles]~=field then push(battles,field) capArchive() end
+end
 local function anchor(kind,n)
     if F.app=="messages" and F.thread==kind and offset>0 then offset=offset+n end
 end
-local function push(thread,row)
-    if #thread>=60 then table.remove(thread,1) end
-    thread[#thread+1]=row
+local function refreshInbox(kind)
+    if F.app~="messages" then return end
+    if not F.thread then F:Refresh()
+    elseif F.thread==kind then
+        if kind=="team" and F.teamEdit and F.teamEdit:HasFocus() then F.teamPending=true
+        else F:Refresh() end
+    end
 end
 function F:Team(sender,text,isMine)
+    if not safeBody(text) then return end
+    if not isMine and self.TraceEvent then self:TraceEvent("received") end
+    if not field and P.mapCode then beginField(P.mapCode) end
     anchor("team",1)
-    push(team,{sender=sender,text=text,mine=isMine,stamp=date("%H:%M")})
-    self:Notify("team",sender,text,"messages",isMine)
-    if self.app=="messages" and self.thread=="team" then
-        if self.teamEdit and self.teamEdit:HasFocus() then self.teamPending=true
-        else self:Refresh() end
-    end
+    local row={text=text,mine=isMine==true,at=clock()}
+    names[row]=isMine and "You" or safeBody(sender) and sender or "Teammate"
+    push(team,row)
+    if row.at then remember() end
+    self:Notify("team",names[row],text,"messages",isMine)
+    refreshInbox("team")
+end
+local function openThread()
+    opening=true
+    F:Open("messages")
+    opening=nil
+end
+local function forPartner(kind)
+    return type(kind)=="string" and kind:match("^partner%d*$")
 end
 function F:Credit(n,cold)
     if not self.active or P.demo or not integer(n,1,500) then return end
@@ -72,10 +173,13 @@ function F:Credit(n,cold)
             if #bag>1 and bag[index]==self.lastLine then index=index%#bag+1 end
             self.lastLine=table.remove(bag,index)
             local name,text=soundName(),P.cheers[self.lastLine]
-            push(cheers,{sender=name,text=text,stamp=date("%H:%M")})
+            local row={line=self.lastLine,at=clock()}
+            names[row]=name
+            push(cheers,row)
             self:Notify("cheer","Simulated / "..name,text,"messages",i~=n)
         end
-        if self.app=="messages" and self.thread=="cheer" then self:Refresh() end
+        capArchive()
+        refreshInbox("cheer")
     end
     self:UpdateHome()
 end
@@ -123,16 +227,19 @@ function F:Deliver()
     choices={}
     for k=1,20 do if not unseen[k] then table.insert(choices,k) end end
     row.line=#choices>0 and choices[math.random(#choices)] or history[1].line
-    anchor("partner",1)
+    if selectedId==id then anchor("partner",1) end
     if #history==20 then table.remove(history,1) end
     table.insert(history,row)
-    self:Notify("partner",senders[id].." / Fiction",phrase(row),"messages")
-    if self.app=="messages" and self.thread=="partner" then self:Refresh() end
+    capArchive()
+    self:Notify("partner"..id,senders[id].." / Fiction",phrase(row),"messages")
+    if not self.thread or selectedId==id then refreshInbox("partner") end
 end
 function F:NewField(code)
     self.teamGeneration=(self.teamGeneration or 0)+1
     self.final,self.life=nil,0
-    team,cheers,bag={},{},{}
+    local old=field
+    beginField(code)
+    bag={}
     self.draft,self.teamPending=nil,nil
     for i=#self.notes,1,-1 do
         local k=self.notes[i].kind
@@ -141,7 +248,16 @@ function F:NewField(code)
     if code and partner and partner.pending and self:Read(IsInInstance) and self:Read(C_PvP and C_PvP.GetActiveMatchState)~=5 then partner.pending=nil end
     self:ResetRoutes()
     if self.toast then self.toast:Hide() self.toast.arm=nil end
-    if self.app=="messages" and self.thread~="partner" then offset=0 self:Refresh() end
+    if self.app=="messages" then
+        if self.thread=="team" then
+            offset,expanded=0,nil
+            if not field then
+                if old and #old.rows>0 and self.db.inbox.save then self.thread,selected="archive",old
+                else self.thread,selected,scroll=nil,nil,0 end
+            end
+        end
+        self:Refresh()
+    end
     self:UpdateHome(true)
 end
 F:Init(function(self)
@@ -161,14 +277,16 @@ F:Init(function(self)
         end
     end
     self.db.partner=partner
-    self.thread="team"
+    loadInbox(self)
+    beginField(P.mapCode)
+    self.thread=nil
 end)
 local function clearAsk(self)
     self:Title("Delete partner history?",function() self:Open("partner") end)
     self:Text(18,114,340,82,"This permanently clears all fictional texts and attachments for this character.",18,nil,"CENTER")
     self:Button(18,235,340,50,"Delete partner texts",function()
-        history={} partner.history=history photo=nil albumPage=1
-        for i=#self.notes,1,-1 do if self.notes[i].kind=="partner" then table.remove(self.notes,i) end end
+        history={} partner.history=history partner.pending=nil photo=nil albumPage=1
+        for i=#self.notes,1,-1 do if forPartner(self.notes[i].kind) then table.remove(self.notes,i) end end
         self:Open("partner")
     end,"b92245","ffffff")
     self:Button(18,300,340,50,"Cancel",function() self:Open("partner") end)
@@ -187,7 +305,9 @@ F:Register("partner",function(self)
     option(1,"Race    "..(races[partner.race] or "Same as my character"),function() partner.race=(partner.race or 0)+1 if partner.race>8 then partner.race=nil end end)
     option(2,"Gender    "..(({"Male","Female"})[partner.gender] or "Opposite"),function() partner.gender=partner.gender==1 and 2 or not partner.gender and 1 or nil end)
     option(3,"Simulated K.O. cheers    "..(self.db.cheers==false and "Off" or "On"),function() self.db.cheers=self.db.cheers==false end)
-    self:Button(9,480,358,50,"View thread   ("..#history.."/20)",function() offset=0 self.thread="partner" self:Open("messages") end)
+    local n=0
+    for _,row in ipairs(history) do if row.id==id then n=n+1 end end
+    self:Button(9,480,358,50,"View thread   ("..n.."/20)",function() self:Thread("partner",id) end)
     self:Button(9,543,358,49,"Clear partner history",function() self:Open("confirmClear") end)
 end)
 -- Only attachments already earned from actual results are visible.
@@ -215,7 +335,7 @@ F:Register("album",function(self)
     end
 end)
 F:Register("attachment",function(self)
-    self:Title(photo and senders[photo.id] or "Photo",function() self:Open(origin) end)
+    self:Title(photo and senders[photo.id] or "Photo",function() if origin=="messages" then openThread() else self:Open(origin) end end)
     if photo then
         scene(photo,0,17,376)
         local image=self:Button(0,17,376,564,"",self.back,false)
@@ -224,27 +344,35 @@ F:Register("attachment",function(self)
             if math.abs(dx)<55 or math.abs(dy)>=math.abs(dx) then return end
             for i,item in ipairs(history) do
                 if item==photo then
-                    local nextItem=history[i+(dx<0 and 1 or -1)]
+                    local step=dx<0 and 1 or -1
+                    local j=i+step
+                    while origin=="messages" and history[j] and history[j].id~=selectedId do j=j+step end
+                    local nextItem=history[j]
                     if nextItem then photo=nextItem self:Refresh() else self:Toast(dx<0 and "Latest photo" or "Oldest photo") end
                     break
                 end
             end
         end)
-        self:Text(6,589,364,34,date("%b %d  /  %H:%M",photo.ended),15,self.dim,"CENTER")
+        self:Text(6,589,364,34,dateAt("%b %d  /  %H:%M",photo.ended),15,self.dim,"CENTER")
     end
 end)
-function F:Thread(k)
-    offset=0
-    self.thread=k=="partner" and "partner" or k=="cheer" and "cheer" or "team"
-    self:Open("messages")
+function F:EnterMessages()
+    if opening then return end
+    self.thread,selected,selectedId,expanded,offset,scroll=nil,nil,nil,nil,0,0
 end
-local function selectThread(k)
-    offset=0
-    F.thread=k
-    F:Refresh()
+function F:Thread(k,ref)
+    local id=type(k)=="string" and tonumber(k:match("^partner(%d+)$"))
+    if id then k="partner" ref=id end
+    selected,selectedId,expanded,offset=nil,nil,nil,0
+    if k=="archive" and ref then selected=ref
+    elseif k=="partner" then
+        selectedId=ref or history[#history] and history[#history].id or who()
+    elseif k~="team" and k~="cheer" then return self:Open("messages") end
+    self.thread=k
+    openThread()
 end
 local function updateSend(self)
-    if self.app~="messages" or self.thread~="team" or self.mode~="awake" or not self.active
+    if expanded or self.app~="messages" or self.thread~="team" or self.mode~="awake" or not self.active
         or not self.sendKey or not self.sendKey:IsVisible() then return end
     local enabled,why=P:TeamTextAvailability()
     if enabled==self.sendReady and why==self.sendWhy then return end
@@ -262,60 +390,268 @@ F:Tick(function(self,now)
         updateSend(self)
     end
 end)
-F:Register("messages",function(self)
-    self.teamPending=nil
-    self:Title("Messages")
-    local key=self.thread
-    local rows=key=="team" and team or key=="cheer" and cheers or history
-    for i,k in ipairs({"team","cheer","partner"}) do
-        self:Button(3+(i-1)*125,5,120,38,({"Team","K.O. texts","Partner"})[i],function() selectThread(k) end,
-            k==key and "2066ae" or nil,k==key and "ffffff" or nil)
+
+local function browse(btn,fn)
+    btn:EnableMouseWheel(true)
+    btn:SetScript("OnMouseWheel",function(_,n) fn(n>0 and 1 or -1) end)
+    F:Swipe(btn,function(dx,dy)
+        if math.abs(dy)>30 and math.abs(dy)>math.abs(dx) then fn(dy<0 and 1 or -1) end
+    end)
+end
+local function line(x,y,w,h,text,size,color,align)
+    local label=F:Text(x,y,w,h,text,size,color,align)
+    label:SetWordWrap(false)
+    -- Trim at a UTF-8 boundary instead of shrinking message previews.
+    local limit=math.floor(w/(size*.54))
+    local i=0
+    local function trim()
+        local last=text:match("()[^\128-\191][\128-\191]*$")
+        text=last and text:sub(1,last-1) or ""
+        label:SetText(text.."…")
     end
+    if #text>limit then
+        for p in text:gmatch("()[^\128-\191]") do
+            i=i+1
+            if i>limit then text=text:sub(1,p-1) trim() break end
+        end
+    end
+    if label.GetUnboundedStringWidth then
+        while #text>0 and (label:GetUnboundedStringWidth() or 0)>w do trim() end
+    end
+    return label
+end
+local function index()
+    F.thread,selected,selectedId,offset=nil,nil,nil,0
+    F:Refresh()
+end
+local function historySettings() F:Open("inboxSettings") end
+local function clearAction(title,description,action)
+    F:Title("History",historySettings)
+    F:Text(24,116,328,130,description,19,nil,"CENTER")
+    F:Button(24,280,328,49,title,action,"bc2546","ffffff")
+    F:Button(24,342,328,49,"Cancel",historySettings)
+end
+local function removeNotes(kind)
+    for i=#F.notes,1,-1 do
+        if F.notes[i].kind==kind then table.remove(F.notes,i) end
+    end
+end
+local function clearCalls(off)
+    if off then F.db.inbox.save=false end
+    battles,team={},{}
+    F.db.inbox.battles=battles
+    if field then field.rows=team end
+    F.draft=nil
+    F.teamGeneration=(F.teamGeneration or 0)+1
+    removeNotes("team")
+    historySettings()
+end
+F:Register("stopCallHistory",function()
+    clearAction("Stop saving and delete","Stop saving team calls? This also clears all your previous battleground conversations and the current draft.",function() clearCalls(true) end)
+end)
+F:Register("eraseCallHistory",function()
+    clearAction("Delete team calls","Clear every archived and current team conversation, including your draft? Your PvP Stats stay intact.",function() clearCalls(false) end)
+end)
+F:Register("eraseCheers",function()
+    clearAction("Delete cheers","Clear all local K.O. cheers? This keeps your scores and settings.",function()
+        cheers={}
+        F.db.inbox.cheers=cheers
+        removeNotes("cheer")
+        historySettings()
+    end)
+end)
+F:Register("inboxSettings",function(self)
+    self:Title("Message history",function() self:Open("messages") end)
+    self:Text(14,8,348,35,"On this character",21)
+    self:Text(14,47,348,90,"Up to 20 conversations and 20 messages each. Team history stores iPeel call text and your team messages without sender names.",16,self.dim)
+    self:Button(12,153,352,49,"Save team history    "..(self.db.inbox.save and "On" or "Off"),function()
+        if self.db.inbox.save then self:Open("stopCallHistory")
+        else
+            team={}
+            if field then field.rows=team end
+            removeNotes("team")
+            self.db.inbox.save=true
+            self:Refresh()
+        end
+    end)
+    self:Button(12,214,352,49,"Clear team calls",function() self:Open("eraseCallHistory") end)
+    self:Text(14,279,348,69,"Whispers from chats you open stay in this session. Clear a chat in Contacts.",16,self.dim)
+    self:Text(14,368,348,36,"Private fiction",21)
+    self:Text(14,410,348,64,"Cheers and partner texts are simulated. They never send a message to anyone.",16,self.dim)
+    self:Button(12,485,352,49,"Clear K.O. cheers",function() self:Open("eraseCheers") end)
+    self:Button(12,546,352,49,"Partner and cheers settings",function() self:Open("partner") end)
+end)
+local function previewRow(kind,id,r)
+    if not r then
+        if kind=="team" then return "Write to your team or make a call." end
+        return id and "A message after your next result." or "Get a cheer for each K.O."
+    end
+    if kind=="partner" then return phrase(r) end
+    if kind=="cheer" then return P.cheers[r.line] end
+    return (r.mine and "You   " or "")..r.text
+end
+local function recent()
+    local entries,found={},{}
+    local function add(kind,title,caption,r,ref,at)
+        local id=kind=="partner" and ref or nil
+        entries[#entries+1]={kind=kind,title=title,caption=caption,ref=ref,at=at or 0,
+            text=previewRow(kind,id,r),order=#entries+1}
+    end
+    local function pushBattle(record)
+        local current=record==field
+        local row=record.rows[#record.rows]
+        add(current and "team" or "archive",P.mapNames[record.code],
+            current and "Live team chat" or "Team   "..dateAt("%b %d, %Y",record.at),row,record,row and row.at or record.at)
+    end
+    if field then pushBattle(field) end
+    for i=#battles,1,-1 do
+        local battle=battles[i]
+        if battle~=field then pushBattle(battle) end
+    end
+    for i=#history,1,-1 do
+        local row=history[i]
+        if not found[row.id] then
+            found[row.id]=true
+            add("partner",senders[row.id],"Private fiction",row,row.id,row.ended)
+        end
+    end
+    local id=partner.enabled and who()
+    if id and not found[id] then add("partner",senders[id],"Private fiction",nil,id) end
+    local last=cheers[#cheers]
+    if last or F.db.cheers~=false then add("cheer","Announcer","Simulated cheers",last,nil,last and last.at) end
+    if F.MessageContacts then
+        local sources={wow="WoW",guild="Guild",bnet="Battle.net",match="Match"}
+        for _,entry in ipairs(F:MessageContacts() or {}) do
+            add("direct",entry.name,(sources[entry.source] or "Whisper").."   /   Session only",entry,entry,entry.at)
+        end
+    end
+    table.sort(entries,function(a,b)
+        if a.kind=="team" or b.kind=="team" then return a.kind=="team" and b.kind~="team" end
+        if a.at==b.at then return a.order<b.order end
+        return a.at>b.at
+    end)
+    return entries
+end
+local function conversationList(self)
+    self:Title("Messages")
+    local entries=recent()
+    local n=math.min(20,#entries)
+    local cap=6
+    scroll=math.max(0,math.min(scroll,n-cap))
+    local function move(step)
+        local target=math.max(0,math.min(scroll-step,n-cap))
+        if target~=scroll then scroll=target self:Refresh() end
+    end
+    self:Text(9,4,125,38,"Recent",24)
+    if n>cap then
+        self:Button(141,3,110,38,"Contacts",function() self:NewContactMessage() end,self.card,self.accent,16)
+    end
+    self:Button(261,3,107,38,"History",historySettings,self.card,self.accent,16)
+    local now=clock()
+    for i=1,math.min(n,cap) do
+        local item=entries[i+scroll]
+        local y=49+(i-1)*84
+        local kind=item.kind
+        local at=item.at~=0 and item.at or nil
+        local sameDay=now and at and dateAt("%Y%j",now)==dateAt("%Y%j",at)
+        local stamp=dateAt((sameDay or kind=="archive") and "%H:%M" or "%b %d",at)
+        if kind=="partner" then portrait(item.ref,10,y+14,54)
+        elseif kind=="direct" and self.social and self.social.Face then self.social.Face(item.title,10,y+14,54)
+        else self:Icon(kind=="cheer" and "stats" or kind=="team" and "call" or "map",10,y+14,54) end
+        line(78,y+3,203,25,item.title,17)
+        line(278,y+4,76,24,stamp,14,self.dim,"RIGHT")
+        line(78,y+29,274,18,item.caption,14,self.accent)
+        line(78,y+48,274,25,item.text,15,self.dim)
+        self:Text(351,y+23,23,35,">",18,self.dim,"CENTER")
+        self:Box(77,y+80,288,2,self.dim,.2)
+        browse(self:Button(2,y,372,82,"",function()
+            if kind=="direct" then item.ref.open()
+            else self:Thread(kind,item.ref) end
+        end,false),move)
+    end
+    if n==0 then
+        self:Text(16,180,344,115,"Start a conversation in Contacts or join a battleground to see team calls here.",18,self.dim,"CENTER")
+    elseif n<=2 and not field and #battles==0 and entries[1].at==0 then
+        self:Text(13,316,350,35,"Team conversations",18,nil,"CENTER")
+        self:Text(21,356,334,79,self.db.inbox.save
+            and "Each battleground gets a dated thread. Find your last 20 calls there after the match."
+            or "Team calls appear here during a match. Saving is off in History.",16,self.dim,"CENTER")
+    end
+    if n>cap then
+        if scroll>0 then self:Button(6,565,103,43,"Newer",function() move(cap) end) end
+        self:Text(111,565,154,43,(scroll+1).." - "..(scroll+cap).." / "..n,15,self.dim,"CENTER")
+        if scroll<n-cap then self:Button(267,565,103,43,"Older",function() move(-cap) end) end
+    else
+        self:Button(7,565,362,43,"New message in Contacts",function() self:NewContactMessage() end,self.card,self.accent,16)
+    end
+end
+
+local function renderThread(self)
+    local key=self.thread
+    local archived=key=="archive"
     local isPartner=key=="partner"
+    local ref=archived and selected or field
+    local rows=archived and selected.rows or key=="team" and team or cheers
+    local title=ref and P.mapNames[ref.code] or "Team"
+    local hint=archived and dateAt("%b %d, %Y  /  %H:%M",ref.at).."   ·   Archived" or "Current field"
+    if isPartner then
+        title=senders[selectedId] or "Partner"
+        hint="Private fiction"
+        rows={}
+        for _,row in ipairs(history) do
+            if row.id==selectedId then rows[#rows+1]=row end
+        end
+    elseif key=="cheer" then
+        title="Announcer"
+        hint="Simulated cheers   /   Only you see these"
+    end
+    self:Title(title,index)
     local cap=isPartner and 2 or 4
     offset=math.min(offset,math.max(#rows-cap,0))
-    self.teamStatus=self:Text(5,45,365,28,key=="team" and "Battleground calls  /  Current field" or isPartner and "Private fiction  /  Last 20 results" or "Simulated  /  Private cheers",14,self.dim,"CENTER")
+    self.teamStatus=self:Text(8,7,360,44,hint,15,self.dim,"CENTER")
     if #rows==0 then
         self:Text(18,165,340,100,isPartner and "A private text arrives after a completed battleground with a known score." or key=="cheer" and "Your next killing blow starts the thread." or "Team calls appear here during a battleground.",17,self.dim,"CENTER")
     end
     local function shift(n)
-        offset=math.min(math.max(0,#rows-cap),math.max(0,offset+n))
-        self:Refresh()
-    end
-    local function browse(btn)
-        btn:EnableMouseWheel(true)
-        btn:SetScript("OnMouseWheel",function(_,n) shift(n>0 and 1 or -1) end)
-        self:Swipe(btn,function(_,dy) if math.abs(dy)>30 then shift(dy<0 and 1 or -1) end end)
+        local target=math.min(math.max(0,#rows-cap),math.max(0,offset+n))
+        if offset~=target then offset=target self:Refresh() end
     end
     for i=1,math.min(cap,#rows) do
         local row=rows[math.max(0,#rows-cap-offset)+i]
-        local y=78+(i-1)*(isPartner and 220 or 108)
+        local y=56+(i-1)*(isPartner and 230 or 115)
         if isPartner then
-            self:Box(2,y,372,210)
+            self:Box(2,y,372,220)
             portrait(row.id,13,y+11,43)
             self:Text(66,y+7,296,25,senders[row.id].."   /   "..tones[band(row.k)],16,self.accent)
-            self:Text(66,y+31,296,24,date("%m/%d  %H:%M",row.ended).."   "..row.code.."   "..row.k.." K.O.",14,self.dim)
-            scene(row,13,y+61,92)
-            self:Text(114,y+55,246,148,phrase(row),15)
-            browse(self:Button(2,y,372,210,"",function() photo,origin=row,"messages" self:Open("attachment") end,false))
+            self:Text(66,y+31,296,24,dateAt("%b %d  %H:%M",row.ended).."   "..row.code.."   "..row.k.." K.O.",14,self.dim)
+            scene(row,13,y+63,96)
+            self:Text(120,y+55,238,154,phrase(row),15)
+            browse(self:Button(2,y,372,220,"",function() photo,origin=row,"messages" self:Open("attachment") end,false),shift)
         else
             local x=row.mine and 40 or 2
-            self:Box(x,y,332,102,row.mine and "175ca3" or self.card)
-            self:Text(x+12,y+3,303,25,row.sender.."    "..row.stamp,14,row.mine and "d0ebff" or self.accent)
-            self:Text(x+12,y+26,310,74,row.text,15,row.mine and "ffffff" or nil)
-            browse(self:Button(x,y,332,102,"",function() self:Toast(row.text) end,false))
+            local text=row.line and P.cheers[row.line] or row.text
+            local name=row.mine and "You" or names[row] or (row.line and "Announcer" or "Teammate")
+            self:Box(x,y,332,107,row.mine and "175ca3" or self.card)
+            line(x+12,y+3,198,25,name,14,row.mine and "d0ebff" or self.accent)
+            line(x+207,y+3,113,25,dateAt(row.line and "%b %d  %H:%M" or "%H:%M",row.at),14,row.mine and "d0ebff" or self.dim,"RIGHT")
+            self:Text(x+12,y+27,310,76,text,15,row.mine and "ffffff" or nil)
+            browse(self:Button(x,y,332,107,"",function()
+                -- Long calls can occupy more than a bubble.
+                expanded={text=text,at=row.at,name=name}
+                self:Refresh()
+            end,false),shift)
         end
     end
     if #rows>cap then
-        self:Button(3,524,116,39,"Older",function() shift(cap) end)
+        if offset<#rows-cap then self:Button(3,524,116,39,"Older",function() shift(cap) end) end
         self:Text(123,524,128,39,(#rows-offset).." / "..#rows,15,nil,"CENTER")
-        self:Button(256,524,116,39,"Newer",function() shift(-cap) end)
+        if offset>0 then self:Button(256,524,116,39,"Newer",function() shift(-cap) end) end
     end
     if key=="team" then
         local e
-        local epoch,screen=self.teamGeneration,self.generation
+        local epoch,screen,owner=self.teamGeneration,self.generation,field
         local function submit(text)
-            if epoch~=self.teamGeneration or screen~=self.generation or not e:IsVisible() or
+            if owner~=field or epoch~=self.teamGeneration or screen~=self.generation or not e:IsVisible() or
                 self.app~="messages" or self.thread~="team" then return end
             local enabled,why=P:TeamTextAvailability()
             if not enabled then self:Toast(why or "Team chat unavailable.") return end
@@ -333,7 +669,22 @@ F:Register("messages",function(self)
         self.sendKey=self:Button(290,580,81,47,"Send",function() submit(e:GetText()) end)
         self.sendReady,self.sendWhy=nil,nil
         updateSend(self)
+    elseif archived then
+        self:Button(6,579,365,46,"Back to conversations",index,self.card,self.accent)
     else
         self:Button(6,579,365,46,"Private text settings",function() self:Open("partner") end)
     end
+end
+F:Register("messages",function(self)
+    self.teamPending=nil
+    if expanded then
+        local function dismiss() expanded=nil self:Refresh() end
+        self:Title(expanded.name,dismiss)
+        self:Text(8,10,360,30,dateAt("%b %d, %Y  /  %H:%M",expanded.at),15,self.dim,"CENTER")
+        self:Box(8,59,360,455)
+        local body=self:Text(27,77,322,418,expanded.text,17)
+        if body.SetNonSpaceWrap then body:SetNonSpaceWrap(true) end
+        self:Button(8,532,360,48,"Done",dismiss)
+    elseif not self.thread then conversationList(self)
+    else renderThread(self) end
 end)

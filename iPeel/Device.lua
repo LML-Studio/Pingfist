@@ -56,7 +56,9 @@ function P:SetLocked(value)
     if not F.active then return lock(self,value) end
     self.db.locked=not not value
     F:ResetRoutes()
-    if self.db.hudEnabled then F:Home() end
+    if self.db.hudEnabled then
+        if F.mode=="dock" then F:Refresh() else F:Home() end
+    end
     self:RefreshConfig()
 end
 function P:Preview(code)
@@ -68,7 +70,7 @@ function P:Reflow()
     if F.active then F:Place() end
 end
 function P:Reset()
-    if F.active then F.db.x,F.db.y,F.db.scale=.3,0,.84 end
+    if F.active then F:ResetLayout() end
     reset(self)
 end
 F:Init(function(self)

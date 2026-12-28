@@ -83,6 +83,7 @@ local function client(name,other,db)
             SetScript=function(_,slot,fn) assert(slot=="OnEvent") T.event=fn end}
     end
     function P.at() end
+    function P.rgb() return 1,1,1 end
     function F:Register(id,fn) self.apps[id]=fn end
     function F:Init(fn) self.initializer=fn end
     function F:Tick(fn) self.tick=fn end
@@ -93,12 +94,13 @@ local function client(name,other,db)
     local function control(text)
         return {value=text,SetText=function(s,v) s.value=v end,GetText=function(s) return s.value end,
             SetWordWrap=function() end,SetAlpha=function() end,HasFocus=function() return false end,
+            SetTextColor=function() end,SetVertexColor=function() end,
             SetScript=function(s,k,v) s[k]=v end,GetScript=function(s,k) return s[k] end}
     end
     local function bounds(x,y,w,h)
         assert(x>=0 and y>=0 and x+w<=376 and y+h<=640)
     end
-    function F:Box(...) bounds(...) end
+    function F:Box(...) bounds(...) return control() end
     function F:Image(x,y,w,h,path) bounds(x,y,w,h) return control(path) end
     function F:Text(x,y,w,h,text)
         bounds(x,y,w,h)
@@ -234,6 +236,8 @@ a.group={"Party A","Party B"}
 invite()
 assert(#a.invites==1 and a.S.pending[b.name])
 a.F:Open("contacts")
+assert(a.S.source=="all" and a:has("Friend One") and a:has("Guild One"))
+a:click("Battle.net")
 assert(a:has("Check region") and a:has("Offline") and a:has("Seats held"))
 a:click("WoW")
 assert(not a:button("Invite"))
@@ -293,8 +297,14 @@ ally.instance={"Scout One"}
 ally:click("Turn on Match")
 extra:deliver(ally)
 assert(ally.S.peers[extra.name])
+local peer=ally.S.peers[extra.name]
+ally.S.matches[extra.name]=true
+ally.S.threads["match:"..extra.name]={person={name=extra.name,source="match",session=peer.session},seq=1,lines={{body="Ready?"}}}
+ally.F.apps.messages=function(f) ally.previews=#f:MessageContacts() end
+ally.F:Open("messages")
+assert(ally.previews==1)
 step(100,ally)
-assert(not next(ally.S.peers))
+assert(not next(ally.S.peers) and ally.previews==0)
 ally.F.mode="off"
 step(1,ally)
 assert(not ally.S.visible)
@@ -306,7 +316,188 @@ assert(not blocked.S.visible and future.social.untouched)
 blocked.env.C_FriendList=nil
 blocked.env.C_BattleNet=nil
 blocked.F:Open("contacts")
+assert(blocked:has("Guild One"))
+blocked:click("Battle.net")
 assert(blocked:has("Battle.net unavailable"))
 blocked:click("WoW")
 assert(blocked:has("WoW friends unavailable"))
+
+-- The Camelot address helper accepts a surname in the second name slot.
+-- A local player address remains distinct from an explicit foreign suffix.
+local home=client("First Hero","Next Player")
+local e=home.env
+e.UnitFullName=function() return "First","Hero" end
+assert(not home.S.context())
+e.NameUtil={GetUnmodifiedUnitFullName=function(unit)
+    if unit=="player" then return "First Hero" end
+    return "Next Player"
+end}
+assert(home.S.context().name=="First Hero" and home.S.Diagnostic()==0)
+e.GetNormalizedRealmName=function() return "" end
+e.GetRealmName=function() return "Test PvP" end
+e.GetRealmID=function() return 0 end
+e.GetNativeRealmID=function() return 50 end
+assert(home.S.context().realm=="Test PvP" and home.S.context().id==50)
+e.GetNativeRealmID=nil
+e.UnitGUID=function() return "Player-50-ACDC" end
+assert(home.S.context().id==50)
+e.LE_REALM_RELATION_SAME=1
+e.UnitRealmRelationship=function() return 3 end
+assert(not home.S.unitName("party1","Test PvP"))
+e.UnitRealmRelationship=function() return 1 end
+assert(home.S.unitName("party1","Test PvP")=="Next Player")
+home.F:Refresh()
+home:click("Turn on Match")
+assert(home.S.visible and #home.sent==1)
+home.event(nil,"CHAT_MSG_ADDON_LOGGED",hello[1],hello[2],"GUILD","Next Player-Foreign")
+assert(not next(home.S.peers))
+home.S.Hide()
+e.NameUtil.GetUnmodifiedUnitFullName=function() return "Hero " end
+e.UnitNameUnmodified=function() return "Hero","" end
+assert(home.S.context().name=="Hero")
+e.UnitNameUnmodified=function() return "Hero",hidden end
+assert(home.S.Diagnostic()==1)
+e.NameUtil=nil
+e.RegionalUniqueNamesEnabled=function() return true end
+e.Constants={CharacterNameSeparatorConsts={CHARACTERNAME_SURNAME_SEPARATOR=" "}}
+e.UnitNameUnmodified=function() return "First","Hero" end
+assert(home.S.context().name=="First Hero")
+e.UnitNameUnmodified=function() return "First",hidden end
+assert(home.S.Diagnostic()==1)
+e.UnitNameUnmodified=function() return "First","Hero" end
+e.UnitGUID=function() return hidden end
+assert(home.S.Diagnostic()==2)
+e.GetRealmID=function() return 50 end
+home.region=hidden
+assert(home.S.Diagnostic()==3)
+home.region=1
+e.UnitFactionGroup=function() error("unavailable") end
+assert(home.S.Diagnostic()==4)
+e.UnitFactionGroup=function() return "Alliance" end
+home.S.ready=false
+assert(home.S.Diagnostic()==5)
+home.S.ready=true
+home.lockdown=true
+assert(home.S.Diagnostic()==6)
+home.lockdown=false
+e.UnitLevel=function() return hidden end
+assert(home.S.Diagnostic()==7)
+e.UnitLevel=function() return 60 end
+e.GetServerTime=function() return nil end
+assert(home.S.Diagnostic()==8)
+
+-- Missing Match identity never empties unrelated lists. Restricted
+-- contacts can be viewed but have no working invite or whisper control.
+local unavailable=client("First Hero","Next Player")
+local unavailableEnv=unavailable.env
+unavailableEnv.UnitFactionGroup=function() return hidden end
+local requests={wow=0,guild=0}
+unavailableEnv.C_GuildInfo={GuildRoster=function() requests.guild=requests.guild+1 end}
+unavailableEnv.C_FriendList.ShowFriends=function() requests.wow=requests.wow+1 end
+unavailable.F:Refresh()
+assert(unavailable:button("Check again") and not unavailable:button("Turn on Match"))
+unavailable:click("Browse Contacts")
+assert(requests.guild==1 and requests.wow==1)
+assert(unavailable:has("Guild One") and unavailable:has("Friend One"))
+for _,pair in ipairs({{"Battle.net","Battle One"},{"WoW","Friend Two"},{"Guild","Next Player"}}) do
+    unavailable:click(pair[1])
+    assert(unavailable:has(pair[2]) and not unavailable:button("Invite") and not unavailable:button(""))
+end
+assert(requests.guild==1 and requests.wow==1)
+unavailable.event(nil,"GUILD_ROSTER_UPDATE")
+step(1,unavailable)
+assert(requests.guild==1 and requests.wow==1)
+unavailableEnv.UnitFactionGroup=function() return "Alliance" end
+unavailable.event(nil,"PLAYER_REGEN_ENABLED")
+step(1,unavailable)
+assert(unavailable:button("Invite"))
+
+-- Independently available guild club, no account names, no unsafe fields.
+local club=client("First Hero","Next Player")
+club.env.BNGetNumFriends=nil
+club.env.GetNumGuildMembers=function() return 0 end
+club.env.C_FriendList.IsLegacyFriendSystemEnabled=function() return false end
+club.env.Enum={ClubMemberPresence={Online=1,Away=3,Busy=4,Offline=5}}
+club.env.C_Club={
+    GetGuildClubId=function() return 1 end,
+    GetClubMembers=function() return {1,2,3,4,5} end,
+    GetMemberInfo=function(_,i)
+        return {name=({"First Hero","Guild One",hidden,"Other Player-Elsewhere","|Hsecret"})[i],isSelf=i==1,presence=1}
+    end,
+}
+club.F:Open("contacts")
+assert(club:has("Guild One") and not club:has("Other Player") and not club:has("First Hero"))
+assert(club:button("Invite") and not club:has("Friend One"))
+club.env.C_Club.GetClubMembers=function() return hidden end
+club.F:Refresh()
+assert(not club:button("Invite"))
+
+-- Direct conversations only exist after opening a chat. Whispers keep
+-- their draft on arrival and are never placed in saved variables.
+local chat=client("First Hero","Next Player")
+chat.F.apps.messages=function() chat.title="Messages" end
+chat.F:Open("contacts")
+chat:click("WoW")
+chat.event(nil,"CHAT_MSG_WHISPER","Private before opening","Friend One")
+assert(#chat.F:MessageContacts()==0)
+chat:click("")
+chat.input:SetText("Draft")
+chat.input:OnTextChanged(true)
+for n=1,21 do chat.event(nil,"CHAT_MSG_WHISPER","Reply "..n,"Friend One-TestPvP") end
+local thread=chat.S.threads["wow:Friend One"]
+assert(#thread.lines==20 and thread.lines[1].body=="Reply 2" and thread.draft=="Draft")
+chat:click("Older")
+assert(thread.older==3)
+chat:click("Newer")
+assert(thread.older==0)
+local staleSubmit=chat.input.enter
+chat.input.IsVisible=function() return false end
+staleSubmit("Hidden")
+chat.F:Refresh()
+staleSubmit("Reused")
+local closedSubmit=chat.input.enter
+chat.F:Open("messages")
+closedSubmit("Dismissed")
+assert(#chat.whispers==0 and thread.draft=="Draft")
+chat.F:NewContactMessage()
+assert(chat.F.app=="contacts" and not chat.S.person and chat.S.source=="all" and chat:has("Friend One"))
+chat.F:Open("messages")
+local preview=chat.F:MessageContacts()[1]
+assert(preview.name=="Friend One" and preview.text=="Reply 21" and preview.at>0)
+chat.ignored="Friend One"
+assert(#chat.F:MessageContacts()==0)
+preview.open()
+assert(chat.F.app=="messages")
+chat.ignored=nil
+preview.open()
+assert(chat.F.app=="contacts" and chat.input:GetText()=="Draft" and chat:button("Back to messages"))
+chat.F.generation=chat.F.generation+1
+chat.event(nil,"PLAYER_ENTERING_WORLD")
+assert(chat.input:GetText()=="Draft" and chat.S.rendered==chat.F.generation)
+chat.back()
+assert(chat.F.app=="messages")
+chat.env.C_FriendList.IsOnIgnoredList=function() return true end
+chat.event(nil,"IGNORELIST_UPDATE")
+assert(not next(chat.S.threads))
+preview.open()
+assert(chat.F.app=="messages" and not next(chat.F.db.social.remembered))
+
+local cap=client("First Hero","Next Player")
+cap.env.C_FriendList.GetNumFriends=function() return 1 end
+local friend
+cap.env.C_FriendList.GetFriendInfoByIndex=function() return {name=friend,connected=true} end
+cap.F:Open("contacts")
+cap:click("WoW")
+for i=1,21 do
+    friend="Contact "..string.char(64+i)
+    cap.F:Refresh()
+    cap:click("")
+    step(1,cap)
+    cap.input.enter("Message "..i)
+    cap.back()
+end
+assert(cap.S.total(cap.S.threads)==20 and #cap.F:MessageContacts()==20)
+assert(not cap.S.threads["wow:Contact A"] and cap.F:MessageContacts()[1].text=="Message 21")
+assert(not next(cap.F.db.social.remembered))
+print("PASS Forever surnames, identity codes, partial contacts, club fallback, live chat and 20 by 20 session bounds")
 print("PASS iPeel Match and Contacts, paired clients, consent, privacy, source checks, identity, expiry, chat and party safety")
