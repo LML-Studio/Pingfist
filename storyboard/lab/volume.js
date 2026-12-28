@@ -11,7 +11,7 @@ function study(number,copy,paint){
 function fullCompose(number,more,chips,live){
   const group=number<44?'theatre':number<57?'optics':number<70?'kinetic':'edition';
   const handlers=[],body=[],s=selected,row=strip(),calls=choices(s);
-  const [allies,foes]=pressureSamples[pressure],lit=allies/(allies+foes);
+  const [allies,foes]=pressureSamples[pressure]||pressureSamples[0],lit=allies/(allies+foes);
   const nearby=allies+' ALLIES / '+foes+' FOES';
   const name=i=>sites[map][i],long=i=>full[map][i],tint=i=>color[owner[i]];
   const code=i=>owner[i]==='C'?'!':owner[i];

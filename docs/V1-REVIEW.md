@@ -18,7 +18,7 @@ The original 35 reports included 13 defects. Eight fixes from earlier builds hav
 ## What a player can try now
 
 [![Alterac list of 21 selectable sites](media/alpha/Index.png)](wiki/Battlegrounds.md)
-**Current Darkspear checks** · [Objectives and flag](wiki/Battlegrounds.md), [live credit](wiki/Arcade-and-Layout.md), [range](wiki/Nearby-Pressure.md) and [ring seam](PLAYTEST.md) remain under their existing field reviews. The [80 concepts](PLAYBOOK.md) are a design comparison.
+**Current Darkspear checks** · [Objectives and flag](wiki/Battlegrounds.md), [live credit](wiki/Arcade-and-Layout.md), [range](wiki/Nearby-Pressure.md) and [ring seam](PLAYTEST.md) remain under their existing field reviews. The [100 concepts](PLAYBOOK.md) are a design comparison.
 
 [![Per-site Darkspear pickup notes](media/alpha/Pickups.png)](wiki/Battlegrounds.md)
 

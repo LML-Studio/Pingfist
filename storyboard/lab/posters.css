@@ -1,0 +1,121 @@
+/* Local print surfaces share the same ink, button reach and 400 x 532 trim. */
+:is(.p96,.p97,.p98,.p99,.p100) .phHome{--pfInk:#150922;--pfStock:#fff9e6;line-height:1}
+:is(.p96,.p97,.p98,.p99,.p100) .pfArt{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+:is(.p96,.p97,.p98,.p99,.p100) .phHome .phBtn{line-height:1;gap:0;text-transform:none}
+:is(.p96,.p97,.p98,.p99,.p100) .phHome .phBtn:hover{filter:brightness(1.07) drop-shadow(0 2px 0 #ffffff66)}
+:is(.p96,.p97,.p98,.p99,.p100) .phHome .phBtn:focus-visible{outline:3px solid white;outline-offset:1px;box-shadow:0 0 0 7px #451cff}
+:is(.p96,.p97,.p98,.p99,.p100) .phHome .phBtn:active{translate:0 2px}
+
+/* Splash Page */
+.p96 .phHome{background:var(--pfStock);color:var(--pfInk)}
+.p96 .pfPanel{position:absolute;inset:7px 8px auto;height:308px;overflow:hidden;background:#ff388c;border:5px solid var(--pfInk)}
+.p96 .pfPanel:before{content:"";position:absolute;z-index:1;inset:0;background:radial-gradient(#1509224d 1.4px,transparent 1.6px) 0 0/6px 6px;pointer-events:none}
+.p96 .pfHero{position:absolute;z-index:2;bottom:-6px;left:-5px;rotate:-5deg;filter:drop-shadow(3px 4px 0 #150922) drop-shadow(-3px -2px 0 #fff9e6)}
+.p96 .pfLogo{position:absolute;z-index:2;top:19px;left:7px;font:italic 53px/.95 Bar;letter-spacing:-2px;color:#fff9e6;rotate:-8deg;-webkit-text-stroke:6px #150922;paint-order:stroke fill;text-shadow:3px 6px #150922,5px 9px #ff388c}
+.p96 .pfLogo span{color:#ffdf34}
+.p96 .pfYou{position:absolute;z-index:2;bottom:8px;left:10px;rotate:3deg;transform:skew(-9deg);font:22px/1 Bar;text-transform:uppercase;background:var(--pfInk);color:white;padding:5px 16px}
+.p96 .phHome .pfTalk{right:3px;top:3px;width:187px;height:160px;z-index:3;flex-direction:column;padding:11px 21px 40px 20px;color:var(--pfInk);rotate:3deg;gap:3px}
+.p96 .pfTalk span{position:relative;max-width:100%}
+.p96 .pfSpeaker,.p96 .pfFlip{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:17px/1 Bar;text-transform:uppercase}
+.p96 .pfSpeaker{color:#962051;letter-spacing:.7px}
+.p96 .pfFlip{font-size:14px;border-bottom:2px solid #ff388c}
+.p96 .pfBubble{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font:italic 21px/.98 Bar;overflow-wrap:anywhere}
+.p96 .phHome .pfBurst{z-index:3;right:5px;bottom:6px;width:180px;height:145px;rotate:4deg;filter:drop-shadow(3px 4px var(--pfInk));color:var(--pfInk)}
+.p96 .pfBurst span{position:relative;display:flex;align-items:center;gap:4px;rotate:-12deg;font:italic 27px/.9 Bar;letter-spacing:-1px}
+.p96 .pfBurst b{font:italic 56px/.85 Bar}
+.p96 .pfDuel{position:absolute;top:322px;left:8px;width:384px;height:75px;padding:6px 14px 10px;color:var(--pfStock);background:var(--pfInk)}
+.p96 .pfDuel div{display:flex;justify-content:space-between;font:italic 29px/1 Bar;transform:skew(-4deg)}
+.p96 .pfDuel>span{display:block;height:21px;margin:7px 3px 0;transform:skewX(-16deg);background:repeating-linear-gradient(90deg,transparent 0 30px,#150922 30px 35px),linear-gradient(90deg,#67eeff var(--split),#ff388c var(--split))}
+.p96 .pfDuel i{position:absolute;left:176px;top:4px;width:32px;height:32px;display:grid;place-items:center;color:#ffdf34;rotate:8deg}
+.p96 .phHome .pfFrame{top:404px;width:92px;height:119px;background:radial-gradient(#1509222a 1.2px,transparent 1.4px) 0 0/6px 6px,var(--paper);color:#150922;border:5px solid #150922;flex-direction:column;gap:12px}
+.p96 .pfFrame svg{rotate:-10deg;filter:drop-shadow(3px 3px white)}
+.p96 .pfFrame:nth-child(even) svg{rotate:9deg}
+.p96 .pfFrame span{position:relative;white-space:nowrap;rotate:-4deg;background:#150922;color:white;width:calc(100% + 4px);padding:5px 0;font:italic 19px/1 Bar}
+
+/* Peel Club */
+.p97 .phHome{color:#150922}
+.p97 .pfMesh{position:absolute;inset:0;background:linear-gradient(#f8ccff18 2px,transparent 2px),linear-gradient(90deg,#f8ccff18 2px,transparent 2px);background-size:26px 26px}
+.p97 .phHome :is(.pfPeel,.pfDecal,.pfBloom){filter:drop-shadow(2px 6px 0 #1305289c);color:#150922}
+.p97 .phHome .pfPeel{left:121px;top:17px;width:158px;height:200px;rotate:-4deg}
+.p97 .pfCrown{position:absolute;width:103px;height:57px;left:31px;top:-3px;rotate:3deg}
+.p97 .pfPhoto{position:absolute;top:39px;left:5px;width:148px;height:148px;border-radius:50%;background:repeating-conic-gradient(from 20deg,var(--wrap) 0deg 18deg,#fff3 18deg 36deg),var(--wrap);border:4px solid #150922;box-shadow:0 0 0 6px #fff9e6;overflow:hidden}
+.p97 .pfCurl{position:absolute;top:134px;right:9px;width:31px;height:31px;background:linear-gradient(45deg,#faf8ff,#cdb7df 68%,white 70%);border-radius:0 0 0 100%;rotate:72deg;box-shadow:-4px 4px 0 #15092244}
+.p97 .pfRibbon{position:absolute;bottom:-3px;left:0;width:158px;background:var(--wrap);padding:3px 0 4px;border:3px solid #150922;outline:5px solid #fff9e6;border-radius:60px;text-transform:uppercase;font:23px/1 Bar;rotate:7deg;white-space:nowrap}
+.p97 .pfRibbon small{display:block;font:15px/1 Bar;letter-spacing:.5px;color:#5a285a}
+.p97 .pfBloom{position:absolute;left:132px;top:234px;width:139px;height:137px;rotate:-8deg;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.p97 .pfBloom span,.p97 .pfBloom b{position:relative}
+.p97 .pfBloom span{font:24px/.9 Bar}
+.p97 .pfBloom b{font:58px/.85 Bar;letter-spacing:-1px;text-shadow:2px 2px white}
+.p97 .phHome .pfDecal{width:110px;height:109px}
+.p97 .pfDecal .pfArt{height:90px}
+.p97 .pfDecal>svg:not(.pfArt){position:absolute;top:22px}
+.p97 .pfDecal span{position:absolute;bottom:0;padding:4px 11px 5px;border-radius:20px;color:var(--pfStock);background:var(--pfInk);outline:5px solid var(--pfStock);font:22px/1 Bar;white-space:nowrap}
+.p97 .pfPatch{position:absolute;top:393px;left:20px;width:360px;height:107px;background:#fff9e6;border:4px solid #150922;border-radius:28px;outline:5px solid #fff9e6;box-shadow:2px 11px 0 #16052ba6;rotate:-2deg;padding:14px 22px}
+.p97 .pfPatch:before{content:"";position:absolute;inset:4px;border:2px dashed #9d85bf;border-radius:21px}
+.p97 .pfPatch div{display:flex;justify-content:space-between;font:32px/1 Bar}
+.p97 .pfPatch>span{display:block;margin-top:6px;border-radius:18px;border:4px solid #150922;height:29px;background:repeating-linear-gradient(-45deg,transparent 0 8px,#15092222 8px 10px),linear-gradient(90deg,#67eeff var(--split),#ff388c var(--split))}
+
+/* Flypost */
+.p98 .phHome{color:#16111b;background:repeating-linear-gradient(-14deg,#fff1 0 1px,transparent 1px 12px),#1d1820}
+.p98 .pfBill{position:absolute;left:65px;top:3px;width:329px;height:219px;overflow:hidden}
+.p98 .pfVenue{position:absolute;top:5px;right:21px;rotate:-6deg;letter-spacing:-9px;font:italic 160px/.97 Bar;color:#ffeccc}
+.p98 .pfPrint{position:absolute;bottom:-14px;left:2px;filter:grayscale(1) contrast(1.4) drop-shadow(4px -4px #fff3d1);rotate:6deg}
+.p98 .pfBill:after{content:"";position:absolute;inset:0;background:radial-gradient(#190d2160 1px,transparent 1.3px) 0 0/4px 4px;mix-blend-mode:multiply;pointer-events:none}
+.p98 .pfVenueName{position:absolute;z-index:1;left:26px;bottom:20px;background:#fff3d1;color:#16111b;padding:4px 10px;text-transform:uppercase;rotate:-3deg;font:25px/1 Bar;max-width:290px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p98 .pfStamp{position:absolute;z-index:1;right:13px;bottom:66px;padding:8px 12px;background:#16111b;color:#caff44;font:43px/.98 Bar;rotate:7deg;border:2px solid #caff44;outline:3px solid #16111b}
+.p98 .pfPulled .pfVenue{display:none}
+.p98 .pfPulled .pfStamp{left:25px;right:auto;top:23px;bottom:auto;font-size:23px;padding:8px 6px;rotate:-5deg}
+.p98 .pfPulled .pfPrint{left:13px;bottom:4px}
+.p98 .pfDispatch{position:absolute;z-index:1;left:126px;top:27px;width:190px;rotate:-3deg}
+.p98 .pfDispatch span{display:inline-block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#caff44;padding:3px 7px;font:21px/1 Bar;text-transform:uppercase}
+.p98 .pfDispatch b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;overflow-wrap:anywhere;font:30px/1 Bar;background:#fff3d1;padding:0 4px}
+.p98 .phHome .pfPull{left:0;top:0;width:81px;height:532px;filter:drop-shadow(4px 0 #fff3d1);color:#16111b;touch-action:none;cursor:grab}
+.p98 .phHome .pfPull:active{cursor:grabbing}
+.p98 .pfPull span{position:relative;white-space:nowrap;rotate:-90deg;font:51px/1 Bar;letter-spacing:1px;translate:-4px -4px}
+.p98 .pfPulled+.pfPull svg{scale:1 -1}
+.p98 .pfPulled+.pfPull span{rotate:90deg}
+.p98 .pfProof{position:absolute;left:94px;top:225px;width:291px;color:#fff3d1}
+.p98 .pfProof div{display:flex;justify-content:space-between;font:30px/1 Bar}
+.p98 .pfProof>span{display:block;height:25px;margin-top:5px;background:repeating-linear-gradient(90deg,transparent 0 11px,#1d1820 11px 13px),linear-gradient(90deg,#67eeff var(--split),#ff388c var(--split))}
+.p98 .phHome .pfPass{width:300px;height:52px;left:89px;background:radial-gradient(circle at 0 50%,transparent 6px,var(--torn) 6.4px) left / 51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 6px,var(--torn) 6.4px) right / 51% 100% no-repeat;color:#16111b;justify-content:flex-start;padding:0 12px 0 15px;gap:10px}
+.p98 .pfPass span{font:29px/1 Bar;text-transform:uppercase;letter-spacing:-.3px}
+.p98 .pfProof+.pfPass span{text-transform:none}
+.p98 .pfPass b{margin-left:auto;padding:10px 7px 10px 13px;font:23px/1 Bar;border-left:2px dashed #16111b}
+
+/* Pocket Isles */
+.p99 .pfPlaza{position:absolute;left:133px;top:176px;width:134px;height:99px;filter:drop-shadow(0 8px 2px #31195866)}
+.p99 .phHome .pfSpin{top:128px;left:145px;width:110px;height:102px;flex-direction:column;filter:drop-shadow(0 4px 0 #23163599)}
+.p99 .pfSpin>span:last-child{position:absolute;bottom:0;white-space:nowrap;color:#221534;background:#86ffda;border:3px solid #211434;border-radius:9px;padding:3px 12px;font:19px/1 Bar}
+.p99 .pfGem{position:absolute;left:146px;top:240px;width:108px;text-align:center;white-space:nowrap;color:#fff9b7;font:34px/1 Bar;-webkit-text-stroke:6px #271738;paint-order:stroke fill;text-shadow:0 4px 0 #271738}
+.p99 .phHome .pfIsle{width:143px;height:118px;filter:drop-shadow(0 7px 2px #2a144459)}
+.p99 .pfIsle .pfArt{top:22px;height:85px}
+.p99 .pfIsle>svg:not(.pfArt){position:absolute;top:7px;color:#28153c;background:#fff9e6;box-shadow:0 4px 0 #261434;padding:5px;border-radius:12px;outline:3px solid #231434;width:54px;height:54px}
+.p99 .pfIsle span{position:absolute;bottom:1px;padding:4px 10px 6px;color:#fff9e6;background:#261434;border-radius:8px;border:2px solid #b29ae4;font:23px/1 Bar;white-space:nowrap}
+.p99 .phHome .pfIsle.pfFront{width:338px;height:139px}
+.p99 .pfIsle.pfFront .pfArt{left:97px;width:143px}
+.p99 .pfIsle.pfFront span{bottom:29px;color:#241232;background:#ffdc50;border-color:#251637;box-shadow:inset 0 -4px #eaa24b}
+.p99 .pfFront small{position:absolute;bottom:0;max-width:100%;padding:3px 17px 5px;background:#261434;color:#ffedac;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:12px;font:20px/1 Bar}
+.p99 .pfQuay{position:absolute;left:24px;top:428px;width:352px;border-radius:15px;background:#231536;padding:10px 12px 14px;border:2px solid #9379d2;box-shadow:0 4px 0 #201439}
+.p99 .pfQuay>div:first-child{display:flex;justify-content:space-between;margin-bottom:7px;font:28px/1 Bar;color:#85f7ff}
+.p99 .pfQuay>div:first-child span:last-child{color:#ff8fd8}
+
+/* Final Lap */
+.p100 .pfSport{position:absolute;top:15px;left:10px;padding:5px 9px 7px;font:italic 28px/.9 Bar;letter-spacing:-.5px;transform:skewX(-5deg);background:#150922;color:#d9ff33}
+.p100 .pfSport i{display:inline-block;width:38px;height:21px;transform:skewX(-22deg);background:repeating-linear-gradient(90deg,#d9ff33 0 8px,transparent 8px 12px)}
+.p100 .pfSport span{color:white}
+.p100 .pfRunner{position:absolute;top:21px;right:1px;transform:skewX(-6deg);filter:drop-shadow(5px -3px #efffaa) drop-shadow(-6px 6px #180928)}
+.p100 .pfScore{position:absolute;left:14px;top:67px;transform:skewX(-11deg);width:184px;height:157px;color:#fff9e6}
+.p100 .pfScore span{position:absolute;left:5px;top:1px;font:30px/1 Bar;color:#d9ff33}
+.p100 .pfScore b{position:absolute;left:4px;bottom:5px;font:145px/.84 Bar;letter-spacing:-5px;text-shadow:5px 5px 0 #4838e2;-webkit-text-stroke:5px #150922;paint-order:stroke fill}
+.p100 .phHome .pfLap{position:absolute;display:flex;align-items:center;top:227px;left:10px;width:380px;height:63px;padding:0 17px;background:#d9ff33;color:#150922;gap:14px;transform:skew(-10deg) rotate(-3deg);box-shadow:0 5px #352fa0}
+.p100 .pfLap span{font:34px/1 Bar;letter-spacing:-.6px}
+.p100 .pfLap b{font:23px/1 Bar;white-space:nowrap}
+.p100 .pfLap div{display:flex;gap:2px;flex:1;height:28px}
+.p100 .pfLap i{flex:1;background:#15092233}
+.p100 .pfLap i.pfRun{background:#150922}
+.p100 .pfHeat{position:absolute;left:22px;width:355px;top:305px;transform:skewX(-11deg)}
+.p100 .pfHeat div{display:flex;justify-content:space-between;font:29px/1 Bar;color:#fff}
+.p100 .pfHeat>span{display:block;margin-top:8px;height:14px;background:linear-gradient(to bottom,transparent 0 6px,#150922 6px 8px,transparent 8px),linear-gradient(90deg,#67eeff var(--split),#ff388c var(--split))}
+.p100 .phHome .pfLane{width:181px;height:61px;transform:skewX(-10deg);justify-content:flex-start;background:#352c96;border:2px solid #877aff;color:#fff9e6;gap:10px;padding:0 15px;box-shadow:inset 0 -5px #22145b}
+.p100 .pfLane svg{color:#d9ff33;flex-shrink:0}
+.p100 .pfLane span{font:25px/1 Bar;white-space:nowrap}

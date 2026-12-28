@@ -10,15 +10,19 @@
 
 [![Three practice frames. Select Farm, choose two defenders and twelve opponents, then check the private result.](docs/media/alpha/first-call.jpg)](docs/wiki/First-Call.md)
 
-## Compare 80 ways to make a call
+## Compare 100 ways to make a call
 
 [Open the interactive playbook](https://lml-studio.github.io/Pingfist/playbook/) · [See the comparisons](docs/PLAYBOOK.md)
 
-**Volume II opens with 50 new HUDs.** Try [two objectives at once](https://lml-studio.github.io/Pingfist/playbook/#43), [a clear center](https://lml-studio.github.io/Pingfist/playbook/#50) or [a pull to call](https://lml-studio.github.io/Pingfist/playbook/#58). The portrait and the controls change together. The [first 30 designs](https://lml-studio.github.io/Pingfist/playbook/#01) remain available.
+**[Volume III brings 20 tactical phones](https://lml-studio.github.io/Pingfist/playbook/#81).** Dock a phone to see the last two calls. Open it for team chat, PvP stats, reputation and settings. In Warsong, **Protect** is one tap. **Enemy FC** reveals the position picker only when you need it.
+
+[![Five phones showing a call timeline, a stained glass dial, pinball controls, floating islands and a K.O. finish line](docs/media/alpha/Playbook-III.jpg)](https://lml-studio.github.io/Pingfist/playbook/#81)
+
+**[Volume II has 50 complete HUDs](https://lml-studio.github.io/Pingfist/playbook/#31).** Try [two objectives at once](https://lml-studio.github.io/Pingfist/playbook/#43), [a clear center](https://lml-studio.github.io/Pingfist/playbook/#50) or [a pull to call](https://lml-studio.github.io/Pingfist/playbook/#58). The portrait and the controls change together. The [first 30 designs](https://lml-studio.github.io/Pingfist/playbook/#01) remain available.
 
 Use **Game size** to judge readability. Save your favorites, switch with **Next pick** and compare them side by side. All four battlegrounds use simulated data. No chat is sent.
 
-[![Six interactive HUD concepts in the Pingfist playbook](docs/media/alpha/Playbook-II.jpg)](https://lml-studio.github.io/Pingfist/playbook/)
+[![Six interactive HUD concepts in the Pingfist playbook](docs/media/alpha/Playbook-II.jpg)](https://lml-studio.github.io/Pingfist/playbook/#31)
 
 ## Make your first call
 
