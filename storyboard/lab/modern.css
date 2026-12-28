@@ -1,0 +1,127 @@
+/* Full-size mobile homes share an edge-to-edge OLED screen and machined frame. */
+#sideHints:not([hidden]){display:flex;flex-wrap:wrap;gap:6px 14px;color:#e7deef;font:16px/1.35 Bar;margin:14px 0 0}
+#sideHints b{font:700 18px/1 system-ui;color:#64ffd4}
+#sideHints span+span b{color:#8bceff}
+.osPhone{--native:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;--shine:color-mix(in srgb,var(--pshell) 40%,white);--seam:color-mix(in srgb,var(--pshell) 30%,black);width:498px;height:786px;font:500 16px/1.2 var(--native);color:white;letter-spacing:-.25px}
+.osPhone .phBtn{font:inherit;letter-spacing:inherit}
+.osPhone .phShell{left:38px;top:0;width:422px;height:100%;background:linear-gradient(90deg,#0006,#fff6 2px,transparent 5px calc(100% - 5px),#fffa calc(100% - 2px),#0008),linear-gradient(172deg,var(--shine),var(--seam) 12%,var(--pshell) 19%,var(--seam) 43%,var(--pshell) 70%,var(--shine) 91%,var(--seam));box-shadow:inset 0 0 0 1px #0a091066,0 2px 3px #0006,0 14px 34px #05051170}
+.osPhone .phShell:after{inset:4px;border-width:7px;border-color:#090a0c;box-shadow:0 0 0 1px #111a,inset 0 0 0 .8px #05050a8a;border-radius:calc(var(--pr) - 4px)}
+.osPhone .phScreen{inset:11px;border-radius:calc(var(--pr) - 11px);background:var(--pwall);isolation:isolate}
+.osPhone .phScreen:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(112deg,#fff1,transparent 33%)}
+.osPhone.osLight{color:#161823}
+.osPhone.osApp .phScreen{background:#111218;color:#fbfbfe}
+.osStatus{height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 25px 0 34px;font:650 16px/1 var(--native);font-variant-numeric:tabular-nums;letter-spacing:-.35px}
+.osStatus>span{display:flex;align-items:center;gap:6px}
+.osStatus i{position:absolute;left:50%;top:8px;width:106px;height:28px;transform:translateX(-50%);border-radius:22px;background:#050507;box-shadow:inset 0 0 0 1px #0007}
+.osStatus i:before{content:"";width:11px;height:11px;position:absolute;right:9px;top:50%;transform:translateY(-50%);border-radius:100%;background:radial-gradient(circle at 31% 23%,#626e9b,#192342 20%,#040812 54%,#171824 77%);box-shadow:0 0 2px #292339}
+.cut-dot .osStatus i,.cut-corner .osStatus i{width:17px;height:17px;top:13px}
+.cut-dot .osStatus i:before,.cut-corner .osStatus i:before{right:3px}
+.cut-corner .osStatus i{left:31px}.cut-corner .osStatus{padding-left:52px}
+.cut-notch .osStatus i{width:143px;height:30px;top:-3px;border-radius:0 0 19px 19px}
+.cut-notch .osStatus i:after{content:"";width:48px;height:4px;background:#1e1f24;border-radius:3px;position:absolute;top:9px;left:47px}
+.cut-none .osStatus i{display:none}
+.osPhone .phHome,.osPhone .phPage{height:600px}
+.osPhone .phHome{font:500 16px/1.2 var(--native)}
+.osIcon{display:inline-grid;place-items:center;flex-shrink:0;position:relative;isolation:isolate;width:var(--appSize);height:var(--appSize);border-radius:24%;color:white;box-shadow:inset 0 1px 2px #fff8,inset 0 -1px 2px #0002,0 3px 6px #09081821;background:linear-gradient(165deg,var(--tint),var(--base))}
+.osIcon svg{display:block;width:100%;height:100%;pointer-events:none}
+.osIcon.os-chat{--tint:#5eed89;--base:#03a954}
+.osIcon.os-stats{--tint:#69ddff;--base:#1148ec}
+.osIcon.os-rep{--tint:#ffad3c;--base:#f13167}
+.osIcon.os-settings{--tint:#bfc7d1;--base:#5d6576}
+.osIcon.os-round{border-radius:50%}
+.osIcon.os-mono{color:var(--os-mono-ink,#20202a);background:var(--os-mono-fill,#f1effb)}
+/* Oversize the interaction area outward only. The two real switches stay slim. */
+.osPhone .phHardware .osKey{background:transparent;border:0;--keyWidth:clamp(63px,calc(34px / var(--offScale,1)),108px);left:calc(46px - var(--keyWidth));width:var(--keyWidth);height:83px;color:var(--switch);display:flex;align-items:center;justify-content:flex-end;touch-action:none;box-shadow:none}
+.osKey i{display:grid;place-items:center;margin-right:6px;position:relative;border-radius:9px 2px 2px 9px;width:11px;height:68px;background:linear-gradient(0deg,#100c1f60,#fffb 2%,transparent 7% 92%,#fff7 99%),linear-gradient(90deg,var(--shine),var(--seam) 9%,#1a1a21 31%,#2d3039 77%,var(--seam) 84%,#111);box-shadow:inset 0 0 0 1px #0407126b,0 2px 3px #0008}
+.osKey i:before{content:"";position:absolute;left:1px;width:1px;height:53%;background:var(--switch);box-shadow:0 0 4px var(--switch);border-radius:2px}
+.osKey i b{font:600 15px/1 var(--native);margin-left:1px}
+.osKey i svg{margin-left:1px;width:11px}
+.osKey.osHeal{--switch:#7bffce;top:142px}
+.osKey.osDispel{--switch:#8cdcff;top:230px}
+.osPhone .phHardware .phPower{left:auto;right:calc(46px - var(--keyWidth));top:203px;height:102px;justify-content:flex-start;--switch:#d9deea}
+.osPhone .phPower i{height:88px;width:10px;margin-left:7px;margin-right:0;transform:scaleX(-1)}
+.osPhone .phPower i:before{height:22%;opacity:.3}
+.osPhone .phPower i span{position:absolute;pointer-events:none}
+.osPhone .phHardware .osKey:hover i,.osPhone .phHardware .osKey:focus-visible i{box-shadow:0 0 0 1px var(--switch),0 0 10px color-mix(in srgb,var(--switch) 40%,transparent)}
+.osKey:active i{translate:2px 0}.phPower.osKey:active i{translate:-2px 0}
+.osPhone .osKey:is(.osHeal,.osDispel):is(:hover,:focus-visible):after{content:attr(aria-label);font:600 15px/1 var(--native);white-space:nowrap;position:absolute;top:22px;left:calc(100% + 4px);border-radius:17px;padding:11px 15px;color:var(--switch);background:#141722f5;border:1px solid #fff3;box-shadow:0 5px 10px #09071c44;pointer-events:none}
+.osPhone .phHardware .phPower:after{right:100%;font:600 15px/1 var(--native);padding:10px 15px}
+.osPhone .phHardware .phPower.holding:after{content:"Hold to close..."}
+.osPhone .phQuick{height:88px;background:transparent;border:0;gap:9px;padding:15px 17px 7px}
+.osPhone .phQuick button{color:white;letter-spacing:-.3px;font:600 16px/1 var(--native);height:60px;gap:8px;background:#0b102caf;box-shadow:inset 0 0 0 1px #fff3,inset 0 1px 1px #ffffff30,0 3px 8px #0001;border-radius:30px;backdrop-filter:blur(22px) saturate(150%)}
+.osPhone .phQuick .osDock{width:56px;height:56px;background-color:#14142990}
+.osPhone .osCall{flex:1;min-width:0}.osCall svg{flex-shrink:0;color:#89eefa}
+.osCall+.osCall svg{color:#ff9cb6}
+.osPhone .phNav{height:34px;background:transparent;padding:0}
+.osPhone .phNav button.osHomeKey{width:168px;height:34px}
+.osHomeKey span{display:block;width:123px;height:5px;border-radius:6px;background:currentColor;box-shadow:0 0 1px #555}
+.osLight:not(.osApp) .osHomeKey span{background:#222}
+.osPhone .phNav .osHomeKey:hover span{width:136px}
+.osPhone .phClocks{top:44%;left:6px;font-family:Bar}
+.osPhone .phToast{background:#15161cef;font:600 16px/1.25 var(--native);border:1px solid #fff3}
+/* Lock-screen summaries remain accessible with either thumb key. */
+.osPhone.ph-dock{height:298px}
+#hud:has(.osPhone.ph-dock){bottom:var(--dock-offset,0px)}
+#world:has(.osPhone.ph-dock) #labbar{background:#140f22f7;box-shadow:0 0 0 1px #ffffff1c,0 20px #140f22;padding-block:6px;bottom:0}
+.osPhone:is(.p102,.p107,.p111,.p116,.p119):has(.phHome) .osStatus time{visibility:hidden}
+.osKey:is(:hover,:focus-visible) i{min-width:17px}
+.osKey:is(:hover,:focus-visible) i svg{width:15px}
+.osPhone.ph-dock .phScreen{height:340px}
+.osPhone.ph-dock .phShell:after{bottom:-160px}
+.osPhone.ph-dock .osHeal{top:69px}
+.osPhone.ph-dock .osDispel{top:157px}
+.osPhone.ph-dock .phPower{top:96px}
+.osPhone.ph-dock .phWake{top:42px;height:223px;gap:6px;padding:6px 15px 0;background:transparent;color:inherit;justify-content:flex-start}
+.osPhone.ph-dock .phClocks{left:auto;right:38px;top:263px}
+.osPhone .osNow{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0 10px;height:51px}
+.osNow>span:not(.phPortrait){display:grid;gap:5px}
+.osNow .phPortrait,.osPhone .phMsg .phPortrait,.osPhone .phVitals .phPortrait{border-radius:50%;background-color:#58447b}
+.osNow b{font-size:19px}
+.osPhone .osAlert{width:100%;display:flex;align-items:center;gap:12px;padding:8px 13px;border-radius:19px;min-height:57px;text-align:left;background:#171629c7;backdrop-filter:blur(20px);color:#fff;box-shadow:inset 0 0 0 1px #fff2}
+.osAlert>span:last-child{min-width:0;flex:1}
+.osAlert small{float:right;color:#d6d8ea;font-size:13px}
+.osAlert>span>span{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;margin-top:2px;font-size:15px}
+.osPhone .phWake strong{font:600 14px/1.3 var(--native);letter-spacing:0;text-transform:none}
+.osPhone .phMeter{transform:none}
+.osPhone .phMeter i{box-shadow:none;border-radius:4px}
+.osPhone button:focus-visible{outline-offset:-2px;outline:3px solid var(--paccent);box-shadow:inset 0 0 0 5px #111a}
+@media(max-width:760px){#sideHints:not([hidden]){grid-column:1/-1;font-size:14px;margin:0}#gallery nav #filters button{font-size:12px;padding:7px 5px}#gallery nav #filters{flex-wrap:wrap}}
+
+.osPhone .phPage{background:#111218;padding:0 14px;font:500 16px/1.25 var(--native)}
+.osPhone .phHeading{height:55px;border-color:#ffffff24}
+.osPhone .phHeading b{font:650 20px var(--native);letter-spacing:-.5px}
+.osPhone .phHeading small{color:#aeb3c1;font-size:14px}
+.osPhone .phHeading button{background:#25262e;border-radius:50%}
+.osPhone .phVitals{height:71px;background:#1f212b;margin:9px 0;border-radius:22px;padding:6px 12px}
+.osPhone .phVitals strong{font-size:20px;color:#ffe292}
+.osPhone .phMessages{height:395px;scrollbar-color:#747985 transparent}
+.osPhone .phMsg{margin:11px 0;gap:9px}
+.osPhone .phMsg p{background:#30313b;font:450 17px/1.25 var(--native);padding:11px 16px}
+.osPhone .phMsg.mine p{background:#1067e1;color:#fff}
+.osPhone .phMsg div span,.osPhone .phData small,.osPhone .phSettings small{font:500 14px var(--native);color:#bdc0cc;letter-spacing:0}
+.osPhone .phPage .phInline{margin-top:8px;background:#262934;color:#98c9ff;font-size:16px;border-radius:24px}
+.osPhone .phData strong{font:650 38px/1.2 var(--native);letter-spacing:-1.2px;color:#acd5ff}
+.osPhone .phRow{padding:13px 10px;font-size:15px}
+.osPhone .phRow span{color:#c9cfdf}
+.osPhone .phRow div{background:#343540;height:7px}
+.osPhone .phRow div i{background:linear-gradient(90deg,#477efa,#6fdaff)}
+.osPhone .phSettings{gap:18px;padding:11px 7px 0}
+.osPhone .phSettings label{gap:10px}
+.osPhone .phSettings input{accent-color:#68aaff}
+.osPhone .phSettings select,.osPhone .phSettings textarea{border:1px solid #ffffff18;background:#272932;border-radius:15px;font:450 16px/1.4 var(--native);padding:12px}
+.osPhone .phSettings textarea{height:114px}
+.osPhone .phSettings button{background:#272932;border-radius:24px;font-weight:600}
+.osPhone .phSettings button:last-child,.osPhone .phPage .phConfirm{background:#196fe6;color:white}
+.osPhone .phMap{margin-top:20px}
+.osPhone .phMap .phPin{font:650 14px/1.1 var(--native);color:#fff;background:#13151cf5;letter-spacing:-.5px;border-radius:15px}
+.osPhone .phMap small{font-size:14px}
+.osPhone .phMap strong{color:#fff}
+.osPhone .phPlaces,.osPhone .phCalls,.osPhone .phCount{height:452px}
+.osPhone .phPlace{font:600 17px/1.14 var(--native);gap:10px}
+.osPhone .phValley .phPlace{font-size:15px;padding:3px 7px;gap:4px;height:62px}
+.osPhone .phCalls b,.osPhone .phCount b{font:650 22px/1.1 var(--native)}
+.osPhone .phOrder{border-radius:20px;font-size:17px;font-weight:600}
+.osPhone .phCount button{background:#292b37;min-height:39px}
+.osPhone .phCount button.phActive{background:#5db3ff}
+.osPhone .phPage .phConfirm{font:600 15px/1.16 var(--native)}
+@media (max-width:760px){#gallery nav #filters button{padding:7px 5px}}

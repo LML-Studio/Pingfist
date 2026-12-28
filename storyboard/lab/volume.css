@@ -31,7 +31,7 @@
 #labbar #pressure{color:var(--ice)}
 #gallery nav{gap:8px}
 #gallery nav button.active{background:var(--lemon);color:var(--dark,#180b24)}
-#gallery .tile:hover strong,#gallery .tile:focus strong{background:#512365}
+#gallery .tile:hover>strong,#gallery .tile:focus>strong{background:#512365}
 #gallery .tile{cursor:pointer}
 #gallery .thumbnail *{animation:none!important;transition:none!important}
 #world:has(#pressure:not([hidden])) #space{bottom:100px}

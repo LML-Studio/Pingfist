@@ -1,8 +1,8 @@
 'use strict';
-// Playbook III is a private simulator. No chat, player data, game or network bindings.
+// Playbook III and IV share a private simulator. No chat, player data, game or network bindings.
 const phones=new Map();
 function phoneStudy(n,copy,theme,paint){
- if(n<81||n>100||phones.has(n)||copy.length!==5)throw Error('Invalid phone '+n);
+ if(n<81||n>120||phones.has(n)||copy.length!==5)throw Error('Invalid phone '+n);
  ideas[n-1]=copy;
  phones.set(n,{theme,paint});
 }
@@ -46,13 +46,14 @@ const phDefaults={
  'Take Mid':'Take mid! Secure the next flag!',Hold:'Hold the flag!','Cap Now':'Cap the flag now!'
 };
 const phFriendly={protect:'Support our flag carrier',efc:'Enemy flag carrier',heal:'Heal',dispel:'Dispel',INC:'Incoming'};
-let ph,phVol=50,phAudio,phHandlers=[],phHold,phToast,phTemplates={};
+let ph,phVol=50,phLastLevel=50,phAudio,phHandlers=[],phHold,phToast,phTemplates={};
 try{
  const values=JSON.parse(localStorage.getItem('pingfist.phones')||'{}');
  if(Number.isInteger(values.level)&&values.level>=0&&values.level<=100)phVol=values.level;
+ if(Number.isInteger(values.soundOn)&&values.soundOn>0&&values.soundOn<=100)phLastLevel=values.soundOn;
  for(const op of Object.keys(phDefaults))if(!phInvalid(op,values.copy?.[op]))phTemplates[op]=values.copy[op];
 }catch{}
-function phSave(){try{localStorage.setItem('pingfist.phones',JSON.stringify({level:phVol,copy:phTemplates}));return true}catch{return false}}
+function phSave(){if(phVol)phLastLevel=phVol;try{localStorage.setItem('pingfist.phones',JSON.stringify({level:phVol,soundOn:phLastLevel,copy:phTemplates}));return true}catch{return false}}
 function phInvalid(op,t){
  if(typeof t!=='string'||!t.trim()||t.length>90||/[|\u0000-\u001f]/u.test(t)||t.includes(String.fromCodePoint(0x2014))||!/[\p{L}\p{N}]/u.test(t))return 'Enter a short plain message.';
  let s=t;
@@ -112,11 +113,15 @@ function phRecord(incoming,key){
  const now=Date.now();
  ph.thread.push({who,text,sequence:(ph.thread.at(-1)?.sequence||0)+1,...phTime(now)});
  if(ph.thread.length>30)ph.thread.shift();
- if(!incoming)ph.screen='chat';
- if(ph.screen==='chat')ph.unread=0;else if(incoming)ph.unread=Math.min(30,ph.unread+1);
+ if(!incoming&&ph.mode==='open')ph.screen='chat';
+ if(ph.screen==='chat')ph.unread=0;else ph.unread=Math.min(ph.unread+Number(incoming),ph.thread.filter(m=>m.who!=='You').length);
  if(ph.mode==='off')return;
- phBeep();
+ const quiet=incoming&&id===101&&ph.mem.quiet;
+ const [allies,foes]=phPressures()[pressure]||pressureSamples[0];
+ const automatic=incoming&&id===104&&ph.mem.autoTone&&foes<=allies;
+ if(!quiet&&!automatic)phBeep();
  refresh();
+ if(quiet)return;
  if(ph.mode==='open'&&ph.screen==='chat')message(text);
  else if(ph.mode==='open')phNotice(who+' · '+(id===83&&ph.mem.veil?'Message hidden':text));
 }
@@ -150,7 +155,7 @@ function phPage(btn,page){
   const options=map===0?['protect','efc','heal','dispel']:['heal','dispel','INC','Help','Clear','Attack',...(map===2?['Take Mid','Hold','Cap Now']:map===3?['Defend']:[])];
   if(!options.includes(ph.edit))ph.edit=options[0];
   const init=phDefaults[ph.edit];
-  pageHTML='<div class="phSettings"><label>Pingfist notifications &nbsp; '+phVol+'%<input type="range" min="0" max="100" step="10" value="'+phVol+'"></label><label>Quick message<select>'+options.map(op=>'<option '+(ph.edit===op?'selected':'')+' value="'+op+'">'+(phFriendly[op]||op)+'</option>').join('')+'</select></label><textarea maxlength="90" aria-label="Custom message" spellcheck="false">'+phEscape(ph.draft??phTemplates[ph.edit]??init)+'</textarea><div class="phNote">'+(init.includes('{place}')?'Keep {place}'+(init.includes('{count}')?' and {count}':'')+' for the selected target.':'This call needs no location.')+'</div><div>'+btn('defaults','Reset','Reset this message')+btn('save','Save','Save this message')+'</div><small>Preview only. Stored in this browser.</small></div>';
+  pageHTML='<div class="phSettings"><label>Pingfist notifications &nbsp; '+phVol+'%<input type="range" min="0" max="100" step="1" value="'+phVol+'"></label><label>Quick message<select>'+options.map(op=>'<option '+(ph.edit===op?'selected':'')+' value="'+op+'">'+(phFriendly[op]||op)+'</option>').join('')+'</select></label><textarea maxlength="90" aria-label="Custom message" spellcheck="false">'+phEscape(ph.draft??phTemplates[ph.edit]??init)+'</textarea><div class="phNote">'+(init.includes('{place}')?'Keep {place}'+(init.includes('{count}')?' and {count}':'')+' for the selected target.':'This call needs no location.')+'</div><div>'+btn('defaults','Reset','Reset this message')+btn('save','Save','Save this message')+'</div><small>Preview only. Stored in this browser.</small></div>';
  }else if(page==='efc'){
   // Forty-pixel lanes make the upper tunnel lip and the tunnel separate targets.
   const pins=[[259,59],[133,122],[318,127],[5,57],[280,190],[155,211],[35,227],[316,346],[5,284],[133,282],[259,346],[92,59],[176,59],[219,122],[92,346],[176,346],[219,282]];
@@ -188,6 +193,11 @@ function phoneCompose(n,chips,live){
  if(mode==='off'){
   return '<div class="phOff" style="width:310px;height:160px">'+btn('open',phIcon('bolt',47),'Reopen Pingfist from the minimap','phMini')+'<span>Minimap &nbsp; / &nbsp; Tap to open</span><input autocomplete="off" placeholder="/pingfist" aria-label="Slash command"></div>';
  }
+ if(n>100){
+  const phone=realPhone(n,api,theme,mode,screen,bar,paint,chips,colors,now);
+  if(live)phHandlers=handlers;
+  return phone;
+ }
  if(mode==='dock'){
   content=btn('open','<span class="phBrief">'+phPortrait(53)+'<span>'+allies+' Allies / '+foes+' Foes'+phMeter(166,10)+'</span><b>K.O. ×'+ko+'</b></span>'+
    '<span class="phNotice">'+phIcon('chat',28)+'<span><b>'+lastFrom+' &nbsp; · &nbsp; '+entry.at+'</b><span>'+latest+'</span></span></span><span class="phEarlier">'+history.at(-2).who+' &nbsp; • &nbsp; '+history.at(-2).text+'</span><strong>Tap to open &nbsp; ↑</strong>','Open phone','phWake');
@@ -223,6 +233,7 @@ function phNavigate(screen){
 }
 function phoneMounted(){
  phCancel();
+ if(id===100)wireStack();
  const thread=hud.querySelector('.phMessages');
  if(thread){
   const focus=ph.jump&&[...thread.children].find((node,i)=>ph.thread[i]===ph.jump);
@@ -324,6 +335,11 @@ function phoneDispatch(button,event){
  if(event.detail===0)phFocusNext(op,button);
  let note='';
  if(op==='fn')phHandlers[j]?.(event);
+ else if(op==='mute'&&id===104){
+  if(phVol){phLastLevel=phVol;phVol=0}
+  else phVol=phLastLevel;
+  phSave();phBeep();
+ }
  else if(op==='sonar'){ph.mem.echo=phPressures()[pressure][0]-phPressures()[pressure][1];pressure=step(pressure,1,phPressures().length)}
  else if(op==='recall'){ph.jump=ph.thread.at(-1-j);phNavigate('chat')}
  else if(op==='express'){ph.mem.aboard=true;phNavigate(['chat','stats','rep','settings'][ph.mem.station||0])}

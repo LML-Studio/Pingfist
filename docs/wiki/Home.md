@@ -28,9 +28,9 @@ Check the objective above the keys. Select a base for a remote call or click its
 | Restore the launcher or a missing panel | [Troubleshooting](Troubleshooting.md) |
 | Reproduce a defect or inspect the implementation | [Field checks](Validation.md) · [Architecture](Architecture.md) · [Credits](Release-and-Credits.md) |
 
-**[Compare 100 ways to call](https://lml-studio.github.io/Pingfist/playbook/)** · Try [20 tactical phones](https://lml-studio.github.io/Pingfist/playbook/#81), 50 full HUDs and the first 30 layouts. Try **Game size**, change **Pressure** on the new designs, then save two and use **Next pick** to alternate. All data stays in your browser.
+**[Compare 120 ways to call](https://lml-studio.github.io/Pingfist/playbook/)** · Try [20 everyday phones](https://lml-studio.github.io/Pingfist/playbook/#101) with separate Heal and Dispel keys on the left edge, [20 tactical phones](https://lml-studio.github.io/Pingfist/playbook/#81), 50 full HUDs and the first 30 layouts. Try **Game size**, change **Pressure** on the new designs, then save two and use **Next pick** to alternate. All data stays in your browser.
 
-[![Five phones showing a call timeline, a stained glass dial, pinball controls, floating islands and a K.O. finish line](../media/alpha/Playbook-III.jpg)](https://lml-studio.github.io/Pingfist/playbook/#81)
+[![Five Pingfist homes with a widget stack, focus mode, flower clock, grouped notifications and a dot clock](../media/alpha/Playbook-IV.jpg)](https://lml-studio.github.io/Pingfist/playbook/#101)
 
 **New on the map** · Click the title to find a site by name, the score strip for the match outlook or the nearby meter for local contacts. Keep private pickup notes, follow Alterac sieges or try [the sound mixer](Arcade-and-Layout.md).
 

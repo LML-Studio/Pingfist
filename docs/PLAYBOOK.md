@@ -1,16 +1,56 @@
-# Pingfist Playbook · 100 ways to call
+# Pingfist Playbook · 120 ways to call
 
 [Open the playbook](https://lml-studio.github.io/Pingfist/playbook/) · [Compare the original map](https://lml-studio.github.io/Pingfist/#DS) · [Run the local build](../storyboard/README.md)
 
-Can a defender call for help without searching a small map? Open a [phone](https://lml-studio.github.io/Pingfist/playbook/#81) to try Warsong, then switch to Darkspear. Pick **Tower**, report **12 incoming** and request **2 allies**. Then try the opposite side and check which orders change. In **Game size**, watch for accidental clicks. Repeat on one crowded Alterac page.
+Can a defender call for help without searching a small map? Open a [phone](https://lml-studio.github.io/Pingfist/playbook/#101) to try Warsong, then switch to Darkspear. Pick **Tower**, report **12 incoming** and request **2 allies**. Then try the opposite side and check which orders change. In **Game size**, watch for accidental clicks. Repeat on one crowded Alterac page.
 
 ## Run a comparison
 
-- Use the arrows to flip, **All 100** to browse the three volumes, **Save** to keep a favorite and **Compare** to put saved designs together. With two or more saved, **Next pick** switches between your favorites while you play. The browser can store picks, phone notification volume and custom phone messages locally. Sample chat history stays in memory. Share the numbered link to show a design.
+- Use the arrows to flip, **All 120** to browse the four volumes, **Save** to keep a favorite and **Compare** to put saved designs together. With two or more saved, **Next pick** switches between your favorites while you play. The browser can store picks, phone notification volume and custom phone messages locally. Sample chat history stays in memory. Share the numbered link to show a design.
 - The portrait, nearby meter, K.O. tally, private bubble, Heal and Dispel use the Counterstrike palette from design 26. Red marks Horde, blue marks Alliance, **!** means contested and **N** means neutral. Check the target name before each call.
 - In Volume II, **Pressure** cycles through four nearby groups. The numbers refer to your surroundings even when a different destination is selected. Use **Arena**, **Daylight** and **Night** to check transparency on three backgrounds.
 - **Flip control** changes the selected point. **Take flag** switches to the team's carrier orders. **Pick up** simulates a personal Regen or Berserking pickup. **K.O. +1** tests the number. Use **Game size** for a smaller panel at the edge.
 - The deck rehearses target selection and message composition with synthetic conditions. It does not reproduce every game guard, custom message, cooldown, sensor, layout option or chat route. The familiar map remains installed. Choosing a study does not change the add-on.
+
+## Volume IV · Twenty everyday phones
+
+[![Five Pingfist homes with a widget stack, focus mode, flower clock, grouped notifications and a dot clock](media/alpha/Playbook-IV.jpg)](https://lml-studio.github.io/Pingfist/playbook/#101)
+
+**Start with [Glass Stack](https://lml-studio.github.io/Pingfist/playbook/#101).** Tap the upper switch on the left edge for **Heal** or the lower switch for **Dispel**. Try both with the phone open and again after tapping the lock. Each tap adds a single practice message. The dock shows the last two messages without opening the full screen. Tap either notification to wake the phone.
+
+- The gesture bar returns to Home. Settings lets you adjust the sound and edit a quick message. The side keys use your saved wording. Volume is shared across phone studies in this browser. Launcher choices such as Focus, pins and widget sizes reset when you change designs.
+- The right key docks or wakes the phone. Hold it for three seconds to power down. Reopen with the simulated minimap icon or enter `/pingfist` in the practice field.
+- In Warsong, **Protect** requests support without a location. **Enemy FC** opens the 17 landmarks only while you are choosing a location. Try a tunnel, then cancel a second report with Escape. Check the thread for exactly one position report.
+- In the other three battlegrounds, tap the named objective to choose a new one or **Call** to act on the current target. **Ally call** simulates an incoming message. The clock is local. The signal, battery, team and match data are examples.
+
+### Pick a home by the task
+
+An independent AI reviewer scored how closely each study resembles an everyday phone and whether its main interaction adds a distinct use. The two marks are subjective scores out of 100. Combat speed and player preference still need hands-on testing.
+
+| Study | Interaction | What to try | Realism | Originality |
+| --- | --- | --- | ---: | ---: |
+| [101 · Glass Stack](https://lml-studio.github.io/Pingfist/playbook/#101) | Widget stack | A stack of previews sits below a familiar app grid. Check the latest call, win rate or faction progress in one place. | 98 | 95 |
+| [102 · Quiet Hours](https://lml-studio.github.io/Pingfist/playbook/#102) | Focus | An alpine home with one quiet switch. Incoming calls still reach the thread while banners and sounds take a break. | 97 | 97 |
+| [103 · Daily Motion](https://lml-studio.github.io/Pingfist/playbook/#103) | Activity | Three rings hold a personal K.O. goal, win rate and faction progress. Tap to read the exact values behind each ring. | 96 | 96 |
+| [104 · Field Notes](https://lml-studio.github.io/Pingfist/playbook/#104) | App folders | Two app pairs live beside a compact scorecard. Expand a folder to read the details under each icon. | 96 | 96 |
+| [105 · Control Suite](https://lml-studio.github.io/Pingfist/playbook/#105) | Quick settings | Switch from all tones to a smart bell. Incoming messages always appear, but only make a sound while enemies outnumber allies. | 95 | 98 |
+| [106 · Dayflower](https://lml-studio.github.io/Pingfist/playbook/#106) | Call clock | Turn the flower clock over to read the last ally call and its time. Your own replies leave that call in place. | 99 | 96 |
+| [107 · Afterglow](https://lml-studio.github.io/Pingfist/playbook/#107) | One hand | Move the live chat, your pressure gauge and three apps into the lower right corner with one tap. | 98 | 97 |
+| [108 · Sorbet](https://lml-studio.github.io/Pingfist/playbook/#108) | Head count | A nearby widget can show proportions or individual players. Count round marks for allies and diamonds for foes. | 96 | 97 |
+| [109 · Icefall](https://lml-studio.github.io/Pingfist/playbook/#109) | Alert volume | Set the notification volume directly on Home. The slider and Settings share the same level. | 97 | 95 |
+| [110 · Velvet](https://lml-studio.github.io/Pingfist/playbook/#110) | Priority alerts | Give help requests and enemy reports a bold label and higher contrast on Home. Change the wallpaper independently. | 98 | 97 |
+| [111 · Call Shade](https://lml-studio.github.io/Pingfist/playbook/#111) | Notifications | One stack holds recent ally calls below the clock. Unfold it to compare the last three, keeping your nearby counts in sight. | 98 | 97 |
+| [112 · Inner Circle](https://lml-studio.github.io/Pingfist/playbook/#112) | Contacts | Choose one teammate to follow. Their newest call stays on Home while the Chat badge counts messages from everyone. | 98 | 98 |
+| [113 · Team Inbox](https://lml-studio.github.io/Pingfist/playbook/#113) | Unread filter | A compact inbox pairs each message with its sender and time. A filter keeps just unread calls in view. | 97 | 96 |
+| [114 · Saved Call](https://lml-studio.github.io/Pingfist/playbook/#114) | Chat bubbles | Save one message above the conversation so you can find it again while the next calls come in. | 97 | 98 |
+| [115 · Catch Up](https://lml-studio.github.io/Pingfist/playbook/#115) | Message history | Step back through messages at your own pace. The reader holds your place and counts the newer messages that follow. | 96 | 97 |
+| [116 · Dot Shift](https://lml-studio.github.io/Pingfist/playbook/#116) | Dot matrix | A dot clock doubles as a count of how many more allies or foes are nearby. The original counts stay below. | 97 | 97 |
+| [117 · Big Print](https://lml-studio.github.io/Pingfist/playbook/#117) | Easy mode | An accessible launcher swaps a two-column grid for tall rows with larger text. All four apps stay within reach. | 96 | 97 |
+| [118 · Wide Angle](https://lml-studio.github.io/Pingfist/playbook/#118) | Resizable widgets | Resize two pairs of home widgets independently. Each expanded app reveals a detail while its neighbor stays within reach. | 96 | 98 |
+| [119 · First Light](https://lml-studio.github.io/Pingfist/playbook/#119) | Text launcher | Four app names sit against a mountain lake at dawn. A single star keeps the app you need at the top of the list. | 96 | 96 |
+| [120 · Double Shift](https://lml-studio.github.io/Pingfist/playbook/#120) | Home profiles | Team groups calls by sender. Personal lets you set a match K.O. target and check reputation progress without clearing unread alerts. | 97 | 97 |
+
+For a direct comparison, try one call with the [one-handed launcher](https://lml-studio.github.io/Pingfist/playbook/#107) and repeat it with [larger text](https://lml-studio.github.io/Pingfist/playbook/#117). Compare a [pinned message](https://lml-studio.github.io/Pingfist/playbook/#114) with [one caller](https://lml-studio.github.io/Pingfist/playbook/#112) while new messages arrive. The first keeps one instruction in view. The second follows that person's latest update.
 
 ## Volume III · Twenty tactical phones
 
@@ -209,4 +249,4 @@ Three independent design passes each reviewed ten concepts and compared neighbor
 - [Xbox accessibility guidance on UI navigation](https://docs.xbox.com/build/game-principles/accessibility/xag-deep-dives/xag-112-ui-navigation) informs the keyboard and predictable-target checks. Try **Switchboard** with two hands, then compare **Quickdraw**.
 - [DBM PvP](https://github.com/DeadlyBossMods/DBM-PvP) was a reference for interpreting the two sides of the Darkspear widget in Forever. Pingfist reads public information itself. It does not require another add-on. [Client behavior and limits](wiki/Battlegrounds.md).
 
-The [browser tests](../tests/plays.cjs) check the center of visible controls and horizontal overflow for 48 destinations across the first 80 layouts, plus individual keyboard, gesture, flag, count, pickup and comparison scenarios. The [phone suite](../tests/phones.cjs) exercises all 48 destinations across the other 20 layouts, every app, the individual launcher gestures and the two recovery paths. This is a browser study. Test live behavior with the [Forever playtest card](PLAYTEST.md).
+The [browser tests](../tests/plays.cjs) check the center of visible controls and horizontal overflow for 48 destinations across the first 80 layouts, plus individual keyboard, gesture, flag, count, pickup and comparison scenarios. The [phone suite](../tests/phones.cjs) exercises all 48 destinations across the other 40 layouts, every app and the two recovery paths. The [handset checks](../tests/handsets.cjs) cover the new home screens and physical controls, including docked calls and saved messages. This is a browser study. Test live behavior with the [Forever playtest card](PLAYTEST.md).

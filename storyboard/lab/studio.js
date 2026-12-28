@@ -18,7 +18,7 @@ let id=0,map=2,team='A',selected=1,pinned=[0,1],deck=0,combo=0,drawer=false,head
 let picks=[],ko=4,small=false,placed=false,bubbleTimer,clockId,raid={},last='',extra=0,search='',firstAction='',mixed={},rival,foldRow=false,resultsPage=0,draft=3,armed=true,pinnedSets={};
 try{picks=[...new Set(JSON.parse(localStorage.getItem('pingfist.plays')||'[]').filter(i=>Number.isInteger(i)&&ideas[i]))]}catch{}
 let owner;
-if(ideas.length!==100||studies.size!==50||phones.size!==20)throw Error('Incomplete playbook');
+if(ideas.length!==120||studies.size!==50||phones.size!==40)throw Error('Incomplete playbook');
 function reset(){
  resetPhone();ko=4;heading=false;studyState={};pressure=0;
  owner=['HHHHHNAAAAAHHHAAA','ACAHH','HAACH','AAANAACCNHHHNAHHHAHAH'][map].split('');
@@ -398,8 +398,12 @@ function resize(){
  const p=hud.firstChild;if(!p)return;
  const a=$('#space');
  hud.style.width=p.offsetWidth+'px';
+ if(p.matches('.osPhone.ph-dock')){
+  const offset=$('#labbar').getBoundingClientRect().top-a.getBoundingClientRect().bottom;
+  hud.style.setProperty('--dock-offset',Math.ceil(-offset)+'px');
+ }
  scale=Math.min(small?(id>=80?.62:.82):1.24,a.clientWidth/p.offsetWidth,a.clientHeight/p.offsetHeight);
- if(p.classList.contains('ph-dock'))scale=Math.min(scale,a.clientHeight/728,1.18)*.91;
+ if(p.classList.contains('ph-dock'))scale=Math.min(scale,a.clientHeight/(id>=100?810:728),1.18)*.91;
  hud.style.setProperty('--offScale',Math.min(scale,1));hud.classList.toggle('tiny',small);
  hud.style.transform=(p.classList.contains('ph-dock')?(small?'translateY(0)':'translateX(-50%)'):(small?'translateY(-50%)':'translate(-50%,-50%)'))+' scale('+scale+')';
  if(!gallery.open)return;
@@ -441,6 +445,7 @@ function refresh(){
  hud.innerHTML=compose(id,true);
  $('#pressure').hidden=id<30;
  $('#incoming').hidden=id<80;
+ $('#sideHints').hidden=id<100;
  $('#world').classList.toggle('phMode',id>=80);
  if(id>=80)phoneMounted();
  const input=id<80&&hud.querySelector('input');
@@ -459,7 +464,7 @@ function refresh(){
 function advancePage(n,write=true){
  studyState={};id=(n+ideas.length)%ideas.length;
  phoneSwitch();
- $('.brand small').textContent='PLAYBOOK   /   VOL. '+(id<30?'01':id<80?'02':'03');
+ $('.brand small').textContent='PLAYBOOK   /   VOL. '+(id<30?'01':id<80?'02':id<100?'03':'04');
  const [t,k,p,d,w]=ideas[id];
  search='';combo=0;extra=0;foldRow=false;resultsPage=0;drawer=false;firstAction='';
  $('footer small').textContent=id===3?'← →   Flip   •   ☆   Save':'← →   Flip   •   S   Save';
@@ -477,7 +482,7 @@ function voting(){
 function save(){picks=picks.includes(id)?picks.filter(v=>v!==id):picks.concat(id);try{localStorage.setItem('pingfist.plays',JSON.stringify(picks))}catch{}voting()}
 function show(which,set='all'){
  const indexes=ideas.map((_,i)=>i);
- const order=set==='one'?indexes.slice(0,30):set==='two'?indexes.slice(30,80):set==='three'?indexes.slice(80):indexes.slice(80).concat(indexes.slice(30,80),indexes.slice(0,30));
+ const order=set==='one'?indexes.slice(0,30):set==='two'?indexes.slice(30,80):set==='three'?indexes.slice(80,100):set==='four'?indexes.slice(100):indexes.slice(100).concat(indexes.slice(80,100),indexes.slice(30,80),indexes.slice(0,30));
  let list=which==='list'?order:picks;
  $('#filters').hidden=which!=='list';
  for(const b of $$('#filters button'))b.classList.toggle('active',b.dataset.set===set);
@@ -699,7 +704,7 @@ document.addEventListener('keydown',e=>{
  }
 });
 function initialPage(){
- const n=Number(location.hash.slice(1));return Number.isInteger(n)&&n>0&&n<=ideas.length?n-1:80;
+ const n=Number(location.hash.slice(1));return Number.isInteger(n)&&n>0&&n<=ideas.length?n-1:100;
 }
 window.addEventListener("hashchange",()=>advancePage(initialPage(),false));
 if(initialPage()>=80)map=0;
