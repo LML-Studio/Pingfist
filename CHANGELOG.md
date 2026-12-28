@@ -1,5 +1,12 @@
 # Pingfist history
 
+## Phone maps and minimap shortcuts · Browser only
+
+- Redraw the four battlegrounds with roads, terrain, building outlines and a simpler layer. Explore original eye-level scenes at all 48 stops.
+- Fill the heat bar at five K.O.s this life. Grow the flames up to ten. Keep the total after death.
+- Give Settings a gear and Match two people with hearts. Swipe left to search a second home screen of simulated minimap shortcuts. Try alternate actions, missing artwork and unavailable shortcuts.
+- Keep the [Forever integration](https://github.com/LML-Studio/Pingfist/issues/53) open. The prototype uses no installed add-on data.
+
 ## Phone studio · Browser only
 
 - Open [the new phone](docs/PHONE.md) by default. Preserve the original map links and all 140 studies under Archive.

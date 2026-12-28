@@ -14,13 +14,17 @@ Use sample data. For each run, record the revision, browser, viewport, battlegro
 | Alterac · search **Places** and report 40 incoming | The result uses the chosen landmark. The panel remains usable with touch or keyboard. |
 | Alerts · dismiss a call and reopen Messages | The notification disappears. The line remains in the thread. |
 | Personal pickups · trigger Regen and Berserking | The two estimates count down independently. Neither proves a live spawn. |
-| Streak · progress through 3, 5, 10 and 20, then die | The bar cools and the match total stays intact. |
+| Streak · step through 1 to 11, then die | The bar is full at 5. Flames intensify through 10 and hold at 11. Death cools the bar and keeps the total. |
+| Map · toggle detail, zoom and revisit a stop from Explore | The stop remains identifiable. Navigation alone posts nothing. |
+| Swipe the apps, then swipe a notification | The first gesture changes pages. The second clears one alert only. |
+| Minimap · search DBM, compare AtlasLoot gestures and toggle Wuber | Settings, items and alternate actions stay local. Absent Wuber has no tile on page two. |
 | Match · compare a mutual and a one-sided like, then revisit Contacts | Only mutual interest saves a match. Invite remains manual. Offline and full-group cases cannot start a new invitation. |
 
 After building both versions, run these checks from the repository root.
 
 - `node tests/phone-routes.cjs` compares [Call and Map](../tests/phone-routes.cjs) across 48 locations, both factions and both flag states.
 - `node tests/direction.cjs` checks the home screen, edits, streaks, alerts, camera, launcher, six sizes and six identities.
+- `node tests/launchers.cjs` checks the [add-on shortcuts](../tests/launchers.cjs), gesture variants, search, fallback tiles and panel bounds.
 - `node tests/phone-social.cjs` replays the [Match and Contacts scenarios](../tests/phone-social.cjs), including unavailable contacts and saved history.
 
 The [140 archived studies](PLAYBOOK.md) have their own suites below. Their controls and saved choices differ from the current phone. Neither browser exercise proves delivery, game permissions or native rendering.

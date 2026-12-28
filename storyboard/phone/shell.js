@@ -25,11 +25,14 @@ function clockTick(){
  }).join('');
 }
 function heat(){
- const level=tier(),len=Math.min(100,streak*5);
- const sparks=Array.from({length:level},(_,i)=>'<i style="left:'+((i*41+3)%100)+'%;animation-delay:-'+i*.178+'s"></i>').join('');
+ const level=tier(),len=Math.min(100,streak*20);
+ const fire=streak<5?0:Math.min(10,1+(streak-5)*2);
+ const sparks=Array.from({length:level+fire},(_,i)=>'<i style="left:'+((i*41+3)%100)+'%;animation-delay:-'+i*.178+'s"></i>').join('');
  el('heat').dataset.tier=level;
+ el('heat').dataset.fire=fire;
+ el('heat').style.setProperty('--intensity',fire/10);
  el('heat').innerHTML='<div class="ko"><span><strong>'+total+'</strong> K.O.</span><div>'+phase()+'<small>'+streak+' this life</small></div></div>'+
- '<div class="meter" role="meter" aria-label="Heat" aria-valuenow="'+len+'" aria-valuemin="0" aria-valuemax="100"><b style="width:'+len+'%">'+sparks+'</b></div>';
+ '<div class="meter" role="meter" aria-label="Heat" aria-valuetext="'+streak+' this life, '+phase()+'" aria-valuenow="'+len+'" aria-valuemin="0" aria-valuemax="100"><b style="width:'+len+'%">'+(fire?flameLayer(fire):'')+sparks+'</b></div>';
 }
 function notifications(){
  const active=chat.filter(m=>!m.seen).slice(-2).reverse();
@@ -78,7 +81,8 @@ function setup(){
  el('heal').onclick=()=>send('heal');el('dispel').onclick=()=>send('dispel');
  glass.onclick=e=>{const b=e.target.closest('button[data-app]');if(b&&glass.contains(b))openApp(b.dataset.app)};
  el('back').onclick=back;el('done').onclick=()=>openApp('');
- el('gesture').onclick=()=>app?openApp(''):change('dock');
+ initDesktops();
+ el('gesture').onclick=()=>app||isLibrary()?openApp(''):change('dock');
  el('server').onclick=()=>{
   if(!el('region')){
    window.addEventListener('hashchange',()=>el('region')?.focus(),{once:true});
@@ -148,7 +152,7 @@ function panel(){
  duo(button('boost','signal','Next tier'),button('death','cross','Death'))+
  duo(button('regen','regen','Regen'),button('berserk','bolt','Berserking'))+
  heading('03','Match region')+duo(choice('region','Region',['NA','EU'],['NA','EU'],region==='NA'?0:1),choice('realm','Realm type',['PvP','PvE','RP-PvP'],['PvP','PvE','RP-PvP'],['PvP','PvE','RP-PvP'].indexOf(realm)))+
- '<p>Swipe left to clear an alert. Use the side keys for Heal and Dispel.</p>'+duo(button('sleep','moon','Dock phone'),button('reset','restart','New game'))+'<p>Hold power for 3 seconds to close.</p>';
+ '<p>Swipe left on the apps for add-ons, or on an alert to clear it.</p>'+duo(button('sleep','moon','Dock phone'),button('reset','restart','New game'))+'<p>Hold power for 3 seconds to close.</p>';
  syncPower();
  const refresh=()=>{if(mode==='open')openApp('',null,false);updateHome();panel()};
  el('field').onchange=e=>{map=+e.target.value;reset();refresh()};
@@ -161,13 +165,13 @@ function panel(){
   const i=chat.length%2;
   receive(i?'Vesper':'Kael',reports[map][i?0:1]);updateHome();
   if(app==='messages')paintThread(true);
-  else if(app)toast(chat.at(-1).from+' · '+chat.at(-1).text);
+  else if(app||isLibrary())toast(chat.at(-1).from+' · '+chat.at(-1).text);
  };
  el('sleep').onclick=()=>change(mode==='open'?'dock':'open');
  el('reset').onclick=()=>{reset();refresh()};
  const progress=n=>{total+=n;streak+=n;heat()};
  el('kill').onclick=()=>progress(1);
- el('boost').onclick=()=>progress(([3,5,10,20].find(x=>x>streak)??(streak+1))-streak);
+ el('boost').onclick=()=>progress(([3,5,10].find(x=>x>streak)??(streak+1))-streak);
  el('death').onclick=()=>{streak=0;heat()};
  for(const k of ['regen','berserk'])el(k).onclick=()=>{deadlines[k]=Date.now()+(k==='regen'?30000:120000);clockTick()};
 }
@@ -180,7 +184,7 @@ function route(){
  el('studio').dataset.tab=tab;
  el('phoneName').textContent=n;
  if(tab==='home'){panel();return}
- if(tab==='names'&&(app||mode!=='open'))change('open');
+ if(tab==='names'&&(app||mode!=='open'||isLibrary()))change('open');
  const context=el('context'),guide=el('guide'),lab=el('lab');
  if(tab==='names'){
   context.innerHTML='<div class="eyebrow">Identity review</div><h1>Pick a name</h1><p>See each candidate on the phone and in the add-on listing. Your choice stays here.</p>';
@@ -192,7 +196,7 @@ function route(){
   guide.innerHTML=archive?['01 · Controls / 1 to 30','02 · Shapes / 31 to 80','03 · Devices / 81 to 100','04 · Realism / 101 to 120','05 · Widgets / 121 to 140'].map((name,i)=>'<a href="../playbook/index.html#'+[1,31,81,101,125][i]+'">'+name+symbol('next',17)+'</a>').join(''):
    '<h3>Kept</h3><p>Personal pickup timers from study 125. Heal and Dispel on the left edge. A home screen built for recent calls.</p><h3>Retired here</h3><p>Nearby pressure, the portrait, Focus, heading, automatic invites and the extra send step.</p>';
   lab.innerHTML=archive?heading('01','Earlier field guide')+'<p>The original canvas, maps and queue dashboard are preserved for comparison.</p><a href="../index.html#AB" class="jump">Original storyboard '+symbol('next',18)+'</a>':
-   heading('01','Playable here')+'<p>Try both routes, Match openers, party limits and the swipe to dismiss. Death cools your streak. The match total stays.</p>'+heading('02','Requires Forever')+'<p>Real party eligibility, account lists, delivery, camera control and Wuber need client checks. Music is a placeholder.</p>';
+   heading('01','Playable here')+'<p>Compare Call and Map. Swipe to the add-on page. Heat fills at five K.O.s and peaks at ten. Death cools the streak and keeps the match total.</p>'+heading('02','Requires Forever')+'<p>The launchers use sample data. Real add-on icons, clicks, group eligibility, delivery and the camera need client checks.</p>';
   lab.innerHTML+='<a class="jump" href="https://github.com/LML-Studio/Pingfist/blob/main/docs/PHONE.md">Read the project review '+symbol('next',17)+'</a>';
  }
 }

@@ -1,0 +1,70 @@
+/* Minimap page. All hit areas except the keypad and dock remain in this section. */
+.launcherPage{position:relative;width:100%;height:583px;flex:none;isolation:isolate;letter-spacing:-.2px;line-height:1.21;user-select:none;color:white}
+.launcherPage button,.launcherPage input{font-family:inherit;letter-spacing:inherit;line-height:1.22}
+.launcherPage button:focus-visible,.launcherPage input:focus-visible{outline:3px solid #82e5ff;outline-offset:-2px}
+.launcherPage .lxLanding{height:100%;display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:14px 0 10px}
+.launcherPage .lxHeader{display:flex;flex:none;align-items:baseline;justify-content:space-between;padding:0 9px;text-shadow:0 2px 8px #03122daa}
+.launcherPage .lxHeader strong{font-size:36px;line-height:44px;font-weight:685;letter-spacing:-1.45px}
+.launcherPage .lxHeader span{font-size:14px;font-weight:600}
+.launcherPage .lxSearch{display:flex;align-items:center;height:42px;flex:none;border-radius:18px;color:#fff;position:relative;box-shadow:inset 0 0 0 1px #ffffff26;overflow:hidden;background:color-mix(in srgb,var(--frost) 80%,#ffffff09);backdrop-filter:blur(22px) saturate(1.5)}
+.launcherPage .lxSearch svg{pointer-events:none;position:absolute;left:13px}
+.launcherPage .lxSearch input{width:100%;height:100%;padding:0 14px 0 41px;color:white;border:0;border-radius:inherit;background:transparent;user-select:text;font-size:16px;font-weight:475;color-scheme:dark}
+.launcherPage .lxSearch input::placeholder{color:#ffffffe6}
+.launcherPage .launcherGrid{display:grid;flex:1;min-height:0;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:87px;row-gap:27px;align-content:start;padding:15px 0 10px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.launcherPage .launcherGrid,.launcherPage .launcherGrid button{touch-action:pan-y}
+.launcherPage .launcherGrid button{display:flex;flex-direction:column;align-items:center;justify-content:start;gap:5px;border-radius:16px;padding:3px 0;min-width:0;-webkit-touch-callout:none}
+.launcherPage .lxIcon{width:59px;height:59px;flex:none;display:grid;place-items:center;overflow:hidden;border-radius:15px;font-weight:760;letter-spacing:-1.1px;font-size:24px;background:linear-gradient(163deg,var(--lxA),var(--lxB));color:white;box-shadow:inset 0 1px 1px #ffffff6e,inset 0 0 0 1px #ffffff18,0 4px 8px #020c2721;transition:transform .15s ease;pointer-events:none}
+.launcherPage .lxIcon svg{width:100%;height:100%}
+.launcherPage .lxName{display:block;padding:0 2px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:18px;font-weight:600;font-size:13px;text-shadow:0 1px 4px #071132,0 0 6px #020616}
+.launcherPage .launcherGrid button:active .lxIcon{transform:scale(.91)}
+.launcherPage .lxHint{display:flex;align-items:center;gap:12px;background:var(--frost);backdrop-filter:blur(21px);border-radius:22px;margin:0 2px;padding:13px 16px;box-shadow:inset 0 1px #fff3}
+.launcherPage .lxHint>svg{padding:7px;width:40px;height:40px;flex:none;background:#ffffff1a;border-radius:50%}
+.launcherPage .lxHint strong,.launcherPage .lxHint small{display:block}
+.launcherPage .lxHint strong{font-weight:640;font-size:16px}
+.launcherPage .lxHint small{font-weight:480;font-size:14px;color:#ffffffeb;margin-top:3px}
+.launcherPage .lxEmpty,.launcherPage .lxMissing{display:flex;flex:1;flex-direction:column;gap:9px;justify-content:center;align-items:center;text-align:center}
+.launcherPage .lxEmpty{color:white;font-size:16px;text-shadow:0 1px 6px #0007}
+.launcherPage .lxEmpty button{padding:12px 18px;border-radius:24px;background:var(--frost)}
+.launcherPage .lxEmpty b,.launcherPage .lxMissing strong{font-size:22px}
+.launcherPage .lxSheet{position:absolute;z-index:1;inset:4px 0 10px;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;padding:18px;display:flex;flex-direction:column;gap:13px;border-radius:28px;background:var(--paper);color:var(--ink);box-shadow:0 12px 24px #02143542,inset 0 1px #ffffff35;--lxLine:color-mix(in srgb,var(--ink) 12%,transparent)}
+.launcherPage .lxTop{display:flex;align-items:center;gap:13px}
+.launcherPage .lxTop>div{flex:1;min-width:0}
+.launcherPage .lxTop strong{font-size:22px;letter-spacing:-.63px;font-weight:690;line-height:1.15;display:block;overflow-wrap:anywhere}
+.launcherPage .lxTop small{font-size:15px;color:var(--muted);line-height:1.4;display:block;margin-top:3px}
+.launcherPage .lxClose{margin-left:auto;flex:none;display:grid;place-items:center;width:40px;height:40px;background:var(--panel);color:var(--ink);border-radius:50%}
+.launcherPage .lxModes{display:flex;flex:none;height:42px;padding:3px;border-radius:14px;background:var(--lxLine)}
+.launcherPage .lxModes button{flex:1;font-size:15px;font-weight:615;border-radius:11px}
+.launcherPage button[data-lx][aria-pressed=true]{background:var(--panel);box-shadow:0 1px 4px #03081926}
+.launcherPage .lxContent{display:flex;flex:1;justify-content:flex-start;flex-direction:column;gap:14px;padding-top:8px}
+.launcherPage .lxMissing{flex:1}
+.launcherPage .lxContent p{margin:0;font-size:15px;color:var(--muted);line-height:1.35;text-align:center;text-wrap:pretty}
+.launcherPage .lxRows,.launcherPage .lxRoute,.launcherPage .lxMeter{padding:0 13px;border-radius:20px;background:var(--panel)}
+.launcherPage .lxRows button{width:100%;min-height:66px;padding:9px 0;display:flex;align-items:center;gap:12px;color:var(--ink);font-weight:600;font-size:16px;text-align:left}
+.launcherPage .lxRows button+button{border-top:1px solid var(--lxLine)}
+.launcherPage .lxRows button:focus-visible{border-radius:10px}
+.launcherPage .lxRows button[role=switch] i{margin-left:auto;display:block;position:relative;border-radius:20px;width:49px;height:30px;background:color-mix(in srgb,var(--ink) 18%,transparent)}
+.launcherPage .lxRows button[role=switch] i:after{content:"";position:absolute;width:24px;height:24px;background:white;top:3px;left:3px;border-radius:50%;box-shadow:0 2px 4px #10132626;transition:transform .18s ease}
+.launcherPage .lxRows button[aria-checked=true] i{background:#17bd68}
+.launcherPage .lxRows button[aria-checked=true] i:after{transform:translateX(19px)}
+.launcherPage .lxRows .lxGem{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#eae4ff;color:#7041cf}
+.launcherPage .lxRows .lxGem.g1{background:#e1f9ef;color:#088562}
+.launcherPage .lxRows .lxGem.g2{background:#fbe8d5;color:#b34923}
+.launcherPage .lxItems strong,.launcherPage .lxItems small{display:block}
+.launcherPage .lxItems small{font-size:14px;color:var(--muted);margin-top:3px;font-weight:480}
+.launcherPage .lxItems button>svg{margin-left:auto;color:var(--muted)}
+.launcherPage .lxItems .picked>svg{color:#e89e13;fill:#ffc847}
+.launcherPage .lxRoute{padding:10px 18px;display:flex;flex-direction:column;position:relative}
+.launcherPage .lxRoute div{height:61px;display:flex;align-items:center;gap:18px;font-size:18px;font-weight:630}
+.launcherPage .lxRoute i{height:13px;width:13px;border:4px solid #1173d4;border-radius:50%}
+.launcherPage .lxRoute div+div i{border:0;border-radius:2px;background:var(--ink)}
+.launcherPage .lxRoute:before{content:"";height:38px;width:2px;position:absolute;top:52px;left:24px;background:var(--lxLine)}
+.launcherPage .lxMeter{display:grid;padding:16px;gap:11px}
+.launcherPage .lxMeter div{display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:12px;background:linear-gradient(to right,color-mix(in srgb,var(--accent) 26%,transparent) var(--lxValue),var(--lxLine) var(--lxValue))}
+.launcherPage .lxPrimary{display:grid;place-items:center;border-radius:23px;min-height:46px;font-size:16px;background:var(--ink);color:var(--paper);font-weight:650}
+.launcherPage .lxResult{font-size:14px;font-weight:600;line-height:1.2;color:var(--accent);text-align:center;min-height:18px}
+.launcherPage .lxHelp{color:var(--muted);font-size:14px;text-align:center;line-height:1.35;text-wrap:pretty}
+@media(prefers-reduced-motion:no-preference){
+ .launcherPage .lxSheet:not([hidden]){animation:lxOpen .17s ease-out}
+ @keyframes lxOpen{from{opacity:.3;transform:translateY(9px) scale(.97)}}
+}
+@media(prefers-reduced-motion:reduce){.launcherPage .lxIcon,.launcherPage .lxRows button[role=switch] i:after{transition:none}}

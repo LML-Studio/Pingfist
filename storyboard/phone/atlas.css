@@ -17,20 +17,38 @@
 .atlas button[data-owner="N"]{--atlasTeam:#395366}
 .atlas .atlasBadge{display:grid;place-items:center;width:22px;height:22px;color:white;background:var(--atlasTeam);border-radius:50%;flex-shrink:0}
 .atlas .atlasBadge svg{width:16px;height:16px}
-.atlas button.atlasPin{position:absolute;transform:translate(-50%,-50%) scale(var(--atlasInverse));height:40px;border-radius:20px;gap:4px;padding:0 7px 0 3px;font-size:13px;font-weight:650;color:#182737;white-space:nowrap;touch-action:none;isolation:isolate}
-.atlas .atlasPin:before{content:'';position:absolute;inset:5px 0;z-index:-1;border-radius:17px;background:#fffffff5;box-shadow:0 1px 3px #17293840,0 2px 6px #132d4a14,inset 0 0 0 .8px #28496844}
-.atlas .atlasPin:hover,.atlas .atlasPin:focus-visible{z-index:2}
-.atlas .atlasPin:is(:hover,:focus-visible):before{background:#fff;box-shadow:0 0 0 2px var(--atlasTeam),0 2px 6px #17293866}
+/* Keep all destinations present at overview. Trails, extra nameplates and
+   building detail are revealed as the player zooms into a district. */
+.atlas .atlasTerrain text{font-family:"Segoe UI",system-ui,sans-serif;fill-opacity:1}
+.atlas .atlasTerrain .atlasClose{display:none}
+.atlas .atlasZoom .atlasTerrain .atlasClose{display:inline}
+.atlas.atlasSimple .atlasZoom .atlasTerrain .atlasClose{display:none}
+.atlas button.atlasPin{position:absolute;transform:translate(-50%,-50%) scale(var(--atlasInverse));height:40px;border-radius:20px;gap:3px;padding:0 5px;font-size:13px;color:#22354b;white-space:nowrap;touch-action:none;isolation:isolate}
+.atlas button.atlasPin .atlasName{font-weight:710;letter-spacing:-.1px;line-height:1.3;color:#132a40;-webkit-text-stroke:3.8px #fffffff0;paint-order:stroke fill;text-shadow:0 1px 3px #fff,1px 1px 2px #fff,-1px 0 1px #fff}
+.atlas .atlasPin .atlasBadge{box-shadow:0 0 0 1.6px #fff,0 2px 5px #21334370;width:21px;height:21px}
+.atlas .atlasPin .atlasBadge svg{width:14px;height:14px}
+.atlas:is([data-ground="1"],[data-ground="2"]) button.atlasPin{height:65px;flex-direction:column;justify-content:center;gap:7px;font-size:15px}
+.atlas:is([data-ground="1"],[data-ground="2"]) .atlasPin .atlasBadge{position:relative;isolation:isolate;width:31px;height:31px;box-shadow:0 0 0 2px white,0 4px 8px #1e334c63}
+.atlas:is([data-ground="1"],[data-ground="2"]) .atlasPin .atlasBadge svg{width:21px;height:21px}
+.atlas:is([data-ground="1"],[data-ground="2"]) .atlasPin .atlasBadge:before{content:"";position:absolute;width:16px;height:16px;transform:rotate(45deg);bottom:-2.2px;border-bottom:2px solid #fff;border-right:2px solid #fff;background:var(--atlasTeam);z-index:-1}
+.atlas .atlasPin:is(:hover,:focus-visible){z-index:2}
+.atlas .atlasPin:is(:hover,:focus-visible) .atlasName{background:white;box-shadow:0 0 0 3px #fff,0 2px 9px #102f5366;border-radius:6px}
+.atlas .atlasPin:is(:hover,:focus-visible) .atlasBadge{transform:translateY(-2px) scale(1.13)}
+.atlas button.atlasPin[aria-current="location"] .atlasBadge{box-shadow:0 0 0 2px #fff,0 0 0 5px color-mix(in srgb,var(--atlasTeam) 54%,transparent),0 0 0 10px color-mix(in srgb,var(--atlasTeam) 21%,transparent)}
+.atlas button.atlasPin[aria-current="location"] .atlasName{color:var(--atlasTeam)}
 .atlas .atlasDrag,.atlas .atlasDrag .atlasPin{cursor:grabbing}
 .atlas .atlasPin span{pointer-events:none}
-.atlas .atlasTools{display:flex;align-items:center;justify-content:space-between;height:63px;padding:8px 11px;gap:4px;background:#fff;box-shadow:0 -1px #14293c12,0 -4px 14px #153a5814;position:relative}
-.atlas .atlasTools button{border-radius:22px;display:inline-flex;width:40px;height:42px;gap:4px;color:#264460;background:#f0f4f8}
-.atlas .atlasTools button:disabled{opacity:.35;cursor:default}
-.atlas .atlasTools .atlasToggle{background:#0b5ece;color:white;font-weight:600;font-size:15px;width:91px}
-.atlas .atlasTools button:enabled:is(:hover,[aria-pressed=true]){background:#dceafc;color:#0847aa}
-.atlas .atlasTools .atlasExplore{width:100px;background:#e3eeff;font-weight:650;color:#114399}
-.atlas .atlasTools .atlasFit{width:46px}
-.atlas .atlasLevel{width:42px;text-align:center;font-size:14px;font-variant-numeric:tabular-nums;font-weight:600}
+.atlas .atlasTools{display:flex;align-items:center;justify-content:space-between;height:63px;padding:8px 10px;gap:4px;background:linear-gradient(#fff,#fafbff);box-shadow:0 -1px #14293c12,0 -3px 14px #153a5817;position:relative}
+.atlas .atlasTools button{border-radius:21px;display:inline-flex;width:40px;height:42px;gap:6px;color:#325678;background:#eef3f9}
+.atlas .atlasTools button:disabled{color:#8e9cb0;cursor:default}
+.atlas .atlasTools .atlasToggle{background:#105eca;color:#fff;font-weight:625;font-size:15px;width:94px;box-shadow:0 2px 5px #0051b632}
+.atlas .atlasTools .atlasExplore{width:99px;background:#dbeafa;font-weight:650;color:#194e90}
+.atlas .atlasTools .atlasLayers{background:#fff;box-shadow:0 1px 4px #1b35472b,inset 0 0 0 1px #dee6ed;color:#345474}
+.atlas .atlasTools .atlasMinus{border-radius:22px 0 0 22px;margin-right:-9px}
+.atlas .atlasTools .atlasPlus{border-radius:0 22px 22px 0;margin-left:-9px}
+.atlas .atlasTools .atlasFit{width:51px;border-radius:0}
+.atlas .atlasTools button:enabled:is(:hover,[aria-pressed=true]){background:#bedaf8;color:#0847aa}
+.atlas .atlasLevel{width:42px;text-align:center;font-size:14px;font-variant-numeric:tabular-nums;font-weight:650}
 .atlas:has(.atlasViewport[hidden]) .atlasLevel{display:none}
 .atlas .atlasList{background:#f9fafc;display:flex;flex-direction:column;text-align:left}
 .atlas .atlasList input{padding:0 14px;margin:12px;width:auto;border:1px solid #b7c7d9;background:#fff;height:44px;border-radius:14px;color:#18354f;font:500 16px system-ui,sans-serif}

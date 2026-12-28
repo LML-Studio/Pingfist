@@ -9,8 +9,8 @@ module.exports=function(dist,web,include){
    const mime=name.endsWith('.svg')?'image/svg+xml':'image/png';
    return 'url("data:'+mime+';base64,'+fs.readFileSync(path.join(__dirname,'art',name),'base64')+'")';
  });
- const css=['screen','dial','atlas','social'].map(name=>file(name+'.css')).join('\n');
- const js=['icons','wall','dial','atlas','social','model','apps','shell'].map(name=>file(name+'.js')).join('\n;\n');
+ const css=['screen','dial','atlas','social','launchers'].map(name=>file(name+'.css')).join('\n');
+ const js=['icons','wall','dial','scenic','atlas','social','model','launchers','desktop','apps','shell'].map(name=>file(name+'.js')).join('\n;\n');
  const html=file('index.html').replace('/* style */',()=>art(css)).replace('/* run */',()=>js);
  fs.writeFileSync(path.join(dir,'index.html'),html);
 };

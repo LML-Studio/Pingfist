@@ -16,11 +16,14 @@ The phone is an **interactive browser prototype**. Try it with sample players, e
 | --- | --- |
 | **Call** or **Map** | Try 48 landmarks across four battlegrounds. Choose an action, use pins or step into an illustrated place in Explore. In Warsong, Protect needs no position. |
 | **Messages** | Swipe an alert left. The line stays in the thread. Press the left side keys for a heal or dispel. |
-| **K.O.** and pickups | Use Next tier and Death. Watch the streak cool while the match total stays. Time your own Regen and Berserking pickups. |
+| **K.O.** and pickups | Fill the bar at five, reach Inferno at ten and try Death. The match total stays. Time your own Regen and Berserking pickups. |
 | **Match** and **Contacts** | Enable a sample profile, like Vesper and use a quick opener. Invite separately. Compare a full party, an offline friend and a different realm type. |
+| **Minimap** | Swipe left across the apps or tap the second dot. Search the demo shortcuts. Compare a tap, right-click and Shift-click on AtlasLoot. |
 | **Settings** | Change the theme or customize call text. Repeat the same call from both entry points. |
 
-[![Phone walkthrough with the action picker, map, Match conversation and Contacts](docs/media/phone/routes.jpg)](docs/PHONE.md)
+[![Four battlegrounds with roads, terrain and clickable objectives](docs/media/phone/maps.jpg)](docs/PHONE.md)
+
+[![Heat, the second home screen and simulated add-on shortcuts](docs/media/phone/launchers.jpg)](docs/PHONE.md)
 
 [Full walkthrough](docs/PHONE.md) · [Build offline](storyboard/README.md) · [Design archive](https://lml-studio.github.io/Pingfist/phone/#archive) · [Share feedback](https://github.com/LML-Studio/Pingfist/discussions/21)
 
