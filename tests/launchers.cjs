@@ -128,7 +128,7 @@ async function run(browser,build){
    const r=button.getBoundingClientRect(),text=button.querySelector('.lxName');
    const id=button.dataset.launcher;
    if(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)?.closest('button')!==button)bad.push([id,'hit']);
-   if(text.scrollWidth>text.clientWidth+1)bad.push([id,'label']);
+   if(text.scrollWidth>text.clientWidth+1||text.scrollHeight>text.clientHeight+1)bad.push([id,'label']);
    button.click();
    const preview=root.querySelector('.lxSheet');
    if(preview.hidden||preview.scrollHeight>preview.clientHeight+1)bad.push([id,'panel']);
@@ -137,6 +137,13 @@ async function run(browser,build){
   return bad;
  });
  assert.deepEqual(failures,[]);
+ // Simulate a wider system font. The label can break at the word boundary.
+ const wrapped=await tile('gathermate').locator('.lxName').evaluate(label=>{
+  label.style.fontFamily='Verdana, sans-serif';
+  label.style.letterSpacing='1.4px';
+  return [label.textContent,label.scrollWidth<=label.clientWidth+1,label.scrollHeight<=label.clientHeight+1];
+ });
+ assert.deepEqual(wrapped,['GatherMate2',true,true]);
  const sample=await page.evaluate(()=>{
   const page=launcherView({entries:[
    {id:'unknown',title:'|cffff0055Moon Drop|r',icon:'not-a-registered-icon'},

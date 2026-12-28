@@ -113,7 +113,7 @@ const launcherView=(()=>{
    grid.toggleAttribute('data-no-page',visible.length>12);
    grid.innerHTML=visible.map(a=>{
     const hints=[a.title,a.right?'Right-click for '+a.right:'',a.shift?'Shift-click for '+a.shift:''].filter(Boolean);
-    return '<button type="button" data-launcher="'+a.id+'" aria-label="'+xml(a.name)+'" title="'+xml(hints.join(' · '))+'">'+badge(a)+'<span class="lxName">'+xml(a.name)+'</span></button>';
+    return '<button type="button" data-launcher="'+a.id+'" aria-label="'+xml(a.name)+'" title="'+xml(hints.join(' · '))+'">'+badge(a)+'<span class="lxName">'+xml(a.name).replace(/([a-z])(?=[A-Z])/g,'$1<wbr>')+'</span></button>';
    }).join('');
    grid.scrollTop=0;
   }
