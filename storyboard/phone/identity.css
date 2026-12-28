@@ -1,0 +1,32 @@
+.brand{flex:none}
+#phoneName{line-height:1.3}
+#guide .nameFilter,.reviewActions{display:flex;gap:5px}
+#guide .nameFilter{margin-bottom:12px}
+#guide .nameFilter button,#lab .reviewActions button{font-size:13px;flex:1;justify-content:center;white-space:nowrap;margin:0;padding:9px 2px;border-radius:10px;font-weight:600}
+#guide .nameFilter button[aria-pressed=true],#lab .reviewActions button[aria-pressed=true]{background:#92f1d7;color:#0c2425}
+#guide .choices{max-height:clamp(245px,49svh,508px);overflow:auto;padding:3px 8px 6px 3px;scrollbar-width:thin;scrollbar-color:#9ddfc988 #07162933}
+#guide .choices button{margin:0 0 6px}
+#guide .choices .pick{margin-left:auto;color:#9dffe2;font-size:19px}
+#compareSheet{border-radius:28px;border:1px solid #6690a095;background:linear-gradient(145deg,#152a44,#1d1936);color:white;width:min(1030px,95vw);padding:clamp(16px,3vw,36px);max-height:88svh}
+#compareSheet::backdrop{background:#02091bcc;backdrop-filter:blur(9px)}
+.compareTitle{display:flex;align-items:center;justify-content:space-between}
+.compareTitle h2{font-size:30px;letter-spacing:-.03em;margin:0}
+.compareTitle button{width:42px;height:42px;border-radius:50%;background:#fff2}
+.compareGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(208px,100%),1fr));gap:14px}
+.compareGrid button{display:flex;flex-direction:column;align-items:start;min-width:0;gap:12px;padding:20px;text-align:left;border:1px solid var(--line);background:#b9d7ff0b;border-radius:20px}
+.compareGrid button:hover{background:#d5ffff20}
+.compareGrid b{font-size:22px;line-height:1.1}
+.compareGrid small{margin-top:-10px;color:var(--sea)}
+.compareGrid em{padding-top:12px;border-top:1px solid var(--line);font-size:13px;font-style:normal;color:var(--fine)}
+.compareGrid .brand{width:52px;height:52px;border-radius:15px}
+.compareGrid svg{width:34px;height:34px}
+@media(max-width:700px){
+ #guide .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;max-height:230px}
+ #guide .choices button{font-size:13px;padding:7px 3px;gap:4px}
+ #guide .choices .pick{font-size:13px}
+ #guide .choices .brand{width:28px;height:28px;border-radius:9px}
+ #guide .choices svg{width:20px}
+ #studio[data-tab=names] #lab{order:-1}
+ #studio[data-tab=names] #scenario h1{font-size:32px}
+ #studio[data-tab=names] #guide{margin:0;padding-top:10px}
+}

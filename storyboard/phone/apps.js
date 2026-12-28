@@ -7,26 +7,32 @@ function toast(text){
 }
 function paintThread(preserve=false){
  const feed=el('feed');
+ if(!feed)return;
  const pos=feed.scrollTop, reading=preserve&&feed.scrollHeight-pos-feed.clientHeight>24;
  feed.innerHTML=chat.map(m=>'<div class="'+(m.from==='You'?'out':'in')+'"><small>'+m.from+' · '+clock(m.time)+'</small><span>'+esc(m.text)+'</span></div>').join('');
  feed.scrollTop=reading?pos:feed.scrollHeight;
 }
 function thread(){
- el('page').innerHTML='<div class="thread"><div class="threadName">'+maps[map]+' · Team</div><div id="feed" role="log"></div><form id="reply"><input aria-label="Team message" placeholder="Message your team" autocomplete="off" maxlength="120"><button aria-label="Send reply">↑</button></form></div>';
+ el('page').innerHTML='<div class="thread"><div class="threadName">'+maps[map]+' · Team<button id="openCheers">K.O. texts · '+kudos.count()+'</button></div><div id="feed" role="log"></div><form id="reply"><input aria-label="Team message" placeholder="Message your team" autocomplete="off" maxlength="120"><button aria-label="Send reply">↑</button></form></div>';
+ const draft=el('reply').firstChild;
+ draft.value=teamDraft;
+ draft.oninput=()=>{teamDraft=draft.value};
+ el('openCheers').onclick=kudos.open;
  paintThread();
  el('reply').onsubmit=e=>{
   e.preventDefault();const input=e.target.firstChild;
   const text=clean(input.value);
   if(!/[\p{L}\p{N}\p{S}]/u.test(text))return;
-  receive('You',text);input.value='';paintThread();updateHome();
+  receive('You',text);input.value=teamDraft='';paintThread();updateHome();
  };
 }
 function settings(){
  const page=el('page');
  page.innerHTML='<div class="pane options"><h3>Wallpaper & appearance</h3><div class="optionsRow">'+themes.map(t=>'<button data-theme="'+t+'" aria-pressed="'+(theme===t)+'"><i></i>'+t+'</button>').join('')+'</div>'+
- '<h3>Call wording</h3><form id="editor"><select aria-label="Choose call">'+Object.keys(wording).map(k=>'<option value="'+k+'">'+({efc:'Enemy flag carrier',protect:'Protect',heal:'Heal',dispel:'Dispel'}[k]||k)+'</option>').join('')+'</select><textarea maxlength="120" rows="2" aria-label="Custom text"></textarea><small></small><div><button type="button" id="restore">Original</button><button class="solid">Save text</button></div></form>'+
- '<label class="transport">Simulate Wuber installed<input id="transport" type="checkbox" '+(transport?'checked':'')+'></label><p>Themes and wording stay in this browser. Side keys request healing and dispels. Hold power for three seconds to close.</p></div>';
+ '<div id="soundPanel"></div><h3>Call wording</h3><form id="editor"><select aria-label="Choose call">'+Object.keys(wording).map(k=>'<option value="'+k+'">'+({efc:'Enemy flag carrier',protect:'Protect',heal:'Heal',dispel:'Dispel'}[k]||k)+'</option>').join('')+'</select><textarea maxlength="120" rows="2" aria-label="Custom text"></textarea><small></small><div><button type="button" id="restore">Original</button><button class="solid">Save text</button></div></form>'+
+ '<label class="transport">Wuber on page two (demo)<input id="transport" type="checkbox" '+(transport?'checked':'')+'></label><p>Themes and wording stay in this browser. Side keys request healing and dispels. Hold power for three seconds to close.</p></div>';
  page.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{theme=b.dataset.theme;applyTheme();save();page.querySelectorAll('[data-theme]').forEach(choice=>choice.setAttribute('aria-pressed',String(choice===b)))});
+ el('soundPanel').append(phoneSounds.settings());
  el('transport').onchange=e=>transport=e.target.checked;
  const form=el('editor'),select=form.querySelector('select'),input=form.querySelector('textarea');
  function edit(){
@@ -100,6 +106,7 @@ function openApp(key,spot=null,moveFocus=true){
  if(mode!=='open')return;
  if(key==='music'){toast('Music is a placeholder.');return}
  const page=el('page');
+ kudos.hide();
  app=key;objective=spot;
  el('glass').dataset.current=key;
  if(isLibrary())showDesktop(false);
@@ -125,11 +132,11 @@ function openApp(key,spot=null,moveFocus=true){
  if(key==='stats'||key==='reputation')report();
  if(key==='camera')lensView();
  if(key==='photos')photos();
- if(key==='wuber')page.innerHTML='<div class="pane empty">'+symbol('wuber',76)+(transport?'<h2>Wuber</h2><p>Practice handoff to the ride panel. No request was made.</p>':'<h2>Wuber not found</h2><p>Please install Wuber to open the ride panel.</p>')+'<button data-app="settings" class="solid">Simulation settings</button></div>';
+ if(key==='clock')page.append(timepieceView());
  if(moveFocus&&key)(page.querySelector('[data-action],.atlasViewport,.social [data-social=enable],#reply input')||el('done')).focus({preventScroll:true});
  if(!key&&moveFocus)el('gesture').focus({preventScroll:true});
 }
 function back(){
- const step=el('page').querySelector('.atlasWalk:not([hidden]) .atlasLeave,.atlasList:not([hidden]) ~ .atlasTools .atlasToggle,.dialApp [data-back],.dialApp [data-cancel],.social [data-social="back"]');
+ const step=el('page').querySelector('#returnTeam,.atlasWalk:not([hidden]) .atlasLeave,.atlasList:not([hidden]) ~ .atlasTools .atlasToggle,.dialApp [data-back],.dialApp [data-cancel],.social [data-social="back"]');
  if(step)step.click();else openApp('');
 }

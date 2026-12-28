@@ -9,7 +9,9 @@ function symbol(name,size=24){
   reputation:'<path d="M12 2 3 5v6q1 7 9 11 8-4 9-11V5Z" fill="currentColor" stroke="none"/><path d="m12 6 1.6 3.4 3.8.5-2.8 2.6.7 3.6-3.3-1.7L8.7 16l.7-3.5-2.8-2.6 3.8-.5Z" fill="#ed7927" stroke="none"/>',
   contacts:'<path stroke-width="3" stroke="#ffd472" d="M21 4v4"/><path stroke-width="3" stroke="#72ddb6" d="M21 10v4"/><path stroke-width="3" stroke="#61acff" d="M21 16v4"/><circle cx="10" cy="8" r="4" fill="currentColor" stroke="none"/><path d="M2 20q0-6 8-6t8 6Z" fill="currentColor" stroke="none"/>',
   match:'<g fill="currentColor" stroke="none"><circle cx="6" cy="10" r="3"/><circle cx="18" cy="10" r="3"/><path d="M0 18q1-5 6-5t6 5v2H3q-3 0-3-2M12 18q1-5 6-5t6 5q0 2-3 2h-9Z"/><path d="M12 10 8.5 6.4C5.2 2.8 10 .1 12 3c2-2.9 6.8-.2 3.5 3.4Z"/></g><path d="M12 22 7 17C3.6 13 9.3 10.1 12 13.9 14.7 10.1 20.4 13 17 17Z" fill="#ef3664" stroke="#fff" stroke-width="1.35"/>',
-  wuber:'<path d="m3 5 4 14 5-12 5 12 4-14" stroke-width="3.5"/>',
+  clock:'<circle r="11.2" cx="12" cy="12" fill="#fff" stroke="none"/>'+
+   Array.from({length:12},(_,i)=>'<path d="M12 2.4v1.45" transform="rotate('+i*30+' 12 12)" stroke="#252b39" stroke-width=".72"/>').join('')+
+   '<path data-clock-hour d="M12 12V6.3" stroke="#121a29" stroke-width="1.42"/><path data-clock-minute d="M12 12V4.6" stroke="#121a29" stroke-width=".95"/><path data-clock-second d="M12 14.6V3.7" stroke="#ff6632" stroke-width=".5"/><circle cx="12" cy="12" r=".8" fill="#ff6632" stroke="none"/>',
   music:'<path d="M9 17V6l11-2v11M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2.3" fill="currentColor"/><ellipse cx="17" cy="16" rx="3" ry="2.3" fill="currentColor"/>',
   settings:'<path fill="currentColor" fill-rule="evenodd" stroke="none" d="M10 1h4l.6 2.8 1.7.7 2.4-1.6 2.8 2.8-1.6 2.4.7 1.7 2.4.5v3.5l-2.4.6-.7 1.7 1.6 2.4-2.8 2.8-2.4-1.6-1.7.7L14 23h-4l-.6-2.6-1.7-.7-2.4 1.6-2.8-2.8 1.6-2.4-.7-1.7-2.4-.6v-3.5l2.4-.5.7-1.7-1.6-2.4 2.8-2.8 2.4 1.6 1.7-.7ZM12 7.2a4.8 4.8 0 1 0 .001 9.6A4.8 4.8 0 0 0 12 7.2Z"/>',
   photos:Array.from({length:8},(_,i)=>'<rect x="9.45" y="1.3" width="5.1" height="10" rx="2.5" fill="hsl('+i*45+' 90% 57%)" opacity=".86" stroke="none" transform="rotate('+i*45+' 12 12)"/>').join(''),
@@ -32,7 +34,7 @@ function symbol(name,size=24){
  };
  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[name]+'</svg>';
 }
-const appLabels={contacts:'Contacts',match:'Match',stats:'PvP Stats',reputation:'Factions',photos:'Photos',settings:'Settings',music:'Music',wuber:'Wuber',map:'Map',call:'Call',camera:'Camera',messages:'Messages'};
+const appLabels={contacts:'Contacts',match:'Match',stats:'PvP Stats',reputation:'Factions',photos:'Photos',settings:'Settings',music:'Music',clock:'Clock',map:'Map',call:'Call',camera:'Camera',messages:'Messages'};
 function tile(key){
- return '<button type="button" class="application" data-app="'+key+'"><i class="icon icon-'+key+'">'+symbol(key,key==='map'?59:42)+'</i><span>'+appLabels[key]+'</span></button>';
+ return '<button type="button" class="application" data-app="'+key+'"><i class="icon icon-'+key+'">'+symbol(key,key==='map'?59:key==='clock'?54:42)+'</i><span>'+appLabels[key]+'</span></button>';
 }

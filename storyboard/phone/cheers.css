@@ -1,0 +1,19 @@
+
+#koText{display:flex;gap:11px;align-items:center;position:absolute;z-index:95;top:47px;left:18px;width:364px;min-height:77px;padding:10px 14px;background:linear-gradient(120deg,#183758fa,#1f2140fa);box-shadow:0 5px 15px #02091b45,inset 0 0 0 1px #ffffff38;color:#fff;text-align:left;border-radius:21px;font-size:15px;line-height:1.2}
+#koText.isOverlay{top:3px;min-height:40px;max-height:41px;border-radius:19px;padding:2px 15px;font-size:13px;background:#162b42;box-shadow:none}
+#koText.isOverlay strong{font-size:13px;margin:0}
+#koText.isOverlay>span{min-width:0}
+#koText.isOverlay>span>span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#koText.isOverlay>i{width:29px;height:29px;border-radius:10px}
+#koText>i{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:linear-gradient(#6aed97,#0cab59)}
+#koText>span{flex:1}
+#koText strong,#koThread strong{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px}
+#koText small{font-weight:520;color:#97f4db;font-size:12px}
+.threadName{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.threadName button{color:var(--accent);border-radius:12px;background:var(--panel);padding:8px 10px;font-size:14px;font-weight:640}
+#koThread{flex:1;overflow:auto;padding:6px 16px 18px}
+#koThread article{padding:12px 15px;border-radius:20px 20px 20px 4px;background:var(--panel);margin:9px 0}
+#koThread strong{display:inline-block}
+#koThread p{margin:0}
+#koThread time{float:right;color:var(--muted);font-size:13px}
+.simHint{color:var(--muted);text-align:center;font-size:14px;padding:4px 8px}

@@ -23,6 +23,16 @@ async function run(browser,build){
   assert.equal(await sheet.getAttribute('data-mode'),name);
   assert.equal(await sheet.evaluate(n=>n.scrollHeight<=n.clientHeight+1),true,'Preview should fit the phone');
  };
+ const settings=page.locator('.application[data-app="settings"]');
+ const transport=page.locator('#transport');
+ assert.equal(await page.locator('#home [data-app="wuber"]').count(),0);
+ assert.equal(await page.locator('#home [data-app="clock"]').count(),1);
+ await page.locator('#pageTwo').tap();
+ assert.equal(await tile('wuber').count(),1,'The sample is installed by default');
+ await page.locator('#pageOne').tap();
+ await settings.click();
+ await transport.uncheck();
+ await page.locator('#done').click();
  await page.locator('#pageTwo').tap();
  assert.equal(await tile('wuber').count(),0,'Absent Wuber stays out of the minimap collection');
  const search=library.locator('input[type=search]');
@@ -33,6 +43,13 @@ async function run(browser,build){
  const first=action('switch0'),was=await first.getAttribute('aria-checked');
  await first.tap();
  assert.notEqual(await first.getAttribute('aria-checked'),was);
+ await action('test').tap();
+ assert.match(await sheet.innerText(),/Boss warnings off/);
+ await sheet.locator('.lxRehearsal strong').filter({hasText:/^0[1-7]$/}).waitFor();
+ await action('switch1').tap();
+ assert.equal(await sheet.locator('.lxTrack').count(),0);
+ await action('test').tap();
+ assert.match(await action('test').innerText(),/Test alerts/);
  await page.keyboard.press('Escape');
  assert.equal(await sheet.isVisible(),false);
  assert.equal(await tile('dbm').evaluate(el=>document.activeElement===el),true);
@@ -49,6 +66,19 @@ async function run(browser,build){
  await close();
  await tile('atlasloot').click({modifiers:['Shift']});
  await mode('Options');
+ await action('switch0').tap();
+ await action('switch1').tap();
+ await action('switch2').tap();
+ await action('mode0').tap();
+ assert.equal(await action('item0').locator('small').innerText(),'Neck');
+ assert.equal(await sheet.locator('.lxCompact').count(),1);
+ await action('lootset').tap();
+ await action('item5').tap();
+ await action('mode1').tap();
+ assert.equal(await action('item5').count(),1);
+ await action('item5').tap();
+ await action('mode0').tap();
+ await action('lootset').tap();
  await close();
  await tile('atlasloot').press('Shift+F10');
  await mode('Favorites');
@@ -90,8 +120,31 @@ async function run(browser,build){
  assert.match(await sheet.innerText(),/Shortcut unavailable/);
  await close();
  await search.fill('');
+ await tile('details').tap();
+ await action('actor1').tap();
+ assert.match(await sheet.innerText(),/Lyra · 35% of damage/);
+ await action('meter').tap();
+ assert.match(await sheet.innerText(),/Lyra · 49% of healing/);
+ await action('encounter').tap();
+ assert.match(await sheet.innerText(),/Lyra · 47% of healing/);
+ await mode('Meter');
+ await close();
+ await tile('tomtom').tap();
+ await action('item2').tap();
+ assert.match(await sheet.innerText(),/214 yd/);
+ await action('clearPin').tap();
+ assert.equal(await sheet.locator('.lxCompass').count(),0);
+ await close();
+ await tile('bagnon').tap();
+ await action('item1').tap();
+ assert.match(await sheet.innerText(),/10 total/);
+ await close();
  await tile('auctionator').tap();
  await action('item2').tap();
+ assert.equal(await action('less').isDisabled(),true);
+ await action('more').tap();
+ await action('more').tap();
+ assert.equal(await sheet.locator('.lxQuantity strong').innerText(),'1g 44s');
  await close();
  await search.fill('Prat');
  await page.locator('#pageOne').tap();
@@ -109,17 +162,25 @@ async function run(browser,build){
  await close();
  await page.locator('#pageOne').tap();
  await page.setViewportSize({width:1366,height:900});
- await page.locator('.application[data-app="settings"]').click();
- await page.locator('#transport').check();
+ await settings.click();
+ await transport.check();
  await page.locator('#done').click();
  await page.locator('#pageTwo').click();
  await tile('wuber').tap();
  await mode('Ride');
+ await action('trip').tap();
+ assert.equal(await sheet.getAttribute('data-surface'),'handoff');
+ assert.match(await sheet.innerText(),/Rider preview/);
+ await action('trip').tap();
+ assert.equal(await sheet.getAttribute('data-surface'),'phone');
  await close();
  await tile('wuber').click({button:'right'});
  await mode('Drive');
  await action('trip').tap();
  assert.match(await sheet.innerText(),/Driver preview/);
+ await action('mode0').tap();
+ assert.equal(await sheet.getAttribute('data-surface'),'phone');
+ assert.equal(await sheet.locator('.lxExternal').count(),0);
  await close();
  // Check the whole grid at rendered scale, including optional launchers.
  const failures=await library.evaluate(root=>{
@@ -132,6 +193,11 @@ async function run(browser,build){
    button.click();
    const preview=root.querySelector('.lxSheet');
    if(preview.hidden||preview.scrollHeight>preview.clientHeight+1)bad.push([id,'panel']);
+   if(['plater','prat','questie','gathermate'].includes(id)){
+    const before=preview.querySelector('.lxExample').innerHTML;
+    preview.querySelector('[data-lx=switch0]').click();
+    if(preview.querySelector('.lxExample').innerHTML===before)bad.push([id,'preview did not change']);
+   }
    preview.querySelector('[data-lx=close]').click();
   }
   return bad;
@@ -165,7 +231,7 @@ async function run(browser,build){
  assert.equal(await action('item2').evaluate(el=>el.classList.contains('picked')),false);
  await page.close();
  assert.deepEqual(errors,[]);
- console.log('PASS '+build+' · Minimap launchers, search, action modes, touch holds, page turns, session choices, Wuber, fallbacks and hit areas');
+ console.log('PASS '+build+' · Minimap launchers, search, touch holds, page turns, session choices, settings, timers, meters, loot, inventory, prices, waypoints, Wuber handoff and fallbacks');
 }
 (async()=>{
  const browser=await chromium.launch({channel:process.env.PF_BROWSER||(process.platform==='win32'?'msedge':'chrome'),headless:true});

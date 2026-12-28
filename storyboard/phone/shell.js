@@ -3,7 +3,7 @@ const button=(id,icon,label)=>'<button id="'+id+'">'+symbol(icon,19)+label+'</bu
 const choice=(id,label,labels,values,idx)=>'<label>'+label+'<select id="'+id+'">'+labels.map((n,i)=>'<option value="'+(values?values[i]:i)+'" '+(idx===i?'selected':'')+'>'+n+'</option>').join('')+'</select></label>';
 const duo=(a,b)=>'<div class="pair">'+a+b+'</div>';
 const heading=(n,text)=>'<h3><small>'+n+'</small>'+text+'</h3>';
-const nameCard=i=>'<i class="brand c'+i+'">'+symbol(brands[i][1],27)+'</i>';
+const nameCard=i=>brandTile(brands[i],i);
 function applyTheme(){
  glass.dataset.theme=theme;
 }
@@ -18,6 +18,13 @@ function clockTick(){
  if(!el('clock'))return;
  const now=new Date();
  el('clock').textContent=clock();
+ const face=el('apps')?.querySelector('.icon-clock');
+ if(face){
+  const minutes=now.getMinutes(),seconds=now.getSeconds();
+  for(const [unit,degree] of [['hour',now.getHours()*30+minutes/2],['minute',minutes*6+seconds/10],['second',seconds*6]]){
+   face.querySelector('[data-clock-'+unit+']').setAttribute('transform','rotate('+degree+' 12 12)');
+  }
+ }
  el('date').textContent=now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
  el('picks').innerHTML=['regen','berserk'].map(k=>{
   const t=Math.max(0,Math.ceil(((deadlines[k]||0)-Date.now())/1000));
@@ -73,7 +80,7 @@ function updateHome(){
 function setup(){
  el('home').innerHTML='<div class="time"><b id="clock"></b><span><b id="date"></b><small id="phoneName"></small></span></div>'+
  '<div id="alerts"></div><button id="heat" data-app="stats"></button><div id="picks" title="Estimates from your last personal pickups"></div><nav id="apps" aria-label="Applications">'+
- ['stats','reputation','match','contacts','photos','wuber','music','settings'].map(tile).join('')+'</nav>';
+ ['stats','reputation','match','contacts','photos','clock','music','settings'].map(tile).join('')+'</nav>';
  el('dock').innerHTML=['call','messages','map','camera'].map(tile).join('');
  el('bars').innerHTML='<svg width="79" height="16" viewBox="0 0 79 16" fill="currentColor" aria-hidden="true"><path d="M1 14V10h3v4zm5 0V8h3v6zm5 0V5h3v9zm5 0V2h3v12z"/><path d="M25 6Q34-2 43 6L41 8Q34 2 27 8ZM28 9Q34 4 40 9L38 11Q34 8 30 11ZM31 12Q34 9 37 12L34 15Z"/><rect x="50" y="2" width="24" height="12" rx="3" fill="none" stroke="currentColor"/><rect x="52" y="4" width="18" height="8" rx="1"/><path d="M76 6v4q4-2 0-4"/></svg>';
  el('back').innerHTML=symbol('back');
@@ -117,12 +124,13 @@ function setup(){
  window.addEventListener('blur',stop);
  el('fit').addEventListener('click',e=>{if(mode==='dock'&&!e.target.closest('.side')){e.stopPropagation();change('open')}},true);
  window.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&!e.defaultPrevented&&mode==='open'&&app&&!el('capture').open)back();
+  if(e.key==='Escape'&&!e.defaultPrevented&&mode==='open'&&app&&!document.querySelector('dialog[open]'))back();
  });
  applyTheme();updateHome();route();layout();
  setInterval(clockTick,1000);
 }
 function change(next){
+ kudos.hide();
  if(mode==='open')openApp('',null,false);
  mode=next;el('stage').dataset.mode=mode;
  el('fit').hidden=mode==='off';el('off').hidden=mode!=='off';
@@ -152,7 +160,7 @@ function panel(){
  duo(button('boost','signal','Next tier'),button('death','cross','Death'))+
  duo(button('regen','regen','Regen'),button('berserk','bolt','Berserking'))+
  heading('03','Match region')+duo(choice('region','Region',['NA','EU'],['NA','EU'],region==='NA'?0:1),choice('realm','Realm type',['PvP','PvE','RP-PvP'],['PvP','PvE','RP-PvP'],['PvP','PvE','RP-PvP'].indexOf(realm)))+
- '<p>Swipe left on the apps for add-ons, or on an alert to clear it.</p>'+duo(button('sleep','moon','Dock phone'),button('reset','restart','New game'))+'<p>Hold power for 3 seconds to close.</p>';
+ '<p>Find Clock on Home. Swipe left on the apps for Wuber and add-ons.</p>'+duo(button('sleep','moon','Dock phone'),button('reset','restart','New game'))+'<p>Hold power for 3 seconds to close.</p>';
  syncPower();
  const refresh=()=>{if(mode==='open')openApp('',null,false);updateHome();panel()};
  el('field').onchange=e=>{map=+e.target.value;reset();refresh()};
@@ -169,7 +177,10 @@ function panel(){
  };
  el('sleep').onclick=()=>change(mode==='open'?'dock':'open');
  el('reset').onclick=()=>{reset();refresh()};
- const progress=n=>{total+=n;streak+=n;heat()};
+ const progress=n=>{
+  for(let i=0;i<n;i++){total++;streak++;kudos.gain(total)}
+  heat();
+ };
  el('kill').onclick=()=>progress(1);
  el('boost').onclick=()=>progress(([3,5,10].find(x=>x>streak)??(streak+1))-streak);
  el('death').onclick=()=>{streak=0;heat()};
@@ -187,24 +198,24 @@ function route(){
  if(tab==='names'&&(app||mode!=='open'||isLibrary()))change('open');
  const context=el('context'),guide=el('guide'),lab=el('lab');
  if(tab==='names'){
-  context.innerHTML='<div class="eyebrow">Identity review</div><h1>Pick a name</h1><p>See each candidate on the phone and in the add-on listing. Your choice stays here.</p>';
-  guide.innerHTML='<div class="choices">'+brands.map(([label],i)=>'<button data-name="'+i+'" aria-pressed="'+(i===nameIndex)+'">'+nameCard(i)+label+symbol(i===nameIndex?'done':'next',18)+'</button>').join('')+'</div>';
-  lab.innerHTML=heading('01','Add-on listing')+'<div class="listing">'+nameCard(nameIndex)+'<b>'+n+'<small>PvP Battlegrounds</small></b></div><p>'+pitch+'</p>'+heading('02','Trade-off')+'<p>'+risk+'</p><p>Working names only. Availability has not been verified. The project remains Pingfist.</p><a class="jump" href="#home">Try this identity '+symbol('next',17)+'</a>';
+  identityReview(context,guide,lab);
  }else{
   const archive=tab==='archive';
   context.innerHTML='<div class="eyebrow">Pingfist / '+(archive?'Archive':'Direction')+'</div><h1>'+(archive?'140 studies':'One phone')+'</h1><p>'+(archive?'Revisit the options that led here. Older controls and visual rules belong to those studies.':'Start with an action or a location. The same call reaches the same team thread.')+'</p>';
   guide.innerHTML=archive?['01 · Controls / 1 to 30','02 · Shapes / 31 to 80','03 · Devices / 81 to 100','04 · Realism / 101 to 120','05 · Widgets / 121 to 140'].map((name,i)=>'<a href="../playbook/index.html#'+[1,31,81,101,125][i]+'">'+name+symbol('next',17)+'</a>').join(''):
    '<h3>Kept</h3><p>Personal pickup timers from study 125. Heal and Dispel on the left edge. A home screen built for recent calls.</p><h3>Retired here</h3><p>Nearby pressure, the portrait, Focus, heading, automatic invites and the extra send step.</p>';
   lab.innerHTML=archive?heading('01','Earlier field guide')+'<p>The original canvas, maps and queue dashboard are preserved for comparison.</p><a href="../index.html#AB" class="jump">Original storyboard '+symbol('next',18)+'</a>':
-   heading('01','Playable here')+'<p>Compare Call and Map. Swipe to the add-on page. Heat fills at five K.O.s and peaks at ten. Death cools the streak and keeps the match total.</p>'+heading('02','Requires Forever')+'<p>The launchers use sample data. Real add-on icons, clicks, group eligibility, delivery and the camera need client checks.</p>';
+   heading('01','Playable here')+'<p>Call and Map share one message. Each K.O. gets a simulated text in Messages. Heat fills at five and peaks at ten. Home includes Clock. Swipe left for Wuber and quick add-on controls. Adjust sounds in Settings.</p>'+heading('02','Requires Forever')+'<p>The launchers use sample data. Real add-on icons, clicks, group eligibility, delivery and the camera need client checks.</p>';
+  if(!archive)guide.innerHTML+='<h3>Next review</h3><p>Compare twenty new names, two starting ideas and the original six. Pingfist stays in place until a name is approved.</p><a href="#names">Open the shortlist '+symbol('next',17)+'</a>';
   lab.innerHTML+='<a class="jump" href="https://github.com/LML-Studio/Pingfist/blob/main/docs/PHONE.md">Read the project review '+symbol('next',17)+'</a>';
+  if(!archive)lab.innerHTML+='<a class="jump" href="https://github.com/LML-Studio/Pingfist/blob/main/docs/HANDOFF.md">Project handoff '+symbol('next',17)+'</a>';
  }
 }
 el('guide').onclick=e=>{
  const b=e.target.closest('button');
  if(!b)return;
  if(b.dataset.demo){change('open');openApp(b.dataset.demo)}
- if(b.dataset.name!==undefined){nameIndex=+b.dataset.name;save();change('open');route();document.querySelector('[data-name="'+nameIndex+'"]').focus({preventScroll:true})}
+ if(b.dataset.name!==undefined)previewName(Number(b.dataset.name));
 };
 window.addEventListener('rosterchange',()=>{
  if(app==='match'||app==='contacts'){
@@ -214,3 +225,6 @@ window.addEventListener('rosterchange',()=>{
 });
 window.addEventListener('hashchange',route);
 setup();
+phoneSounds.init();
+kudos.init();
+initTimepiece();

@@ -79,18 +79,33 @@ const launcherView=(()=>{
   atlasloot:['Item levels','Compact list','Show source']
  };
  const goods={
-  atlasloot:[['Moonlit clasp','Neck · Tower Keep'],['Tideglass ring','Finger · Coral Vault'],['Obsidian crest','Shield · Ember Hall']],
-  auctionator:[['Silk cloth','6 silver'],['Mithril bar','31 silver'],['Rune thread','48 silver']],
-  bagnon:[['Bandages','12 in bags'],['Potions','5 in bags'],['Food','8 in bags']],
-  tomtom:[['North watch','45, 28'],['Crossroads','50, 54'],['South camp','43, 79']]
+  atlasloot:[['Moonlit clasp','Neck','Tower Keep',54],['Tideglass ring','Finger','Coral Vault',58],['Obsidian crest','Shield','Ember Hall',62],
+             ['Stormcaller','Staff','Sky Spire',67],['Cloudwalkers','Feet','Gale Pass',65],['Dawnthread','Cloak','Sunwell Gate',70]],
+  auctionator:[['Silk cloth',6],['Mithril bar',31],['Rune thread',48]],
+  bagnon:[['Bandages',12,4,9],['Potions',5,2,3],['Food',8,0,24]],
+  tomtom:[['North watch','45, 28',120,-25],['Crossroads','50, 54',31,180],['South camp','43, 79',214,200]]
  };
+ const fights=[
+  {name:'Storm tower',time:'1:32',damage:[87,77,56],healing:[34,95,64]},
+  {name:'South gate',time:'2:45',damage:[111,97,146],healing:[50,129,93]}
+ ];
+ const combatants=[['Vesper','Shadow Bolt','Healthstone'],['Lyra','Smite','Flash Heal'],['Sable','Lightning Bolt','Chain Heal']];
  const cue=(key,body,title='',cls='')=>'<button type="button" data-lx="'+key+'" class="'+cls+'"'+(title?' aria-label="'+xml(title)+'"':'')+'>'+body+'</button>';
- const itemMark=(i,selected)=>'<span class="lxGem g'+i+'">'+line(selected?'M4 12l5 5 11-11':['M12 3 3 10l9 11 9-11Z M3 10h18M8 10l4 11 4-11','M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0M6 7h12M8 4l4 4L16 4','M4 6 12 3l8 3v6q0 5-8 9-8-4-8-9Z'][i])+'</span>';
+ const itemGlyphs={
+  atlasloot:['M12 3 3 10l9 11 9-11Z M3 10h18M8 10l4 11 4-11','M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0M6 7h12M8 4l4 4L16 4','M4 6 12 3l8 3v6q0 5-8 9-8-4-8-9Z',
+    'M3 21 15 9 M15 3h6v6l-6 3-3-3Z','M13 3h7v16H4v-5l9-4ZM5 16h15','M12 3 6 6 3 20h18L18 6ZM8 18l2-7m4 0 2 7'],
+  auctionator:['M5 3h14v18H5ZM8 8h8M8 12h8M8 16h8','M2 16 6 8h12l4 8Zm4-8 3 8m5 0 4-8','M6 4h12M6 20h12M8 5v14m8-14v14M8 8l8 3-8 3 8 2'],
+  bagnon:['M3 14 14 3q7-2 7 6L10 21q-9 2-7-7ZM8 10l6 6m-3-9 6 6','M8 3h8M10 4v5a6 6 0 1 0 4 0V4M6 14h12','M12 7q11-5 8 7t-8 5q-7 6-8-5T12 7ZM12 7q0-5 5-5'],
+  tomtom:Array(3).fill('M12 22Q4 14 4 9a8 8 0 1 1 16 0q0 5-8 13ZM9 9a3 3 0 1 1 6 0a3 3 0 1 1-6 0')
+ };
+ const itemMark=(id,i,selected)=>'<span class="lxGem g'+i%3+'">'+line(selected?'M4 12l5 5 11-11':itemGlyphs[id][i])+'</span>';
  const pinned=line('m12 2 3.1 6.4L22 9.5l-5 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5-5 6.9-1.1Z');
 
  // The desktop remounts on page turns. Keep only simulated add-on choices for
  // this document's lifetime, with a fresh search and closed preview each time.
  const toggles=new Map(),favorites=new Set([0]),selected=new Map();
+ const enabled=(id,i)=>toggles.get(id+i)??(id==='dbm'||i!==1);
+ const silver=value=>value<100?value+'s':Math.floor(value/100)+'g '+value%100+'s';
  function launcherView({wuber=false,entries=catalog}={}){
   const apps=sampleEntries(Array.isArray(entries)?entries:catalog,wuber);
   const page=document.createElement('section');
@@ -104,6 +119,7 @@ const launcherView=(()=>{
   const q=s=>page.querySelector(s);
   const input=q('input'),grid=q('.launcherGrid'),sheet=q('.lxSheet'),landing=q('.lxLanding');
   let active,mode,source,drag,spoken='',held=false;
+  let deadline=0,tick,external=false;
   function display(){
    const query=input.value.trim().toLowerCase();
    const visible=apps.filter(a=>[a.id,a.name,a.title,a.icon?'':initials(a)].join(' ').toLowerCase().includes(query));
@@ -117,40 +133,114 @@ const launcherView=(()=>{
    }).join('');
    grid.scrollTop=0;
   }
+  function timerPreview(){
+   const n=deadline?remaining():8,running=deadline&&n>0,warn=enabled('dbm',0),bars=enabled('dbm',1),alerts=enabled('dbm',2);
+   const title=warn?'Storm burst':'Boss warnings off';
+   const caption=running?(alerts?(n<=3?'Move out!':'Watch your feet'):'Special alerts off'):(deadline?'Rehearsal complete':'8-second rehearsal');
+   return '<div class="lxRehearsal" data-urgent="'+(running&&alerts&&n<=3)+'"><div class="lxReadout">'+
+    '<b>'+title+'</b><span>'+caption+'</span></div><strong>'+String(n).padStart(2,'0')+'</strong>'+
+    (bars?'<span class="lxTrack"><i style="width:'+n*12.5+'%"></i></span>':'')+'</div>';
+  }
+  function remaining(){
+   return Math.max(0,Math.ceil((deadline-Date.now())/1000));
+  }
+  function scheduleTick(){
+   clearTimeout(tick);
+   if(!remaining())return;
+   tick=setTimeout(()=>{
+    const out=q('.lxTimer');
+    if(!out?.getClientRects().length){deadline=0;return}
+    out.innerHTML=timerPreview();
+    if(remaining())scheduleTick();
+    else{
+     deadline=0;
+     q('[data-lx=test]').textContent='Run again';
+     q('.lxResult').textContent='Demo finished.';
+    }
+   },Math.max(25,(deadline-Date.now())%1000+4));
+  }
+  function example(id){
+   const [first,second,third]=[0,1,2].map(i=>enabled(id,i));
+   if(id==='dbm')return '<div class="lxTimer">'+timerPreview()+'</div>'+cue('test',remaining()?'Stop rehearsal':'Test alerts','','lxPrimary');
+   if(id==='atlasloot')return '<p>Choose which item details appear in Browse and Favorites.</p>';
+   let output='';
+   if(id==='prat')output=(first?'[12:45] ':'')+(third?'[Party] ':'')+'<b'+(second?' class="lxPriest"':'')+'>Lyra</b>  Need a dispel!';
+   if(id==='plater')output='<b'+(second?' class="lxPriest"':'')+'>Lyra, priest</b>'+
+    (first?'<span class="lxHealth">76%</span>':'')+(third?'<span class="lxCast">Flash Heal</span>':'');
+   if(id==='questie')output=(first?'<b class="lxMarker">!</b> ':'')+(third?'[57] ':'')+'Guard the pass'+
+    (second?'<br><small>✓ Cleared the way</small>':'');
+   if(id==='gathermate')output=(first?'<span>'+line('M5 18Q0 5 20 3 21 20 5 18L15 8M5 18l-3 4',18)+' Herbs</span>':'')+
+    (second?'<span>◆ Ore</span>':'')+(third?'<span>≈ Fishing</span>':'');
+   return '<div class="lxExample">'+(output||'No tracking markers')+'</div><p>Sample view · Tap a switch to compare.</p>';
+  }
   function preferences(id){
-   return '<div class="lxRows">'+settings[id].map((name,i)=>{
-    const on=toggles.get(id+i)??i!==1;
+   return '<div class="lxRows lxSettings">'+settings[id].map((name,i)=>{
+    const on=enabled(id,i);
     return '<button type="button" data-lx="switch'+i+'" role="switch" aria-checked="'+on+'"><span>'+name+'</span><i></i></button>';
-   }).join('')+'</div><p>Try a setting. Changes stay in this preview.</p>';
+   }).join('')+'</div>'+example(id);
+  }
+  function itemInfo(id,i){
+   if(i==null)return '<p>Tap a row to inspect a sample '+({auctionator:'listing',bagnon:'item',tomtom:'waypoint'})[id]+'.</p>';
+   const [name,a,b,c]=goods[id][i];
+   if(id==='auctionator'){
+    const count=selected.get('quantity')||1;
+    const step=(key,n,limit,title)=>'<button type="button" data-lx="'+key+'" aria-label="'+title+'"'+(count===limit?' disabled':'')+'>'+n+'</button>';
+    return '<div class="lxQuantity"><span><small>Stack cost</small><strong>'+silver(count*a)+'</strong></span>'+
+     step('less','−',1,'One fewer')+'<b>'+count+'</b>'+step('more','+',20,'One more')+'</div><p>Sample prices · No purchase.</p>';
+   }
+   if(id==='bagnon')return '<div class="lxInventory">'+[['In bags',a],['In bank',b],['On alts',c]].map(([label,n])=>
+    '<span><b>'+n+'</b><small>'+label+'</small></span>').join('')+'</div><p>'+name+' across characters · '+(a+b+c)+' total</p>';
+   return '<div class="lxCompass"><span style="transform:rotate('+c+'deg)">'+line('m12 3 8 17-8-4-8 4Z',32)+'</span>'+
+    '<div><strong>'+name+'</strong><small>'+b+' yd · '+a+'</small></div>'+cue('clearPin','Clear','Clear waypoint')+'</div>';
   }
   function items(id){
-   const atlas=id==='atlasloot';
-   const rows=goods[id].map(([name,detail],i)=>{
+   const atlas=id==='atlasloot',raid=selected.get('raid'),compact=atlas&&enabled(id,1);
+   const rows=goods[id].map(([name,primary,origin,level],i)=>{
     const on=atlas?favorites.has(i):selected.get(id)===i;
     if(mode==='Favorites'&&!on)return '';
+    if(atlas&&mode==='Browse'&&(i>=3)!==!!raid)return '';
+    const detail=atlas?[enabled(id,0)?'Lv. '+level:'',primary,enabled(id,2)?origin:''].filter(Boolean).join(' · '):
+     id==='auctionator'?silver(primary)+' each':id==='bagnon'?primary+' in bags':primary;
     const label=(atlas?(on?'Remove from favorites':'Add to favorites'):'Select')+' · '+name;
-    return cue('item'+i,itemMark(i,!atlas&&on)+'<span><strong>'+name+'</strong><small>'+detail+'</small></span>'+
+    return cue('item'+i,itemMark(id,i,!atlas&&on)+'<span><strong>'+name+'</strong><small>'+detail+'</small></span>'+
      (atlas?pinned:''),label,on?'picked':'');
    }).join('');
-   const fallback='No favorites yet. Open Browse to star an item.';
-   const hint=atlas?'Star an item to keep it in Favorites.':'Tap a row to select a sample '+({auctionator:'listing',bagnon:'item',tomtom:'waypoint'})[id]+'.';
-   return (rows?'<div class="lxRows lxItems">'+rows+'</div>':'')+'<p>'+(rows?hint:fallback)+'</p>';
+   const picker=atlas&&mode==='Browse'?cue('lootset','<strong>'+(raid?'Raids':'Dungeons')+'</strong><span>Show '+(raid?'dungeons':'raids')+' '+line('m9 6 6 6-6 6',17)+'</span>','','lxNext'):'';
+   const list=rows?'<div class="lxRows lxItems'+(compact?' lxCompact':'')+'">'+rows+'</div>':'';
+   const note=rows?(mode==='Favorites'?(favorites.size>3?'Scroll to see all '+favorites.size+' favorites.':'Tap a star to remove an item.'):'Star an item to keep it in Favorites.'):'No favorites yet. Open Browse to star an item.';
+   return picker+list+(atlas?'<p>'+note+'</p>':itemInfo(id,selected.get(id)));
+  }
+  function meters(){
+   const heals=!!selected.get('details'),fight=fights[selected.get('fight')||0];
+   const values=heals?fight.healing:fight.damage,total=values.reduce((a,b)=>a+b,0);
+   const ranked=values.map((n,i)=>({n,i})).sort((a,b)=>b.n-a.n);
+   const player=selected.get('actor')??ranked[0].i;
+   const rows=ranked.map(({n,i})=>'<button type="button" data-lx="actor'+i+'" aria-pressed="'+(player===i)+'" style="--lxValue:'+
+    n/ranked[0].n*100+'%"><b>'+combatants[i][0]+'</b><span>'+n+'k</span></button>').join('');
+   return cue('encounter','<strong>'+fight.name+' · '+fight.time+'</strong><span>Next fight '+line('m9 6 6 6-6 6',17)+'</span>','','lxNext')+
+    '<div class="lxMeter">'+rows+'</div><div class="lxBreakdown"><b>'+combatants[player][0]+' · '+Math.round(values[player]/total*100)+
+    '% of '+(heals?'healing':'damage')+'</b><small>Top ability · '+combatants[player][heals?2:1]+'</small></div>'+
+    cue('meter',heals?'Show damage':'Show healing','','lxPrimary');
+  }
+  function ridePanel(){
+   const driver=mode==='Drive';
+   const route=driver?['South harbor','Market gate']:['Market gate','South harbor'];
+   if(!external)return '<div class="lxRoute"><div><i></i>'+route[0]+'</div><div><i></i>'+route[1]+'</div></div>'+
+    cue('trip','Preview Wuber '+mode+' '+line('M7 17 17 7M7 7h10v10',19),'Preview Wuber '+mode,'lxPrimary')+
+    '<p>See the switch to Wuber. This sample sends no request.</p>';
+   return '<section class="lxExternal"><div class="lxRouteMap"><svg aria-hidden="true" viewBox="0 0 320 110">'+
+    '<path stroke="#3b5775" stroke-width="16" fill="none" d="m-5 81 195-40 31-60M185 124 360 84M-10 5 240 125M75-15l32 147M264-19l-10 150"/>'+
+    '<path stroke="#92ffe2" stroke-linecap="round" stroke-width="5" fill="none" d="M34 73 136 53 216 94 256 85 260 25"/>'+
+    '<circle fill="#1d354a" stroke="#92ffe2" stroke-width="5" r="9" cx="'+(driver?260:34)+'" cy="'+(driver?25:73)+'"/>'+
+    '<rect fill="#fff" width="13" height="13" rx="2" x="'+(driver?28:254)+'" y="'+(driver?67:19)+'"/></svg></div>'+
+    '<div><b>Wuber · '+(driver?'Driver':'Rider')+' preview</b><small>'+route.join(' → ')+'</small></div></section>'+
+    cue('trip','Return to Pingfist','','lxPrimary')+'<p>Simulated handoff · No request sent.</p>';
   }
   function panel(a){
    if(!a.main)return '<div class="lxMissing">'+line('M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M12 11v6M12 7v.3',42)+
     '<strong>Shortcut unavailable</strong><p>This sample has no compatible launcher. Use the add-on’s own controls.</p></div>';
-   if(a.id==='wuber'){
-    const ride=mode==='Ride';
-    const route=ride?['Market gate','South harbor']:['South harbor','Market gate'];
-    return '<div class="lxRoute"><div><i></i>'+route[0]+'</div><div><i></i>'+route[1]+'</div></div>'+
-     cue('trip',ride?'Preview ride':'Preview drive','','lxPrimary')+'<p>Sample route only. No requests are sent.</p>';
-   }
-   if(a.id==='details'){
-    const heals=selected.get(a.id);
-    const data=heals?[['Lyra',95],['Sable',64],['Vesper',34]]:[['Vesper',87],['Lyra',77],['Sable',56]];
-    return '<div class="lxMeter">'+data.map(([name,n])=>'<div style="--lxValue:'+n+'%"><b>'+name+'</b><span>'+n+'k</span></div>').join('')+'</div>'+
-     cue('meter',heals?'Show damage':'Show healing','','lxPrimary')+'<p>Sample '+(heals?'healing':'damage')+' for one encounter.</p>';
-   }
+   if(a.id==='wuber')return ridePanel();
+   if(a.id==='details')return meters();
    if(mode==='Options'||!goods[a.id])return preferences(a.id);
    return items(a.id);
   }
@@ -158,16 +248,20 @@ const launcherView=(()=>{
    const a=active;
    const actions=[a.main,a.right,a.shift].filter(Boolean);
    const controls=actions.length>1?'<div class="lxModes">'+actions.map((title,i)=>'<button type="button" data-lx="mode'+i+'" aria-pressed="'+(mode===title)+'">'+title+'</button>').join('')+'</div>':'';
-   let tip='Practice preview';
+   let tip=a.id==='wuber'?'Handoff demo':a.main?'In-phone demo':'Practice preview';
    if(a.right)tip+=' · Right-click for '+a.right;
    if(a.shift)tip+=' · Shift-click for '+a.shift;
    sheet.dataset.mode=mode;
    sheet.dataset.id=a.id;
+   sheet.dataset.surface=external?'handoff':a.main?'phone':'unavailable';
    sheet.setAttribute('aria-label',a.title+' · '+mode);
    sheet.innerHTML='<div class="lxTop">'+badge(a)+'<div><strong>'+xml(a.title)+'</strong><small>'+mode+'</small></div>'+
     cue('close',cross,'Close preview','lxClose')+'</div>'+controls+'<div class="lxContent">'+panel(a)+'</div>'+
     '<div class="lxResult" role="status">'+xml(spoken)+'</div><small class="lxHelp">'+tip+'</small>';
    (q('[data-lx="'+focusKey+'"]')||q('[data-lx="close"]')).focus({preventScroll:true});
+   const focused=q('[data-lx="'+focusKey+'"]');
+   if(focused?.closest('.lxItems'))focused.scrollIntoView({block:'nearest'});
+   scheduleTick();
   }
   function stop(){
    if(drag)clearTimeout(drag.timer);
@@ -178,22 +272,28 @@ const launcherView=(()=>{
    if(!sheet.hidden||!grid.contains(tile))return;
    const a=apps.find(x=>x.id===tile.dataset.launcher);
    if(!a)return;
-   active=a;source=tile;
+   active=a;source=tile;external=false;
    mode=a[gesture]||a.main||'No action';
    spoken=a.main&&!a[gesture]?'No extra shortcut in this preview.':'';
    landing.inert=true;sheet.hidden=false;
    render();
   }
   function close(){
-   stop();sheet.hidden=true;sheet.replaceChildren();
+   stop();clearTimeout(tick);deadline=0;external=false;sheet.hidden=true;sheet.replaceChildren();
    landing.inert=false;source?.focus({preventScroll:true});
   }
   function respond(key){
    if(key==='close'){close();return}
    const id=active.id,i=Number(key.at(-1));
    spoken='';
-   if(key.startsWith('mode'))mode=[active.main,active.right,active.shift][i];
-   else if(key.startsWith('switch'))toggles.set(id+i,!(toggles.get(id+i)??i!==1));
+   if(key.startsWith('mode')){mode=[active.main,active.right,active.shift][i];external=false}
+   else if(key.startsWith('switch'))toggles.set(id+i,!enabled(id,i));
+   else if(key==='test')deadline=remaining()?0:Date.now()+8000;
+   else if(key==='lootset')selected.set('raid',!selected.get('raid'));
+   else if(key==='less'||key==='more')selected.set('quantity',Math.max(1,Math.min(20,(selected.get('quantity')||1)+(key==='less'?-1:1))));
+   else if(key==='clearPin'){key='item'+selected.get(id);selected.delete(id)}
+   else if(key==='encounter')selected.set('fight',selected.get('fight')?0:1);
+   else if(key.startsWith('actor'))selected.set('actor',i);
    else if(key.startsWith('item')){
     if(id==='atlasloot'){
      if(favorites.has(i))favorites.delete(i);else favorites.add(i);
@@ -204,7 +304,7 @@ const launcherView=(()=>{
      spoken=goods[id][i][0]+' selected.';
     }
    }else if(key==='meter')selected.set(id,!selected.get(id));
-   else if(key==='trip')spoken=mode==='Drive'?'Driver preview ready.':'Rider preview ready.';
+   else if(key==='trip')external=!external;
    render(key);
   }
   input.addEventListener('input',display);

@@ -1,0 +1,44 @@
+# Pingfist project handoff
+
+[Try the phone](https://lml-studio.github.io/Pingfist/phone/) · [Walkthrough](PHONE.md) · [Decisions](decisions.md) · [Open issues](https://github.com/LML-Studio/Pingfist/issues?q=is%3Aissue%20is%3Aopen) · [Release milestone](https://github.com/LML-Studio/Pingfist/milestone/1)
+
+## Start here
+
+The current design is one phone. The shipped code under [Pingfist](../Pingfist) is the compact Forever alpha. This iteration updates the browser prototype, tests and documentation. No game integration, character data, package migration or rename is part of it.
+
+| Question | Where to look |
+| --- | --- |
+| What should it feel like? | [Interactive design](https://lml-studio.github.io/Pingfist/phone/#direction), [walkthrough and screenshots](PHONE.md) and [current source](../storyboard/phone) |
+| What can I try in Forever? | [Alpha guide](LOCAL-ALPHA.md), [native test plan](PLAYTEST.md) and the installed version on the test machine |
+| What still needs proof? | [Phone qualification](https://github.com/LML-Studio/Pingfist/issues/53), [open work](roadmap.md) and the [issue-by-issue review](PHONE.md#regression-and-issue-audit) |
+| What changed and why? | [Change log](../CHANGELOG.md), [decision history](decisions.md) and the [140 previous studies](PLAYBOOK.md) |
+| How do I reproduce a failure? | [Build and test commands](../CONTRIBUTING.md), [drills](qa.md) and [workflow](../.github/workflows/storyboard.yml) |
+
+## Decisions to carry forward
+
+- **Phone layout.** Realistic mobile controls, region and realm in the status bar, recent messages above total K.O.s, heat and personal pickup timers from study 125. Keep the four dock actions and Heal and Dispel on the left edge. A three-second hold powers down the preview. Swiping a notification clears its preview without losing the conversation.
+- **Calls.** Call starts with the action and never opens a map. Map starts with a landmark. Share one template and send once at the final required selection. Use **INC → Blacksmith → 3** and **Blacksmith → INC → 3** as the paired check. No reinforcement step, heading toggle or separate confirmation.
+- **Fields.** Check Arathi Basin, Warsong Gulch, Darkspear Island and Alterac Valley. The 48 destinations include 17 enemy carrier locations in Warsong. Protect asks for support in one tap. Gate Darkspear carrier orders by possession. Illustrated terrain and Explore views need comparison with real routes. Blue denotes Alliance and red denotes Horde.
+- **Match.** Opt-in profiles and mutual interest save a contact. Four quick messages and free text are separate from Invite. Allow discovery in an existing group. Check realm, region, presence and capacity again before inviting. A pending invitation reserves a place temporarily. Keep Battle.net, WoW, Guild and Match sources distinct.
+- **Heat.** Each new personal K.O. contributes to the match total and this life. Five fills the bar. Fire grows through ten and stays there. Death cools only the streak. The browser omits the portrait, Nearby telemetry, Focus switch and old palette restriction. Native removal remains a migration task.
+- **Private cheers.** One new K.O. generates one clearly labeled simulation in a separate inbox, including during bursts. Shuffle 60 lines independently of the sample teammate pool. Exclude self, ignore add-on ownership and keep the team feed, invitations and statistics independent. Death keeps history. A new field, team, match or page load clears it. No backfill from the starting tally.
+- **Utilities.** Clock replaces Wuber on page one. Retain the four minute presets, custom duration, split times and local daily alarms. Timer state can survive a same-tab reload. Stopwatch laps cannot. Local phone sounds have separate mute and volume. The page must stay open for alerts.
+- **Add-ons.** Page two presents twelve sample shortcuts with search. Compare DBM rehearsal, Details! drill-down and AtlasLoot gesture variants with Wuber's explicit Ride or Drive handoff and the Leatrix Plus fallback. Use supported actions, preserve other owners' controls and degrade gracefully when data is missing. No real owner settings are read or written.
+- **Naming.** [Compare the candidates](https://lml-studio.github.io/Pingfist/phone/#names) in three groups, with 20 new ideas, iDruid and Andruid as starting points, and six earlier options. Use **PvP Battlegrounds** as the descriptor. No final selection has been made. Check availability and test upgrades, old commands, database keys, links and rollback before changing the project identity.
+
+## What a browser pass cannot establish
+
+| Area | Next evidence |
+| --- | --- |
+| Combat and stats | Compare live events with the scoreboard. Test delayed or duplicate credits, death and two matches in sequence. Preserve native history, session, rank and reputation sources. Confirm personal Regen and Berserking respawns. |
+| Private reactions | In a future client build, select readable same-team roster entries only, deduplicate and exclude self. If identity is uncertain, use a generic attribution. Keep the simulation label, avoid storing real names and send nothing to any player. |
+| Social and external buttons | Verify consent, presence and actual grouping restrictions with willing testers. Check supported launcher actions, disabled or missing dependencies, combat and recovery. A browser sample does not prove access to another add-on. |
+| Phone utilities | Check timing through reload and sleep, audible versus visual alerts, mute and sound limits. Camera currently uses bundled art. Verify UI restoration and screenshot support before promising a gallery. Music remains a placeholder. |
+| Release | Keep native results distinct from browser, packaging and installation checks. Record the Forever build, revision, scenario and observed evidence in the relevant issue. Review all issues and reach zero open issues before proposing a release candidate. |
+
+## Continuing the work
+
+1. Check the current branch, working tree, open pull requests, issues and latest published revision. Preserve new edits. Use the current phone sources for design changes and the alpha sources for separately scoped game work.
+2. Record changed decisions, replaced controls, limitations and the next test in this file and the linked feature guide. Connect unresolved behavior to an issue. Keep historical studies accessible and clearly labeled.
+3. Regenerate both builds. Run the applicable suites in [Contributing](../CONTRIBUTING.md). Review English screenshots at phone and desktop sizes with fictional data. Keep local saves, personal audio and diagnostic exports private.
+4. Publish the reviewed change through GitHub. Verify the hosted phone and synchronize the wiki from [its source pages](wiki) at the merged revision. The generated site and wiki copy are outputs. Keep edits in the source tree.

@@ -1,5 +1,12 @@
 # Pingfist history
 
+## Clock, K.O. texts and names · Browser only
+
+- Open Clock on page one for presets, custom countdowns, laps and daily alarms. Adjust interaction sounds in Settings.
+- Swipe to page two for the Wuber practice handoff. Explore the embedded add-on samples without touching a real installation.
+- Read private simulated cheers after each new K.O. The phone draws from 60 different lines and excludes the player.
+- Compare twenty new names, two starting ideas and six earlier options. The [handoff](docs/HANDOFF.md) keeps the review separate from the installed alpha.
+
 ## Phone maps and minimap shortcuts · Browser only
 
 - Redraw the four battlegrounds with roads, terrain, building outlines and a simpler layer. Explore original eye-level scenes at all 48 stops.
