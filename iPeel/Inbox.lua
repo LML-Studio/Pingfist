@@ -56,7 +56,10 @@ function F:Team(sender,text,isMine)
     anchor("team",1)
     push(team,{sender=sender,text=text,mine=isMine,stamp=date("%H:%M")})
     self:Notify("team",sender,text,"messages",isMine)
-    if self.app=="messages" and self.thread=="team" and not (self.teamEdit and self.teamEdit:HasFocus()) then self:Refresh() end
+    if self.app=="messages" and self.thread=="team" then
+        if self.teamEdit and self.teamEdit:HasFocus() then self.teamPending=true
+        else self:Refresh() end
+    end
 end
 function F:Credit(n,cold)
     if not self.active or P.demo or not integer(n,1,500) then return end
@@ -130,7 +133,7 @@ function F:NewField(code)
     self.teamGeneration=(self.teamGeneration or 0)+1
     self.final,self.life=nil,0
     team,cheers,bag={},{},{}
-    self.draft,self.writing=nil,nil
+    self.draft,self.teamPending=nil,nil
     for i=#self.notes,1,-1 do
         local k=self.notes[i].kind
         if k=="cheer" or k=="team" then table.remove(self.notes,i) end
@@ -243,7 +246,7 @@ end
 local function updateSend(self)
     if self.app~="messages" or self.thread~="team" or self.mode~="awake" or not self.active
         or not self.sendKey or not self.sendKey:IsVisible() then return end
-    local enabled,why=self:CanCall("inc")
+    local enabled,why=P:TeamTextAvailability()
     if enabled==self.sendReady and why==self.sendWhy then return end
     self.sendReady,self.sendWhy=enabled,why
     self.sendKey:SetEnabled(enabled==true)
@@ -253,10 +256,14 @@ end
 F:Tick(function(self,now)
     if self.app=="messages" and now>=(self.nextSendCheck or 0) then
         self.nextSendCheck=now+.5
+        if self.teamPending and self.active and self.mode=="awake" and self.thread=="team" and not self.teamEdit:HasFocus() then
+            self:Refresh()
+        end
         updateSend(self)
     end
 end)
 F:Register("messages",function(self)
+    self.teamPending=nil
     self:Title("Messages")
     local key=self.thread
     local rows=key=="team" and team or key=="cheer" and cheers or history
@@ -310,8 +317,8 @@ F:Register("messages",function(self)
         local function submit(text)
             if epoch~=self.teamGeneration or screen~=self.generation or not e:IsVisible() or
                 self.app~="messages" or self.thread~="team" then return end
-            local enabled,why=self:CanCall("inc")
-            if not enabled or not P.SendTeamText then self:Toast(why or "Team chat unavailable.") return end
+            local enabled,why=P:TeamTextAvailability()
+            if not enabled then self:Toast(why or "Team chat unavailable.") return end
             local ok,reason=P:SendTeamText(text)
             if ok then self.draft=nil self:Sound("send") self:Team("You",text,true) offset=0 self:Refresh()
             else self:Toast(reason) end

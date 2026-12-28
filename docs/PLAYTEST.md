@@ -53,6 +53,7 @@ These are expected results to verify in game. Mark each case **pass**, **fail** 
 | [#63](https://github.com/LML-Studio/iPeel/issues/63) | A draft begun before a field change cannot send into the new instance. Replacing a notification mid-click must leave the new one intact. Check the chosen thread and scroll position. Try sliding left or right between retained partner photos, then swipe down to return. |
 | [#64](https://github.com/LML-Studio/iPeel/issues/64) | With partner texts off, compare final K.O.s to the scoreboard. Switch through compact mode and check for stale heat or an overlapping K.O. editor on an unlocked profile. |
 | [#65](https://github.com/LML-Studio/iPeel/issues/65) | A keyboard selection must expire across combat. Hidden controls must ignore input. Start **Forget match**, dock, then return. Deletion must require fresh confirmation. |
+| [#67](https://github.com/LML-Studio/iPeel/issues/67) | Dock at 1, 3, 5 and 10 K.O.s, then check heat after death. Try full and reduced motion. Receive an alert during editing, press Escape and verify the draft and the incoming line. Check Send while both charges are spent. |
 
 ## Record a result
 

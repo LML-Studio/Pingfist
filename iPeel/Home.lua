@@ -23,7 +23,7 @@ local function heat(now)
     t.life:SetText((active and n or 0).." this life")
     local energy=math.min(10,math.max(0,(n-5)*2+1))
     local pct=math.min(1,n/5)
-    if P.db.reduce or not active then t.pct=pct end
+    if P.db.reduce or not active or F.mode~="awake" then t.pct=pct end
     t.goal=pct
     if not t.pct then t.pct=0 end
     t.rail:SetWidth(math.max(1,324*t.pct))
@@ -36,7 +36,7 @@ local function heat(now)
         s:SetShown(active and n>=5)
         if n>=5 then s:SetAlpha(.18+energy*.068) end
     end
-    if not F.flame or P.db.reduce then
+    if not F.flame or P.db.reduce or F.mode~="awake" then
         for _,s in ipairs(t.sparks) do s:Hide() end
         t.aura:SetAlpha(energy*.05)
     end

@@ -620,6 +620,16 @@ local function attempt(text,channel)
     return true
 end
 
+-- Render and dispatch check the same conditions. This never consumes a slot.
+function P:TeamTextAvailability()
+    local allowed,why=self.Phone:CanCall("inc")
+    if not allowed then return false,why end
+    if teamChannel("text")~="INSTANCE_CHAT" then return false,L("No instance channel.") end
+    local left,wait=self:Budget()
+    if left<=0 then return false,L("Ready in %.1fs"):format(wait) end
+    return true
+end
+
 -- Explicit Enter or Send in the live team thread only. Free text has no
 -- tactical action ID and cannot trigger a warning or an addon relay.
 function P:SendTeamText(text)
@@ -627,11 +637,8 @@ function P:SendTeamText(text)
     if not phone or phone.app~="messages" or phone.thread~="team" then return false,"Open team messages." end
     if not readable(text) or type(text)~="string" or #text>255 or text:find("[{}|%z\1-\31\127]")
         or not self.PlainCallText or not self.PlainCallText(text) then return false,L("Check the message.") end
-    local allowed,why=phone:CanCall("inc")
+    local allowed,why=self:TeamTextAvailability()
     if not allowed then return false,why end
-    if teamChannel("text")~="INSTANCE_CHAT" then return false,L("No instance channel.") end
-    local left,wait=self:Budget()
-    if left<=0 then return false,L("Ready in %.1fs"):format(wait) end
     return attempt(text,"INSTANCE_CHAT")
 end
 

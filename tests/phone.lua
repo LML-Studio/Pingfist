@@ -254,5 +254,40 @@ advance(.5)
 F:Thread("team")
 advance(.3)
 capture("sent")
+F.teamEdit:SetFocus()
+F.teamEdit:SetText("Waiting")
+F.teamEdit:run("OnTextChanged",true)
+F:Team("Captain","Go west")
+assert(F.teamPending and F.teamEdit:HasFocus())
+F.teamEdit:run("OnEscapePressed")
+advance(.6)
+assert(not F.teamPending and F.teamEdit:GetText()=="Waiting" and #ui.sends==1)
+local realGroup=IsInGroup
+IsInGroup=function() return false end
+advance(.6)
+assert(not F.sendKey:IsEnabled())
+IsInGroup=realGroup
+advance(.6)
+assert(F.sendKey:IsEnabled())
+ui.press(F.sendKey)
+assert(#ui.sends==2 and not F.sendKey:IsEnabled())
+advance(6)
+assert(F.sendKey:IsEnabled() and #ui.sends==2)
+for _,reduce in ipairs({false,true}) do
+    P.db.reduce=reduce
+    for _,n in ipairs({1,3,5,10,0}) do
+        F:Home()
+        F.life=n
+        F:UpdateHome()
+        F:Dock()
+        advance(1)
+        local t=F.homeData
+        local expected=math.max(1,math.min(1,n/5)*324)
+        assert(t.rail:GetWidth()==expected and t.rail:IsShown()==(n>0))
+        assert(t.aura.alpha==t.energy*.05)
+        assert(not F.root:GetScript("OnUpdate"))
+    end
+end
+print("PASS #67 docked meter, reduced motion, typing, instance channel and rolling budget")
 print("PASS #63, #64 and #65 draft, alert identity, final score, keyboard context, compact state and launcher preference")
 print("PASS manifest, boot, unlock, dock, power, stale releases, every app, off-field guards, K.O., death, partner exit, album, 20 results and compact recovery")
