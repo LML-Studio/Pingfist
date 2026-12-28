@@ -4,7 +4,7 @@
 
 Run `npm run build` and open `storyboard/dist/offline/phone/index.html`. Keep the output tree together to follow Archive links. The phone itself works as one file. The hosted build lives in `storyboard/dist/web/phone` after `node storyboard/build.cjs --web`.
 
-The current implementation lives in [phone](phone). [handset.cjs](handset.cjs) assembles both builds. Call and Map share one dispatcher. Match and Contacts share a simulated address book. [Run the checks](../CONTRIBUTING.md) with both builds present. The main route opens the phone, while legacy hashes still open the map studio.
+The current implementation lives in [phone](phone). [handset.cjs](handset.cjs) assembles both builds. Call and Map share one dispatcher. Match and Contacts share a simulated address book. [Map](phone/atlas.js) and [Explore](phone/scenic.js) render original artwork locally. The [second page](phone/launchers.js) uses mock minimap buttons and actions. [Run the checks](../CONTRIBUTING.md) with both builds present. The main route opens the phone, while legacy hashes still open the map studio.
 
 ## Archive
 

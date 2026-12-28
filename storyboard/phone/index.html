@@ -20,7 +20,14 @@
   <button class="side" id="power" title="Dock or wake. Hold 3 seconds to close." aria-label="Dock or wake. Hold 3 seconds to close."></button>
   <div id="glass"><div id="wall"></div>
    <div id="head"><button id="server" title="Region and realm type"></button><span id="lens"></span><div id="bars"></div></div>
-   <div id="home"></div>
+   <div id="desktops">
+    <div id="home"></div>
+    <div id="library" hidden></div>
+    <nav id="pager" aria-label="Home screens">
+     <button id="pageOne" aria-label="Page 1, Home" title="Home" aria-pressed="true"></button>
+     <button id="pageTwo" aria-label="Page 2, Add-ons" title="Add-ons" aria-pressed="false"></button>
+    </nav>
+   </div>
    <div id="opened" hidden>
     <div class="osnav"><button id="back" aria-label="Back"></button><b id="title"></b><button id="done">Home</button></div>
     <div id="page"></div>

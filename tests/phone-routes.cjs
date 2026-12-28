@@ -190,7 +190,16 @@ async function run(browser,build){
   const destination=await near.getAttribute('data-nearby');
   await near.tap();
   assert.equal(await page.locator('.atlasChoose select').inputValue(),destination);
+  await tap('#back');
+  const visited=page.locator('.atlas [aria-current="location"]');
+  assert.equal(await visited.getAttribute('data-spot'),destination);
+  await tap('#page .atlasExplore');
+  assert.equal(await page.locator('.atlasChoose select').inputValue(),destination);
   await tap('#page .atlasLeave');
+  await tap('#page .atlasLayers');
+  assert.equal(await page.locator('.atlasLayers').getAttribute('aria-pressed'),'true');
+  await tap('#page .atlasLayers');
+  assert.equal(await page.locator('.atlasLayers').getAttribute('aria-pressed'),'false');
   assert.deepEqual(await recent(),before);
   await tap('#page .atlasPlus');
   assert.equal(await page.locator('.atlasLevel').textContent(),'150%');

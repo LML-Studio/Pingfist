@@ -48,8 +48,8 @@ let map=1,team='A',hasFlag=false,region='NA',realm='PvP',group=1,transport=false
 let app='',mode='open',chat=[],nextId=0,shots=[],scenery=false,objective=null;
 let total=9,streak=5,deadlines={};
 const scores=[[86,48],[55,33],[36,22],[48,25]];
-const tier=()=>[20,10,5,3,0].find(v=>streak>=v);
-const phase=()=>({0:streak?'Warming up':'Cold',3:'On a roll',5:'On fire',10:'Mayhem',20:'Godlike'})[tier()];
+const tier=()=>[10,5,3,0].find(v=>streak>=v);
+const phase=()=>({0:streak?'Warming up':'Cold',3:'On a roll',5:streak>=8?'Blazing':'On fire',10:'Inferno'})[tier()];
 function field(){
  const owners=['HHHHHNAAAAAHHHAAA','ACAHA','HAACH','AAANAACCNHHHNAHHHAHAH'][map].split('');
  if(map===2)owners[4]=hasFlag?team:'N';
@@ -79,6 +79,6 @@ function send(key,place,count){
  const t=wording[key].replaceAll('{place}',full[map][place]||'').replaceAll('{count}',String(count));
  receive('You',t);
  if(app==='call'||app==='map')openApp('');
- else {updateHome();if(app==='messages')paintThread();if(app||mode==='dock')toast(t)}
+ else {updateHome();if(app==='messages')paintThread();if(app||mode==='dock'||isLibrary())toast(t)}
 }
 reset(false);

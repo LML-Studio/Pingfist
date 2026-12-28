@@ -51,8 +51,56 @@ async function exercise(browser,root){
    assert.deepEqual(hidden,[],'Hidden controls '+width+' '+hidden);
   }
   await click('#reset');await heat(0,0);
-  for(const n of [3,5,10,20]){await click('#boost');await heat(n,n)}
-  await click('#death');await heat(20,0);await click('#kill');await heat(21,0);
+  for(const n of [3,5]){
+   await click('#boost');await heat(n,n);
+   assert.equal(await find('.meter').getAttribute('aria-valuenow'),String(20*n));
+  }
+  for(const fire of [3,5,7,9,10,10]){
+   await click('#kill');
+   assert.equal(await find('.meter').getAttribute('aria-valuenow'),'100');
+   assert.equal(await find('#heat').getAttribute('data-fire'),String(fire));
+   assert.equal(await find('.meter .flames path').count(),3);
+  }
+  await heat(11,10);
+  await click('#death');await heat(11,0);
+  assert.equal(await find('.meter').getAttribute('aria-valuenow'),'0');
+  assert.equal(await find('.flames').count(),0);
+  await click('#kill');await heat(12,0);
+  // A drag over a tile must not launch either app. The dock stays independent.
+  const swipe=async(sel,dir)=>{
+   const box=await find(sel).boundingBox(),x=box.x+box.width/2,y=box.y+box.height/2;
+   await page.mouse.move(x,y);await page.mouse.down();
+   await page.mouse.move(x+dir*114,y,{steps:7});await page.mouse.up();
+   assert.equal(await find('#opened').isVisible(),false);
+  };
+  await swipe('#apps [data-app=match]',-1);
+  assert.equal(await find('#library').isVisible(),true);
+  await swipe('#library .launcherGrid button:first-child',1);
+  assert.equal(await find('#home').isVisible(),true);
+  const session=await context.newCDPSession(page);
+  const slide=async(selector,dir)=>{
+   const {x,y,width,height}=await find(selector).boundingBox();
+   const finger=i=>[{x:x+width*.5+dir*12*i,y:y+height*.5}];
+   const touch=(type,touchPoints)=>session.send('Input.dispatchTouchEvent',{type,touchPoints});
+   await touch('touchStart',finger(0));
+   for(let i=1;i<=9;i++)await touch('touchMove',finger(i));
+   await touch('touchEnd',[]);
+  };
+  await slide('#apps [data-app=match]',-1);
+  assert.equal(await find('#library').isVisible(),true);
+  await slide('#library [data-launcher=dbm]',1);
+  assert.equal(await find('#home').isVisible(),true);
+  for(let i=0;i<3;i++){
+   await find('#pageTwo').tap();
+   assert.equal(await find('#library').isVisible(),true);
+   await slide('#library [data-launcher=dbm]',1);
+   assert.equal(await find('#home').isVisible(),true);
+  }
+  await session.detach();
+  await find('#pageOne').press('ArrowRight');
+  assert.equal(await find('#library').isVisible(),true);
+  await page.keyboard.press('Escape');
+  assert.equal(await find('#home').isVisible(),true);
   await click('#regen');await click('#berserk');
   assert.match(await read('#picks'),/Regen~0:\d\dBerserking~[12]:/);
   const text=await first();

@@ -102,7 +102,8 @@ function openApp(key,spot=null,moveFocus=true){
  const page=el('page');
  app=key;objective=spot;
  el('glass').dataset.current=key;
- el('home').hidden=!!key;el('opened').hidden=!key;
+ if(isLibrary())showDesktop(false);
+ el('desktops').hidden=!!key;el('opened').hidden=!key;
  el('banner').hidden=true;
  el('title').textContent=appLabels[key]||'';
  page.replaceChildren();page.scrollTop=0;
@@ -129,6 +130,6 @@ function openApp(key,spot=null,moveFocus=true){
  if(!key&&moveFocus)el('gesture').focus({preventScroll:true});
 }
 function back(){
- const step=el('page').querySelector('.dialApp [data-back],.dialApp [data-cancel],.social [data-social="back"]');
+ const step=el('page').querySelector('.atlasWalk:not([hidden]) .atlasLeave,.atlasList:not([hidden]) ~ .atlasTools .atlasToggle,.dialApp [data-back],.dialApp [data-cancel],.social [data-social="back"]');
  if(step)step.click();else openApp('');
 }

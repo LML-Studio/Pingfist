@@ -37,6 +37,7 @@ node tests/storyboard.cjs --web
 node tests/phone-routes.cjs
 node tests/phone-social.cjs
 node tests/direction.cjs
+node tests/launchers.cjs
 node tests/plays.cjs
 node tests/phones.cjs
 node tests/handsets.cjs

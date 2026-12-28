@@ -22,7 +22,9 @@ The last tap posts one simulated line using the player’s saved wording. **Back
 
 ## Between calls
 
-Home shows the two latest undismissed calls. Swipe left to hide a notification and find its text again in Messages. The match K.O. total survives death. Only the streak resets. The bar intensifies at **3, 5, 10 and 20**.
+Home shows the two latest undismissed calls. Swipe left to hide a notification and find its text again in Messages. The match K.O. total survives death. Only the streak resets. The heat bar fills at **five** K.O.s in one life. Flames grow on every kill up to **ten**.
+
+Swipe left on the apps for **Minimap**. The second page shows sample add-on shortcuts in a searchable grid, with a letter tile for missing art. A tap, right-click or Shift-click can open a different preview for the same add-on. The browser cannot inspect a player's installed buttons.
 
 The personal Regen and Berserking timers come from [Green Valley, study 125](https://lml-studio.github.io/Pingfist/playbook/#125). They illustrate estimates for the player’s own pickups. Home drops the portrait, Focus and nearby pressure to give calls and timers more space.
 

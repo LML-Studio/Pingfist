@@ -14,7 +14,11 @@ Start in Arathi Basin with the default English wording. Use a new browser profil
 2. Choose **Map → Blacksmith → INC → 3**. Expect the same text once more. The order of your first two choices is the only difference.
 3. Change the template in **Settings**, keeping `{place}` and `{count}`. Try Farm through both paths. Go back before choosing a number, or switch battlegrounds. Neither should leave an extra message.
 4. Repeat as Horde. Blue marks Alliance, red Horde, purple contested and grey neutral. Review ownership in **Places**. Use zoom or drag to inspect the terrain. Distances and ownership are simulated.
-5. Try **Map → Explore**. Choose a landmark and step to an adjacent location. The original eye-level illustrations give a sense of place. Tap **Call here** to use the same action choices. In Warsong, **Report EFC here** posts the selected position immediately.
+5. Tap the layers icon to simplify the terrain. Pan with a drag or arrow keys. Use the wheel, pinch or tap **+** to zoom in. Tap the percentage to fit the battlefield. Use **Places** for full names and a keyboard search.
+
+[![The four battlefield maps with roads, bridges and objective markers](media/phone/maps.jpg)](https://lml-studio.github.io/Pingfist/phone/)
+
+Try **Map → Explore**. Choose a landmark and step to an adjacent location. Each of the 48 stops has a locally drawn scene. The illustrations and routes are original interpretations, with no live imagery, tracking or distance estimates. Return to **Map** to find the place you last visited. Tap **Call here** to use the same action choices. In Warsong, **Report EFC here** posts the selected position immediately.
 
 [![Four illustrated scenes in Explore](media/phone/explore.jpg)](https://lml-studio.github.io/Pingfist/phone/)
 
@@ -30,10 +34,30 @@ Start in Arathi Basin with the default English wording. Use a new browser profil
 ## One life, one match
 
 - **Ally call** adds a notification above the match counter. Drag left to clear it or use its close control. The thread keeps the message. Tap it to reply in the practice chat.
-- **New game** clears the match. **K.O. +1** adds a finishing blow. **Next tier** jumps to 3, 5, 10 and 20 this life. **Death** cools the bar and preserves the total. These are sample events, independent of the native scoreboard.
+- **New game** clears the match. **K.O. +1** adds a finishing blow. **Next tier** jumps to 3, 5 or 10 this life. The bar fills by one fifth per K.O. At five it is full. Use **K.O. +1** to see the fire grow with each additional kill through ten. Inferno holds above ten. **Death** extinguishes the bar and preserves the match total. These are sample events, independent of the native scoreboard.
 - **Regen** and **Berserking** start personal countdowns of approximately 30 and 120 seconds. These are estimates for local pickups. They do not confirm an item is available. An expired timer returns to Off.
 - The portrait, Focus toggle, Nearby gauge and range sampler have no place on this home screen. The native retirement needs a separate implementation and evidence. Preserve genuine match and objective signals.
 - The left buttons call for Heal and Dispel, including while docked. Tap the right power key to dock or wake. Hold for three seconds to close. Use the simulated minimap icon or type `/pingfist` in the recovery field. The bottom gesture returns home or docks the device.
+
+## Minimap shortcuts on page two
+
+Swipe left across the home apps or tap the second page indicator. With a keyboard, focus a page indicator and press the left or right arrow. Swipe a notification instead to dismiss just that message. The four dock apps remain in place.
+
+[![Inferno, the add-on grid, a settings preview and AtlasLoot favorites](media/phone/launchers.jpg)](https://lml-studio.github.io/Pingfist/phone/)
+
+1. Search for **DBM** and tap its icon to try a setting. Tap the close control to return to the list.
+2. Tap **AtlasLoot** to browse. Star an item. Right-click or hold its icon to see Favorites. Shift-click opens Options. The keyboard alternatives are **Shift+F10** and **Shift+Enter**.
+3. Search for **Leatrix Plus** or **LP**. This example uses initials when art is missing. If the action is unavailable, the preview points back to the original control.
+4. On page one, enable the Wuber sample in **Settings**. Page two now includes Wuber. Compare Ride and Drive. No request leaves the browser.
+
+The 11 default examples and optional Wuber use fictional data and original icons. Their panels illustrate how a shortcut might behave. The browser cannot enumerate your installed add-ons or change their settings.
+
+### What to verify in Forever
+
+- For buttons registered with LibDBIcon, test `GetButtonList` and `GetMinimapButton` when available. Prefer the owner's readable icon and texture coordinates. Use a named tile with initials if the art cannot be read.
+- Some add-ons create custom minimap buttons. Test a documented integration for each supported owner. Keep the original control untouched, avoid duplicates and respect existing visibility choices. Never assume installation alone provides an action.
+- Preserve each supported shortcut's left, right and modified clicks. Require player input, use an explicit supported action and respect combat restrictions. Leave an unavailable shortcut inert with a reason. Never execute text from another add-on or move its frame.
+- Verify this against a real client before advertising compatibility. See [migration review #53](https://github.com/LML-Studio/Pingfist/issues/53).
 
 ## Match and Contacts
 
