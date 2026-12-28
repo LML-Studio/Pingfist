@@ -10,15 +10,21 @@
 
 [![Three practice frames. Select Farm, choose two defenders and twelve opponents, then check the private result.](docs/media/alpha/first-call.jpg)](docs/wiki/First-Call.md)
 
-## Compare 120 ways to make a call
+## Compare 140 ways to make a call
 
 [Open the interactive playbook](https://lml-studio.github.io/Pingfist/playbook/) · [See the comparisons](docs/PLAYBOOK.md)
 
-**[Try 20 new phones in Volume IV](https://lml-studio.github.io/Pingfist/playbook/#101).** Tap the upper left side key for **Heal**, the lower one for **Dispel**. Both work while docked. Flip the clock on [Dayflower](https://lml-studio.github.io/Pingfist/playbook/#106), follow one ally on [Inner Circle](https://lml-studio.github.io/Pingfist/playbook/#112) or resize [Wide Angle](https://lml-studio.github.io/Pingfist/playbook/#118) widgets.
+**[Twenty new phones, one familiar home screen](https://lml-studio.github.io/Pingfist/playbook/#121).** The portrait tracks your current streak beside your match total. Try **Next tier**, then **Death**. In Warsong, **Protect** sends one practice call. **Map** only shows the 17 enemy carrier positions when you need them.
+
+[![Quiet Hours studies showing a character card, streak meter, side keys, team messages and tactical dock](docs/media/alpha/Playbook-V.jpg)](https://lml-studio.github.io/Pingfist/playbook/#121)
+
+Try [Ready Reply](https://lml-studio.github.io/Pingfist/playbook/#132) to answer an ally, [Keepsake](https://lml-studio.github.io/Pingfist/playbook/#137) to make a practice selfie your wallpaper, or [Meet Again](https://lml-studio.github.io/Pingfist/playbook/#140) to invite a saved Duo teammate. Profiles, photos, Wuber and all invitations are simulated. The add-on stays unchanged.
+
+**[Try 20 everyday phones in Volume IV](https://lml-studio.github.io/Pingfist/playbook/#101).** Tap the upper left side key for **Heal**, the lower one for **Dispel**. Both work while docked. Flip the clock on [Dayflower](https://lml-studio.github.io/Pingfist/playbook/#106), follow one ally on [Inner Circle](https://lml-studio.github.io/Pingfist/playbook/#112) or resize [Wide Angle](https://lml-studio.github.io/Pingfist/playbook/#118) widgets.
 
 [![Five Pingfist homes with a widget stack, focus mode, flower clock, grouped notifications and a dot clock](docs/media/alpha/Playbook-IV.jpg)](https://lml-studio.github.io/Pingfist/playbook/#101)
 
-**[Volume III explores 20 playful phones](https://lml-studio.github.io/Pingfist/playbook/#81).** Both collections have team chat, PvP stats, reputation and settings. In Warsong, **Protect** is one tap. **Enemy FC** shows positions only when you ask.
+**[Volume III explores 20 playful phones](https://lml-studio.github.io/Pingfist/playbook/#81).** All three phone collections have team chat, PvP stats, reputation and settings. In Warsong, **Protect** is one tap. **Enemy FC** (now **Map** in Volume V) shows positions only when you ask.
 
 **[Volume II has 50 complete HUDs](https://lml-studio.github.io/Pingfist/playbook/#31).** Try [two objectives at once](https://lml-studio.github.io/Pingfist/playbook/#43), [a clear center](https://lml-studio.github.io/Pingfist/playbook/#50) or [a pull to call](https://lml-studio.github.io/Pingfist/playbook/#58). The portrait and the controls change together. The [first 30 designs](https://lml-studio.github.io/Pingfist/playbook/#01) remain available.
 

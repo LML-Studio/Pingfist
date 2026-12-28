@@ -1,16 +1,66 @@
-# Pingfist Playbook · 120 ways to call
+# Pingfist Playbook · 140 ways to call
 
 [Open the playbook](https://lml-studio.github.io/Pingfist/playbook/) · [Compare the original map](https://lml-studio.github.io/Pingfist/#DS) · [Run the local build](../storyboard/README.md)
 
-Can a defender call for help without searching a small map? Open a [phone](https://lml-studio.github.io/Pingfist/playbook/#101) to try Warsong, then switch to Darkspear. Pick **Tower**, report **12 incoming** and request **2 allies**. Then try the opposite side and check which orders change. In **Game size**, watch for accidental clicks. Repeat on one crowded Alterac page.
+Can a defender call for help without searching a small map? Open a [phone](https://lml-studio.github.io/Pingfist/playbook/#121) to try Warsong, then switch to Darkspear. Pick **Tower**, report **12 incoming** and request **2 allies**. Then try the opposite side and check which orders change. In **Game size**, watch for accidental clicks. Repeat on one crowded Alterac page.
 
 ## Run a comparison
 
-- Use the arrows to flip, **All 120** to browse the four volumes, **Save** to keep a favorite and **Compare** to put saved designs together. With two or more saved, **Next pick** switches between your favorites while you play. The browser can store picks, phone notification volume and custom phone messages locally. Sample chat history stays in memory. Share the numbered link to show a design.
-- The portrait, nearby meter, K.O. tally, private bubble, Heal and Dispel use the Counterstrike palette from design 26. Red marks Horde, blue marks Alliance, **!** means contested and **N** means neutral. Check the target name before each call.
+- Use the arrows to flip, **All 140** to browse the five volumes, **Save** to keep a favorite and **Compare** to put saved designs together. With two or more saved, **Next pick** switches between your favorites while you play. The browser can store picks, phone notification volume and custom phone messages locally. Sample team chat stays in memory. Duo has its own local history. Share the numbered link to show a design.
+- In the early volumes the portrait, nearby meter, K.O. tally, private bubble, Heal and Dispel use the Counterstrike palette from design 26. Red marks Horde, blue marks Alliance, **!** means contested and **N** means neutral. Check the target name before each call.
 - In Volume II, **Pressure** cycles through four nearby groups. The numbers refer to your surroundings even when a different destination is selected. Use **Arena**, **Daylight** and **Night** to check transparency on three backgrounds.
 - **Flip control** changes the selected point. **Take flag** switches to the team's carrier orders. **Pick up** simulates a personal Regen or Berserking pickup. **K.O. +1** tests the number. Use **Game size** for a smaller panel at the edge.
 - The deck rehearses target selection and message composition with synthetic conditions. It does not reproduce every game guard, custom message, cooldown, sensor, layout option or chat route. The familiar map remains installed. Choosing a study does not change the add-on.
+
+## Volume V · Quiet Hours
+
+[![Quiet Hours studies showing a character card, streak meter, side keys, team messages and tactical dock](media/alpha/Playbook-V.jpg)](https://lml-studio.github.io/Pingfist/playbook/#121)
+
+**[Golden Hour](https://lml-studio.github.io/Pingfist/playbook/#121)** revisits [Quiet Hours](https://lml-studio.github.io/Pingfist/playbook/#102). Date and time sit above a portrait, a streak, four apps and two or three recent calls. Nearby pressure and Focus are absent here. The left edge still has dedicated **Heal** and **Dispel** keys. Tap the right key to dock or wake. Hold it for three seconds to close. Use the practice minimap button or type `/pingfist` in the simulator to return.
+
+### One match, two counters
+
+Try **Death** to start a new life, then **Next tier** four times. The bar warms at 3, catches fire at 5, intensifies at 10 and reaches Godlike at 20. **K.O. +1** advances one at a time. Death clears the streak and preserves the match total. [After Action](https://lml-studio.github.io/Pingfist/playbook/#139) compares the current life with the five most recent completed ones.
+
+- **Warsong** has four dock icons. **Messages** opens the thread. **Protect** posts a single support call with no position. **Map** opens 17 locations for the enemy carrier. Select one to post and return to the conversation. Home cancels without a report. **Camera** opens the practice finder.
+- **Arathi, Darkspear and Alterac** replace the two middle icons with the selected location and **Call**. Switch objectives, verify the current name, then try an incoming count. Test the Darkspear flag orders with and without possession.
+- **Duo** is off by default. Edit a short bio, then choose **Turn on Duo**. Swipe left to pass or right to team up. Vesper likes you back and triggers one pending practice invitation. Glint is a one-sided choice. No one joins automatically. Ten priests have distinct portraits in each shuffled deck.
+- Open **Matches**, choose a teammate, send a practice message and select **Add friend**. Return to **Friends** after reloading the same browser. Lyra is online and Sable is offline. An invitation stays pending for one minute. **Profile** lets you hide again. Only sample people appear. Friends are private to Duo and separate from the game roster.
+- **Wuber** illustrates an optional handoff to the other add-on. Compare Installed, Missing and Disabled. This preview neither detects an installation nor requests a ride.
+- **Camera** frames the portrait or scenery. The interface disappears during 3, 2, 1, 0. Click or press Escape to cancel. **Save PNG** exports the art with no countdown or controls. The six most recent pictures remain in memory until the page reloads.
+
+Duo uses local browser storage when available for its example profile, choices, matches, friends, short chat history and pending invitations. Use fictional text only. Clearing this site's storage also removes favorites and custom messages. Team chat and pictures are temporary. No devices, screen content, player identities or live add-ons are accessed.
+
+### Choose a home
+
+The review score combines phone realism (40), a distinct interaction (35) and clarity of feedback (25). These are subjective design judgments. They do not measure response time in a live battleground.
+
+| Study | What to try | Review / 100 |
+| --- | --- | ---: |
+| [121 · Golden Hour](https://lml-studio.github.io/Pingfist/playbook/#121) | Tap the character card. Use Next tier, then Death. Only the streak cools down. Test Protect and Map in the dock. | 96 |
+| [122 · Snowline](https://lml-studio.github.io/Pingfist/playbook/#122) | Tap the clock. Switch apps and come back to see the time elapsed on this battleground. | 95 |
+| [123 · Postcard](https://lml-studio.github.io/Pingfist/playbook/#123) | Tap the portrait to switch between selfie and scenery. Open Camera and use the shutter. | 97 |
+| [124 · Night Ferry](https://lml-studio.github.io/Pingfist/playbook/#124) | Tap the moon near the clock, then try Game size and send yourself an Ally call. | 95 |
+| [125 · Green Valley](https://lml-studio.github.io/Pingfist/playbook/#125) | Tap Pick up to simulate Regen and then Berserking. Check the timers again after you dock the phone. | 97 |
+| [126 · Alpenglow](https://lml-studio.github.io/Pingfist/playbook/#126) | Tap the portrait and add a K.O. Watch for the fifth mark, then try a death. Only the current streak cools down. | 97 |
+| [127 · Tide Pool](https://lml-studio.github.io/Pingfist/playbook/#127) | Pin your streak, simulate a death and start a new run. Beat the pinned number or clear it to set a different goal. | 97 |
+| [128 · Blue Hour](https://lml-studio.github.io/Pingfist/playbook/#128) | Tap the two-tone chart. Simulate a death and add a K.O. Compare both parts with the total in the corner. | 96 |
+| [129 · Copperleaf](https://lml-studio.github.io/Pingfist/playbook/#129) | Start a split, trigger Ally call and add a K.O. Try a death, then end the split whenever you want a fresh count. | 98 |
+| [130 · Starlit Pass](https://lml-studio.github.io/Pingfist/playbook/#130) | Tap a clock, trigger Ally call twice and check the pinned message after 15 seconds. Tap the message to revisit it or clear the timer. | 98 |
+| [131 · Care Line](https://lml-studio.github.io/Pingfist/playbook/#131) | Tap Help first. Compare the names and timestamps. Add an Ally call, then switch to By time to recover the original order. | 99 |
+| [132 · Ready Reply](https://lml-studio.github.io/Pingfist/playbook/#132) | Use the arrow on a message, add an Ally call and check the name. Tap a phrase to send it to team chat, or close the reply. | 99 |
+| [133 · My Echo](https://lml-studio.github.io/Pingfist/playbook/#133) | Compare Before and After around your last message. Send Protect on Warsong, return Home and add an Ally call to fill the empty card. | 98 |
+| [134 · Clear Skies](https://lml-studio.github.io/Pingfist/playbook/#134) | Swipe left on a notification or tap its minus. Try Undo. Add an Ally call, hide two notices and check the full conversation. | 96 |
+| [135 · Quick Find](https://lml-studio.github.io/Pingfist/playbook/#135) | Open Search, type Lyra or a landmark, and add an Ally call. Tap a result to find that call in the conversation. | 96 |
+| [136 · Southpaw](https://lml-studio.github.io/Pingfist/playbook/#136) | Tap Mirror dock. Open Map with your left thumb, cancel, then compare with the standard order. | 95 |
+| [137 · Keepsake](https://lml-studio.github.io/Pingfist/playbook/#137) | Tap Wallpaper to switch between scenery and the latest practice photo. Take a new selfie, come Home and choose it. | 96 |
+| [138 · Side Notes](https://lml-studio.github.io/Pingfist/playbook/#138) | Choose Preview keys. Edit the Heal template, save, then come Home and compare its preview to the next Heal call. | 97 |
+| [139 · After Action](https://lml-studio.github.io/Pingfist/playbook/#139) | Open the chart. Try Next tier and Death a few times, then add a new K.O. Notice the gold column start over. | 98 |
+| [140 · Meet Again](https://lml-studio.github.io/Pingfist/playbook/#140) | Tap Friends. Add someone to Friends in Duo and return. Check who is online, then open the conversation to invite them. | 98 |
+
+### Before a native trial
+
+A live version would need opt-in discovery beyond the current match, validated peer identities, a way to leave discovery, fresh presence and an invitation route that respects game restrictions. The camera still needs Forever confirmation for player framing, hiding and restoring the interface, taking a screenshot and whether files can be shown again. These studies cannot establish those capabilities.
 
 ## Volume IV · Twenty everyday phones
 
@@ -249,4 +299,4 @@ Three independent design passes each reviewed ten concepts and compared neighbor
 - [Xbox accessibility guidance on UI navigation](https://docs.xbox.com/build/game-principles/accessibility/xag-deep-dives/xag-112-ui-navigation) informs the keyboard and predictable-target checks. Try **Switchboard** with two hands, then compare **Quickdraw**.
 - [DBM PvP](https://github.com/DeadlyBossMods/DBM-PvP) was a reference for interpreting the two sides of the Darkspear widget in Forever. Pingfist reads public information itself. It does not require another add-on. [Client behavior and limits](wiki/Battlegrounds.md).
 
-The [browser tests](../tests/plays.cjs) check the center of visible controls and horizontal overflow for 48 destinations across the first 80 layouts, plus individual keyboard, gesture, flag, count, pickup and comparison scenarios. The [phone suite](../tests/phones.cjs) exercises all 48 destinations across the other 40 layouts, every app and the two recovery paths. The [handset checks](../tests/handsets.cjs) cover the new home screens and physical controls, including docked calls and saved messages. This is a browser study. Test live behavior with the [Forever playtest card](PLAYTEST.md).
+The [browser tests](../tests/plays.cjs) check the center of visible controls and horizontal overflow for 48 destinations across the first 80 layouts, plus individual keyboard, gesture, flag, count, pickup and comparison scenarios. The [phone suite](../tests/phones.cjs) exercises all 48 destinations across the other 60 layouts, core apps and the two recovery paths. The [handset checks](../tests/handsets.cjs) cover the new home screens and physical controls, including docked calls and saved messages. The [Quiet Hours checks](../tests/quiet.cjs) add the three new apps, side calls, match and life counters, mutual invites and photo cancellation. This is a browser study. Test live behavior with the [Forever playtest card](PLAYTEST.md).

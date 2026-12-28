@@ -1,0 +1,49 @@
+.qScene{position:absolute;pointer-events:none;inset:0;width:400px;height:600px;mask-image:linear-gradient(black 88%,transparent)}
+.qaHome{position:absolute;inset:0;padding:0 18px;display:flex;flex-direction:column;justify-content:space-around;gap:9px}
+.qaHome .phBtn{position:relative}
+.qaDate{display:grid;justify-items:center;text-shadow:0 2px 13px #49163f36;font-weight:600;font-size:18px}
+.qaDate time{display:block;font-size:86px;line-height:1;font-weight:560;letter-spacing:-5px}
+.qaHero{display:flex;width:100%;align-items:center;gap:13px;min-height:100px;border-radius:30px;padding:12px 15px;color:#fff;background:#1a102e92;backdrop-filter:blur(22px) saturate(140%);box-shadow:inset 0 0 0 1px #fff3,inset 0 1px 0 #fffa;text-align:left;font:500 16px/1.15 var(--native)}
+.qaHero>div,.qaTape>span:nth-child(2){flex:1;min-width:0}
+.qaHero>div>b{display:block;font-size:18px;letter-spacing:-.45px}
+.qaHero>div small{font:600 14px/1.3 var(--native)}
+.qaHero>strong{display:grid;text-align:center;font-size:34px;letter-spacing:-1px}
+.qaHero>strong small{font-size:14px;letter-spacing:1px}
+.qaHero .qTrack,.qaTape .qTrack{margin-top:13px}
+.qPhone .phPortrait{background-color:#474064;border-radius:50%}
+.qaHome .qaHit{width:100%;border-radius:30px}
+.p121 .qaDate{margin-bottom:30px}
+.p121 .qaHero{background:linear-gradient(120deg,#471b4fa8,#411a40b8)}
+.p121 .qFeed{margin-bottom:5px}
+.p121 .qaHome{padding-top:6px}
+.qaChrono{align-self:flex-start;padding-inline:7px 12px;display:grid;justify-items:start;margin-left:9px;gap:2px;text-shadow:0 1px 5px #0a214544}
+.qaChrono b{font-weight:350;font-size:75px;line-height:1;letter-spacing:-4px}
+.qaGlass{display:grid;gap:9px;background:#dcebf6e0;padding:12px;border-radius:34px;backdrop-filter:blur(21px)}
+.qaGlass .qaHero{box-shadow:none;background:none;color:#122544;padding:0 4px}
+.qPhone .qaGlass .qFeed .qMessage{background:#fff9;color:#1b2944;border-radius:18px}
+.qaGlass .qMessage i{color:white}
+.p122 .qaHome{justify-content:space-between;padding-top:12px;padding-bottom:8px}
+.qaPostal,.qaTop{display:flex;justify-content:space-between;align-items:center;padding:2px 14px}
+.qaPostal .qaDate,.qaTop .qaDate{justify-items:start;font-size:18px}
+.p123 .qaHome{background:radial-gradient(ellipse 76% 40% at 10% 4%,#492044d9,transparent 91%)}
+.qaPostal time,.qaTop time{font-size:66px;font-weight:400}
+.qaPostal .qaPrint{display:grid;place-items:center;background:#fff;padding:6px 6px 2px;border-radius:7px;rotate:6deg;box-shadow:1px 4px 12px #3e162322;color:#352139;font-size:17px;gap:0}
+.qaPrint .phPortrait,.qaPic{width:100px;height:100px;display:block;background-size:cover;border-radius:4px}
+.qaPrint .phPortrait{background-size:200%;background-color:#654569}
+.qaPic{background-image:url(../art/arena.png);background-position:50% 45%}
+.qaTape{display:flex;align-items:center;gap:16px;border-radius:21px;background:#341735b0;box-shadow:0 0 0 1px #fff3;backdrop-filter:blur(19px);padding:13px 18px}
+.qaNight{display:flex;flex-direction:column;gap:18px}
+.qaNight .qaHero{background:#20416c8a}
+.qaNight .qaMoon{width:86px;height:64px;border-radius:24px;background:#080d2878;display:grid;place-items:center;padding:9px;gap:2px;font-size:13px}
+.qaMoon i{position:relative;width:21px;height:21px;border-radius:50%;margin-left:-6px;box-shadow:6px -2px #ffddaa}
+.qPhone .qaPaper .qaHero,.qPhone .qaPaper .qMessage,.qPhone .qaPaper .qApps{background:#eff6ff;color:#122043}
+.qaPaper .qMessage i{color:white}
+.qaPaper .qApps{border-radius:20px;max-width:none}
+.qPhone .qaPaper .qIcon>span:last-of-type{text-shadow:none}
+.p125:has(.qaPick) .phClocks{display:none}
+.qaHome .qaPick{height:52px;width:100%;border-radius:26px;background:#cbffdb;color:#112c34;padding:2px 15px;gap:9px;font-size:17px}
+.qaPick i{display:grid;place-items:center;width:29px;height:29px;background:#246051;color:white;border-radius:50%;font:550 24px/1 var(--native)}
+.qaPick b{margin-left:auto;font-size:14px;font-variant-numeric:tabular-nums}
+.p125 .qaHero{background:#113432bd}
+.p125 .qaDate{margin-bottom:16px}
+.p125 .qaDate time{font-size:68px}

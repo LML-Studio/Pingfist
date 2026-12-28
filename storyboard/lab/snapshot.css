@@ -1,0 +1,28 @@
+.qsCamera{height:100%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;background:#090a0d;color:#fefefe}
+.qsCamera button{position:relative;font:550 15px var(--native)}
+.qsTop,.qsTools,.qsModes,.qsMeta{display:flex;align-items:center;justify-content:space-between}
+.qsTop{height:46px;width:100%;padding:0 19px;background:#111218}
+.qsTop>b{position:absolute;left:50%;transform:translateX(-50%);font-size:17px}
+.qsCamera .qsExit{height:40px;color:#93ccff}
+.qsFinder,.qsPrint{width:304px;height:380px;object-fit:cover;border-radius:6px}
+.qsFinder{position:relative;background:url(../art/arena.png) 50% center/cover;isolation:isolate;overflow:hidden}
+.qsFinder:has(.phPortrait){background-position:82% center}
+.qsFinder i{position:absolute;inset:0;background:linear-gradient(90deg,transparent 33%,#ffffff55 33.2%,transparent 33.5% 66%,#ffffff55 66.2%,transparent 66.5%),linear-gradient(transparent 33%,#ffffff55 33.2%,transparent 33.5% 66%,#ffffff55 66.2%,transparent 66.5%)}
+.qsFinder .phPortrait{position:absolute;left:-.63px;top:75.36px;width:305.27px!important;height:305.27px!important;background-color:transparent;border-radius:0;filter:none}
+.qsModes{justify-content:center;gap:12px}
+.qsCamera .qsMode{height:31px;padding-inline:10px;color:#ccc}
+.qsCamera .qsMode.current{color:#ffdb63}
+.qsTools{width:282px;height:68px}
+.qsCamera .qsThumb,.qsCamera .qsFlip{width:47px;height:47px;border-radius:12px;background:#26262e;font-size:13px}
+.qsCamera .qsFlip{border-radius:50%}
+.qsCamera .qsShutter{width:68px;height:68px;border-radius:50%;border:3px solid white;padding:4px}
+.qsShutter i{width:100%;height:100%;border-radius:100%;background:white}
+.qsCamera small{color:#c2c4d3;font-size:14px}
+.qsCamera .qsThumb img{width:100%;height:100%;object-fit:cover;border-radius:10px}
+.qsMeta{width:345px;height:43px;font-size:15px}
+.qsMeta a{color:#131720;background:#97caff;padding:9px 12px;border-radius:18px;font-weight:600;text-decoration:none}
+.qsStrip{display:flex;gap:8px;padding:4px 0}
+.qsThumb.selected{outline:2px solid #ffe071;outline-offset:2px}
+.qsStudio[open]{position:fixed;inset:0;max-width:none;max-height:none;width:100vw;height:100dvh;padding:0;margin:0;overflow:hidden;border:0;background:#06070a;color:white;display:grid;place-items:center;cursor:pointer}
+.qsStudio canvas{display:block;height:min(100dvh,125vw);max-width:100%}
+.qsStudio strong{position:absolute;font:700 140px var(--native,Arial);font-variant-numeric:tabular-nums;text-shadow:0 3px 35px #000d,0 1px 6px #000}

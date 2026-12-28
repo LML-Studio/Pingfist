@@ -28,7 +28,11 @@ Check the objective above the keys. Select a base for a remote call or click its
 | Restore the launcher or a missing panel | [Troubleshooting](Troubleshooting.md) |
 | Reproduce a defect or inspect the implementation | [Field checks](Validation.md) · [Architecture](Architecture.md) · [Credits](Release-and-Credits.md) |
 
-**[Compare 120 ways to call](https://lml-studio.github.io/Pingfist/playbook/)** · Try [20 everyday phones](https://lml-studio.github.io/Pingfist/playbook/#101) with separate Heal and Dispel keys on the left edge, [20 tactical phones](https://lml-studio.github.io/Pingfist/playbook/#81), 50 full HUDs and the first 30 layouts. Try **Game size**, change **Pressure** on the new designs, then save two and use **Next pick** to alternate. All data stays in your browser.
+**[Compare 140 ways to call](https://lml-studio.github.io/Pingfist/playbook/)** · Try [Ready Reply](https://lml-studio.github.io/Pingfist/playbook/#132) to answer an ally, [Keepsake](https://lml-studio.github.io/Pingfist/playbook/#137) to make a practice selfie your wallpaper, or [Meet Again](https://lml-studio.github.io/Pingfist/playbook/#140) to invite a saved Duo teammate. Profiles, photos, Wuber and all invitations are simulated. The add-on stays unchanged.
+
+[![Quiet Hours studies showing a character card, streak meter, side keys, team messages and tactical dock](../media/alpha/Playbook-V.jpg)](https://lml-studio.github.io/Pingfist/playbook/#121)
+
+Try [20 everyday phones](https://lml-studio.github.io/Pingfist/playbook/#101) with separate Heal and Dispel keys on the left edge, [20 tactical phones](https://lml-studio.github.io/Pingfist/playbook/#81), 50 full HUDs and the first 30 layouts. Try **Game size**, change **Pressure** in Volumes II to IV, then save two and use **Next pick** to alternate. All data stays in your browser.
 
 [![Five Pingfist homes with a widget stack, focus mode, flower clock, grouped notifications and a dot clock](../media/alpha/Playbook-IV.jpg)](https://lml-studio.github.io/Pingfist/playbook/#101)
 

@@ -1,0 +1,111 @@
+/* The clock belongs to the wallpaper on these homes, not the status bar. */
+.osPhone:is(.p126,.p127,.p128,.p129,.p130):has(.rgScene) .osStatus time{visibility:hidden}
+.rgScene{position:absolute;inset:0;isolation:isolate;font-family:var(--native);color:#fff;text-align:left;--halo:#c8e7ff;--glass:#12142785}
+.rgScene .rgArt{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+.rgScene .phBtn{position:relative}
+.rgScene .rgPrefs{position:absolute;top:13px;right:19px;width:40px;height:40px;border-radius:50%;background:#201a342e;backdrop-filter:blur(15px);box-shadow:inset 0 1px 0 #fff4;z-index:3}
+.rgScene.rgTier1{--halo:#ffca82}
+.rgScene.rgTier2{--halo:#ff8049}
+.rgScene.rgTier3{--halo:#ff4265}
+.rgScene.rgTier4{--halo:#ffef61}
+.rgFace{display:inline-flex;position:relative;flex:none;align-items:center;justify-content:center;background:linear-gradient(145deg,#8a64b2,#df6494);border-radius:50%;box-shadow:0 0 0 2px var(--halo),0 0 16px color-mix(in srgb,var(--halo) 31%,transparent)}
+.rgFace .phPortrait{border-radius:inherit}
+.rgScene:is(.rgTier3,.rgTier4) .rgFace{box-shadow:0 0 0 3px var(--halo),0 2px 17px #f60,0 -6px 14px #f03892}
+.rgScene.rgTier4 .rgFace:after{content:"";position:absolute;inset:-7px;border-radius:inherit;border:2px dashed var(--halo)}
+.rgHeat{display:block;position:relative;min-height:12px;width:100%;color:#fff}
+.rgPair{display:flex;align-items:baseline;justify-content:space-between;width:100%;line-height:1}
+.rgPair b{font-size:24px;letter-spacing:-1px}
+.rgPair>span{font-size:17px;font-weight:600}
+.rgClock,.rgDay{display:block;text-align:inherit;font-variant-numeric:tabular-nums}
+.rgClock{font-size:83px;letter-spacing:-4px;line-height:1;font-weight:600}
+.rgDay{font-size:18px;font-weight:600}
+.rgTray{display:flex;align-items:flex-start;position:absolute;bottom:148px;left:12px;right:12px}
+.rgTray .rgLink{display:flex;flex:1;flex-direction:column;gap:6px;height:82px;justify-content:center;align-items:center;font-size:14px;font-weight:600;letter-spacing:-.35px;border-radius:20px}
+.rgMessages{position:absolute;left:17px;right:17px;bottom:9px;display:flex;flex-direction:column;gap:7px}
+.rgMessages .rgChat{display:flex;align-items:center;gap:11px;justify-content:start;width:100%;height:61px;border-radius:21px;background:#ffffff1a;padding:6px 14px;box-shadow:inset 0 1px 0 #ffffff19;backdrop-filter:blur(16px)}
+.rgChat .rgText{flex:1;min-width:0;text-align:left}
+.rgChat .rgText b{font-size:15px}
+.rgChat .rgText small{font-size:13px;float:right;opacity:.83}
+.rgChat .rgText>span,.rgInbox .rgPreview>span{font-size:15px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px;letter-spacing:-.2px}
+.rgFrom{display:grid;place-items:center;width:35px;height:35px;border-radius:50%;background:linear-gradient(150deg,#9172d3,#5f4a80);font-size:18px;font-weight:650;color:#fff}
+.rgMine .rgFrom{background:linear-gradient(150deg,#449cff,#2957cd)}
+/* Alpenglow, a player medal that unfolds into a milestone strip. */
+.rgAlpineTime{position:absolute;inset:4px 0 auto;text-align:center;text-shadow:0 2px 6px #3c172f42;pointer-events:none}
+.rgScene .rgMedal{position:absolute;left:24px;right:24px;top:199px;height:157px;border-radius:36px;padding:6px 20px 0;flex-direction:column;gap:12px;background:linear-gradient(135deg,#4c3557cd,#2a203fc4);box-shadow:inset 0 1px 1px #fff4,0 5px 12px #19092222;backdrop-filter:blur(18px)}
+.rgMedal .rgFace{margin:-21px 0 0}
+.rgScores{display:grid;align-items:center;justify-items:center;grid-template-columns:1fr 78px 1fr;width:100%;height:66px}
+.rgScores>span:not(.rgFace){display:block;font-size:14px;color:#ebdced;font-weight:600}
+.rgScores b{display:block;font-size:33px;color:white;font-weight:650;letter-spacing:-1px}
+.rgMedal .rgLadder,.rgMedal .rgSummit{display:flex;justify-content:center;align-items:center;gap:8px;height:29px;font-size:15px;font-weight:600;color:#ffe9d5}
+.rgLadder span{min-width:55px;padding:4px;background:#fff1;border-radius:14px}
+.rgLadder .reached{background:#ffcd92;color:#4c2042}
+.p126 .rgFrom{background:#b46277}.p126 .rgMine .rgFrom{background:#546aa4}
+/* Tide Pool, daylight launcher with a saved mark. */
+.p127 .rgScene{color:#0e3c50}
+.p127 .rgPrefs{background:#fffa}
+.rgCoastTime{position:absolute;top:16px;left:23px}
+.rgCoastTime .rgClock{font-size:79px;font-weight:350;letter-spacing:-5px}
+.rgCoastTime .rgDay{margin-top:7px}
+.rgBoard{position:absolute;top:222px;left:19px;right:19px;height:131px;border-radius:65px 29px 29px 65px;background:#fffffff0;display:flex;align-items:center;padding:13px 18px 13px 20px;gap:18px;box-shadow:0 6px 22px #2e798e22,inset 0 1px 2px #fff}
+.rgBench{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0}
+.rgBoard .rgHeat{background:#153d52;border-radius:10px;padding:4px}
+.rgBoard .rgBookmark{height:35px;border-radius:18px;font-size:15px;color:#15566b;font-weight:600;background:#e1f4f6;gap:8px}
+.p127 .rgMessages{gap:0;background:#ffffff9e;border-radius:29px;padding:3px 7px;box-shadow:0 4px 14px #7138260c}
+.p127 .rgChat{background:transparent;box-shadow:none;padding:6px 8px;border-radius:0;backdrop-filter:none}
+.p127 .rgChat+.rgChat{border-top:1px solid #14475b1a}
+.p127 .rgChat .rgFrom{background:#228590}
+.p127 .rgMine .rgFrom{background:#b4503e}
+/* Blue Hour, a split summary above three rows of compact messages. */
+.rgCityTime{position:absolute;top:0;left:24px;text-shadow:0 3px 9px #2520576b}
+.rgCityTime .rgClock{font-size:73px;letter-spacing:-4px;font-weight:650}
+.rgCityTime .rgDay{margin-top:3px;text-shadow:0 1px 4px #140d55}
+.rgScene .rgLife{display:flex;justify-content:space-between;align-items:center;position:absolute;top:190px;left:16px;right:16px;height:111px;gap:16px;padding:15px 14px;background:linear-gradient(135deg,#372f60,#282348eb);border-radius:28px}
+.rgLife .rgFace{border-radius:22px}
+.rgReport{flex:1;min-width:0}
+.rgReport>span{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:15px;font-weight:600}
+.rgReport b{font-size:23px;letter-spacing:-1px}
+.rgReport i{font-style:normal;font-size:14px;color:#e8dafa}
+.rgReport .rgHeat{margin:12px 0}
+.rgLifeOpen .rgReport i:first-child{color:#ffbea4}
+.rgLifeOpen .rgReport i:last-child{color:#c2c4ff}
+.p128 .rgTray{bottom:206px}
+.p128 .rgMessages{background:#1b203f;gap:0;padding:1px 12px;border-radius:26px}
+.p128 .rgChat{padding:4px 2px;box-shadow:none;border-radius:0;backdrop-filter:none;background:transparent}
+.p128 .rgChat+.rgChat{border-top:1px solid #ffffff20}
+.p128 .rgFrom{border-radius:14px;background:#875988}
+.p128 .rgMine .rgFrom{background:#395c8a}
+/* Copperleaf, hand-painted leaves around a warm match split widget. */
+.p129 .rgPrefs{left:16px;right:auto;top:3px;color:#782c2c;background:#fff6d8ed}
+.p129 .rgTray,.p129 .rgMessages{color:white}
+.p129 .rgScene{color:#62252d}
+.rgAutumnTime{position:absolute;top:7px;right:23px;text-align:right;color:#682632}
+.rgAutumnTime .rgClock{font:600 80px/.99 Georgia,serif;letter-spacing:-5px;font-variant-numeric:tabular-nums}
+.rgCopper{position:absolute;left:17px;right:17px;top:206px;border-radius:30px;height:143px;padding:16px 20px;display:flex;flex-direction:row-reverse;align-items:center;gap:22px;background:linear-gradient(158deg,#ffe1b9,#f4b181);box-shadow:inset 0 1px 0 #fff8,0 5px 14px #310e2255}
+.rgRim{position:relative;display:grid;place-items:center;width:97px;height:97px;border-radius:50%;border:1px solid #b9574e88}
+.rgSplit{flex:1;display:flex;flex-direction:column;gap:13px}
+.rgSplit .rgTrack{font-size:15px;font-weight:600;background:#793544;color:#fff3d4;border-radius:24px;height:41px;gap:7px}
+.rgSplit .rgHeat{background:#542939;border-radius:9px;padding:3px}
+.p129 .rgChat{border-radius:18px;backdrop-filter:none;background:#ffe4b514}
+.p129 .rgChat .rgFrom{border-radius:13px;color:#712435;background:#ffc988}
+.p129 .rgMine .rgFrom{background:#efe0fa}
+.p129:not(.osApp) .phNav .osHomeKey span{background:#ffe3b7}
+.qPhone.p129.osLight:not(.osApp) .qNav .phBtn{color:#ffe3b7}
+.rgScene:where(.rgTier2,.rgTier3,.rgTier4) :is(.rgBoard,.rgCopper) .rgPair{transform:translateY(-3px)}
+/* Starlit Pass, actions share a notification group but not its hit zones. */
+.rgNightTime{position:absolute;inset:7px 0 auto;text-align:center;text-shadow:0 2px 12px #0005}
+.rgNightTime .rgClock{font-size:83px;letter-spacing:-3px;font-weight:350}
+.rgNightTime .rgDay{font-weight:500}
+.rgRibbon{display:flex;position:absolute;left:31px;right:31px;top:207px;gap:21px;align-items:center}
+.rgSignal{flex:1;display:flex;flex-direction:column-reverse;gap:15px}
+.p130 .rgTray{bottom:212px}
+.rgInbox{position:absolute;bottom:8px;left:18px;right:18px;height:189px;border-radius:30px;background:#e1f0faed;color:#0b2037;box-shadow:inset 0 1px 0 #fff9;padding:0 14px}
+.rgInbox .rgOpen{height:48px;display:inline-flex;border-radius:18px;font-size:16px;font-weight:600;gap:7px}
+.rgInbox .rgHint{float:right;color:#315285;font-size:15px;font-weight:600;padding:0 4px;line-height:48px}
+.rgPost{display:flex;height:66px;padding:1px 0;border-top:1px solid #12487525;align-items:center;gap:7px}
+.rgInbox .rgPreview{display:block;flex:1;height:100%;min-width:0;font-size:15px;text-align:left;line-height:1.2;border-radius:14px}
+.rgInbox .rgPreview small{margin-left:5px;color:#58677b}
+.rgInbox .rgPreview>span{padding-right:6px;overflow:hidden;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:17px;overflow-wrap:anywhere}
+.rgInbox .rgAlarm{width:40px;height:40px;border-radius:50%;background:#d2dfeec9}
+.rgInbox .rgCancel{width:101px;background:#204c9f;color:white;border-radius:22px;font-size:14px;font-weight:600;letter-spacing:-.35px}
+.rgInbox .rgCancel:has(.rgDue){background:#a82846}
+.rgInbox .rgNote{font-variant-numeric:tabular-nums}

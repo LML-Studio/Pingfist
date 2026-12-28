@@ -1,0 +1,105 @@
+/* Private Duo simulation. The launcher, status bar and game controls remain outside this surface. */
+.duApp{position:relative;width:100%;height:600px;overflow:hidden;padding:0 16px;font:500 16px/1.22 var(--native);color:#fdfaff;letter-spacing:-.25px;background:radial-gradient(ellipse at 14% 48%,#48283866,transparent 66%),#111218;--duPink:#ff6996;--duPale:#c4c2ce;--duMint:#72ffce}
+.duApp .phBtn{position:relative;flex-shrink:0;gap:7px;touch-action:manipulation;min-width:0;letter-spacing:inherit}
+.duApp .phBtn:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+.duApp .duAction{height:48px;padding:0 12px;border-radius:17px;background:#2a2835;color:#fff;font-size:16px;font-weight:650}
+.duApp .duAction.duPrimary{color:#210a24;background:linear-gradient(135deg,#ffad9a,#ff6097 70%,#e767ff);box-shadow:inset 0 1px #fff6}
+.duApp .duAction.duActive{background:#552842;color:#ffb7d6}
+.duApp .phBtn:active{filter:brightness(.91)}
+.duApp small{font-size:14px;color:var(--duPale)}
+.duApp h3{margin:0;font-size:30px;letter-spacing:-1px;line-height:1.18}
+.duApp p{margin:0;line-height:1.36}
+.duApp .duTitle{display:flex;align-items:center;gap:9px;height:54px;padding:0 5px}
+.duTitle b{font-size:29px;letter-spacing:-1.2px;line-height:1}
+.duTitle small{color:#c8c4d5;margin-top:5px}
+.duTitle .duVisible{margin-left:auto;gap:7px;padding:0 13px;height:37px;border-radius:20px;background:#ffffff10;color:#dccfde;font-size:14px}
+.duVisible:before,.duStatus:before{content:"";display:block;border-radius:100%;background:currentColor;width:7px;height:7px}
+.duTitle .duVisible.duLive{background:#1f3531;color:var(--duMint)}
+.duApp .duNav{height:45px;margin-top:4px;padding:4px;display:grid;gap:3px;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:16px;background:#23212d}
+.duApp .duNav .duAction{height:37px;padding:0 6px;background:transparent;color:#cbc5d7;border-radius:13px;font-size:15px;font-weight:570}
+.duApp .duNav .duActive{color:white;background:#4b455a;box-shadow:0 1px 5px #0003}
+.duBody{height:497px;position:relative}
+.duBody .duFace,.duYou{display:block;position:relative;flex:none;overflow:hidden;aspect-ratio:1;background:radial-gradient(at top right,#ffd6ed,transparent 74%),var(--duTint,#c68bea);border-radius:50%;isolation:isolate}
+.duFace>.phPortrait,.duFace>svg,.duYou>.phPortrait{display:block;width:100%;height:100%;border-radius:0;filter:drop-shadow(1px 2px 1px #2b113a35)}
+.duFace>.phPortrait{transform:scaleX(-1);filter:hue-rotate(27deg) drop-shadow(1px 2px 1px #2b113a35)}
+.duBody .duHint{display:block;width:100%;text-align:center;color:#d5cfdd;font:500 14px/22px var(--native);padding:1px 0}
+.duBody .duHint[role="status"]{color:#ffafd0}
+.duPitch,.duSettings,.duMutual,.duDone{position:relative;isolation:isolate;display:flex;align-items:center;flex-direction:column;text-align:center;height:100%;padding:12px 6px 0}
+.duSplash,.duPair{position:relative;width:100%;height:158px;display:flex;align-items:center;justify-content:center}
+.duSplash:before,.duPair:before{content:"";position:absolute;inset:-14px 0;background:radial-gradient(ellipse at 50% 50%,#fa547c55,transparent 67%)}
+.duSplash .duFace,.duPair .duFace,.duPair .duYou{border:4px solid #261928;box-shadow:0 8px 14px #0c05154a}
+.duSplash .duFace{width:91px;transform:rotate(-15deg)}
+.duSplash .duFace:nth-child(2){width:131px;transform:translateY(-5px);z-index:2;margin:0 -16px}
+.duSplash .duFace:last-child{transform:rotate(15deg)}
+.duPitch p,.duDone p,.duMutual p{font-size:16px;color:#dad4e3;margin:10px 4px 0}
+.duIdentity,.duTicket{display:flex;height:76px;width:100%;gap:13px;align-items:center;border-radius:23px;background:#ffffff0d;text-align:left;margin:20px 0 14px;padding:0 18px}
+.duIdentity small,.duTicket small,.duChatTitle small{display:block;margin-top:3px}
+.duPitch .duAction,.duMutual .duAction,.duSettings .duAction,.duDone .duAction{width:100%;height:50px;border-radius:25px}
+.duPitch .duEdit,.duMutual .duContinue,.duDone .duHistory{background:transparent;color:#ffc4dc}
+.duBody .duFilters{height:54px;display:flex;align-items:center;gap:7px}
+.duFilters .duAction{height:34px;font-size:14px}
+.duFilters>span{margin-left:auto;font-size:14px;color:var(--duPale);padding-right:5px}
+.duBody .duCard{position:relative;height:350px;border-radius:28px;overflow:hidden;background:radial-gradient(ellipse at 70% -10%,#ffdcbdcc,transparent 70%),var(--duTint);isolation:isolate;cursor:grab;touch-action:pan-y;transition:transform .16s ease-out}
+.duCard.duDrag{cursor:grabbing;transition:none}
+.duArt{display:flex;justify-content:center;height:231px;background:repeating-conic-gradient(from 15deg at 54% 65%,#fff2 0 2deg,transparent 3deg 14deg,#fff1 20deg 22deg,transparent 22deg 52deg)}
+.duArt .duFace{height:290px;margin-top:-3px;border-radius:0;background:none;filter:drop-shadow(0 12px 24px #13072e55)}
+.duArt .duFace>svg{padding:4px 22px 42px}
+.duCard .duDetails{position:absolute;inset:auto 0 0;background:linear-gradient(transparent,#0e091be6 29%,#0e091bf7 72%);padding:45px 20px 17px}
+.duDetails>div{display:flex;align-items:center;font-size:32px;font-weight:730;letter-spacing:-.9px;gap:13px;margin-bottom:1px}
+.duStatus{display:inline-flex;align-items:center;gap:6px;color:var(--duMint);font-size:14px;letter-spacing:0;font-weight:550}
+.duStatus.duAway{color:#b8b2c2}
+.duDetails strong{color:#ffe0ab;font-weight:580;font-size:16px}
+.duDetails p{font-size:16px;margin:8px 0 6px;line-height:1.21;min-height:39px}
+.duDetails small{display:flex;align-items:center;gap:6px;color:#c6c3e5}
+.duStamp:not([hidden]):not(:empty){position:absolute;top:18px;left:18px;padding:9px 16px;background:#150d20ee;border-radius:28px;font-size:21px;font-weight:700}
+.duActions{display:grid;grid-template-columns:1fr 1.28fr;gap:11px;margin:12px 0 5px}
+.duActions .duAction{height:50px;border-radius:28px;font-size:18px;gap:10px}
+.duActions .duPass svg{color:var(--duPink)}
+.duDone{height:418px;justify-content:center;gap:10px}
+.duDone>svg{width:60px;height:60px;color:var(--duPink);margin-bottom:9px}
+.duDone p{margin:0 4px 22px}
+.duMutual .duPair{height:190px}
+.duPair .duYou{transform:rotate(-12deg)}
+.duPair .duFace{width:132px;transform:rotate(12deg);margin-left:-6px}
+.duPair>svg{position:absolute;bottom:27px;padding:12px;color:white;fill:white;width:54px;height:54px;background:#fe477b;border-radius:50%;box-shadow:0 3px 12px #44142655}
+.duPair:after{content:"";position:absolute;top:10px;left:78px;width:7px;height:7px;background:#ffc465;rotate:15deg;box-shadow:55px -15px #92a6ff,-27px 53px #64ffde,168px -30px #fe84ae,203px 0 #ff7d9d,219px 17px #feca8a,7px 130px #6873ff,209px 110px #a979ff}
+.duTicket{background:#45223c;color:#ffb6d1}
+.duTicket small{color:#f6ddee}
+.duMutual h3{font-size:36px;color:#ffafcc}
+.duSettings>.duYou{margin:10px 0}
+.duSettings>span{margin-top:4px;color:var(--duPale)}
+.duSettings label{display:block;text-align:left;margin-top:23px;font-size:16px;width:100%}
+.duApp input{font:500 16px var(--native);color:white;background:#262633;border:1px solid #554959;border-radius:17px;padding:0 14px;width:100%;min-width:0;height:46px}
+.duApp input::placeholder{color:#c3bdd1}
+.duApp input:focus{outline:2px solid #ff95c4}
+.duSettings label input{display:block;margin-top:8px}
+.duSettings>.duAction{margin-top:9px}
+.duSettings small{margin-top:16px;line-height:1.32}
+.duRoster{height:411px;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.duRoster>p{padding:42px 22px;text-align:center;color:var(--duPale)}
+.duContact{display:flex;align-items:center;padding:5px 8px 5px 0;border-bottom:1px solid #ffffff16;gap:5px}
+.duContact .duPerson{text-align:left;justify-content:flex-start;flex:1;gap:11px;height:82px;padding-left:4px;border-radius:21px}
+.duPerson .duFace,.duChatTitle .duFace{width:57px}
+.duPerson b,.duChatTitle b{display:block;font-size:19px;font-weight:650;color:#fff}
+.duPerson small,.duPerson .duStatus{display:flex;font-size:14px;margin-top:2px}
+.duContact .duAction,.duUnavailable,.duContactButtons .duAction{height:40px;min-width:82px;border-radius:20px}
+.duContact .duAction,.duContactButtons .duInvite{background:#8ef2d6;color:#0b292b}
+.duUnavailable{display:grid;place-items:center;font-size:15px;color:var(--duPale);background:#1f202b}
+.duPending{background:#352236;color:#ff9fc6}
+.duChatTitle,.duContactButtons,.duCompose{display:flex;align-items:center;gap:11px}
+.duChatTitle{height:89px}
+.duChatTitle .duBack{width:35px;height:42px;background:#ffffff0d;border-radius:21px}
+.duChatTitle .duStatus{margin-left:auto;padding-right:5px}
+.duContactButtons{justify-content:center}
+.duContactButtons .duAction{font-size:15px}
+.duMessages{margin:13px 0 8px;height:266px;border-top:1px solid #ffffff16;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:8px 6px}
+.duMessages p{background:#292937;color:#fff;text-align:left;font-size:16px;width:fit-content;max-width:85%;padding:9px 14px;margin:8px 0;border-radius:17px 17px 17px 6px;overflow-wrap:anywhere}
+.duMessages .duReply{margin-left:auto;background:#752e61;border-radius:17px 17px 6px}
+.duCompose .duSend{background:var(--duPink);color:#201524;height:46px;padding:0 18px}
+.duChat .duHint{margin-top:4px}
+@media(prefers-reduced-motion:no-preference){
+ .duPair>svg{animation:duBeat .48s ease-out}
+ .duCard:not(.duDrag){animation:duReveal .26s ease-out}
+ @keyframes duBeat{0%{transform:scale(.6)}65%{transform:scale(1.14)}}
+ @keyframes duReveal{from{opacity:.3;translate:0 12px}}
+}

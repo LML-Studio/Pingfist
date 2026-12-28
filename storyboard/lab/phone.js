@@ -1,8 +1,8 @@
 'use strict';
-// Playbook III and IV share a private simulator. No chat, player data, game or network bindings.
+// Playbook III through V share a private simulator. No chat, player data, game or network bindings.
 const phones=new Map();
 function phoneStudy(n,copy,theme,paint){
- if(n<81||n>120||phones.has(n)||copy.length!==5)throw Error('Invalid phone '+n);
+ if(n<81||n>140||phones.has(n)||copy.length!==5)throw Error('Invalid phone '+n);
  ideas[n-1]=copy;
  phones.set(n,{theme,paint});
 }
@@ -87,7 +87,7 @@ function phAlly(i){
 function resetPhone(){
  phCancel();clearTimeout(phToast);
  const start=Date.now();
- ph={mode:'open',screen:'home',turn:0,unread:1,edit:map===0?'protect':'Help',foes:3,assist:0,mem:{},thread:[
+ ph={started:start,lastDeath:0,mode:'open',screen:'home',turn:0,unread:1,edit:map===0?'protect':'Help',foes:3,assist:0,mem:{},thread:[
   {who:'Sable',text:phAlly(1),...phTime(start-3*60000)},{who:'You',text:'On my way!',...phTime(start-2*60000)},{who:'Lyra',text:phAlly(0),...phTime(start-1*60000)}]};
 }
 function phoneSwitch(){
@@ -107,9 +107,9 @@ function phCopy(key){
  const place=map===0?phBases[selected]:full[map][selected];
  return (phTemplates[key]||phDefaults[key]).replace('{place}',place).replace('{count}',ph.foes)+(key==='INC'&&ph.assist?' Send '+ph.assist+'!':'');
 }
-function phRecord(incoming,key){
+function phRecord(incoming,key,reply){
  const who=incoming?(++ph.turn%2?'Sable':'Lyra'):'You';
- const text=incoming?phAlly(ph.turn):phCopy(key);
+ const text=incoming?phAlly(ph.turn):(reply??phCopy(key));
  const now=Date.now();
  ph.thread.push({who,text,sequence:(ph.thread.at(-1)?.sequence||0)+1,...phTime(now)});
  if(ph.thread.length>30)ph.thread.shift();
@@ -137,7 +137,7 @@ function phAction(key){
 function phPage(btn,page){
  const head='<div class="phHeading">'+btn('back',phIcon('back'),'Back')+'<b>'+phApps[page]+'</b><small>'+phCode()+'</small></div>';
  const press=phPressures()[pressure]||pressureSamples[0];
- const score='<div class="phVitals">'+phPortrait(54)+'<span>'+press[0]+' Allies &nbsp; / &nbsp; '+press[1]+' Foes'+phMeter(164,10)+'</span><strong>K.O. ×'+ko+'</strong></div>';
+ const score=id>=120?qScore():'<div class="phVitals">'+phPortrait(54)+'<span>'+press[0]+' Allies &nbsp; / &nbsp; '+press[1]+' Foes'+phMeter(164,10)+'</span><strong>K.O. ×'+ko+'</strong></div>';
  let pageHTML='';
  if(page==='chat'){
   pageHTML='<div class="phMessages" tabindex="0" aria-label="Team messages">'+ph.thread.map(m=>{
@@ -234,6 +234,7 @@ function phNavigate(screen){
 function phoneMounted(){
  phCancel();
  if(id===100)wireStack();
+ if(id>=120&&ph.screen==="duo"&&ph.mode==="open")duoMounted();
  const thread=hud.querySelector('.phMessages');
  if(thread){
   const focus=ph.jump&&[...thread.children].find((node,i)=>ph.thread[i]===ph.jump);
@@ -314,13 +315,14 @@ function phFocusNext(op,button){
   const same=before===ph.screen&&op!=='open'&&op!=='power'&&op!=='lock';
   const candidates=same?[...hud.querySelectorAll('[data-do]')].filter(b=>b.dataset.do===cmd):[];
   const match=candidates.find(b=>b.title===button?.title)||candidates[0];
-  const target=match||hud.querySelector('.phWake,.phMini,.phPin,.phPlace,.phOrder,.phCount button,.phHome button,.phMessages,.phSettings input')||hud.querySelector('.phHeading button');
+  const target=match||hud.querySelector('.phWake,.phMini,.phPin,.phPlace,.phOrder,.phCount button,.phHome button,.qdPage button,.phMessages,.phSettings input')||hud.querySelector('.phHeading button');
   if(target){target.focus({preventScroll:true});if(target.closest('.phValley'))target.scrollIntoView({block:'nearest'})}
  });
 }
 function phoneDispatch(button,event){
  const lab=button.dataset.lab;
  if(ph.mode==='off'&&lab&&lab!=='ally')return true;
+ if(id>=120&&['ko','ramp','death'].includes(lab)){qProgress(lab);return true}
  if(lab==='pressure'){pressure=step(pressure,1,phPressures().length);refresh();return true}
  if(lab==='ally'||lab==='ko'||lab==='team'||lab==='flip'||lab==='flag'){
   if(lab==='ally'){phRecord(true);return true}
@@ -334,7 +336,8 @@ function phoneDispatch(button,event){
  if(op==='power'&&button.dataset.cancelled&&event.detail)return true;
  if(event.detail===0)phFocusNext(op,button);
  let note='';
- if(op==='fn')phHandlers[j]?.(event);
+ if(id>=120&&['duo','wuber','camera'].includes(op))phNavigate(op);
+ else if(op==='fn')phHandlers[j]?.(event);
  else if(op==='mute'&&id===104){
   if(phVol){phLastLevel=phVol;phVol=0}
   else phVol=phLastLevel;

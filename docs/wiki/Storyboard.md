@@ -88,9 +88,21 @@ For a projection, divide remaining reputation by points per match and round up. 
 
 Reloading restores the sample profiles and clears added matches and simulated queues. [The native report](Queue.md) uses different controls and saves local records.
 
+## Compare Quiet Hours phones
+
+**[Twenty new phones, one familiar home screen](https://lml-studio.github.io/Pingfist/playbook/#121).** The portrait tracks your current streak beside your match total. Try **Next tier**, then **Death**. In Warsong, **Protect** sends one practice call. **Map** only shows the 17 enemy carrier positions when you need them.
+
+[![Quiet Hours studies showing a character card, streak meter, side keys, team messages and tactical dock](../media/alpha/Playbook-V.jpg)](https://lml-studio.github.io/Pingfist/playbook/#121)
+
+Try [Ready Reply](https://lml-studio.github.io/Pingfist/playbook/#132) to answer an ally, [Keepsake](https://lml-studio.github.io/Pingfist/playbook/#137) to make a practice selfie your wallpaper, or [Meet Again](https://lml-studio.github.io/Pingfist/playbook/#140) to invite a saved Duo teammate. Profiles, photos, Wuber and all invitations are simulated. The add-on stays unchanged.
+
+Open **All 140**, then **121 - 140**. Try the four K.O. steps at 3, 5, 10 and 20 in one life. A death keeps the total. The side keys call Heal and Dispel even with the phone docked. There is no nearby meter on these screens.
+
+Open Duo and activate the practice profile. Like Vesper, add a friend and reload. Test one online invitation and an offline contact. The app remembers sample friends and direct messages in this browser. Camera saves clean artwork after its countdown. Pictures disappear on reload unless exported. Use fictional text. No request reaches a player, camera or game client.
+
 ## Try an everyday phone
 
-Open [Volume IV](https://lml-studio.github.io/Pingfist/playbook/#101) or choose **All 120**, then **101 - 120**. The upper left switch calls for a heal. The lower one requests a dispel. Both work from Home, an app or the dock. Test each with the phone locked and check that the two newest calls appear without waking it.
+Open [Volume IV](https://lml-studio.github.io/Pingfist/playbook/#101) or choose **All 140**, then **101 - 120**. The upper left switch calls for a heal. The lower one requests a dispel. Both work from Home, an app or the dock. Test each with the phone locked and check that the two newest calls appear without waking it.
 
 [![Five Pingfist homes with a widget stack, focus mode, flower clock, grouped notifications and a dot clock](../media/alpha/Playbook-IV.jpg)](https://lml-studio.github.io/Pingfist/playbook/#101)
 
@@ -111,7 +123,7 @@ Try [Afterglow](https://lml-studio.github.io/Pingfist/playbook/#107) with one ha
 
 ## Compare complete HUDs
 
-[Playbook Volume II](https://lml-studio.github.io/Pingfist/playbook/#31) opens with fifty complete layouts. [Volume I](https://lml-studio.github.io/Pingfist/playbook/#01) keeps the original portrait strip. The **All 120** gallery filters to any of the four collections. Save at least two, use **Next pick** to try the same call in each, then **Compare** for a side-by-side view. Your picks stay in this browser when local storage is available.
+[Playbook Volume II](https://lml-studio.github.io/Pingfist/playbook/#31) opens with fifty complete layouts. [Volume I](https://lml-studio.github.io/Pingfist/playbook/#01) keeps the original portrait strip. The **All 140** gallery filters to any of the five collections. Save at least two, use **Next pick** to try the same call in each, then **Compare** for a side-by-side view. Your picks stay in this browser when local storage is available.
 
 1. Try [Glasswing](https://lml-studio.github.io/Pingfist/playbook/#43) on Darkspear. Read the location on each wing before trying Help. Press **Flip control** to change the selected location.
 2. In [The Night Watch](https://lml-studio.github.io/Pingfist/playbook/#39), choose Tower and use **Pressure** to try four groups. The bell suggests a call. The nearby counts always refer to the player.
