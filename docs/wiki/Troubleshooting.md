@@ -1,5 +1,7 @@
 # Troubleshooting
 
+> **Forever alpha.12** · If you see a phone, you are using the browser preview. If you see a compact in-game map, follow this alpha guide. No new install is required to review the phone. [Phone guide](Storyboard.md)
+
 | Symptom | First check |
 | --- | --- |
 | Missing from Esc → AddOns | Close the client. Confirm the manifest sits one folder below AddOns and restart Forever. [Installation](Installation.md) |

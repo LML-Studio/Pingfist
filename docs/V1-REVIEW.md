@@ -1,6 +1,15 @@
 # Pingfist V1 verification register
 
-**Forever alpha.12** · [Live issue list](https://github.com/LML-Studio/Pingfist/issues?q=is%3Aissue%20is%3Aopen) · [In-game checklist](PLAYTEST.md) · [Run tests](qa.md) · [Storyboard](../storyboard/README.md)
+**Forever alpha.12** · [Live issue list](https://github.com/LML-Studio/Pingfist/issues?q=is%3Aissue%20is%3Aopen) · [In-game checklist](PLAYTEST.md) · [Run tests](qa.md) · [Storyboard builds](../storyboard/README.md)
+
+This register tracks the **native map build**. The [phone prototype](https://lml-studio.github.io/Pingfist/phone/) and the [140 archived studies](PLAYBOOK.md) use simulated data. Record phone feedback against the [current decisions](https://lml-studio.github.io/Pingfist/phone/#direction). Keep the original test evidence when a design changes.
+
+- The phone uses exact incoming counts and skips the reinforcement step. The checks for range buttons and Shift below describe alpha.12.
+- Warsong Protect has no location. Only the enemy position needs one. Heading and direct targeting stay outside the phone flow.
+- Nearby pressure is absent from the phone. The range checks below apply to the native map.
+- Match and Contacts use sample rosters. A saved match, a pending practice invitation and a real joined group need distinct evidence.
+
+[Phone migration](https://github.com/LML-Studio/Pingfist/issues/53) adds one cross-cutting review for the work that moves into Forever. The [issue audit](PHONE.md#regression-and-issue-audit) records the scope of all eight existing reviews.
 
 The original 35 reports included 13 defects. Eight fixes from earlier builds have been replayed. Five more were fixed in alpha.7. The other reports cover feature work, reviews, evidence and a protected-action decision. This register preserves all 35 links. A closed implementation report means that its reproducer passed in the stated environment. The field check stays with its linked owner.
 
@@ -15,10 +24,10 @@ The original 35 reports included 13 defects. Eight fixes from earlier builds hav
 | [#40](https://github.com/LML-Studio/Pingfist/issues/40) Performance and release | [#19](https://github.com/LML-Studio/Pingfist/issues/19), [#27](https://github.com/LML-Studio/Pingfist/issues/27), [#37](https://github.com/LML-Studio/Pingfist/issues/37), [#38](https://github.com/LML-Studio/Pingfist/issues/38) | Check personal credit, portrait speech, per-match totals, animation cost, audio, rights and recovery. See [private reaction checks](PLAYTEST.md). |
 | [#43](https://github.com/LML-Studio/Pingfist/issues/43) Languages | Separate decision | Qualify seven interface languages, native fonts and localized battleground signals |
 
-## What a player can try now
+## What to try in Forever alpha.12
 
 [![Alterac list of 21 selectable sites](media/alpha/Index.png)](wiki/Battlegrounds.md)
-**Current Darkspear checks** · [Objectives and flag](wiki/Battlegrounds.md), [live credit](wiki/Arcade-and-Layout.md), [range](wiki/Nearby-Pressure.md) and [ring seam](PLAYTEST.md) remain under their existing field reviews. The [140 concepts](PLAYBOOK.md) are a design comparison.
+**Current Darkspear checks** · [Objectives and flag](wiki/Battlegrounds.md), [live credit](wiki/Arcade-and-Layout.md), [range](wiki/Nearby-Pressure.md) and [ring seam](PLAYTEST.md) remain under their existing field reviews. Use the [phone guide](PHONE.md) for the separate browser exercise.
 
 [![Per-site Darkspear pickup notes](media/alpha/Pickups.png)](wiki/Battlegrounds.md)
 
@@ -62,13 +71,13 @@ The tests below use simulated events and memory-only chat sinks. Evidence for la
 
 - **Targeting** · [#30](https://github.com/LML-Studio/Pingfist/issues/30) remains separate from calling. Pingfist keeps no player name from a flag line. Neither action binds a guessed unit or queues a protected operation. Verify legitimate identity through transfers, namesakes and combat on each faction, or review a documented alternative with the owner.
 - **Language** · [#43](https://github.com/LML-Studio/Pingfist/issues/43) covers real fonts, translated calls, queue names and native event text. A proxy typeface or a manual interface selection does not prove a localized combat event.
-- **Observations** · Return times are voluntary notes with player-entered seconds. Unknown stays unknown on expiry. A projection models a steady observed pace only. Real pickup signals, widget identities and localized names need field evidence.
+- **Observations** · Manual return notes use player-entered seconds. Alpha.12 also estimates personal pickups. Expiry does not prove a respawn. A projection models a steady observed pace only. Real pickup signals, widget identities and localized names need field evidence.
 - **Audio and visuals** · Softer copies are separately rendered effects. The personal K.O. remains local at full level. The letters move together with an ink echo. Impacts and glints react to events. Check these choices in motion before signing off.
 - **Publication** · [Run the repository-wide check](roadmap.md). Review every remaining issue and every new defect, including issues outside the milestone. No candidate while any issue is open. Closing a report does not approve packaging or distribution.
 
 ## Alpha.11 field checks
 
-[Queue and results review #5](https://github.com/LML-Studio/Pingfist/issues/5) remains open. Compare all four character totals, objective counters, rank, cap and actual rewards with Forever. Confirm that a match updates once, the session survives a UI reload and a normal login resets only the session. The [field checklist](PLAYTEST.md) separates these checks from the [character](../tests/alpha/character.lua), [rank](../tests/alpha/rank.lua) and [ledger](../tests/alpha/ledger.lua) simulations.
+See [queue and results review #5](https://github.com/LML-Studio/Pingfist/issues/5) for status. Compare all four character totals, objective counters, rank, cap and actual rewards with Forever. Confirm that a match updates once, the session survives a UI reload and a normal login resets only the session. The [field checklist](PLAYTEST.md) separates these checks from the [character](../tests/alpha/character.lua), [rank](../tests/alpha/rank.lua) and [ledger](../tests/alpha/ledger.lua) simulations.
 
 ## Alpha.10 field checks
 

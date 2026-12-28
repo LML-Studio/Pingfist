@@ -1,5 +1,13 @@
 # Pingfist history
 
+## Phone studio · Browser only
+
+- Open [the new phone](docs/PHONE.md) by default. Preserve the original map links and all 140 studies under Archive.
+- Start with an action in Call or a place in Map. Search, zoom or visit an illustrated scene. The last choice posts to the practice thread.
+- Dismiss notifications with a swipe. Track K.O.s across lives and personal pickup estimates separately.
+- Explore Match and Contacts with fictional players, four short replies and a separate invitation. Try themes, camera practice and six possible names.
+- Keep Forever alpha.12, its settings, distribution and repository name intact.
+
 ## Playbook Volume II · Browser only
 
 - Add fifty complete heads-up displays. Compare all eighty studies on four simulated battlegrounds and cycle saved choices at game size.

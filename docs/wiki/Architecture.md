@@ -45,9 +45,11 @@ The diagram describes the decision boundaries. A request can still be rejected b
 
 ## Browser architecture
 
+[The phone](https://github.com/LML-Studio/Pingfist/tree/main/storyboard/phone) uses a dedicated shell. The atlas returns a location to the same call flow used by the action list. The social module owns both Match and Contacts. Theme, name and template storage are separate from the archived studies. [Build details](https://github.com/LML-Studio/Pingfist/blob/main/storyboard/README.md).
+
 The [storyboard source](https://github.com/LML-Studio/Pingfist/tree/main/storyboard) builds a browser preview. The interaction rules are executable design examples. Every observation is simulated. No part of the preview reads a WoW client or writes to its chat.
 
-## Where to look
+## Original map architecture
 
 | Module in `storyboard/src` | Responsibility |
 | --- | --- |

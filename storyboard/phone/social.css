@@ -1,0 +1,121 @@
+/* The phone supplies its own navigation bar and light/dark palette. */
+.social{position:relative;isolation:isolate;overflow:hidden;width:100%;height:533px;padding:4px 15px 5px;display:flex;flex-direction:column;gap:0;color:var(--ink);background:var(--paper);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:16px;line-height:1.22;font-weight:500;letter-spacing:-.2px;text-align:left;--soPink:#dc235b;--soTint:color-mix(in srgb,var(--ink) 6%,var(--paper));--soEdge:color-mix(in srgb,var(--ink) 13%,transparent);--soBare:color-mix(in srgb,var(--ink) 80%,var(--paper));--soBlue:color-mix(in srgb,#247ce3 80%,var(--ink));--glow:color-mix(in srgb,#ff7396 12%,transparent)}
+.social,.social *{box-sizing:border-box}
+.social p,.social h2,.social small,.social button,.social input{margin:0;padding:0;color:inherit;font:inherit;line-height:inherit;letter-spacing:inherit;text-align:inherit}
+.social button,.social input{position:relative;min-width:0;width:auto;height:auto;border:none;display:flex;align-items:center;justify-content:center;gap:7px;border-radius:0;appearance:none;box-shadow:none;text-shadow:none;background:transparent;text-transform:none}
+.social button{cursor:pointer;font-weight:610;touch-action:manipulation}
+.social button:focus-visible,.social input:focus-visible{outline:3px solid var(--soBlue);outline-offset:-2px}
+.social button:hover{filter:brightness(.95)}
+.social button:active{opacity:.75}
+.social svg{display:block;flex:none}
+.social small{color:var(--muted);font-size:13px;font-weight:530;line-height:1.25}
+.social h2{font-size:27px;letter-spacing:-.9px;font-weight:740;line-height:1.16}
+.social strong{font-weight:675}
+.social .soTabs{display:flex;height:38px;flex-shrink:0;background:var(--soTint);border-radius:12px;padding:3px}
+.social .soTabs button{flex:1;position:relative;border-radius:9px}
+.social .soSeg{height:100%;width:100%;display:grid;place-items:center;border-radius:9px;font-size:14px;font-weight:570;letter-spacing:-.25px}
+.social .soSeg.selected{font-weight:680;box-shadow:0 1px 3px #0002,0 2px 8px #0000000c;background:color-mix(in srgb,var(--panel) 96%,var(--ink));outline:1px solid var(--soEdge)}
+.social .soSub{height:36px;display:flex;justify-content:space-between;align-items:center;padding:0 5px;flex-shrink:0;font-size:13px;color:var(--soBare)}
+.social .soSub span,.social .soOnline,.social .soDetails small{display:flex;gap:5px;align-items:center}
+.social .soBody{position:relative;display:flex;flex-direction:column;flex:1;min-height:0}
+.social .soFace{display:inline-block;position:relative;isolation:isolate;width:58px;height:58px;border-radius:50%;overflow:hidden;background:radial-gradient(ellipse at 85% 6%,#fff6,transparent 70%),var(--tint);flex:none}
+.social .soPortrait,.social .soFace>svg{display:block;width:100%;height:100%;background-size:200% 200%;background-repeat:no-repeat;filter:drop-shadow(0 1px 1px #50234330)}
+.social .soPortrait{background-image:url(../art/roster.png);transform:scaleX(-1);filter:hue-rotate(24deg)}
+.social .soFace:is([data-art="4"],[data-art="5"],[data-art="6"],[data-art="7"]) .soPortrait{background-image:url(../art/fighters.png)}
+.social .soSelf .soPortrait{filter:none;transform:none}
+.social .soMain,.social .soSoft,.social .soLink{width:100%;height:49px;flex-shrink:0;border-radius:25px;font-size:17px;font-weight:650}
+.social .soMain{background:linear-gradient(112deg,#ee3760,#c22277);box-shadow:0 6px 12px #e72b5a16;color:white}
+.social .soSoft{background:var(--soTint)}
+.social .soLink{color:color-mix(in srgb,#fe437a 73%,var(--ink));height:40px;font-size:16px}
+.social .soInfo{flex-shrink:0;text-align:center;color:var(--muted);font-size:13px;line-height:1.2;width:100%;min-height:24px;display:grid;place-items:center}
+.social .soWelcome,.social .soProfile,.social .soEnd{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;padding:0 8px}
+.social .soWelcome>p,.social .soEnd>p,.social .soProfile>p{font-size:16px;font-weight:460;line-height:1.31;color:var(--soBare);max-width:340px}
+.social .soTriplet{position:relative;display:flex;height:122px;align-items:center;justify-content:center;width:100%;background:radial-gradient(ellipse at center,#fe3b6461 0,var(--glow) 38%,transparent 70%)}
+.social .soTriplet .soFace{aspect-ratio:1;border:3px solid var(--paper);width:86px;height:86px;box-shadow:0 8px 14px #60283920;transform:rotate(-12deg)}
+.social .soTriplet .soFace:nth-child(2){z-index:2;width:114px;height:114px;margin:0 -14px;transform:translateY(-2px)}
+.social .soTriplet .soFace:last-child{transform:rotate(12deg)}
+.social .soIdentity{display:flex;align-items:center;gap:13px;padding:10px 15px;border-radius:20px;width:100%;text-align:left;background:var(--panel);margin:6px 0;box-shadow:0 2px 15px #00000008}
+.social .soIdentity small,.social .soIdentity strong{display:block}
+.social .soIdentity small{margin-top:2px;font-size:14px}
+.social .soIdentity .soSelf{width:47px;height:47px}
+.social .soProfile .soFace{width:89px;height:89px;border:3px solid var(--panel);box-shadow:0 4px 10px #0001}
+.social .soProfile>p{margin-top:-5px;font-size:14px}
+.social .soProfile label{width:100%;text-align:left;font-size:16px;font-weight:625;margin-top:8px}
+.social input{justify-content:start;text-align:left;background:var(--panel);width:100%;padding:0 13px;border:1px solid var(--soEdge);height:44px;font-size:16px;font-weight:480;border-radius:15px;user-select:text}
+.social input::placeholder{color:var(--muted)}
+.social label input{margin-top:7px}
+.social .soProfile>small{max-width:302px;margin-top:6px}
+.social .soFilters{display:flex;align-items:center;gap:6px;padding:0 0 7px;height:42px;flex-shrink:0}
+.social .soFilters button,.social .soFilter,.social .soSave,.social .soCancel{height:34px;border-radius:18px;background:var(--soTint);padding:0 13px;font-size:14px}
+.social .soFilters small{margin-left:auto;padding-right:5px}
+.social .chosen,.social .soFilters .chosen{color:color-mix(in srgb,#f13871 56%,var(--ink));background:var(--glow)}
+.social .chosen svg{fill:currentColor}
+.social .swipeCard{position:relative;flex:1;isolation:isolate;overflow:hidden;touch-action:pan-y;user-select:none;cursor:grab;border-radius:27px;color:#fff;background:radial-gradient(at 75% 0%,#ffedc5ae,transparent 68%),var(--tint);box-shadow:0 2px 7px #13092110;transition:transform .14s ease-out}
+.social .swipeCard.dragging{cursor:grabbing;transition:none}
+.social .swipeCard:before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 35deg at 63% 49%,#fff2 0 1deg,transparent 2deg 16deg,#fff1 21deg 23deg,transparent 23deg 45deg)}
+.social .swipeCard>.soFace{display:block;height:269px;width:269px;margin:-13px auto 0;background:transparent;border-radius:0;filter:drop-shadow(0 9px 24px #1c13384d)}
+.social .swipeCard .soFace>svg{padding:8px 25px 30px}
+.social .soDetails{position:absolute;inset:auto 0 0;padding:47px 21px 16px;background:linear-gradient(transparent,#110d20df 30%,#100b19f7)}
+.social .soDetails>div{display:flex;align-items:center;gap:14px}
+.social .soDetails strong{font-weight:730;font-size:30px;letter-spacing:-.8px}
+.social .soDetails b{font-weight:590;font-size:16px;color:#ffdfa2}
+.social .soDetails p{min-height:39px;font-weight:500;margin:7px 0 5px;line-height:1.2}
+.social .soDetails small{color:#e1d9f1;font-size:14px}
+.social .soOnline{font-size:13px;letter-spacing:0;font-weight:590}
+.social .soOnline:before{content:"";width:8px;height:8px;background:#11ce80;border-radius:10px;box-shadow:0 0 0 1px #075e3020}
+.social .soAway:before{background:#a3aab0}
+.social .soDetails .soOnline,.social .soDetails .soOnline:before{color:#7bffd1}
+.social .soDetails .soOnline:before{background:currentColor}
+.social .soStamp{position:absolute;left:15px;top:15px;border-radius:21px;background:#170f24e0;font-size:18px;font-weight:700;padding:8px 16px}
+.social .soSwipe{display:flex;gap:11px;margin:10px 0 4px}
+.social .soSwipe button:first-child{flex:1}
+.social .soSwipe .soMain{flex:1.4}
+.social .soSwipe svg{stroke-width:2.15}
+.social .soSwipe .soMain svg,.social .soSuccess svg{fill:currentColor}
+.social .soEnd>svg{color:var(--soPink);width:56px;height:56px}
+.social .soEnd p{margin-bottom:14px}
+.social .soList,.social .soTalk{display:flex;flex-direction:column;flex:1;min-height:0;gap:6px}
+.social .soTools{display:flex;align-items:center;gap:8px;padding:0 0 4px}
+.social .soTools label{flex:1;position:relative;min-width:0}
+.social .soTools svg{color:var(--muted)}
+.social .soTools label svg{position:absolute;left:12px;top:11px;z-index:1;pointer-events:none}
+.social .soTools input{margin:0;padding:0 12px 0 37px;height:41px}
+.social .soTools .soFilter{height:39px;border-radius:14px}
+.social .soRows{overflow:auto;flex:1;border-radius:21px;background:var(--panel);padding:0 10px;overscroll-behavior:contain;scrollbar-width:thin}
+.social .soEmpty{padding:25px 16px;font-size:16px;color:var(--muted);text-align:center}
+.social .soRow{display:flex;justify-content:space-between;align-items:center;gap:4px;height:84px}
+.social .soRow+.soRow{border-top:1px solid var(--soEdge)}
+.social .soOpen{flex:1;justify-content:flex-start;min-width:0;border-radius:14px;height:100%}
+.social .soPerson,.social .soPartner{display:flex;align-items:center;gap:10px;text-align:left}
+.social .soPerson .soFace{width:48px;height:48px;flex:none}
+.social .soNames strong,.social .soPartner strong{display:flex;align-items:center;gap:5px;font-size:17px;line-height:1.23}
+.social .soNames strong svg{color:#e7a52e;fill:currentColor}
+.social .soNames small,.social .soPartner small{display:block;line-height:1.28;margin-top:2px}
+.social .soInvite,.social .soReason{display:grid;place-items:center;height:36px;padding:0 13px;border-radius:20px;font-size:14px;font-weight:640;flex-shrink:0}
+.social .soInvite{color:color-mix(in srgb,#247ce3 62%,var(--ink));background:color-mix(in srgb,#3489ff 13%,var(--paper))}
+.social .soReason{background:var(--soTint);font-size:13px;color:var(--soBare)}
+.social .pending{color:color-mix(in srgb,#16bf97 59%,var(--ink));background:color-mix(in srgb,#10cb80 15%,var(--paper))}
+.social .soCancel{background:transparent;color:var(--soPink)}
+.social .soPartner{height:60px;padding:0 5px;flex-shrink:0}
+.social .soPartner .soBack{border-radius:23px;width:36px;height:42px;background:var(--soTint)}
+.social .soPartner .soOnline{margin-left:auto}
+.social .soPartner .soFace{width:46px;height:46px}
+.social .soPartner small{font-size:13px}
+.social .soMini{display:flex;justify-content:center;gap:8px;align-items:center;min-height:37px}
+.social .soMini .soSave{height:36px}
+.social .soTalk .soPresets{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.social .soPresets .soPhrase{height:48px;font-size:14px;line-height:1.06;padding:4px 9px;text-align:center;border-radius:17px;font-weight:580;background:color-mix(in srgb,var(--accent) 12%,var(--panel));color:var(--ink)}
+.social .soSuccess{display:flex;justify-content:center;align-items:center;gap:9px;min-height:54px;color:color-mix(in srgb,#f23b76 80%,var(--ink));background:radial-gradient(ellipse at center,var(--glow),transparent 72%)}
+.social .soSuccess h2{font-size:28px}
+.social .soMatchLine{text-align:center;font-size:14px;color:var(--soBare);padding:4px 0 12px}
+.social .soHistory{padding:6px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;flex:1;min-height:0;border-top:1px solid var(--soEdge)}
+.social .soHistory p{max-width:80%;width:fit-content;overflow-wrap:anywhere;text-align:left;padding:7px 12px;font-size:15px;line-height:1.25;border-radius:17px 17px 17px 5px;background:var(--soTint);margin:3px 0}
+.social .soHistory .soSent{margin-left:auto;background:#1272d6;color:white;border-radius:17px 17px 5px 17px}
+.social .soCompose{display:flex;gap:7px}
+.social .soCompose .soSend{width:44px;height:44px;flex-shrink:0;border-radius:24px;background:var(--soBlue);color:white}
+.social .soTalk .soLink{height:38px}
+@media(prefers-reduced-motion:no-preference){
+ .social .soSuccess svg{animation:soBeat .42s ease}
+ @keyframes soBeat{from{transform:scale(.55)}60%{transform:scale(1.18)}}
+}
+@media(prefers-reduced-motion:reduce){.social .swipeCard{transition:none}}

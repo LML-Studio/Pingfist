@@ -465,7 +465,7 @@ function refresh(){
 function advancePage(n,write=true){
  studyState={};id=(n+ideas.length)%ideas.length;
  phoneSwitch();
- $('.brand small').textContent='PLAYBOOK   /   VOL. '+(id<30?'01':id<80?'02':id<100?'03':id<120?'04':'05');
+ $('.brand small').textContent='ARCHIVE   /   VOL. '+(id<30?'01':id<80?'02':id<100?'03':id<120?'04':'05');
  const [t,k,p,d,w]=ideas[id];
  search='';combo=0;extra=0;foldRow=false;resultsPage=0;drawer=false;firstAction='';
  $('footer small').textContent=id===3?'← →   Flip   •   ☆   Save':'← →   Flip   •   S   Save';

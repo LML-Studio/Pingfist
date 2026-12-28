@@ -1,6 +1,6 @@
 # Get started on WoW Forever
 
-**Just exploring?** [Try Arathi in a browser](https://lml-studio.github.io/Pingfist/#AB). The interactive preview uses sample data and cannot send chat. For client testing, use the source alpha below.
+**Just exploring?** [Try the phone in a browser](https://lml-studio.github.io/Pingfist/phone/). The interactive preview uses sample data and cannot send chat. For client testing, use the source alpha below.
 
 ## Make a clean test copy
 

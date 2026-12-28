@@ -1,5 +1,7 @@
 # Pingfist for Forever · 0.1.0-alpha.12
 
+This guide covers the compact Lua alpha. The [interactive phone](PHONE.md) runs independently in a browser and has no effect on installed files.
+
 Test target on Forever 1.60.1.71619, Interface 16001. The [browser storyboard](../storyboard/README.md) remains a simulation. The game build can request real chat messages on deliberate clicks. No chat action occurs on login, opening a panel, joining a queue, entering a battleground or scoring a K.O.
 
 ## New controls

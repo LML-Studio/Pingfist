@@ -1,0 +1,96 @@
+/* Team calls. Each screen, including Alterac, fits a 400 by 533 phone panel. */
+.dialApp{
+ --dcRule:color-mix(in srgb,var(--ink) 10%,transparent);
+ --dcGlass:color-mix(in srgb,var(--panel) 94%,var(--accent));
+ display:flex;flex-direction:column;width:100%;height:533px;padding:0 14px 9px;
+ color:var(--ink);background:radial-gradient(ellipse 91% 50% at 0 -30%,color-mix(in srgb,var(--accent) 14%,transparent),transparent),var(--paper);
+ font:500 16px/1.2 "Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+ letter-spacing:-.28px;isolation:isolate;
+}
+.dialApp button{
+ position:relative;display:flex;justify-content:center;align-items:center;text-align:center;
+ min-width:0;min-height:0;cursor:pointer;appearance:none;color:inherit;letter-spacing:inherit;
+ background:var(--panel);font:inherit;padding:0;margin:0;border:0;text-transform:none;
+ touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+.dialApp svg{display:block;flex:none}
+.dialApp .dcNav{display:grid;grid-template-columns:80px minmax(0,1fr) 80px;align-items:center;height:38px;flex:none}
+.dialApp .dcNav>span{text-align:center;font-size:15px;font-weight:650;letter-spacing:-.3px}
+.dialApp .dcNav button{height:36px;color:var(--accent);background:transparent;font-weight:600;border-radius:15px}
+.dialApp .dcNav [data-back]{justify-content:start;gap:1px}
+.dialApp .dcNav [data-cancel]{justify-content:end;padding-right:5px}
+.dialApp .dcIntro{height:69px;padding:5px 5px 0;flex:none}
+.dialApp .dcIntro h2{margin:0;padding:0;font:700 26px/1.32 "Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;color:inherit;letter-spacing:-.95px;text-transform:none}
+.dialApp .dcIntro>div{display:flex;align-items:center;gap:6px;margin-top:1px;font-size:15px;color:var(--muted)}
+.dialApp .dcMark{
+ display:inline-grid;place-items:center;background:var(--dcColor);color:white;font-size:13px;font-weight:750;
+ border-radius:50%;width:22px;height:22px;flex:none;
+}
+.dialApp .dcA{--dcColor:#166ae0}
+.dialApp .dcH{--dcColor:#cc2a4b}
+.dialApp .dcC{--dcColor:#9440be}
+.dialApp .dcN{--dcColor:#6c7185}
+.dialApp .dcIntro .dcMark{width:18px;height:18px;font-size:12px}
+.dialApp .dcCards,.dialApp .dcSites,.dialApp .dcKeys{
+ min-height:0;flex:1;display:grid;grid-auto-rows:minmax(0,1fr);gap:7px;
+}
+.dialApp .dcAction,.dialApp .dcSites button,.dialApp .dcKeys button{
+ box-shadow:0 1px 4px #0917340a,inset 0 0 0 1px var(--dcRule);
+ border-radius:19px;
+}
+.dialApp .dcAction{
+ justify-content:flex-start;text-align:left;gap:13px;padding:0 15px 0 12px;
+}
+.dialApp .dcCards.dcN1{grid-template-rows:98px}
+.dialApp .dcCards.dcN2{grid-template-rows:119px 119px;gap:12px}
+.dialApp .dcCards.dcN3{grid-template-rows:repeat(3,103px);gap:10px}
+.dialApp .dcIcon{
+ display:grid;place-items:center;flex:none;color:white;width:46px;height:46px;border-radius:15px;
+ background:linear-gradient(155deg,color-mix(in srgb,var(--dcTone) 64%,white),var(--dcTone) 80%);
+ box-shadow:0 2px 6px color-mix(in srgb,var(--dcTone) 24%,transparent),inset 0 1px 2px #fffd;
+}
+.dialApp [data-action="INC"]{--dcTone:#f07112}
+.dialApp [data-action="Help"]{--dcTone:#e12074}
+.dialApp :is([data-action="Attack"],[data-action="efc"]){--dcTone:#e23038}
+.dialApp :is([data-action="Cap Now"],[data-action="Clear"]){--dcTone:#119764}
+.dialApp :is([data-action="Hold"],[data-action="Take Mid"]){--dcTone:#7946d6}
+.dialApp :is([data-action="protect"],[data-action="Defend"]){--dcTone:#1767ec}
+.dialApp .dcText{text-align:left;min-width:0;flex:1}
+.dialApp .dcText b{display:block;font-size:19px;letter-spacing:-.45px;font-weight:650}
+.dialApp .dcText small{display:block;color:var(--muted);font-size:15px;margin-top:3px}
+.dialApp .dcStep{display:grid;place-items:center;width:33px;height:33px;border-radius:50%;background:var(--dcGlass);color:var(--muted)}
+.dialApp .dcStep.dcSend{background:color-mix(in srgb,var(--dcTone) 12%,var(--panel));color:color-mix(in srgb,var(--dcTone) 86%,var(--ink))}
+.dialApp :is(.dcN1,.dcN2,.dcN3) .dcAction{
+ background:linear-gradient(108deg,color-mix(in srgb,var(--dcTone) 13%,var(--panel)),var(--panel) 73%);
+ padding-left:16px;gap:16px;border-radius:25px;
+}
+.dialApp :is(.dcN1,.dcN2,.dcN3) .dcIcon{width:56px;height:56px;border-radius:18px}
+.dialApp :is(.dcN1,.dcN2,.dcN3) .dcIcon svg{width:32px;height:32px}
+.dialApp :is(.dcN1,.dcN2,.dcN3) .dcText b{font-size:22px;letter-spacing:-.55px}
+.dialApp .dcN6 .dcIcon{width:41px;height:41px;border-radius:13px}
+.dialApp .dcN6 .dcText b{font-size:18px}
+.dialApp .dcN6 .dcText small{margin-top:1px}
+
+/* Quick location lists keep the faction glyph and the full location name. */
+.dialApp .dcBases{grid-auto-rows:minmax(0,80px)}
+.dialApp .dcBases button{justify-content:flex-start;padding:0 12px;gap:10px}
+.dialApp .dcBases b{font-size:18px;letter-spacing:-.5px;font-weight:650}
+.dialApp .dcBases small{margin-left:auto;color:var(--muted);font-size:14px}
+.dialApp .dcBases svg{color:var(--muted)}
+.dialApp .dcGulch{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 6px}
+.dialApp .dcGulch button{justify-content:flex-start;gap:9px;padding:0 12px;border-radius:14px}
+.dialApp .dcGulch [data-location="5"]{grid-column:1/-1;justify-content:center;font-weight:650;color:var(--accent);background:var(--dcGlass)}
+.dialApp .dcValley{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.dialApp .dcValley button{border-radius:12px;padding:0 3px 0 7px;line-height:1.08;font-size:15px;letter-spacing:-.3px;font-weight:600;text-wrap:balance}
+.dialApp .dcStrip{position:absolute;left:2px;top:11px;bottom:11px;width:4px;border-radius:3px;background:var(--dcColor)}
+.dialApp .dcKeys{grid-template-columns:repeat(3,1fr);padding:0 12px;gap:10px 13px}
+.dialApp .dcKeys button{font-size:31px;font-variant-numeric:tabular-nums;font-weight:500;letter-spacing:-.8px;border-radius:40px}
+.dialApp .dcRaid{grid-template-columns:repeat(5,1fr);padding:0;gap:6px}
+.dialApp .dcRaid button{font-size:21px;letter-spacing:-.45px}
+@media (hover:hover){
+ .dialApp button:hover{background:color-mix(in srgb,var(--accent) 13%,var(--panel))}
+ .dialApp :is(.dcN1,.dcN2,.dcN3) .dcAction:hover{background:color-mix(in srgb,var(--dcTone) 19%,var(--panel))}
+ .dialApp .dcGulch [data-location="5"]:hover{background:color-mix(in srgb,var(--accent) 18%,var(--panel))}
+}
+.dialApp button:focus-visible{outline:3px solid var(--accent);outline-offset:-3px;z-index:2}
+.dialApp button:active{filter:brightness(.85)}

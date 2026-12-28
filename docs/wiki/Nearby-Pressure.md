@@ -1,5 +1,7 @@
 # Nearby pressure
 
+> **Forever alpha.12** · Nearby and range telemetry are retired from the phone design. The following readings apply only to the compact alpha. [Phone guide](Storyboard.md)
+
 **Selecting Stables while you defend Farm keeps the reading at Farm.** The map picks the subject of your message. Your character determines which contacts can be observed.
 
 ![Three simulated readings showing disabled plates, separate counts, then a shared range](../media/alpha/Pressure.png)

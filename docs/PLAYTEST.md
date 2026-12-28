@@ -1,5 +1,7 @@
 # Pingfist V1 playtest card
 
+This card tests **Forever alpha.12**. Use the [phone rehearsal](PHONE.md) and [migration review](https://github.com/LML-Studio/Pingfist/issues/53) separately. The old pressure and two-number actions below describe the current compact client.
+
 **Forever only. Start in a safe spot.** Tick a line in your own test notes after seeing the expected result on the identified build. Use **blocked** if the signal, a second player, an account, or the implementation is missing. The [live queue of issues](https://github.com/LML-Studio/Pingfist/issues?q=is%3Aopen%20is%3Aissue) takes precedence over this checklist. A check in a browser or a green build cannot replace a player observation.
 
 **Alpha.12** · From alpha.11, use `/reload` outside combat. Restart Forever for a new installation. [Find the active review for each original report](V1-REVIEW.md). The links in each drill retain the original reproduction details. File evidence on the active review, or open a new issue for a new failure.

@@ -1,5 +1,7 @@
 # The PvP report
 
+> **Forever alpha.12** · The phone uses sample summaries. Keep these native queue, PvP rank, history and reputation checks for the port. [Phone guide](Storyboard.md)
+
 Use `/pingfist stats` or **View Stats** in `/pingfist config` outside a battleground or invitation. Turn on **Queue stats** to open it when you join a queue. Use `/pingfist stats demo` to try every view without playing a match.
 
 [One ticket](../media/alpha/LobbySolo.png) · [Character totals](../media/alpha/LobbyCharacter.png) · [First visit without data](../media/alpha/LobbyFresh.png) · [Demo entry](../media/alpha/LobbyLog.png) · [Design reference](../media/queues.jpg)

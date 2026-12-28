@@ -1,18 +1,21 @@
-**[PINGFIST · FIELD GUIDE](Home.md)**
+**[Pingfist · PvP Battlegrounds](Home.md)**
 
-**Start here**
-- [Install the alpha](Installation.md)
+**Phone prototype**
+- [Interactive phone](https://lml-studio.github.io/Pingfist/phone/)
+- [Walkthrough](Storyboard.md)
+- [Name review](https://lml-studio.github.io/Pingfist/phone/#names)
+- [Earlier studies](https://lml-studio.github.io/Pingfist/phone/#archive)
+
+**Forever alpha.12**
+- [Installation](Installation.md)
 - [First call](First-Call.md)
 - [Controls and channels](Controls.md)
-
-**In play**
 - [Battleground atlas](Battlegrounds.md)
 - [Nearby pressure](Nearby-Pressure.md)
 - [Queue report](Queue.md)
 - [Layout and K.O.](Arcade-and-Layout.md)
 
 **Workshop**
-- [Browser storyboard](Storyboard.md)
 - [Troubleshooting](Troubleshooting.md)
 - [Validation](Validation.md)
 - [Architecture](Architecture.md)

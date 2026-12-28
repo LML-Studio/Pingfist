@@ -1,41 +1,37 @@
 # Pingfist · Product brief
 
-A solo defender in a pickup team has a few seconds to ask for help. Their teammates should understand the request even if they have never heard of Pingfist. The first design test is **Farm - 12 incoming, send 2!** The second is a carrier moving from a tunnel to the ledge above it.
+[Try the phone](https://lml-studio.github.io/Pingfist/phone/) · [Design decisions](https://lml-studio.github.io/Pingfist/phone/#direction) · [Compare six names](https://lml-studio.github.io/Pingfist/phone/#names) · [Phone guide](PHONE.md)
 
-[Open the four maps](https://lml-studio.github.io/Pingfist/) · [Interactions by map](wiki/Battlegrounds.md) · [Decision history](decisions.md)
+A defender sees three enemies approaching Blacksmith. The goal is one readable team message in a few taps, **INC Blacksmith ×3!**
 
-## Product goals and player decisions
+## Two ways to make the same call
 
-This brief describes the intended experience. The [native alpha guide](LOCAL-ALPHA.md) and [offline findings](qa.md) define current coverage.
+| What the player knows first | Arathi Basin example |
+| --- | --- |
+| The call | **Call → INC → Blacksmith → 3** |
+| The landmark | **Map → Blacksmith → INC → 3** |
 
-**Tell the team what you observed.** Choose a remote objective without moving there. Keep enemy strength independent of reinforcements requested. The receiver needs no extension or secondary protocol. Aim for a message short enough to read while moving.
+The last tap posts one simulated line using the player’s saved wording. **Back** revisits the previous choice and **Cancel** exits without posting. The phone asks for an exact count, skips the reinforcement picker and returns home. The dock keeps Call, Messages, Map and Camera in reach. Heal and Dispel have separate keys on the left edge.
 
-**Make the safe action obvious.** Hover explains, focus reveals keyboard gestures, and a deliberate activation commits. An invalid carrier state or an exhausted message budget blocks the call. A stale count must never attach itself to the next base.
+## What changes by battleground
 
-**Let the terrain do the work.** In the compact view, distinguish the held base, the current destination and an unknown bonus even without color. Date observations. Mark an estimate as conditional. Keep the portrait available for personal actions.
+- **Warsong Gulch** · Protect requests support for our carrier in one tap. Only a report about the enemy carrier needs a location. Use the named list or one of 17 map pins. Report the current position. Leave direction, targeting and offensive plans out of this flow.
+- **Arathi Basin** · Report 1 to 15 incoming at any of five objectives. Help and Clear apply to allied or contested bases. Attack applies to enemy, neutral or contested bases.
+- **Darkspear Islands** · Choose a base or midfield. Take mid is available until your team holds the flag. Possession offers Hold the flag and Cap now instead. Incoming counts run from 1 to 15 at eligible bases.
+- **Alterac Valley** · Search **Places** or use the compact list of 21 landmarks, including commanders. Incoming counts run from 1 to 40.
 
-## Walk through a match
+## Between calls
 
-| Phase | Player decision | Behavior to preserve |
-| --- | --- | --- |
-| Queue | Which map or result do I want to review? | Independent queue tickets, one history filter, separate elapsed time and average. |
-| Preparation | Do we send an opening plan? | Editable faction-aware text, one deliberate action, automatic dismissal at the start. |
-| Fighting | Where is pressure building? | Manual calls, per-site controls and a separate, explicitly nearby pressure estimate. |
-| Recovery | How long until I can call again? | Per-message expiry, remaining time, no deferred retry. |
-| Review | What changed this session? | Dated samples, match count and clear distinctions between personal finishes, honorable kills and deaths. |
+Home shows the two latest undismissed calls. Swipe left to hide a notification and find its text again in Messages. The match K.O. total survives death. Only the streak resets. The bar intensifies at **3, 5, 10 and 20**.
 
-### Tactical vocabulary
+The personal Regen and Berserking timers come from [Green Valley, study 125](https://lml-studio.github.io/Pingfist/playbook/#125). They illustrate estimates for the player’s own pickups. Home drops the portrait, Focus and nearby pressure to give calls and timers more space.
 
-- **Controlled** gives incoming, help and clear. **Contested** adds attack. **Enemy-held** prioritizes attack. A currently unknown state must not be invented.
-- Arathi's fast choices are **1–2**, **3–5**, **5–10** and **10+**. The player chooses which band to announce at shared endpoints. An exact value remains available. Shift temporarily asks for two.
-- Warsong has two independent reports and two separate targeting controls. The same location supports either carrier. A missing target and an absent flag are different conditions.
-- At Darkspear, “Hold” means delay scoring until the team controls midfield. “Cap now” and “Take mid” have visibly different symbols.
-- In Alterac, site selection and timing matter more than a projected score. A commander is distinct from a tower, mine or graveyard.
+**Match** lets players opt in to finding PvP teammates. Mutual interest saves a contact. The player decides whether to message or invite. **Contacts** separates Match from sample Battle.net, WoW and Guild lists. Compare an available player with an offline player and a full group before judging the flow.
 
-### Feedback budget
+## What the preview can prove
 
-Keep the baseline quiet. A tactical request takes priority over a celebration. Turning off effects must leave a legible confirmation. A KO bubble never enters team chat. Heal and Dispel are separate portrait controls with a local **Say** preview. A speech bubble is subject to the recipient's preferences.
+A rehearsal can reveal a confusing tap or an unclear call. Live delivery, access to game data and permission to invite a player need separate tests in Forever.
 
-## Open questions
+The phone uses sample data. Camera captures bundled artwork, Wuber simulates a handoff and Music is a placeholder. The [six working names](https://lml-studio.github.io/Pingfist/phone/#names) change the preview only. Availability remains unverified.
 
-The [queue guide](wiki/Queue.md) explains the numbers. The [validation matrix](validation.md) covers data availability, channel choice, targeting restrictions and the three native entry surfaces. The [initial milestone](roadmap.md) proposes a deliberately small test. Additional features can wait for evidence without delaying the first useful call.
+The [Forever alpha.12 guide](LOCAL-ALPHA.md) covers the Lua add-on, including [map actions](wiki/Battlegrounds.md), [queue reports](wiki/Queue.md), opening plans, pressure and message controls. Check the [offline findings](qa.md) first. Follow the [field protocol](validation.md) for live checks. The [original maps](https://lml-studio.github.io/Pingfist/#AB), [140 archived studies](PLAYBOOK.md) and [decision history](decisions.md) explain earlier choices. The [roadmap](roadmap.md) separates that evidence from the next design review.

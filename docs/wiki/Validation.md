@@ -6,7 +6,11 @@
 
 [Current review register](https://github.com/LML-Studio/Pingfist/blob/main/docs/V1-REVIEW.md) · Attach evidence to the linked open review. A reproduced failure deserves its own report. Global issue count and field evidence remain separate requirements.
 
-## Browser rehearsal
+## Phone rehearsal
+
+[Run both call paths](Storyboard.md). Include a cancellation, a custom template and a group at capacity. Capture only artificial data. Keep [native migration](https://github.com/LML-Studio/Pingfist/issues/53) separate.
+
+## Archived map rehearsal
 
 Start with a fresh [storyboard](https://lml-studio.github.io/Pingfist/#AB). Use both the workspace and corner views. Repeat faction-dependent cases on Alliance and Horde. Keep the browser result separate from a WoW test.
 

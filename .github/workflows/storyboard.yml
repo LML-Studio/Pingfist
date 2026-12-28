@@ -41,18 +41,35 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit
       - run: npm run build && npm run check && npm test
       - run: node storyboard/build.cjs --web && node tests/storyboard.cjs --web
-      - run: node tests/plays.cjs
-      - run: node tests/phones.cjs
-      - run: node tests/handsets.cjs
-      - run: node tests/quiet.cjs
+      - run: node tests/phone-routes.cjs
+      - run: node tests/phone-social.cjs
+      - run: node tests/direction.cjs
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           path: storyboard/dist/web
 
+  archive:
+    name: Preserve the 140 archived studies
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-audit
+      - run: npm run build && node storyboard/build.cjs --web
+      - run: node tests/plays.cjs
+      - run: node tests/phones.cjs
+      - run: node tests/handsets.cjs
+      - run: node tests/quiet.cjs
+
   pages:
     name: Publish the browser preview
-    needs: [verify, native]
+    needs: [verify, native, archive]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10

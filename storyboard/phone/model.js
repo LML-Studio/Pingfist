@@ -1,0 +1,84 @@
+const maps=['Warsong Gulch','Arathi Basin','Darkspear Islands','Alterac Valley'];
+const sites=[
+ ['N Roof','N Tunnel','N Ramp','N GY','N Hut','Midfield','S Hut','S GY','S Ramp','S Tunnel','S Roof','N Flag','N Floor 2','N ToT','S Flag','S Floor 2','S ToT'],
+ ['Stables','Mill','Smith','Mine','Farm'],['Cove','Tower','Camp','Ruins','Midfield'],
+ ['Aid','N Bunker','S Bunker','Irondeep','SP GY','Icewing','SH GY','SH Keep','Snowfall','Iceblood','IB GY','Point','Coldtooth','FW GY','E Tower','W Tower','Hut','Balinda','Galv','Vanndar','Drek']
+];
+const full=[sites[0],['Stables','Lumber Mill','Blacksmith','Mine','Farm'],['Shipwreck Cove','Abandoned Tower','Camp','Ruins','Midfield'],['Stormpike Aid Station','Dun Baldar North Bunker','Dun Baldar South Bunker','Irondeep Mine','Stormpike Graveyard','Icewing Bunker','Stonehearth Graveyard','Stonehearth Bunker','Snowfall Graveyard','Iceblood Tower','Iceblood Graveyard','Tower Point','Coldtooth Mine','Frostwolf Graveyard','East Frostwolf Tower','West Frostwolf Tower','Frostwolf Relief Hut','Balinda','Galvangar','Vanndar',"Drek'Thar"]];
+const phFactions=[['Silverwing Sentinels','The League of Arathor','Theramore Expeditionary Force','Stormpike Guard'],['Warsong Outriders','The Defilers','Darkspear Raiders','Frostwolf Clan']];
+const phBases=[
+ 'North roof','North tunnel','North ramp','North graveyard','North Berserker Hut','Midfield','South Berserker Hut','South graveyard','South ramp','South tunnel','South roof','North flag room','North second floor','North top of tunnel','South flag room','South second floor','South top of tunnel'
+];
+const phDefaults={
+ protect:'Support our flag carrier!',efc:'EFC at {place}!',heal:'Heal me, please!',dispel:'Dispel, please!',
+ INC:'INC {place} ×{count}!','Help':'Help at {place}!','Clear':'{place} clear!',Attack:'Attack {place}!',Defend:'Hold {place}!',
+ 'Take Mid':'Take mid! Secure the next flag!',Hold:'Hold the flag!','Cap Now':'Cap the flag now!'
+};
+full[0]=phBases;
+
+const brands=[
+ ['RallyDial','dial','The phone you reach for to rally the team.','The call gesture is clear. Match needs a mention in the listing.'],
+ ['Flagline','flag','A direct line between flag carriers and their team.','Memorable in Warsong. Less specific to point control.'],
+ ['HonorCall','regalia','A call to play for honor across every battleground.','Recognizable PvP language. Could suggest an honor calculator.'],
+ ['FrontSignal','signal','A live update from the front line.','Works for both maps and chat. Less obviously a phone.'],
+ ['Battletone','tone','A small sound that calls the group together.','Distinct rhythm. Might be mistaken for a sound pack.'],
+ ['HonorWire','wire','The shared channel for messages, friends and groups.','Fits Contacts and Match. Needs a clear PvP subtitle.']
+];
+const el=id=>document.getElementById(id);
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const clean=s=>s.replaceAll(String.fromCharCode(8212),' ').replace(/[\p{Cf}\p{Cc}]/gu,'').trim().slice(0,120);
+const localKey='pingfist.phone.preview.v1';
+let saved={};
+try {saved=JSON.parse(localStorage.getItem(localKey))||{}}catch{}
+const themes=['Twilight','Lagoon','Dusk'];
+let nameIndex=brands.findIndex(([n])=>n===saved.name);
+if(nameIndex<0)nameIndex=0;
+let theme=themes.includes(saved.theme)?saved.theme:themes[0];
+const wording={...phDefaults};
+function valid(key,value){
+ return typeof value==='string'&&value===clean(value)&&/[\p{L}\p{N}\p{S}]/u.test(value)&&
+  ['{place}','{count}'].every(tag=>value.split(tag).length===phDefaults[key].split(tag).length)&&
+  !/[{}]/.test(value.replaceAll('{place}','').replaceAll('{count}',''));
+}
+for(const k in wording)if(valid(k,saved.wording?.[k]))wording[k]=saved.wording[k];
+function save(){
+ try{localStorage.setItem(localKey,JSON.stringify({name:brands[nameIndex][0],theme,wording}))}catch{toast('Settings last for this visit only.')}
+}
+let map=1,team='A',hasFlag=false,region='NA',realm='PvP',group=1,transport=false;
+let app='',mode='open',chat=[],nextId=0,shots=[],scenery=false,objective=null;
+let total=9,streak=5,deadlines={};
+const scores=[[86,48],[55,33],[36,22],[48,25]];
+const tier=()=>[20,10,5,3,0].find(v=>streak>=v);
+const phase=()=>({0:streak?'Warming up':'Cold',3:'On a roll',5:'On fire',10:'Mayhem',20:'Godlike'})[tier()];
+function field(){
+ const owners=['HHHHHNAAAAAHHHAAA','ACAHA','HAACH','AAANAACCNHHHNAHHHAHAH'][map].split('');
+ if(map===2)owners[4]=hasFlag?team:'N';
+ return {map,team,hasFlag,owners,names:full[map],short:sites[map]};
+}
+function receive(from,text){
+ chat.push({from,text,id:++nextId,time:Date.now(),seen:false});
+ if(chat.length>80)chat.shift();
+}
+const reports=[
+ ['EFC at north tunnel!','Heading to midfield.'],
+ ['Need help at Blacksmith!','I can cover Stables.'],
+ ['They’re pushing the tower!','Meet me at midfield.'],
+ ['Incoming at Icewing Bunker!','On my way to Stonehearth.']
+];
+function reset(fresh=true){
+ chat=[];
+ receive('Kael',reports[map][1]);chat[0].time-=94000;
+ receive('Vesper',reports[map][0]);chat[1].time-=17000;
+ total=fresh?0:9;streak=fresh?0:5;hasFlag=false;
+ deadlines=fresh?{}:{regen:Date.now()+30000,berserk:Date.now()+120000};
+}
+function clock(t=Date.now()){
+ return new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+}
+function send(key,place,count){
+ const t=wording[key].replaceAll('{place}',full[map][place]||'').replaceAll('{count}',String(count));
+ receive('You',t);
+ if(app==='call'||app==='map')openApp('');
+ else {updateHome();if(app==='messages')paintThread();if(app||mode==='dock')toast(t)}
+}
+reset(false);

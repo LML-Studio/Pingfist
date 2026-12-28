@@ -1,5 +1,7 @@
 # The design behind Pingfist
 
+**Archive.** The current [phone design](../docs/PHONE.md) is free to change these earlier visual choices. This record explains the compact alpha.
+
 [See the live studies](https://lml-studio.github.io/Pingfist/#styles) · [Terrain notebook](history/terrain.fr.md) · [Decisions](../docs/decisions.md)
 
 ## A fist, a glance, a call

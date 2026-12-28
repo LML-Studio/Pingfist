@@ -11,27 +11,32 @@ body:
     attributes:
       label: Where did this happen?
       options:
+        - Phone home, notifications or side keys
+        - Call or Map, including illustrated views
+        - Match, Contacts or party eligibility
+        - Camera, Photos or optional apps
+        - Themes, wording or identity
         - Warsong Gulch
         - Arathi Basin
         - Darkspear Islands
         - Alterac Valley
         - Queue or statistics
         - Controls or accessibility
-        - Design studies or other
+        - Archived studies or other
     validations:
       required: true
   - type: input
     id: setup
     attributes:
       label: Browser, screen size and preview URL or revision
-      placeholder: "Edge, 1440 × 900, Pages, corner mode"
+      placeholder: "Edge, 1440 × 900, Pages, phone"
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
       label: Smallest steps to reproduce
-      description: Include faction, selected site, input method and any simulated state.
+      description: Include the app, field, faction, input method and any relevant simulated conditions. Use fictional examples.
     validations:
       required: true
   - type: textarea
