@@ -2,7 +2,8 @@
 
 ## End-of-match texts and 50 new names · Browser only
 
-- Choose a fictional partner in Settings. End a match for one private reaction based on your match total, even after a death. Compare 16 portraits, automatic choices and independent overrides.
+- Scroll back through the last 20 partner texts in the same browser, enlarge a selfie or confirm clearing the history. Each score range now has 20 reactions.
+- Choose a fictional partner in Settings. End a match for one private reaction based on your match total, even after a death. Compare 16 illustrated selfies, automatic choices and independent overrides.
 - Browse [50 new names](docs/NAMING.md), five families and 28 earlier candidates. Keep a shortlist, test the name on the phone and repeat the CurseForge search for each option.
 - The installed game panel and technical project name stay unchanged.
 

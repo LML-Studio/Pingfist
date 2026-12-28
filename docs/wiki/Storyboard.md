@@ -25,11 +25,13 @@ Choose **Map → Explore** for an illustrated view from a landmark. Follow a nei
 
 ## Partner texts
 
-Tap **New game**, add five K.O.s, try **Death** and choose **End match**. The simulated partner reacts to five, even when the streak reads zero. Compare zero with 1 to 4, 5 to 10 and 11 or more. Read the private history in **Messages → Partner**. Reloading ends the history.
+Tap **New game**, add five K.O.s, try **Death** and choose **End match**. The simulated partner reacts to five, even when the streak reads zero. Compare zero with 1 to 4, 5 to 10 and 11 or more. Read the private history in **Messages → Partner**. The thread opens at the newest match. Scroll up for earlier results. The last 20 texts survive reloading in the same browser when storage is available. The next text replaces the oldest. **Clear history** asks for confirmation.
 
 ![The partner panel, private preview and two reactions](../media/phone/partner.jpg)
 
-In **Settings → Partner texts**, choose your sample race and gender. Auto uses the same race and the opposite gender. Choose either partner field separately or turn off partner texts. There are 16 portraits for the eight sample races. These messages are fictional and independent of Match.
+In **Settings → Partner texts**, choose your sample race and gender. Auto uses the same race and the opposite gender. Choose either partner field separately or turn off partner texts. Tap any of the 16 illustrated selfies to enlarge it. Each text keeps its original sender and photo, even when you change these settings. Each score range has 20 lines. All messages are fictional and independent of Match.
+
+![Read the latest partner text, scroll back and expand a selfie](../media/phone/history.jpg)
 
 ## Clock, texts and sounds
 

@@ -24,6 +24,8 @@ The name review now contains twenty new ideas alongside iDruid, Andruid and six 
 
 Personal cheers celebrate each K.O. The partner sends one private, simulated reaction on **End match** using the whole match total. A final death must never turn an impressive match into the zero-score joke. Use the same race and opposite gender by default. Let the player override either independently or turn it off. Keep this fictional relationship independent of Match and real teammates.
 
+**Partner history.** Keep the last 20 texts across games, including the sender and result as they were at the time. The newest result opens first. Scroll up to read older ones and tap the selfie to enlarge it. Use 20 lines per score range so a whole thread of similar scores can still read differently. The browser prototype saves locally when possible. A player can mute future texts without deleting the thread, or explicitly confirm clearing it.
+
 ## Current technical identity
 
 | Surface | Choice | Status |

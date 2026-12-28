@@ -58,9 +58,19 @@ The banner says **Simulated**. A shuffled pool of 60 lines runs through every li
 | 5 to 10 | Impressed |
 | 11 or more | Swooning |
 
-Try **Death** after the fifth K.O. The heat bar goes cold, but your partner still reacts to five. Each tier rotates through four lines. A second tap cannot produce another result. Earlier partner texts stay in this tab until reload. A new game clears the individual K.O. cheers.
+Try **Death** after the fifth K.O. The heat bar goes cold, but your partner still reacts to five. Each tier has 20 different lines. A second tap cannot produce another result. **New game** clears individual K.O. cheers and keeps partner texts.
 
-Open **Settings → Partner texts**. Set the sample character to a female Gnome or a male Night Elf. **Auto** selects a male Gnome or a female Night Elf respectively. Change either partner choice independently, pick from 16 illustrated portraits or switch the texts off. Your preferences stay in browser storage when available. Changing them affects future messages only. No character data or real relationships are read. A future native version still needs to confirm race, gender, final K.O. attribution and the battleground exit event in Forever.
+### Look back at earlier matches
+
+[![An expanded selfie, the newest match, the oldest saved text and its sender](media/phone/history.jpg)](https://lml-studio.github.io/Pingfist/phone/)
+
+**Messages → Partner** opens at the newest result. Scroll up for earlier games. Tap any selfie to enlarge it in the thread, then tap again to shrink it. Every text keeps its original sender, photo, battleground, K.O. total, date and time, even after a change in Settings.
+
+The phone keeps the latest **20 partner texts**. The 21st replaces the oldest. Turning off notifications keeps the saved thread and skips future results until you turn it back on. **Clear history** asks for confirmation and only removes this thread.
+
+The history survives a reload in the same browser when local storage is available. A storage warning means the current thread may only last until you leave the page. The published site and the offline copy have separate histories. Anyone using the same browser profile can open that copy's saved messages.
+
+Open **Settings → Partner texts**. Set the sample character to a female Gnome or a male Night Elf. **Auto** selects a male Gnome or a female Night Elf respectively. Change either partner choice independently, pick from 16 illustrated selfies or switch the texts off. Your preferences stay in browser storage when available. Changing them affects future messages only. No character data or real relationships are read. A future native version still needs to confirm race, gender, final K.O. attribution and the battleground exit event in Forever.
 
 ## Clock and sounds
 
@@ -105,7 +115,7 @@ The 12 sample shortcuts use fictional data and original icons. Their panels illu
 4. Visit Contacts. The sample Battle.net, WoW, Guild and Match lists have independent entries. Save a friend and reload the same browser. Try an offline contact, an incompatible region and a different realm type. At **5 / 5**, discovery stays available while invitations stop.
 5. Change the studio region or realm type. The discovery pool and browser profile for that selection are separate. This is a conservative design rule. Real eligibility, presence, leader permissions, party capacity and social APIs still need verification.
 
-Use fictional text. The browser stores the selected name, theme, call templates, practice profile, match history, friends and sample direct messages when storage is available. Clear site data to remove those local choices. Team events, the photo roll and match counters reset on reload. Nothing connects to Battle.net, game chat, the local client, a device camera or a matchmaking service.
+Use fictional text. The browser stores the selected name, theme, call templates, practice profile, match history, friends, sample direct messages and up to 20 partner texts when storage is available. Clear site data to remove those local choices. Team events, the photo roll and match counters reset on reload. Nothing connects to Battle.net, game chat, the local client, a device camera or a matchmaking service.
 
 ## What the other icons do
 

@@ -1,4 +1,4 @@
-// Fictional partner texts live only in this tab. Save only the sample choices.
+// Keep the last 20 fictional results on this browser. Never include real player data.
 const romance=(()=>{
  const key='pingfist.phone.partner.v1';
  // Sprite cells run left to right in pairs, male then female.
@@ -31,32 +31,124 @@ const romance=(()=>{
    '{score}? Babe, we need to break up. You can win me back at the training dummy in five.',
    'I’m dumping you over those {score}. See you at practice in ten? Bring flowers.',
    '{score}?! It’s over between us. At least until you land a hit. I’ll hold the target.',
-   'We’re breaking up. {score} and I wore my lucky socks for you! Rematch after dinner?'
+   'We’re breaking up. {score} and I wore my lucky socks for you! Rematch after dinner?',
+   'I’m calling it. {score} and we’re on a break until the next queue pops.',
+   '{score}? I’m taking my half of the gold and the good fishing pole. We’re done till dinner.',
+   'I asked for one little K.O. You brought me {score}. Consider yourself single for the next five minutes.',
+   'Roses are red, your score says {score}. This is my breakup poem. I’m still working on the rhyme.',
+   '{score}?! Our romantic picnic is now a training session. I’m keeping both cupcakes.',
+   'Meet me at the inn. Bring my sweater. We need to talk about those {score}.',
+   '{score}? I’m returning the matching mounts. Okay, maybe just yours.',
+   'Our love story just hit a loading screen. {score}? Win me back next match.',
+   'Well, {score}. I’ve changed our status to “it’s complicated.”',
+   '{score} and you promised me a victory dance. I’m taking my heart back for one song.',
+   'I cheered so loud the neighbors came over. {score}?! I’m telling them we split up.',
+   'Dear ex, {score} is a rough look. P.S. I’ll still save you a seat at dinner.',
+   '{score}? I just crossed your name off my heart. In pencil. Hurry up and queue again.',
+   'One tiny K.O. was all I wanted for our anniversary. {score}? I want my ring back.',
+   'This is a formal notice of heartbreak. Exhibit A, {score}. Appeals accepted over pie.',
+   '{score}?! I’m moving out. Mostly to get closer to the training dummies. Come find me.'
   ],
   unimpressed:[
    '{score}? Still waiting to be impressed, babe. Stick with your healer next time.',
    'I love you, but {score}? Yawn. Save your big hits for the finish.',
    '{score}… I’ve seen better, love. Let’s work on your timing before our date.',
-   'I was expecting more than {score}. You owe me a round of practice and a kiss.'
+   'I was expecting more than {score}. You owe me a round of practice and a kiss.',
+   '{score}? I had a whole cheer ready. I’ll save it for the next one.',
+   'Babe, {score} is a little light. Did you stop for a snack halfway through?',
+   'That’s it? {score}? I put on my lucky earrings for this.',
+   '{score}. Hmm. I think my battle pet had a better afternoon.',
+   'I was hoping for more fireworks than {score}, love. Try again?',
+   '{score}? The good news is you’re still cute. That’s all I’ve got.',
+   'I promised the innkeeper a story. {score} makes for a very short one.',
+   'Just {score}? I’m putting the confetti back in the bag.',
+   '{score}. Okay. I’ll put the kettle on. You get back in that queue.',
+   'Babe, I bet on five. You got {score}. Guess who’s doing the dishes?',
+   '{score}? I love your confidence. The follow-through needs a little work.',
+   'I kept checking the scoreboard. Is {score} really the final number?',
+   '{score}? Even my lucky charm looks disappointed. Give it another shot.',
+   'Cute selfie, rough scoreboard. {score} wasn’t quite what I had in mind.',
+   '{score}. I won’t lie, I pictured a bigger finish. Want a practice partner?',
+   'You said I’d be speechless. After {score}, I guess you were right.'
   ],
   impressed:[
    '{score}! Okay, I’m impressed. Same game plan next time. Dinner’s on me tonight.',
    'Wow, {score}! You’re making me blush. Come collect your kiss.',
    'Look at you with {score}! So proud of you, babe. Save a dance for me.',
-   '{score} is an impressive finish. I’m framing that scoreboard right next to our first date photo.'
+   '{score} is an impressive finish. I’m framing that scoreboard right next to our first date photo.',
+   '{score}! I just showed everyone at the inn. That’s my sweetheart!',
+   'Okay, {score}! I owe you an apology for betting against you. And a kiss.',
+   '{score} and you made it look easy. How am I supposed to focus on my quests now?',
+   'That finish! {score}! I nearly spilled my drink cheering for you.',
+   'You promised me a show and delivered {score}. I’m still smiling.',
+   '{score} looks good on you, gorgeous. Let’s celebrate by the lake.',
+   'I saw those {score}. You just earned the last slice of pie and a long kiss.',
+   '{score}! I’m making that scoreboard my lock screen. You look amazing up there.',
+   'You got {score}? I told the guild you’d do it. I love being right.',
+   'I had to read that twice. {score}! Come here, champion.',
+   '{score}! I’m writing your name on my shield before the next queue.',
+   'Look who just hit {score}. My hero gets breakfast in bed tomorrow.',
+   '{score}! I’m grinning so hard my cheeks hurt. Ride home with me?',
+   'That’s my favorite player right there. {score}! Pick our date spot.',
+   'You got {score} and I got butterflies. Pretty good match for both of us.',
+   '{score}! Your timing was beautiful. I’m saving this one for the scrapbook.'
   ],
   swooning:[
    '{score}?! I’m weak in the knees. Cancel practice, gorgeous. I want you all to myself tonight. ♥',
    'MARRY ME. {score}?! I’m throwing out the playbook and writing our vows.',
    '{score}!! I might faint. Get over here and kiss me before I propose in guild chat.',
-   'You had me swooning at ten. {score}?! I just booked the whole inn for our date. ♥'
+   'You had me swooning at ten. {score}?! I just booked the whole inn for our date. ♥',
+   'Babe. {score}. I just dropped my phone on my face. Kiss it better?',
+   '{score}?! I need a healer. My heart is going twice as fast as it should.',
+   'I’m starting a fan club after those {score}. I get the first autograph and the first kiss.',
+   '{score}!! I just ran straight past the inn screaming your name. Come get me!',
+   '{score}?! That was ridiculous. I’m sending you a kiss for every last one.',
+   'I saw {score} and forgot what I was casting. What are you doing to me?!',
+   'OH. MY. {score}?! I’m putting on the fancy outfit. Meet me by the fountain.',
+   'You got {score} and I just told the whole tavern we’re getting married. Too soon?',
+   '{score}?! I’ve got fireworks, roses and a table for two. Run, don’t walk!',
+   'I can’t type. I can’t breathe. {score}?! I’m blushing all the way to my ears.',
+   '{score}!! I just invented a cheer for you. It ends with me jumping into your arms.',
+   'My heart just crit. {score}?! I’m going to need a very long hug.',
+   '{score}?! I’ve watched that finish in my head six times. You’re incredible, gorgeous.',
+   'Forget dinner. {score} calls for a parade. I’ll be the one blowing kisses up front!',
+   '{score}?! I need that scoreboard signed. And maybe a little heart next to your name.',
+   'You’re the reason I’m yelling at my phone. {score}!! Come collect twenty kisses. ♥'
   ]
  };
  const history=[],nextLine={};
+ const historyKey='pingfist.phone.partner.history.v1',limit=20;
+ const tierOf=ko=>ko===0?'breakup':ko<5?'unimpressed':ko<=10?'impressed':'swooning';
+ let transient=false;
+ function restore(){
+  if(transient)return;
+  try{
+   const records=JSON.parse(localStorage.getItem(historyKey)||'[]');
+   if(!Array.isArray(records))return;
+   history.length=0;
+   for(const row of records.slice(-limit)){
+    if(!row||!races.includes(row.race)||!genders.includes(row.gender)||!maps.includes(row.field))continue;
+    const {race,gender,ko,field,time,text}=row;
+    if(!Number.isSafeInteger(ko)||ko<0||!Number.isInteger(time)||time<0||time>8640000000000000)continue;
+    if(typeof text!=='string'||!text.trim()||text.length>280)continue;
+    const tier=tierOf(ko),sex=genders.indexOf(gender);
+    history.push({race,gender,name:senders[race][sex],cell:races.indexOf(race)*2+sex,field,ko,time,text,tier});
+    const i=lines[tier].findIndex(line=>line.replace('{score}',score(ko))===text);
+    if(i>=0)nextLine[tier]=(i+1)%lines[tier].length;
+   }
+  }catch{transient=true}
+ }
+ function persist(){
+  try{
+   if(!history.length)localStorage.removeItem(historyKey);
+   else localStorage.setItem(historyKey,JSON.stringify(history.map(({race,gender,ko,field,time,text})=>({race,gender,ko,field,time,text}))));
+   transient=false;
+  }catch{transient=true}
+ }
  let unread=false,peekTimer;
  const score=n=>n+(n===1?' K.O.':' K.O.s');
  function compose(ko,field){
-  const tier=ko===0?'breakup':ko<5?'unimpressed':ko<=10?'impressed':'swooning';
+  const tier=tierOf(ko);
   const pool=lines[tier];
   const i=nextLine[tier]??Math.floor(Math.random()*pool.length);
   nextLine[tier]=(i+1)%pool.length;
@@ -78,8 +170,11 @@ const romance=(()=>{
  }
  function finish(ko,field){
   if(!prefs.enabled)return;
+  restore();
   const m=compose(ko,field);
-  history.unshift(m);
+  history.push(m);
+  if(history.length>limit)history.shift();
+  persist();
   if(mode!=='off')phoneSounds.notify();
   if(el('partnerThread')){paint();return}
   unread=true;
@@ -100,26 +195,53 @@ const romance=(()=>{
    peekTimer=setTimeout(hide,6000);
   }
  }
+ function controls(confirm=false){
+  const foot=el('partnerFoot');
+  if(confirm){
+   foot.innerHTML='<span>Clear all partner texts?</span><button id="partnerCancel">Cancel</button><button id="partnerConfirm">Clear</button>';
+   el('partnerCancel').onclick=()=>{controls();el('partnerClear').focus({preventScroll:true})};
+   el('partnerConfirm').onclick=()=>{
+    history.length=0;start();unread=false;persist();paint();
+    el('returnTeam').focus({preventScroll:true});
+   };
+   el('partnerCancel').focus({preventScroll:true});
+   return;
+  }
+  foot.innerHTML='<span role="status">'+(transient?'Browser storage unavailable':history.length+' / '+limit+' saved on this device')+'</span>'+
+   (history.length?'<button id="partnerClear">Clear history</button>':'');
+  if(history.length)el('partnerClear').onclick=()=>controls(true);
+ }
  function paint(){
   const feed=el('partnerThread');
   feed.innerHTML=history.length?history.map(m=>
    '<article data-ko="'+m.ko+'" data-tier="'+m.tier+'">'+
-   '<header>'+portrait(m)+'<div><strong>'+m.name+' <span>♥</span></strong><small>'+m.race+' · '+m.gender+'</small></div></header>'+
-   '<div class="partnerScore">'+m.field+' · '+score(m.ko)+' · <time>'+clock(m.time)+'</time></div>'+
+   '<header><button class="partnerSelfie" aria-expanded="false" aria-label="Selfie from '+m.name+'">'+portrait(m)+'</button><div><strong>'+m.name+' <span>♥</span></strong><small>'+m.race+' · '+m.gender+'</small></div></header>'+
+   '<div class="partnerScore">'+m.field+' · '+score(m.ko)+' · <time>'+new Date(m.time).toLocaleDateString('en-US',{month:'short',day:'numeric'})+' · '+clock(m.time)+'</time></div>'+
    '<p>'+esc(m.text)+'</p></article>'
   ).join(''):'<div class="partnerEmpty">'+portrait(sender())+'<strong>'+sender().name+'</strong><p>'+
    (prefs.enabled?'Choose End match to get a text about your final K.O. total.':'Turn on partner texts in Settings for your next match.')+'</p></div>';
-  feed.scrollTop=0;
+  controls();
+  for(const button of feed.querySelectorAll('.partnerSelfie')){
+   button.onclick=()=>{
+    const expanded=button.getAttribute('aria-expanded')==='true';
+    button.setAttribute('aria-expanded',String(!expanded));
+    const row=button.closest('article');
+    row.classList.toggle('expanded',!expanded);
+    // Stay in thread coordinates even when the phone has a CSS scale.
+    feed.scrollTop=row.offsetTop;
+   };
+  }
+  feed.scrollTop=feed.scrollHeight;
  }
  function open(){
   if(mode!=='open')return;
-  kudos.hide();start();unread=false;
+  kudos.hide();start();unread=false;restore();
   if(app!=='messages')openApp('messages',null,false);
   el('page').innerHTML='<div class="thread"><div class="threadName"><button id="returnTeam">'+symbol('back',16)+' Team</button>Partner texts'+
    '<button id="partnerSettings" aria-label="Partner settings">'+symbol('settings',20)+'</button></div>'+
    '<div class="simHint">Simulated · Only you can see these texts</div>'+
    '<div id="partnerThread" role="region" aria-label="Partner texts" tabindex="0"></div>'+
-   '<small class="partnerFoot">Texts disappear when you reload the page.</small></div>';
+   '<div id="partnerFoot" class="partnerFoot"></div></div>';
   el('returnTeam').onclick=()=>{thread();el('openPartner').focus({preventScroll:true})};
   el('partnerSettings').onclick=()=>{
    openApp('settings',null,false);

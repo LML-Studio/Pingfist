@@ -19,7 +19,7 @@ The phone is an **interactive browser prototype**. Try it with sample players, e
 | **K.O.** and pickups | Fill the bar at five, reach Inferno at ten and try Death. The match total stays. Time your own Regen and Berserking pickups. |
 | **Match** and **Contacts** | Enable a sample profile, like Vesper and use a quick opener. Invite separately. Compare a full party, an offline friend and a different realm type. |
 | **K.O. texts** | Tap **K.O. +1** and open the private banner. Simulated teammates draw from 60 lines. The team thread stays untouched. |
-| **End match** | Get a fictional partner's reaction to the match total. Choose the character and partner in **Settings**. Open **Messages → Partner** for the private thread. |
+| **End match** | Get a fictional partner's reaction to the match total. Choose the character and partner in **Settings**. Open **Messages → Partner** to scroll through the last 20 texts or tap a selfie to enlarge it. |
 | **Clock** | Set a timer, record split times or add a daily alarm. Keep the page open for alerts. |
 | **Minimap** | Swipe left across the apps or tap the second dot. Try Wuber on page two or search the 12 sample shortcuts. Compare a tap, right-click and Shift-click on AtlasLoot. |
 | **Settings** | Set the sound level, change the theme or customize call text. Repeat the same call from both entry points. |
