@@ -4,6 +4,8 @@
 
 [![iPeel, a gold phone with a Tel'Abim banana mark](docs/media/phone/ipeel.png)](https://lml-studio.github.io/Pingfist/phone/#ipeel)
 
+[Watch the 14-second browser demo](docs/media/phone/ipeel-preview.mp4) · [See the logo and motion guide](design/ipeel/README.md)
+
 **Peel to unlock.** Swipe up, tap or press Enter. Open the team thread, find a party or set a timer. iPeel is the selected phone design. The [Forever alpha](docs/LOCAL-ALPHA.md) still ships as **Pingfist** with the compact panel.
 
 Three opponents are riding toward Blacksmith. Open **Call**, tap **INC**, **Blacksmith**, then **3**. If you know the landmark first, open **Map** and tap **Blacksmith**, **INC**, then **3**. Either way your team thread gets one line.

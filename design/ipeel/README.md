@@ -10,6 +10,8 @@
 | **Home** | **Rear shell** |
 | ![Home](../../docs/media/phone/tour-home.jpg) | ![Back](../../docs/media/phone/tour-back.jpg) |
 
+[Watch the silent 14-second storyboard capture](../../docs/media/phone/ipeel-preview.mp4). The recording shows the full startup, unlock, back cover and a simulated three-enemy report at Blacksmith.
+
 ## Reproduce the sequence
 
 1. A plain visit shows the mark on black and reaches Home automatically. Direct routes skip the intro. A player who requests reduced motion goes straight to Home on a normal visit.

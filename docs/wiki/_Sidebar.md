@@ -1,12 +1,13 @@
-**[Pingfist · PvP Battlegrounds](Home.md)**
+**[iPeel · Tel'Abim Mobile](Home.md)**
 
 **Phone prototype**
-- [Interactive phone](https://lml-studio.github.io/Pingfist/phone/)
+- [Start the phone](https://lml-studio.github.io/Pingfist/phone/#ipeel)
+- [Build plan](https://lml-studio.github.io/Pingfist/phone/#build)
 - [Walkthrough](Storyboard.md)
 - [Name review](https://lml-studio.github.io/Pingfist/phone/#names)
 - [Earlier studies](https://lml-studio.github.io/Pingfist/phone/#archive)
 
-**Forever alpha.12**
+**Pingfist · Forever alpha.12**
 - [Installation](Installation.md)
 - [First call](First-Call.md)
 - [Controls and channels](Controls.md)

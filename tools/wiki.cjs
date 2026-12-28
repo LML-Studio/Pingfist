@@ -16,7 +16,7 @@ assert.equal(git(root,'rev-parse','HEAD'),sha);
 const source = path.join(root,'docs/wiki');
 const pages = git(root,'ls-tree','--name-only',sha+':docs/wiki').split('\n');
 const prefix = 'https://github.com/LML-Studio/Pingfist';
-const banner = 'https://raw.githubusercontent.com/LML-Studio/Pingfist/'+sha+'/docs/media/phone/studio.jpg';
+const banner = 'https://raw.githubusercontent.com/LML-Studio/Pingfist/'+sha+'/docs/media/phone/tour-home.jpg';
 const output = new Map();
 for (const page of pages) {
   assert(/^[_a-zA-Z-]+\.md$/.test(page),page);
@@ -35,7 +35,7 @@ for (const page of pages) {
     .replaceAll(prefix+'/tree/main/',prefix+'/tree/'+sha+'/');
   const dest = path.join(wiki,page);
   if (fs.existsSync(dest)) assert(fs.lstatSync(dest).isFile(),page);
-  output.set(dest,(page==='Home.md'?'[![Pingfist · PvP Battlegrounds]('+banner+')](https://lml-studio.github.io/Pingfist/phone/)\n\n':'')+published+'\n');
+  output.set(dest,(page==='Home.md'?'[![iPeel by Tel&#39;Abim Mobile]('+banner+')](https://lml-studio.github.io/Pingfist/phone/#ipeel)\n\n':'')+published+'\n');
 }
 for (const [dest,body] of output) fs.writeFileSync(dest,body);
 console.log('Prepared',output.size,'guide files. Review the wiki diff before committing.');
