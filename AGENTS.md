@@ -1,7 +1,7 @@
-# Pingfist project context
+# iPeel project context
 
-**iPeel by Tel'Abim Mobile** is the approved device identity. Pingfist remains the technical alpha. Read the [migration plan](docs/IPEEL-MIGRATION.md) before native work. Treat the browser, native simulation and verified Forever behavior separately.
+Start with the [handoff](docs/HANDOFF.md), [design comparison](docs/PARITY.md), open issues and working tree. The [Forever package](iPeel/iPeel.toc) owns the real phone. The [browser](storyboard/phone) is interactive design evidence. Keep demonstrations in the browser or the explicitly selected compact rehearsal. Never use test rosters, scores or destinations as game data.
 
-Start with [the project handoff](docs/HANDOFF.md) and check current issues and the working tree. The current design lives in [the phone storyboard](storyboard/phone). The [Forever alpha](Pingfist) and [archived studies](docs/PLAYBOOK.md) have separate behavior.
+Use iPeel as the product and Tel'Abim Mobile as its fictional maker. Preserve the earlier variable names, binding identifiers, protocol, free slash aliases, web preferences, asset credits and [development history](CHANGELOG.md). Keep all personal sounds, chat and character saves out of Git. Preserve unrelated changes.
 
-Keep design decisions and outstanding validation in the handoff, relevant guide and GitHub issues so the next review can continue from the same evidence. Use [the contributor checks](CONTRIBUTING.md) for the affected surface. Keep browser samples fictional and distinguish previews from verified Forever behavior.
+Use the [contributor checks](CONTRIBUTING.md), link a reproducible issue for each defect and maintain the [field checklist](docs/PLAYTEST.md) plus matching wiki source. Distinguish test fixtures, installation readback and actual native acceptance. Follow the [upgrade guide](docs/INSTALL.md) and keep both versions from loading together.

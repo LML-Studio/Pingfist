@@ -1,16 +1,18 @@
+> **Design archive** · This record describes the earlier design or compact alpha. Use the [iPeel beta handoff](HANDOFF.md) for current behavior.
+
 # Decisions that shaped Pingfist
 
-[Storyboard](https://lml-studio.github.io/Pingfist/) · [Evidence still needed](validation.md) · [Original design notes](../design/README.md)
+[Storyboard](https://lml-studio.github.io/iPeel/) · [Evidence still needed](validation.md) · [Original design notes](../design/README.md)
 
 ## Current phone direction
 
-[Review the phone and migration](PHONE.md) · [Compare names](https://lml-studio.github.io/Pingfist/phone/#names)
+[Review the phone and migration](PHONE.md) · [Compare names](https://lml-studio.github.io/iPeel/phone/#names)
 
 The phone replaces the original panel as the design reference. It keeps personal pickup timers from study 125. Recent alerts come before the match tally and life streak. Actions and map pins share one final count. Match saves contacts and lets players choose when to invite. The palette, fist artwork, pressure gauge and two-number calls below explain the installed alpha. They are historical decisions for the browser design.
 
 ### iPeel by Tel'Abim Mobile
 
-The owner selected **iPeel** for the device and **Tel'Abim Mobile** for its fictional maker. The device can support everyday apps as well as PvP. Use a peeled banana handset, a gold case and the [animated startup](https://lml-studio.github.io/Pingfist/phone/#ipeel). The [50 naming studies](WORLD-NAMES.md) and older exploration remain accessible. Use [Build plan](https://lml-studio.github.io/Pingfist/phone/#build) and the [native migration guide](IPEEL-MIGRATION.md) for the transition. The alpha package retains its original identifiers.
+The owner selected **iPeel** for the device and **Tel'Abim Mobile** for its fictional maker. The device can support everyday apps as well as PvP. Use a peeled banana handset, a gold case and the [animated startup](https://lml-studio.github.io/iPeel/phone/#ipeel). The [50 naming studies](WORLD-NAMES.md) and older exploration remain accessible. Use [Build plan](https://lml-studio.github.io/iPeel/phone/#build) and the [native migration guide](IPEEL-MIGRATION.md) for the transition. The alpha package retains its original identifiers.
 
 ### Clock, add-on previews and private reactions
 
@@ -40,13 +42,13 @@ Personal cheers celebrate each K.O. The partner sends one private, simulated rea
 | Installed alpha | **Pingfist** | Existing functional baseline |
 | Display title | **Pingfist - PvP Battlegrounds** | Public working title |
 | Short description | BG Callouts, Maps & Stats | Helps players find the tool by use case |
-| Repository | [LML-Studio/Pingfist](https://github.com/LML-Studio/Pingfist) | Project home |
-| Install folder and manifest | `Pingfist` and `Pingfist.toc` | Forever, interface 16001 |
+| Repository | [LML-Studio/iPeel](https://github.com/LML-Studio/iPeel) | Project home |
+| Install folder and manifest | `Pingfist` and `iPeel.toc` | Forever, interface 16001 |
 | Command | `/pingfist`, fallback `/pingfistui` | Verify in a loaded, localized client |
 | Storage and keybinding | Character `PingfistDB`, account `PingfistWelcomeDB` | Toggle Pingfist, initially unbound |
 | Distribution | `pingfist` candidate slug | No storefront release or reservation |
 
-A compact fist and signal suggest the deliberate gesture. The descriptor prevents confusion with network latency. **Send Two** lives on in the Farm example. **Counterattack** was the alpha visual direction. The browser's [identity archive](https://lml-studio.github.io/Pingfist/#names) retains the 36 finalists from 116 candidates.
+A compact fist and signal suggest the deliberate gesture. The descriptor prevents confusion with network latency. **Send Two** lives on in the Farm example. **Counterattack** was the alpha visual direction. The browser's [identity archive](https://lml-studio.github.io/iPeel/#names) retains the 36 finalists from 116 candidates.
 
 ## Native alpha decision trail
 
@@ -76,10 +78,10 @@ A compact fist and signal suggest the deliberate gesture. The descriptor prevent
 
 | Decision | Reason and trade-off | Verification |
 | --- | --- | --- |
-| One launcher, three recovery paths | A hidden or collected fist should never strand a player. Preserve the orbit and visibility choice during suite suppression. | [Integration](https://github.com/LML-Studio/Pingfist/issues/4) |
-| Personal welcome, shorter updates | A character name and a single private action teach the product faster than a changelog. Remember dismissal by account and version. Keep the name transient. | [Guide interruption](https://github.com/LML-Studio/Pingfist/issues/17) |
-| Distinct charge pools | Practicing must never consume a real charge or refill a live budget by changing maps. An attempted send has one destination. | [Delivery](https://github.com/LML-Studio/Pingfist/issues/1) |
-| Confirm unknown carrier state | A human can see a carrier when event data is incomplete. Repeat the same observation within three seconds. A known drop or return still blocks it. | [Warsong](https://github.com/LML-Studio/Pingfist/issues/2) |
+| One launcher, three recovery paths | A hidden or collected fist should never strand a player. Preserve the orbit and visibility choice during suite suppression. | [Integration](https://github.com/LML-Studio/iPeel/issues/4) |
+| Personal welcome, shorter updates | A character name and a single private action teach the product faster than a changelog. Remember dismissal by account and version. Keep the name transient. | [Guide interruption](https://github.com/LML-Studio/iPeel/issues/17) |
+| Distinct charge pools | Practicing must never consume a real charge or refill a live budget by changing maps. An attempted send has one destination. | [Delivery](https://github.com/LML-Studio/iPeel/issues/1) |
+| Confirm unknown carrier state | A human can see a carrier when event data is incomplete. Repeat the same observation within three seconds. A known drop or return still blocks it. | [Warsong](https://github.com/LML-Studio/iPeel/issues/2) |
 | Keep the K.O. independent | A player may move the map to a corner and retain a centered, click-through reaction. Editing holds the mark in place until locked. | [Layout guide](wiki/Arcade-and-Layout.md) |
 | Compare like distances | Friendly plates are optional. When contacts cannot be compared, show two counts and remove the balance estimate. | [Nearby pressure](wiki/Nearby-Pressure.md) |
 | Separate result and scorecard | Final player stats can arrive after the winner. Avoid double counting and give records their own sample size. | [Queue](wiki/Queue.md) |

@@ -1,1 +1,1 @@
-[Try the phone](https://lml-studio.github.io/Pingfist/phone/) · [Forever guide](Home.md) · [Open reviews](https://github.com/LML-Studio/Pingfist/issues?q=is%3Aissue%20is%3Aopen) · [Discuss](https://github.com/LML-Studio/Pingfist/discussions)
+[Browser preview](https://lml-studio.github.io/iPeel/phone/) · [Forever guide](Home.md) · [Open reviews](https://github.com/LML-Studio/iPeel/issues?q=is%3Aissue%20is%3Aopen) · [Discuss](https://github.com/LML-Studio/iPeel/discussions)

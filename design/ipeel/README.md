@@ -1,8 +1,10 @@
+> **Design archive** · This record describes the earlier design or compact alpha. Use the [iPeel beta handoff](../../docs/HANDOFF.md) for current behavior.
+
 # iPeel · Device specification
 
-[Run the sequence](https://lml-studio.github.io/Pingfist/phone/#ipeel) · [Interactive build plan](https://lml-studio.github.io/Pingfist/phone/#build) · [Native requirements](../../docs/IPEEL-MIGRATION.md) · [Brand history](../../docs/WORLD-NAMES.md)
+[Run the sequence](https://lml-studio.github.io/iPeel/phone/#ipeel) · [Interactive build plan](https://lml-studio.github.io/iPeel/phone/#build) · [Native requirements](../../docs/IPEEL-MIGRATION.md) · [Brand history](../../docs/WORLD-NAMES.md)
 
-**Tel'Abim Mobile** makes **iPeel** in the fiction of this design. Keep the maker secondary. Use the same [banana handset](mark.svg) at startup, on the back and in the launcher. The identity applies to the browser storyboard. The alpha in Forever still uses the Pingfist package.
+**Tel'Abim Mobile** makes **iPeel** in the fiction of this design. Keep the maker secondary. Use the same [banana handset](mark.svg) at startup, on the back and in the launcher. The [native beta](../../iPeel/iPeel.toc) and [browser study](../../storyboard/phone) share this identity.
 
 | Power on | Unlock |
 | --- | --- |
@@ -15,7 +17,7 @@
 ## Reproduce the sequence
 
 1. A plain visit shows the mark on black and reaches Home automatically. Direct routes skip the intro. A player who requests reduced motion goes straight to Home on a normal visit.
-2. **Power on** and the dedicated [intro link](https://lml-studio.github.io/Pingfist/phone/#ipeel) demonstrate the two-stage version. Bring up the gold silhouette over 1.85 s, run the decorative 168 × 6 progress track for 2.18 s and transition at 2.45 s. Tapping advances to the lock screen. An explicit reduced-motion replay uses a still frame for 1.1 s. Escape exits the preview. A progress track is decorative and must never stand in for real game readiness.
+2. **Power on** and the dedicated [intro link](https://lml-studio.github.io/iPeel/phone/#ipeel) demonstrate the two-stage version. Bring up the gold silhouette over 1.85 s, run the decorative 168 × 6 progress track for 2.18 s and transition at 2.45 s. Tapping advances to the lock screen. An explicit reduced-motion replay uses a still frame for 1.1 s. Escape exits the preview. A progress track is decorative and must never stand in for real game readiness.
 3. Show the maker at the top of a yellow gradient. Follow the primary pointer vertically and turn the bottom corner upward. Release above 20% of actual display height with more vertical than lateral travel to unlock. A movement under eight screen pixels is a tap. Any other short drag or cancelled pointer returns the sheet. Enter and Space also unlock. The 300 ms lift keeps its input target until the release clears. No tap may fall through to an app. Keep all actions usable without motion.
 4. Use **View back** for the dual cameras, maker signature and reversed side keys. Tap or press Escape to return. The study changes the view only. A short power press docks or wakes the device without a new boot. Holding three seconds powers down. The simulated launcher and the typed commands `/ipeel` or `/pingfist` bring it back. In the installed game keep using `/pingfist`.
 5. Test while an alarm is due, while holding an input and after changing the map. Do not block a native invitation or run a mandatory unlock in combat. Keep the opening optional before native rollout.
@@ -34,6 +36,6 @@ Use `node tools/ipeel-art.cjs` from the repository root to regenerate the masks 
 
 ## Native handoff
 
-[Build plan](https://lml-studio.github.io/Pingfist/phone/#build) links each feature to a browser example and three checks. The browser trials use fictional data. Keep match state, calls, timing, alert routing and storage separate from device presentation. Follow the [first private milestone](../../docs/IPEEL-MIGRATION.md#first-playable-build) before exposing any chat or party operation.
+[Build plan](https://lml-studio.github.io/iPeel/phone/#build) links each feature to a browser example and three checks. The browser trials use fictional data. Keep match state, calls, timing, alert routing and storage separate from device presentation. Follow the [first private milestone](../../docs/IPEEL-MIGRATION.md#first-playable-build) before exposing any chat or party operation.
 
 ![Arathi example](../../docs/media/phone/tour-build.jpg)

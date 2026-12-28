@@ -1,8 +1,10 @@
+> **Design archive** · This record describes the earlier design or compact alpha. Use the [iPeel beta handoff](HANDOFF.md) for current behavior.
+
 # Pingfist regression checks
 
 ## Phone prototype
 
-[Open the phone](https://lml-studio.github.io/Pingfist/phone/) · [Phone guide](PHONE.md) · [Decisions](https://lml-studio.github.io/Pingfist/phone/#direction) · [Build locally](../storyboard/README.md)
+[Open the phone](https://lml-studio.github.io/iPeel/phone/) · [Phone guide](PHONE.md) · [Decisions](https://lml-studio.github.io/iPeel/phone/#direction) · [Build locally](../storyboard/README.md)
 
 Use sample data. For each run, record the revision, browser, viewport, battleground, team and the exact steps that produced the result. Compare the hosted and standalone builds.
 
@@ -43,7 +45,7 @@ The [140 archived studies](PLAYBOOK.md) have their own suites below. Their contr
 
 ## Native baseline · 0.1.0-alpha.12
 
-**Thirteen cases fixed in the Lua simulation. Native verification is pending.** The [initial alpha](https://github.com/LML-Studio/Pingfist/tree/1711592f4d5fa42cbe26b14f5218bd061cc1ae22) exposed the first eight cases below. The [review register](V1-REVIEW.md) assigns outstanding field checks to an open review. Never record a simulated send as proof a teammate received anything.
+**Thirteen cases fixed in the Lua simulation. Native verification is pending.** The [initial alpha](https://github.com/LML-Studio/iPeel/tree/1711592f4d5fa42cbe26b14f5218bd061cc1ae22) exposed the first eight cases below. The [review register](V1-REVIEW.md) assigns outstanding field checks to an open review. Never record a simulated send as proof a teammate received anything.
 
 The [storyboard audit](PARITY.md) also names five cases outside those eight checks. The [RC check](roadmap.md) stays separate from normal build checks.
 
@@ -91,10 +93,10 @@ Offline illustrations use the Lua frame tree, game textures, sample data and loc
 | Layer | What the check establishes | What it cannot establish |
 | --- | --- | --- |
 | [Lua smoke suite](../tests/alpha/run.lua) | The TOC loads in order against synthetic frames. Four maps, channel selection, separate budgets, layout recovery, queue samples, range guards and personal effects run through their ordinary paths. | Whether a live client exposes a particular unit, callback or channel. |
-| [Queue interactions](../tests/alpha/dashboard.lua) | Four independent tickets, five views, empty and partial data, minimized clock, editable demo, reset confirmation, invitation recovery and no queue or chat requests. | [Actual pacing, art, input and scale on Forever](https://github.com/LML-Studio/Pingfist/issues/39). |
-| [Character stats](../tests/alpha/character.lua) | Four map pairs, objectives, missing and restricted counters, partial totals and draws. | [Compare with the character's Statistics panel](https://github.com/LML-Studio/Pingfist/issues/5). |
-| [PvP rank](../tests/alpha/rank.lua) | Thresholds, weekly ceiling, rank changes, missing rewards, event weeks and forecasts. | [Verify the actual rank, bonus and reward at match end](https://github.com/LML-Studio/Pingfist/issues/5). |
-| [Local history](../tests/alpha/ledger.lua) | Migration, bounded storage, corrections, forecasts and demo isolation. | [Actual coverage, units and timing of native readings](https://github.com/LML-Studio/Pingfist/issues/5). |
+| [Queue interactions](../tests/alpha/dashboard.lua) | Four independent tickets, five views, empty and partial data, minimized clock, editable demo, reset confirmation, invitation recovery and no queue or chat requests. | [Actual pacing, art, input and scale on Forever](https://github.com/LML-Studio/iPeel/issues/39). |
+| [Character stats](../tests/alpha/character.lua) | Four map pairs, objectives, missing and restricted counters, partial totals and draws. | [Compare with the character's Statistics panel](https://github.com/LML-Studio/iPeel/issues/5). |
+| [PvP rank](../tests/alpha/rank.lua) | Thresholds, weekly ceiling, rank changes, missing rewards, event weeks and forecasts. | [Verify the actual rank, bonus and reward at match end](https://github.com/LML-Studio/iPeel/issues/5). |
+| [Local history](../tests/alpha/ledger.lua) | Migration, bounded storage, corrections, forecasts and demo isolation. | [Actual coverage, units and timing of native readings](https://github.com/LML-Studio/iPeel/issues/5). |
 | [Original map checks](../tests/storyboard.cjs) | File and HTTP builds, simulated gestures and rendering of the map storyboard. | Native combat behavior or timing. |
 | [Developer kit](../tools/kit.py) | One root with the reviewed runtime inventory and non-vocal studio substitutes for all five private audio slots. The builder compares every entry with its source and prints the final count and SHA-256. | Audio routing on a player's system or distribution approval. |
 | [Field validation](validation.md) | A repeatable protocol with an actual build, faction and scenario. | Pending until someone reports a real run. |
@@ -103,14 +105,14 @@ Offline illustrations use the Lua frame tree, game textures, sample data and loc
 
 | Ticket | Passing behavior in the offline fixture | Field check |
 | --- | --- | --- |
-| [#12 · Preparation](https://github.com/LML-Studio/Pingfist/issues/12) | A reported preparation phase overrides an expired clock. Ordinary calls stay blocked, even when the click precedes the next display update. | Check the manual opening, the real start and a client with only a countdown. |
-| [#13 · Farm changes hands](https://github.com/LML-Studio/Pingfist/issues/13) | The old preview and pending counts clear when ownership changes. | Watch the action row as control changes. Choose a new count deliberately. |
-| [#14 · Warsong confirmation](https://github.com/LML-Studio/Pingfist/issues/14) | Unrelated messages leave the second click available. Changes to the flag state still cancel it. | Repeat with both factions, both clicks and localized system messages. |
-| [#15 · Final score](https://github.com/LML-Studio/Pingfist/issues/15) | Discard the live sample at completion. Accept a readable final score or leave it blank. Duplicate events cannot add a second result. | Compare the final numbers and the player's session with the game scoreboard. |
-| [#16 · Second queue](https://github.com/LML-Studio/Pingfist/issues/16) | A previously visible report can resume after an invitation expires or is declined. Manual closure takes priority. | Repeat while joining, declining and letting an invitation expire. |
-| [#17 · Interrupted guide](https://github.com/LML-Studio/Pingfist/issues/17) | A pending guide waits until combat and competing panels finish. Dismissal and version preferences still apply. | Keep settings open until combat ends. Close settings and look for one guide. |
-| [#18 · Layout mode](https://github.com/LML-Studio/Pingfist/issues/18) | Choosing a practice map locks the layout. Practice actions stay private. | Try the four maps with layout unlocked. Check that saved positions survive. |
-| [#19 · K.O. sound](https://github.com/LML-Studio/Pingfist/issues/19) | A failed audio request shows N/A and preserves the effect, bubble and player preference. A manual test can retry. | Compare missing media, the public effect and a local voice on the SFX channel. |
+| [#12 · Preparation](https://github.com/LML-Studio/iPeel/issues/12) | A reported preparation phase overrides an expired clock. Ordinary calls stay blocked, even when the click precedes the next display update. | Check the manual opening, the real start and a client with only a countdown. |
+| [#13 · Farm changes hands](https://github.com/LML-Studio/iPeel/issues/13) | The old preview and pending counts clear when ownership changes. | Watch the action row as control changes. Choose a new count deliberately. |
+| [#14 · Warsong confirmation](https://github.com/LML-Studio/iPeel/issues/14) | Unrelated messages leave the second click available. Changes to the flag state still cancel it. | Repeat with both factions, both clicks and localized system messages. |
+| [#15 · Final score](https://github.com/LML-Studio/iPeel/issues/15) | Discard the live sample at completion. Accept a readable final score or leave it blank. Duplicate events cannot add a second result. | Compare the final numbers and the player's session with the game scoreboard. |
+| [#16 · Second queue](https://github.com/LML-Studio/iPeel/issues/16) | A previously visible report can resume after an invitation expires or is declined. Manual closure takes priority. | Repeat while joining, declining and letting an invitation expire. |
+| [#17 · Interrupted guide](https://github.com/LML-Studio/iPeel/issues/17) | A pending guide waits until combat and competing panels finish. Dismissal and version preferences still apply. | Keep settings open until combat ends. Close settings and look for one guide. |
+| [#18 · Layout mode](https://github.com/LML-Studio/iPeel/issues/18) | Choosing a practice map locks the layout. Practice actions stay private. | Try the four maps with layout unlocked. Check that saved positions survive. |
+| [#19 · K.O. sound](https://github.com/LML-Studio/iPeel/issues/19) | A failed audio request shows N/A and preserves the effect, bubble and player preference. A manual test can retry. | Compare missing media, the public effect and a local voice on the SFX channel. |
 
 ## Repeat the pass
 
@@ -136,4 +138,4 @@ The original full K.O. conversion produced 13 samples over full scale on a float
 
 ## Record field evidence
 
-For each report include the source revision, Forever build, locale, battleground, side, combat state, steps and sanitized result. Begin with [private practice](wiki/First-Call.md). Only check live delivery with consenting teammates. [Field milestone](https://github.com/LML-Studio/Pingfist/milestone/1) · [Report a finding](https://github.com/LML-Studio/Pingfist/issues/new/choose).
+For each report include the source revision, Forever build, locale, battleground, side, combat state, steps and sanitized result. Begin with [private practice](wiki/First-Call.md). Only check live delivery with consenting teammates. [Field milestone](https://github.com/LML-Studio/iPeel/milestone/1) · [Report a finding](https://github.com/LML-Studio/iPeel/issues/new/choose).

@@ -1,13 +1,13 @@
-# Contributing to Pingfist
+# Contributing to iPeel
 
-Start with the [phone review](docs/PHONE.md) for the prototype or the [first call](docs/wiki/First-Call.md) for the installed alpha. A useful observation names the map, faction, selected objective, gesture, expected text and actual result. For a new proposal, describe the decision it helps a player make during combat.
+Start with the [phone review](docs/PHONE.md) for the prototype or the [first call](docs/wiki/First-Call.md) for the native beta. A useful observation names the map, faction, selected objective, gesture, expected text and actual result. For a new proposal, describe the decision it helps a player make during combat.
 
-Start with the [project handoff](docs/HANDOFF.md) for the current storyboard, the Forever baseline and open validation work.
+Start with the [project handoff](docs/HANDOFF.md) for the current storyboard, the Forever beta and open validation work.
 
 ## Where feedback belongs
 
-- [Share an idea](https://github.com/LML-Studio/Pingfist/discussions/21) or browse [Discussions](https://github.com/LML-Studio/Pingfist/discussions) for design tradeoffs and questions.
-- [Issues](https://github.com/LML-Studio/Pingfist/issues/new/choose) for reproducible native or browser defects and sanitized evidence. Search existing work before opening a duplicate.
+- [Share an idea](https://github.com/LML-Studio/iPeel/discussions/21) or browse [Discussions](https://github.com/LML-Studio/iPeel/discussions) for design tradeoffs and questions.
+- [Issues](https://github.com/LML-Studio/iPeel/issues/new/choose) for reproducible native or browser defects and sanitized evidence. Search existing work before opening a duplicate.
 - [Private reporting](SECURITY.md) for vulnerabilities or sensitive material.
 
 ## Native verification
@@ -18,6 +18,11 @@ Use Lua 5.1 and Python 3.10 or newer. The tests supply synthetic game events. No
 lua5.1 tests/alpha/run.lua
 lua5.1 tests/alpha/run.lua --audit
 lua5.1 tests/alpha/run.lua --regressions
+lua5.1 tests/phone.lua
+lua5.1 tests/dial.lua
+lua5.1 tests/social.lua
+lua5.1 tests/utilities.lua
+python tests/migrate-profile.py
 python tools/kit.py
 ```
 

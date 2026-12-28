@@ -1,6 +1,8 @@
+> **Design archive** · This record describes the earlier design or compact alpha. Use the [iPeel beta handoff](HANDOFF.md) for current behavior.
+
 # Partner photo albums
 
-[Open the phone](https://lml-studio.github.io/Pingfist/phone/) and use **Settings → Partner texts → Preview album**. Each of the 16 fictional adult partners has 12 vertical illustrations. Previewing a photo never changes the next match result. [See the score rules](PHONE.md#end-a-match).
+[Open the phone](https://lml-studio.github.io/iPeel/phone/) and use **Settings → Partner texts → Preview album**. Each of the 16 fictional adult partners has 12 vertical illustrations. Previewing a photo never changes the next match result. [See the score rules](PHONE.md#end-a-match).
 
 ![Selene's four photo ranges](media/phone/album.jpg)
 

@@ -1,22 +1,21 @@
-# iPeel · Tel'Abim Mobile
+# iPeel by Tel'Abim Mobile
 
-**[Power on the phone](https://lml-studio.github.io/Pingfist/phone/#ipeel)** and swipe up. The [build plan](https://lml-studio.github.io/Pingfist/phone/#build) shows what needs testing before the compact Pingfist panel can be replaced in Forever.
+**WoW Forever · 0.9.0-beta.1** · Type `/ipeel` to wake or dock the phone. Open **Map** to see the current field or **Call** to start with an action. You need a supported live battleground and an eligible phase for tactical calls. The last required tap can send a real message.
 
-[Try the phone](https://lml-studio.github.io/Pingfist/phone/) · [Read the walkthrough](Storyboard.md) · [Compare names](https://lml-studio.github.io/Pingfist/phone/#names) · [Test the Forever alpha](Installation.md)
+[Install or upgrade](Installation.md) · [Recover the interface](Troubleshooting.md) · [Try the browser phone privately](https://lml-studio.github.io/iPeel/phone/)
 
-**Three incoming at Blacksmith.** Choose **Call → INC → Blacksmith → 3** or **Map → Blacksmith → INC → 3**. The last choice posts the same practice message. Swipe the alert left and open Messages to find it again.
+## What do you want to do?
 
-Open **Settings → Partner texts → Preview album** for 12 pictures of your chosen partner. Try **End match** for one of those pictures and a fictional reaction, revisit the last 20 texts in **Messages → Partner** or [review the selected identity](https://lml-studio.github.io/Pingfist/phone/#names-ipeel). Explore Clock, open a private K.O. text or swipe across the app icons for Wuber. The [project handoff](https://github.com/LML-Studio/Pingfist/blob/main/docs/HANDOFF.md) separates the current design, the installed game panel and unfinished tests.
-
-## Choose your guide
-
-| Browser phone | Installed alpha.12 |
+| Task | Guide |
 | --- | --- |
-| [Phone walkthrough](Storyboard.md) | [Install and practice](Installation.md) · [First native call](First-Call.md) |
-| [Match, Contacts and manual invites](https://github.com/LML-Studio/Pingfist/blob/main/docs/PHONE.md#match-and-contacts) | [Controls and channels](Controls.md) · [Battlegrounds](Battlegrounds.md) |
-| [Home, streaks and timers](https://github.com/LML-Studio/Pingfist/blob/main/docs/PHONE.md#one-life-one-match) | [Queue report](Queue.md) · [Layout and K.O.](Arcade-and-Layout.md) · [Nearby pressure](Nearby-Pressure.md) |
-| [Earlier studies](https://lml-studio.github.io/Pingfist/phone/#archive) | [Troubleshooting](Troubleshooting.md) · [Architecture](Architecture.md) |
+| Rehearse three incoming at Blacksmith without contacting a player | [First call](First-Call.md) |
+| Check the next action, channel or count limit | [Controls and channels](Controls.md) · [48 locations](Battlegrounds.md) |
+| Meet players, exchange whispers or invite a contact | [Match and Contacts](Controls.md#match-and-contacts) |
+| Understand heat, personal timers and fictional messages | [Home and K.O.s](Arcade-and-Layout.md) · [Personal pickups](Battlegrounds.md) |
+| Compare the scoreboard with local outcomes | [PvP Stats and reputation](Queue.md) |
+| Find the earlier map panel and its local estimates | [Compact mode](Nearby-Pressure.md) |
+| Review the design and help test the beta | [Storyboard](Storyboard.md) · [Field checks](Validation.md) · [Architecture](Architecture.md) |
 
-## What remains
+**Upgrading from Pingfist?** Keep a copy of your previous installation and saves. Follow [profile migration](Installation.md#moving-from-pingfist) before enabling iPeel. Use `/ipeel compact` to enter the fallback and `/ipeel phone` to return.
 
-The preview uses fictional players. The installed alpha still has a compact map. Follow [the phone migration](https://github.com/LML-Studio/Pingfist/issues/53), [field checks](Validation.md) and [release criteria](Release-and-Credits.md). Include the view, battleground, team, action and result when [sharing feedback](https://github.com/LML-Studio/Pingfist/discussions/21). Leave out private account information.
+The browser uses fictional players. Native controls, chat, group requests and screenshots depend on Forever. Read the [release criteria](Release-and-Credits.md) before treating a browser or Lua test as game evidence. When [sharing feedback](https://github.com/LML-Studio/iPeel/discussions/21), include the build, view, field, gesture and result. Keep private names and conversations out of reports.

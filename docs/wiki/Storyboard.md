@@ -1,16 +1,16 @@
 # iPeel storyboard
 
-[Start iPeel](https://lml-studio.github.io/Pingfist/phone/#ipeel). After the startup logo, swipe up, tap or press Enter to unlock. Use **View back** to see the Tel'Abim Mobile case.
+[Start iPeel](https://lml-studio.github.io/iPeel/phone/#ipeel). After the startup logo, swipe up, tap or press Enter to unlock. Use **View back** to see the Tel'Abim Mobile case.
 
-[![Call preview in the interactive build plan](../media/phone/tour-build.jpg)](https://lml-studio.github.io/Pingfist/phone/#build)
+[![Call preview in the interactive build plan](../media/phone/tour-build.jpg)](https://lml-studio.github.io/iPeel/phone/#build)
 
-In [Build plan](https://lml-studio.github.io/Pingfist/phone/#build), choose a feature to compare the browser behavior with remaining Forever checks. Start with **Calls & maps**. The [migration guide](https://github.com/LML-Studio/Pingfist/blob/main/docs/IPEEL-MIGRATION.md) explains the private Arathi trial and how to keep the installed panel available.
+In [Build plan](https://lml-studio.github.io/iPeel/phone/#build), choose a feature to compare the browser behavior with remaining Forever checks. Start with **Calls & maps**. The [migration guide](https://github.com/LML-Studio/iPeel/blob/main/docs/IPEEL-MIGRATION.md) records the trial design. See the [native first call](First-Call.md) for the live beta and optional compact practice.
 
-[Open the phone](https://lml-studio.github.io/Pingfist/phone/) · [Try a name](https://lml-studio.github.io/Pingfist/phone/#names) · [Read the design review](https://github.com/LML-Studio/Pingfist/blob/main/docs/PHONE.md)
+[Open the phone](https://lml-studio.github.io/iPeel/phone/) · [Try a name](https://lml-studio.github.io/iPeel/phone/#names) · [Read the design review](https://github.com/LML-Studio/iPeel/blob/main/docs/PHONE.md)
 
 ## Call by action or by place
 
-[![The action picker, map, Match and Contacts](../media/phone/routes.jpg)](https://lml-studio.github.io/Pingfist/phone/)
+[![The action picker, map, Match and Contacts](../media/phone/routes.jpg)](https://lml-studio.github.io/iPeel/phone/)
 
 On Arathi, select **Call → INC → Blacksmith → 3**. Repeat using **Map → Blacksmith → INC → 3**. Read both lines in **Messages**. Call keeps the map closed. The final count sends directly. Settings can change both messages with a single template.
 
@@ -57,16 +57,16 @@ Swipe left across the home apps or tap the second page dot. Search for DBM to tr
 
 ![Heat at ten and the simulated add-on page](../media/phone/launchers.jpg)
 
-These are demo icons and actions. Real add-ons may use custom buttons and different gestures. [Native integration checks](https://github.com/LML-Studio/Pingfist/issues/53) remain open.
+These are demo icons and actions. Real add-ons may use custom buttons and different gestures. [Native integration checks](https://github.com/LML-Studio/iPeel/issues/53) remain open.
 
-Everything here runs in your browser. Use fictional names and messages. [Build offline](https://github.com/LML-Studio/Pingfist/blob/main/storyboard/README.md) for a portable copy. The approved iPeel identity and the game integration have separate delivery dates.
+Everything on this page runs in your browser. The in-game phone uses real contacts and active battlegrounds. Use fictional names and messages. [Build offline](https://github.com/LML-Studio/iPeel/blob/main/storyboard/README.md) for a portable copy. An offline browser pass cannot validate the WoW client.
 
 ## Device identity
 
-The selected phone is **iPeel by Tel'Abim Mobile**. [Revisit the 50 studies](https://lml-studio.github.io/Pingfist/phone/#names-world) alongside 78 earlier ideas. The [decision and screening record](https://github.com/LML-Studio/Pingfist/blob/main/docs/WORLD-NAMES.md) explains the banana mark and the limits of the name search. The game package is still Pingfist.
+The selected phone is **iPeel by Tel'Abim Mobile**. [Revisit the 50 studies](https://lml-studio.github.io/iPeel/phone/#names-world) alongside 78 earlier ideas. The [decision and screening record](https://github.com/LML-Studio/iPeel/blob/main/docs/WORLD-NAMES.md) explains the banana mark and the limits of the name search. The native folder and manifest now use iPeel. Pingfist was the earlier compact alpha.
 
-[Continue from the project handoff](https://github.com/LML-Studio/Pingfist/blob/main/docs/HANDOFF.md) for the design record and outstanding Forever checks.
+[Continue from the project handoff](https://github.com/LML-Studio/iPeel/blob/main/docs/HANDOFF.md) for the design record and outstanding Forever checks.
 
 ## Compare earlier designs
 
-[Green Valley](https://lml-studio.github.io/Pingfist/playbook/#125) supplied the pickup idea. The [140 archived studies](https://lml-studio.github.io/Pingfist/phone/#archive), [original maps](https://lml-studio.github.io/Pingfist/#AB) and [queue dashboard](https://lml-studio.github.io/Pingfist/#queue) preserve earlier behavior. Use [First call](First-Call.md) for the installed game.
+[Green Valley](https://lml-studio.github.io/iPeel/playbook/#125) supplied the pickup idea. The [140 archived studies](https://lml-studio.github.io/iPeel/phone/#archive), [original maps](https://lml-studio.github.io/iPeel/#AB) and [queue dashboard](https://lml-studio.github.io/iPeel/#queue) preserve earlier behavior. Use [First call](First-Call.md) for the installed game.

@@ -1,9 +1,17 @@
+# iPeel changelog
+
+## 0.9.0-beta.1
+
+The phone is the default interface. The new folder uses the existing save keys and optional compact controls. See the [native guide](docs/HANDOFF.md), [installation](docs/INSTALL.md) and [qualification checklist](docs/PLAYTEST.md).
+
+## Development history
+
 # Pingfist history
 
 ## iPeel by Tel'Abim Mobile · Browser and migration planning
 
 - Start the device, flip the gold case and peel the lock screen up to reveal Home. Short gestures cancel. Tap, keyboard and reduced motion are supported.
-- Review 11 features, 22 previews and 33 Forever checks in [Build plan](https://lml-studio.github.io/Pingfist/phone/#build). Compare all 48 sites and 12 call template formats to the alpha before porting the UI.
+- Review 11 features, 22 previews and 33 Forever checks in [Build plan](https://lml-studio.github.io/iPeel/phone/#build). Compare all 48 sites and 12 call template formats to the alpha before porting the UI.
 - Keep all 50 new [name studies](docs/WORLD-NAMES.md) alongside the previous 78. The selected identity is iPeel. The Forever package and saved data remain unchanged.
 
 ## Partner albums · Browser only
@@ -31,7 +39,7 @@
 - Redraw the four battlegrounds with roads, terrain, building outlines and a simpler layer. Explore original eye-level scenes at all 48 stops.
 - Fill the heat bar at five K.O.s this life. Grow the flames up to ten. Keep the total after death.
 - Give Settings a gear and Match two people with hearts. Swipe left to search a second home screen of simulated minimap shortcuts. Try alternate actions, missing artwork and unavailable shortcuts.
-- Keep the [Forever integration](https://github.com/LML-Studio/Pingfist/issues/53) open. The prototype uses no installed add-on data.
+- Keep the [Forever integration](https://github.com/LML-Studio/iPeel/issues/53) open. The prototype uses no installed add-on data.
 
 ## Phone studio · Browser only
 
@@ -71,7 +79,7 @@
 - **0.1.0-alpha.10** · The portrait, nearby meter, K.O. multiplier and action strip now sit above all four maps. Check the Arathi target, pin a different base or follow a recognized subzone. Losing the reading cancels a pending automatic call.
 - Fold toward the nearest side. The lock disappears after saving. The minimap fist and Blizzard panel lead back to Settings, including visibility, HUD and Team alerts controls.
 - A compatible teammate can see a transient horn banner for an eligible call. Try `/pingfist alert` privately. [Two-player checks](docs/PLAYTEST.md) still require Forever.
-- Explore the [English storyboard](https://lml-studio.github.io/Pingfist/#AB), refreshed map previews and the [first call walkthrough](docs/wiki/First-Call.md).
+- Explore the [English storyboard](https://lml-studio.github.io/iPeel/#AB), refreshed map previews and the [first call walkthrough](docs/wiki/First-Call.md).
 
 - **0.1.0-alpha.9** · Hear Warhorn for defense and Charge for attacks, including enemy carrier reports. Both share a five-second timer. No delayed playback or extra chat. Customize each cue in the [mixer](docs/wiki/Arcade-and-Layout.md).
 - Restart Forever for the new sounds. The developer kit uses non-vocal studio effects. [Try both cues in practice](docs/PLAYTEST.md).

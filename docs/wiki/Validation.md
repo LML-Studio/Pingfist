@@ -1,18 +1,26 @@
 # Review checklist
 
-[Run the V1 playtest checklist](https://github.com/LML-Studio/Pingfist/blob/main/docs/PLAYTEST.md) · Separate solo checks, native queue observations, consenting team tests and unresolved implementation work.
+[Run the V1 playtest checklist](https://github.com/LML-Studio/iPeel/blob/main/docs/PLAYTEST.md) · Separate solo checks, native queue observations, consenting team tests and unresolved implementation work.
 
-**Source alpha** · Begin with [the private exercise](First-Call.md). Consult the [thirteen regression checks](https://github.com/LML-Studio/Pingfist/blob/main/docs/qa.md) before testing. Start with layout locked. A live call may request a real message. For delivery checks, use a consenting test group.
+**Forever 0.9.0-beta.1** · Begin with [the private exercise](First-Call.md). Keep earlier [regression checks](https://github.com/LML-Studio/iPeel/blob/main/docs/qa.md) separate from phone acceptance. A live call, direct profile offer, whisper or invitation can reach other players. Arrange a consenting group and use a test guild for discovery.
 
-[Current review register](https://github.com/LML-Studio/Pingfist/blob/main/docs/V1-REVIEW.md) · Attach evidence to the linked open review. A reproduced failure deserves its own report. Global issue count and field evidence remain separate requirements.
+[Current review register](https://github.com/LML-Studio/iPeel/blob/main/docs/V1-REVIEW.md) · Attach evidence to the linked open review. A reproduced failure deserves its own report. Global issue count and field evidence remain separate requirements.
 
-## Phone rehearsal
+## Native phone checks
 
-[Run both call paths](Storyboard.md). Include a cancellation, a custom template and a group at capacity. Capture only artificial data. Keep [native migration](https://github.com/LML-Studio/Pingfist/issues/53) separate.
+1. Verify the clean install and a separate migrated profile. Recover through the launcher, Settings, slash command and optional binding. Check dock, wake, power off, reduced motion, compact fallback and return to phone.
+2. In eligible live fields, compare Call and Map in separate appropriate situations. Verify receipt with a consenting player. Try cancellation, a phase transition, an objective change and a blocked request. A roster change must never redirect a send.
+3. Compare personal K.O.s with the scoreboard. Check death, late credit, two consecutive games on the same field and an early departure. Verify that fictional reactions stay private and previously earned credit never becomes a new reaction.
+4. With two opt-in clients check a unilateral like, mutual interest, four openers, a draft, a separate Invite, a full group, a confirmed join and a disconnected target. Check that hiding stops discovery, a fresh login starts hidden and **Forget match** removes an explicitly saved name.
+5. Test timer dismissal, interrupted screenshots, unsupported owner shortcuts, saved layout and an incoming queue invitation. Compare each failure with the original game UI.
+
+## Browser phone rehearsal
+
+[Run both call paths](Storyboard.md). Include a cancellation, a custom template and a group at capacity. Capture only artificial data. Keep [native migration](https://github.com/LML-Studio/iPeel/issues/53) separate.
 
 ## Archived map rehearsal
 
-Start with a fresh [storyboard](https://lml-studio.github.io/Pingfist/#AB). Use both the workspace and corner views. Repeat faction-dependent cases on Alliance and Horde. Keep the browser result separate from a WoW test.
+Start with a fresh [storyboard](https://lml-studio.github.io/iPeel/#AB). Use both the workspace and corner views. Repeat faction-dependent cases on Alliance and Horde. Keep the browser result separate from a WoW test.
 
 ### Five repeatable scenarios in the browser
 
@@ -32,10 +40,10 @@ For each case, record revision, environment, preconditions, input, expected outp
 
 ## Questions for the first Forever test
 
-1. Which channels are available to each role in combat? Confirm one permitted route per gesture, including instance chat when the sender lacks warning permission and no retries after a rejected request. Keep Heal and Dispel local.
+1. Which channels are available to each role in combat? Confirm one permitted route per gesture, including instance chat when the sender lacks warning permission and no retries after a rejected request. Check Heal and Dispel in local Say.
 2. Can the client reliably identify each carrier through pickup, drop, return and immediate pickup by a new player? Check targeting separately.
-3. Which nearby units can be identified and measured in combat? Record missing or restricted observations before considering a pressure estimate.
+3. In compact mode, which nearby units can be identified and measured in combat? Record missing or restricted observations before considering a pressure estimate.
 4. Which timers, score changes, queue data and match results can be observed reliably? Verify each battleground independently, including draws and missing data.
 5. Can the player reopen the panel after hiding it, reloading and changing UI scale? Test both native menus, the launcher with SMBHUD active and inactive, command access and keybinding separately.
 
-For native results also include the exact client build, add-on revision and combat state. A browser pass cannot answer these questions. See the [repository validation plan](https://github.com/LML-Studio/Pingfist/blob/main/docs/validation.md).
+For native results also include the exact client build, add-on revision and combat state. A browser pass cannot answer these questions. See the [repository validation plan](https://github.com/LML-Studio/iPeel/blob/main/docs/validation.md).
