@@ -2,7 +2,13 @@
 
 [Storyboard](https://lml-studio.github.io/Pingfist/) · [Evidence still needed](validation.md) · [Original design notes](../design/README.md)
 
-## Identity
+## Current phone direction
+
+[Review the phone and migration](PHONE.md) · [Compare names](https://lml-studio.github.io/Pingfist/phone/#names)
+
+The phone replaces the original panel as the design reference. It keeps personal pickup timers from study 125. Recent alerts come before the match tally and life streak. Actions and map pins share one final count. Match saves contacts and lets players choose when to invite. The palette, fist artwork, pressure gauge and two-number calls below explain the installed alpha. They are historical decisions for the browser design.
+
+## Current technical identity
 
 | Surface | Choice | Status |
 | --- | --- | --- |
@@ -15,9 +21,9 @@
 | Storage and keybinding | Character `PingfistDB`, account `PingfistWelcomeDB` | Toggle Pingfist, initially unbound |
 | Distribution | `pingfist` candidate slug | No storefront release or reservation |
 
-A compact fist and signal suggest the deliberate gesture. The descriptor prevents confusion with network latency. **Send Two** lives on in the Farm example. **Counterattack** is the visual direction. The browser's [identity archive](https://lml-studio.github.io/Pingfist/#names) retains the 36 finalists from 116 candidates.
+A compact fist and signal suggest the deliberate gesture. The descriptor prevents confusion with network latency. **Send Two** lives on in the Farm example. **Counterattack** was the alpha visual direction. The browser's [identity archive](https://lml-studio.github.io/Pingfist/#names) retains the 36 finalists from 116 candidates.
 
-## Decision trail
+## Native alpha decision trail
 
 | Question | Decision | Why |
 | --- | --- | --- |

@@ -1,10 +1,26 @@
 # Pingfist storyboard audit
 
-**Alpha.12 update** · [Darkspear](wiki/Battlegrounds.md) adds local targeting, conditional carrier actions and personal pickup estimates. See [score recovery](wiki/Arcade-and-Layout.md) and the [new layout studies](PLAYBOOK.md).
+## Phone and native map
+
+The [current phone](https://lml-studio.github.io/Pingfist/phone/) tests a new interaction model. The sections after this comparison track the map interface by revision. Use the [phone decisions](https://lml-studio.github.io/Pingfist/phone/#direction) to review changes in scope, and the [archive](https://lml-studio.github.io/Pingfist/phone/#archive) to compare the original maps and [140 studies](PLAYBOOK.md).
+
+| Question | Phone prototype | Forever alpha.12 reference |
+| --- | --- | --- |
+| Where does a call start? | Action in **Call** or landmark in **Map** | Map selection and portrait shortcuts |
+| When does INC post? | At the exact count, without a reinforcement step | Exact values, ranges and separate requests for help |
+| Which carrier needs a location? | Only the enemy. Protect takes one tap in Call | Both carrier reports, with position or heading |
+| What stays visible? | Recent calls, personal pickup timers, match K.O.s and a streak that resets on death | Portrait, local pressure and match K.O.s |
+| Does a match invite someone? | Only after a separate tap on Invite in the simulation | No phone matchmaking in this build |
+
+The [phone guide](PHONE.md) describes the current rehearsal. A change in the browser does not resolve a native issue.
+
+## Native map milestones
+
+**Alpha.12 update** · [Darkspear](wiki/Battlegrounds.md) adds local targeting, conditional carrier actions and personal pickup estimates. See [score recovery](wiki/Arcade-and-Layout.md) and the [archived layout studies](PLAYBOOK.md).
 
 **Alpha.11 update** · The tables below preserve the original comparison. The [current field guide](wiki/Battlegrounds.md) covers the site index, pickup notes, score details, two timed Warsong observations and Heading mode. Mouse hints live on hover. The portrait and action strip now lead into the map. Arathi uses named local zones with an explicit pin and fallback, while [team alerts](wiki/Controls.md) have a separate live delivery check.
 
-**Current status** · Use the [current review register](V1-REVIEW.md) for changes, offline evidence and remaining checks across all 35 original reports. Each outstanding check has an owner. Compare the latest [battleground controls](wiki/Battlegrounds.md) and [audio options](wiki/Arcade-and-Layout.md) with the [field checklist](PLAYTEST.md).
+**Native verification** · Use the [current review register](V1-REVIEW.md) for changes, offline evidence and remaining checks across all 35 original reports. Each outstanding check has an owner. Compare the latest [battleground controls](wiki/Battlegrounds.md) and [audio options](wiki/Arcade-and-Layout.md) with the [field checklist](PLAYTEST.md).
 
 ## Original alpha.4 comparison
 
@@ -101,7 +117,7 @@ The audit compared [`targets` and `layout`](../storyboard/src/arena.js) with [`n
 | [Darkspear](media/darkspear.jpg) · [Lua](media/alpha/DS.png) | Four outer bases use Arathi's action rules. The crossing has distinct Hold, Take Mid and Cap Now commands. Two bridges remain visible. | Missing site list, four regeneration or Berserker indicators and score detail. [`readDarkspear`](../Pingfist/Calls.lua) matches localized sites against both sides of widget 7860. Check neutral and interrupted captures on both factions. |
 | [Alterac](media/alterac.jpg) · [Lua](media/alpha/AV.png) | 21 points including mines, graveyards, towers and commanders. INC, Help, Clear, Attack and Defend. Observed siege clocks can appear on the map. | Missing 21-name selector and active siege list. Five fixed labels supplement hover. Commanders use asterisks. [`scan`](../Pingfist/Calls.lua) relies on English site names and known icon families. Test localized names and unknown ownership. Neither design forecasts AV scores. |
 
-**Separate the clocks.** [`Control`](../Pingfist/Calls.lua) uses reported contested time where available. It drops expired time without declaring a winner. [`bonusView`](../storyboard/src/tools.js) instead models 11 independent pickup observations across WSG, AB and DS. Lua retains the two Warsong hut locations and two decorative leaves. It lacks Arathi pickup type selection, personal pickup, estimated, available and unknown states. Require a reliable site and interval before starting a live clock. In the preview, expiry returns to **?**.
+**Separate the clocks.** [`Control`](../Pingfist/Calls.lua) uses reported contested time where available. It drops expired time without declaring a winner. [`bonusView`](../storyboard/src/tools.js) instead models 11 independent pickup observations across WSG, AB and DS. The original Lua build retained the two Warsong hut locations and two decorative leaves. It lacked Arathi pickup type selection, personal pickup, estimated, available and unknown states. Require a reliable site and interval before starting a live clock. In the preview, expiry returns to **?**.
 
 **Scores.** [`scoreboard` and `fitsMatch`](../Pingfist/Signals.lua) check AB, DS and WSG widgets and final totals. The stable, changing and unknown projections in [`scoreView`](../storyboard/src/tools.js) are fictional. Verify scoring ticks, changed control and DS deposits before estimating a result or time.
 

@@ -1,1 +1,1 @@
-**Pingfist · Forever alpha**  /  [Field guide](Home.md) · [Practice in a browser](https://lml-studio.github.io/Pingfist/#AB) · [Known issues](https://github.com/LML-Studio/Pingfist/issues?q=is%3Aopen+label%3Abug) · [Discuss](https://github.com/LML-Studio/Pingfist/discussions)
+[Try the phone](https://lml-studio.github.io/Pingfist/phone/) · [Forever guide](Home.md) · [Open reviews](https://github.com/LML-Studio/Pingfist/issues?q=is%3Aissue%20is%3Aopen) · [Discuss](https://github.com/LML-Studio/Pingfist/discussions)

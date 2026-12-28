@@ -1,5 +1,7 @@
 # Make room for the fight
 
+> **Forever alpha.12** · On the phone, use power to dock and the side keys for Heal and Dispel. Death cools the current streak. The match K.O. total stays visible. [Phone guide](Storyboard.md)
+
 ![Settings with the lock, sound switches, duration and four practice entries](../media/alpha/Config.png)
 
 ## Arrange the panels

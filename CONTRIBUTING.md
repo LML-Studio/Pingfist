@@ -1,6 +1,6 @@
 # Contributing to Pingfist
 
-Start with the [first call](docs/wiki/First-Call.md). A useful observation names the map, faction, selected objective, gesture, expected text and actual result. For a new proposal, describe the decision it helps a player make during combat.
+Start with the [phone review](docs/PHONE.md) for the prototype or the [first call](docs/wiki/First-Call.md) for the installed alpha. A useful observation names the map, faction, selected objective, gesture, expected text and actual result. For a new proposal, describe the decision it helps a player make during combat.
 
 ## Where feedback belongs
 
@@ -34,9 +34,16 @@ npm run check
 npm test
 node storyboard/build.cjs --web
 node tests/storyboard.cjs --web
+node tests/phone-routes.cjs
+node tests/phone-social.cjs
+node tests/direction.cjs
+node tests/plays.cjs
+node tests/phones.cjs
+node tests/handsets.cjs
+node tests/quiet.cjs
 ```
 
-The first test opens a file. The second uses a short-lived loopback server. The builds stay separate under `dist/offline` and `dist/web`. Generated files under `storyboard/dist` stay out of Git. The [workflow](.github/workflows/storyboard.yml) runs both modes before publishing the web output on the default branch.
+The first two tests cover the original map. The three phone suites exercise both builds, including the studio, the two call routes and Match. The final four protect the archived studies. The first test opens a file. The second uses a short-lived loopback server. The builds stay separate under `dist/offline` and `dist/web`. Generated files under `storyboard/dist` stay out of Git. The [workflow](.github/workflows/storyboard.yml) runs both modes before publishing the web output on the default branch.
 
 ## Review expectations
 

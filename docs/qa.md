@@ -1,13 +1,43 @@
-# Pingfist regression checks · 0.1.0-alpha.12
+# Pingfist regression checks
+
+## Phone prototype
+
+[Open the phone](https://lml-studio.github.io/Pingfist/phone/) · [Phone guide](PHONE.md) · [Decisions](https://lml-studio.github.io/Pingfist/phone/#direction) · [Build locally](../storyboard/README.md)
+
+Use sample data. For each run, record the revision, browser, viewport, battleground, team and the exact steps that produced the result. Compare the hosted and standalone builds.
+
+| Drill | Expected result |
+| --- | --- |
+| Arathi · choose **Call → INC → Blacksmith → 3**, then repeat through **Map** | Each route posts one line with the same location and count. Back and Cancel post nothing. |
+| Warsong · compare **Protect** with an enemy report from the tunnel | Protect requests support without a position. The enemy report names exactly one of 17 places. |
+| Darkspear · change flag possession | Take mid and the two carrier orders appear in different states. |
+| Alterac · search **Places** and report 40 incoming | The result uses the chosen landmark. The panel remains usable with touch or keyboard. |
+| Alerts · dismiss a call and reopen Messages | The notification disappears. The line remains in the thread. |
+| Personal pickups · trigger Regen and Berserking | The two estimates count down independently. Neither proves a live spawn. |
+| Streak · progress through 3, 5, 10 and 20, then die | The bar cools and the match total stays intact. |
+| Match · compare a mutual and a one-sided like, then revisit Contacts | Only mutual interest saves a match. Invite remains manual. Offline and full-group cases cannot start a new invitation. |
+
+After building both versions, run these checks from the repository root.
+
+- `node tests/phone-routes.cjs` compares [Call and Map](../tests/phone-routes.cjs) across 48 locations, both factions and both flag states.
+- `node tests/direction.cjs` checks the home screen, edits, streaks, alerts, camera, launcher, six sizes and six identities.
+- `node tests/phone-social.cjs` replays the [Match and Contacts scenarios](../tests/phone-social.cjs), including unavailable contacts and saved history.
+
+The [140 archived studies](PLAYBOOK.md) have their own suites below. Their controls and saved choices differ from the current phone. Neither browser exercise proves delivery, game permissions or native rendering.
+
+## Native baseline · 0.1.0-alpha.12
 
 **Thirteen cases fixed in the Lua simulation. Native verification is pending.** The [initial alpha](https://github.com/LML-Studio/Pingfist/tree/1711592f4d5fa42cbe26b14f5218bd061cc1ae22) exposed the first eight cases below. The [review register](V1-REVIEW.md) assigns outstanding field checks to an open review. Never record a simulated send as proof a teammate received anything.
 
 The [storyboard audit](PARITY.md) also names five cases outside those eight checks. The [RC check](roadmap.md) stays separate from normal build checks.
 
-## Field feedback and design studies
+## Native field feedback
 
 - [Score recovery](../tests/alpha/signals.lua) and [self pickups](../tests/alpha/arcade7.lua) cover hidden attribution, delayed data, a short unreadable phase, invalid timestamps, interruption and map exit. [Range checks](../tests/alpha/readings7.lua) include preparation.
 - [Tactical checks](../tests/alpha/tactics7.lua) cover both sides of the flag, conflicting observations, localized POIs, a distance tie, a held gesture and reentry into the same map. [Opening checks](../tests/alpha/speech8.lua) separate editing and sending. [Report checks](../tests/alpha/dashboard.lua) verify all twelve overlapping ring sectors.
+
+## Archive checks for the five Playbook volumes
+
 - After both storyboard builds, run `node tests/plays.cjs` to check the [first eighty layout studies](PLAYBOOK.md) online-style and offline. The 3,840 objective states are a layout sweep. The interaction suite covers representative gestures. No browser can certify a game event.
 - Run `node tests/phones.cjs` for Volumes III to V. Each build exercises 960 core app openings and 2,880 calls across four battlegrounds. Also check the side keys, pending reports, clipped targets, volume and message settings, the two-call dock, control of the flag and recovery after closing. Use sample data only.
 - Run `node tests/quiet.cjs` for all 20 Volume V homes on four fields. Each build adds 240 app launches and 160 docked support calls. Test both directions of Duo interest, the Friends filter after reload, offline invites, the Wuber fallback, the four streak thresholds and the photo countdown. The automated photo export and cancellation checks use the single-file build. Test a hosted copy over HTTP separately.
@@ -49,7 +79,7 @@ Offline illustrations use the Lua frame tree, game textures, sample data and loc
 | [Character stats](../tests/alpha/character.lua) | Four map pairs, objectives, missing and restricted counters, partial totals and draws. | [Compare with the character's Statistics panel](https://github.com/LML-Studio/Pingfist/issues/5). |
 | [PvP rank](../tests/alpha/rank.lua) | Thresholds, weekly ceiling, rank changes, missing rewards, event weeks and forecasts. | [Verify the actual rank, bonus and reward at match end](https://github.com/LML-Studio/Pingfist/issues/5). |
 | [Local history](../tests/alpha/ledger.lua) | Migration, bounded storage, corrections, forecasts and demo isolation. | [Actual coverage, units and timing of native readings](https://github.com/LML-Studio/Pingfist/issues/5). |
-| [Browser checks](../tests/storyboard.cjs) | File and HTTP builds, simulated gestures and rendering of the design. | Native combat behavior or timing. |
+| [Original map checks](../tests/storyboard.cjs) | File and HTTP builds, simulated gestures and rendering of the map storyboard. | Native combat behavior or timing. |
 | [Developer kit](../tools/kit.py) | One root with the reviewed runtime inventory and non-vocal studio substitutes for all five private audio slots. The builder compares every entry with its source and prints the final count and SHA-256. | Audio routing on a player's system or distribution approval. |
 | [Field validation](validation.md) | A repeatable protocol with an actual build, faction and scenario. | Pending until someone reports a real run. |
 

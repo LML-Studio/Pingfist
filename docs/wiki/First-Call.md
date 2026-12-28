@@ -1,5 +1,7 @@
 # First call · Farm under pressure
 
+> **Forever alpha.12** · For the new phone try Call → INC → Blacksmith → 3. The practice line appears immediately. The following drill covers the older two-number control in the game. [Phone guide](Storyboard.md)
+
 With the default English template, aim for **Farm - 12 incoming, send 2!** The first number describes the threat. The second asks for exactly the help you want.
 
 ## In the client

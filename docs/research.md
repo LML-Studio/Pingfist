@@ -1,5 +1,7 @@
 # Research ledger
 
+This record preserves early map research. Use the [phone review](PHONE.md) for the current design, illustrated routes and client limitations.
+
 This page links the design choices to their original leads. Repository history records decisions. External listings, community strategies and moving source branches can change.
 
 ## Where the project fits

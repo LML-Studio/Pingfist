@@ -1,5 +1,7 @@
 # Controls and chat
 
+> **Forever alpha.12** · The phone’s last required choice posts one simulated line in Messages. Its Settings editor, counts and shortcuts differ from this in-game guide. [Phone guide](Storyboard.md)
+
 **Check the mode before the message.** PRACTICE / NO CHAT keeps the result inside Pingfist. Closing the board or entering a supported battleground ends the rehearsal. Recheck the mode before every test. In a match, **RETURN TO LIVE MAP** in settings also ends practice. A live click can reach real chat. During preparation right-click the plan to edit or left-click to send it, and confirm the match has started before making ordinary calls. A readable preparation phase takes priority over an expired timer. [Timing checks](https://github.com/LML-Studio/Pingfist/issues/12)
 
 ## Three ways in

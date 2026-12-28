@@ -1,0 +1,38 @@
+'use strict';
+function symbol(name,size=24){
+ const icons={
+  call:'<path d="M6 3c-2-1-4 1-4 4 1 7 9 15 16 15 3 0 5-3 3-5l-4-3q-1-1-2 0l-2 2q-4-2-6-6l2-2q1-1 0-2Z" fill="currentColor" stroke="none"/>',
+  messages:'<path d="M21 11c0 4.6-4 8.4-9.1 8.4q-1.5 0-3-.4L4 21l1-4.1C.8 13 2 4 11.8 3 17 3 21 6.3 21 11Z" fill="currentColor" stroke="none"/>',
+  map:'<path d="M0 0h24v24H0Z" fill="#6dd481" stroke="none"/><path d="M0 8 24 23V24H0Z" fill="#67bafa" stroke="none"/><path d="M-2 6 26 22M2 23 24 3" stroke="white" stroke-width="3.6"/><path d="M6 -1 14 24" stroke="#ffc641" stroke-width="2.6"/><path d="M14 17q-8-8-4-12a5.6 5.6 0 0 1 8 8Z" fill="#fc4160" stroke-width=".8" stroke="white"/><circle cx="14" cy="8.8" r="1.4" fill="white" stroke="white"/>',
+  camera:'<path fill="currentColor" d="M2 8q0-2 2-2h3l2-2h6l2 2h3q2 0 2 2v10q0 2-2 2H4q-2 0-2-2Z" stroke="none"/><circle cx="12" cy="13" r="4.4" stroke="#e3e5eb"/><circle cx="19" cy="8.5" r="1" stroke="none" fill="#ffcb41"/>',
+  stats:'<path d="M5 19v-6m7 6V8m7 11V4" stroke-width="4"/>',
+  reputation:'<path d="M12 2 3 5v6q1 7 9 11 8-4 9-11V5Z" fill="currentColor" stroke="none"/><path d="m12 6 1.6 3.4 3.8.5-2.8 2.6.7 3.6-3.3-1.7L8.7 16l.7-3.5-2.8-2.6 3.8-.5Z" fill="#ed7927" stroke="none"/>',
+  contacts:'<path stroke-width="3" stroke="#ffd472" d="M21 4v4"/><path stroke-width="3" stroke="#72ddb6" d="M21 10v4"/><path stroke-width="3" stroke="#61acff" d="M21 16v4"/><circle cx="10" cy="8" r="4" fill="currentColor" stroke="none"/><path d="M2 20q0-6 8-6t8 6Z" fill="currentColor" stroke="none"/>',
+  match:'<path d="M12 21 3 12C-2 5 7 0 12 6 18 0 26 6 21 12Z" fill="currentColor" stroke="none"/><path d="m6 11 3 0 2-3 2 6 2-3h3" stroke="#ef426a" stroke-width="1.6"/>',
+  wuber:'<path d="m3 5 4 14 5-12 5 12 4-14" stroke-width="3.5"/>',
+  music:'<path d="M9 17V6l11-2v11M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2.3" fill="currentColor"/><ellipse cx="17" cy="16" rx="3" ry="2.3" fill="currentColor"/>',
+  settings:'<g stroke-width="2.4">'+Array.from({length:12},(_,i)=>'<path transform="rotate('+i*30+' 12 12)" d="M12 2v3"/>').join('')+'<circle cx="12" cy="12" r="6.7"/><circle cx="12" cy="12" r="2"/></g>',
+  photos:Array.from({length:8},(_,i)=>'<rect x="9.45" y="1.3" width="5.1" height="10" rx="2.5" fill="hsl('+i*45+' 90% 57%)" opacity=".86" stroke="none" transform="rotate('+i*45+' 12 12)"/>').join(''),
+  back:'<path d="m15 5-7 7 7 7"/>',next:'<path d="m9 5 7 7-7 7"/>',
+  bolt:'<path fill="currentColor" d="m14 2-10 12h7l-1 8 10-13h-7Z"/>',
+  heal:'<path d="M12 4v16M4 12h16" stroke-width="3.5"/>',
+  dispel:'<path d="M10 3Q9 12 2 13q7 1 8 9 1-8 8-9-7-1-8-10Zm8-1v6m-3-3h6"/>',
+  power:'<path d="M12 2v9M6 5a9 9 0 1 0 12 0"/>',
+  restart:'<path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7"/>',
+  cross:'<path d="m6 6 12 12M6 18 18 6"/>',
+  done:'<path d="m4 12 5 5 11-11"/>',moon:'<path d="M19 15A9 9 0 0 1 9 4a9 9 0 1 0 10 11Z"/>',
+  regen:'<path d="M12 2Q2 15 6 19q6 6 12 0 4-4-6-17ZM9 16l2 2"/>',
+  flag:'<path d="M5 21V4q3-2 7 0t7 0v10q-4 2-7 0t-7 0"/>',
+  signal:'<path d="m3 18 4-5 4 3 5-11 5 7"/>',
+  dial:'<path d="M4 17A9.4 9.4 0 0 1 19 6M5 19a9.4 9.4 0 0 0 15-12M7 12a5 5 0 0 1 5-5m0 10a5 5 0 0 0 5-5M9 15l11-11"/>',
+  regalia:'<path d="m4 5 4 7 4-9 4 9 4-7-2 13H6ZM7 21h10"/>',
+  wire:'<path d="M3 6q4-6 7 1l4 10q3 7 7 1M3 18q4 6 7-1l4-10q3-7 7-1"/>',
+  tone:'<path d="M3 10v4m4-8v12m5-16v20M17 6v12m4-8v4"/>',
+  lock:'<rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>'
+ };
+ return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[name]+'</svg>';
+}
+const appLabels={contacts:'Contacts',match:'Match',stats:'PvP Stats',reputation:'Factions',photos:'Photos',settings:'Settings',music:'Music',wuber:'Wuber',map:'Map',call:'Call',camera:'Camera',messages:'Messages'};
+function tile(key){
+ return '<button type="button" class="application" data-app="'+key+'"><i class="icon icon-'+key+'">'+symbol(key,key==='map'?59:42)+'</i><span>'+appLabels[key]+'</span></button>';
+}

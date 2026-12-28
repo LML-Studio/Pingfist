@@ -1,0 +1,148 @@
+'use strict';
+// Phone-wide paths. Map parity and social discovery have separate suites.
+const assert=require('node:assert/strict');
+const {resolve,join}=require('node:path');
+const {readFileSync,existsSync}=require('node:fs');
+const {createServer}=require('node:http');
+const {pathToFileURL}=require('node:url');
+const {chromium}=require('playwright-core');
+
+async function exercise(browser,root){
+ const context=await browser.newContext({viewport:{width:1366,height:768},reducedMotion:'reduce',hasTouch:true});
+ const page=await context.newPage();
+ page.setDefaultTimeout(6000);
+ const errors=[];
+ page.on('requestfailed',r=>errors.push(r.resourceType()+' '+r.url().slice(-48)+' '+r.failure().errorText));
+ page.on('pageerror',e=>errors.push(e.message));
+ page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(root))errors.push('External resource')});
+ const find=s=>page.locator(s);
+ const click=s=>find(s).click();
+ const app=k=>click('.application[data-app="'+k+'"]');
+ const first=()=>find('#alerts .msg').first().textContent();
+ const read=s=>find(s).textContent();
+ const heat=async(n,t)=>{
+  assert.equal(await read('.ko strong'),String(n));
+  assert.equal(await find('#heat').getAttribute('data-tier'),String(t));
+ };
+ try{
+  await page.goto(root+'index.html',{waitUntil:'commit'});
+  await page.waitForURL('**/phone/index.html');
+  await find('#clock').waitFor();
+  assert.equal(await find('#apps .application').count(),8);
+  assert.equal(await find('#dock .application').count(),4);
+  for(const [width,height] of [[320,640],[390,844],[740,850],[970,700],[1366,768],[1920,1080]]){
+   await page.setViewportSize({width,height});
+   await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+   await find('#stage').scrollIntoViewIfNeeded();
+   const hidden=await page.evaluate(()=>{
+    const issues=[];
+    if(document.body.scrollWidth>innerWidth)issues.push('horizontal scroll');
+    for(const b of document.querySelectorAll('#handset button:not(#opened *):not([hidden])')){
+     const r=b.getBoundingClientRect();
+     if(!r.width||r.top<0||r.bottom>innerHeight+1||!b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)))issues.push(b.id||b.textContent);
+    }
+    return issues;
+   });
+   assert.deepEqual(hidden,[],'Hidden controls '+width+' '+hidden);
+  }
+  await click('#reset');await heat(0,0);
+  for(const n of [3,5,10,20]){await click('#boost');await heat(n,n)}
+  await click('#death');await heat(20,0);await click('#kill');await heat(21,0);
+  await click('#regen');await click('#berserk');
+  assert.match(await read('#picks'),/Regen~0:\d\dBerserking~[12]:/);
+  const text=await first();
+  const b=await find('[data-message]').first().boundingBox();
+  await page.mouse.move(b.x+180,b.y+20);await page.mouse.down();
+  await page.mouse.move(b.x+10,b.y+20,{steps:6});await page.mouse.up();
+  assert.notEqual(await first(),text);
+  assert.equal(await find('#home').isVisible(),true);
+  await app('messages');assert.ok((await read('#feed')).includes(text));
+  await page.evaluate(()=>{for(let i=0;i<12;i++)document.querySelector('#ally').click()});
+  await find('#feed').evaluate(e=>e.scrollTop=0);await click('#ally');
+  assert.equal(await find('#feed').evaluate(e=>e.scrollTop),0);
+  await page.fill('#reply input','<b>Text</b>');await click('#reply button');
+  assert.equal(await find('#feed b').count(),0);
+  await click('#done');
+  await app('settings');
+  await click('[data-theme=Dusk]');
+  await page.selectOption('#editor select','INC');
+  await page.fill('#editor textarea','Missing variables');await click('#editor .solid');
+  assert.match(await read('#banner'),/placeholders/);
+  await page.fill('#editor textarea','{count} at {place} and {place}');await click('#editor .solid');
+  assert.match(await read('#banner'),/placeholders/);
+  await page.fill('#editor textarea','{count} at {place}');
+  await click('[data-theme=Lagoon]');await click('[data-theme=Dusk]');
+  assert.equal(await find('#editor textarea').inputValue(),'{count} at {place}');
+  await click('#editor .solid');
+  await page.reload();
+  assert.equal(await find('#glass').getAttribute('data-theme'),'Dusk');
+  for(const from of ['call','map']){
+   await app(from);
+   if(from==='map')await click('[data-spot="2"]');
+   await click('[data-action=INC]');
+   if(from==='call')await click('[data-location="2"]');
+   await click('[data-count="3"]');
+   assert.equal(await first(),'3 at Blacksmith');
+  }
+  await app('wuber');assert.match(await read('#page'),/install Wuber/);
+  await click('#page [data-app=settings]');await click('#transport');await click('#done');
+  await app('wuber');assert.match(await read('#page'),/Practice handoff/);await click('#done');
+  for(const k of ['stats','reputation','photos']){await app(k);assert.ok((await read('#page')).trim());await click('#done')}
+  await app('music');assert.match(await read('#banner'),/placeholder/);
+  assert.equal(await find('audio,video').count(),0);
+  await app('camera');await click('#shoot');await page.keyboard.press('Escape');
+  await click('#change');await click('#shoot');
+  await find('.roll').waitFor({timeout:10000});
+  assert.equal(await find('.roll button').count(),1);
+  assert.match(await find('.roll a').getAttribute('href'),/^data:image\/png/);
+  await click('#done');
+  await find('#heal').focus();
+  await page.keyboard.down('Enter');await page.keyboard.down('Enter');await page.keyboard.up('Enter');
+  assert.equal(await first(),'Heal me, please!');
+  assert.notEqual(await find('.msg').nth(1).textContent(),'Heal me, please!');
+  await click('#power');assert.equal(await find('#stage').getAttribute('data-mode'),'dock');
+  await click('#heal');assert.equal(await first(),'Heal me, please!');
+  await click('#dispel');assert.equal(await first(),'Dispel, please!');
+  await find('#fit').tap();assert.equal(await find('#stage').getAttribute('data-mode'),'open');
+  await find('#power').focus();await page.keyboard.down('Enter');
+  await find('#off').waitFor();await page.keyboard.up('Enter');
+  await click('#ally');assert.equal(await find('#off').isVisible(),true);
+  await page.fill('#off input','/pingfist');await page.keyboard.press('Enter');
+  assert.equal(await find('#home').isVisible(),true);
+  await click('[href="#names"]');assert.equal(await find('[data-name]').count(),6);
+  for(let i=0;i<6;i++){await click('[data-name="'+i+'"]');assert.ok((await read('.listing')).includes(await read('#phoneName')))}
+  if(root.startsWith('http')){
+   await click('nav [href="#home"]');await app('match');await click('[data-social=enable]');
+   const peer=await page.context().newPage();
+   await peer.goto(root+'phone/index.html');await peer.click('.application[data-app=contacts]');
+   await click('[data-social=profile]');await click('[data-social=visibility]');
+   await peer.locator('#home').waitFor({timeout:4000});
+   await peer.click('.application[data-app=contacts]');
+   await peer.click('[data-social=invite][data-player=bnet0]');
+   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('pingfist.phone.social.v1')).realms['NA.PvP'].visible),false);
+   await peer.close();
+  }
+  await click('[href="#archive"]');assert.equal(await find('#guide a').count(),5);
+  await click('[href="#direction"]');assert.match(await read('#lab'),/Requires Forever/);
+  assert.deepEqual(errors,[]);
+ }finally{await context.close()}
+}
+async function main(){
+ const dir=resolve(__dirname,'../storyboard/dist');
+ const server=createServer((req,res)=>{
+  const route=req.url.slice(1);
+  if(!/^(?:phone\/)?index\.html$|^art\/[\w-]+\.(png|svg)$/.test(route)||!existsSync(join(dir,'web',route)))return res.writeHead(404).end();
+  res.setHeader('Content-Type',route.endsWith('.html')?'text/html;charset=utf-8':route.endsWith('.svg')?'image/svg+xml':'image/png');
+  res.end(readFileSync(join(dir,'web',route)));
+ });
+ const channel=process.env.PF_BROWSER||(process.platform==='win32'?'msedge':'chrome');
+ const browser=await chromium.launch({channel,headless:true});
+ try{
+  await new Promise(done=>server.listen(0,'127.0.0.1',done));
+  for(const root of [pathToFileURL(join(dir,'offline')).href+'/','http://127.0.0.1:'+server.address().port+'/']){
+   await exercise(browser,root);
+   console.log('PASS phone controls, notifications, heat, pickups, camera, names and recovery · '+(root.startsWith('http')?'web':'offline'));
+  }
+ }finally{server.close();await browser.close()}
+}
+main().catch(e=>{console.error(e);process.exitCode=1});

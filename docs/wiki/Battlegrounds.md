@@ -1,5 +1,7 @@
 # Battleground atlas
 
+> **Forever alpha.12** · In the phone Map app, tap a pin, use Places or explore illustrated landmarks. Call starts with the action and keeps the map closed. [Phone guide](Storyboard.md)
+
 Four boards offer **48 selectable positions**. The illustrations below use the local test renderer. Each practice command stays private. Lock the layout first. A proposed opening always requires a click. Wait for the actual start before ordinary calls.
 
 ## Select before you call

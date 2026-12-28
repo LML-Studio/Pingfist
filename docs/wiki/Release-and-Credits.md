@@ -1,5 +1,7 @@
 # Release criteria and credits
 
+> **Forever alpha.12** · The browser identity review leaves the repository, package, saved data and license unchanged. Names require a separate selection and availability review. [Phone guide](Storyboard.md)
+
 **Current stage** - Source alpha for WoW Forever. The [developer kit](Installation.md) is available for local evaluation. The [browser storyboard](Storyboard.md) remains entirely simulated. The first [QA pass](https://github.com/LML-Studio/Pingfist/blob/main/docs/qa.md) found eight defects. The next build added fixes and strict regression checks. Field verification remains open. No public game package has been released.
 
 ## Before an RC

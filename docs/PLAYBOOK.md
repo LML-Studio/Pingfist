@@ -1,8 +1,17 @@
-# Pingfist Playbook · 140 ways to call
+# Pingfist Playbook · Archive of 140 studies
 
-[Open the playbook](https://lml-studio.github.io/Pingfist/playbook/) · [Compare the original map](https://lml-studio.github.io/Pingfist/#DS) · [Run the local build](../storyboard/README.md)
+**Looking for the current design?** [Open the phone](https://lml-studio.github.io/Pingfist/phone/) or read the [phone guide](PHONE.md). The five volumes below preserve earlier experiments. The phone has a separate [decision log](https://lml-studio.github.io/Pingfist/phone/#direction) and [name comparison](https://lml-studio.github.io/Pingfist/phone/#names). It is outside the numbered collection.
 
-Can a defender call for help without searching a small map? Open a [phone](https://lml-studio.github.io/Pingfist/playbook/#121) to try Warsong, then switch to Darkspear. Pick **Tower**, report **12 incoming** and request **2 allies**. Then try the opposite side and check which orders change. In **Game size**, watch for accidental clicks. Repeat on one crowded Alterac page.
+| Earlier study | Current phone |
+| --- | --- |
+| [Green Valley](https://lml-studio.github.io/Pingfist/playbook/#125) shows personal pickup timers alongside a portrait. | Regen and Berserking keep their own clocks. The home screen gives more space to alerts and drops the portrait. |
+| Volume V starts with the selected objective on Arathi, Darkspear and Alterac. Some count paths include support requests. | Start with **Call** for the action or **Map** for the place. The exact count posts the line. |
+| The Warsong dock includes Protect. | Choose **Call → Protect**. Choose **Map** for an enemy position. |
+| Volume V Duo can start a pending invite on a match. | **Match** saves the contact. The player taps **Invite** separately. |
+
+[Open the archived playbook](https://lml-studio.github.io/Pingfist/playbook/) · [Compare the original map](https://lml-studio.github.io/Pingfist/#DS) · [Run the local build](../storyboard/README.md)
+
+To replay an earlier design, open an [archived phone](https://lml-studio.github.io/Pingfist/playbook/#121) to try Warsong, then switch to Darkspear. Pick **Tower**, report **12 incoming** and request **2 allies**. Then try the opposite side and check which orders change. In **Game size**, watch for accidental clicks. Repeat on one crowded Alterac page.
 
 ## Run a comparison
 
@@ -299,4 +308,4 @@ Three independent design passes each reviewed ten concepts and compared neighbor
 - [Xbox accessibility guidance on UI navigation](https://docs.xbox.com/build/game-principles/accessibility/xag-deep-dives/xag-112-ui-navigation) informs the keyboard and predictable-target checks. Try **Switchboard** with two hands, then compare **Quickdraw**.
 - [DBM PvP](https://github.com/DeadlyBossMods/DBM-PvP) was a reference for interpreting the two sides of the Darkspear widget in Forever. Pingfist reads public information itself. It does not require another add-on. [Client behavior and limits](wiki/Battlegrounds.md).
 
-The [browser tests](../tests/plays.cjs) check the center of visible controls and horizontal overflow for 48 destinations across the first 80 layouts, plus individual keyboard, gesture, flag, count, pickup and comparison scenarios. The [phone suite](../tests/phones.cjs) exercises all 48 destinations across the other 60 layouts, core apps and the two recovery paths. The [handset checks](../tests/handsets.cjs) cover the new home screens and physical controls, including docked calls and saved messages. The [Quiet Hours checks](../tests/quiet.cjs) add the three new apps, side calls, match and life counters, mutual invites and photo cancellation. This is a browser study. Test live behavior with the [Forever playtest card](PLAYTEST.md).
+The [browser tests](../tests/plays.cjs) check the center of visible controls and horizontal overflow for 48 destinations across the first 80 layouts, plus individual keyboard, gesture, flag, count, pickup and comparison scenarios. The [phone suite](../tests/phones.cjs) exercises all 48 destinations across the other 60 layouts, core apps and the two recovery paths. The [handset checks](../tests/handsets.cjs) cover the Volume IV home screens and physical controls, including docked calls and saved messages. The [Quiet Hours checks](../tests/quiet.cjs) cover the Volume V apps, side calls, match and life counters, mutual invites and photo cancellation. This is a browser study. Test live behavior with the [Forever playtest card](PLAYTEST.md).

@@ -1,5 +1,13 @@
 # Interactive storyboard
 
+**[Phone studio](https://lml-studio.github.io/Pingfist/phone/)** · [Current interactions](../docs/PHONE.md) · [Names](https://lml-studio.github.io/Pingfist/phone/#names) · [Design history](../docs/decisions.md)
+
+Run `npm run build` and open `storyboard/dist/offline/phone/index.html`. Keep the output tree together to follow Archive links. The phone itself works as one file. The hosted build lives in `storyboard/dist/web/phone` after `node storyboard/build.cjs --web`.
+
+The current implementation lives in [phone](phone). [handset.cjs](handset.cjs) assembles both builds. Call and Map share one dispatcher. Match and Contacts share a simulated address book. [Run the checks](../CONTRIBUTING.md) with both builds present. The main route opens the phone, while legacy hashes still open the map studio.
+
+## Archive
+
 [Try the 140 interactive studies](https://lml-studio.github.io/Pingfist/playbook/) · [How to compare](../docs/PLAYBOOK.md)
 
 Run `npm run build` and open `storyboard/dist/offline/playbook/index.html` as a standalone file. The art and font are embedded. The web build places the same studies in `storyboard/dist/web/playbook/`. Run `node tests/plays.cjs`, `node tests/phones.cjs`, `node tests/handsets.cjs` and `node tests/quiet.cjs` after building both. The original map remains available separately. Volume I uses the shared header. Volume II starts at 31 and has four groups of full HUD renderers in `lab/`. Volume III starts at 81 with Warsong Gulch. The phone shell in `lab/phone.js` owns calls, apps, history, dock and power. The four families in `pocket`, `gilded`, `hardware` and `posters` supply twenty home screens. The page loads an isolated set of handlers for the active study. Gallery previews are inert.
@@ -22,7 +30,7 @@ node storyboard/build.cjs
 
 Open `storyboard/dist/offline/index.html` in a modern desktop browser. Keep the entire `offline` folder together. Building the preview only uses Node's standard library. No package install or local server is needed. For a static web host use `node storyboard/build.cjs --web` and serve `storyboard/dist/web` over HTTPS. The two outputs stay separate.
 
-## Pick a starting point
+## Original map entry points
 
 | Preview | Try this |
 | --- | --- |
@@ -34,7 +42,7 @@ Open `storyboard/dist/offline/index.html` in a modern desktop browser. Keep the 
 | [Design studies](https://lml-studio.github.io/Pingfist/#styles) | Compare study 26, Counterattack, with another panel. |
 | [Name archive](https://lml-studio.github.io/Pingfist/#names) | Inspect why the shortlist led to Pingfist. The shortlist is historical. |
 
-## Review the panel
+## Review the original panel
 
 In **Studio**, compare the portrait and the map side by side. Switch to **Game size** to see the action row under the portrait and the map beneath it. The objective above the actions can change while **Nearby pressure** stays with the player.
 
