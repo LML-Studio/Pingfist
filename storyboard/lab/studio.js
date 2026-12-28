@@ -18,9 +18,9 @@ let id=0,map=2,team='A',selected=1,pinned=[0,1],deck=0,combo=0,drawer=false,head
 let picks=[],ko=4,small=false,placed=false,bubbleTimer,clockId,raid={},last='',extra=0,search='',firstAction='',mixed={},rival,foldRow=false,resultsPage=0,draft=3,armed=true,pinnedSets={};
 try{picks=[...new Set(JSON.parse(localStorage.getItem('pingfist.plays')||'[]').filter(i=>Number.isInteger(i)&&ideas[i]))]}catch{}
 let owner;
-if(ideas.length!==80||studies.size!==50)throw Error('Incomplete playbook');
+if(ideas.length!==100||studies.size!==50||phones.size!==20)throw Error('Incomplete playbook');
 function reset(){
- ko=4;heading=false;studyState={};pressure=0;
+ resetPhone();ko=4;heading=false;studyState={};pressure=0;
  owner=['HHHHHNAAAAAHHHAAA','ACAHH','HAACH','AAANAACCNHHHNAHHHAHAH'][map].split('');
  selected=[1,2,1,1][map];deck=0;combo=0;drawer=false;heading=false;search='';firstAction='';pinned=[0,1];mixed={};rival=null;armed=true;pinnedSets={};placed=false;raid={};ko=4;resultsPage=0;extra=0;draft=3;clearInterval(clockId);
 }
@@ -387,6 +387,7 @@ function compose(n,live=false){
  const total=sites[map].length,pages=Math.ceil(total/5);
  let more=pages>1&&n!==18?'<button data-do="page|-1">‹</button><div>SET '+(deck+1)+' / '+pages+'</div><button data-do="page|1">›</button>':'';
  let chips=Object.keys(raid).map(k=>'<div class="timer" data-clock="'+k+'">'+k+' ~'+timer(k)+'</div>').join('');
+ if(n>=80)return phoneCompose(n+1,chips,live);
  if(n>=30)return fullCompose(n+1,more,chips,live);
  const model=layout(n);
  return '<div class="panel" style="height:'+(146+model.h+(more||chips?43:0))+'px">'+cap()+'<div class="hands" style="height:'+model.h+'px">'+model.body+'</div><div class="hudfoot" style="top:'+(146+model.h)+'px">'+more+chips+'</div></div>'
@@ -397,9 +398,10 @@ function resize(){
  const p=hud.firstChild;if(!p)return;
  const a=$('#space');
  hud.style.width=p.offsetWidth+'px';
- scale=Math.min(small?.82:1.24,a.clientWidth/p.offsetWidth,a.clientHeight/p.offsetHeight);
- hud.classList.toggle('tiny',small);
- hud.style.transform=(small?'translateY(-50%)':'translate(-50%,-50%)')+' scale('+scale+')';
+ scale=Math.min(small?(id>=80?.62:.82):1.24,a.clientWidth/p.offsetWidth,a.clientHeight/p.offsetHeight);
+ if(p.classList.contains('ph-dock'))scale=Math.min(scale,a.clientHeight/728,1.18)*.91;
+ hud.style.setProperty('--offScale',Math.min(scale,1));hud.classList.toggle('tiny',small);
+ hud.style.transform=(p.classList.contains('ph-dock')?(small?'translateY(0)':'translateX(-50%)'):(small?'translateY(-50%)':'translate(-50%,-50%)'))+' scale('+scale+')';
  if(!gallery.open)return;
  gallery.querySelectorAll('.thumbnail').forEach(t=>{
   const cap=t.firstChild;
@@ -438,7 +440,10 @@ function refresh(){
  $('#status').textContent='';hud.classList.remove('shock');
  hud.innerHTML=compose(id,true);
  $('#pressure').hidden=id<30;
- const input=hud.querySelector('input');
+ $('#incoming').hidden=id<80;
+ $('#world').classList.toggle('phMode',id>=80);
+ if(id>=80)phoneMounted();
+ const input=id<80&&hud.querySelector('input');
  if(input){
    input.value=search;
    input.oninput=e=>{resultsPage=0;search=e.target.value.toLowerCase();refresh();const next=hud.querySelector('input');next.focus({preventScroll:true});next.setSelectionRange(search.length,search.length)};
@@ -453,7 +458,8 @@ function refresh(){
 }
 function advancePage(n,write=true){
  studyState={};id=(n+ideas.length)%ideas.length;
- $('.brand small').textContent='PLAYBOOK   /   VOL. '+(id<30?'01':'02');
+ phoneSwitch();
+ $('.brand small').textContent='PLAYBOOK   /   VOL. '+(id<30?'01':id<80?'02':'03');
  const [t,k,p,d,w]=ideas[id];
  search='';combo=0;extra=0;foldRow=false;resultsPage=0;drawer=false;firstAction='';
  $('footer small').textContent=id===3?'← →   Flip   •   ☆   Save':'← →   Flip   •   S   Save';
@@ -471,7 +477,7 @@ function voting(){
 function save(){picks=picks.includes(id)?picks.filter(v=>v!==id):picks.concat(id);try{localStorage.setItem('pingfist.plays',JSON.stringify(picks))}catch{}voting()}
 function show(which,set='all'){
  const indexes=ideas.map((_,i)=>i);
- const order=set==='one'?indexes.slice(0,30):set==='two'?indexes.slice(30):indexes.slice(30).concat(indexes.slice(0,30));
+ const order=set==='one'?indexes.slice(0,30):set==='two'?indexes.slice(30,80):set==='three'?indexes.slice(80):indexes.slice(80).concat(indexes.slice(30,80),indexes.slice(0,30));
  let list=which==='list'?order:picks;
  $('#filters').hidden=which!=='list';
  for(const b of $$('#filters button'))b.classList.toggle('active',b.dataset.set===set);
@@ -490,6 +496,7 @@ function timer(k){let s=Math.max(0,Math.ceil((raid[k]-Date.now())/1000));return 
 function pickup(){
  const k=raid.REGEN?'BERSERK':'REGEN';raid[k]=Date.now()+(k==='REGEN'?30000:120000);
  clearInterval(clockId);refresh();clockId=setInterval(()=>{
+   for(const key of Object.keys(raid))if(Date.now()>=raid[key])delete raid[key];
    for(const t of document.querySelectorAll('[data-clock]')){const k=t.dataset.clock;if(!raid[k]||Date.now()>=raid[k]){delete raid[k];t.remove()}else t.textContent=k+' ~'+timer(k)}
    if(!Object.keys(raid).length)clearInterval(clockId)
  },250);
@@ -575,6 +582,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-do],[data-map],[data-lab],[data-n]');if(!b)return;
  if(b.dataset.n!=null){gallery.close();return advancePage(+b.dataset.n)}
  if(b.dataset.map!=null){map=+b.dataset.map;reset();return refresh()}
+ if(id>=80&&phoneDispatch(b,e))return;
  if(b.dataset.do?.startsWith('study|')){
    const fn=studyActions[+b.dataset.do.split('|')[1]];
    if(fn&&!fn(e))refresh();
@@ -672,6 +680,7 @@ $('#close').onclick=()=>gallery.close();$('#keep').onclick=save;
 window.addEventListener('resize',resize);
 document.addEventListener('keydown',e=>{
  if(gallery.open){if((e.key==='Enter'||e.key===' ')&&e.target.closest('.tile')){e.preventDefault();e.target.closest('.tile').click()}return}
+ if(id>=80&&phoneKey(e))return;
  if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||e.target.closest('input'))return;
  if(e.key==='Escape'){if($('#chooser'))extra=0;refresh();return}
  if(e.key==='ArrowRight'||e.key==='ArrowLeft')advancePage(id+(e.key==='ArrowRight'?1:-1));
@@ -690,7 +699,8 @@ document.addEventListener('keydown',e=>{
  }
 });
 function initialPage(){
- const n=Number(location.hash.slice(1));return Number.isInteger(n)&&n>0&&n<=ideas.length?n-1:30;
+ const n=Number(location.hash.slice(1));return Number.isInteger(n)&&n>0&&n<=ideas.length?n-1:80;
 }
 window.addEventListener("hashchange",()=>advancePage(initialPage(),false));
+if(initialPage()>=80)map=0;
 reset();advancePage(initialPage(),false);

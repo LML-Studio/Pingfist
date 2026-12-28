@@ -88,9 +88,20 @@ For a projection, divide remaining reputation by points per match and round up. 
 
 Reloading restores the sample profiles and clears added matches and simulated queues. [The native report](Queue.md) uses different controls and saves local records.
 
+## Try a tactical phone
+
+[Volume III](https://lml-studio.github.io/Pingfist/playbook/#81) opens on Warsong Gulch. Tap **Dock** to leave the two latest notifications at the bottom of the practice area. Tap the visible part to return to the launcher.
+
+[![Five phones showing a call timeline, a stained glass dial, pinball controls, floating islands and a K.O. finish line](../media/alpha/Playbook-III.jpg)](https://lml-studio.github.io/Pingfist/playbook/#81)
+
+1. Press **Protect** for one support message. Choose **Enemy FC** and pick a landmark to share the enemy carrier's location. Escape cancels. **Heal** and **Dispel** work from every app.
+2. On the other three battlegrounds, tap the site name to change targets. **Call** keeps the current target. Read the available orders again after changing control.
+3. Simulate an **Ally call**. Open Chat to see allies on the left and your own messages on the right. Compare [Wicklight](https://lml-studio.github.io/Pingfist/playbook/#87), which remembers one message per ally, with [Split Signal](https://lml-studio.github.io/Pingfist/playbook/#83), which holds the nearby counts with a call.
+4. Open PvP stats and reputation for sample progress. In Settings, change a message. Try the side volume keys. Hold the side power key for three seconds to close the phone, then tap the simulated minimap icon or type `/pingfist` and press Enter in the practice field.
+
 ## Compare complete HUDs
 
-[Playbook Volume II](https://lml-studio.github.io/Pingfist/playbook/#31) opens with fifty complete layouts. [Volume I](https://lml-studio.github.io/Pingfist/playbook/#01) keeps the original portrait strip. The **All 80** gallery filters to either collection. Save at least two, use **Next pick** to try the same call in each, then **Compare** for a side-by-side view. Your picks stay in this browser when local storage is available.
+[Playbook Volume II](https://lml-studio.github.io/Pingfist/playbook/#31) opens with fifty complete layouts. [Volume I](https://lml-studio.github.io/Pingfist/playbook/#01) keeps the original portrait strip. The **All 100** gallery filters to any of the three collections. Save at least two, use **Next pick** to try the same call in each, then **Compare** for a side-by-side view. Your picks stay in this browser when local storage is available.
 
 1. Try [Glasswing](https://lml-studio.github.io/Pingfist/playbook/#43) on Darkspear. Read the location on each wing before trying Help. Press **Flip control** to change the selected location.
 2. In [The Night Watch](https://lml-studio.github.io/Pingfist/playbook/#39), choose Tower and use **Pressure** to try four groups. The bell suggests a call. The nearby counts always refer to the player.

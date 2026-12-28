@@ -18,6 +18,9 @@ module.exports = function buildPlaybook(dist,web,include) {
   let css=styles.map(read).join('\n').replace('../../Pingfist/Media/'+font, () =>
     web ? './'+font : data(path.join(media,font),'font/ttf'));
   html=html.replace(/<link rel="stylesheet" href="(?!studio\.css)[\w-]+\.css">\s*/g,'');
+  const terrain='art/gulch.svg';
+  if(web)include(terrain);
+  else css=css.replaceAll('../'+terrain,()=>data(path.join(__dirname,terrain),'image/svg+xml'));
   if (web) {
     for (const asset of names) include('art/'+asset+'.png');
     fs.copyFileSync(path.join(media,font),path.join(lab,font));

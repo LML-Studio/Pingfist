@@ -227,7 +227,7 @@
     label(338,194,128,40,place,place.length>7?23:28,'cap');
     gauge(21,267,161,19);label(185,258,157,37,nearby,20,'cap');
     if(calls.includes('INC')){
-      const n=pressureSamples[pressure][1];
+      const n=(pressureSamples[pressure]||pressureSamples[0])[1];
       button(348,238,115,72,'<b>'+n+'</b> INC',()=>{extra=0;callCount(n);return true},'loud','Practice '+n+' incoming at '+p.long(s));
     }else label(348,237,111,45,p.side.toUpperCase(),18,'cap');
     row.forEach((i,j)=>site(i,6+92*j,317,89,106,'sound',{
