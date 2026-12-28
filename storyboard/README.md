@@ -1,8 +1,10 @@
 # Interactive storyboard
 
-[Try the 100 interactive studies](https://lml-studio.github.io/Pingfist/playbook/) · [How to compare](../docs/PLAYBOOK.md)
+[Try the 120 interactive studies](https://lml-studio.github.io/Pingfist/playbook/) · [How to compare](../docs/PLAYBOOK.md)
 
-Run `npm run build` and open `storyboard/dist/offline/playbook/index.html` as a standalone file. The art and font are embedded. The web build places the same studies in `storyboard/dist/web/playbook/`. Run `node tests/plays.cjs` and `node tests/phones.cjs` after building both. The original map remains available separately. Volume I uses the shared header. Volume II starts at 31 and has four groups of full HUD renderers in `lab/`. Volume III starts at 81 with Warsong Gulch. The phone shell in `lab/phone.js` owns calls, apps, history, dock and power. The four families in `pocket`, `gilded`, `hardware` and `posters` supply twenty home screens. The page loads an isolated set of handlers for the active study. Gallery previews are inert.
+Run `npm run build` and open `storyboard/dist/offline/playbook/index.html` as a standalone file. The art and font are embedded. The web build places the same studies in `storyboard/dist/web/playbook/`. Run `node tests/plays.cjs`, `node tests/phones.cjs` and `node tests/handsets.cjs` after building both. The original map remains available separately. Volume I uses the shared header. Volume II starts at 31 and has four groups of full HUD renderers in `lab/`. Volume III starts at 81 with Warsong Gulch. The phone shell in `lab/phone.js` owns calls, apps, history, dock and power. The four families in `pocket`, `gilded`, `hardware` and `posters` supply twenty home screens. The page loads an isolated set of handlers for the active study. Gallery previews are inert.
+
+[Volume IV](https://lml-studio.github.io/Pingfist/playbook/#101) adds 20 everyday phones, numbered 101 to 120. The shell in `lab/modern.js` reuses the conversation, commands and power states. The `orchard`, `handset`, `comms` and `everyday` families each contribute five homes. Each study has a main interaction marked with `.v4Demo`. The upper and lower keys on the left send one simulated Heal or Dispel request, including from the dock. Volume III keeps its own controls.
 
 **[Play in a browser](https://lml-studio.github.io/Pingfist/#AB)** · [First call](../docs/wiki/First-Call.md) · [Controls](../docs/wiki/Controls.md) · [Build and test](../CONTRIBUTING.md)
 

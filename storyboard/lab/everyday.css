@@ -1,0 +1,151 @@
+/* Shared launcher primitives. Each surface defines its own local colors. */
+.edHome{--edAlly:#7ee1ff;--edFoe:#ff75a9;position:relative;isolation:isolate;display:flex;flex-direction:column;height:100%;font-variant-numeric:tabular-nums}
+.edHome .phBtn{position:relative;border-radius:16px;min-width:44px;min-height:44px}
+.edHome .phBtn:hover{filter:brightness(1.09)}
+.edHome .phBtn:active{transform:scale(.975);filter:brightness(.94)}
+.edHome .phPortrait{border-radius:50%;background-color:#ffffff24;box-shadow:0 0 0 2px #ffffff45;filter:none}
+.edLine,.edBalance{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.edNumbers{flex:1;min-width:0}
+.edBalance{font-size:16px}
+.edBalance b{font-size:1.24em;font-weight:650}
+.edRails{display:flex;gap:4px;height:8px;margin-top:8px}
+.edRails i{border-radius:10px;background:var(--edAlly)}
+.edRails i+i{background:var(--edFoe)}
+.edKo{font-size:16px;white-space:nowrap}
+.edKo b{font-size:1.35em;font-weight:650}
+.edDock{display:grid;grid-template-columns:repeat(4,1fr);margin-top:auto}
+.edDock .edShortcut{flex-direction:column;gap:8px;height:108px;font-size:15px;letter-spacing:-.28px}
+.edBadge{display:inline-flex;position:relative}
+.edHome .edUnread{display:grid;place-items:center;min-width:24px;height:24px;padding:0 5px;background:#e6264b;box-shadow:0 1px 4px #27133330;font:650 14px/1 var(--native);border-radius:16px;color:#fff}
+.edBadge .edUnread{position:absolute;top:-4px;right:-6px}
+.edClamp{display:-webkit-box;overflow:hidden;overflow-wrap:anywhere;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+
+/* Dot Shift. Turned metal with a violet reflection and a single red diode. */
+.edDot{--edAlly:#cfe4ff;--edFoe:#ff7a83;--os-mono-fill:#e4e4ea;--os-mono-ink:#25252c;align-items:center;padding:36px 12px 12px}
+.edDisc{position:absolute;z-index:-1;top:228px;left:-86px;width:700px;aspect-ratio:1;border-radius:50%;transform:rotate(-18deg) scaleY(1.05);overflow:hidden;background:repeating-radial-gradient(circle,#eef2ff1c 1px,#09091142 2px,#26242d3b 4px),conic-gradient(from -8deg,#34303d,#b595cd 28deg,#34303d 49deg,#282834 63deg,#0c0c11 94deg,#5d5368 130deg,#15151d 159deg,#1c1b22 238deg,#8993ab 312deg,#22232b 338deg,#34303d);box-shadow:inset 1px 2px 4px #f1eeff91,0 -4px 10px #c9d6ff36,0 -10px 70px #afb7f029}
+.edDisc:before{content:"";position:absolute;inset:26px;border:1px solid #fff5;border-radius:100%;box-shadow:0 0 0 3px #0005,0 0 0 4px #e8e8ff7a,inset 0 0 0 12px #0003,inset 0 0 0 14px #eee3}
+.edDisc:after{content:"";position:absolute;inset:20%;border-radius:100%;background:radial-gradient(circle at 35% -10%,#483c60,#121217 46%);box-shadow:inset 0 4px 9px #000b,0 0 0 1px #fff5,0 0 0 12px #171821,0 0 0 14px #fff5,0 0 0 17px #14141a}
+.edMatrix{display:grid;justify-items:center;gap:16px;letter-spacing:.5px;font-size:18px}
+.edDot .edDiff{margin-top:20px;gap:10px;padding:0 18px;border-radius:24px;background:#16151ad9;box-shadow:inset 0 0 0 1px #ffffff3d}
+.edDiff i{height:10px;width:10px;border-radius:50%;background:#ff6569}
+.edDotPanel{display:flex;align-items:center;gap:16px;position:absolute;bottom:152px;inset-inline:20px;height:136px;padding:16px 20px;border-radius:36px;background:#121217de;backdrop-filter:blur(22px);box-shadow:inset 0 1px 1px #fff4,0 5px 15px #0002}
+.edDotPanel .edLine{margin-bottom:12px;font-size:17px;letter-spacing:-.45px}
+.edDotPanel .edLine .edKo{font-size:15px}
+.edDotPanel .edRails{height:9px;gap:0;mask:repeating-linear-gradient(90deg,#000 0 5px,transparent 5px 8px)}
+.edDotPanel .edRails i{border-radius:0}
+.edDot:after{content:"";position:absolute;inset:75% 0 0;z-index:-1;background:linear-gradient(transparent,#16151bf2)}
+.edDot .edDock{width:100%;text-shadow:0 1px 3px #000}
+.edDot .edUnread{background:#ed444d;box-shadow:0 0 0 2px #201f27;text-shadow:none}
+
+/* Big Print. The list uses the same space as the grid and keeps every label. */
+.edPrint{--edAlly:#81e3ff;--edFoe:#ff8ab5;padding:16px 20px 8px;gap:16px;color:#15234d}
+.edPrint:before{content:"";position:absolute;z-index:-1;top:210px;left:-48px;width:547px;height:254px;border-radius:50%;transform:rotate(-34deg);box-shadow:inset 0 4px 32px #fff9,inset 0 8px 80px #9769df45,0 28px 34px #9377fa57,0 2px 18px #fff}
+.edPrintTop{height:52px;padding-left:8px;font-size:20px;font-weight:600}
+.edPrintTop .edResize{padding:0 16px;gap:8px;height:48px;border-radius:24px;background:#ffffffaf;color:#293966;font-size:17px}
+.edResize>span{font-size:21px;font-weight:700;letter-spacing:-1px}
+.edPrintCard{display:flex;flex-direction:column;justify-content:center;border-radius:32px;background:linear-gradient(112deg,#1c3360f7,#33245ee8);color:white;height:168px;padding:20px;box-shadow:inset 0 1px 2px #ffffff69,0 4px 13px #33245e21}
+.edPrintCard .edLine{gap:12px;font-size:20px;font-weight:600}
+.edPrintCard .edLine>span:nth-child(2){margin-right:auto}
+.edPrintCard .edBalance{margin-top:12px;font-size:21px}
+.edPrintCard .edKo{font-size:19px}
+.edPrintCard .edRails{height:12px}
+.edGrid{display:grid;grid-template:repeat(2,1fr)/repeat(2,1fr);gap:12px;flex:1}
+.edGrid .edPrintApp{flex-direction:column;gap:12px;font-size:21px;font-weight:600;letter-spacing:-.45px;border-radius:32px;background:#ffffffe6;box-shadow:0 2px 8px #3c2c7013,inset 0 1px #fff}
+.edLarge .edGrid{grid-template:repeat(4,1fr)/1fr;gap:8px}
+.edLarge .edPrintApp{flex-direction:row;justify-content:flex-start;font-size:30px;letter-spacing:-.8px;gap:24px;padding:0 24px;border-radius:24px}
+.edLarge .edBalance{font-size:24px}
+.edLarge .edUnread{height:28px;min-width:28px;font-size:17px;right:-10px;top:-6px}
+
+/* Wide Angle. Two independent widget columns sit on a satin wallpaper. */
+.edWidgets{padding:8px 18px 6px;gap:13px;color:white}
+.edBloom{position:absolute;z-index:-1;inset:-24px;overflow:hidden}
+.edBloom:before,.edBloom:after{content:"";position:absolute;width:570px;height:320px;top:175px;left:-110px;border-radius:100%;transform:rotate(-55deg);background:linear-gradient(30deg,#eb85dc9c,#aab7ff26);box-shadow:inset 6px 4px 15px #ffdef6,0 -4px 18px #f0a5ff7c}
+.edBloom:after{transform:rotate(30deg);top:242px;background:linear-gradient(80deg,#35168fba,#8ab6ff);box-shadow:inset -6px 2px 16px #fff,0 -4px 22px #12147775}
+.edDate{height:42px;padding:0 8px;letter-spacing:-.2px;font-size:16px}
+.edDate>span{font-size:23px;font-weight:650;letter-spacing:-.55px}
+.edLive{display:flex;align-items:center;gap:16px;padding:16px 20px;height:112px;border-radius:34px;background:#10153bbe;backdrop-filter:blur(18px);box-shadow:inset 0 1px 1px #fff5,0 4px 16px #0c166738}
+.edLive .edKo{display:grid;justify-items:center;min-width:48px;gap:4px}
+.edLive .edKo b{font-weight:600;font-size:30px;line-height:1}
+.edLive .edBalance b{font-size:23px}
+.edPairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;flex:1}
+.edColumn{display:grid;gap:12px;grid-template-rows:calc(50% - 6px + var(--split)*64px) minmax(0,1fr)}
+.edPane{position:relative;overflow:hidden;border-radius:32px;backdrop-filter:blur(26px);container-type:size;box-shadow:inset 0 1px 1px #fff9,0 2px 9px #11143f25}
+.edPane-chat{background:#e2fff7ed;color:#193d40}
+.edPane-rep{background:#ffebf5ef;color:#6e2644}
+.edPane-stats{background:#e4ecfff5;color:#233b7f}
+.edPane-settings{background:#f3f0ffed;color:#3a3659}
+.edPane .edWidget{width:100%;height:100%;align-items:flex-start;justify-content:flex-start;flex-direction:column;text-align:left;gap:8px;padding:19px 16px;white-space:normal;border-radius:32px}
+.edPane .edWidget:hover{background:#fff3}
+.edWidgetName{display:flex;align-items:center;gap:8px;font:600 16px/1 var(--native)}
+.edWidgetName .edUnread{top:-9px;right:-7px;height:19px;min-width:19px;font-size:12px}
+.edWidget strong{max-width:100%;font:600 29px/1.08 var(--native);letter-spacing:-1px;margin-top:9px}
+.edWidget .edCaption{font-size:15px;font-weight:550;opacity:.87}
+.edMiniBar{width:100%;height:7px;border-radius:10px;background:#34365318;overflow:hidden;margin:2px 0}
+.edMiniBar i{display:block;background:currentColor;height:100%;border-radius:inherit}
+.edWidget .edClamp{font:450 17px/1.24 var(--native);-webkit-line-clamp:3}
+@container (height < 230px){.edWidget .edClamp{display:none}}
+@container (height < 160px){
+ .edWidget strong{font-size:23px;margin-top:6px}
+ .edWidget .edCaption,.edWidget .edMiniBar{display:none}
+}
+.edPane .edGrip{position:absolute;right:5px;bottom:4px;width:46px;height:46px;cursor:ns-resize;touch-action:none}
+.edGrip svg{height:28px;width:28px;padding:5px;background:#18164617;border-radius:50%;stroke-width:2.2}
+.edGrip:hover svg{background:#18164629}
+.edMore .edGrip svg{background:#1c2453;color:#fff}
+.edPane:has(.edGrip:active){outline:3px solid #fff;outline-offset:1px}
+.edPane .edWidget:focus-visible,.edPane .edGrip:focus-visible{outline-color:#243369;outline-offset:-3px;box-shadow:none}
+
+/* First Light. Type and the silhouette of the shoreline replace app icons. */
+.edQuiet{--edAlly:#9ccaff;--edFoe:#ff91ad;padding:12px 28px 16px;color:#fcf3ff}
+.edLandscape{position:absolute;z-index:-2;top:0;left:0;width:100%;mask:linear-gradient(black 47%,transparent 88%)}
+.osLight:has(.edQuiet) .osHomeKey span{background:#f9eeff}
+.edDusk{display:grid;margin:0 0 0 4px;font-size:18px;font-weight:550;color:#281a40}
+.edDusk span{font-size:76px;line-height:1.12;letter-spacing:-4px;font-weight:300}
+.edHorizon{margin-top:104px;display:flex;align-items:center;gap:16px;height:84px}
+.edHorizon .phPortrait{box-shadow:0 0 0 1px #ffffff60}
+.edHorizon .edKo{font-size:17px}
+.edHorizon .edRails{height:5px}
+.edList{display:grid;grid-template-rows:repeat(4,1fr);margin-top:20px;flex:1}
+.edList .edWord{height:100%;flex:1;justify-content:flex-start;gap:16px;font:350 32px/1.2 var(--native);letter-spacing:-.7px}
+.edList .edUnread{color:#211c3d;background:#ffcea6;font-size:16px}
+.edList .edStar{height:52px;width:52px;color:#c6bbd7}
+.edList .edStar:hover,.edList .edPinned{color:#ffcea6}
+.edPinned .edStar svg{fill:#ffcea6;color:#ffcea6}
+
+/* Double Shift. Team and personal workspaces share the same dock and controls. */
+.edProfiles{padding:16px 24px 12px}
+.edSatin{position:absolute;inset:0;z-index:-1;overflow:hidden;mask:linear-gradient(#000 65%,transparent 96%)}
+.edSatin:before,.edSatin:after{content:"";position:absolute;top:4px;left:108px;width:480px;aspect-ratio:1;border-radius:46% 52% 48% 51%;transform:rotate(-40deg);background:linear-gradient(150deg,#ffbff2,#704df7 18%,#423aa4 35%,transparent 62%);box-shadow:inset 0 6px 24px #ffe3ffbf,inset 2px 16px 70px #cf68ff75}
+.edSatin:after{left:-80px;top:112px;transform:rotate(136deg);background:linear-gradient(170deg,#79ecff,#246ba3 18%,#153b7d69 35%,transparent 62%);box-shadow:inset 0 6px 18px #eefbff8f,inset 4px 32px 80px #356aff63}
+.edPersonal .edSatin{transform:scaleX(-1)}
+.edProfileBar{align-self:center;width:306px;display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:5px;height:58px;border-radius:30px;background:#17143691;backdrop-filter:blur(16px);box-shadow:inset 0 1px 1px #fff3}
+.edProfileBar .edMode{font-size:17px;letter-spacing:-.2px;gap:9px;border-radius:25px}
+.edProfileBar .edActive{background:#fff;color:#28356a;font-weight:650;box-shadow:0 2px 6px #161c4f60}
+.edProfile{display:grid;grid-template-columns:72px 1fr auto;align-items:center;gap:8px 16px;margin-top:18px;padding:14px 20px 18px;height:166px;border-radius:32px;background:#0c133bb0;backdrop-filter:blur(20px);box-shadow:inset 0 1px 1px #ffffff5c,0 6px 20px #13174a1f}
+.edProfile>span:nth-child(2){font-size:21px;font-weight:600}
+.edProfile .edKo{display:grid;text-align:center;font-size:17px}
+.edProfile .edKo b{font-size:30px}
+.edProfile>div{grid-column:1/-1}
+.edProfile .edBalance{font-size:18px}
+.edFeature{margin-top:16px;border-radius:32px;background:#fafaffed;color:#162653;backdrop-filter:blur(18px);height:189px;padding:15px 16px;box-shadow:inset 0 1px #fffe,0 8px 24px #00326425}
+.edFeature .edLine{color:#394f80;font-size:16px;font-weight:600;margin:0 6px 6px}
+.edFeature .edLine span{display:flex;align-items:center;gap:8px}
+.edFeature .edCaller{width:100%;height:66px;display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:10px;padding:4px 6px;text-align:left}
+.edCaller i{display:grid;place-items:center;width:42px;height:42px;font:600 20px/1 var(--native);font-style:normal;border-radius:50%;background:linear-gradient(160deg,#406bdb,#4342b7);color:white}
+.edCaller:has(i)+.edCaller{box-shadow:0 -1px #1d386e14;border-radius:0 0 16px 16px}
+.edCaller i[data-caller="Sable"]{background:linear-gradient(160deg,#bc5289,#7b35ae)}
+.edCaller>span>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;margin-top:2px;font-size:15px;line-height:17px;overflow:hidden;overflow-wrap:anywhere}
+.edCaller small{font-size:14px;color:#344e80}
+.edFeature .phBtn:hover{background:#45529d12}
+.edFeature .phBtn:focus-visible{outline-color:#243369;box-shadow:none}
+.edNoCalls{display:grid;place-items:center;width:100%;height:118px}
+.edPersonal .edFeature{background:#fff1fbf3;color:#3c1a5b}
+.edPersonal .edFeature .edLine{color:#66396b}
+.edGoalMeter{height:10px;background:#ead6ef;border-radius:10px;margin:11px 6px 14px}
+.edGoalMeter i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#6639c7,#cd3c92)}
+.edTargets{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.edTargets .edTarget{font-size:18px;border-radius:24px;background:#9f5fba17}
+.edTargets .edChosen,.edTargets .edChosen:hover{background:#64379c;color:white;font-weight:600}
+.edFeature .edRepLink{display:flex;gap:8px;justify-content:flex-start;padding:0 6px;width:100%;margin-top:7px}
+.edRepLink svg:last-child{transform:rotate(180deg);margin-left:auto}
+.edProfiles .edDock{margin-inline:-12px;text-shadow:0 1px 4px #050623}

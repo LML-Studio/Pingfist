@@ -10,13 +10,15 @@
 
 [![Three practice frames. Select Farm, choose two defenders and twelve opponents, then check the private result.](docs/media/alpha/first-call.jpg)](docs/wiki/First-Call.md)
 
-## Compare 100 ways to make a call
+## Compare 120 ways to make a call
 
 [Open the interactive playbook](https://lml-studio.github.io/Pingfist/playbook/) · [See the comparisons](docs/PLAYBOOK.md)
 
-**[Volume III brings 20 tactical phones](https://lml-studio.github.io/Pingfist/playbook/#81).** Dock a phone to see the last two calls. Open it for team chat, PvP stats, reputation and settings. In Warsong, **Protect** is one tap. **Enemy FC** reveals the position picker only when you need it.
+**[Try 20 new phones in Volume IV](https://lml-studio.github.io/Pingfist/playbook/#101).** Tap the upper left side key for **Heal**, the lower one for **Dispel**. Both work while docked. Flip the clock on [Dayflower](https://lml-studio.github.io/Pingfist/playbook/#106), follow one ally on [Inner Circle](https://lml-studio.github.io/Pingfist/playbook/#112) or resize [Wide Angle](https://lml-studio.github.io/Pingfist/playbook/#118) widgets.
 
-[![Five phones showing a call timeline, a stained glass dial, pinball controls, floating islands and a K.O. finish line](docs/media/alpha/Playbook-III.jpg)](https://lml-studio.github.io/Pingfist/playbook/#81)
+[![Five Pingfist homes with a widget stack, focus mode, flower clock, grouped notifications and a dot clock](docs/media/alpha/Playbook-IV.jpg)](https://lml-studio.github.io/Pingfist/playbook/#101)
+
+**[Volume III explores 20 playful phones](https://lml-studio.github.io/Pingfist/playbook/#81).** Both collections have team chat, PvP stats, reputation and settings. In Warsong, **Protect** is one tap. **Enemy FC** shows positions only when you ask.
 
 **[Volume II has 50 complete HUDs](https://lml-studio.github.io/Pingfist/playbook/#31).** Try [two objectives at once](https://lml-studio.github.io/Pingfist/playbook/#43), [a clear center](https://lml-studio.github.io/Pingfist/playbook/#50) or [a pull to call](https://lml-studio.github.io/Pingfist/playbook/#58). The portrait and the controls change together. The [first 30 designs](https://lml-studio.github.io/Pingfist/playbook/#01) remain available.
 
