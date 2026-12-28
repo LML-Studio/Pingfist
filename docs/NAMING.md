@@ -1,4 +1,6 @@
-# Fifty phone names for a PvP battleground add-on
+# Archive · Fifty phone names for a PvP battleground add-on
+
+The later [iPeel decision](WORLD-NAMES.md) expanded the brief to include everyday apps. This page preserves the earlier PvP study.
 
 [Open this round](https://lml-studio.github.io/Pingfist/phone/#names-pvp) · [Compare earlier ideas](PHONE.md#identity-review) · [Project handoff](HANDOFF.md)
 

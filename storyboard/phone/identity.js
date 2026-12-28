@@ -25,21 +25,25 @@ const newNames=[
 ];
 function brandTile(row,i){
  const [,glyph,,,a,b,path]=row;
+ if(i>=78)return '<i class="brand" style="background:linear-gradient(145deg,'+b+',#0e0d19);color:'+a+'">'+emblem(path).replace('<svg ','<svg class="deviceGlyph" ')+'</i>';
  const style=a?' style="background:linear-gradient(148deg,'+a+','+b+')"':'';
  return '<i class="brand c'+i+'"'+style+'>'+(path?'<svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>':symbol(glyph,27))+'</i>';
 }
 
 const candidateGroups=[
- ['New 50',phoneNames.map((_,i)=>i+28)],
+ ['PvP 50',phoneNames.map((_,i)=>i+28)],
  ['Past 20',Array.from({length:20},(_,i)=>6+i)],
  ['Seeds 2',[26,27]],
- ['First 6',[0,1,2,3,4,5]]
+ ['First 6',[0,1,2,3,4,5]],
+ ['Azeroth 50',worldNames.map((_,i)=>i+78)]
 ];
+const peelIndex=78+worldNames.findIndex(([name])=>name==='iPeel');
 const shortlistKey='pingfist.phone.shortlist.v1';
 let groupFilter=0,shortlist=[],family=-1;
 function visibleNames(){
  const rows=candidateGroups[groupFilter][1];
- return groupFilter===0&&family>=0?rows.slice(family*10,family*10+10):rows;
+ if(groupFilter===4&&family===-2)return [...rows.slice(0,5),peelIndex];
+ return (groupFilter===0||groupFilter===4)&&family>=0?rows.slice(family*10,family*10+10):rows;
 }
 function shiftName(step){
  const shown=visibleNames(), index=shown.indexOf(nameIndex);
@@ -57,13 +61,16 @@ function readShortlist(){
 }
 function previewName(i){
  if(!brands[i])return;
+ const turn=activeDemo?.device.dataset.view==='back'&&i>=78;
+ endDemo();
  nameIndex=i;nameReviewed=true;
  save();
  if(app||mode!=='open'||isLibrary())change('open');
  el('phoneName').textContent=brands[i][0];
  el('launcher').innerHTML=nameCard(i);
- el('wordmark').innerHTML=nameCard(i)+'<b>Pingfist <span>/ Studio</span></b>';
+ paintStudioMark();
  paintNamePreview();
+ if(turn)previewDevice('back',el('caseDemo'),false);
 }
 function paintNamePreview(){
  const lab=el('lab'),[n,,pitch,risk,,,,wordplay]=brands[nameIndex];
@@ -71,13 +78,19 @@ function paintNamePreview(){
  const query='https://www.curseforge.com/wow/search?class=addons&page=1&pageSize=20&sortBy=relevancy&search='+encodeURIComponent(n);
  const pager='<div class="namePager"><button id="namePrev" aria-label="Previous name">'+symbol('back',19)+'</button><span aria-live="polite">'+(index+1)+' / '+list.length+'</span><button id="nameNext" aria-label="Next name">'+symbol('next',19)+'</button></div>';
  lab.innerHTML=heading('01','In the add-on list')+
-  '<div class="listing">'+nameCard(nameIndex)+'<b>'+n+'<small>PvP Battlegrounds</small></b></div>'+pager+'<p>'+(wordplay?'<strong class="recipe">'+wordplay+'</strong>':'')+pitch+'</p>'+
+  '<div class="listing">'+nameCard(nameIndex)+'<b>'+n+'<small>'+deviceTitle(nameIndex)+'</small></b></div>'+pager+
+  (nameIndex>=78?'<div class="hardwareControls"><button id="bootDemo">Start phone</button><button id="caseDemo">View back</button>'+(nameIndex===peelIndex?'<button id="peelDemo">Peel to unlock</button>':'')+'</div>':'')+'<p>'+(wordplay?'<strong class="recipe">'+wordplay+'</strong>':'')+pitch+'</p>'+
   '<div class="reviewActions"><button id="starName" aria-pressed="'+shortlist.includes(nameIndex)+'">'+
    (shortlist.includes(nameIndex)?'★ Shortlisted':'☆ Shortlist')+'</button><button id="compareNames">Compare ('+shortlist.length+')</button></div>'+
   heading('02','Sound check')+'<p>'+risk+'</p>'+
-  '<a class="jump" href="#home">Try this identity '+symbol('next',17)+'</a>'+
+  '<a class="jump" href="#preview-name">Try this identity '+symbol('next',17)+'</a>'+
   '<a class="jump" target="_blank" rel="noopener noreferrer" href="'+query+'">Search CurseForge '+symbol('next',17)+'</a>'+
-  '<p class="scope">'+(wordplay?'No matching WoW listing found in the public sample on Dec 28, 2026. ':'Earlier candidate. ')+'Availability is unconfirmed. Pingfist remains the project name.</p>';
+  '<p class="scope">'+(nameIndex>=78?'No exact WoW add-on title surfaced in our sample. ':wordplay?'No matching WoW listing found in the public sample on Dec 28, 2026. ':'Earlier candidate. ')+'Availability is unconfirmed. Pingfist is still the installed package.</p>';
+ if(el('bootDemo')){
+  if(el('peelDemo'))el('peelDemo').onclick=e=>previewDevice('peel',e.currentTarget);
+  el('bootDemo').onclick=e=>previewDevice('boot',e.currentTarget);
+  el('caseDemo').onclick=e=>previewDevice('back',e.currentTarget);
+ }
  el('namePrev').onclick=()=>shiftName(-1);
  el('nameNext').onclick=()=>shiftName(1);
  el('starName').onclick=()=>{
@@ -99,7 +112,7 @@ function compareNames(){
  sheet.innerHTML='<div class="compareTitle"><h2 id="compareTitle">Your shortlist</h2><button aria-label="Close comparison">'+symbol('cross')+'</button></div>'+
   (shortlist.length?'<p>Choose a name to put it on the phone. Your shortlist stays in this browser.</p><div class="compareGrid">'+shortlist.map(i=>{
     const [name,,pitch,risk]=brands[i];
-    return '<button data-choose="'+i+'">'+nameCard(i)+'<b>'+name+'</b><small>PvP Battlegrounds</small><span>'+pitch+'</span><em>'+risk+'</em></button>';
+    return '<button data-choose="'+i+'">'+nameCard(i)+'<b>'+name+'</b><small>'+deviceTitle(i)+'</small><span>'+pitch+'</span><em>'+risk+'</em></button>';
   }).join('')+'</div>':'<p>Use ☆ Shortlist on a name to save it here. Compare the icons, the wordplay and how each name reads in a listing.</p>');
  document.body.append(sheet);sheet.showModal();
  sheet.onclose=()=>sheet.remove();
@@ -112,18 +125,21 @@ function compareNames(){
  });
 }
 function nameList(guide,reveal){
- guide.innerHTML='<nav class="nameFilter" aria-label="Name groups">'+candidateGroups.map(([label],i)=>
-  '<button data-group="'+i+'" aria-pressed="'+(groupFilter===i)+'">'+label+'</button>').join('')+'</nav>'+
-  (groupFilter===0?'<select id="nameFamily" aria-label="Explore name families"><option value="-1">All new names</option>'+nameFamilies.map((name,i)=>'<option value="'+i+'"'+(family===i?' selected':'')+'>'+name+' · 10</option>').join('')+'</select>':'')+
+ const families=groupFilter===4?worldFamilies:nameFamilies;
+ const top=groupFilter===4?'<option value="-2"'+(family===-2?' selected':'')+'>Six finalists</option>':'';
+ const order=[4,0,1,2,3];
+ guide.innerHTML='<nav class="nameFilter" aria-label="Name groups">'+order.map(i=>
+  '<button data-group="'+i+'" aria-pressed="'+(groupFilter===i)+'">'+candidateGroups[i][0]+'</button>').join('')+'</nav>'+
+  (groupFilter===0||groupFilter===4?'<select id="nameFamily" aria-label="Explore name families"><option value="-1">All 50 names</option>'+top+families.map((name,i)=>'<option value="'+i+'"'+(family===i?' selected':'')+'>'+name+' · 10</option>').join('')+'</select>':'')+
   '<div class="choices">'+visibleNames().map(i=>'<button data-name="'+i+'" aria-pressed="'+(i===nameIndex)+'">'+nameCard(i)+brands[i][0]+'<span aria-hidden="true" class="pick"></span></button>').join('')+'</div>';
  for(const b of guide.querySelectorAll('[data-group]'))b.onclick=()=>{
-  groupFilter=+b.dataset.group;family=-1;
+  endDemo();groupFilter=+b.dataset.group;family=-1;
   if(!visibleNames().includes(nameIndex))previewName(visibleNames()[0]);
   nameList(guide,false);
   guide.querySelector('[data-group="'+groupFilter+'"]').focus({preventScroll:true});
  };
  if(el('nameFamily'))el('nameFamily').onchange=e=>{
-  family=Number(e.target.value);
+  endDemo();family=Number(e.target.value);
   if(!visibleNames().includes(nameIndex))previewName(visibleNames()[0]);
   nameList(guide,true);el('nameFamily').focus({preventScroll:true});
  };
@@ -137,15 +153,15 @@ function nameList(guide,reveal){
 }
 function identityReview(context,guide){
  readShortlist();
- context.innerHTML='<div class="eyebrow">Naming studio</div><h1>Pick a name</h1><p>Try 50 new takes on phones and PvP. Star your picks and compare them side by side.</p>';
- const fresh=location.hash==='#names-pvp';
- if(fresh||!nameReviewed)nameIndex=28;
+ context.innerHTML='<div class="eyebrow">Naming studio</div><h1>Name studies</h1><p>We chose <a href="#names-ipeel">iPeel</a> by Tel&#39;Abim Mobile. Revisit the 50 proposals and their case designs.</p>';
+ const fresh=['#names-pvp','#names-world','#names-ipeel'].includes(location.hash);
+ if(fresh||!nameReviewed)nameIndex=location.hash==='#names-ipeel'?peelIndex:location.hash==='#names-pvp'?28:78;
  groupFilter=candidateGroups.findIndex(([,members])=>members.includes(nameIndex));
  if(fresh||!visibleNames().includes(nameIndex))family=-1;
  if(fresh)history.replaceState(null,'','#names');
  el('phoneName').textContent=brands[nameIndex][0];
  el('launcher').innerHTML=nameCard(nameIndex);
- el('wordmark').innerHTML=nameCard(nameIndex)+'<b>Pingfist <span>/ Studio</span></b>';
+ paintStudioMark();
  nameList(guide,false);
  const chosen=guide.querySelector('[data-name="'+nameIndex+'"]');
  if(chosen)chosen.parentElement.scrollTop=Math.max(0,chosen.getBoundingClientRect().top-chosen.parentElement.getBoundingClientRect().top-48);

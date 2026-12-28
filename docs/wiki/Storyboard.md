@@ -1,4 +1,10 @@
-# Phone storyboard
+# iPeel storyboard
+
+[Start iPeel](https://lml-studio.github.io/Pingfist/phone/#ipeel). After the startup logo, swipe up, tap or press Enter to unlock. Use **View back** to see the Tel'Abim Mobile case.
+
+[![Call preview in the interactive build plan](../media/phone/tour-build.jpg)](https://lml-studio.github.io/Pingfist/phone/#build)
+
+In [Build plan](https://lml-studio.github.io/Pingfist/phone/#build), choose a feature to compare the browser behavior with remaining Forever checks. Start with **Calls & maps**. The [migration guide](https://github.com/LML-Studio/Pingfist/blob/main/docs/IPEEL-MIGRATION.md) explains the private Arathi trial and how to keep the installed panel available.
 
 [Open the phone](https://lml-studio.github.io/Pingfist/phone/) · [Try a name](https://lml-studio.github.io/Pingfist/phone/#names) · [Read the design review](https://github.com/LML-Studio/Pingfist/blob/main/docs/PHONE.md)
 
@@ -53,13 +59,11 @@ Swipe left across the home apps or tap the second page dot. Search for DBM to tr
 
 These are demo icons and actions. Real add-ons may use custom buttons and different gestures. [Native integration checks](https://github.com/LML-Studio/Pingfist/issues/53) remain open.
 
-Everything here runs in your browser. Use fictional names and messages. [Build offline](https://github.com/LML-Studio/Pingfist/blob/main/storyboard/README.md) for a portable copy. The user-facing phone, its name and the game integration remain separate decisions.
+Everything here runs in your browser. Use fictional names and messages. [Build offline](https://github.com/LML-Studio/Pingfist/blob/main/storyboard/README.md) for a portable copy. The approved iPeel identity and the game integration have separate delivery dates.
 
-## Compare names
+## Device identity
 
-[Open the naming studio](https://lml-studio.github.io/Pingfist/phone/#names-pvp). Compare 50 new phone and PvP names across five families, plus 28 previous candidates. [Read the shortlist and CurseForge checks](https://github.com/LML-Studio/Pingfist/blob/main/docs/NAMING.md). Try the same shortlist on the phone and in a mock listing. Pingfist remains the project name.
-
-![Shortlist comparison](../media/phone/names.jpg)
+The selected phone is **iPeel by Tel'Abim Mobile**. [Revisit the 50 studies](https://lml-studio.github.io/Pingfist/phone/#names-world) alongside 78 earlier ideas. The [decision and screening record](https://github.com/LML-Studio/Pingfist/blob/main/docs/WORLD-NAMES.md) explains the banana mark and the limits of the name search. The game package is still Pingfist.
 
 [Continue from the project handoff](https://github.com/LML-Studio/Pingfist/blob/main/docs/HANDOFF.md) for the design record and outstanding Forever checks.
 

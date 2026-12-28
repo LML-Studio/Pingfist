@@ -234,7 +234,7 @@ const launcherView=(()=>{
     '<circle fill="#1d354a" stroke="#92ffe2" stroke-width="5" r="9" cx="'+(driver?260:34)+'" cy="'+(driver?25:73)+'"/>'+
     '<rect fill="#fff" width="13" height="13" rx="2" x="'+(driver?28:254)+'" y="'+(driver?67:19)+'"/></svg></div>'+
     '<div><b>Wuber · '+(driver?'Driver':'Rider')+' preview</b><small>'+route.join(' → ')+'</small></div></section>'+
-    cue('trip','Return to Pingfist','','lxPrimary')+'<p>Simulated handoff · No request sent.</p>';
+    cue('trip','Return to iPeel','','lxPrimary')+'<p>Simulated handoff · No request sent.</p>';
   }
   function panel(a){
    if(!a.main)return '<div class="lxMissing">'+line('M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M12 11v6M12 7v.3',42)+

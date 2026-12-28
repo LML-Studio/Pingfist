@@ -1,6 +1,8 @@
-# Pingfist · Product brief
+# iPeel · Product brief
 
-[Try the phone](https://lml-studio.github.io/Pingfist/phone/) · [Design decisions](https://lml-studio.github.io/Pingfist/phone/#direction) · [Compare 50 new names](https://lml-studio.github.io/Pingfist/phone/#names-pvp) · [Phone guide](PHONE.md)
+[Try the phone](https://lml-studio.github.io/Pingfist/phone/) · [Design decisions](https://lml-studio.github.io/Pingfist/phone/#direction) · [Build plan](https://lml-studio.github.io/Pingfist/phone/#build) · [Phone guide](PHONE.md)
+
+**iPeel by Tel'Abim Mobile** is an in-game smartphone. Tactical calls are the first use. The same device holds conversations, friends, Clock and add-on shortcuts. The [Forever migration](IPEEL-MIGRATION.md) starts in private practice. The installed alpha is still Pingfist.
 
 A defender sees three enemies approaching Blacksmith. The goal is one readable team message in a few taps, **INC Blacksmith ×3!**
 
@@ -34,6 +36,6 @@ The personal Regen and Berserking timers come from [Green Valley, study 125](htt
 
 A rehearsal can reveal a confusing tap or an unclear call. Live delivery, access to game data and permission to invite a player need separate tests in Forever.
 
-The phone uses sample data. Camera captures bundled artwork, Wuber simulates a handoff and Music is a placeholder. Clock, sound feedback and simulated K.O. texts run locally in the browser. A fictional partner reacts once to the final K.O. total. The [78 name previews](https://lml-studio.github.io/Pingfist/phone/#names) change the preview only. Read the [screening limits](NAMING.md) before selecting a name.
+The phone uses sample data. Camera captures bundled artwork, Wuber simulates a handoff and Music is a placeholder. Clock, sound feedback and simulated K.O. texts run locally in the browser. A fictional partner reacts once to the final K.O. total. The [128 name previews](https://lml-studio.github.io/Pingfist/phone/#names) preserve the design history. The [name decision](WORLD-NAMES.md) is separate from the future technical migration.
 
 The [Forever alpha.12 guide](LOCAL-ALPHA.md) covers the Lua add-on, including [map actions](wiki/Battlegrounds.md), [queue reports](wiki/Queue.md), opening plans, pressure and message controls. Check the [offline findings](qa.md) first. Follow the [field protocol](validation.md) for live checks. The [original maps](https://lml-studio.github.io/Pingfist/#AB), [140 archived studies](PLAYBOOK.md) and [decision history](decisions.md) explain earlier choices. The [roadmap](roadmap.md) separates that evidence from the next design review.

@@ -1,0 +1,116 @@
+/* Original single-color marks. The demo lives entirely within the handset. */
+#devicePreview{
+ position:absolute;inset:0;z-index:110;width:100%;height:100%;display:flex;align-items:center;
+ justify-content:center;flex-direction:column;isolation:isolate;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 46%,color-mix(in srgb,var(--case) 13%,black),#030306 55%);
+ color:var(--glow);border-radius:inherit;gap:20px;text-align:center
+}
+.finishDemo{position:absolute;inset:0;border-radius:inherit}
+.finishDemo:focus-visible{outline-offset:-6px}
+#handset:has(#devicePreview[data-view=back]) #power{right:auto;left:-15px;transform:none}
+#handset:has(#devicePreview[data-view=back]) :is(#heal,#dispel){left:auto;right:-16px;transform:scaleX(-1)}
+#handset:has(#devicePreview[data-view=back]) .side svg{visibility:hidden}
+#devicePreview .stamp{display:block;width:112px;height:112px;filter:drop-shadow(0 0 32px color-mix(in srgb,var(--glow) 32%,transparent))}
+#devicePreview .stamp svg{width:100%;height:100%}
+#devicePreview strong{max-width:325px;color:#f8f7ff;font-size:30px;line-height:1.14;letter-spacing:-1px}
+#devicePreview [role=progressbar]{position:absolute;top:72%;width:168px;height:6px;border-radius:8px;overflow:hidden;background:#fff3}
+#devicePreview [role=progressbar] i{display:block;height:100%;border-radius:inherit;background:currentColor}
+@media(prefers-reduced-motion:no-preference){
+ #devicePreview [role=progressbar] i{animation:bootFill 2.18s ease-in-out forwards;transform-origin:left}
+ @keyframes bootFill{0%{transform:scaleX(.025)}40%{transform:scaleX(.48)}66%{transform:scaleX(.62)}100%{transform:scaleX(1)}}
+}
+#devicePreview[data-view=back]{
+ background:linear-gradient(132deg,#fff4,transparent 27%,#ffffff0e 54%,transparent 65%),
+ radial-gradient(88% 75% at 85% 30%,color-mix(in srgb,var(--glow) 37%,black),transparent),
+ linear-gradient(151deg,color-mix(in srgb,var(--case) 63%,#19181f),#0f1117);
+ box-shadow:inset 1px 1px 4px #fff9,inset -2px -2px 3px #0009;
+ color:#ede9ec
+}
+#devicePreview[data-view=back] .stamp{filter:drop-shadow(0 -1px 0 #111) drop-shadow(0 1px 0 #fffa);opacity:.78}
+#devicePreview[data-view=back] strong{font-size:18px;opacity:.69;letter-spacing:.025em}
+#devicePreview small{position:absolute;bottom:56px;color:#f5f7ffb0;letter-spacing:3px;font-size:10px}
+.cameraRail{
+ position:absolute;left:31px;top:31px;width:81px;padding:8px;display:grid;gap:9px;border-radius:64px;
+ background:linear-gradient(130deg,#ddd,#212330 20%,#18181e 86%,#bbb);
+ box-shadow:2px 7px 10px #0007,-1px -1px 3px #fff9
+}
+.cameraRail i{
+ display:block;width:65px;height:65px;border-radius:50%;
+ background:radial-gradient(circle at 40% 39%,#ffffffbf,transparent 5%),radial-gradient(circle at 54% 59%,#421686,transparent 11%),
+ radial-gradient(circle,#0e0917 10%,#264468 18%,#0c0d1b 24%,#181e30 31%,#020205 42%,#121219 55%,#040405 62%,#6b6e76 66%,#08080b 70%);
+ box-shadow:0 0 0 1px #141414,0 1px 3px #fff7
+}
+.flashLED{position:absolute;left:131px;top:58px;width:27px;height:27px;border-radius:50%;background:radial-gradient(#fffeed,#e6ceac 57%,#827869 66%);box-shadow:0 0 4px #0008}
+#guide .nameFilter{display:grid;grid-template-columns:repeat(3,1fr)}
+#guide .nameFilter button:first-child{grid-column:span 2}
+#lab .hardwareControls{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+#lab .hardwareControls button{color:#b9fce5;border-color:#71f4c073}
+#studio[data-tab=names] #lab .listing small{font-size:13px;letter-spacing:0}
+#studio[data-tab=names] #lab .listing b{min-width:0;line-height:1.2}
+#studio[data-tab=names] #lab .listing{min-height:88px}
+#studio[data-tab=names] #guide .choices button b{font-size:inherit;font-weight:600}
+#studio[data-tab=names] #guide .choices button .pick{flex:none}
+.time span:has(#phoneName){min-width:0}
+#phoneName{max-width:100%;overflow-wrap:anywhere;line-height:1.16}
+.brand svg.deviceGlyph{width:75%;height:75%}
+#studio #context h1{overflow-wrap:anywhere}
+
+#context a[href="#names-ipeel"]{color:#ffe579;text-decoration:underline;text-underline-offset:3px}
+#lab .hardwareControls #peelDemo{grid-column:1/-1;color:#20160a;background:linear-gradient(115deg,#ffde72,#ffbf2c);border-color:#ffe480;font-weight:700}
+#devicePreview[data-view=back][data-skin=gold]{
+ background:linear-gradient(128deg,#fff6,transparent 30%,#fff4 58%,transparent 76%),linear-gradient(35deg,#da930b,#ffca36 50%,#ffe67a);
+ color:#382005
+}
+#devicePreview[data-skin=gold][data-view=back] :is(strong,small){color:inherit;opacity:1}
+#devicePreview[data-skin=gold][data-view=back] .stamp{opacity:1}
+#devicePreview[data-view=peel]{background:transparent}
+#devicePreview[data-view=peel] .finishDemo{touch-action:none;cursor:grab}
+#devicePreview[data-view=peel] .finishDemo:active{cursor:grabbing}
+.peelSheet{
+ position:absolute;inset:0;color:#261703;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ background:radial-gradient(ellipse at 100% 92%,#ed9414,transparent 53%),linear-gradient(145deg,#fff4ab,#ffda48 39%,#ffc32c);
+ transform:translateY(var(--lift,0));box-shadow:0 12px 55px #25160388;user-select:none
+}
+.peelSheet::after{
+ content:"";position:absolute;bottom:-1px;right:0;width:100%;height:calc(8% - var(--lift,0%)*.33);
+ background:linear-gradient(160deg,#d49300,#fff1ab 57%,#ffcb48 85%);border-radius:100% 0 0 0;box-shadow:0 -8px 14px #764b0420
+}
+.peelSheet .maker{position:absolute;top:13%;letter-spacing:.26em;font-size:13px;font-weight:700}
+#devicePreview .peelSheet .stamp{width:144px;height:144px;filter:none}
+#devicePreview .peelSheet strong{color:inherit;font-size:53px;font-weight:700;letter-spacing:-3px}
+.peelHint{position:absolute;bottom:16%;font-size:16px}
+.peelHint b{display:block;font-size:23px;letter-spacing:-.5px;margin-bottom:7px}
+.peelHint:before{display:block;content:"";width:13px;height:13px;border:solid currentColor;border-width:3px 3px 0 0;transform:rotate(-45deg);margin:0 auto 5px}
+@media(prefers-reduced-motion:reduce){
+ .peelSheet{transform:none}
+ .peelSheet::after{height:8%}
+}
+
+/* Tel'Abim gold rails, mirrored keys and an anodized lip. */
+#handset[data-edition=gold]{
+ background:linear-gradient(128deg,#94601e,#ffeab4 7%,#b97e29 17%,#88510c 45%,#efb347 72%,#ffefc5 87%,#a36e23 97%);
+ box-shadow:inset 0 0 2px 2px #4c320d,0 24px 32px #03081270,0 1px 5px 2px #0005
+}
+#handset[data-edition=gold] .side{background:linear-gradient(90deg,#f3cc7c,#835421 62%,#51300d);color:#fff7d7}
+#handset[data-edition=gold] #phoneName:after{content:"  ·  Tel'Abim Mobile";white-space:pre;opacity:.88}
+#devicePreview[data-view=boot] .maker{position:absolute;bottom:10%;letter-spacing:.25em;color:#ffe8ab;font-size:12px}
+#devicePreview[data-skin=gold][data-view=boot]{background:radial-gradient(ellipse at 50% 45%,#191205,#030303 52%)}
+#guide .deviceTours{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#guide .deviceTours button{margin:0;padding:11px 4px;font-size:14px;font-weight:650;justify-content:center;color:#fff3c8;border-color:#fff0ac66}
+#guide .deviceTours #unlockPhone{grid-column:1/-1;color:#2b1903;background:linear-gradient(110deg,#ffe48d,#ffbe25)}
+#studio[data-tab=home] .eyebrow{color:#ffe18a}
+#wordmark span{font-weight:420}
+#mast nav a{padding-inline:clamp(10px,1.3vw,19px)}
+@media(max-width:700px){#mast nav{gap:1px;width:auto}#mast nav a{font-size:clamp(11px,3.25vw,14px);padding:9px clamp(5px,1.9vw,14px);white-space:nowrap}}
+@media(prefers-reduced-motion:no-preference){
+ #devicePreview[data-view=boot] .stamp{animation:brandLight 1.85s cubic-bezier(.23,.8,.22,1) both}
+ #devicePreview[data-view=back]{animation:caseTurn .42s ease-out both}
+ #devicePreview[data-view=peel] .peelHint:before{animation:guideUp 1.55s ease-in-out 3}
+ .peelSheet:not(.dragging){transition:transform .30s cubic-bezier(.28,.73,.27,1)}
+ #devicePreview[data-lifting=true] .peelSheet{transform:translateY(-108%)}
+ #handset[data-edition=gold] #opened:not([hidden]){animation:showApp .22s ease-out}
+}
+@keyframes brandLight{0%{opacity:0;transform:scale(.82)}50%{filter:drop-shadow(0 0 30px #ffc22a55)}100%{opacity:1;transform:scale(1)}}
+@keyframes caseTurn{from{transform:rotateY(-68deg);filter:brightness(.56)}}
+@keyframes guideUp{50%{transform:translateY(-6px) rotate(-45deg)}}
+@keyframes showApp{from{opacity:.5;transform:scale(.94)}}

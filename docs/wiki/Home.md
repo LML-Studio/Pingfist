@@ -1,10 +1,12 @@
-# Pingfist · PvP Battlegrounds
+# iPeel · Tel'Abim Mobile
+
+**[Power on the phone](https://lml-studio.github.io/Pingfist/phone/#ipeel)** and swipe up. The [build plan](https://lml-studio.github.io/Pingfist/phone/#build) shows what needs testing before the compact Pingfist panel can be replaced in Forever.
 
 [Try the phone](https://lml-studio.github.io/Pingfist/phone/) · [Read the walkthrough](Storyboard.md) · [Compare names](https://lml-studio.github.io/Pingfist/phone/#names) · [Test the Forever alpha](Installation.md)
 
 **Three incoming at Blacksmith.** Choose **Call → INC → Blacksmith → 3** or **Map → Blacksmith → INC → 3**. The last choice posts the same practice message. Swipe the alert left and open Messages to find it again.
 
-Open **Settings → Partner texts → Preview album** for 12 pictures of your chosen partner. Try **End match** for one of those pictures and a fictional reaction, revisit the last 20 texts in **Messages → Partner** or [compare 50 new names](https://lml-studio.github.io/Pingfist/phone/#names-pvp). Explore Clock, open a private K.O. text or swipe across the app icons for Wuber. The [project handoff](https://github.com/LML-Studio/Pingfist/blob/main/docs/HANDOFF.md) separates the current design, the installed game panel and unfinished tests.
+Open **Settings → Partner texts → Preview album** for 12 pictures of your chosen partner. Try **End match** for one of those pictures and a fictional reaction, revisit the last 20 texts in **Messages → Partner** or [review the selected identity](https://lml-studio.github.io/Pingfist/phone/#names-ipeel). Explore Clock, open a private K.O. text or swipe across the app icons for Wuber. The [project handoff](https://github.com/LML-Studio/Pingfist/blob/main/docs/HANDOFF.md) separates the current design, the installed game panel and unfinished tests.
 
 ## Choose your guide
 

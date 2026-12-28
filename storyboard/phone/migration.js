@@ -1,0 +1,151 @@
+// Planning only. The controls open existing simulations and never mark a native test as passed.
+function buildReview(context,guide,lab){
+ const packets=[
+  {
+   id:'startup',title:'Startup & docking',icon:'power',
+   tryIt:'Start the phone. Skip the logo and swipe up to unlock. Tap power to dock, wake it and hold power for three seconds to close. Reopen with the launcher.',
+   actions:[['boot','Start phone'],['home','Home']],
+   gap:'The Forever alpha opens a compact panel. The handset, startup and power gestures need their own client frames.',
+   checks:['Sign in during a queue. Combat and invitations must take priority over startup.',
+    'Dock, wake and close at two UI scales. Check keyboard access, reduced motion and a cancelled hold.',
+    'Recover via the command and bindings. Keep the saved anchor when another UI manages the minimap.']
+  },{
+   id:'calls',title:'Calls & maps',icon:'call',
+   tryIt:'On Arathi Basin, try INC → Blacksmith → 3. Now use Map → Blacksmith → INC → 3. Compare both lines in Messages. Switch fields on the Phone tab.',
+   actions:[['call','Call'],['map','Map']],
+   gap:'The alpha can request real chat. The phone still needs the same delivery rules for both routes across all 48 locations.',
+   checks:['Check both factions on all four fields. Each last choice must send once, with the same custom wording.',
+    'In Warsong, Protect takes one tap. Only enemy reports ask for a location.',
+    'In Darkspear, gate Hold and Cap Now on confirmed possession. Cancel stale selections and enforce the call limit.']
+  },{
+   id:'messages',title:'Team messages',icon:'messages',
+   tryIt:'Return Home and tap the left Heal key. Dismiss the alert with a left swipe. Find the same line in Messages, then try Dispel while docked.',
+   actions:[['home','Home'],['messages','Messages']],
+   gap:'The compact panel has ally alerts. A phone inbox needs verified delivery, sender attribution and private draft handling.',
+   checks:['With a willing teammate, compare one outbound call with one received alert. Reject echoes and unrelated senders.',
+    'Check that a new alert preserves a draft and the scroll position. Dismissing it must keep the line.',
+    'Verify that silent mode and blocked calls produce no extra sends. Keep private reactions out of team chat.']
+  },{
+   id:'heat',title:'K.O.s & pickups',icon:'bolt',
+   tryIt:'On the Phone tab, start a new game. Use Next tier to reach five and ten. Try Death, then Regen and Berserking. Open a private K.O. alert.',
+   actions:[['home','Home'],['messages','Messages']],
+   gap:'The alpha tracks personal K.O.s and pickups. Verify live credits before wiring them to phone heat and fictional cheers.',
+   checks:['Join late and compare delayed combat events with the scoreboard. Do not replay earlier kills or double-count one credit.',
+    'Fill heat at five and peak at ten. Death clears the streak only. Start a second match at zero.',
+    'Time personal pickups against actual respawns. For every new K.O., show one private simulation and exclude self and opponents.']
+  },{
+   id:'partner',title:'Partner texts',icon:'match',
+   tryIt:'In Settings, open Partner texts → Preview album. On the Phone tab, end a game. Open Messages → Partner, tap an attachment and swipe between photos.',
+   actions:[['settings','Settings'],['messages','Messages']],
+   gap:'The 16 partners and 192 photos are fictional browser content. Confirm the exit signal, final score, client texture format and memory budget.',
+   checks:['Test 0, 1, 4, 5, 9, 10 and 11 after a death. Photos change at ten and the text intensifies at eleven. Never read a missing score as zero.',
+    'Verify one result per completed match, three photos per range without immediate repeats, and the same sender after reload.',
+    'After 21 results keep the last 20 per character. Test mute and confirmed clearing. Never whisper or invite.']
+  },{
+   id:'stats',title:'Stats & factions',icon:'stats',
+   tryIt:'Compare each field in PvP Stats and Factions. Change faction on the Phone tab and revisit Factions. All values on this phone are samples.',
+   actions:[['stats','PvP Stats'],['reputation','Factions']],
+   gap:'The alpha has reports. The new layout must preserve the distinction between Forever totals, local games, session results and reputation.',
+   checks:['Compare all four native counts before and after a game. Losses equal played minus wins, including draws.',
+    'Reload after a match. Keep one local result and report unreadable values as unavailable.',
+    'Separate honor, PvP rank and faction gains. Check estimates against observed gains and show when provisional.']
+  },{
+   id:'clock',title:'Clock & sounds',icon:'tone',
+   tryIt:'Start a custom timer, record a lap and set a daily alarm. Try mute in Settings. Dock the phone and leave the page open for the alert. Music is a placeholder.',
+   actions:[['clock','Clock'],['settings','Settings']],
+   gap:'The browser uses local time and sound controls. Test the client clock, supported sound channels and saved timer behavior in Forever.',
+   checks:['Verify the four presets and a custom timer across reload. Check pause, resume, lap and reset.',
+    'Try a date change, a missed alarm and a repeat. Define what happens when the game is closed.',
+    'Stop a ringing alarm while docked. Check one sound per gesture, visual alerts while muted and no changes to global volume.']
+  },{
+   id:'match',title:'Match & contacts',icon:'contacts',
+   tryIt:'Opt into Match. Like a sample profile, send a quick opener and check Contacts. Invite separately. Try a full party or another realm on the Phone tab.',
+   actions:[['match','Match'],['contacts','Contacts']],
+   gap:'Discovery and invitations are simulated. Confirm compatible groups, permitted roster access, consent and privacy before connecting players.',
+   checks:['Keep profiles private until opt-in. A mutual like may save a contact. None of the four openers may reserve a slot.',
+    'Before Invite, recheck eligibility, presence, region, realm, capacity and pending invites. Keep browsing available in a full group.',
+    'Test withdrawal and reconnect. Keep guild, WoW, Battle.net and Match sources distinct.']
+  },{
+   id:'addons',title:'Add-on shortcuts',icon:'dial',
+   tryIt:'Open the second page. Compare a click, right-click and Shift-click on AtlasLoot. In Settings, hide Wuber and revisit the list.',
+   actions:[['library','Page two'],['settings','Settings']],
+   gap:'The shortcuts use sample icons and panels. Each external add-on owns its controls, settings and supported actions.',
+   checks:['Test installed, hidden, missing and disabled add-ons. Keep original buttons in place and use a fallback for missing art.',
+    'Verify each supported gesture with its owner. Open the external panel when needed. Skip unsupported actions.',
+    'Try combat and a failed handoff. Preserve focus and leave other settings unchanged.']
+  },{
+   id:'camera',title:'Camera & photos',icon:'camera',
+   tryIt:'Switch between Selfie and Scenery. Cancel one countdown, finish another and review Photos. Reloading clears the six most recent practice shots.',
+   actions:[['camera','Camera'],['photos','Photos']],
+   gap:'The browser uses bundled illustrations. Check whether Forever permits camera framing, UI hiding and capture. Gallery access is unconfirmed.',
+   checks:['Cancel during countdown and enter combat. Restore the original view and UI every time.',
+    'On a deliberate capture, wait for the countdown to disappear. Verify exactly one file in Screenshots.',
+    'If image access is unavailable, explain where to find the file. Keep practice art and private partner photos separate.']
+  },{
+   id:'settings',title:'Settings & upgrades',icon:'settings',
+   tryIt:'Change the wallpaper. Edit INC, keep both placeholders and save. Reopen Settings after a reload. Compare the saved wording in Call and Map.',
+   actions:[['settings','Settings'],['call','Call']],
+   gap:'Browser preferences stay in the browser. Plan a reversible migration from the compact panel before changing the game package or saved data.',
+   checks:['Back up a sample profile. Test a clean install, upgrade and rollback. Preserve history, custom words, private audio and key bindings.',
+    'Reject blank text and invalid placeholders. Verify all supported languages at compact and large scales.',
+    'Check recovery from old commands, client settings and the launcher. Confirm retired controls and telemetry stay inactive in the new design.']
+  }
+ ];
+ context.innerHTML='<div class="eyebrow">iPeel · Tel&#39;Abim Mobile</div><h1>Build plan</h1>'+
+  '<p>Try each feature in the browser. The Forever alpha still uses the compact panel.</p>';
+ guide.innerHTML='<label class="buildPicker">Choose a feature<select id="buildSelect"></select></label>'+
+  '<div class="buildList" role="group" aria-label="Choose a feature"></div>';
+ const list=guide.querySelector('.buildList'),select=guide.querySelector('#buildSelect');
+ const compact=matchMedia('(max-width:700px)');
+ const items=packets.map((packet,i)=>{
+  select.add(new Option(packet.title,packet.id));
+  const b=document.createElement('button');
+  b.type='button';
+  b.dataset.build=packet.id;
+  b.setAttribute('aria-controls','buildDetail');
+  b.innerHTML=symbol(packet.icon,18)+esc(packet.title)+symbol('next',15);
+  b.onclick=()=>choose(i);
+  list.append(b);
+  return b;
+ });
+ function preview(key,source){
+  if(key==='boot'&&brands[nameIndex][6]){
+   startup(source);
+   return;
+  }
+  if(mode!=='open')change('open');
+  if(key==='library'){
+   openApp('',null,false);
+   showDesktop(true);
+   el('pageTwo').focus({preventScroll:true});
+  }else openApp(key==='home'||key==='boot'?'':key);
+  if(compact.matches)el('stage').scrollIntoView({block:'center'});
+ }
+ function choose(i){
+  const packet=packets[i];
+  if(!packet)return;
+  select.selectedIndex=i;
+  items.forEach((item,j)=>item.setAttribute('aria-pressed',String(i===j)));
+  const needsGame=ended&&['calls','messages','heat','partner'].includes(packet.id);
+  const hint=needsGame?'Start a new game':packet.id==='calls'&&map!==1?'Switch to Arathi Basin':'';
+  lab.innerHTML='<section id="buildDetail" aria-labelledby="buildTitle">'+
+   '<div class="eyebrow">Browser walkthrough</div><h2 id="buildTitle" aria-live="polite">'+esc(packet.title)+'</h2>'+
+   (hint?'<a href="#home">'+esc(hint)+' on the Phone tab '+symbol('next',16)+'</a>':'')+
+   '<p>'+esc(packet.tryIt)+'</p><div class="buildActions"></div>'+
+   '<details'+(compact.matches?'':' open')+'><summary>Forever checks</summary>'+
+   '<p>'+esc(packet.gap)+'</p><ol>'+packet.checks.map(line=>'<li>'+esc(line)+'</li>').join('')+'</ol>'+
+   '<a href="https://github.com/LML-Studio/Pingfist/issues/53">View the migration checklist '+symbol('next',16)+'</a>'+
+   '</details></section>';
+  const row=lab.querySelector('.buildActions');
+  for(const [key,label] of packet.actions){
+   const action=document.createElement('button');
+   action.type='button';
+   action.dataset.try=key;
+   action.textContent=label;
+   action.onclick=()=>preview(key,action);
+   row.append(action);
+  }
+ }
+ select.onchange=()=>choose(select.selectedIndex);
+ choose(0);
+}

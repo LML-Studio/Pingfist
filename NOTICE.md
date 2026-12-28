@@ -4,6 +4,8 @@ Pingfist is an independent LML Studio design project. World of Warcraft, its bat
 
 ## Materials
 
+- The [iPeel concept](docs/media/phone/ipeel.png) and [earlier device studies](docs/media/phone/identity-board.png) were created with OpenAI ImageGen. The [vector mark](design/ipeel/mark.svg), gesture and screen layouts are project designs. Tel'Abim Mobile is a fictional maker. All naming exercises are independent and imply no endorsement.
+
 - The illustrated combat scene, portrait and symbol sheets and interface studies are project artwork created with generative tools and iterated through design reviews. The terrain diagrams and browser controls were built for this storyboard. The banner composes the project portraits with new lettering and graphic elements.
 - The [partner portrait sheet](storyboard/art/romance.png) was generated for this browser prototype with OpenAI ImageGen. The sixteen illustrated selfies depict fictional adult characters posing with their phones. The phone renders individual cells from one image. The partner texts and sample relationships are fictional.
 - The [192 illustrated attachments](docs/PARTNER-ART.md) were also created for Pingfist with OpenAI ImageGen, using those original portraits as character references. The web and offline prototypes use the same optimized WebP files.

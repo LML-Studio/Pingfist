@@ -8,6 +8,10 @@
 
 The phone replaces the original panel as the design reference. It keeps personal pickup timers from study 125. Recent alerts come before the match tally and life streak. Actions and map pins share one final count. Match saves contacts and lets players choose when to invite. The palette, fist artwork, pressure gauge and two-number calls below explain the installed alpha. They are historical decisions for the browser design.
 
+### iPeel by Tel'Abim Mobile
+
+The owner selected **iPeel** for the device and **Tel'Abim Mobile** for its fictional maker. The device can support everyday apps as well as PvP. Use a peeled banana handset, a gold case and the [animated startup](https://lml-studio.github.io/Pingfist/phone/#ipeel). The [50 naming studies](WORLD-NAMES.md) and older exploration remain accessible. Use [Build plan](https://lml-studio.github.io/Pingfist/phone/#build) and the [native migration guide](IPEEL-MIGRATION.md) for the transition. The alpha package retains its original identifiers.
+
 ### Clock, add-on previews and private reactions
 
 Clock takes Wuber's place on the first page because it works across battlegrounds without a companion add-on. Page two keeps the add-on shortcuts together. Embed a control only when its owner supports the action. Give players a clear way back from an external handoff. The browser shows both interactions with sample data.
@@ -16,11 +20,11 @@ The phone should sound responsive at low volume. Opening an app, swiping, typing
 
 A personal killing blow earns one simulated teammate text. The inbox is private and visibly labeled. Sender and line selection shuffle separately, exclude the player and do not depend on who installed Pingfist. Team calls stay readable. Death resets heat alone. A new match clears both the match counter and private inbox.
 
-The name review now contains twenty new ideas alongside iDruid, Andruid and six earlier proposals. A local favorite is a review aid. The [handoff](HANDOFF.md) records what must happen before a rename.
+The first expansion added twenty ideas alongside iDruid, Andruid and six earlier proposals. A local favorite is a review aid. The [handoff](HANDOFF.md) records what must happen before a rename.
 
 ### Phone wordplay and the final score
 
-[The next 50 names](NAMING.md) pair the sound of a phone, OS or familiar app with a PvP call, rank, battleground or objective. Compare them in speech as well as in the listing. Avoid relying on a lone search result to establish availability. Local favorites and older proposals remain available.
+[The PvP round of 50 names](NAMING.md) pair the sound of a phone, OS or familiar app with a PvP call, rank, battleground or objective. Compare them in speech as well as in the listing. Avoid relying on a lone search result to establish availability. Local favorites and older proposals remain available.
 
 Personal cheers celebrate each K.O. The partner sends one private, simulated reaction on **End match** using the whole match total. A final death must never turn an impressive match into the zero-score joke. Use the same race and opposite gender by default. Let the player override either independently or turn it off. Keep this fictional relationship independent of Match and real teammates.
 
@@ -32,7 +36,8 @@ Personal cheers celebrate each K.O. The partner sends one private, simulated rea
 
 | Surface | Choice | Status |
 | --- | --- | --- |
-| Brand | **Pingfist** | Chosen by the project owner after the identity review |
+| Selected phone | **iPeel** | Tel'Abim Mobile, the fictional maker |
+| Installed alpha | **Pingfist** | Existing functional baseline |
 | Display title | **Pingfist - PvP Battlegrounds** | Public working title |
 | Short description | BG Callouts, Maps & Stats | Helps players find the tool by use case |
 | Repository | [LML-Studio/Pingfist](https://github.com/LML-Studio/Pingfist) | Project home |

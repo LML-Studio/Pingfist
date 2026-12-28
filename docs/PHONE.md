@@ -1,10 +1,16 @@
-# Battleground phone · Design review
+# iPeel · Tel'Abim Mobile
 
-[Project handoff](HANDOFF.md) · [Open the phone](https://lml-studio.github.io/Pingfist/phone/) · [Try 50 new names](https://lml-studio.github.io/Pingfist/phone/#names-pvp) · [Compare archived studies](https://lml-studio.github.io/Pingfist/phone/#archive) · [Native migration](https://github.com/LML-Studio/Pingfist/issues/53)
+[Project handoff](HANDOFF.md) · [Open the phone](https://lml-studio.github.io/Pingfist/phone/) · [Build plan](https://lml-studio.github.io/Pingfist/phone/#build) · [Compare archived studies](https://lml-studio.github.io/Pingfist/phone/#archive) · [Native migration](https://github.com/LML-Studio/Pingfist/issues/53)
 
-The phone is the design to review. The [Lua alpha](LOCAL-ALPHA.md) still uses a compact map. The [140 studies](PLAYBOOK.md) explain the alternatives, including [Green Valley](https://lml-studio.github.io/Pingfist/playbook/#125) and its pickup timers. The palette and arcade framing of study 26 no longer constrain the phone.
+[Start the phone](https://lml-studio.github.io/Pingfist/phone/#ipeel) to see the logo and loading bar. Swipe up, tap or press Enter to reveal the home screen. Use **Power on** to replay it or **View back** to see the gold shell. See the [device specification](../design/ipeel/README.md) for the gesture and animation timings.
 
-[![Current phone studio](media/phone/studio.jpg)](https://lml-studio.github.io/Pingfist/phone/)
+**[Build plan](https://lml-studio.github.io/Pingfist/phone/#build)** pairs 11 feature descriptions with 22 live previews and 33 checks to run in Forever. Choose **Calls & maps**, then compare the same report through each button. The [migration guide](IPEEL-MIGRATION.md) maps the reference to Lua and explains how to keep the current panel available during the transition.
+
+[![Compare Call and Map in the migration guide](media/phone/tour-build.jpg)](https://lml-studio.github.io/Pingfist/phone/#build)
+
+The phone is the current design. The [Lua alpha](LOCAL-ALPHA.md) still uses a compact map. The [140 studies](PLAYBOOK.md) explain the alternatives, including [Green Valley](https://lml-studio.github.io/Pingfist/playbook/#125) and its pickup timers. The palette and arcade framing of study 26 no longer constrain the phone.
+
+[![Current phone studio](media/phone/tour-home.jpg)](https://lml-studio.github.io/Pingfist/phone/)
 
 ## Two ways to warn a team
 
@@ -37,7 +43,7 @@ Try **Map → Explore**. Choose a landmark and step to an adjacent location. Eac
 - **New game** clears the match. **K.O. +1** adds a finishing blow. **Next tier** jumps to 3, 5 or 10 this life. The bar fills by one fifth per K.O. At five it is full. Use **K.O. +1** to see the fire grow with each additional kill through ten. Inferno holds above ten. **Death** extinguishes the bar and preserves the match total. These are sample events, independent of the native scoreboard.
 - **Regen** and **Berserking** start personal countdowns of approximately 30 and 120 seconds. These are estimates for local pickups. They do not confirm an item is available. An expired timer returns to Off.
 - The portrait, Focus toggle, Nearby gauge and range sampler have no place on this home screen. The native retirement needs a separate implementation and evidence. Preserve genuine match and objective signals.
-- The left buttons call for Heal and Dispel, including while docked. Tap the right power key to dock or wake. Hold for three seconds to close. Use the simulated minimap icon or type `/pingfist` in the recovery field. The bottom gesture returns home or docks the device.
+- The left buttons call for Heal and Dispel, including while docked. Tap the right power key to dock or wake. Hold for three seconds to close. Use the simulated minimap icon or type `/ipeel` or `/pingfist` in the recovery field. Only `/pingfist` of those two works in the installed alpha. The bottom gesture returns home or docks the device.
 
 ### A private text for every new K.O.
 
@@ -138,13 +144,11 @@ Use fictional text. The browser stores the selected name, theme, call templates,
 
 ## Identity review
 
-[Open the new round](https://lml-studio.github.io/Pingfist/phone/#names-pvp) for 50 phone and PvP wordplays. Read the [complete list and CurseForge screening notes](NAMING.md). Use the family menu and arrows to compare spellings at the same size. The three earlier groups retain 28 candidates and your local shortlist.
+**iPeel** is the selected name. [Review the last 50 candidates](WORLD-NAMES.md), [the earlier PvP round](NAMING.md) or [the iPeel study](https://lml-studio.github.io/Pingfist/phone/#names-ipeel). The 50 new previews use **In-Game Smartphone** as their subtitle. The 78 earlier proposals retain the original **PvP Battlegrounds** label.
 
-The name selector changes the preview and sample add-on listing. The common subtitle **PvP Battlegrounds** describes the category even when a player has never heard the brand. Also include **battleground calls**, **maps**, **team finder** and **PvP stats** in a future listing where accurate.
+The list, arrows, startup, back cover and saved shortlist are still available. **Try this identity** previews a different name. Choose **Phone** to return to iPeel. No selection changes the installed alpha, and the phone never sends your choices to a service.
 
-Try **iPhonor**, **PvPhone** and **WarSung** on the same screen. Star names from different groups and open **Compare** to see their icons and pitches side by side. The selection and favorites stay in this browser when storage is available.
-
-[![New candidates and their phone previews](media/phone/names.jpg)](https://lml-studio.github.io/Pingfist/phone/#names)
+[![Six final studies in the naming studio](media/phone/names1440.jpg)](https://lml-studio.github.io/Pingfist/phone/#names-world)
 
 ### Previous twenty directions
 
@@ -186,7 +190,7 @@ Try **iPhonor**, **PvPhone** and **WarSung** on the same screen. Star names from
 | Battletone | Memorable sound and rhythm | Could suggest a sound pack |
 | HonorWire | Friends, messages and parties | Needs the PvP descriptor |
 
-These are proposals. The public sample check cannot reserve a name or confirm domain and store availability. After selection, check conflicting projects and handles, rehearse saved-data migration and rollback, keep the old command usable, protect existing bindings and test upgrades on a separate profile. Inventory the folder, manifest, package, translations, repository, remotes, Pages paths, wiki links, issue templates and release automation. Verify redirects, installation and access to prior history before retiring any old route. No rename is part of this review.
+These earlier proposals are archived. The iPeel decision does not reserve the name or confirm domain and store availability. Before a package rename, recheck conflicting projects and handles, rehearse saved-data migration and rollback, keep the old command usable, protect existing bindings and test upgrades on a separate profile. Inventory the folder, manifest, package, translations, repository, remotes, Pages paths, wiki links, issue templates and release automation. Verify redirects, installation and access to prior history before retiring any old route. The technical package is unchanged.
 
 ## Regression and issue audit
 
