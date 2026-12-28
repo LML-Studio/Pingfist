@@ -76,7 +76,7 @@ bus:SetScript("OnEvent",function(_,event)
         bus:RegisterEvent("PLAYER_REGEN_DISABLED")
     elseif event=="PLAYER_REGEN_DISABLED" then
         P:ClearFocusAction()
-        P.Phone:Blur()
+        P.Phone:Interrupt()
         if P.Phone.active and P.Phone.cover:IsVisible() then P.Phone:Home() end
     elseif event=="PLAYER_LEAVING_WORLD" then
         if P.ClearAlert then P:ClearAlert() end

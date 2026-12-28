@@ -86,6 +86,8 @@ function F:UpdateHome(notes)
     for i,row in ipairs(t.rows) do
         local n=self.notes[#self.notes+1-i]
         if row.note~=n then
+            local b=self.current and self.pool.Button[self.current]
+            if b and (b==row.open or b==row.close) then self:Blur() end
             row.open.arm,row.close.arm=nil,nil
             row.open.phoneMove(nil,0)
         end

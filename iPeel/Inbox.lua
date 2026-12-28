@@ -56,7 +56,7 @@ function F:Team(sender,text,isMine)
     anchor("team",1)
     push(team,{sender=sender,text=text,mine=isMine,stamp=date("%H:%M")})
     self:Notify("team",sender,text,"messages",isMine)
-    if self.app=="messages" and self.thread=="team" and not self.writing and not (self.teamEdit and self.teamEdit:HasFocus()) then self:Refresh() end
+    if self.app=="messages" and self.thread=="team" and not (self.teamEdit and self.teamEdit:HasFocus()) then self:Refresh() end
 end
 function F:Credit(n,cold)
     if not self.active or P.demo or not integer(n,1,500) then return end
@@ -216,7 +216,17 @@ F:Register("attachment",function(self)
     if photo then
         scene(photo,0,17,376)
         local image=self:Button(0,17,376,564,"",self.back,false)
-        self:Swipe(image,function(dx,dy) if dy < -54 and -dy>math.abs(dx) then self:Back() end end)
+        self:Swipe(image,function(dx,dy)
+            if dy < -54 and -dy>math.abs(dx) then self:Back() return end
+            if math.abs(dx)<55 or math.abs(dy)>=math.abs(dx) then return end
+            for i,item in ipairs(history) do
+                if item==photo then
+                    local nextItem=history[i+(dx<0 and 1 or -1)]
+                    if nextItem then photo=nextItem self:Refresh() else self:Toast(dx<0 and "Latest photo" or "Oldest photo") end
+                    break
+                end
+            end
+        end)
         self:Text(6,589,364,34,date("%b %d  /  %H:%M",photo.ended),15,self.dim,"CENTER")
     end
 end)
@@ -294,7 +304,7 @@ F:Register("messages",function(self)
         local changed=e:GetScript("OnTextChanged")
         e:SetScript("OnTextChanged",function(s,user)
             changed(s,user)
-            if user then self.draft=s:GetText() self.writing=true end
+            if user then self.draft=s:GetText() end
         end)
         self:Button(290,580,81,47,"Send",function() submit(e:GetText()) end)
     else

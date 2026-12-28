@@ -267,7 +267,11 @@ local function pins(r)
         end)
     end
     position(r.x,r.y)
-    F:Text(7,484,362,27,"Blue   Alliance     Red   Horde     Purple   Contested",13,F.dim,"CENTER")
+    for i,entry in ipairs({{"Alliance","2965bb"},{"Horde","b52e3a"},{"Contested","7745a1"}}) do
+        local left=6+(i-1)*123
+        F:Box(left,486,118,25,entry[2])
+        F:Text(left,486,118,25,entry[1],14,"ffffff","CENTER")
+    end
     F:Text(7,513,362,26,"Drag to pan. Scroll to zoom. Tap % to reset.",14,F.dim,"CENTER")
     F:Button(5,551,76,50,"Places",function() view(r,"places") end,"105cca","ffffff",15)
     F:Button(85,551,80,50,"Explore",function() walk(r,r.scene or first[r.map]) end,F.card,F.accent,15)

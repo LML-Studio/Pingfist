@@ -86,11 +86,14 @@ local function delta(b)
     return x-b.startX,y-b.startY
 end
 local function drag(b)
-    if b.arm==F.generation and b.phoneMove then b.phoneMove(b,delta(b)) end
+    if b.arm~=F.generation or b.gesture~=F.gesture then
+        b:SetScript("OnUpdate",nil)
+    elseif b.phoneMove then b.phoneMove(b,delta(b)) end
 end
 local function down(b,key)
     F:Blur()
     b.arm=F.generation
+    b.gesture=F.gesture
     b.startX,b.startY=cursor()
     b:SetAlpha(.68)
     if b.phoneDown then b.phoneDown(b,key) end
@@ -99,7 +102,7 @@ end
 local function up(b)
     b:SetAlpha(1)
     if b.phoneMove then b:SetScript("OnUpdate",nil) end
-    if b.arm~=F.generation then return end
+    if b.arm~=F.generation or b.gesture~=F.gesture then return end
     local x,y=delta(b)
     if b.swipe and (math.abs(x)>10 or math.abs(y)>10) then
         b.arm=nil
@@ -108,7 +111,7 @@ local function up(b)
     elseif b.phoneMove then b.phoneMove(b,0,0) end
 end
 local function click(b,key)
-    if b.arm~=F.generation or not b:IsVisible() then return end
+    if b.arm~=F.generation or b.gesture~=F.gesture or not b:IsVisible() then return end
     local x,y=delta(b)
     if b.swipe and (math.abs(x)>10 or math.abs(y)>10) then up(b) return end
     b.arm=nil
@@ -310,8 +313,13 @@ function F:Off()
     self.powerStart=nil
     if self.hold then self.hold:Hide() end
 end
-function F:Place()
+function F:Interrupt()
     self:Blur()
+    self.gesture=(self.gesture or 0)+1
+    self.powerStart=nil
+end
+function F:Place()
+    self:Interrupt()
     local r=self.root
     r:ClearAllPoints()
     local w,h=UIParent:GetWidth(),UIParent:GetHeight()
@@ -369,7 +377,7 @@ local function initControls(r)
     focus:EnableMouse(false)
     F.focusRing=focus:CreateTexture(nil,"OVERLAY")
     F.focusRing:Hide()
-    r:SetScript("OnHide",function() F:Blur() end)
+    r:SetScript("OnHide",function() F:Interrupt() end)
     F.focusRing:SetColorTexture(.98,.8,.25)
     local bar=at(CreateFrame("Frame",nil,r),47,60,376,40)
     F.bar=bar
