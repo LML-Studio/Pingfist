@@ -7,6 +7,13 @@ const {chromium}=require('playwright-core');
 
 const races=['Human','Dwarf','Night Elf','Gnome','Orc','Undead','Tauren','Troll'];
 const template=line=>line.replace(/\d+ K\.O\.s?/,'{score}');
+// At ten the photo changes groups, while the text still belongs to the impressed tier.
+function checkPhoto(row,record){
+ const ko=Number(row.ko),first=ko===0?0:ko<=4?3:ko<=9?6:9;
+ assert.ok(Number.isInteger(record.photo)&&record.photo>=first&&record.photo<first+3,'Photo eligibility at '+ko);
+ const name=row.sender.split(' ')[0].toLowerCase();
+ assert.equal(row.shot,name+'-'+String(record.photo).padStart(2,'0'));
+}
 
 async function run(browser,build){
  const viewport=build==='web'?{width:320,height:640}:{width:1366,height:768};
@@ -29,9 +36,10 @@ async function run(browser,build){
  const historyKey='pingfist.phone.partner.history.v1';
  const stored=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)||'[]'),historyKey);
  const readThread=(articles=items)=>articles.evaluateAll(rows=>rows.map(row=>{
-  const {race,gender}=row.querySelector('.partnerPortrait').dataset;
+  const {race,gender}=row.querySelector('header .partnerPortrait').dataset;
   return {ko:row.dataset.ko,tier:row.dataset.tier,race,gender,
    sender:row.querySelector('strong').textContent,score:row.querySelector('.partnerScore').textContent,
+   shot:row.querySelector('.partnerSelfie img')?.dataset.shot??null,
    line:row.querySelector('p').textContent};
  }));
  const atBottom=async()=>{
@@ -55,28 +63,64 @@ async function run(browser,build){
   assert.deepEqual(crop,[tile%4,Math.floor(tile/4)],gender+' '+race+' artwork');
   return face;
  };
- const selfie=async(row,race,gender)=>{
+ const swipeDown=async frame=>{
+  const {x,y,width,height}=await frame.boundingBox();
+  const session=await context.newCDPSession(page);
+  const send=(type,at)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:at?[{x:x+width/2,y:y+height*at}]:[]});
+  try{
+   await send('touchStart',.3);
+   for(const at of [.4,.5,.6,.7])await send('touchMove',at);
+   await send('touchEnd');
+  }finally{await session.detach()}
+ };
+ const viewPhoto=async(row,expected,swipe=false)=>{
+  const {race,gender,shot,sender}=expected;
   const button=row.locator('.partnerSelfie');
-  const face=await portrait(row,race,gender);
-  const small=await face.boundingBox();
+  await portrait(row.locator('header'),race,gender);
+  await find('#stage').scrollIntoViewIfNeeded();
+  await button.scrollIntoViewIfNeeded();
+  const small=await button.boundingBox();
+  const position=await thread.evaluate(node=>node.scrollTop);
+  const thumb=button.locator('img');
+  if(shot){
+   await thumb.evaluate(image=>image.decode());
+   assert.equal(await thumb.getAttribute('data-shot'),shot);
+  }else await portrait(button,race,gender);
   assert.equal(await button.getAttribute('aria-expanded'),'false');
   await button.click();
+  const viewer=find('#partnerViewer'),frame=viewer.locator('.albumFrame');
+  await viewer.waitFor();
   assert.equal(await button.getAttribute('aria-expanded'),'true');
-  await portrait(row,race,gender);
-  const large=await face.boundingBox(),frame=await thread.boundingBox();
-  assert.ok(large.width>small.width*1.5&&Math.abs(large.width-large.height)<1,'Enlarge a square selfie');
-  const top=large.y-frame.y,bottom=frame.height-top-large.height;
-  assert.ok(top>=-1&&bottom>=-1,'Selfie clipped at '+page.viewportSize().width+'px. Margins '+top+' and '+bottom);
-  const pixels=await face.evaluate(async node=>{
-   const image=new Image();
-   image.src=getComputedStyle(node,'::after').backgroundImage.slice(5,-2);
-   await image.decode();
-   return Math.min(image.naturalWidth,image.naturalHeight)/4;
+  assert.equal(await viewer.locator('header strong').textContent(),sender);
+  assert.match(await viewer.locator('footer small').textContent(),new RegExp('\\b'+expected.ko+' K\\.O\\.'));
+  assert.equal(await find('#opened').evaluate(node=>node.inert),true);
+  const image=shot?frame.locator('img'):await portrait(frame,race,gender);
+  if(shot){
+   assert.equal(await image.getAttribute('data-shot'),shot);
+   assert.equal(await image.evaluate(async node=>{
+    await node.decode();
+    return node.naturalWidth>=node.clientWidth&&node.naturalHeight>=node.clientHeight&&
+     getComputedStyle(node).objectFit==='contain'&&node.src===document.querySelector('.partnerSelfie[aria-expanded=true] img').src;
+   }),true,'Show the complete original photo at phone resolution');
+  }else assert.equal(await viewer.locator('footer strong').textContent(),'Original selfie');
+  const large=await image.boundingBox();
+  assert.ok(large.width>small.width*1.5);
+  const fits=await viewer.evaluate(node=>{
+   const inside=(inner,outer)=>{
+    const a=inner.getBoundingClientRect(),b=outer.getBoundingClientRect();
+    return a.top>=b.top-1&&a.left>=b.left-1&&a.right<=b.right+1&&a.bottom<=b.bottom+1;
+   };
+   const photo=node.querySelector('.albumFrame');
+   return inside(node,document.getElementById('glass'))&&inside(photo.firstElementChild,photo)&&
+    inside(node.querySelector('footer'),node)&&inside(node.querySelector('header'),node);
   });
-  assert.ok(pixels>=large.width,'The source tile should cover the enlarged selfie without upscaling');
-  await button.click();
+  assert.ok(fits,'Photo viewer clipped at '+page.viewportSize().width+'px');
+  if(swipe)await swipeDown(frame);
+  else await page.keyboard.press('Escape');
+  await viewer.waitFor({state:'detached'});
   assert.equal(await button.getAttribute('aria-expanded'),'false');
-  assert.equal((await face.boundingBox()).width,small.width);
+  assert.equal(await button.evaluate(node=>document.activeElement===node),true);
+  assert.equal(await thread.evaluate(node=>node.scrollTop),position,'Preserve the position in history');
  };
  const checkResult=async(ko,tier,partner)=>{
   await portrait(items.last(),...partner);
@@ -93,7 +137,9 @@ async function run(browser,build){
   history.push(latest);
   if(history.length>20)history.shift();
   assert.deepEqual(actual,history,'Keep the last 20 results in match order with the original sender');
-  assert.equal((await stored()).length,history.length,'One saved result per match, up to 20');
+  const records=await stored();
+  assert.equal(records.length,history.length,'One saved result per match, up to 20');
+  checkPhoto(latest,records.at(-1));
   await atBottom();
   return latest.line;
  };
@@ -108,7 +154,7 @@ async function run(browser,build){
   await context.route(/^https?:/,route=>{
    const request=route.request(),file=request.url().slice(origin.length);
    if(build==='web'&&request.method()==='GET'&&request.url().startsWith(origin)&&
-     /^(?:phone\/index\.html|art\/[\w-]+\.(?:png|svg))$/.test(file)){
+     /^(?:phone\/index\.html|art\/[\w-]+\.(?:png|svg)|art\/partners\/[a-z]+-(?:0\d|1[01])\.webp)$/.test(file)){
     return route.fulfill({path:resolve(root,file)});
    }
    errors.push('Unexpected '+request.method()+' request');
@@ -283,17 +329,17 @@ async function run(browser,build){
   await click('#openPartner');
   assert.deepEqual(await readThread(),history);
   await atBottom();
-  await selfie(items.last(),...partner);
+  await viewPhoto(items.last(),history.at(-1));
   await thread.press('Home');
   await page.waitForFunction(()=>document.querySelector('#partnerThread').scrollTop<=1);
   assert.equal(await thread.evaluate(node=>node.scrollHeight>node.clientHeight),true);
-  await selfie(items.first(),'Night Elf','Female');
+  await viewPhoto(items.first(),history[0],true);
   // A larger screen scales the phone above 100%. Open a selfie near the bottom edge.
   await page.setViewportSize({width:1920,height:1080});
   await find('#handset').scrollIntoViewIfNeeded();
   const middle=items.nth(10);
   await middle.locator('.partnerSelfie').evaluate(node=>node.scrollIntoView({block:'end'}));
-  await selfie(middle,history[10].race,history[10].gender);
+  await viewPhoto(middle,history[10]);
   await page.setViewportSize(viewport);
   await click('#returnTeam');
   await click('#openPartner');
@@ -316,6 +362,7 @@ async function run(browser,build){
   const team=await feed();
   await click('#openPartner');
   assert.deepEqual(await readThread(),history);
+  assert.deepEqual(await stored(),full,'Reload must keep all 20 photo selections');
   await atBottom();
   await click('#partnerClear');
   await click('#partnerCancel');
@@ -346,6 +393,15 @@ async function run(browser,build){
    {...row,text:' '},{...row,field:'Unknown'},{...row,name:'Other',cell:999,tier:'invalid'}]));
   assert.deepEqual(await readThread(),[history[0]]);
   await portrait(items.first(),'Night Elf','Female');
+  // Messages from before the album and invalid photo choices keep their sender's portrait.
+  const {photo,used,...legacy}=row;
+  const invalid=[legacy,...[-1,0,3.5,6,12,'4'].map(photo=>({...row,photo}))];
+  await restore(JSON.stringify(invalid));
+  const original={...history[0],shot:null};
+  assert.deepEqual(await readThread(),invalid.map(()=>original));
+  assert.equal(await thread.locator('.partnerSelfie .partnerPortrait').count(),invalid.length);
+  await viewPhoto(items.first(),original);
+  await viewPhoto(items.last(),original,true);
   await restore('{incomplete');
   assert.equal(await items.count(),0);
   await click('#reset');
@@ -353,6 +409,8 @@ async function run(browser,build){
   await click('#partnerAlert');
   assert.equal(await items.count(),1,'Recover after malformed history');
   assert.equal((await stored()).length,1);
+  await click('#partnerClear');
+  await click('#partnerConfirm');
   // Check a full inbox of identical match totals in each tier, including a mid-cycle reload.
   const allLines=new Set();
   for(const [ko,tier] of [[0,'breakup'],[3,'unimpressed'],[5,'impressed'],[11,'swooning']]){
@@ -364,13 +422,21 @@ async function run(browser,build){
      tap('endMatch');
     }
    },[n,ko]);
-   await simulate(9);
+   await simulate(8);
    await page.reload();
-   await simulate(11);
+   await simulate(12);
    await click('#partnerAlert');
    const rows=await readThread();
    assert.equal(rows.length,20);
    assert.ok(rows.every(row=>row.tier===tier&&Number(row.ko)===ko));
+   const records=await stored();
+   assert.equal(new Set(rows.map(row=>row.sender)).size,1);
+   rows.forEach((row,index)=>checkPhoto(row,records[index]));
+   for(let i=0;i<rows.length;i+=3){
+    const cycle=rows.slice(i,i+3).map(row=>row.shot);
+    assert.equal(new Set(cycle).size,cycle.length,'Use every photo before the next shuffle at '+ko);
+    if(i)assert.notEqual(cycle[0],rows[i-1].shot,'No immediate repeat when reshuffling');
+   }
    const pool=new Set(rows.map(row=>template(row.line)));
    assert.equal(pool.size,20,'No repeat within a 20-text thread for '+tier);
    for(const [expected,line] of examples)if(expected===tier)assert.ok(pool.has(line),'Consistent tone at each boundary');
@@ -382,7 +448,7 @@ async function run(browser,build){
   }
   assert.equal(allLines.size,80);
   assert.deepEqual(errors,[]);
-  console.log('PASS '+build+' · 80 reactions, 21 results, 20 saved texts, scroll, reopen, clear, recovery, tiers, death, duplicate, 16 portraits, selfies, overrides and mute');
+  console.log('PASS '+build+' · 80 reactions, 21 results, 20 saved photos, viewer, shuffle, legacy portraits, scroll, reopen, clear, recovery, tiers, death, duplicate, 16 portraits, overrides and mute');
  }finally{await context.close()}
 }
 

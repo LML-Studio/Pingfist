@@ -47,30 +47,39 @@ The banner says **Simulated**. A shuffled pool of 60 lines runs through every li
 
 ## End a match
 
-[![Partner preferences, the home notification and the private inbox at five and eleven K.O.s](media/phone/partner.jpg)](https://lml-studio.github.io/Pingfist/phone/)
+[![Selene at five K.O.s, from partner preferences to the full-length mirror selfie](media/phone/partner.jpg)](https://lml-studio.github.io/Pingfist/phone/)
 
 **New game** starts at zero. Choose **K.O. +1** or **Next tier** to simulate finishing blows. Tap **End match** once and read the alert on Home or go to **Messages → Partner**. The sender is fictional. Partner texts, team messages, individual K.O. cheers and Match contacts stay separate. End match freezes the result. Start a new game to make calls again.
 
-| Total this match | Reaction |
-| --- | --- |
-| 0 | A teasing breakup text |
-| 1 to 4 | Disappointed |
-| 5 to 10 | Impressed |
-| 11 or more | Swooning |
+| Match K.O.s | Text | One photo drawn from |
+| --- | --- | --- |
+| 0 | A teasing breakup | Torn heart, packed bag or wilted flower |
+| 1 to 4 | Disappointed | Cold coffee, practice dummy or a long wait for pie |
+| 5 to 9 | Impressed | Homemade pastry, a full-length mirror selfie or a sunset heart |
+| 10 | Impressed | Feet up, a kiss under fireworks or a candlelit date |
+| 11 or more | Swooning | The same three most affectionate scenes |
 
 Try **Death** after the fifth K.O. The heat bar goes cold, but your partner still reacts to five. Each tier has 20 different lines. A second tap cannot produce another result. **New game** clears individual K.O. cheers and keeps partner texts.
 
+### Preview the photos
+
+[![Selene reacts to four different scores](media/phone/album.jpg)](https://lml-studio.github.io/Pingfist/phone/)
+
+Open **Settings → Partner texts → Preview album** to see all 12 photos for the selected partner. The preview never writes to your inbox or advances the draw. Each of the 16 partners has a separate set of [illustrations](PARTNER-ART.md).
+
+For each partner and photo range, the phone shuffles three photos. You see all three before one returns, and the last photo cannot immediately repeat when a new cycle starts. The latest matching text in your saved history carries that rotation. Removing the history or aging out that result starts a fresh draw.
+
 ### Look back at earlier matches
 
-[![An expanded selfie, the newest match, the oldest saved text and its sender](media/phone/history.jpg)](https://lml-studio.github.io/Pingfist/phone/)
+[![The newest text, the oldest saved photo and the adjacent photo in the viewer](media/phone/history.jpg)](https://lml-studio.github.io/Pingfist/phone/)
 
-**Messages → Partner** opens at the newest result. Scroll up for earlier games. Tap any selfie to enlarge it in the thread, then tap again to shrink it. Every text keeps its original sender, photo, battleground, K.O. total, date and time, even after a change in Settings.
+**Messages → Partner** opens at the newest result. Scroll up for earlier games. Tap a photo to fill the phone screen. Swipe sideways or use the arrows to browse the attachments. Swipe down, use the back arrow or press Escape to return to your place in the thread. Messages from before the albums keep their original portrait. Every text keeps its original sender, photo, battleground, K.O. total, date and time, even after a change in Settings.
 
 The phone keeps the latest **20 partner texts**. The 21st replaces the oldest. Turning off notifications keeps the saved thread and skips future results until you turn it back on. **Clear history** asks for confirmation and only removes this thread.
 
 The history survives a reload in the same browser when local storage is available. A storage warning means the current thread may only last until you leave the page. The published site and the offline copy have separate histories. Anyone using the same browser profile can open that copy's saved messages.
 
-Open **Settings → Partner texts**. Set the sample character to a female Gnome or a male Night Elf. **Auto** selects a male Gnome or a female Night Elf respectively. Change either partner choice independently, pick from 16 illustrated selfies or switch the texts off. Your preferences stay in browser storage when available. Changing them affects future messages only. No character data or real relationships are read. A future native version still needs to confirm race, gender, final K.O. attribution and the battleground exit event in Forever.
+Open **Settings → Partner texts**. Set the sample character to a female Gnome or a male Night Elf. **Auto** selects a male Gnome or a female Night Elf respectively. Change either partner choice independently, choose from 16 partners or switch the texts off. Your preferences stay in browser storage when available. Changing them affects future messages only. No character data or real relationships are read. A future native version still needs to confirm race, gender, final K.O. attribution and the battleground exit event in Forever.
 
 ## Clock and sounds
 

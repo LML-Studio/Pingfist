@@ -24,7 +24,9 @@ The name review now contains twenty new ideas alongside iDruid, Andruid and six 
 
 Personal cheers celebrate each K.O. The partner sends one private, simulated reaction on **End match** using the whole match total. A final death must never turn an impressive match into the zero-score joke. Use the same race and opposite gender by default. Let the player override either independently or turn it off. Keep this fictional relationship independent of Match and real teammates.
 
-**Partner history.** Keep the last 20 texts across games, including the sender and result as they were at the time. The newest result opens first. Scroll up to read older ones and tap the selfie to enlarge it. Use 20 lines per score range so a whole thread of similar scores can still read differently. The browser prototype saves locally when possible. A player can mute future texts without deleting the thread, or explicitly confirm clearing it.
+**Partner photos.** Each fictional sender has a 12-photo album based on their original portrait. Rotate three photos at a time for 0, 1 to 4, 5 to 9 and 10 or more match K.O.s. Ten unlocks the most romantic photos while the text still expresses admiration. Keep the selected scene and the rotation on each saved message so a reload or partner change cannot swap attachments. Older messages retain the original selfie. The settings preview is independent of the result and never consumes a draw.
+
+**Partner history.** Keep the last 20 texts across games, including the sender and result as they were at the time. The newest result opens first. Scroll up to read older ones and open the photo in a full-screen phone viewer. Return to the same message after browsing. Use 20 lines per score range so a whole thread of similar scores can still read differently. The browser prototype saves locally when possible. A player can mute future texts without deleting the thread, or explicitly confirm clearing it.
 
 ## Current technical identity
 

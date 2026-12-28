@@ -151,6 +151,7 @@ function openApp(key,spot=null,moveFocus=true){
  if(!key&&moveFocus)el('gesture').focus({preventScroll:true});
 }
 function back(){
+ if(partnerAlbum.close())return;
  const step=el('page').querySelector('#returnTeam,.atlasWalk:not([hidden]) .atlasLeave,.atlasList:not([hidden]) ~ .atlasTools .atlasToggle,.dialApp [data-back],.dialApp [data-cancel],.social [data-social="back"]');
  if(step)step.click();else openApp('');
 }
