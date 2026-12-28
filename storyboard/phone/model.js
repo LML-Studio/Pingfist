@@ -22,7 +22,8 @@ const brands=[
  ['HonorCall','regalia','A call to play for honor across every battleground.','Recognizable PvP language. Could suggest an honor calculator.'],
  ['FrontSignal','signal','A live update from the front line.','Works for both maps and chat. Less obviously a phone.'],
  ['Battletone','tone','A small sound that calls the group together.','Distinct rhythm. Might be mistaken for a sound pack.'],
- ['HonorWire','wire','The shared channel for messages, friends and groups.','Fits Contacts and Match. Needs a clear PvP subtitle.']
+ ['HonorWire','wire','The shared channel for messages, friends and groups.','Fits Contacts and Match. Needs a clear PvP subtitle.'],
+ ...newNames
 ];
 const el=id=>document.getElementById(id);
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -44,8 +45,8 @@ for(const k in wording)if(valid(k,saved.wording?.[k]))wording[k]=saved.wording[k
 function save(){
  try{localStorage.setItem(localKey,JSON.stringify({name:brands[nameIndex][0],theme,wording}))}catch{toast('Settings last for this visit only.')}
 }
-let map=1,team='A',hasFlag=false,region='NA',realm='PvP',group=1,transport=false;
-let app='',mode='open',chat=[],nextId=0,shots=[],scenery=false,objective=null;
+let map=1,team='A',hasFlag=false,region='NA',realm='PvP',group=1,transport=true;
+let teamDraft='',app='',mode='open',chat=[],nextId=0,shots=[],scenery=false,objective=null;
 let total=9,streak=5,deadlines={};
 const scores=[[86,48],[55,33],[36,22],[48,25]];
 const tier=()=>[10,5,3,0].find(v=>streak>=v);
@@ -66,6 +67,7 @@ const reports=[
  ['Incoming at Icewing Bunker!','On my way to Stonehearth.']
 ];
 function reset(fresh=true){
+ kudos.start(map);teamDraft='';
  chat=[];
  receive('Kael',reports[map][1]);chat[0].time-=94000;
  receive('Vesper',reports[map][0]);chat[1].time-=17000;

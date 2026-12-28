@@ -137,9 +137,13 @@ async function exercise(browser,root){
    await click('[data-count="3"]');
    assert.equal(await first(),'3 at Blacksmith');
   }
-  await app('wuber');assert.match(await read('#page'),/install Wuber/);
-  await click('#page [data-app=settings]');await click('#transport');await click('#done');
-  await app('wuber');assert.match(await read('#page'),/Practice handoff/);await click('#done');
+  assert.equal(await find('.application[data-app="wuber"]').count(),0);
+  assert.equal(await find('#apps .icon-clock [data-clock-hour]').count(),1);
+  await click('#pageTwo');await click('[data-launcher=wuber]');
+  assert.equal(await find('.lxSheet').getAttribute('data-mode'),'Ride');
+  await click('[data-lx=close]');await click('#pageOne');
+  await app('settings');await click('#transport');await click('#done');await click('#pageTwo');
+  assert.equal(await find('[data-launcher=wuber]').count(),0);await click('#pageOne');
   for(const k of ['stats','reputation','photos']){await app(k);assert.ok((await read('#page')).trim());await click('#done')}
   await app('music');assert.match(await read('#banner'),/placeholder/);
   assert.equal(await find('audio,video').count(),0);
@@ -162,8 +166,22 @@ async function exercise(browser,root){
   await click('#ally');assert.equal(await find('#off').isVisible(),true);
   await page.fill('#off input','/pingfist');await page.keyboard.press('Enter');
   assert.equal(await find('#home').isVisible(),true);
-  await tab('names');assert.equal(await find('[data-name]').count(),6);
-  for(let i=0;i<6;i++){await click('[data-name="'+i+'"]');assert.ok((await read('.listing')).includes(await read('#phoneName')))}
+  await tab('names');assert.equal(await find('[data-name]').count(),20);
+  for(const [group,start,end] of [[0,6,26],[1,26,28],[2,0,6]]){
+   await click('[data-group="'+group+'"]');
+   assert.equal(await find('[data-name]').count(),end-start);
+   for(let i=start;i<end;i++){
+    await click('[data-name="'+i+'"]');
+    assert.ok((await read('.listing')).includes(await read('#phoneName')));
+    if(i===start)await click('#starName');
+   }
+  }
+  await click('#compareNames');assert.equal(await find('[data-choose]').count(),3);
+  await click('[data-choose="6"]');assert.equal(await read('#phoneName'),'Paladial');
+  await page.reload();await find('#compareNames').waitFor();
+  assert.equal(await read('#phoneName'),'Paladial');
+  await click('#compareNames');assert.equal(await find('[data-choose]').count(),3);
+  await page.keyboard.press('Escape');
   if(root.startsWith('http')){
    await tab('home');await app('match');await click('[data-social=enable]');
    const peer=await page.context().newPage();

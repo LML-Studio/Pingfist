@@ -1,6 +1,6 @@
 # Battleground phone · Design review
 
-[Open the phone](https://lml-studio.github.io/Pingfist/phone/) · [Try a name](https://lml-studio.github.io/Pingfist/phone/#names) · [Compare archived studies](https://lml-studio.github.io/Pingfist/phone/#archive) · [Native migration](https://github.com/LML-Studio/Pingfist/issues/53)
+[Project handoff](HANDOFF.md) · [Open the phone](https://lml-studio.github.io/Pingfist/phone/) · [Try a name](https://lml-studio.github.io/Pingfist/phone/#names) · [Compare archived studies](https://lml-studio.github.io/Pingfist/phone/#archive) · [Native migration](https://github.com/LML-Studio/Pingfist/issues/53)
 
 The phone is the design to review. The [Lua alpha](LOCAL-ALPHA.md) still uses a compact map. The [140 studies](PLAYBOOK.md) explain the alternatives, including [Green Valley](https://lml-studio.github.io/Pingfist/playbook/#125) and its pickup timers. The palette and arcade framing of study 26 no longer constrain the phone.
 
@@ -39,18 +39,39 @@ Try **Map → Explore**. Choose a landmark and step to an adjacent location. Eac
 - The portrait, Focus toggle, Nearby gauge and range sampler have no place on this home screen. The native retirement needs a separate implementation and evidence. Preserve genuine match and objective signals.
 - The left buttons call for Heal and Dispel, including while docked. Tap the right power key to dock or wake. Hold for three seconds to close. Use the simulated minimap icon or type `/pingfist` in the recovery field. The bottom gesture returns home or docks the device.
 
+### A private text for every new K.O.
+
+Try **New game**, then **K.O. +1** twice. Tap a banner or open **Messages → K.O. texts**. Each new finishing blow adds one message to this separate, newest-first inbox. A burst queues previews. Open the inbox for the complete run even if you switched apps or closed the phone. The initial scoreboard sample creates no fictional backstory.
+
+The banner says **Simulated**. A shuffled pool of 60 lines runs through every line before repeating. The roster shuffles separately. Warsong has nine possible senders, Arathi and Darkspear have fourteen each, and Alterac has thirty-nine. The sample player never appears as a sender. There is no add-on check, network lookup, group request, team post or whisper. Death keeps this inbox. Changing the field or faction, starting a game or reloading clears it.
+
+## Clock and sounds
+
+[![Clock timer, lap splits and a daily alarm](media/phone/clock.jpg)](https://lml-studio.github.io/Pingfist/phone/)
+
+| Screen | Try it |
+| --- | --- |
+| Timer | Pick 5, 10, 15 or 20 minutes. For a quick check set a custom timer for five seconds. Pause it, resume and dock the phone. Stop the alert without reopening the app. |
+| Stopwatch | Start, record two laps, pause and compare the split with elapsed time. Open a different app and return. Reset clears the laps. |
+| Alarms | Add a daily alarm for the next minute in local time. Try disabling, enabling and deleting it. Keep this tab open. |
+
+A timer can survive a reload in the same tab when session storage is available. Daily alarms use local storage. Stopwatch laps end on reload. The clock runs in the page. A suspended tab can delay an alert and a closed browser cannot wake you.
+
+Open **Settings** to adjust phone sounds or mute them. Try opening an app, typing a message, swiping between pages and switching a setting. The browser generates short sounds after interaction. The volume only affects this preview. Muting keeps the visual alerts usable. A blocked audio device should leave every control functional.
+
 ## Minimap shortcuts on page two
 
 Swipe left across the home apps or tap the second page indicator. With a keyboard, focus a page indicator and press the left or right arrow. Swipe a notification instead to dismiss just that message. The four dock apps remain in place.
 
-[![Inferno, the add-on grid, a settings preview and AtlasLoot favorites](media/phone/launchers.jpg)](https://lml-studio.github.io/Pingfist/phone/)
+[![A simulated K.O. text, the add-on grid, quick settings and the Wuber handoff](media/phone/launchers.jpg)](https://lml-studio.github.io/Pingfist/phone/)
 
 1. Search for **DBM** and tap its icon to try a setting. Tap the close control to return to the list.
 2. Tap **AtlasLoot** to browse. Star an item. Right-click or hold its icon to see Favorites. Shift-click opens Options. The keyboard alternatives are **Shift+F10** and **Shift+Enter**.
 3. Search for **Leatrix Plus** or **LP**. This example uses initials when art is missing. If the action is unavailable, the preview points back to the original control.
-4. On page one, enable the Wuber sample in **Settings**. Page two now includes Wuber. Compare Ride and Drive. No request leaves the browser.
+4. Open **Wuber** on page two. Compare a tap for Ride with a right-click for Drive, preview the handoff and return. No request leaves the browser. Disable the sample in **Settings** to check the missing tile.
+5. Start a short **DBM** rehearsal. In **Details!**, change encounter and compare damage with healing, then select a player. Try stack prices in **Auctionator**, the inventory in **Bagnon** and waypoints in **TomTom**.
 
-The 11 default examples and optional Wuber use fictional data and original icons. Their panels illustrate how a shortcut might behave. The browser cannot enumerate your installed add-ons or change their settings.
+The 12 sample shortcuts use fictional data and original icons. Their panels illustrate how a shortcut might behave. The browser cannot enumerate your installed add-ons or change their settings.
 
 ### What to verify in Forever
 
@@ -75,13 +96,48 @@ Use fictional text. The browser stores the selected name, theme, call templates,
 | --- | --- |
 | PvP Stats and Factions | Sample win rates and reputation by battleground. All non-wins count as losses. The [native report](wiki/Queue.md) has deeper queue, rank, history and projection tools. Preserve those during migration. |
 | Camera and Photos | Take a selfie or scenery shot from two bundled art layers. The countdown disappears before capture. Click or press Escape to cancel. Export a PNG or keep six temporary photos. Actual client framing, screenshots, UI restoration and gallery access are unverified. |
-| Wuber | Toggle the installed fixture in Settings. The preview shows a practice handoff or an installation prompt. In Forever, check availability before attempting an explicit open. Never request a ride automatically. |
+| Wuber | The sample starts on page two. Toggle its availability in Settings to see how the grid changes. In Forever, check availability before attempting an explicit open. Never request a ride automatically. |
 | Settings | Compare Twilight, Lagoon and Dusk. Edit templates for the phone’s actions. Installing external skins and porting all 25 native templates are separate work. |
 | Music | A placeholder icon only. No playback or audio access. |
 
 ## Identity review
 
 [Names](https://lml-studio.github.io/Pingfist/phone/#names) changes the preview and sample add-on listing. The common subtitle **PvP Battlegrounds** describes the category even when a player has never heard the brand. Also include **battleground calls**, **maps**, **team finder** and **PvP stats** in a future listing where accurate.
+
+Try **Paladial**, **Roamstone** and **WoWFi** on the same screen. Star names from different groups and open **Compare** to see their icons and pitches side by side. The selection and favorites stay in this browser when storage is available.
+
+[![New candidates and their phone previews](media/phone/names.jpg)](https://lml-studio.github.io/Pingfist/phone/#names)
+
+### Twenty new directions
+
+| Name | Wordplay | What to listen for |
+| --- | --- | --- |
+| **Paladial** | A paladin with a speed dial. | Sounds like a class tool until the PvP subtitle kicks in. |
+| **iPwn** | A pocket-sized victory boast. | Old-school PvP slang may be lost on new players. |
+| **Hexel** | A hex slips into a pixel phone. | Short and magical, but easy to spell as Hexle. |
+| **Roamstone** | A hearthstone for players on the move. | Sounds a little like a teleport shortcut. |
+| **Lok’Talk** | A battle cry with a talk button. | The Horde accent might limit cross-faction appeal. |
+| **iQueue** | A smart phone for the wait between games. | Sounds like IQ when spoken. That can hide the queue pun. |
+| **MageSafe** | Magnetic phone accessories meet a mage shield. | May suggest account protection or a mage-only tool. |
+| **BuffBerry** | A keyboard phone loaded with power-ups. | The joke lands best with players who remember physical keys. |
+| **WoWFi** | Your party has full bars. | Easy to say. The game reference needs a brand check. |
+| **DingTone** | A level-up chime becomes a ringtone. | Could be mistaken for a sound pack. |
+| **Totemobile** | A signal tower you can drop at your feet. | The shaman reference is strong. The name is longer. |
+| **GnomeRoam** | Tiny engineer, excellent coverage. | Gnomes give it personality and an Alliance lean. |
+| **Fel Signal** | Five bars of forbidden magic. | Dark fantasy first, team utility second. |
+| **MobiLock** | A warlock with a mobile plan. | Could sound like a screen lock utility. |
+| **Rogue Mode** | Stealth takes the place of airplane mode. | Suggests hiding more than calling for help. |
+| **iPUG** | Pick up a group from your pocket. | Memorable for Match, less clear for map calls. |
+| **Caller IDK** | Caller ID meets a death knight. | Three letters, two jokes. It may take a second to click. |
+| **HearthCell** | A pocket hearth and a cell signal. | Warm and flexible, though the PvP angle needs the subtitle. |
+| **LootTooth** | Pair a teammate like a wireless device. | Loot in the name can imply dungeon rewards. |
+| **SIMmon** | A summoning stone in a SIM card. | The spelling explains the joke better than the sound. |
+
+### Starting ideas
+
+**iDruid** puts a shapeshifter behind a familiar phone prefix. **Andruid** joins Android and druid in one word. Ask a player which classes they expect to be able to use each one with.
+
+### Earlier six
 
 | Candidate | Best fit | Risk |
 | --- | --- | --- |

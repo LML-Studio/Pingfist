@@ -6,6 +6,8 @@ Run `npm run build` and open `storyboard/dist/offline/phone/index.html`. Keep th
 
 The current implementation lives in [phone](phone). [handset.cjs](handset.cjs) assembles both builds. Call and Map share one dispatcher. Match and Contacts share a simulated address book. [Map](phone/atlas.js) and [Explore](phone/scenic.js) render original artwork locally. The [second page](phone/launchers.js) uses mock minimap buttons and actions. [Run the checks](../CONTRIBUTING.md) with both builds present. The main route opens the phone, while legacy hashes still open the map studio.
 
+[Clock](phone/timepiece.js) owns countdowns, stopwatch laps and daily alarms. [Phone sounds](phone/feedback.js) handles local interaction sounds and mute. [K.O. texts](phone/cheers.js) keeps sample cheers separate from the team thread. [Identity](phone/identity.js) drives the three name groups and local comparison. Read the [project handoff](../docs/HANDOFF.md) for the current scope.
+
 ## Archive
 
 [Try the 140 interactive studies](https://lml-studio.github.io/Pingfist/playbook/) · [How to compare](../docs/PLAYBOOK.md)

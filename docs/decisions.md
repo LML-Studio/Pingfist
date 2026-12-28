@@ -8,6 +8,16 @@
 
 The phone replaces the original panel as the design reference. It keeps personal pickup timers from study 125. Recent alerts come before the match tally and life streak. Actions and map pins share one final count. Match saves contacts and lets players choose when to invite. The palette, fist artwork, pressure gauge and two-number calls below explain the installed alpha. They are historical decisions for the browser design.
 
+### Clock, add-on previews and private reactions
+
+Clock takes Wuber's place on the first page because it works across battlegrounds without a companion add-on. Page two keeps the add-on shortcuts together. Embed a control only when its owner supports the action. Give players a clear way back from an external handoff. The browser shows both interactions with sample data.
+
+The phone should sound responsive at low volume. Opening an app, swiping, typing, switching a setting and stopping an alarm have different feedback. Mute affects phone sounds only. Every alert also has a visual state.
+
+A personal killing blow earns one simulated teammate text. The inbox is private and visibly labeled. Sender and line selection shuffle separately, exclude the player and do not depend on who installed Pingfist. Team calls stay readable. Death resets heat alone. A new match clears both the match counter and private inbox.
+
+The name review now contains twenty new ideas alongside iDruid, Andruid and six earlier proposals. A local favorite is a review aid. The [handoff](HANDOFF.md) records what must happen before a rename.
+
 ## Current technical identity
 
 | Surface | Choice | Status |

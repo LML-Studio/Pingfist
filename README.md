@@ -1,6 +1,6 @@
 # Pingfist · PvP Battlegrounds
 
-**[Try the phone](https://lml-studio.github.io/Pingfist/phone/)** · [Compare six names](https://lml-studio.github.io/Pingfist/phone/#names) · [Project decisions](docs/PHONE.md) · [Forever alpha guide](docs/wiki/Installation.md)
+**[Try the phone](https://lml-studio.github.io/Pingfist/phone/)** · [Compare 20 new names](https://lml-studio.github.io/Pingfist/phone/#names) · [Project handoff](docs/HANDOFF.md) · [Forever alpha guide](docs/wiki/Installation.md)
 
 Three opponents are riding toward Blacksmith. Open **Call**, tap **INC**, **Blacksmith**, then **3**. If you know the landmark first, open **Map** and tap **Blacksmith**, **INC**, then **3**. Either way your team thread gets one line.
 
@@ -8,7 +8,7 @@ Three opponents are riding toward Blacksmith. Open **Call**, tap **INC**, **Blac
 
 [![Phone studio with two recent team messages, the match K.O. total, personal pickups, apps and the Call, Messages, Map and Camera dock](docs/media/phone/studio.jpg)](https://lml-studio.github.io/Pingfist/phone/)
 
-The phone is an **interactive browser prototype**. Try it with sample players, even on a touch screen. No login, game connection, real invitations or messages. **RallyDial** is one of six names under review. The project and installed add-on are still Pingfist.
+The phone is an **interactive browser prototype**. Try it with sample players, even on a touch screen. No login, game connection, real invitations or messages. Try **Paladial**, **Roamstone** or **WoWFi** on the same screen and star your favorites. The project and installed add-on are still Pingfist.
 
 ## Try a match
 
@@ -18,12 +18,16 @@ The phone is an **interactive browser prototype**. Try it with sample players, e
 | **Messages** | Swipe an alert left. The line stays in the thread. Press the left side keys for a heal or dispel. |
 | **K.O.** and pickups | Fill the bar at five, reach Inferno at ten and try Death. The match total stays. Time your own Regen and Berserking pickups. |
 | **Match** and **Contacts** | Enable a sample profile, like Vesper and use a quick opener. Invite separately. Compare a full party, an offline friend and a different realm type. |
-| **Minimap** | Swipe left across the apps or tap the second dot. Search the demo shortcuts. Compare a tap, right-click and Shift-click on AtlasLoot. |
-| **Settings** | Change the theme or customize call text. Repeat the same call from both entry points. |
+| **K.O. texts** | Tap **K.O. +1** and open the private banner. Simulated teammates draw from 60 lines. The team thread stays untouched. |
+| **Clock** | Set a timer, record split times or add a daily alarm. Keep the page open for alerts. |
+| **Minimap** | Swipe left across the apps or tap the second dot. Try Wuber on page two or search the 12 sample shortcuts. Compare a tap, right-click and Shift-click on AtlasLoot. |
+| **Settings** | Set the sound level, change the theme or customize call text. Repeat the same call from both entry points. |
 
 [![Four battlegrounds with roads, terrain and clickable objectives](docs/media/phone/maps.jpg)](docs/PHONE.md)
 
 [![Heat, the second home screen and simulated add-on shortcuts](docs/media/phone/launchers.jpg)](docs/PHONE.md)
+
+[![Clock with a countdown, stopwatch and daily alarms](docs/media/phone/clock.jpg)](docs/PHONE.md#clock-and-sounds)
 
 [Full walkthrough](docs/PHONE.md) · [Build offline](storyboard/README.md) · [Design archive](https://lml-studio.github.io/Pingfist/phone/#archive) · [Share feedback](https://github.com/LML-Studio/Pingfist/discussions/21)
 

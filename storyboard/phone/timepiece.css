@@ -1,0 +1,74 @@
+/* Clock uses the system panel, accent and text colors of the selected handset. */
+.timepiece{width:400px;height:533px;display:grid;grid-template-rows:463px 70px;--tpMark:#b85c05;--tpTrack:#7c8ca52b;--tpAmber:#ffac42;--tpHair:#75829932;--tpTint:color-mix(in srgb,var(--accent) 10%,var(--panel));font-variant-numeric:tabular-nums}
+#glass[data-theme=Dusk] .timepiece{--tpMark:#ffbd61;--tpTrack:#a5b7d847}
+.timepiece :is(.tpTimer,.tpWatch,.tpAlarms){padding:0 20px;display:flex;flex-direction:column;min-height:0;align-items:stretch;text-align:center}
+.timepiece nav{display:grid;grid-template-columns:repeat(3,1fr);align-items:center;border-top:1px solid var(--tpHair);background:var(--panel);padding:3px 8px 5px}
+.timepiece nav button{display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;color:var(--muted);font-size:13px;font-weight:600;text-transform:capitalize;height:100%;border-radius:14px}
+.timepiece nav button[aria-pressed=true]{color:var(--accent)}
+.timepiece nav button[aria-pressed=true] svg{background:var(--tpTint)}
+.timepiece nav svg{width:64px;height:32px;padding:4px;border-radius:20px}
+.timepiece .tpFace{align-self:center;position:relative;width:270px;height:270px;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:50%;background:radial-gradient(circle,var(--panel) 48%,transparent 69%)}
+.timepiece .tpFace>svg{position:absolute;inset:0;pointer-events:none;fill:none;stroke:var(--tpTrack);stroke-linecap:round}
+.timepiece .tpFace circle{stroke-width:9px}
+.timepiece .tpFace path:nth-child(5n+1){stroke:var(--muted)}
+.timepiece .tpFace .tpArc{stroke:var(--tpAmber)}
+.timepiece .tpEyebrow{font-weight:650;font-size:14px;color:var(--muted)}
+.timepiece .tpFace .tpEyebrow{position:absolute;top:59px}
+.timepiece .tpDisplay,.timepiece .tpFields{font-size:61px;font-weight:350;line-height:1.1;letter-spacing:-2.2px}
+.timepiece .tpFace :is(button,small){position:absolute;bottom:49px;display:grid;place-items:center;color:var(--muted);font-size:14px;height:40px;font-weight:600}
+.timepiece .tpFace button{background:var(--tpTint);color:var(--accent);border-radius:22px;padding:0 18px}
+.timepiece .tpFields{display:flex;align-items:start;gap:5px;font-size:44px;letter-spacing:-1px;margin-top:10px}
+.timepiece .tpFields label{display:grid;gap:3px;justify-items:center;font-size:13px;color:var(--muted);letter-spacing:0;font-weight:600}
+.timepiece .tpFields input{font-weight:400;letter-spacing:-1px;border:none;width:77px;min-width:0;font-size:42px;border-radius:14px;text-align:center;color:var(--ink);padding:3px;background:var(--tpTint)}
+.timepiece .tpFields>span{line-height:52px}
+.timepiece #tpHelp{height:23px;bottom:45px;font-size:13px;color:var(--tpMark)}
+.timepiece :is(.tpPresets,.tpActions,.tpDetails){display:flex;gap:9px;justify-content:center;align-items:center}
+.timepiece :is(.tpPresets,.tpDetails){margin:21px 0;height:46px}
+.timepiece .tpDetails{color:var(--muted);font-size:17px}
+.timepiece .tpDetails svg{width:20px;height:20px;color:var(--tpMark)}
+.timepiece :is(.tpPresets,.tpActions) button,.timepiece .tpAlarms form button{font-size:15px;flex:1;height:100%;border-radius:30px;color:var(--ink);font-weight:600;background:var(--panel);box-shadow:inset 0 0 0 1px var(--tpHair)}
+.timepiece .tpPresets [aria-pressed=true]{background:var(--tpTint);color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.timepiece .tpActions{height:56px;gap:14px}
+.timepiece .tpActions button{font-size:18px}
+.timepiece .tpActions button:only-child{max-width:230px}
+.timepiece button.tpPrimary,.timepiece .tpAlarms form button.tpPrimary{background:var(--accent);color:var(--panel);box-shadow:none}
+.timepiece .tpWatch .tpEyebrow{margin:26px auto 6px}
+.timepiece .tpWatch .tpDisplay{font-size:67px;margin-bottom:21px}
+.timepiece .tpWatch .tpDisplay.tpLong{font-size:48px;line-height:74px}
+.timepiece .tpWatch>div{flex-shrink:0}
+.timepiece .tpWatch :is(.tpHead,li){display:grid;grid-template-columns:68px 1fr 1fr;text-align:right;padding:0 13px;align-items:center}
+.timepiece .tpWatch :is(.tpHead,li)>:first-child{text-align:left}
+.timepiece .tpHead,.timepiece .tpHeading{margin:22px 0 6px;font-size:14px;font-weight:650;color:var(--muted)}
+.timepiece .tpWatch li,.timepiece .tpAlarms li{height:47px;font-size:16px}
+.timepiece li+li{border-top:1px solid var(--tpHair)}
+.timepiece :is(ol,ul){list-style:none;background:var(--panel);padding:0;margin:0;border-radius:19px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.timepiece .tpWatch ol{margin-bottom:12px}
+.timepiece .tpWatch li:first-child{color:var(--accent)}
+.timepiece .tpQuiet{display:grid;justify-items:center;gap:12px;font-size:15px;color:var(--muted);margin:auto}
+.timepiece .tpQuiet svg{width:44px;height:44px;opacity:.72}
+.timepiece .tpAlarms .tpEyebrow{margin-top:18px}
+.timepiece .tpAlarms .tpDisplay{font-size:56px;margin:1px 0 6px}
+.timepiece .tpAlarms .tpNext{color:var(--muted);font-size:15px}
+.timepiece .tpAlarms form{display:flex;gap:12px;margin-top:19px;height:52px;flex:none}
+.timepiece .tpAlarms input{color:var(--ink);font-size:20px;width:208px;text-align:center;border-radius:16px;border:1px solid var(--tpHair);padding:0 14px;background:var(--panel)}
+.timepiece .tpAlarms form button{font-size:16px}
+.timepiece .tpHeading{display:flex;justify-content:space-between;padding-inline:10px;margin-top:15px}
+.timepiece .tpHeading span{color:var(--accent);font-size:13px}
+.timepiece .tpAlarms li{display:flex;height:56px;align-items:center;gap:8px;padding-inline:15px 6px}
+.timepiece .tpAlarms li>span{font-size:26px;font-weight:450;letter-spacing:-.5px;margin-right:auto}
+.timepiece [role=switch]{position:relative;width:54px;height:44px;border-radius:20px}
+.timepiece [role=switch]:before,.timepiece [role=switch]:after{content:"";position:absolute;left:0;top:6px;width:54px;height:32px;background:#768194;border-radius:20px}
+.timepiece [role=switch]:after{background:white;left:3px;top:9px;width:26px;height:26px;box-shadow:0 1px 4px #07162845}
+.timepiece [role=switch][aria-checked=true]:before{background:#07865e}
+.timepiece [role=switch][aria-checked=true]:after{left:25px}
+.timepiece [data-tp-delete]{width:44px;height:44px;border-radius:50%;color:var(--muted)}
+.timepiece [data-tp-delete] svg{width:21px;height:21px}
+.timepiece .tpAlarms p{font-size:13px;color:var(--muted);margin:auto 3px 0;padding:12px 0;line-height:1.35}
+#timepieceAlert{width:min(320px,92vw);max-height:92svh;text-align:center;background:#12213af2;backdrop-filter:blur(22px);border-radius:32px;color:white;box-shadow:0 20px 80px #0006;border:1px solid #ffffff38;padding:26px}
+#timepieceAlert::backdrop{background:#010b1e60}
+#timepieceAlert svg{width:56px;height:56px;display:block;margin:0 auto 14px;background:#ffe8af22;color:#ffc567;border-radius:50%;padding:12px}
+#timepieceAlert span{color:#ffcf87;font-size:16px}
+#timepieceAlert strong{display:block;margin:5px 0 22px;line-height:1.35;font-size:24px;font-weight:590;letter-spacing:-.4px;max-height:30svh;overflow:auto}
+#timepieceAlert button{height:47px;font-size:17px;width:100%;background:#ffbe58;color:#35220a;font-weight:650;border-radius:25px}
+@media (prefers-reduced-motion:no-preference){#timepieceAlert svg{animation:tpChime 1.25s 5 ease-in-out;transform-origin:50% 24%}}
+@keyframes tpChime{0%,40%,100%{transform:rotate(0)}8%,24%{transform:rotate(-12deg)}16%,32%{transform:rotate(12deg)}}

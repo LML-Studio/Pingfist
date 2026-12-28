@@ -8,9 +8,11 @@
 
 1. [Try the phone](https://lml-studio.github.io/Pingfist/phone/) on Arathi Basin. Compare **Call → INC → Blacksmith → 3** with **Map → Blacksmith → INC → 3**. Count wrong taps and duplicate messages. Cancel midway and start again at Farm.
 2. [Review the decisions](https://lml-studio.github.io/Pingfist/phone/#direction). Check the four battlegrounds, carrier actions, side keys, alert dismissal, pickup estimates and streak reset. In **Match**, verify that mutual interest saves a contact and only a deliberate invitation reserves a seat.
-3. [Compare the six names](https://lml-studio.github.io/Pingfist/phone/#names) using the same home screen. Record the clearest name for both team calls and finding PvP partners. The repository and installed add-on retain the Pingfist name.
+3. [Compare 20 new names with the two seeds and six earlier candidates](https://lml-studio.github.io/Pingfist/phone/#names) using the same home screen. Record the clearest name for both team calls and finding PvP partners. The repository and installed add-on retain the Pingfist name.
 
-The [phone guide](PHONE.md) covers the browser prototype. The [140 archived layouts](PLAYBOOK.md) and [original map storyboard](https://lml-studio.github.io/Pingfist/#AB) remain available for comparison. A browser choice changes no game files.
+4. Test the Clock alerts while docked, muted and powered off. Compare embedded shortcuts with the Wuber handoff. Confirm that private K.O. texts leave team chat and party seats alone.
+
+The [project handoff](HANDOFF.md) records the active decisions and what still needs a real client. The [phone guide](PHONE.md) covers the browser prototype. The [140 archived layouts](PLAYBOOK.md) and [original map storyboard](https://lml-studio.github.io/Pingfist/#AB) remain available for comparison. A browser choice changes no game files.
 
 ## Native baseline
 

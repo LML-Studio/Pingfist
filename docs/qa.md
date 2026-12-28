@@ -23,7 +23,10 @@ Use sample data. For each run, record the revision, browser, viewport, battlegro
 After building both versions, run these checks from the repository root.
 
 - `node tests/phone-routes.cjs` compares [Call and Map](../tests/phone-routes.cjs) across 48 locations, both factions and both flag states.
-- `node tests/direction.cjs` checks the home screen, edits, streaks, alerts, camera, launcher, six sizes and six identities.
+- `node tests/direction.cjs` checks the home screen, edits, streaks, alerts, camera, launcher, six sizes, 28 identity previews, comparison and shortlist persistence.
+- `node tests/timepiece.cjs` checks presets, custom durations, lap splits, reloads, date boundaries, clock changes and alert dismissal.
+- `node tests/feedback.cjs` checks audible signal, mute, volume, keyboard and gesture cues, alarm cutoff and missing audio support.
+- `node tests/cheers.cjs` checks 60 unique private lines, four teammate pools, bursts, drafts, dismissal, death and match resets.
 - `node tests/launchers.cjs` checks the [add-on shortcuts](../tests/launchers.cjs), gesture variants, search, fallback tiles and panel bounds.
 - `node tests/phone-social.cjs` replays the [Match and Contacts scenarios](../tests/phone-social.cjs), including unavailable contacts and saved history.
 

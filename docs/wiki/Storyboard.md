@@ -23,15 +23,31 @@ Choose **Map → Explore** for an illustrated view from a landmark. Follow a nei
 - Turn on **Match** and like Vesper. Choose a short opener or type your own. Only **Invite** requests a group. Open **Contacts** to return to a conversation or browse the four sample lists. Change the party size and realm to test eligibility.
 - Try a theme in Settings. Take a practice selfie from bundled art. Photos last until reload. Wuber is simulated. Music is a placeholder.
 
+## Clock, texts and sounds
+
+Open Clock on the first screen. Pick 5, 10, 15 or 20 minutes or enter a duration. Try a stopwatch lap and set a daily alarm in local time. Keep the tab open for alerts. Adjust the sound level in Settings or mute the phone and check that the visual alert still appears.
+
+![Clock tools](../media/phone/clock.jpg)
+
+Tap **K.O. +1**. Open the simulated banner or choose **Messages → K.O. texts** to read the private thread. The phone shuffles 60 lines and a sample roster of teammates. Death keeps the texts, while **New game** clears them. Nothing is published to team chat.
+
 ## Swipe to Minimap
 
-Swipe left across the home apps or tap the second page dot. Search for DBM to try settings. Tap AtlasLoot to browse, right-click or hold for Favorites, and Shift-click for Options. Try the initials on Leatrix Plus for a missing shortcut. Enable Wuber in Settings for a twelfth example.
+Swipe left across the home apps or tap the second page dot. Search for DBM to try settings. Tap AtlasLoot to browse, right-click or hold for Favorites, and Shift-click for Options. Try the initials on Leatrix Plus for a missing shortcut. Find Wuber on page two and compare Ride with Drive. Switch the sample off in Settings to remove its tile.
 
 ![Heat at ten and the simulated add-on page](../media/phone/launchers.jpg)
 
 These are demo icons and actions. Real add-ons may use custom buttons and different gestures. [Native integration checks](https://github.com/LML-Studio/Pingfist/issues/53) remain open.
 
 Everything here runs in your browser. Use fictional names and messages. [Build offline](https://github.com/LML-Studio/Pingfist/blob/main/storyboard/README.md) for a portable copy. The user-facing phone, its name and the game integration remain separate decisions.
+
+## Compare names
+
+[Open the naming studio](https://lml-studio.github.io/Pingfist/phone/#names). Star favorites across 20 new names, two starting ideas and six earlier candidates. Try the same shortlist on the phone and in a mock listing. Pingfist remains the project name.
+
+![Shortlist comparison](../media/phone/names.jpg)
+
+[Continue from the project handoff](https://github.com/LML-Studio/Pingfist/blob/main/docs/HANDOFF.md) for the design record and outstanding Forever checks.
 
 ## Compare earlier designs
 

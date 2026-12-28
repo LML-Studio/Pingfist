@@ -4,6 +4,8 @@
 
 **Three incoming at Blacksmith.** Choose **Call → INC → Blacksmith → 3** or **Map → Blacksmith → INC → 3**. The last choice posts the same practice message. Swipe the alert left and open Messages to find it again.
 
+Try the new Clock, open a private K.O. text or swipe across the app icons for Wuber. The [project handoff](https://github.com/LML-Studio/Pingfist/blob/main/docs/HANDOFF.md) separates the current design, the installed game panel and unfinished tests.
+
 ## Choose your guide
 
 | Browser phone | Installed alpha.12 |
