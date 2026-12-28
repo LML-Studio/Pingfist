@@ -17,6 +17,11 @@ async function exercise(browser,root){
  page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(root))errors.push('External resource')});
  const find=s=>page.locator(s);
  const click=s=>find(s).click();
+ // Fragment navigation completes before the browser necessarily dispatches hashchange.
+ const tab=async name=>{
+  await click('nav [href="#'+name+'"]');
+  await find('#studio[data-tab="'+name+'"]').waitFor();
+ };
  const app=k=>click('.application[data-app="'+k+'"]');
  const first=()=>find('#alerts .msg').first().textContent();
  const read=s=>find(s).textContent();
@@ -109,10 +114,10 @@ async function exercise(browser,root){
   await click('#ally');assert.equal(await find('#off').isVisible(),true);
   await page.fill('#off input','/pingfist');await page.keyboard.press('Enter');
   assert.equal(await find('#home').isVisible(),true);
-  await click('[href="#names"]');assert.equal(await find('[data-name]').count(),6);
+  await tab('names');assert.equal(await find('[data-name]').count(),6);
   for(let i=0;i<6;i++){await click('[data-name="'+i+'"]');assert.ok((await read('.listing')).includes(await read('#phoneName')))}
   if(root.startsWith('http')){
-   await click('nav [href="#home"]');await app('match');await click('[data-social=enable]');
+   await tab('home');await app('match');await click('[data-social=enable]');
    const peer=await page.context().newPage();
    await peer.goto(root+'phone/index.html');await peer.click('.application[data-app=contacts]');
    await click('[data-social=profile]');await click('[data-social=visibility]');
@@ -122,8 +127,8 @@ async function exercise(browser,root){
    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('pingfist.phone.social.v1')).realms['NA.PvP'].visible),false);
    await peer.close();
   }
-  await click('[href="#archive"]');assert.equal(await find('#guide a').count(),5);
-  await click('[href="#direction"]');assert.match(await read('#lab'),/Requires Forever/);
+  await tab('archive');assert.equal(await find('#guide a').count(),5);
+  await tab('direction');assert.match(await read('#lab'),/Requires Forever/);
   assert.deepEqual(errors,[]);
  }finally{await context.close()}
 }
