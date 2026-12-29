@@ -99,65 +99,60 @@ function decorateSettings(page){
 
 function insights(){
  const page=el('page');
- let selected=-1,tab=0,losses=false,source=2,metric=2,selectedGame=0;
- // The preview has independent native totals, local history and a shorter session.
- const fixtures=[
-  [0,1,140,4,1,162,90],[2,0,20,1,2,93,50],[1,1,160,8,2,190,150],
-  [0,0,40,2,2,127,50],[3,1,180,12,4,220,220],[1,1,180,9,0,220,160],
-  [3,0,20,6,4,82,60],[1,0,40,4,2,68,35],[0,1,150,8,2,172,85],[2,1,120,8,4,162,135]
- ];
- const metrics=['RP','K.O.','Deaths','Honor','Rep'];
- const matches=(n,field=selected)=>fixtures.slice(0,n===0?6:fixtures.length).filter(m=>field<0||m[0]===field);
- function results(i){
-  if(source===2)return scores[i];
-  const rows=matches(source,i);
-  return [rows.length,rows.filter(m=>m[1]).length];
- }
+ let selected=-1,tab=0,losses=false,source=2,metric=1,selectedGame=0,detail=false,compare=false;
+ const {rows,summary,pace,spread,keys,codes,remaining,nextRank,photo,chips,objectives}=pvpSample();
+ const fieldName=()=>maps[selected]||'All battlegrounds';
  function forecast(){
-  const rows=matches(0),winCount=rows.filter(m=>m[1]).length;
-  const points=rows.reduce((s,m)=>s+m[2],0),remaining=960;
-  // Match the ledger. A rounded mix must still cover every remaining point.
-  const fromWins=rows.reduce((s,m)=>s+(m[1]?m[2]:0),0);
-  const w=winCount||1,l=rows.length-winCount||1;
-  const first=Math.ceil(remaining*rows.length/points);
-  let games=first,wins=0;
-  for(;games<=first+rows.length;games++){
-   wins=Math.round(games*winCount/rows.length);
-   if(wins*fromWins*l+(games-wins)*(points-fromWins)*w>=remaining*w*l)break;
-  }
-  const label=selected<0?'Session':maps[selected];
-  return '<button data-next class="rankTile"><span>Next rank · '+(team==='A'?'Knight':'Stone Guard')+'</span><b>~'+games+' battlegrounds</b><span>'+remaining+' RP left · '+wins+' wins / '+(games-wins)+' losses</span><span>'+label+' · '+Math.round(points/rows.length)+' RP per game</span></button>';
+  const p=pace(selected);
+  return '<button data-next class="rankTile"><span>'+symbol('regalia',18)+' Next rank · '+nextRank+
+   '<i>'+symbol('next',15)+'</i></span><b>~'+p.matches+' battlegrounds</b>'+
+   '<span>'+remaining+' RP left · '+p.wins+' wins / '+p.losses+' losses</span>'+
+   '<i class="pvGauge"><i></i></i><span>'+(maps[selected]||'Session')+' · '+Math.round(p.average)+' RP per game</span></button>';
  }
  function overview(){
-  const [played,won]=selected<0?maps.reduce(([n,w],_,i)=>{const [a,b]=results(i);return [n+a,w+b]},[0,0]):results(selected);
-  const rate=won/played*100;
-  return '<article><button id="ring" aria-label="Toggle wins and losses" aria-pressed="'+losses+'" style="--rate:'+rate+'%"><b>'+Math.round(losses?100-rate:rate)+'%<small>'+(losses?'lost':'won')+'</small></b></button><div><strong>'+(selected<0?'All battlegrounds':maps[selected])+'</strong><p>'+played+' played</p><b>'+won+' wins</b> · '+(played-won)+' losses</div></article>'+
-   forecast()+'<p>Rank projections use your session pace. Draws count as losses. The current match is separate.</p>';
+  const {played,won,lost,k,d,honor,rep,minutes,hk,kd,rate}=summary(source,selected);
+  const ribbon=source===2?'<small>Tap the ring for losses</small>':'<span class="pvRibbon">'+rows(source,selected).slice(-8).map((r,i,a)=>
+   '<button data-pick="'+(played-a.length+i)+'" class="'+(r.win?'won':'lost')+'" aria-label="View '+maps[r.map]+' '+(r.win?'win':'loss')+'">'+(r.win?'W':'L')+'</button>').join('')+'</span>';
+  const cells=source===2?{'K.O.':k,Deaths:d,'K/D':kd,HKs:hk}:detail?{HKs:hk,Rep:rep,Time:minutes+'m','Honor/h':Math.round(honor*60/minutes)}:{'K.O.':k,Deaths:d,'K/D':kd,Honor:honor};
+  return '<article><button id="ring" aria-label="Toggle wins and losses" aria-pressed="'+losses+'" style="--rate:'+rate+'%"><b>'+
+   (losses?100-rate:rate).toFixed(1)+'%<small>'+(losses?'lost':'won')+'</small></b></button>'+
+   '<div><strong>'+fieldName()+'</strong><p>'+played+' played</p><b>'+won+' wins</b> · '+lost+' losses'+ribbon+'</div></article>'+
+   (source===2?'<div class="pvKpi">'+chips(cells)+'</div>':'<button data-details class="pvKpi" aria-label="Switch performance metrics" aria-pressed="'+detail+'">'+chips(cells)+'</button>')+
+   forecast()+'<p>'+(source===2?'Session pace estimates rank.':'Last '+Math.min(8,rows(source,selected).length)+' · Tap W/L for details.')+' Draws count as losses.</p>'+
+   '<button id="openTablet">'+symbol('stats',22)+' Open full PvP report '+symbol('next',17)+'</button>';
  }
  function mapList(){
-  return '<div class="compare">'+maps.map((name,i)=>{
-   const [n,w]=results(i);
-   return '<button data-maprow="'+i+'" aria-pressed="'+(selected===i)+'"><span>'+name+'</span><strong>'+Math.round(100*w/n)+'%</strong><i style="--rate:'+w/n*100+'%"></i><small>'+w+' wins · '+(n-w)+' losses</small></button>';
-  }).join('')+'</div><p>Tap a battleground to filter the report.</p>';
+  const s=summary(source,selected);
+  const cells=source===2&&selected>=0?objectives[selected]:source===2?{HKs:s.hk,Deaths:s.d,'K/D':s.kd}:{'Best K.O.':s.best,'Win streak':s.streak,'Honor/h':Math.round(s.honor*60/s.minutes)};
+  return '<div class="compare pvMaps">'+maps.map((name,i)=>{
+   const {played,won,lost,rate}=summary(source,i);
+   return '<button data-maprow="'+i+'" aria-pressed="'+(selected===i)+'">'+photo(i)+'<span>'+name+'</span><strong>'+rate.toFixed(1)+'%</strong><i style="--rate:'+rate+'%"></i><small>'+played+' played · '+won+' wins · '+lost+' losses</small></button>';
+  }).join('')+'</div><div class="pvKpi">'+chips(cells)+'</div><p>Tap a battleground to filter the report.</p>';
  }
  function rank(){
-  const rows=matches(0),points=rows.reduce((s,m)=>s+m[2],0);
-  return forecast()+'<div class="compare"><h3>Session pace</h3><p>'+points+' rank points in '+rows.length+' matches</p>'+
+  const p=pace(selected);
+  const card=forecast();
+  if(compare)return card+'<div class="compare"><h3>Estimated BGs by win rate</h3><div class="pvScenarios"><span>Field</span><span>100%</span><span>50%</span><span>0%</span></div>'+
+    maps.map((name,i)=>'<button class="pvScenarios" data-scenario="'+i+'" aria-label="Session pace for '+name+'"><b>'+codes[i]+'</b>'+[1,.5,0].map(r=>'<span>'+spread(i,r)+'</span>').join('')+'</button>').join('')+
+    '<p>Estimates use this sample log. A tilde marks assumed RP gains.</p><button data-compare>Back to session pace</button></div>';
+  return card+'<div class="compare"><h3>Session pace</h3><p>'+p.points+' rank points in '+p.played+' matches</p>'+
+   '<div class="pvSplit" style="--rate:'+p.rate+'%"></div><p>'+p.won+' wins · '+p.lost+' losses · ~'+p.time+' min in play</p>'+
    ['Only wins','Only losses'].map((label,i)=>{
-    const rounds=rows.filter(m=>m[1]===1-i),avg=rounds.length?rounds.reduce((s,m)=>s+m[2],0)/rounds.length:0;
-    return '<div class="pace"><b>'+label+'</b>'+(avg?'<span>'+Math.round(avg)+' RP each</span><strong>~'+Math.ceil(960/avg)+' games</strong>':'<span>No sample</span>')+'</div>';
-   }).join('')+'</div><p>Projected from this sample session. Rank points, honor and reputation are tracked separately.</p>';
+    const avg=i?p.defeat:p.victory;
+    return '<div class="pace"><b>'+label+'</b>'+(avg?'<span>'+Math.round(avg)+' RP each</span><strong>~'+Math.ceil(remaining/avg)+' games</strong>':'<span>No sample</span>')+'</div>';
+   }).join('')+'</div><button data-compare>Compare rank scenarios</button>';
  }
  function nav(labels,group,active){
   return '<nav>'+labels.map((n,i)=>'<button data-'+group+'="'+i+'" aria-pressed="'+(i===active)+'">'+n+'</button>').join('')+'</nav>';
  }
  function trends(){
-  const rows=matches(source),peak=Math.max(...rows.map(m=>m[metric+2]),1);
-  const [i,win,rp,k,d,h,r]=rows[selectedGame];
-  return nav(metrics,'metric',metric)+'<div class="compare"><h3>'+metrics[metric]+' by result</h3><div class="trends">'+
-   rows.map((m,j)=>'<button data-round="'+j+'" aria-label="Match '+(j+1)+' · '+maps[m[0]]+'" aria-pressed="'+(selectedGame===j)+'">'+m[metric+2]+
-    '<i style="height:'+Math.max(2,m[metric+2]*105/peak)+'px;background:'+(m[1]?'#167eeb':'#ff8062')+'"></i>'+(m[1]?'W':'L')+'</button>').join('')+
-   '</div><div class="pace"><b>'+maps[i]+'</b><span>'+(win?'Win':'Loss')+'</span><strong>+'+rp+' RP</strong></div><p>'+k+' K.O. · '+d+' deaths · '+h+' honor · '+r+' rep</p></div>';
+  const list=rows(source,selected),peak=Math.max(...list.map(m=>m[keys[metric]]),1);
+  const r=list[selectedGame];
+  return nav(['RP','K.O.','Deaths','Honor','Rep'],'metric',metric)+'<div class="compare"><div class="trends">'+
+   list.map((m,j)=>'<button data-round="'+j+'" aria-label="Match '+(j+1)+' · '+maps[m.map]+'" aria-pressed="'+(selectedGame===j)+'">'+m[keys[metric]]+
+    '<i style="height:'+Math.max(2,m[keys[metric]]*96/peak)+'px;background:'+(m.win?'#55eed1':'#ff8c9e')+'"></i>'+(m.win?'W':'L')+'</button>').join('')+
+   '</div><div class="pace"><b>'+maps[r.map]+'</b><span>'+(r.win?'Win':'Loss')+'</span><strong>+'+r.rp+' RP</strong></div><div class="pvKpi">'+
+   chips({'K.O.':r.k,Deaths:r.d,Honor:r.honor,Rep:r.rep})+'</div></div>';
  }
  function paint(){
   page.innerHTML='<div class="pane insights"><small>Sample data · '+(team==='A'?'Alliance':'Horde')+'</small>'+
@@ -165,12 +160,15 @@ function insights(){
    (tab===1?'':nav(tab===2?['Session','iPeel']:['Session','iPeel','Forever'],'source',source))+
    [overview,rank,trends,mapList][tab]()+'</div>';
   if(el('ring'))el('ring').onclick=()=>{losses=!losses;paint();el('ring').focus({preventScroll:true})};
+  if(el('openTablet'))el('openTablet').onclick=()=>window.openTablet('board',codes[selected],source);
   const controls={report:n=>{tab=n;if(tab===2&&source===2)source=1},field:n=>selected=n-1,maprow:n=>selected=selected===n?-1:n,
-   metric:n=>metric=n,source:n=>source=n,round:n=>selectedGame=n,next:()=>tab=tab===1?0:1};
+   metric:n=>metric=n,source:n=>source=n,round:n=>selectedGame=n,next:()=>tab=tab===1?0:1,
+   details:()=>detail=!detail,pick:n=>{tab=2;selectedGame=n},compare:()=>compare=!compare,scenario:n=>selected=n};
   for(const [key,act] of Object.entries(controls))page.querySelectorAll('[data-'+key+']').forEach(b=>b.onclick=()=>{
    if(key!=='metric')selectedGame=0;
+   if(key!=='compare')compare=false;
    act(+b.dataset[key]);paint();page.scrollTop=0;
-   page.querySelector('[data-'+key+'="'+b.dataset[key]+'"]')?.focus({preventScroll:true});
+   (page.querySelector('[data-'+key+'="'+b.dataset[key]+'"]')||page.querySelector('[data-report][aria-pressed=true]'))?.focus({preventScroll:true});
   });
  }
  paint();

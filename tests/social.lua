@@ -93,7 +93,7 @@ local function client(name,other,db)
     function F:Sound() end
     local function control(text)
         return {value=text,SetText=function(s,v) s.value=v end,GetText=function(s) return s.value end,
-            SetWordWrap=function() end,SetAlpha=function() end,HasFocus=function() return false end,
+            SetWordWrap=function() end,SetAlpha=function(s,v) s.alpha=v end,HasFocus=function() return false end,
             SetTextColor=function() end,SetVertexColor=function() end,
             SetScript=function(s,k,v) s[k]=v end,GetScript=function(s,k) return s[k] end}
     end
@@ -114,7 +114,7 @@ local function client(name,other,db)
         table.insert(T.buttons,item)
         return item
     end
-    function F:Swipe(_,fn) T.swipe=fn end
+    function F:Swipe(b,fn) b.swipe=fn T.swipe=fn end
     function F:Input(x,y,w,h,text,_,fn)
         bounds(x,y,w,h)
         local box=control(text)
@@ -501,3 +501,105 @@ assert(not cap.S.threads["wow:Contact A"] and cap.F:MessageContacts()[1].text=="
 assert(not next(cap.F.db.social.remembered))
 print("PASS Forever surnames, identity codes, partial contacts, club fallback, live chat and 20 by 20 session bounds")
 print("PASS iPeel Match and Contacts, paired clients, consent, privacy, source checks, identity, expiry, chat and party safety")
+do
+    local u=client("Astra","Lyra")
+    local v=client("Lyra","Astra")
+    u.env.UnitRace=function() return "Gnome","Gnome" end
+    v.env.UnitRace=function() return "Human","Human" end
+    u.env.UnitSex=function() return 3 end
+    v.env.UnitSex=function() return 2 end
+    u.S.bio="Tea after the flag?"
+    u:click("Turn on Match")
+    v:click("Turn on Match")
+    u:deliver(v)
+    v:deliver(u)
+    step(1,u,v)
+    local p=v.S.peers.Astra
+    assert(p.look==7 and p.bio==u.S.bio and u.S.peers.Lyra.look==0)
+    local function button(y,x)
+        for _,b in ipairs(v.buttons) do if b.y==y and b.x==x then return b end end
+        error("No button "..y)
+    end
+    button(120,188).swipe(-62,1)
+    assert(p.pic==2)
+    button(120,17).swipe(-62,1)
+    assert(p.pic==3)
+    button(120,17).fn()
+    assert(p.pic==2)
+    local msg
+    for _,row in ipairs(v.text) do if row.value==p.bio then msg=row end end
+    button(377,17).phoneMove(nil,80,3)
+    assert(msg.alpha==0 and v:has("Like"))
+    button(377,17).swipe(1,4)
+    assert(msg.alpha==1 and not v:has("Like"))
+    button(377,17).fn()
+    assert(v.S.detail==p)
+    v:click("Back to profile")
+    p.bio=""
+    button(377,17).fn()
+    assert(v.S.detail==p and v:has("No bio yet."))
+    v.back()
+    assert(not v.S.detail and not p.mine and not v.S.pass.Astra and #v.invites==0 and #v.whispers==0 and #v.sent==0)
+    local seen={}
+    for j,role in ipairs({"DRUID","HUNTER","MAGE","PALADIN","PRIEST","ROGUE","SHAMAN","WARLOCK","WARRIOR"}) do
+        for i=-1,15 do for k=1,150 do
+            local person={name="Astra",session=tostring(k),class=role,look=i>=0 and i or nil}
+            local trio=v.S.Album(person)
+            local again=v.S.Album(person)
+            assert(#trio==3 and trio[1][2]~=trio[2][2])
+            for n,t in ipairs(trio) do
+                assert(t[1]==((n==3 or i<0) and 15+j or i) and t[2]>=0 and t[2]<20)
+                assert(t[1]==again[n][1] and t[2]==again[n][2])
+                seen[t[1]*20+t[2]]=true
+            end
+            if i<0 then assert(trio[3][2]~=trio[1][2] and trio[3][2]~=trio[2][2]) end
+        end end
+    end
+    for i=0,499 do assert(seen[i]) end
+    print("PASS 500 Match scenes, stable trios, both appearance tags, detail and browse without a like")
+end
+do
+    local x,y=client("First Hero","Next Player"),client("Next Player","First Hero")
+    for _,t in ipairs({x,y}) do
+        t.guild=false
+        t.env.C_FriendList.GetFriendInfoByIndex=function() return {name=t.other,connected=true,level=60} end
+        t:click("Turn on Match")
+        assert(#t.sent==0)
+    end
+    x.S.Share(y.name)
+    assert(#x.sent==1)
+    x:deliver(y)
+    step(1,x,y)
+    assert(y.S.peers[x.name] and #y.sent==0 and #y.whispers==0)
+    y:click("Like")
+    assert(#y.sent==2 and #y.invites==0)
+    y:deliver(x)
+    step(1,x,y)
+    x:click("Like")
+    x:deliver(y)
+    assert(x.S.matches[y.name] and y.S.matches[x.name] and #y.invites==0 and #x.whispers==0)
+    print("PASS direct profile offer requires explicit reciprocity")
+end
+do
+    local t=client("Hero","Astra")
+    local online=true
+    local reads=0
+    t.env.GetGuildRosterInfo=function(i)
+        reads=reads+1
+        return ({"Astra","Lyra","Hero"})[i],nil,nil,60,"Priest",nil,nil,nil,i~=1 or online,nil,nil,nil,nil,false
+    end
+    t:click("Turn on Match")
+    for _,name in ipairs({"Astra","Lyra"}) do
+        t.S.peers[name]={name=name,session="1234",untilTime=now+90,route="GUILD",class="PRIEST",level=60,field=1,bio=""}
+    end
+    t.F:Refresh()
+    assert(t:has("Astra") and t:has("2 available"))
+    online=false
+    reads=0
+    t.event(nil,"GUILD_ROSTER_UPDATE")
+    step(1,t)
+    assert(not t:has("Astra") and t:has("Lyra") and t:has("1 available") and reads==3)
+    t:click("Pass")
+    assert(t.S.pass.Lyra)
+    print("PASS offline peers do not obstruct discovery, one guild scan per redraw")
+end

@@ -69,6 +69,7 @@ function F:Box(x,y,w,h,c,a)
 end
 function F:Image(x,y,w,h,file)
     local f=at(acquire("Image"),x,y,w,h)
+    if f.letterMask and f.RemoveMaskTexture then f:RemoveMaskTexture(f.letterMask) f.letterMask=nil end
     f:SetTexture(file)
     f:SetVertexColor(1,1,1)
     f:SetTexCoord(0,1,0,1)
@@ -246,7 +247,7 @@ function F:Follow(n)
     for i,item in ipairs(self.notes) do
         if item==n then
             table.remove(self.notes,i)
-            if n.app=="messages" then self:Thread(n.kind) else self:Open(n.app) end
+            if n.app=="messages" then self:Thread(n.kind,nil,n.guide) else self:Open(n.app) end
             return
         end
     end
@@ -382,9 +383,9 @@ function F:Key(key)
     if not self.active or self.mode=="off" or not self.root:IsVisible() then self:Blur() return end
     if self.cover:IsShown() then self:Home() return end
     if key=="BACK" then self:Back() return end
-    if self.mode=="dock" then self:Home() return end
     if key=="INDEX" then self:Open("map") return end
     if key=="REPORT" then self:Open("stats") return end
+    if self.mode=="dock" then self:Home() return end
     local p=self.pool.Button
     if not p or p.used==0 then return end
     if self.selectedAt and GetTime()-self.selectedAt>=8 then self:Blur() end

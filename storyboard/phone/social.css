@@ -119,3 +119,17 @@
  @keyframes soBeat{from{transform:scale(.55)}60%{transform:scale(1.18)}}
 }
 @media(prefers-reduced-motion:reduce){.social .swipeCard{transition:none}}
+
+.social .swipeCard::before{display:none}
+.social .soPlate{position:absolute;inset:0 0 117px;overflow:hidden;touch-action:pan-y}
+.social .soPlate img,.social .soTriplet img{position:absolute;max-width:none;width:426%;height:auto;left:50%;top:50%;pointer-events:none}
+.social .soPlate img{top:62%}
+.social .soPlate button{position:absolute;top:0;bottom:0;width:50%;background:transparent;border:0;box-shadow:none;border-radius:0}
+.social .soPlate button[data-snap="-1"]{left:0}
+.social .soPlate button[data-snap="1"]{right:0}
+.social .soPlate button:focus-visible{outline:3px solid gold;outline-offset:-6px}
+.social .soPlate span{position:absolute;right:15px;top:21px;font-weight:650;font-size:14px;background:#180f2599;color:white;padding:4px 10px;border-radius:18px;pointer-events:none}
+.social .soDashes{position:absolute;display:flex;gap:5px;top:10px;left:20px;right:20px}
+.social .soDashes i{border-radius:3px;height:4px;background:#ffffff66;flex:1}
+.social .soDashes .lit{background:white}
+.social .soDetails{min-height:149px;cursor:grab;background:linear-gradient(transparent,#211425f9 20%,#180f25)}

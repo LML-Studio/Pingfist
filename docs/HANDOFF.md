@@ -1,12 +1,12 @@
 # iPeel by Tel'Abim Mobile
 
-**0.9.0-beta.2 targets WoW Forever 1.60.1.71619, Interface 16001.** The phone is the default interface for new profiles. The compact panel remains available in the same add-on. [Install or migrate](INSTALL.md), then try the [five-second timer](PLAYTEST.md#first-minute). Native qualification is pending in [#53](https://github.com/LML-Studio/iPeel/issues/53).
+**0.9.0-beta.3 targets WoW Forever 1.60.1.71619, Interface 16001.** The phone is the default interface for new profiles. The compact panel remains available in the same add-on. [Install or migrate](INSTALL.md), then try the [five-second timer](PLAYTEST.md#first-minute). Native qualification is pending in [#53](https://github.com/LML-Studio/iPeel/issues/53).
 
 ## What runs where
 
-[Town review and current decisions](BETA2.md) · [One-match procedure](BETA2.md#one-match-in-forever) · [Photo roll](BETA2.md#private-camera-roll)
+[Current decisions](BETA3.md) · [First town review](BETA2.md) · [One-match procedure](BETA2.md#one-match-in-forever) · [Photo roll](BETA3.md#private-camera-roll)
 
-The first native review covered town in beta 1. Clock alerts, dismissal, daily controls and lap controls worked there. The new targets are independent geometry, the add-on grid, app navigation, roster access, conversations, capture timing and session projections. Check the [delivery map](PARITY.md) before reopening historical work. Keep private sounds, imported textures and their local index outside the public kit. A prepared update and an installed build are different states. Check the local deployment receipt for the installed revision.
+The first native review covered town in beta 1. Clock alerts, dismissal, daily controls and lap controls worked there. In beta 2 the player confirmed Contacts and reported that Selfie appeared to work. UI reload alone cannot populate Photos. This beta adds portrait onboarding, editable personalities, individual bubbles, Match stories, Factions, a PvP tablet, a stronger tap and an optional Windows picker. Check the [delivery map](PARITY.md) before reopening historical work. Keep private sounds, imported textures and their local index outside the public kit. A prepared update and an installed build are different states. Check the local deployment receipt for the installed revision.
 
 | Surface | Source and purpose |
 | --- | --- |
@@ -18,7 +18,7 @@ The first native review covered town in beta 1. Clock alerts, dismissal, daily c
 
 - **Upgrade.** Keep only `iPeel/iPeel.toc` active. The account and character files now use `iPeel.lua`. The variable names `PingfistWelcomeDB` and `PingfistDB` and existing binding IDs remain compatible. Copy previous profiles only with WoW closed, before first login. Follow the [conflict and recovery instructions](INSTALL.md#carry-over-a-pingfist-profile). Commands register where free, including `/ipeelui`, `/pingfist` and `/pingfistui`.
 - **Calls.** [Dial](../iPeel/Dial.lua) and [Map](../iPeel/Atlas.lua) share [dispatch checks](../iPeel/Calls.lua). A live call can send on the last required tap. Phone mode has no practice field. Use the compact panel for rehearsal. Incoming alerts, K.O. cheers and fictional partner texts never trigger chat or invites.
-- **Match.** [Discovery](../iPeel/Social.lua) starts hidden each login. Opting in enables repeated logged add-on messages to the guild and current group. Docking can leave discovery on. Use **Hide my profile** to stop sharing. [Contacts](../iPeel/Contacts.lua) requires separate actions for whispers, invitations and saving a matched character's name, region and realm.
+- **Match.** [Discovery](../iPeel/Social.lua) starts hidden each login. Opting in enables repeated logged add-on messages to the guild and current group. The logged profile can include a seven-byte appearance tag. Only explicit Share or Like answers a directed offer. Docking can leave discovery on. Use **Hide my profile** to stop sharing. [Contacts](../iPeel/Contacts.lua) requires separate actions for whispers, invitations and saving a matched character's name, region and realm.
 - **Results.** [Signals](../iPeel/Signals.lua) reconciles personal credit with the [ledger](../iPeel/Ledger.lua). [Inbox](../iPeel/Inbox.lua) uses the confirmed result for the fictional response on exit. Check late amendments, death and reload independently. A missing score must never produce a zero-score message.
 - **Media.** The [kit builder](../tools/kit.py) reads committed HEAD and fills 13 audio slots with studio effects. Private local replacements, including phone touch, incoming, sent and shutter cues, stay outside Git and the public kit. Preserve them separately before an upgrade. See [permissions](../NOTICE.md).
 

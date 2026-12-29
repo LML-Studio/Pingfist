@@ -5,6 +5,9 @@ Use the [beta scope and limits](roadmap.md) and [field checklist](PLAYTEST.md) w
 | Feature | Source | Exercise |
 | --- | --- | --- |
 | [Town review](BETA2.md), field snapshots and private reader | [Check](../iPeel/FieldCheck.lua), [reader](../tools/read-field-check.py) | [Field lifecycle](../tests/phone.lua), [inert save tests](../tests/read-field-check.py) |
+| Tablet drill-downs and history | [Dashboard](../iPeel/Dashboard.lua) | [Native](../tests/tablet.lua) · [Browser](../tests/tablet.cjs) |
+| Factions and forecasts | [Factions](../iPeel/Factions.lua) | [Native](../tests/factions.lua) · [Browser](../tests/standing.cjs) |
+| Personality, settings, welcome and hints | [Courtship](../iPeel/Courtship.lua) | [Native](../tests/letters.lua) · [Browser](../tests/pocket.cjs) |
 | Interactive phone charts and session pace | [Stats](../iPeel/Insights.lua), [ledger](../iPeel/Ledger.lua) | [Rank and scenarios](../tests/insights.lua) |
 | Conversations, dated field log and private photos | [Messages](../iPeel/Inbox.lua), [offline importer](../tools/import-photos.py) | [Conversations](../tests/inbox.lua), [photo rotation](../tests/photos.py) |
 | Shell, boot, dock, gestures, motion and audio | [Phone](../iPeel/Phone.lua), [Home](../iPeel/Home.lua), [Device](../iPeel/Device.lua) | [Full manifest](../tests/phone.lua) |

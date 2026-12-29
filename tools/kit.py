@@ -13,14 +13,14 @@ PREFIX = "iPeel/"
 MEDIA = PREFIX + "Media/"
 PUBLIC_CUE = "tools/assets/Knockout.ogg"
 CUE_DIGEST = "13c1d986864a48755568692c3388329dd7eaba4177cf4b4fc10aa5ba0b8c78d9"
-SOUNDS_DIGEST = "1a28c7894b3ea5fb8db1b1e69f6c58bac545eaff07d3abdf2e78775bbc92570a"
+SOUNDS_DIGEST = "9628bd8dc35ec764b38d5a742966714d6c589ba5051b847ada558021812c05b6"
 FONT_DIGEST = "e476562ec9c1e16cf16475895b511f08c804f438cc9a9f80a44ea50a0eeb5b65"
 
 # Keep this independent of the manifest and artwork generators. A new module,
 # renamed asset or extra file in the committed add-on requires explicit review.
 MODULES = [name + ".lua" for name in (
     "Language Locales ReportLocales Core Calls Messages Ledger Signals Readings Effects "
-    "Field Board Dashboard Panels Integration Alerts Phone Texts Home Insights Inbox Dial Atlas "
+    "Field Board Dashboard Panels Integration Alerts Phone Texts Courtship Home Factions Insights Inbox Dial Atlas "
     "Social Contacts Clock LocalPhotos Camera Launchers Device FieldCheck Main"
 ).split()]
 SOUNDS = [name + suffix + ".ogg"
@@ -34,6 +34,7 @@ ALBUM = {f"Album/{name}-{index:02d}.blp": 512
          for name in "alden bram dex drog hanu hildi kora mira muna selene silas thalen tilly vera zalo zina".split()
          for index in range(12)}
 ALBUM["Album/romance.blp"] = 1024
+ALBUM.update({f"Match/{i:02}.blp": 1024 for i in range(25)})
 
 
 def require(condition, message):
@@ -67,6 +68,13 @@ def textures():
             result[f"Atlas/{field}{suffix}.tga"] = (512, 512)
         for index in range(1, count + 1):
             result[f"Atlas/{field}{index}.tga"] = (512, 256)
+    result.update({
+        "Tablet/Shell.tga": (1024,1024), "Tablet/Icons.tga": (256,256),
+        "Tablet/Aurora.tga": (512,128), "Tablet/Tile.tga": (512,256),
+        "Tablet/Focus.tga": (256,64), "Tablet/Tab.tga": (256,64),
+        "Letters/Bubble.tga": (256,128), "Letters/Avatar.tga": (128,128),
+        "Letters/Pill.tga": (256,128), "Factions/Veil.tga": (256,128),
+    })
     return result
 
 
@@ -76,7 +84,7 @@ TGA = textures()
 def inventory():
     files = {PREFIX + name for name in ["iPeel.toc", "Bindings.xml", *MODULES]}
     files.update(MEDIA + name for name in [*TGA, *ALBUM, *SOUNDS, "BarlowCondensed-Bold.ttf", "BarlowCondensed-OFL.txt"])
-    require(len(files) == len({name.casefold() for name in files}) == 392, "Review file inventory")
+    require(len(files) == len({name.casefold() for name in files}) == 429, "Review file inventory")
     return files
 
 
@@ -170,7 +178,7 @@ def public_kit(sources):
     for slot, original in REPLACEMENTS.items():
         for suffix in (".ogg", "Soft.ogg"):
             contents[MEDIA + slot + suffix] = sources[MEDIA + original + suffix]
-    require(len(contents) == 405 and len({name.casefold() for name in contents}) == 405, "Review public kit")
+    require(len(contents) == 442 and len({name.casefold() for name in contents}) == 442, "Review public kit")
     return version, contents
 
 

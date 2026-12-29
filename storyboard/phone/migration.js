@@ -35,7 +35,7 @@ function buildReview(context,guide,lab){
     'Time personal pickups against actual respawns. For every new K.O., show one private simulation and exclude self and opponents.']
   },{
    id:'partner',title:'Partner texts',icon:'match',
-   tryIt:'In Settings, open Partner texts → Preview album. On the Phone tab, end a game. In Messages, choose the sender with a heart. Tap an attachment and swipe between photos.',
+   tryIt:'Open Partner texts in Settings. Replay Hello, choose a portrait and compare the two personalities. Try Match and Queue tips, then open a picture in Messages.',
    actions:[['settings','Settings'],['messages','Messages']],
    gap:'The beta includes 16 fictional partners and 192 illustrated photos. Check the final score on exit and inspect the images in the client.',
    checks:['Test 0, 1, 4, 5, 9, 10 and 11 after a death. Photos change at ten and the text intensifies at eleven. Never read a missing score as zero.',
@@ -45,7 +45,7 @@ function buildReview(context,guide,lab){
    id:'stats',title:'Stats & factions',icon:'stats',
    tryIt:'In PvP Stats, tap the result ring to see losses. Pick a field and compare Rank with Trends. All values here are examples.',
    actions:[['stats','PvP Stats'],['reputation','Factions']],
-   gap:'The beta keeps the detailed report. Compare the phone with the report and the game, separating character totals, local games, session results and reputation.',
+   gap:'Open the tablet explicitly. Queuing can bring a private tip. Compare the phone with the report and the game, separating character totals, local games, session results and reputation.',
    checks:['Compare all four native counts before and after a game. Losses equal played minus wins, including draws.',
     'Reload after a match. Keep one local result and report unreadable values as unavailable.',
     'Separate honor, PvP rank and faction gains. Check estimates against observed gains and show when provisional.']
@@ -59,7 +59,7 @@ function buildReview(context,guide,lab){
     'Stop a ringing alarm while docked. Check one sound per gesture, visual alerts while muted and no changes to global volume.']
   },{
    id:'match',title:'Match & contacts',icon:'contacts',
-   tryIt:'Opt into Match. Like a sample profile, send a quick opener and check Contacts. Invite separately. Try a full party or another realm on the Phone tab.',
+   tryIt:'Opt into Match. Browse three pictures, then like a sample profile, send a quick opener and check Contacts. Invite separately. Try a full party or another realm on the Phone tab.',
    actions:[['match','Match'],['contacts','Contacts']],
    gap:'The browser uses sample people. The beta can share a profile with other iPeel users in eligible groups and guilds. Test only with willing players.',
    checks:['Opt in for one login. Check that saving a mutual contact takes a separate action. None of the four openers may reserve a slot.',
@@ -80,7 +80,7 @@ function buildReview(context,guide,lab){
    gap:'The browser uses illustrations. Native captures stay in Screenshots. In the beta, check the file and compare it with the time in Photos.',
    checks:['Cancel during countdown and enter combat. Restore the original view and UI every time.',
     'On a deliberate capture, wait for the countdown to disappear. Verify exactly one file in Screenshots.',
-    'Compare the time in Photos with the saved file. Check the fallback when screenshot or camera controls are unavailable.']
+    'Compare the time with the saved file. Reload keeps files external. Use Import help and the closed-game desktop picker.']
   },{
    id:'settings',title:'Settings & upgrades',icon:'settings',
    tryIt:'Change the wallpaper. Edit INC, keep both placeholders and save. Reopen Settings after a reload. Compare the saved wording in Call and Map.',
@@ -92,7 +92,7 @@ function buildReview(context,guide,lab){
   }
  ];
  context.innerHTML='<div class="eyebrow">iPeel · Tel&#39;Abim Mobile</div><h1>Build plan</h1>'+
-  '<p>iPeel 0.9.0-beta.2 opens the phone by default in Forever. Try each feature with samples here. In-game checks remain open.</p>';
+  '<p>iPeel 0.9.0-beta.3 opens the phone by default in Forever. Try each feature with samples here. In-game checks remain open.</p>';
  guide.innerHTML='<label class="buildPicker">Choose a feature<select id="buildSelect"></select></label>'+
   '<div class="buildList" role="group" aria-label="Choose a feature"></div>';
  const list=guide.querySelector('.buildList'),select=guide.querySelector('#buildSelect');

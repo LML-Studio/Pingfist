@@ -26,7 +26,7 @@
 | `/ipeel test AB` | Compact practice only. WSG, DS and AV select other fields. |
 | `/ipeel stats demo` | Compact report rehearsal only |
 
-For keyboard review, bind **Next phone control**, **Previous phone control**, **Activate selected control** and **Back or dock**. The highlight expires after eight seconds. **PvP Stats or next report tab** opens the summary or moves through the full report. Keyboard navigation stops during combat or text entry.
+For keyboard review, bind **Next phone control**, **Previous phone control**, **Activate selected control** and **Back or dock**. The highlight expires after eight seconds. **PvP Stats or next report tab** opens the summary from the dock or moves through all five tablet tabs. The map shortcut wakes directly to Map. Type `/ipeel factions` to review standings. Keyboard navigation stops during combat or text entry.
 
 ## Who hears a call?
 
@@ -45,12 +45,13 @@ Team alerts use the optional `Pingfist1` logged add-on relay. Both players need 
 
 Open Contacts even while Match is hidden. Each readable roster can load separately. Discovery and live actions still need enough information to verify the intended character and destination. See the capability label in Field check if something is missing.
 
-**Discovery begins hidden each login.** Edit **My profile** and save your short PvP note. **Turn on Match** shares your character name, class, level, field preference, group status and note through logged add-on messages with your guild and current group, including battleground allies. Others listening to the prefix can read these profiles. Avoid private information. Profiles refresh every 40 seconds while enabled and can remain visible remotely for 95 seconds.
+**Discovery begins hidden each login.** Edit **My profile** and save your short PvP note. **Turn on Match** shares your character name, class, level, race and appearance when readable, field preference, group status and note through logged add-on messages with your guild and current group, including battleground allies. Others listening to the prefix can read these profiles. Avoid private information. Profiles refresh every 40 seconds while enabled and can remain visible remotely for 95 seconds.
 
 - Browse the same realm and faction, even in a full party. Select **Priests** to narrow the deck. Swipe left to pass, right to like, or use the buttons. Review skipped cards after reaching the end.
+- Swipe the picture or tap its sides to browse three local illustrations. Tap the bio to read more, or swipe it left to pass and right to like. An older or long profile can show three class scenes. Browse [the illustrated album](../media/native/match-album.png).
 - Your like goes directly to the other add-on. Only mutual interest opens a Match conversation. The four phrases and the **Send** button request real WoW whispers. Sending a message never invites a player.
 - Choose **Save name** to keep a mutual contact on this character. Up to 40 entries store only the character name, region and realm ID. Re-establish mutual interest after login. **Forget match** asks for a second tap and removes the saved entry. **Hide my profile** clears session matches and likes. Saved names remain available in Contacts.
-- **Battle.net**, **WoW**, **Guild** and **Match** have separate lists. The Battle.net view uses available Forever characters. **Share profile** offers your card directly to a known contact. An opted-in add-on may answer with its profile. Stars, drafts and open conversations reset on reload.
+- **Battle.net**, **WoW**, **Guild** and **Match** have separate lists. The Battle.net view uses available Forever characters. **Share profile** offers your card directly to a known contact. In beta 3 an incoming offer leaves it to the other player to Like or Share. Older versions can reply automatically. Stars, drafts and open conversations reset on reload.
 - **Invite** checks the current source, presence, realm, group authority and free seats. In combat, instance groups, raids or uncertain states, check the native party UI. iPeel holds a place locally for up to 35 seconds after a request. **Release hold** frees the local place only. It cannot revoke a Blizzard invitation or remove a member.
 
 ## Customize tactical text

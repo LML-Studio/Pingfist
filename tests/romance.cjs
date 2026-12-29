@@ -133,7 +133,7 @@ async function run(browser,build){
   assert.match(latest.score,count);
   assert.match(latest.line,count);
   assert.ok(latest.line.length>25&&!latest.line.includes('{score}'));
-  examples.push([tier,template(latest.line)]);
+  examples.push([partner[1]==='Male'?'Masculine':'Feminine',tier,template(latest.line)]);
   history.push(latest);
   if(history.length>20)history.shift();
   assert.deepEqual(actual,history,'Keep the last 20 results in match order with the original sender');
@@ -412,8 +412,13 @@ async function run(browser,build){
   await click('#partnerClear');
   await click('#partnerConfirm');
   // Check a full inbox of identical match totals in each tier, including a mid-cycle reload.
+  await click('#done');
   const allLines=new Set();
-  for(const [ko,tier] of [[0,'breakup'],[3,'unimpressed'],[5,'impressed'],[11,'swooning']]){
+  for(const voice of ['Feminine','Masculine']){
+   await settings();
+   await choose('partnerVoice',voice);
+   await click('#done');
+   for(const [ko,tier] of [[0,'breakup'],[3,'unimpressed'],[5,'impressed'],[11,'swooning']]){
    const simulate=n=>page.evaluate(([count,total])=>{
     const tap=id=>document.getElementById(id).click();
     for(let i=0;i<count;i++){
@@ -439,16 +444,17 @@ async function run(browser,build){
    }
    const pool=new Set(rows.map(row=>template(row.line)));
    assert.equal(pool.size,20,'No repeat within a 20-text thread for '+tier);
-   for(const [expected,line] of examples)if(expected===tier)assert.ok(pool.has(line),'Consistent tone at each boundary');
+   for(const [speaker,expected,line] of examples)if(speaker===voice&&expected===tier)assert.ok(pool.has(line),'Consistent tone at each boundary');
    for(const line of pool){
     assert.ok(line.includes('{score}'));
     allLines.add(line);
    }
    await click('#done');
   }
-  assert.equal(allLines.size,80);
+  }
+  assert.equal(allLines.size,160);
   assert.deepEqual(errors,[]);
-  console.log('PASS '+build+' · 80 reactions, 21 results, 20 saved photos, viewer, shuffle, legacy portraits, scroll, reopen, clear, recovery, tiers, death, duplicate, 16 portraits, overrides and mute');
+  console.log('PASS '+build+' · 160 reactions, 21 results, 20 saved photos, viewer, shuffle, legacy portraits, scroll, reopen, clear, recovery, tiers, death, duplicate, 16 portraits, overrides and mute');
  }finally{await context.close()}
 }
 

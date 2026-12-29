@@ -44,6 +44,59 @@ with tempfile.TemporaryDirectory() as tmp:
                 assert str(e) == 'playing'
             else:
                 raise AssertionError("Open game accepted")
+        names = set(base.iterdir())
+        from unittest.mock import Mock
+        guard = Mock(side_effect=[None, None, ValueError("client reopened")])
+        with patch.dict(api['GUARDS'], closed=guard):
+            try:
+                write(base, [sources[1]], True)
+            except ValueError as e:
+                assert str(e) == "client reopened"
+            else:
+                raise AssertionError("Missed reopening")
+        assert set(base.iterdir()) == names
         assert idx.read_bytes() == prior
         assert all(f.read_bytes() == b"original" for f in sources)
 print("PASS private photo index, closed game guard, original files, invalid input and 20-photo rotation")
+
+picker = runpy.run_path(str(ROOT / "tools/Camera Roll.pyw"))
+with tempfile.TemporaryDirectory() as tmp:
+    base = Path(tmp)
+    client = base / "_forever_"
+    src = client / "Screenshots"
+    addon = client / "Interface/AddOns/iPeel"
+    src.mkdir(parents=True)
+    addon.mkdir(parents=True)
+    (addon / "LocalPhotos.lua").write_bytes(empty)
+    (addon / "iPeel.toc").write_bytes((ROOT / "iPeel/iPeel.toc").read_bytes())
+    name = src / "WoWScrnShot_110125_010000.jpg"
+    name.write_bytes(b"illustration")
+    assert picker["selection"]([name]) == (addon, [name])
+    for paths in [[], [name]*21, [base / name.name], [src / "other.png"], [name, base / name.name]]:
+        try:
+            picker["selection"](paths)
+        except (ValueError, picker["guards"]["Refused"]):
+            continue
+        raise AssertionError("Accepted invalid camera selection")
+    saved = picker["backup"](addon, base / "copies")
+    assert (saved / "LocalPhotos.lua").read_bytes() == empty
+    import sys
+    from unittest.mock import MagicMock
+    popup = MagicMock()
+    with patch.dict(sys.modules, tkinter=popup), patch("shutil.which", return_value="available"), \
+         patch.dict(picker["importer"], write_index=MagicMock()) as engine, \
+         patch.dict(picker["guards"], closed=MagicMock(side_effect=ValueError("client open"))) as guards:
+        popup.filedialog.askopenfilenames.return_value = []
+        picker["start"]()
+        guards["closed"].assert_not_called()
+        popup.filedialog.askopenfilenames.return_value = [str(name)]
+        popup.messagebox.askokcancel.return_value = False
+        picker["start"]()
+        guards["closed"].assert_not_called()
+        popup.messagebox.askokcancel.return_value = True
+        picker["start"]()
+        guards["closed"].assert_called_once()
+        engine["write_index"].assert_not_called()
+        popup.messagebox.showerror.assert_called_once()
+    assert (addon / "LocalPhotos.lua").read_bytes() == empty
+print("PASS camera picker, backup, selection limits, cancel and closure before any write")

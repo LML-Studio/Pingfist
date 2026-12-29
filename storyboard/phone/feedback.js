@@ -22,7 +22,7 @@ const phoneSounds=(()=>{
  // Irregular pitch falls and short filtered noise create a mechanical sound.
  const types={
   key:[.031,935,-440,.35,.14,6,0],
-  tap:[.047,814,-480,.22,.25,6,0],
+  tap:[.047,814,-480,.33,.25,6,0],
   back:[.065,650,-450,.17,.24,5,0],
   toggle:[.068,1250,-920,.41,.21,6,.023],
   open:[.087,370,543,.09,.29,6,0],

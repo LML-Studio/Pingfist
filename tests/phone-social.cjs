@@ -26,7 +26,7 @@ async function run(browser,build){
  const card=screen.locator('.swipeCard');
  const swipe=async(dx,cancel=false)=>{
   const box=await card.boundingBox();
-  const x=box.x+box.width/2,y=box.y+box.height/2;
+  const x=box.x+box.width/2,y=box.y+box.height*.8;
   await page.mouse.move(x,y);
   await page.mouse.down();
   await page.mouse.move(x+dx*box.width,y,{steps:4});
@@ -46,6 +46,26 @@ async function run(browser,build){
  await tap('discover');
  await tap('enable');
  assert.match(await card.innerText(),/Level 60 .*Shadow Priest/);
+ const plate=card.locator('.soPlate');
+ await plate.getByRole('button',{name:'Next illustration'}).tap();
+ assert.equal(await plate.getAttribute('data-n'),'1');
+ const image=await plate.boundingBox();
+ const pull=async d=>{
+  const x=image.x+image.width/2,y=image.y+image.height/3;
+  await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+d*image.width,y,{steps:6});await page.mouse.up();
+ };
+ await pull(-.08);assert.equal(await plate.getAttribute('data-n'),'1','A short drag is not a new picture');
+ await pull(-.32);assert.equal(await plate.getAttribute('data-n'),'2');
+ await pull(.32);assert.equal(await plate.getAttribute('data-n'),'1');
+ await plate.getByRole('button',{name:'Previous illustration'}).press('Enter');
+ assert.equal(await plate.getAttribute('data-n'),'0');
+ assert.equal(await card.getAttribute('data-player'),'p0');
+ assert.equal((await current()).likes.length,0);
+ await card.locator('.soDetails').tap();
+ assert.equal(await screen.locator('.soTriplet img').count(),3);
+ await page.locator('#back').click();
+ assert.equal(await card.getAttribute('data-player'),'p0');
+ assert.equal((await current()).likes.length,0);
  await swipe(.32,true);
  await swipe(.04);
  assert.equal(await card.getAttribute('data-player'),'p0','Aborted and short swipes must leave the card alone');
@@ -157,6 +177,7 @@ async function run(browser,build){
   await control('pass').press('Enter');
  }
  assert.equal(portraits.size,10);
+ assert.match(await screen.locator('.soEnd').textContent(),/their add-on receives your Like/);
  assert.equal(await card.count(),0);
  await tap('review');
  assert.equal(await card.count(),1);

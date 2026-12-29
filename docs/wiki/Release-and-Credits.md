@@ -1,6 +1,6 @@
 # Release criteria and credits
 
-**0.9.0-beta.2** targets WoW Forever. The [developer kit](Installation.md) is intended for testing. The [browser storyboard](Storyboard.md) remains simulated. Earlier Pingfist [regression checks](https://github.com/LML-Studio/iPeel/blob/main/docs/qa.md) preserve the compact panel's history. The phone needs separate field evidence. A working local build alone cannot establish publication status.
+**0.9.0-beta.3** targets WoW Forever. The [developer kit](Installation.md) is intended for testing. The [browser storyboard](Storyboard.md) remains simulated. Earlier Pingfist [regression checks](https://github.com/LML-Studio/iPeel/blob/main/docs/qa.md) preserve the compact panel's history. The phone needs separate field evidence. A working local build alone cannot establish publication status.
 
 ## Before an RC
 

@@ -139,8 +139,18 @@ local function rows(source,c,find)
     end
     return list
 end
-function S.Online(source,name,c)
+function S.Online(source,name,c,snapshot)
     if not c or not c.id then return end
+    if snapshot then
+        if not snapshot[source] then
+            local members={}
+            for _,row in ipairs(rows(source,c)) do
+                if row.online and not row.reason then members[row.name]=true end
+            end
+            snapshot[source]=members
+        end
+        return snapshot[source][name]
+    end
     local r=rows(source,c,name)[1]
     return r and r.online and not r.reason
 end
@@ -370,11 +380,13 @@ local function conversationBubbles(thread,peer,matched)
         thread.older=math.max(0,math.min(#thread.lines-3,(thread.older or 0)+step))
         S.paint()
     end
+    local stride=matched and 60 or 88
     for i=1,3 do
-        local y=174+(i-1)*60
-        local b={bg=F:Box(14,y,304,56,F.card),body=S.Wrap(26,y+4,280,48,"",15,F.fg,"LEFT")}
+        local y=172+(i-1)*stride
+        local b={bg=F:Box(14,y,304,stride-6,F.card),body=S.Wrap(26,y+4,280,stride-14,"",15,F.fg,"LEFT"),
+            stamp=F:Text(14,y,51,stride-6,"",13,F.dim,"CENTER")}
         bubbles[i]=b
-        local hit=F:Button(14,y,348,56,"",function()
+        local hit=F:Button(14,y,348,stride-5,"",function()
             if b.down~=b.line then return end
             if expanded then expanded=nil else expanded=b.line end
             S.paint()
@@ -397,28 +409,33 @@ local function conversationBubbles(thread,peer,matched)
             b.line=line
             local content
             if line then
-                local when=read(date,"%H:%M",line.at)
-                content=(when and when.."   " or "")..line.body
+                content=line.body
             elseif i==3 and n==0 then
                 content=peer and peer.bio~="" and peer.bio or "Whispers appear here after you open this chat."
             end
             local mine=line and line.mine
             if expanded and expanded~=line then content=nil end
-            local x=not expanded and mine and 58 or 14
-            local y=expanded and 174 or 174+(i-1)*60
-            local w,h=expanded and 348 or 304,expanded and 176 or 56
+            b.body:SetText(content or "")
+            local width=read(b.body.GetUnboundedStringWidth,b.body) or #(content or "")*8
+            local w=expanded and 348 or math.min(291,math.max(110,math.ceil(width)+40))
+            local x=not expanded and mine and 362-w or 14
+            local h=expanded and stride*3-6 or math.min(stride-6,math.max(43,math.ceil((width+1)/(w-36))*19+17))
+            local y=expanded and 172 or 172+(i-1)*stride+math.floor((stride-6-h)/2)
             P.at(b.bg,x,y,w,h)
-            P.at(b.body,x+11,y+4,w-22,h-8)
-            b.bg:SetVertexColor(P.rgb(mine and (matched and pink or blue) or F.card))
+            P.at(b.body,x+(mine and 13 or 21),y+4,w-34,h-8)
+            P.at(b.stamp,mine and x-54 or x+w+3,y,51,h)
+            local timeLabel=not expanded and content and line and read(date,"%H:%M",line.at)
+            b.stamp:SetText(timeLabel or "")
+            if F.ShapeBubble then F:ShapeBubble(b.bg,mine,matched and mine and pink or nil)
+            else b.bg:SetVertexColor(P.rgb(mine and (matched and pink or blue) or F.card)) end
             b.body:SetTextColor(P.rgb(mine and "ffffff" or F.fg))
             b.bg:SetAlpha(content and 1 or 0)
-            b.body:SetText(content or "")
         end
     end
     S.paint()
     for i,caption in ipairs({"Older","Newer","Latest"}) do
         local step=i==1 and 3 or i==2 and -3 or -20
-        F:Button(14+(i-1)*70,358,66,31,caption,function() shift(step) end,F.card,F.fg,14)
+        F:Button(14+(i-1)*70,matched and 358 or 444,66,31,caption,function() shift(step) end,F.card,F.fg,14)
     end
 end
 local function conversation(person)
@@ -447,7 +464,7 @@ local function conversation(person)
     touch(thread)
     local g,why=group()
     F:Title(person.mutual and "You matched!" or labels[person.source],closePerson)
-    F:Box(14,8,348,80,matched and "911047" or F.card)
+    if matched then F:Box(14,8,348,80,"911047") end
     S.Face(name,25,18,60)
     if matched then S.cupid(307,22,41) end
     F:Text(99,17,matched and 203 or 250,29,name,21,matched and "ffffff" or F.fg)
@@ -474,7 +491,7 @@ local function conversation(person)
     else F:Text(246,98,116,37,"Remembered",15,F.dim,"CENTER") end
     if matched then
         F:Text(14,141,348,24,known and "Saved on this character. Re-match after login." or "Save name keeps only the character, region and realm.",14,F.dim,"CENTER")
-    else F:Text(14,141,348,24,"Stars and chat reset on reload.",14,F.dim,"CENTER") end
+    else F:Text(14,141,348,24,"Whisper   ·   Only stored for this session",14,F.dim,"CENTER") end
     conversationBubbles(thread,peer,matched)
     if matched then
         F:Button(228,358,134,31,"Forget match",function()
@@ -488,7 +505,7 @@ local function conversation(person)
             end
         end,F.card,F.fg,15)
     else
-        F:Button(228,358,134,31,"Clear chat",function()
+        F:Button(228,444,134,31,"Clear chat",function()
             thread.lines,thread.draft,thread.older={},nil,nil
             F:Refresh()
         end,F.card,F.fg,15)
@@ -518,9 +535,10 @@ local function conversation(person)
             F:Button(14+((i-1)%2)*177,421+math.floor((i-1)/2)*42,171,37,text,function() send(text,true) end,F.card,F.fg,14)
         end
     else
-        S.Wrap(26,423,324,65,"A whisper goes to this WoW character. Share profile offers your Match card. Only Invite requests a party invitation.",15,F.dim,"CENTER")
+        F:Text(9,477,358,28,"Share your profile or send a group invitation.",14,F.dim,"CENTER")
     end
     box=F:Input(14,511,263,40,thread.draft or "",128,function(text) send(text,false) end,"Whisper "..name)
+    if box.fill then box.fill:SetTexture(P.media.."Letters\\Pill.tga") end
     S.editing=box
     local update=box:GetScript("OnTextChanged")
     box:SetScript("OnTextChanged",function(edit,byUser)
@@ -530,7 +548,8 @@ local function conversation(person)
             if plain(text,512) then thread.draft=text end
         end
     end)
-    F:Button(283,511,79,40,"Send",function() send(read(box.GetText,box),false) end,blue,"ffffff",16)
+    local sendKey=F:Button(283,511,79,40,"Send",function() send(read(box.GetText,box),false) end,matched and pink or blue,"ffffff",16)
+    if sendKey.face then sendKey.face:SetTexture(P.media.."Letters\\Pill.tga") end
     if matched then
         F:Button(14,565,165,39,"Keep matching",function()
             S.person,S.paint,S.tab=nil,nil,"discover"
@@ -655,6 +674,7 @@ local function page(contacts)
         local target=id
         local selected=(contacts and S.source or S.tab)==target
         F:Button(x,6,widths[i]-3,36,labels[id],function()
+            S.detail=nil
             if contacts then S.source=target request(target) else S.tab=target end
             S.query,S.page,S.starred=nil,1,nil
             F:Refresh()

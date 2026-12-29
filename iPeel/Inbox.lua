@@ -4,7 +4,6 @@ local F=P.Phone
 local races={"Human","Dwarf","Night Elf","Gnome","Orc","Undead","Tauren","Troll"}
 local raceIndex={Human=1,Dwarf=2,NightElf=3,Gnome=4,Orc=5,Scourge=6,Undead=6,Tauren=7,Troll=8}
 local senders={"Alden","Mira","Bram","Hildi","Thalen","Selene","Dex","Tilly","Drog","Kora","Silas","Vera","Hanu","Muna","Zalo","Zina"}
-local tones={"Heartbreak","Try again","Proud","Smitten"}
 local team,cheers,bag={},{},{}
 local offset,photo,history,partner=0,nil
 local albumPage,origin=1,"messages"
@@ -20,17 +19,77 @@ local function who()
     local g=partner.gender or gender==2 and 2 or gender==3 and 1
     return r and g and (r-1)*2+g
 end
-local function portrait(id,x,y,size)
+local C=F.letters
+local art=P.media.."Letters\\"
+local function palette()
+    if F.db.theme=="Light" then return "0863c6","e1e9f3","ab235c","e9d7e6" end
+    return "1464c9","263852","ff9ec2","52304c"
+end
+-- Optional masks belong to pooled phone textures only. F:Image removes an
+-- attached mask before reassigning that slot to another app.
+local function attachMask(t,file)
+    local m=t.letterShape
+    if not m then
+        m=F.body:CreateMaskTexture()
+        t.letterShape=m
+    end
+    if m:SetTexture(file)==false then return end
+    m:ClearAllPoints()
+    m:SetAllPoints(t)
+    t:AddMaskTexture(m)
+    t.letterMask=m
+end
+local function mask(t,file)
+    if F.body.CreateMaskTexture and t.AddMaskTexture and t.RemoveMaskTexture then
+        -- Older clients may expose this API without supporting file masks.
+        pcall(attachMask,t,file)
+    end
+end
+local function portrait(id,x,y,size,large)
     local i=id-1
     local u,v=(i%4)/4,math.floor(i/4)/4
     local t=F:Image(x,y,size,size,P.media.."Album\\romance.blp")
     t:SetTexCoord(u+.006,u+.244,v+.006,v+.244)
+    mask(t,large and F.path.."App.tga" or art.."Avatar.tga")
 end
-local function scene(row,x,y,w)
-    F:Image(x,y,w,w*1.5,P.media.."Album\\"..senders[row.id]:lower()..("-%02d.blp"):format(row.photo))
+local function scene(row,x,y,w,h)
+    local t=F:Image(x,y,w,h or w*1.5,P.media.."Album\\"..senders[row.id]:lower()..("-%02d.blp"):format(row.photo))
+    if h then
+        -- The complete frame stays available in the full-screen viewer.
+        local span=h/(w*1.5)
+        local top=(1-span)*.22
+        t:SetTexCoord(0,1,top,top+span)
+        mask(t,F.path.."App.tga")
+    end
 end
 local function phrase(row)
-    return (P.postcards[band(row.k)][row.line]:gsub("{score}",row.k..(row.k==1 and " K.O." or " K.O.s")))
+    if row.tip then return C.text(row,senders[row.id]) end
+    local lines=row.voice and C.voices[row.voice].results or P.postcards
+    return (lines[band(row.k)][row.line]:gsub("{score}",row.k..(row.k==1 and " K.O." or " K.O.s")))
+end
+-- Use the same rounded silhouettes for real whispers and local fiction,
+-- with a distinct tail direction for the player's own outgoing requests.
+function F:ShapeBubble(b,mine,color)
+    local sent,received=palette()
+    b:SetTexture(art.."Bubble.tga")
+    b:SetTexCoord(mine and 1 or 0,mine and 0 or 1,0,1)
+    b:SetVertexColor(P.rgb(color or (mine and sent or received)))
+end
+function F:Bubble(x,y,w,h,mine,color)
+    local b=self:Box(x,y,w,h)
+    self:ShapeBubble(b,mine,color)
+    return b
+end
+local function chip(x,y,w,h,caption,fn,bg,fg,size)
+    local b=F:Button(x,y,w,h,caption,fn,bg,fg,size)
+    b.face:SetTexture(art.."Pill.tga")
+    b.shine:SetTexture(art.."Pill.tga")
+    return b
+end
+local function paragraph(x,y,w,h,text,size,mine)
+    local t=F:Text(x,y,w,h,text,size,mine and "ffffff" or F.fg)
+    if t.SetNonSpaceWrap then t:SetNonSpaceWrap(true) end
+    return t
 end
 local function soundName()
     local eligible={}
@@ -71,6 +130,9 @@ local function capArchive()
     for _,r in ipairs(history) do
         if not seen[r.id] then seen[r.id]=true slots=slots-1 end
     end
+    for _,r in ipairs(partner.guide.rows) do
+        if not seen[r.id] then seen[r.id]=true slots=slots-1 end
+    end
     while #battles>slots do table.remove(battles,1) end
 end
 local function loadInbox(self)
@@ -98,7 +160,7 @@ local function loadInbox(self)
     for i=math.max(1,#lines-19),#lines do
         local row=lines[i]
         if type(row)=="table" and integer(row.at,1,4294967295) and integer(row.line,1,#P.cheers) then
-            push(cheers,{line=row.line,at=row.at})
+            push(cheers,{line=row.line,at=row.at,voice=integer(row.voice,1,2) and row.voice or nil})
         end
     end
     capArchive()
@@ -172,8 +234,9 @@ function F:Credit(n,cold)
             local index=math.random(#bag)
             if #bag>1 and bag[index]==self.lastLine then index=index%#bag+1 end
             self.lastLine=table.remove(bag,index)
-            local name,text=soundName(),P.cheers[self.lastLine]
-            local row={line=self.lastLine,at=clock()}
+            local name=soundName()
+            local row={line=self.lastLine,at=clock(),voice=partner.enabled and C.voice(who()) or nil}
+            local text=C.cheer(row)
             names[row]=name
             push(cheers,row)
             self:Notify("cheer","Simulated / "..name,text,"messages",i~=n)
@@ -223,7 +286,7 @@ function F:Deliver()
     local slot=choices[math.random(#choices)]
     used[slot]=true
     row.mask=(used[0] and 1 or 0)+(used[1] and 2 or 0)+(used[2] and 4 or 0)
-    row.id,row.photo=id,start+slot
+    row.id,row.photo,row.voice=id,start+slot,C.voice(id)
     choices={}
     for k=1,20 do if not unseen[k] then table.insert(choices,k) end end
     row.line=#choices>0 and choices[math.random(#choices)] or history[1].line
@@ -235,6 +298,7 @@ function F:Deliver()
     if not self.thread or selectedId==id then refreshInbox("partner") end
 end
 function F:NewField(code)
+    if code then C.field() end
     self.teamGeneration=(self.teamGeneration or 0)+1
     self.final,self.life=nil,0
     local old=field
@@ -273,9 +337,13 @@ F:Init(function(self)
         if eligible(v) and integer(v.id,1,16) and integer(v.line,1,20) and integer(v.photo,album(v.k),album(v.k)+2) then
             local k=v.photo-album(v.k)
             local mask=integer(v.mask,1,7) and math.floor(v.mask/2^k)%2==1 and v.mask or 2^k
-            table.insert(history,{code=v.code,ended=v.ended,k=v.k,id=v.id,line=v.line,photo=v.photo,mask=mask})
+            table.insert(history,{code=v.code,ended=v.ended,k=v.k,id=v.id,line=v.line,photo=v.photo,mask=mask,voice=integer(v.voice,1,2) and v.voice or nil})
         end
     end
+    C.load(old,partner,who,function(row)
+        self:Notify("partner"..row.id,senders[row.id].." / Fiction",C.preview(row),"messages")
+        self.notes[#self.notes].guide=row
+    end)
     self.db.partner=partner
     loadInbox(self)
     beginField(P.mapCode)
@@ -286,29 +354,85 @@ local function clearAsk(self)
     self:Text(18,114,340,82,"This permanently clears all fictional texts and attachments for this character.",18,nil,"CENTER")
     self:Button(18,235,340,50,"Delete partner texts",function()
         history={} partner.history=history partner.pending=nil photo=nil albumPage=1
+        C.clear()
         for i=#self.notes,1,-1 do if forPartner(self.notes[i].kind) then table.remove(self.notes,i) end end
         self:Open("partner")
     end,"b92245","ffffff")
     self:Button(18,300,340,50,"Cancel",function() self:Open("partner") end)
 end
 F:Register("confirmClear",clearAsk)
+local pendingId,fromSettings
+local function pickPortrait(id,settings)
+    pendingId,fromSettings=id or who() or 2,settings
+    F:Open("partnerPicker")
+end
+F:Register("partnerPicker",function(self)
+    local function leave()
+        if fromSettings then self:Open("partner") else openThread() end
+    end
+    self:Title("Pick a portrait",leave)
+    local focus=pendingId or who() or 2
+    local blue,card,pink,tint=palette()
+    self:Text(7,3,362,33,"Who’s on the other side?",22,nil,"CENTER")
+    self:Text(7,37,362,40,"Private fiction. Change this any time in Settings.",15,self.dim,"CENTER")
+    for i=1,16 do
+        local id=i
+        local x,y=4+(id-1)%4*92,84+math.floor((id-1)/4)*99
+        if id==focus then self:Box(x+1,y-3,88,98,tint) end
+        portrait(id,x+13,y+1,64)
+        self:Text(x,y+67,90,24,senders[id],15,id==focus and pink or self.fg,"CENTER")
+        self:Button(x,y-2,90,96,"",function()
+            pendingId=id
+            self:Refresh()
+        end,false)
+    end
+    local label=races[math.ceil(focus/2)].."   ·   "..(focus%2==1 and "Male" or "Female")
+    self:Text(6,479,364,34,label,17,self.fg,"CENTER")
+    chip(10,520,356,49,(partner.enabled and "Choose " or "Enable texts with ")..senders[focus],function()
+        C.choose(focus)
+        capArchive()
+        self:Thread("partner",focus)
+    end,"b3215d","ffffff",18)
+    chip(10,579,356,44,fromSettings and "Cancel" or "Back to message",leave,card,self.accent,16)
+end)
 F:Register("partner",function(self)
     self:Title("Partner",function() self:Open("settings") end)
     local id=who()
-    if id then portrait(id,128,10,120) end
-    self:Text(10,133,356,34,id and senders[id] or "Choose a race and gender",20,self.accent,"CENTER")
-    self:Text(6,172,364,60,"Fictional, private reactions to your score. No contact or whisper is created.",15,self.dim,"CENTER")
-    local function option(n,text,fn)
-        self:Button(9,240+n*57,358,49,text,function() fn() self:Refresh() end)
+    local blue,card,pink,tint=palette()
+    if id then portrait(id,15,6,78) end
+    self:Text(108,7,256,33,id and senders[id] or "Pick a portrait",23)
+    self:Text(108,43,256,39,"Private fiction. No real chat.",15,self.dim)
+    chip(11,97,354,44,partner.enabled and "Choose a portrait" or "Pick a portrait and enable texts",
+        function() pickPortrait(id,true) end,tint,pink,16)
+    local function option(n,text,value,fn)
+        local y=154+n*51
+        self:Text(21,y,159,46,text,16)
+        self:Text(175,y,177,46,value,16,self.accent,"RIGHT")
+        self:Box(21,y+46,331,1,self.dim,.22)
+        self:Button(9,y,358,47,"",function() fn() self:Refresh() end,false)
     end
-    option(0,"Partner texts    "..(partner.enabled and "On" or "Off"),function() partner.enabled=not partner.enabled partner.pending=nil end)
-    option(1,"Race    "..(races[partner.race] or "Same as my character"),function() partner.race=(partner.race or 0)+1 if partner.race>8 then partner.race=nil end end)
-    option(2,"Gender    "..(({"Male","Female"})[partner.gender] or "Opposite"),function() partner.gender=partner.gender==1 and 2 or not partner.gender and 1 or nil end)
-    option(3,"Simulated K.O. cheers    "..(self.db.cheers==false and "Off" or "On"),function() self.db.cheers=self.db.cheers==false end)
-    local n=0
-    for _,row in ipairs(history) do if row.id==id then n=n+1 end end
-    self:Button(9,480,358,50,"View thread   ("..n.."/20)",function() self:Thread("partner",id) end)
-    self:Button(9,543,358,49,"Clear partner history",function() self:Open("confirmClear") end)
+    option(0,"Partner texts",partner.enabled and "On" or "Off",function()
+        partner.enabled=not partner.enabled
+        partner.pending=nil
+        C.stopTutorial()
+    end)
+    option(1,"Race",races[partner.race] or "Same as mine",function()
+        partner.race=(partner.race or 0)+1
+        if partner.race>8 then partner.race=nil end
+        C.stopTutorial()
+    end)
+    option(2,"Gender",({"Male","Female"})[partner.gender] or "Opposite",function()
+        partner.gender=partner.gender==1 and 2 or not partner.gender and 1 or nil
+        C.stopTutorial()
+    end)
+    option(3,"Personality",({"Masculine","Feminine"})[partner.voice] or "Follow portrait",function()
+        partner.voice=partner.voice==1 and 2 or not partner.voice and 1 or nil
+    end)
+    option(4,"Match & queue tips",partner.guide.tips and "On" or "Off",C.quiet)
+    option(5,"K.O. cheers",self.db.cheers==false and "Off" or "On",function() self.db.cheers=self.db.cheers==false end)
+    self:Text(13,463,350,40,"Personality changes only future texts and cheers.",14,self.dim,"CENTER")
+    chip(10,512,356,49,"View thread",function() self:Thread("partner",id) end,blue,"ffffff")
+    chip(10,571,356,48,"Clear partner history",function() self:Open("confirmClear") end,card,pink,16)
 end)
 -- Only attachments already earned from actual results are visible.
 F:Register("album",function(self)
@@ -360,13 +484,40 @@ function F:EnterMessages()
     if opening then return end
     self.thread,selected,selectedId,expanded,offset,scroll=nil,nil,nil,nil,0,0
 end
-function F:Thread(k,ref)
+local function partnerItems(filter)
+    local rows={}
+    local function add(row)
+        if not filter or row.id==filter then
+            -- Stable insertion keeps the last received message first on
+            -- equal timestamps. At most 20 results and 4 guide cards exist.
+            local i=#rows+1
+            while i>1 and rows[i-1].ended>row.ended do rows[i]=rows[i-1] i=i-1 end
+            rows[i]=row
+        end
+    end
+    for _,row in ipairs(history) do add(row) end
+    for _,row in ipairs(partner.guide.rows) do add(row) end
+    if filter then while #rows>20 do table.remove(rows,1) end end
+    return rows
+end
+function F:Thread(k,ref,guide)
     local id=type(k)=="string" and tonumber(k:match("^partner(%d+)$"))
     if id then k="partner" ref=id end
     selected,selectedId,expanded,offset=nil,nil,nil,0
     if k=="archive" and ref then selected=ref
     elseif k=="partner" then
         selectedId=ref or history[#history] and history[#history].id or who()
+        -- Two tips from the same sender can be waiting on Home. Resolve
+        -- against the visible thread, even if the saved rows were rebuilt.
+        if type(guide)=="table" then
+            local rows=partnerItems(selectedId)
+            for i=#rows,1,-1 do
+                if rows[i].tip==guide.tip and rows[i].ended==guide.ended then
+                    offset=#rows-i
+                    break
+                end
+            end
+        end
     elseif k~="team" and k~="cheer" then return self:Open("messages") end
     self.thread=k
     openThread()
@@ -487,7 +638,7 @@ local function previewRow(kind,id,r)
         return id and "A message after your next result." or "Get a cheer for each K.O."
     end
     if kind=="partner" then return phrase(r) end
-    if kind=="cheer" then return P.cheers[r.line] end
+    if kind=="cheer" then return C.cheer(r) end
     return (r.mine and "You   " or "")..r.text
 end
 local function recent()
@@ -508,8 +659,9 @@ local function recent()
         local battle=battles[i]
         if battle~=field then pushBattle(battle) end
     end
-    for i=#history,1,-1 do
-        local row=history[i]
+    local partnerRows=partnerItems()
+    for i=#partnerRows,1,-1 do
+        local row=partnerRows[i]
         if not found[row.id] then
             found[row.id]=true
             add("partner",senders[row.id],"Private fiction",row,row.id,row.ended)
@@ -562,7 +714,9 @@ local function conversationList(self)
         line(278,y+4,76,24,stamp,14,self.dim,"RIGHT")
         line(78,y+29,274,18,item.caption,14,self.accent)
         line(78,y+48,274,25,item.text,15,self.dim)
-        self:Text(351,y+23,23,35,">",18,self.dim,"CENTER")
+        local arrow=self:Icon("Chevron",353,y+31,18)
+        arrow:SetTexCoord(1,0,0,1)
+        arrow:SetVertexColor(P.rgb(self.dim))
         self:Box(77,y+80,288,2,self.dim,.2)
         browse(self:Button(2,y,372,82,"",function()
             if kind=="direct" then item.ref.open()
@@ -586,6 +740,115 @@ local function conversationList(self)
     end
 end
 
+local function guideCard(row,shift)
+    local blue,card,pink,tint=palette()
+    local first=row.tip=="hello" and partner.guide.state=="waiting"
+    if row.tip=="match" or row.tip=="queue" then
+        -- An app preview is an invitation, never a navigation event.
+        local match=row.tip=="match"
+        local app=match and "match" or "stats"
+        F:Box(18,98,302,161,match and tint or card)
+        F:Icon(app,36,117,68)
+        F:Text(118,119,185,33,match and "Match" or "PvP Stats",22)
+        F:Text(118,151,185,28,match and "Find a teammate" or "Your last matches",15,match and pink or F.accent)
+        F:Box(35,200,268,1,F.dim,.32)
+        F:Text(35,205,269,45,match and "Browse players at your pace." or "Check wins, maps and rank.",15)
+        browse(F:Button(18,98,302,161,"",function() F:Open(app) end,false),shift)
+    else
+        -- The selfie opens separately. Choosing a character is deliberate.
+        portrait(row.id,18,87,184,true)
+        browse(F:Button(18,87,184,184,"",function()
+            F.senderPhoto=row.id
+            F:Open("senderPhoto")
+        end,false),shift)
+    end
+    F:Text(8,55,360,24,dateAt("%b %d    %H:%M",row.ended),14,F.dim,"CENTER")
+    F:Bubble(9,280,319,114)
+    paragraph(34,288,276,98,phrase(row),17)
+    browse(F:Button(9,280,319,114,"",function()
+        expanded={name=senders[row.id],text=phrase(row),at=row.ended}
+        F:Refresh()
+    end,false),shift)
+    if first then
+        chip(18,408,342,47,"Pick a portrait",function() pickPortrait(row.id,false) end,"b3215d","ffffff",17)
+        chip(18,463,342,44,"Skip partner texts",function()
+            partner.enabled=false
+            partner.pending=nil
+            C.clear()
+            index()
+        end,card,F.accent,16)
+    elseif row.tip=="welcome" and partner.enabled then
+        chip(18,409,342,47,"Pick a different portrait",function() pickPortrait(row.id,false) end,tint,pink,16)
+        F:Text(9,461,358,47,"Change the portrait or personality in Settings.",15,F.dim,"CENTER")
+    elseif row.tip=="match" then
+        chip(18,409,342,47,"Explore Match",function() F:Open("match") end,"b3215d","ffffff",17)
+        F:Text(9,461,358,47,"You decide whether to show a profile.",15,F.dim,"CENTER")
+    elseif row.tip=="queue" then
+        chip(18,409,342,47,"See PvP Stats",function() F:Open("stats") end,blue,"ffffff",17)
+        F:Text(9,461,358,47,"A quick look at your stats on this phone.",15,F.dim,"CENTER")
+    end
+end
+F:Register("senderPhoto",function(self)
+    local id=self.senderPhoto
+    self:Title(senders[id] or "Photo",openThread)
+    if id then
+        portrait(id,0,112,376,true)
+        self:Button(0,112,376,376,"",openThread,false)
+        self:Text(11,513,354,38,"Profile photo    ·    Private fiction",16,self.dim,"CENTER")
+    end
+end)
+local function postGame(row,i,cap,shift)
+    local large=cap==1
+    local y=51+(i-1)*232
+    local w,h=large and 218 or 140,large and 284 or 108
+    local function picture()
+        photo,origin=row,"messages"
+        F:Open("attachment")
+    end
+    local label=dateAt("%b %d    %H:%M",row.ended).."   ·   "..row.code.."   ·   "..row.k.." K.O."
+    F:Text(8,y,360,25,label,14,F.dim,"CENTER")
+    scene(row,18,y+29,w,h)
+    browse(F:Button(18,y+29,w,h,"",picture,false),shift)
+    local top=y+35+h
+    local bh=large and 122 or 86
+    F:Bubble(8,top,332,bh)
+    paragraph(32,top+4,291,bh-8,phrase(row),large and 17 or 15)
+    browse(F:Button(8,top,332,bh,"",function()
+        expanded={name=senders[row.id],text=phrase(row),at=row.ended}
+        F:Refresh()
+    end,false),shift)
+end
+local function balloons(rows,cap,shift)
+    local cursor=507
+    local first=math.max(0,#rows-cap-offset)+1
+    local last=#rows-offset
+    -- Anchor a short exchange near the composer. A long request can
+    -- still be opened in full without shrinking the entire transcript.
+    for i=last,first,-1 do
+        local row=rows[i]
+        local text=row.line and C.cheer(row) or row.text
+        local name=row.mine and "You" or names[row] or (row.line and "Announcer" or "Teammate")
+        local label=paragraph(0,0,272,75,text,16,row.mine)
+        local raw=F:Read(label.GetUnboundedStringWidth,label) or #text*9
+        local width=math.min(322,math.max(106,math.ceil(raw)+52))
+        local x=row.mine and 372-width or 3
+        local h=math.min(87,math.max(44,math.ceil((raw+1)/(width-40))*20+19))
+        cursor=cursor-h
+        F:Bubble(x,cursor,width,h,row.mine)
+        P.at(label,x+(row.mine and 15 or 23),cursor+4,width-38,h-8)
+        local stamp=dateAt(row.line and "%b %d  %H:%M" or "%H:%M",row.at)
+        local left=row.mine and 175 or 15
+        local tag=line(left,cursor-23,row.mine and 119 or 205,22,name,14,F.accent,row.mine and "RIGHT" or "LEFT")
+        local tagWidth=F:Read(tag.GetUnboundedStringWidth,tag) or #name*8
+        line(row.mine and 300 or left+math.min(205,math.ceil(tagWidth))+10,cursor-23,row.mine and 60 or 125,22,
+            stamp,14,F.dim,row.mine and "RIGHT" or "LEFT")
+        browse(F:Button(x,cursor,width,h,"",function()
+            expanded={text=text,at=row.at,name=name}
+            F:Refresh()
+        end,false),shift)
+        cursor=cursor-28
+    end
+end
 local function renderThread(self)
     local key=self.thread
     local archived=key=="archive"
@@ -597,55 +860,44 @@ local function renderThread(self)
     if isPartner then
         title=senders[selectedId] or "Partner"
         hint="Private fiction"
-        rows={}
-        for _,row in ipairs(history) do
-            if row.id==selectedId then rows[#rows+1]=row end
-        end
+        rows=partnerItems(selectedId)
     elseif key=="cheer" then
         title="Announcer"
         hint="Simulated cheers   /   Only you see these"
     end
     self:Title(title,index)
-    local cap=isPartner and 2 or 4
-    offset=math.min(offset,math.max(#rows-cap,0))
-    self.teamStatus=self:Text(8,7,360,44,hint,15,self.dim,"CENTER")
-    if #rows==0 then
-        self:Text(18,165,340,100,isPartner and "A private text arrives after a completed battleground with a known score." or key=="cheer" and "Your next killing blow starts the thread." or "Team calls appear here during a battleground.",17,self.dim,"CENTER")
+    offset=math.min(offset,math.max(#rows-(isPartner and 1 or 4),0))
+    local latest=rows[#rows-offset]
+    local previous=rows[#rows-offset-1]
+    local cap=isPartner and (latest and previous and not previous.tip and not latest.tip and 2 or 1) or 4
+    if isPartner and selectedId then
+        portrait(selectedId,101,0,44)
+        self:Text(156,3,188,38,hint,15,self.dim)
+    else
+        self.teamStatus=self:Text(8,7,360,44,hint,15,self.dim,"CENTER")
     end
     local function shift(n)
-        local target=math.min(math.max(0,#rows-cap),math.max(0,offset+n))
+        local target=math.min(math.max(0,#rows-(isPartner and 1 or cap)),math.max(0,offset+n))
         if offset~=target then offset=target self:Refresh() end
     end
-    for i=1,math.min(cap,#rows) do
-        local row=rows[math.max(0,#rows-cap-offset)+i]
-        local y=56+(i-1)*(isPartner and 230 or 115)
-        if isPartner then
-            self:Box(2,y,372,220)
-            portrait(row.id,13,y+11,43)
-            self:Text(66,y+7,296,25,senders[row.id].."   /   "..tones[band(row.k)],16,self.accent)
-            self:Text(66,y+31,296,24,dateAt("%b %d  %H:%M",row.ended).."   "..row.code.."   "..row.k.." K.O.",14,self.dim)
-            scene(row,13,y+63,96)
-            self:Text(120,y+55,238,154,phrase(row),15)
-            browse(self:Button(2,y,372,220,"",function() photo,origin=row,"messages" self:Open("attachment") end,false),shift)
+    if #rows==0 then
+        local caption=isPartner and (partner.enabled and "A private text arrives after a completed battleground with a known score."
+            or "Partner texts are off. Turn them back on in Settings.")
+            or key=="cheer" and "Your next killing blow starts the thread." or "Team calls appear here during a battleground."
+        self:Icon(isPartner and "match" or key=="cheer" and "stats" or "messages",154,119,68)
+        self:Text(20,200,336,100,caption,17,self.dim,"CENTER")
+        if isPartner and partner.enabled then chip(38,332,300,48,"Choose a portrait",function() pickPortrait(selectedId,false) end,"b3215d","ffffff") end
+    elseif isPartner then
+        if latest.tip then guideCard(latest,shift)
         else
-            local x=row.mine and 40 or 2
-            local text=row.line and P.cheers[row.line] or row.text
-            local name=row.mine and "You" or names[row] or (row.line and "Announcer" or "Teammate")
-            self:Box(x,y,332,107,row.mine and "175ca3" or self.card)
-            line(x+12,y+3,198,25,name,14,row.mine and "d0ebff" or self.accent)
-            line(x+207,y+3,113,25,dateAt(row.line and "%b %d  %H:%M" or "%H:%M",row.at),14,row.mine and "d0ebff" or self.dim,"RIGHT")
-            self:Text(x+12,y+27,310,76,text,15,row.mine and "ffffff" or nil)
-            browse(self:Button(x,y,332,107,"",function()
-                -- Long calls can occupy more than a bubble.
-                expanded={text=text,at=row.at,name=name}
-                self:Refresh()
-            end,false),shift)
+            for i=1,cap do postGame(rows[#rows-offset-cap+i],i,cap,shift) end
         end
-    end
+    else balloons(rows,cap,shift) end
+    local blue,card=palette()
     if #rows>cap then
-        if offset<#rows-cap then self:Button(3,524,116,39,"Older",function() shift(cap) end) end
-        self:Text(123,524,128,39,(#rows-offset).." / "..#rows,15,nil,"CENTER")
-        if offset>0 then self:Button(256,524,116,39,"Newer",function() shift(-cap) end) end
+        if offset<#rows-cap then chip(3,524,116,39,"Older",function() shift(cap) end,card,self.accent,15) end
+        self:Text(123,524,128,39,(#rows-offset).." / "..#rows,15,self.dim,"CENTER")
+        if offset>0 then chip(256,524,116,39,"Newer",function() shift(isPartner and -1 or -cap) end,card,self.accent,15) end
     end
     if key=="team" then
         local e
@@ -666,13 +918,14 @@ local function renderThread(self)
             changed(s,user)
             if user then self.draft=s:GetText() end
         end)
-        self.sendKey=self:Button(290,580,81,47,"Send",function() submit(e:GetText()) end)
+        e.fill:SetTexture(art.."Pill.tga")
+        self.sendKey=chip(290,580,81,47,"Send",function() submit(e:GetText()) end,blue,"ffffff")
         self.sendReady,self.sendWhy=nil,nil
         updateSend(self)
     elseif archived then
-        self:Button(6,579,365,46,"Back to conversations",index,self.card,self.accent)
+        chip(6,579,365,46,"Back to conversations",index,card,self.accent)
     else
-        self:Button(6,579,365,46,"Private text settings",function() self:Open("partner") end)
+        chip(6,579,365,46,"Private text settings",function() self:Open("partner") end,card,self.accent)
     end
 end
 F:Register("messages",function(self)

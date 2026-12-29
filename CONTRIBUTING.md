@@ -22,6 +22,9 @@ lua5.1 tests/phone.lua
 lua5.1 tests/dial.lua
 lua5.1 tests/social.lua
 lua5.1 tests/insights.lua
+lua5.1 tests/tablet.lua
+lua5.1 tests/factions.lua
+lua5.1 tests/letters.lua
 lua5.1 tests/inbox.lua
 lua5.1 tests/utilities.lua
 python tests/migrate-profile.py
@@ -56,13 +59,16 @@ node tests/feedback.cjs
 node tests/cheers.cjs
 node tests/romance.cjs
 node tests/partner-albums.cjs
+node tests/standing.cjs
+node tests/tablet.cjs
+node tests/pocket.cjs
 node tests/plays.cjs
 node tests/phones.cjs
 node tests/handsets.cjs
 node tests/quiet.cjs
 ```
 
-The first two tests cover the original map. The eleven phone suites exercise both builds, including iPeel startup and unlock, the migration plan, the 128 name studies, the studio, the two call routes, Match, launchers, Clock, sound feedback, private K.O. texts, end-of-match messages and the partner albums. The final four protect the archived studies. The first test opens a file. The second uses a short-lived loopback server. The builds stay separate under `dist/offline` and `dist/web`. Generated files under `storyboard/dist` stay out of Git. The [workflow](.github/workflows/storyboard.yml) runs both modes before publishing the web output on the default branch.
+The first two tests cover the original map. The fourteen phone suites exercise both builds, including iPeel startup and unlock, the migration plan, the 128 name studies, the studio, the two call routes, Match, launchers, Clock, sound feedback, private K.O. texts, end-of-match messages the partner albums, editable voices, Factions and the tablet. The final four protect the archived studies. The first test opens a file. The second uses a short-lived loopback server. The builds stay separate under `dist/offline` and `dist/web`. Generated files under `storyboard/dist` stay out of Git. The [workflow](.github/workflows/storyboard.yml) runs both modes before publishing the web output on the default branch.
 
 ## Review expectations
 

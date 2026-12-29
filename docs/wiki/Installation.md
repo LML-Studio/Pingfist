@@ -11,7 +11,7 @@ Target **1.60.1.71619 · Interface 16001**. Use an approved beta package or buil
 
 ## Fresh installation
 
-Upgrading an existing iPeel test? Save the private audio, `LocalPhotos.lua` index and `Media/Local` together in a safe location outside WoW. The public kit has 405 files and uses an empty photo index. [Private camera instructions](https://github.com/LML-Studio/iPeel/blob/main/docs/BETA2.md#private-camera-roll).
+Upgrading an existing iPeel test? Save the private audio, `LocalPhotos.lua` index and `Media/Local` together in a safe location outside WoW. The public kit has 442 files and uses an empty photo index. [Private camera instructions](https://github.com/LML-Studio/iPeel/blob/main/docs/BETA3.md#private-camera-roll).
 
 1. With Forever closed, extract the one **iPeel** directory into the Forever client's `Interface/AddOns` folder. Confirm the exact path `Interface/AddOns/iPeel/iPeel.toc`.
 2. Restart Forever to discover the folder and media. Open **Esc → AddOns** and check the branded iPeel entry. Enable it for the intended character.
@@ -20,11 +20,12 @@ Upgrading an existing iPeel test? Save the private audio, `LocalPhotos.lua` inde
 
 ## Build from source
 
-Use Git and Python 3.10 or newer. In a clean checkout, select the reviewed revision before running the builder. Record the full revision, file count and archive digest.
+Use Git and Python 3.10 or newer. In a clean checkout, use the full commit from the [published guide](https://github.com/LML-Studio/iPeel/wiki/Installation) in place of the revision placeholder if you are reading the source copy. Record the full revision, file count and archive digest.
 
 ```sh
 git clone https://github.com/LML-Studio/iPeel.git
 cd iPeel
+git checkout --detach REVIEWED_COMMIT
 git rev-parse HEAD
 python tools/kit.py
 ```

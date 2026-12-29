@@ -24,7 +24,7 @@ function syncTeam(){
  romance.badge();
 }
 function thread(){
- const page=el('page'),last=chat.at(-1),cheer=kudos.latest(),partner=romance.summary();
+ const page=el('page'),last=chat.at(-1),cheer=kudos.latest(),partner=pocket.summary();
  const stamp=ms=>new Date(ms).toLocaleDateString('en-US',{month:'short',day:'numeric'});
  const row=(id,avatar,name,when,body,kind)=>'<button id="'+id+'" class="letter '+kind+'">'+avatar+
   '<span><b>'+esc(name)+'</b><time>'+esc(when)+'</time><small>'+esc(body)+'</small></span>'+symbol('next',16)+'</button>';
@@ -102,15 +102,7 @@ function settings(){
 }
 function report(){
  if(app==='stats')return insights();
- const rep=app==='reputation';
- const [n,w]=scores.reduce(([n,w],[a,b])=>[n+a,w+b],[0,0]);
- const gains=[8150,5320,1400,10440];
- el('page').innerHTML='<section class="pane report"><small>Sample data · '+(team==='A'?'Alliance':'Horde')+'</small>'+
- (rep?'<h2>Road to Exalted</h2><p>Honored · Progress toward Revered</p>':'<h2>'+Math.round(w/n*100)+'% win rate</h2><p>'+n+' played · '+w+' victories · '+(n-w)+' losses</p>')+
- maps.map((name,i)=>{
-  const [played,wins]=scores[i];
-  return '<div class="statline"><b>'+(rep?phFactions[team==='H'?1:0][i]:name)+'</b><div class="track"><i style="width:'+(rep?gains[i]/120:wins/played*100)+'%"></i></div><small>'+(rep?gains[i].toLocaleString('en-US')+' / 12,000 · '+name:wins+' won · '+(played-wins)+' lost · '+Math.round(wins/played*100)+'%')+'</small></div>';
- }).join('')+'<p>'+(rep?'Reputation is independent of PvP rank.':'Draws count as losses. The current match is separate.')+'</p></section>';
+ if(app==='reputation')return standingView();
 }
 function lensView(){
  el('page').innerHTML='<div class="lens"><div id="scene">'+(scenery?'':'<div id="subject"></div>')+'</div><div><button id="change">'+(scenery?'Selfie':'Scenery')+'</button><button id="shoot" aria-label="Take photo"></button><button data-app="photos">Photos</button></div><small>Practice art only · No camera or screen access</small></div>';
@@ -203,9 +195,11 @@ function openApp(key,spot=null,moveFocus=true){
 }
 function back(){
  if(partnerAlbum.close())return;
+ if(el('cancelPartner')){el('cancelPartner').click();return}
  if(el('enlargeShot')?.classList.contains('expanded')){el('enlargeShot').click();return}
  const dial=el('page').querySelector('.dialApp');
  if(dial)return dial.goBack();
+ if(el('page').querySelector('.standing')?.goBack?.())return;
  const step=el('page').querySelector('#returnTeam,.atlasWalk:not([hidden]) .atlasLeave,.atlasList:not([hidden]) ~ .atlasTools .atlasToggle,.social [data-social="back"]');
  if(step)step.click();else openApp('');
 }

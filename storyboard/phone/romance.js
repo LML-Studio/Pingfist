@@ -22,6 +22,10 @@ const romance=(()=>{
   const i=genders.indexOf(gender);
   return {name:senders[race][i],race,gender,cell:races.indexOf(race)*2+i};
  }
+ const profiles=races.flatMap((race,i)=>genders.map((gender,j)=>({name:senders[race][j],race,gender,cell:i*2+j})));
+ function savePreferences(){
+  try{localStorage.setItem(key,JSON.stringify(prefs));temporary=false}catch{temporary=true}
+ }
  function portrait({race,gender,name,cell}){
   const pos=(cell%4)*100/3+'% '+Math.floor(cell/4)*100/3+'%';
   return '<i class="partnerPortrait" data-race="'+race+'" data-gender="'+gender+'" aria-hidden="true" style="--cell:'+pos+'">'+name[0]+'</i>';
@@ -116,7 +120,7 @@ const romance=(()=>{
    'You’re the reason I’m yelling at my phone. {score}!! Come collect twenty kisses. ♥'
   ]
  };
- const history=[],nextLine={};
+ const history=[];
  const historyKey='pingfist.phone.partner.history.v1',limit=20;
  const tierOf=ko=>ko===0?'breakup':ko<5?'unimpressed':ko<=10?'impressed':'swooning';
  let transient=false;
@@ -134,8 +138,7 @@ const romance=(()=>{
     const tier=tierOf(ko),sex=genders.indexOf(gender);
     history.push({race,gender,name:senders[race][sex],cell:races.indexOf(race)*2+sex,field,ko,time,text,tier,
       ...partnerAlbum.restore(row)});
-    const i=lines[tier].findIndex(line=>line.replace('{score}',score(ko))===text);
-    if(i>=0)nextLine[tier]=(i+1)%lines[tier].length;
+
    }
   }catch{transient=true}
  }
@@ -150,11 +153,13 @@ const romance=(()=>{
  const score=n=>n+(n===1?' K.O.':' K.O.s');
  function compose(ko,field){
   const tier=tierOf(ko);
-  const pool=lines[tier];
-  const i=nextLine[tier]??Math.floor(Math.random()*pool.length);
-  nextLine[tier]=(i+1)%pool.length;
+  // Preserve the 20-line rotation across character switches and reloads.
+  const pool=pocket.deck[pocket.voice()].results[tier];
+  const recent=history.filter(r=>r.tier===tier).map(r=>r.text.replace(score(r.ko),'{score}'));
+  const available=pool.filter(line=>!recent.includes(line));
+  const line=available.length?available[Math.floor(Math.random()*available.length)]:recent[0];
   const identity=sender();
-  return {...identity,ko,field,tier,time:Date.now(),text:pool[i].replace('{score}',score(ko)),
+  return {...identity,ko,field,tier,time:Date.now(),text:line.replace('{score}',score(ko)),
    ...partnerAlbum.draw(history,identity.cell,ko)};
  }
  function hide(){
@@ -178,6 +183,7 @@ const romance=(()=>{
  function finish(ko,field){
   if(!prefs.enabled)return;
   restore();
+  pocket.dismiss();
   const m=compose(ko,field);
   history.push(m);
   if(history.length>limit)history.shift();
@@ -208,26 +214,27 @@ const romance=(()=>{
    foot.innerHTML='<span>Clear all partner texts?</span><button id="partnerCancel">Cancel</button><button id="partnerConfirm">Clear</button>';
    el('partnerCancel').onclick=()=>{controls();el('partnerClear').focus({preventScroll:true})};
    el('partnerConfirm').onclick=()=>{
-    history.length=0;start();unread=false;persist();paint();
+    history.length=0;pocket.clear();start();unread=false;persist();paint();
     el('returnTeam').focus({preventScroll:true});
    };
    el('partnerCancel').focus({preventScroll:true});
    return;
   }
-  foot.innerHTML='<span role="status">'+(transient?'Browser storage unavailable':history.length+' / '+limit+' saved on this device')+'</span>'+
-   (history.length?'<button id="partnerClear">Clear history</button>':'');
-  if(history.length)el('partnerClear').onclick=()=>controls(true);
+  foot.innerHTML='<span role="status">'+(transient||pocket.temporary()?'Browser storage unavailable':history.length+' / '+limit+' match results saved')+'</span>'+
+   (history.length||pocket.latest()?'<button id="partnerClear">Clear history</button>':'');
+  if(history.length||pocket.latest())el('partnerClear').onclick=()=>controls(true);
  }
  function paint(){
   const feed=el('partnerThread');
   feed.innerHTML=history.length?history.map(m=>
-   '<article data-ko="'+m.ko+'" data-tier="'+m.tier+'">'+
+   '<article data-time="'+m.time+'" data-ko="'+m.ko+'" data-tier="'+m.tier+'">'+
    '<header>'+portrait(m)+'<div><strong>'+m.name+' <span>♥</span></strong><small>'+m.race+' · '+m.gender+'</small></div></header>'+
    '<div class="partnerScore">'+m.field+' · '+score(m.ko)+' · <time>'+new Date(m.time).toLocaleDateString('en-US',{month:'short',day:'numeric'})+' · '+clock(m.time)+'</time></div>'+
-   '<p>'+esc(m.text)+'</p><button class="partnerSelfie" aria-haspopup="dialog" aria-expanded="false" aria-label="Open photo from '+m.name+'">'+
-   '<span aria-hidden="true">'+symbol('camera',16)+'</span></button></article>'
+   '<button class="partnerSelfie" aria-haspopup="dialog" aria-expanded="false" aria-label="Open photo from '+m.name+'">'+
+   '<span aria-hidden="true">'+symbol('camera',16)+'</span></button><p>'+esc(m.text)+'</p></article>'
   ).join(''):'<div class="partnerEmpty">'+portrait(sender())+'<strong>'+sender().name+'</strong><p>'+
    (prefs.enabled?'Choose End match to get a text about your final K.O. total.':'Turn on partner texts in Settings for your next match.')+'</p></div>';
+  pocket.guide(feed);
   controls();
   feed.querySelectorAll('.partnerSelfie').forEach((button,i)=>{
    partnerAlbum.attach(button,history[i],portrait);
@@ -237,21 +244,22 @@ const romance=(()=>{
  }
  function open(){
   if(mode!=='open')return;
-  kudos.hide();start();unread=false;restore();
+  kudos.hide();start();pocket.dismiss();unread=false;restore();
   if(app!=='messages')openApp('messages',null,false);
-  el('page').innerHTML='<div class="thread"><div class="threadName"><button id="returnTeam">'+symbol('back',16)+' Messages</button>'+esc((history.at(-1)||sender()).name)+' ♥'+
+  el('page').innerHTML='<div class="thread"><div class="threadName"><button id="returnTeam">'+symbol('back',16)+' Messages</button>'+esc(pocket.summary().name)+' ♥'+
    '<button id="partnerSettings" aria-label="Partner settings">'+symbol('settings',20)+'</button></div>'+
    '<div class="simHint">Simulated · Only you can see these texts</div>'+
    '<div id="partnerThread" role="region" aria-label="Partner texts" tabindex="0"></div>'+
    '<div id="partnerFoot" class="partnerFoot"></div></div>';
   el('returnTeam').onclick=()=>{thread();el('openPartner').focus({preventScroll:true})};
-  el('partnerSettings').onclick=()=>{
-   openApp('settings',null,false);
-   el('page').scrollTop=el('partnerPanel').offsetTop-el('page').offsetTop-12;
-   el('partnerEnabled').focus({preventScroll:true});
-  };
+  el('partnerSettings').onclick=showSettings;
   paint();
   el('returnTeam').focus({preventScroll:true});
+ }
+ function showSettings(){
+  openApp('settings',null,false);
+  el('page').scrollTop=el('partnerPanel').offsetTop-el('page').offsetTop-12;
+  el('partnerEnabled').focus({preventScroll:true});
  }
  function settings(){
   const panel=document.createElement('section');
@@ -266,13 +274,15 @@ const romance=(()=>{
    '<p>Auto picks your race and the opposite gender. Change either one for future texts.</p>'+
    `<button id="partnerAlbumPreview">${symbol('photos',20)} Preview album ${symbol('next',16)}</button>`+
    '<small role="status"></small>';
+  pocket.settings(panel);
   const album=panel.querySelector('#partnerAlbumPreview');
   album.onclick=()=>partnerAlbum.preview(album,sender(),portrait);
   function update(){
    const m=sender();
    panel.querySelector('#partnerPreview').innerHTML=portrait(m)+'<div><strong>'+m.name+' <span>♥</span></strong> · '+m.race+' · '+m.gender+
-    '<small>'+(prefs.enabled?'One simulated text after each match':'Partner texts are off')+'</small></div>';
-   panel.querySelector('[role=status]').textContent=temporary?'Partner settings last for this visit only.':'';
+    '<small>'+(prefs.enabled?pocket.voice()+' voice · Private fiction':'Partner texts are off')+'</small></div>';
+   panel.querySelector('#editPortrait').childNodes[1].textContent=prefs.enabled?'Choose a portrait':'Pick a portrait and enable texts';
+   panel.querySelector('[role=status]').textContent=temporary||pocket.temporary()?'Partner settings last for this visit only.':'';
   }
   panel.onchange=e=>{
    const {id,value,checked}=e.target;
@@ -280,7 +290,8 @@ const romance=(()=>{
     prefs.enabled=checked;
     if(!checked)start();
    }else if(choices[id]?.includes(value))prefs[id]=value;
-   try{localStorage.setItem(key,JSON.stringify(prefs));temporary=false}catch{temporary=true}
+   savePreferences();
+   pocket.changes(id);
    update();
   };
   update();return panel;
@@ -290,5 +301,5 @@ const romance=(()=>{
   const entry=history.at(-1)||sender();
   return {...entry,image:portrait(entry)};
  }
- return {start,finish,hide,badge,open,settings,summary};
+ return {start,finish,hide,badge,open,settings,summary,showSettings,sender,prefs,profiles,portrait,savePreferences};
 })();

@@ -1,5 +1,7 @@
 > **Design archive** · This record describes the earlier design or compact alpha. Use the [iPeel beta handoff](../docs/HANDOFF.md) for current behavior.
 
+[Current design and sample screens](../docs/BETA3.md) · Open the phone and try Factions, the full PvP tablet, Match photo selection and partner guides. All sessions here are samples.
+
 # Interactive storyboard
 
 **[Phone studio](https://lml-studio.github.io/iPeel/phone/)** · [Current interactions](../docs/PHONE.md) · [Names](https://lml-studio.github.io/iPeel/phone/#names) · [Design history](../docs/decisions.md)

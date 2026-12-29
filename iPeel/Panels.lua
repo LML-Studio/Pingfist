@@ -275,7 +275,8 @@ function P:QueueUpdate(settingChanged)
     if active or not self.db.queue then self.resumeQueue=nil
     elseif self.invited and visible then self.resumeQueue=true end
     local waitingEnded=self.wasQueued and (not queued or active)
-    local openRequested=not self.wasQueued or settingChanged or self.resumeQueue
+    -- The phone offers a private queue prompt. The full tablet is always opt-in.
+    local openRequested=not (self.Phone and self.Phone.active) and (not self.wasQueued or settingChanged or self.resumeQueue)
     if self.invited or waitingEnded or (settingChanged and (active or not self.db.queue)) then
         if visible then self.lobby:Hide() end
     elseif openRequested and self.db.queue and queued and not active and not visible then

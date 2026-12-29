@@ -1,6 +1,6 @@
 # iPeel field checklist
 
-**0.9.0-beta.2 for WoW Forever 1.60.1.71619** · [Install or upgrade](INSTALL.md) · [Native review #53](https://github.com/LML-Studio/iPeel/issues/53)
+**0.9.0-beta.3 for WoW Forever 1.60.1.71619** · [Install or upgrade](INSTALL.md) · [Native review #53](https://github.com/LML-Studio/iPeel/issues/53)
 
 These are expected results to verify in game. Mark each case **pass**, **fail** or **blocked** in your own notes. Keep Match hidden and start outside a battleground. No chat, invitations or real screenshots are needed for the first minute.
 
@@ -13,6 +13,12 @@ These are expected results to verify in game. Mark each case **pass**, **fail** 
 
 ## Solo checks
 
+- [ ] Wake a fresh phone and follow the fictional greeting. Pick a portrait. Check the separate picture and message tail. Change voice and check an older message keeps its wording. Verify mute survives reload and portrait changes cannot silently re-enable it.
+- [ ] Leave Home idle for three minutes after selecting. Check the Match joke once. Queue outside combat and verify an optional stats tip without a forced report. Interrupt with a real invitation. Use the game controls.
+- [ ] Inspect all five tablet pages, sort by two columns and compare a record with its source game. Try the lock, grip, minimized clock, resuming and returning to the phone. Repeat from a field in Factions. Compare the standings, forecasts and gaps with the ledger.
+- [ ] Compare a tap in **Full** and **Soft**. Confirm silence in **Off**. Take a picture. Check **Photos > Import help**. Use the [closed-game picker](BETA3.md#private-camera-roll) between sessions, then open the imported image.
+
+
 - [ ] **In town.** Tap the padlock on both sizes. Move and resize each independently, lock and reload. Hover the entire notification and test the top strip against the clock. Scroll Settings from wallpaper to the last option. Check the home grip on add-on pages and the back arrow inside apps.
 - [ ] **Address book.** Check native friend and guild sources separately while discovery is hidden. Missing discovery information should name the unavailable capability. Open Messages from a contact. Return without sending and check the draft stays with the right person.
 - [ ] **Before the queue.** If collecting one local check, follow the [one-match procedure](BETA2.md#one-match-in-forever). Keep the phone in phone mode. Never post a character save.
@@ -22,7 +28,7 @@ These are expected results to verify in game. Mark each case **pass**, **fail** 
 - [ ] **Fallback.** Outside a match, run `/ipeel compact`, then `/ipeel test AB`. Verify the practice label and a local call with no chat. Return with `/ipeel phone`. Confirm only one tactical interface is active. Compare call wording, minimap choice, bindings and history before and after logout on a migrated profile.
 - [ ] **Clock.** Check the 5, 10, 15 and 20 minute presets. Pause and resume a custom timer across `/reload`. Record two stopwatch laps. Set a local alarm for the next minute and power off the phone while leaving WoW running. Look for one dismissible alert and at most six sound pulses. Remove the test alarm. Compare Off, Soft and Full with the game sound settings unchanged. Record whether you used the public kit or private local effects.
 - [ ] **Add-ons.** Swipe left on Home or use **Settings > Add-on shortcuts**. Verify a new page after each twelve discoverable shortcuts and keep the same dock. Check a missing shortcut against its original control. With supported versions installed, check DBM and Details! settings, AtlasLoot left click, right click and Shift-click, then Wuber's Ride and Drive tabs. Confirm that no ride starts, original controls still work and unsupported or combat-blocked actions do nothing.
-- [ ] **Camera.** In a safe location, identify your game **Toggle UI** binding first. Cancel one countdown. Try Scenery and, if offered, Selfie while stationary with the camera behind you. Check the file in `_forever_/Screenshots` for a clean frame after zero. Check that the HUD and camera return. Verify HUD hide and camera turn before the count, then a one-second hold after the request. Compare the session log with [local imports](BETA2.md#private-camera-roll) separately. If capture is unavailable, record that limit and use WoW's screenshot key. If the UI stays hidden, use **Toggle UI** and stop camera testing.
+- [ ] **Camera.** In a safe location, identify your game **Toggle UI** binding first. Cancel one countdown. Try Scenery and, if offered, Selfie while stationary with the camera behind you. Check the file in `_forever_/Screenshots` for a clean frame after zero. Check that the HUD and camera return. Verify HUD hide and camera turn before the count, then a one-second hold after the request. Compare the session log with [local imports](BETA3.md#private-camera-roll) separately. If capture is unavailable, record that limit and use WoW's screenshot key. If the UI stays hidden, use **Toggle UI** and stop camera testing.
 
 ## Live battlegrounds
 
@@ -41,6 +47,8 @@ These are expected results to verify in game. Mark each case **pass**, **fail** 
 - [ ] Compare actual queue waits, invitations, personal Regen and Berserking estimates, K.O.s, reputation and end scores with WoW. Leave the queue decision to the player. After leaving the field, open **PvP Stats > Open full PvP report**. Verify one row per completed match, even across reloads and consecutive games on the same map.
 
 ## Private messages and Match
+
+- [ ] With a consenting tester, browse three pictures and expand the bio. Confirm no like, invitation or contact change. Test a directed offer from a friend outside the group. Beta 3 should only exchange the return card after an explicit Like or Share.
 
 - [ ] Compare a killing blow with an assist and a teammate's kill. Expect one simulated cheer per newly credited personal K.O. when enabled. Check bursts and late scores. Five in one life fills the bar. Flames peak at ten. Death resets this life while the match total remains. Dismissing a Home preview must leave the thread intact.
 - [ ] With **Settings > Partner texts** enabled and an available fictional sender, expect one private reaction after exiting a completed field with a confirmed personal total. Check 0, 1, 4, 5, 9, 10 and 11. At ten the photo range changes. At eleven the text changes. An unknown score or early departure must yield no reaction.

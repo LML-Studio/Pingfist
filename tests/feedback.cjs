@@ -51,6 +51,10 @@ async function run(browser,build){
  try{
   await page.goto(url);
   await page.locator('#clock').waitFor();
+  // Observe first-run delivery before measuring a single tap. Its independent
+  // 1 s tick could otherwise be counted against the side key on slower CI.
+  await page.locator('#readTip').waitFor();
+  assert.equal(await count(),0,'An untouched first launch stays silent');
   await page.evaluate(()=>{phoneSounds.init();phoneSounds.ring()});
   assert.equal((await audio()).contexts,0,'Audio is lazy');
   const opening=await expectTap(app('messages'));
