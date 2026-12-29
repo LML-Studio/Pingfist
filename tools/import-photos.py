@@ -102,7 +102,7 @@ def main():
     require(root.name == "_forever_", "Choose the Forever installation.")
     base = GUARDS["directory"](root/"Screenshots")
     game = GUARDS["directory"](GUARDS["directory"](GUARDS["directory"](root/"Interface")/"AddOns")/"iPeel")
-    require(b"## Version: 0.9.0-beta.3" in (game/"iPeel.toc").read_bytes(), "This helper requires beta 3.")
+    require(b"## Version: 0.9.0-beta.4" in (game/"iPeel.toc").read_bytes(), "This helper requires beta 4.")
     require(0 < len(args.files) <= LIMIT and all(PATTERN.fullmatch(f) for f in args.files), "Choose 1 to 20 exact screenshot filenames.")
     selected = [base/name for name in args.files]
     for source in selected:

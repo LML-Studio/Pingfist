@@ -66,7 +66,6 @@ function previewName(i){
  nameIndex=i;nameReviewed=true;
  save();
  if(app||mode!=='open'||isLibrary())change('open');
- el('phoneName').textContent=brands[i][0];
  el('launcher').innerHTML=nameCard(i);
  paintStudioMark();
  paintNamePreview();
@@ -159,7 +158,6 @@ function identityReview(context,guide){
  groupFilter=candidateGroups.findIndex(([,members])=>members.includes(nameIndex));
  if(fresh||!visibleNames().includes(nameIndex))family=-1;
  if(fresh)history.replaceState(null,'','#names');
- el('phoneName').textContent=brands[nameIndex][0];
  el('launcher').innerHTML=nameCard(nameIndex);
  paintStudioMark();
  nameList(guide,false);

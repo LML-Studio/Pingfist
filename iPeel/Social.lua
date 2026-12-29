@@ -162,6 +162,7 @@ local function load()
 end
 function S.Scope(c)
     if same(c,S.scope) then return end
+    if F.RemoveNotes then F:RemoveNotes(function(n) return n.kind=="contacts" or n.kind=="match" end) end
     S.detail=nil
     S.scope,S.saved,S.stars,S.peers,S.pass,S.matches,S.threads,S.blocked,S.pending=c,{},{},{},{},{},{},{},{}
     S.fieldDraft,S.bioDraft,S.fromMessages,S.openThread=nil,nil,nil,nil
@@ -321,8 +322,10 @@ function S.Share(name)
 end
 local function withdraw(name)
     if S.detail and S.detail.name==name then S.detail=nil end
-    if S.threads["match:"..name] then S.inboxDirty=true end
-    S.peers[name],S.threads["match:"..name],S.matches[name],S.stars["match:"..name]=nil,nil,nil,nil
+    if S.threads["match:"..name] then S.inboxDirty=true S.DropThread("match:"..name) end
+    local peer=S.peers[name]
+    if peer and peer.notice then F:DismissNote(peer.notice) end
+    S.peers[name],S.matches[name],S.stars["match:"..name]=nil,nil,nil
     if S.person and S.person.source=="match" and S.person.name==name then
         S.person,S.paint,S.editing=nil,nil,nil
     end
@@ -360,7 +363,7 @@ local function match(p)
         if F.mode=="awake" and F.app=="match" and S.tab=="discover" and not S.person then
             S.person={name=p.name,source="match",mutual=true,session=p.session,online=true,grouped=p.grouped}
         end
-        F:Notify("match","You matched!","Open Match to choose your next step.","match")
+        p.notice=F:Notify("match","You matched!","Open Match to choose your next step.","match")
         S.dirty=true
     end
 end

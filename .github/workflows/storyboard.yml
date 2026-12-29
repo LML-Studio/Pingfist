@@ -27,6 +27,8 @@ jobs:
       - run: lua5.1 tests/tablet.lua
       - run: lua5.1 tests/factions.lua
       - run: lua5.1 tests/letters.lua
+      - run: lua5.1 tests/unread.lua
+      - run: lua5.1 tests/glance.lua
       - run: lua5.1 tests/inbox.lua
       - run: lua5.1 tests/utilities.lua
       - run: python3 tests/migrate-profile.py
@@ -66,6 +68,7 @@ jobs:
       - run: node tests/partner-albums.cjs
       - run: node tests/standing.cjs
       - run: node tests/tablet.cjs
+      - run: node tests/glance.cjs
       - run: node tests/pocket.cjs
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

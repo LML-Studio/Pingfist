@@ -198,7 +198,8 @@ local function clear()
     F.writing=nil
     F.slide=nil
     F.focusRing:Hide()
-    F.homeData,F.flame=nil,nil
+    F.homeData,F.flame,F.desktopBadge,F.arrival=nil,nil,nil,nil
+    if F.compactBadge then F.compactBadge:Hide() F.compactNumber:Hide() end
     for kind,p in pairs(F.pool) do
         for i=1,p.used do
             local obj=p[i]
@@ -232,22 +233,94 @@ function F:Toast(text,fn)
     self.toast:Raise()
     self:Animate()
 end
-function F:Notify(kind,title,text,app,quiet)
+-- Home keeps the arrival order even after a conversation is read. Only
+-- pending entries belong in notes. Neither collection is a saved chat log.
+local cards={}
+function F:Previews()
+    local recent={}
+    for i=math.max(1,#cards-1),#cards do recent[#recent+1]=cards[i] end
+    return recent
+end
+function F:Unread(kind,contains)
+    local count=0
+    for _,n in ipairs(self.notes) do
+        if n.unread and n.app=="messages" and (not kind or n.kind==kind)
+            and (not contains or contains(n.row)) then count=count+1 end
+    end
+    return count
+end
+local function readNote(n)
+    n.unread=false
+    if n.guide then n.guide.unread=false end
+end
+function F:MarkRead(test)
+    local changed=false
+    for i=#self.notes,1,-1 do
+        if test(self.notes[i]) then
+            readNote(table.remove(self.notes,i))
+            changed=true
+        end
+    end
+    if changed then self:UpdateHome(true) end
+end
+function F:RemoveNotes(test,suspend)
+    local removed={}
+    for i=#cards,1,-1 do
+        local n=cards[i]
+        if test(n) then
+            table.remove(cards,i)
+            removed[n]=true
+            if not suspend then
+                readNote(n)
+                if n.guide then n.guide.dismissed=true end
+            end
+            if n.open and self.toast.fn==n.open then
+                self.toast:Hide()
+                self.toast.fn,self.toast.arm=nil,nil
+            end
+        end
+    end
+    if not next(removed) then return end
+    for i=#self.notes,1,-1 do
+        if removed[self.notes[i]] then table.remove(self.notes,i) end
+    end
+    self:UpdateHome(true)
+end
+function F:DismissNote(note)
+    self:RemoveNotes(function(n) return n==note end)
+end
+function F:Notify(kind,title,text,app,quiet,row,restore)
     if not self.active then return end
-    local notes=self.notes
-    if #notes>=30 then table.remove(notes,1) end
-    local n={kind=kind,title=title,text=text,app=app or "messages",stamp=date("%H:%M")}
-    table.insert(notes,n)
-    if not quiet and self.mode~="off" then self:Sound("recv") end
-    if self.mode=="off" then return end
-    if self.app=="home" then self:UpdateHome(true)
-    else self:Toast(title.."   "..text,function() self:Follow(n) end) end
+    if restore then
+        for _,n in ipairs(cards) do if n.row==row then return n end end
+    end
+    if #cards>=30 then self:DismissNote(cards[1]) end
+    local n={kind=kind,title=title,text=text,app=app or "messages",row=row,
+        guide=row and row.tip and row or nil,unread=not restore or row.unread==true,
+        stamp=restore and date("%H:%M",row.ended) or date("%H:%M")}
+    if n.guide then n.guide.unread=n.unread end
+    cards[#cards+1]=n
+    if n.unread then self.notes[#self.notes+1]=n end
+    self:UpdateHome(true)
+    if restore or self.mode=="off" then return n end
+    if self.Signal then self:Signal(n) end
+    if not quiet then self:Sound("recv") end
+    if self.app~="home" then
+        n.open=function() self:Follow(n) end
+        self:Toast(title.."   "..text,n.open)
+    end
+    return n
 end
 function F:Follow(n)
-    for i,item in ipairs(self.notes) do
+    if not self.active or not n then return end
+    for _,item in ipairs(cards) do
         if item==n then
-            table.remove(self.notes,i)
-            if n.app=="messages" then self:Thread(n.kind,nil,n.guide) else self:Open(n.app) end
+            if n.kind=="contacts" then self:OpenWhisper(n.row)
+            elseif n.app=="messages" then self:Thread(n.kind,nil,n.row)
+            else
+                self:Open(n.app)
+                if self.app==n.app then self:MarkRead(function(other) return other==n end) end
+            end
             return
         end
     end
@@ -436,6 +509,12 @@ local function initControls(r)
     F.toast:Hide()
     F.toast:SetFrameLevel(r:GetFrameLevel()+28)
     F.status=P.label(r,"",78,23,97,28,14,"ffffff")
+    F.statusTime=P.label(r,date("%H:%M"),184,22,78,30,18,"ffffff")
+    F.compactBadge=P.art(r,"Phone\\Dot",295,24,25,25,"OVERLAY")
+    F.compactBadge:SetVertexColor(rgb("ed163d"))
+    F.compactNumber=P.label(r,"",295,23,25,26,15,"ffffff")
+    F.compactBadge:Hide()
+    F.compactNumber:Hide()
     local name=F:Read(GetRealmName) or ""
     local region=({[1]="NA",[2]="KR",[3]="EU",[4]="TW",[5]="CN"})[F:Read(GetCurrentRegion)]
     local rule=name:upper():match("RP.?PVP") and "RP PvP" or name:upper():match("PVP") and "PvP" or name:upper():match("PVE") and "PvE"
@@ -597,7 +676,8 @@ local function animate(r)
     if F.powerStart and now-F.powerStart>=3 then F.power.arm=nil F:Off() return end
     if F.toast:IsShown() and now>=F.toast.ends then F.toast:Hide() end
     if F.homeData and F.flame and not P.db.reduce and not F.cover:IsShown() and F.mode=="awake" then F:AnimateHeat(now) end
-    if not (F.fade or F.powerStart or F.toast:IsShown() or F.flame and not P.db.reduce and F.mode=="awake" and not F.cover:IsShown()) then r:SetScript("OnUpdate",nil) end
+    if F.arrival then F:AnimateSignal(now) end
+    if not (F.arrival or F.fade or F.powerStart or F.toast:IsShown() or F.flame and not P.db.reduce and F.mode=="awake" and not F.cover:IsShown()) then r:SetScript("OnUpdate",nil) end
 end
 function F:Animate() self.root:SetScript("OnUpdate",animate) end
 function F:Start()

@@ -1,6 +1,6 @@
 local _, P = ...
 P.media = "Interface\\AddOns\\iPeel\\Media\\"
-P.version = "0.9.0-beta.3"
+P.version = "0.9.0-beta.4"
 P.mapNames = { AB="Arathi Basin", WSG="Warsong Gulch", DS="Darkspear Islands", AV="Alterac Valley" }
 P.order = { "WSG", "AB", "DS", "AV" }
 P.ink = { paper="fff5df", dark="160925", gold="ffdf28", ice="5ee6ff", rose="ff7cbb", mint="88ffd7", dim="d1bcdf" }

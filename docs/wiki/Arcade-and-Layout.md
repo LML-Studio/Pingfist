@@ -4,7 +4,7 @@
 
 Tap the padlock beside the region or type `/ipeel unlock`. Drag the status strip and resize with the mouse wheel. Awake and docked geometry are saved separately. Swipe sideways through groups of 12 add-on shortcuts. The dock stays on Home pages and hides in apps. Use `/ipeel lock` before calling. Tap the power key to dock or wake it. Hold power for three seconds to turn it off. The Heal and Dispel side keys remain available while docked when live calls are allowed. Use `/ipeel reset` for position recovery.
 
-The home screen keeps the two most recent alerts above the match total. A dismissed preview leaves the conversation intact. The heat bar fills at five personal K.O.s this life. Flames grow through ten. Death clears this streak while the match tally remains. [Personal timers](Battlegrounds.md) depend on observed pickup gains.
+The status strip shows the time. A red number on Messages counts unread texts. On the short phone look beside the clock. Open a card to read it. Its colored edge and unread dot disappear. The two most recent alerts stay above the match total until dismissed or replaced. [See the folded phone](../media/native/docked.png). A dismissed preview leaves the conversation intact. The heat bar fills at five personal K.O.s this life. Flames grow through ten. Death clears this streak while the match tally remains. [Personal timers](Battlegrounds.md) depend on observed pickup gains.
 
 ## Private messages
 

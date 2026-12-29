@@ -4,13 +4,21 @@
 
 Somewhere on Tel'Abim, a gnome figured out how to make a banana ring. Now your healer has a phone.
 
-**[Try the browser prototype](https://lml-studio.github.io/iPeel/phone/)** · [Build and install the free beta](docs/INSTALL.md) · [Pocket guide](https://github.com/LML-Studio/iPeel/wiki) · [What's new](docs/BETA3.md)
+**[Try the browser prototype](https://lml-studio.github.io/iPeel/phone/)** · [Build and install the free beta](docs/INSTALL.md) · [Pocket guide](https://github.com/LML-Studio/iPeel/wiki) · [What's new](docs/BETA4.md)
 
-**Test build 0.9.0-beta.3** for Forever 1.60.1.71619. [In-game testing is open](https://github.com/LML-Studio/iPeel/issues/53). Start with [a five-second timer](docs/PLAYTEST.md#first-minute). No team chat required.
+**Test build 0.9.0-beta.4** for Forever 1.60.1.71619. [In-game testing is open](https://github.com/LML-Studio/iPeel/issues/53). Start with [a five-second timer](docs/PLAYTEST.md#first-minute). No team chat required.
 
 Open `/ipeel` in **World of Warcraft Forever**. Call for help, find a teammate, compare your last few battlegrounds or set a five-minute timer for the pasta. The phone fits in a corner. The pasta is still your responsibility.
 
 *The gallery shows offline renders of the Lua interface with fictional test data. Click any screen to enlarge it.*
+
+## One unread message. Zero plausible deniability.
+
+<a href="docs/media/native/home.png"><img src="docs/media/native/home.png" width="248" alt="An unread private introduction with a portrait"></a>
+<a href="docs/media/native/read.png"><img src="docs/media/native/read.png" width="248" alt="The same introduction after reading"></a>
+<a href="docs/media/native/docked.png"><img src="docs/media/native/docked.png" width="248" alt="The red number next to the clock on the folded phone"></a>
+
+A tiny red number follows you from the app icon to the folded phone. Open the text and it stays on Home, ready for another look. Swipe it away when you need the space. [See what the phone remembers](docs/BETA4.md#what-the-phone-remembers).
 
 ## We hired a data analyst. She's in your texts.
 
@@ -44,7 +52,7 @@ The **last required tap can send a real message**. Try it [in the browser](https
 
 ## The only phone that gets hotter when you win a fight
 
-<a href="docs/media/native/heat.png"><img src="docs/media/native/heat.png" width="248" alt="Ten finishing blows and two private cheers"></a>
+<a href="docs/media/native/heat.png"><img src="docs/media/native/heat.png" width="248" alt="Fourteen total finishing blows, ten this life and one unread call"></a>
 <a href="docs/media/native/trends.png"><img src="docs/media/native/trends.png" width="248" alt="Review a single match in the results timeline"></a>
 <a href="docs/media/native/rank.png"><img src="docs/media/native/rank.png" width="248" alt="How many games until the next rank, using measured gains"></a>
 

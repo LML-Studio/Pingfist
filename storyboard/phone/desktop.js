@@ -112,7 +112,7 @@ function flameLayer(level){
   }
   return '<path d="'+d+'Z" fill="'+color+'"/>';
  };
- const h=6+level*2.18;
+ const h=10+level*1.84;
  return '<svg class="flames" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 320 32">'+
   ribbon(27,h,4,'#ff431e')+ribbon(36,h*.78,1,'#ff9622')+ribbon(40,h*.47,6,'#ffeb91')+'</svg>';
 }

@@ -55,15 +55,40 @@ let teamDraft='',app='',mode='open',chat=[],nextId=0,shots=[],scenery=false,obje
 let total=9,streak=5,deadlines={},ended=false;
 const scores=[[86,48],[55,33],[36,22],[48,25]];
 const tier=()=>[10,5,3,0].find(v=>streak>=v);
-const phase=()=>({0:streak?'Warming up':'Cold',3:'On a roll',5:streak>=8?'Blazing':'On fire',10:'Inferno'})[tier()];
+const phase=()=>ended?'Final':({0:streak?'Spark':'Ready',3:'Heating up',5:'On fire',10:'Unstoppable'})[tier()];
 function field(){
  const owners=['HHHHHNAAAAAHHHAAA','ACAHA','HAACH','AAANAACCNHHHNAHHHAHAH'][map].split('');
  if(map===2)owners[4]=hasFlag?team:'N';
  return {map,team,hasFlag,owners,names:full[map],short:sites[map]};
 }
-function receive(from,text){
- chat.push({from,text,id:++nextId,time:Date.now(),seen:false});
- if(chat.length>20)chat.shift();
+// One session feed orders all three conversations. Dismissal never deletes history.
+let notices=[];
+function addNotice(kind,entry,read=false,restored=false){
+ const note={id:++nextId,kind,entry,read,fresh:!read&&!restored};
+ notices.push(note);
+ if(notices.length>30){
+  const expired=notices.shift();
+  if(expired.entry.kind)pocket.saveGuide(expired,true);
+ }
+}
+function readNotices(kind,entry){
+ let changed=false;
+ for(const n of notices)if(n.kind===kind&&(!entry||n.entry===entry)&&!n.read&&!n.dismissed){
+  n.read=true;
+  changed=true;
+  if(n.entry.kind)pocket.saveGuide(n);
+ }
+ if(changed)notifications();
+}
+function receive(from,text,sampleAge=0){
+ const entry={from,text,time:Date.now()-sampleAge};
+ chat.push(entry);
+ if(chat.length>20){
+  const expired=chat.shift();
+  notices=notices.filter(n=>n.entry!==expired);
+ }
+ const feed=el('feed');
+ if(from!=='You')addNotice('team',entry,!sampleAge&&!!el('reply')&&feed.scrollHeight-feed.scrollTop-feed.clientHeight<=24);
 }
 const reports=[
  ['EFC at north tunnel!','Heading to midfield.'],
@@ -80,8 +105,9 @@ function reset(fresh=true){
  ended=false;romance.start();
  kudos.start(map);teamDraft='';
  chat=[];
- receive('Kael',reports[map][1]);chat[0].time-=94000;
- receive('Vesper',reports[map][0]);chat[1].time-=17000;
+ notices=notices.filter(n=>n.kind==='partner');
+ receive('Kael',reports[map][1],94000);
+ receive('Vesper',reports[map][0],17000);
  total=fresh?0:9;streak=fresh?0:5;hasFlag=false;
  deadlines=fresh?{}:{regen:Date.now()+30000,berserk:Date.now()+120000};
 }
@@ -93,6 +119,7 @@ function send(key,place,count){
  const t=wording[key].replaceAll('{place}',full[map][place]||'').replaceAll('{count}',String(count));
  receive('You',t);
  if(app==='call'||app==='map')openApp('');
- else {updateHome();if(app==='messages')paintThread();if(app||mode==='dock'||isLibrary())toast(t)}
+ else {updateHome();if(app==='messages')paintThread()}
+ if(mode!=='off')toast(t);
 }
 reset(false);

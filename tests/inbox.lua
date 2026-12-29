@@ -189,17 +189,17 @@ assert(#F.db.inbox.cheers==0 and #F.db.partner.history==3)
 assert(#ui.sends==0)
 -- Exercise the full app route with a real pooled editor and the native
 -- Contacts provider, including the delayed availability of realm data.
-local whispers,ignored={},false
+local whispers,ignored,restricted={},false,false
 function UnitFullName() return "Hero","Training" end
 function GetNormalizedRealmName() return "Training" end
 function GetCurrentRegion() return 1 end
 C_FriendList={
     IsIgnored=function() return ignored end,
-    GetNumFriends=function() return 1 end,
-    GetFriendInfoByIndex=function() return {name="Lena Vale",connected=true} end,
+    GetNumFriends=function() return 2 end,
+    GetFriendInfoByIndex=function(i) return {name=i==1 and "Lena Vale" or "Tess River",connected=true} end,
 }
 C_ChatInfo={
-    InChatMessagingLockdown=function() return false end,
+    InChatMessagingLockdown=function() return restricted end,
     SendChatMessage=function(text,channel,_,player)
         assert(channel=="WHISPER" and player=="Lena Vale")
         whispers[#whispers+1]=text
@@ -215,21 +215,69 @@ local edit=F.social.editing
 edit:SetText("See you at the gate")
 edit:run("OnTextChanged",true)
 fire("CHAT_MSG_WHISPER","Meet at five?","Lena Vale-Training")
-assert(edit:GetText()=="See you at the gate")
+assert(edit:GetText()=="See you at the gate" and F:Unread("contacts")==0)
 F:Home()
+fire("CHAT_MSG_WHISPER","No thread yet","Tess River-Training")
+fire("CHAT_MSG_WHISPER","Wrong realm","Lena Vale-Other")
+assert(F:Unread("contacts")==0)
 list()
 tap("New message in Contacts")
 assert(not F.social.person and key("Lena Vale") and not key("Send"))
+tap("Tess River")
+F:Home()
+fire("CHAT_MSG_WHISPER","I am here","Tess River-Training")
+fire("CHAT_MSG_WHISPER","Ready?","Lena Vale-Training")
+assert(F:Unread("contacts")==2)
+local cards=F:Previews()
+assert(#cards==2 and cards[1].title=="New whisper" and not next(cards[1].row))
+assert(cards[2].text=="Check your open conversations." and not next(cards[2].row))
+restricted=true
+F:Follow(cards[1])
+assert(F.app=="home" and F:Unread("contacts")==2)
+restricted=false
+F:Follow(cards[1])
+assert(F.app=="contacts" and F.social.person.name=="Tess River" and find("I am here"))
+assert(F:Unread("contacts")==1 and not cards[1].unread and cards[2].unread)
+tap("Clear chat")
+F:Home()
+F:Follow(cards[1])
+local remaining=F:Previews()
+assert(F.app=="home" and remaining[#remaining]==cards[2] and remaining[1]~=cards[1])
 list()
-assert(find("Meet at five?") and find("Lena Vale"))
+assert(find("Ready?") and find("Lena Vale") and find("1"))
 tap("Lena Vale")
+assert(F:Unread("contacts")==0 and not cards[2].unread and find("Meet at five?"))
 assert(F.app=="contacts" and key("Back to messages") and F.social.editing:GetText()=="See you at the gate")
 tap("Send")
 assert(#whispers==1 and whispers[1]=="See you at the gate")
+for i=1,4 do fire("CHAT_MSG_WHISPER","Line "..i,"Lena Vale-Training") end
+assert(find("Line 4") and F:Unread("contacts")==0)
+F:Home()
+F:Follow(cards[2])
+assert(find("Ready?") and not find("Line 4"))
+tap("Latest")
+assert(find("Line 4"))
 tap("Back to messages")
 assert(F.app=="messages" and not F.thread and find("Lena Vale"))
+assert(F:Unread("contacts")==0)
+fire("CHAT_MSG_WHISPER","Later","Lena Vale-Training")
+assert(F:Unread("contacts")==1)
 ignored=true
 fire("IGNORELIST_UPDATE")
+assert(F:Unread("contacts")==0)
+for _,preview in ipairs(F:Previews()) do assert(preview.kind~="contacts") end
+F:Follow(cards[2])
+assert(F.app=="messages" and not F.thread)
 assert(not find("Lena Vale") and #F.db.inbox.battles==0 and #F.db.social.remembered==0)
+local function private(t)
+    for k,v in pairs(t) do
+        assert(k~="whisper" and k~="threads" and k~="draft")
+        if type(v)=="table" then private(v)
+        elseif type(v)=="string" then
+            assert(v~="Lena Vale" and v~="Tess River" and v~="See you at the gate" and v~="Meet at five?")
+        end
+    end
+end
+private(F.db)
 assert(#whispers==1 and #ui.sends==0)
 print("PASS Messages list, date and team isolation, session contacts, retention, privacy, gestures and legacy attachments")

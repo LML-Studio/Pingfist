@@ -21,7 +21,7 @@ function syncTeam(){
  reply.firstChild.placeholder=ended?'Match over':'Message your team';
  reply.lastChild.disabled=ended;
  el('teamLabel').textContent=maps[map]+(ended?' · Final':' · Team');
- romance.badge();
+ messageBadges();
 }
 function thread(){
  const page=el('page'),last=chat.at(-1),cheer=kudos.latest(),partner=pocket.summary();
@@ -45,7 +45,7 @@ function thread(){
  el('openTeam').onclick=()=>openTeam();
  direct.forEach(p=>el('contact-'+p.id).onclick=()=>openApp('contacts',p.id));
  past.forEach((m,i)=>el('past'+i).onclick=()=>openTeam(m,i));
- romance.badge();
+ messageBadges();
  page.scrollTop=old;
  if(focus&&el(focus))el(focus).focus({preventScroll:true});
 }
@@ -63,6 +63,11 @@ function openTeam(record,index){
   feed.focus({preventScroll:true});
   return;
  }
+ readNotices('team');
+ const feed=el('feed');
+ feed.onscroll=()=>{
+  if(feed.isConnected&&feed.scrollHeight-feed.scrollTop-feed.clientHeight<=24)readNotices('team');
+ };
  const draft=el('reply').firstChild;
  draft.value=teamDraft;
  draft.oninput=()=>{teamDraft=draft.value};

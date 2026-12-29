@@ -53,18 +53,26 @@
 #page .insights .pvMaps button small{grid-row:2}
 #peelTablet{
  --surface:#142742;--raised:#213f60;--dim:#bccee5;--edge:#6e92bf4a;
- color:#f7f9ff;width:min(1094px,98vw);max-width:98vw;max-height:97dvh;overflow:auto;
+ color:#f7f9ff;width:min(1256px,100vw);height:min(928px,100dvh);max-width:100vw;max-height:100dvh;
+ padding:0;border:none;overflow:hidden;background:none;font:500 15px/1.35 'Segoe UI',system-ui,sans-serif;font-variant-numeric:tabular-nums
+}
+/* Desktop proportions match the Lua textures. Only the glass scrolls. */
+.ptLead,.ptCase,.ptBuds,.ptScreen{position:absolute}
+.ptLead,.ptBuds{pointer-events:none}
+.ptLead{inset:auto auto 0 0;width:40.76%;height:70.47%;background:url(../art/tablet-lead.svg) center/100% 100%}
+.ptCase{left:6.85%;top:3.45%;width:91.88%;height:93.97%;background:url(../art/tablet-shell.svg) center/100% 100%}
+.ptBuds{left:65.29%;top:0;width:23.09%;height:7.65%;background:url(../art/tablet-buds.svg) center/100% 100%}
+.ptScreen{
+ inset:4.36% 3.38% 6.19%;overflow:auto;border-radius:2.2% / 2.9%;padding:12px 16px 8px;
  background:radial-gradient(ellipse at left top,#234475 0%,transparent 43%),
    radial-gradient(ellipse at right bottom,#15567a8c 0%,transparent 38%),#0a172e;
- border:9px solid #060c19;border-radius:42px;box-shadow:0 0 0 2px #987749,0 0 0 4px #ffdc90,0 40px 100px #000b;
- padding:19px 16px 12px;font:500 15px/1.35 'Segoe UI',system-ui,sans-serif;font-variant-numeric:tabular-nums;
  scrollbar-width:thin;overscroll-behavior:contain;scrollbar-color:#456189 transparent
 }
 #peelTablet::backdrop{background:#020816cb;backdrop-filter:blur(12px)}
 #peelTablet header,#peelTablet footer,#peelTablet nav,.ptHead,.ptHead>div,.ptSegments,.ptHero,.ptBottom,.ptReadout{
  display:flex;align-items:center;justify-content:space-between;gap:10px
 }
-#peelTablet header{padding:0 8px 16px}
+#peelTablet header{padding:0 8px 11px}
 #peelTablet header>svg{width:78px;height:78px;color:var(--peel)}
 #peelTablet header h2{font-size:34px;letter-spacing:-1px;line-height:1;margin:7px 0}
 #peelTablet header>div:first-of-type{margin-right:auto}
@@ -79,12 +87,17 @@
 }
 #peelTablet button:hover{filter:brightness(1.18)}
 #peelTablet button:active{filter:brightness(.86)}
+#peelTablet button[data-pt=home]{
+ position:absolute;top:96.32%;left:50%;transform:translate(-50%,-50%);width:46px;height:5%;
+ min-height:0;border-radius:50%;padding:3px;background:url(../art/tablet-home.svg) center/contain no-repeat content-box;box-shadow:none
+}
+#peelTablet button[data-pt=home]:hover{filter:brightness(1.24) drop-shadow(0 0 3px #ffdb7988)}
+#peelTablet button[data-pt=home]:active{filter:brightness(.8)}
 #peelTablet button[aria-pressed=true]:not(.ptRankRow,.ptObjective,[data-pt=rep],[data-pt=point],.ptList button),
 #peelTablet footer button,#peelTablet .ptBottom button{color:var(--ptInk);background:linear-gradient(130deg,#ffe689,#ffcf61);box-shadow:none}
-#peelTablet nav{margin:0 0 16px}
+#peelTablet nav{margin:0 0 10px}
 #peelTablet nav button{display:flex;align-items:center;justify-content:center;flex:1;gap:13px;min-height:48px;color:var(--dim);font-size:17px;box-shadow:none}
-#peelTablet footer{margin:12px 22px 0;border-top:1px solid var(--edge);padding-top:10px}
-#peelTablet footer:after{content:"";height:4px;width:150px;border-radius:3px;background:#a9d8f777;position:absolute;left:calc(50% - 75px);transform:translateY(25px)}
+#peelTablet footer{margin:6px 22px 0;border-top:1px solid var(--edge);padding-top:6px}
 #peelTablet header .ptHero{width:47%;margin-right:6px}
 #peelTablet header button{width:45px;height:45px;padding:3px}
 .ptHero{padding:13px 24px;border-radius:19px;background:var(--ptSky);min-height:86px}
@@ -94,7 +107,7 @@
 #peelTablet header .ptHero>span>b{font-size:23px}
 .ptHero .ptKpi{flex:1;max-width:205px;gap:12px}
 .ptOverview{display:grid;grid-template-columns:1fr 1.065fr;gap:14px}
-#peelTablet section{background:linear-gradient(145deg,#183153,#11243f 67%);border-radius:26px;border:1px solid var(--edge);padding:15px 17px;min-width:0}
+#peelTablet section{background:linear-gradient(145deg,#183153,#11243f 67%);border-radius:26px;border:1px solid var(--edge);padding:13px 17px;min-width:0}
 #peelTablet section+section:not(.ptOverview section,.ptRep section),#peelTablet section.ptBottom{margin-top:13px}
 .ptHead{min-height:34px}
 .ptHead h3{font-size:18px;font-weight:700;text-transform:uppercase;border-left:4px solid var(--peel);line-height:1.05;padding-left:10px;margin:0}
@@ -169,7 +182,7 @@
 .ptRecords .pvPhoto{height:113px;width:100%;border-bottom:3px solid var(--peel)}
 .ptRecords button>b{width:100%;background:#0b1c30;padding:6px 0;font-size:17px;margin-bottom:7px}
 .ptRecords strong{font-size:39px}
-.ptRecords span:not(.pvPhoto){width:90%;display:flex;justify-content:space-between;border-top:1px solid #92b6d939;padding:8px 0;color:var(--dim)}
+.ptRecords span:not(.pvPhoto){width:90%;display:flex;justify-content:space-between;border-top:1px solid #92b6d939;padding:7px 0;color:var(--dim)}
 .ptRecords small+span{margin-top:10px}
 .ptRep{display:grid;grid-template-columns:36% 1fr;gap:14px}
 #peelTablet .ptRep section:first-child button{margin-top:13px;height:93px;padding:6px 12px 6px 6px}
@@ -199,8 +212,21 @@
  @keyframes ptWake{from{opacity:.25;transform:scale(.96)}}
  @keyframes ptDraw{from{transform:scaleX(.85)}}
 }
+@media(min-width:1080px) and (min-height:690px){
+ #peelTablet{width:min(1256px,100vw,135.35dvh);height:min(928px,100dvh,73.89vw)}
+ .ptScreen{zoom:clamp(.73,min(calc(100dvh / 940px),calc(100vw / 1272px)),1)}
+ #peelTablet .ptRankRow{padding-block:8px;min-height:49px}
+}
+/* On handhelds, reclaim space from the cable and use an unstretched key. */
+@media(max-width:1079px),(max-height:689px){
+ .ptLead,.ptBuds{display:none}
+ .ptCase{inset:7px;width:auto;height:auto;border-radius:34px;background:linear-gradient(125deg,#fff1c5,#bf8145,#ffe9ae,#a87944);padding:3px}
+ .ptCase:before{content:"";position:absolute;inset:3px;background:#080d17;border-radius:31px}
+ .ptScreen{inset:11px 9px 47px;border-radius:24px}
+ #peelTablet button[data-pt=home]{top:auto;bottom:2px;width:44px;height:44px;transform:translateX(-50%)}
+}
 @media(max-width:970px){
- #peelTablet{padding:13px 12px;width:96vw;border-radius:29px}
+ .ptScreen{padding:13px 12px}
  #peelTablet header .ptHero{width:auto;flex:1}
  #peelTablet header>svg{width:54px}
  #peelTablet header h2{font-size:26px}
@@ -214,8 +240,8 @@
  #peelTablet .ptRep section:first-child button{height:72px;margin-top:8px}
 }
 @media(max-width:735px){
- #peelTablet{border-width:5px;font-size:14px}
- #peelTablet header .ptHero,#peelTablet footer:after,#peelTablet nav button svg{display:none}
+ #peelTablet{font-size:14px}
+ #peelTablet header .ptHero,#peelTablet nav button svg{display:none}
  #peelTablet header{padding-bottom:4px}
  #peelTablet nav{flex-wrap:wrap;gap:4px;margin-bottom:8px}
  #peelTablet nav button{flex:1 1 auto;min-height:34px;padding-inline:7px;border-radius:9px}

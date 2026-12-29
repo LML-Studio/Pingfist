@@ -106,7 +106,8 @@ async function check(browser,build){
   await click('#reset');
   await click('[data-demo=call]');await click('[data-action=INC]');await click('[data-location="2"]');await click('[data-count="3"]');
   await click('[data-demo=map]');await click('.atlasPin[data-spot="2"]');await click('[data-action=INC]');await click('[data-count="3"]');
-  assert.deepEqual(await find('#alerts .msg').allTextContents(),Array(2).fill('INC Blacksmith ×3!'));
+  await click('#dock [data-app=messages]');await click('#openTeam');
+  assert.deepEqual(await find('#feed .out span').allTextContents(),Array(2).fill('INC Blacksmith ×3!'));
   assert.deepEqual(errors,[]);
   console.log('PASS '+build+' · iPeel, '+tests+' previews, 33 checks listed, 48 native site labels and 12 template shapes');
  }finally{await page.close()}

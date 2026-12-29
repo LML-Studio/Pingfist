@@ -99,16 +99,23 @@ const kudos=(()=>{
   phoneSounds.notify();
   timer=setTimeout(display,pending.length?1250:3200);
  }
- function gain(ko){
+ function gain(ko,quiet=false){
   lastFrom=draw(names,pool,lastFrom)||'Team';
   const choice=pocket.cheers(phrases);
   if(deck!==choice){lines=[];deck=choice}
   lastLine=draw(lines,deck,lastLine);
   const m={from:lastFrom,line:lastLine,time:Date.now(),ko};
-  history.push(m);if(history.length>20)history.shift();
+  history.push(m);
+  if(history.length>20){
+   const expired=history.shift();
+   notices=notices.filter(n=>n.entry!==expired);
+  }
+  addNotice('cheer',m,!!el('koThread'));
   if(el('koThread'))paint();
   if(el('openCheers'))thread();
-  if(mode==='off')return;
+  if(mode==='off'||quiet)return;
+  // On Home the card itself is the delivery. Never cover it with a second banner.
+  if((!app&&!isLibrary())||el('koThread')){phoneSounds.notify();return}
   pending.push(m);
   if(!timer)display();
   else if(pending.length===1){clearTimeout(timer);timer=setTimeout(display,680)}
@@ -121,6 +128,7 @@ const kudos=(()=>{
  }
  function open(){
   hide();
+  readNotices('cheer');
   el('page').innerHTML='<div class="thread"><div class="threadName"><button id="returnTeam">'+symbol('back',16)+' Messages</button> Announcer</div><div class="simHint">Simulated teammates · Only you see these</div><div id="koThread" role="log" tabindex="0"></div></div>';
   el('returnTeam').onclick=()=>{thread();el('openCheers').focus({preventScroll:true})};
   paint();el('returnTeam').focus({preventScroll:true});

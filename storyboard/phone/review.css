@@ -22,7 +22,7 @@
 #library .launcherPage .launcherGrid{padding-top:34px;grid-auto-rows:110px;row-gap:26px}
 #library .lxName{font-size:14px;line-height:17px;letter-spacing:-.3px}
 #library .lxIcon{width:63px;height:63px;border-radius:17px}
-#alerts .alert:has(button:hover),#empty:hover{background-color:#ffffff4d}
+#alerts .alert:has(button:hover),#empty:hover{filter:brightness(1.16)}
 #inbox{padding:10px 14px 20px}
 #inbox h2,.insights h2{font-weight:730;font-size:30px;letter-spacing:-1px;margin:5px 2px 16px}
 #inbox h3{font-size:18px;margin:24px 5px 10px}
@@ -42,7 +42,9 @@
 #inbox .letter small{grid-column:1/-1;color:var(--muted);line-height:1.25;font-size:15px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 #inbox .letter>svg{color:var(--muted)}
 #inbox .romantic b{color:var(--heart)}
-#inbox .romantic.unread:after{top:12px;right:9px}
+#inbox .letter.unread{position:relative}
+#inbox .letter.unread:after{content:attr(data-unread);position:absolute;top:7px;left:45px;min-width:20px;height:20px;padding-inline:3px;
+ display:grid;place-items:center;border-radius:12px;background:#dd1834;color:white;font-size:12px;font-weight:720;box-shadow:0 0 0 2px var(--panel)}
 #page .threadName{padding-inline:16px}
 #page #returnTeam{display:flex;align-items:center;gap:1px}
 #page .options h3{display:flex;align-items:center;gap:10px;margin:21px 0 9px;font-size:17px}

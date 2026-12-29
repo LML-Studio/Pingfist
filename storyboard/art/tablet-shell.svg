@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1154 872" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="side" x2="0" y2="1">
+   <stop stop-color="#fff5da"/><stop offset=".025" stop-color="#ecc073"/><stop offset=".07" stop-color="#795136"/>
+   <stop offset=".14" stop-color="#efd49c"/><stop offset=".38" stop-color="#a86f43"/>
+   <stop offset=".69" stop-color="#69503c"/><stop offset=".85" stop-color="#fff3c5"/>
+   <stop offset=".94" stop-color="#8f6040"/><stop offset=".98" stop-color="#d5ac6a"/><stop offset="1" stop-color="#33241d"/>
+  </linearGradient>
+  <linearGradient id="edge" x2=".88" y2=".89">
+   <stop stop-color="#ffeed3"/><stop offset=".07" stop-color="#af7850"/><stop offset=".085" stop-color="#fff7db"/>
+   <stop offset=".14" stop-color="#f5cd7a"/><stop offset=".37" stop-color="#af723f"/>
+   <stop offset=".51" stop-color="#f2c984"/><stop offset=".64" stop-color="#fff5d0"/>
+   <stop offset=".74" stop-color="#b9783b"/><stop offset=".96" stop-color="#855634"/><stop offset="1" stop-color="#fff3cc"/>
+  </linearGradient>
+  <linearGradient id="rim" x2="0" y2="1">
+   <stop stop-color="#fffffe"/><stop offset=".07" stop-color="#79563d"/><stop offset=".45" stop-color="#f5ddbc"/>
+   <stop offset=".9" stop-color="#6c4d30"/><stop offset="1" stop-color="#ffeabc"/>
+  </linearGradient>
+  <linearGradient id="glass" x2=".92" y2=".5">
+   <stop stop-color="#171f2e"/><stop offset=".12" stop-color="#29323f"/><stop offset=".25" stop-color="#101723"/>
+   <stop offset=".27" stop-color="#080b10"/><stop offset=".35" stop-color="#111722"/><stop offset=".35" stop-color="#080b13"/>
+   <stop offset=".8" stop-color="#04070d"/><stop offset="1" stop-color="#131c29"/>
+  </linearGradient>
+  <linearGradient id="backdrop" x2="0" y2="1">
+   <stop stop-color="#162744"/><stop offset=".48" stop-color="#0a1528"/><stop offset="1" stop-color="#081327"/>
+  </linearGradient>
+  <radialGradient id="light">
+   <stop stop-color="#335b93" stop-opacity=".5"/><stop offset="1" stop-color="#335b93" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="blue">
+   <stop stop-color="#3a54be" stop-opacity=".24"/><stop offset="1" stop-color="#3a54be" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="teal">
+   <stop stop-color="#007fa4" stop-opacity=".21"/><stop offset="1" stop-color="#007fa4" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="key" x2="1" y2="0">
+   <stop stop-color="#845131"/><stop offset=".16" stop-color="#ffffe3"/><stop offset=".34" stop-color="#ffdc8f"/>
+   <stop offset=".48" stop-color="#cca372"/><stop offset=".63" stop-color="#815836"/><stop offset=".8" stop-color="#54301f"/>
+   <stop offset="1" stop-color="#100e10"/>
+  </linearGradient>
+  <g id="rocker">
+   <rect width="14" height="55" rx="5" fill="url(#key)" stroke="#1d1721" stroke-width="1.3"/>
+   <path d="M2 6V4Q2 2 5 2H10M2 51Q2 53 5 53H11" stroke="#fff4c1" fill="none"/>
+  </g>
+  <pattern id="vent" patternUnits="userSpaceOnUse" width="8" height="8">
+   <circle cx="4" cy="4.7" r="2.3" fill="#37404b"/>
+   <circle cx="4" cy="4" r="2.35" fill="#010307"/>
+  </pattern>
+  <radialGradient id="lens" cx=".35" cy=".32" r=".6">
+   <stop stop-color="#aacff2"/><stop offset=".25" stop-color="#345284"/>
+   <stop offset=".5" stop-color="#05132a"/><stop offset=".8" stop-color="#030813"/><stop offset="1" stop-color="#2e5065"/>
+  </radialGradient>
+  <clipPath id="screen"><rect x="39" y="38" width="1076" height="780" rx="25"/></clipPath>
+  <path id="wave" d="M38 50C140 186 305 -36 522 152" fill="none" stroke="#acddff" stroke-opacity=".06"/>
+ </defs>
+ <!-- The volume pair and the longer switch are behind the folded metal lip. -->
+ <use xlink:href="#rocker" transform="translate(1 117)"/>
+ <use xlink:href="#rocker" transform="translate(1 184)"/>
+ <use xlink:href="#rocker" transform="translate(1153 119) scale(-1 1.48)"/>
+ <rect x="10" y="11" width="1134" height="856" rx="55" fill="url(#side)" stroke="#171110" stroke-width="2"/>
+ <rect x="11" y="8" width="1132" height="855" rx="54" fill="url(#edge)" stroke="url(#rim)" stroke-width="1.2"/>
+ <path d="M76 8H1078M75 861H1079" stroke="#fffde7" stroke-opacity=".69"/>
+ <path d="M89 8V15M1065 8V15M90 856V866M1064 856V866" stroke="#532e1c" stroke-opacity=".65" stroke-width="3"/>
+ <rect x="15" y="12" width="1124" height="847" rx="50" fill="#070912" stroke="#3c261e" stroke-width="2"/>
+ <rect x="17" y="14" width="1120" height="843" rx="48" fill="url(#glass)" stroke="#414954" stroke-width=".9"/>
+ <rect x="20" y="16" width="1114" height="840" rx="47" fill="none" stroke="#fff" stroke-opacity=".065"/>
+ <path d="M27 138h9m-4.5 -4.5v9M27 211h9" stroke="#d1b77b" stroke-width="1.5" stroke-linecap="round"/>
+ <path d="M1127 155v7m-3-5a5 5 0 1 0 6 0" stroke="#d1b77b" fill="none" stroke-linecap="round" stroke-width="1.4"/>
+ <rect x="36" y="35.5" width="1082" height="785" rx="28" fill="#03060a" stroke="#566175" stroke-opacity=".52"/>
+ <g clip-path="url(#screen)">
+  <rect x="39" y="38" width="1076" height="780" fill="url(#backdrop)"/>
+  <circle cx="130" cy="78" r="455" fill="url(#light)"/>
+  <circle cx="1040" cy="299" r="390" fill="url(#blue)"/>
+  <circle cx="980" cy="858" r="496" fill="url(#teal)"/>
+  <use xlink:href="#wave"/><use xlink:href="#wave" y="8"/>
+  <use xlink:href="#wave" y="16"/><use xlink:href="#wave" y="24"/>
+  <use xlink:href="#wave" y="32"/><use xlink:href="#wave" y="40"/>
+  <use xlink:href="#wave" y="48"/><use xlink:href="#wave" y="56"/>
+  <use xlink:href="#wave" y="64"/><use xlink:href="#wave" y="72"/>
+  <path d="M95 765H1060" stroke="#bddbff" stroke-opacity=".14"/>
+ </g>
+ <g>
+  <rect x="546" y="21" width="62" height="6" rx="3" fill="#030608" stroke="#28313b"/>
+  <path d="M550 24H604" stroke="#353e49" stroke-width="2" stroke-dasharray="1.5 1.5"/>
+  <circle cx="623" cy="24" r="6" fill="#06080e" stroke="#303743"/>
+  <circle cx="623" cy="24" r="4.5" fill="url(#lens)"/>
+  <circle cx="621.5" cy="22.5" r="1" fill="#f7feff" opacity=".75"/>
+  <circle cx="533" cy="24" r="2.6" fill="#07080b" stroke="#282e37"/>
+ </g>
+ <path fill="url(#vent)" d="M112 836h104v8H112zM936 836h104v8H936z"/>
+</svg>

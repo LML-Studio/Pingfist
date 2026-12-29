@@ -19,8 +19,13 @@ function F:DesktopDock(page,count,swipe,go)
         local x=20+((i-1)%4)*92
         self:Icon(apps[i],x,614,59)
         self:Text(x-16,674,91,24,names[i],14,"ffffff","CENTER")
-        tap(x-13,613,85,87,function() F:Open(apps[i]) end,swipe)
+        local y=i==10 and 605 or 613
+        tap(x-13,y,85,700-y,function() F:Open(apps[i]) end,swipe)
     end
+    local badge=self:Image(149,605,30,30,self.path.."Dot.tga")
+    badge:SetVertexColor(P.rgb("ed163d"))
+    self.desktopBadge={disc=badge,number=self:Text(149,605,30,29,"",15,"ffffff","CENTER")}
+    self:ShowUnread()
     local step=math.min(19,300/count)
     for i=1,count do
         local w=i==page and step*.8 or 6
@@ -33,57 +38,144 @@ function F:PageSwipe(dx,dy)
     if self.app=="home" then switch(dx,dy)
     elseif self.app=="launchers" and self.launchSwipe then self.launchSwipe(dx,dy) end
 end
-local function heat(now)
+local display=P.media.."BarlowCondensed-Bold.ttf"
+local function tall(x,y,w,h,str,size,tint,align)
+    local f=F:Text(x,y,w,h,str,size,tint,align)
+    f:SetFont(display,size,"")
+    f:SetWordWrap(false)
+    return f
+end
+local function red(b,count)
+    if not b then return end
+    b.disc:SetShown(count>0)
+    b.number:SetShown(count>0)
+    if count>0 then b.number:SetText(count) end
+end
+function F:ShowUnread()
+    local n=self:Unread()
+    red(self.desktopBadge,n)
+    if self.compactBadge then
+        local seen=self.homeData and self.mode=="dock" and n>0
+        self.compactBadge:SetShown(not not seen)
+        self.compactNumber:SetShown(not not seen)
+        if seen then self.compactNumber:SetText(n) end
+    end
+end
+local function sizeFlame(t,s)
+    if t.size==s then return end
+    t.size=s
+    P.at(t.emblem,299-s/2,293-s,s,s)
+end
+local function heat()
     local t=F.homeData
-    local n=F.life or 0
+    local active=P.mapCode and not P.demo
+    local n=active and math.max(0,F.life or 0) or 0
     local total=P.matchKills
     if P.completed then total=F.final end
-    local active=P.mapCode and not P.demo
-    t.count:SetText(active and tostring(total or "?") or "0")
+    local smooth=active and not P.db.reduce and F.mode=="awake"
+    local digits=active and tostring(total or "?") or "0"
+    local size=#digits>=4 and 48 or 65
+    if t.typeSize~=size then
+        t.typeSize=size
+        t.count:SetFont(display,size,"")
+    end
+    t.count:SetText(digits)
     t.phase:SetText(not active and "Off duty" or P.completed and "Final" or P.preparing and "Get ready"
         or n>=10 and "Unstoppable" or n>=5 and "On fire" or n>=3 and "Heating up" or n>0 and "Spark" or "Ready")
-    t.life:SetText((active and n or 0).." this life")
+    t.life:SetText(n.." this life")
     local energy=math.min(10,math.max(0,(n-5)*2+1))
     local pct=math.min(1,n/5)
-    if P.db.reduce or not active or F.mode~="awake" then t.pct=pct end
+    if not smooth or not t.pct or n==0 then t.pct=pct end
     t.goal=pct
-    if not t.pct then t.pct=0 end
     t.rail:SetWidth(math.max(1,324*t.pct))
-    t.rail:SetShown(active and n>0)
-    t.phase:SetTextColor(P.rgb(n>=5 and "ffbd5c" or n>0 and "ffe7a4" or "cfe9ff"))
-    t.energy=energy
-    F.flame=active and (energy>0 or t.pct~=pct)
-    if F.flame and not P.db.reduce and F.mode=='awake' then F:Animate() end
+    t.rail:SetShown(n>0)
+    t.phase:SetTextColor(P.rgb(n>=5 and "ffcf73" or n>0 and "ffe7a4" or "cfe9ff"))
+    t.emblem:SetAlpha(n==0 and .52 or 1)
+    t.emblem:SetVertexColor(P.rgb(n==0 and "99beff" or "ffffff"))
     for i,s in ipairs(t.fire) do
-        s:SetShown(active and n>=5)
-        if n>=5 then s:SetAlpha(.18+energy*.068) end
+        s:SetShown(energy>0)
+        if energy>0 then
+            s:SetAlpha(.52+energy*.042)
+            if not smooth then
+                local h=8+energy*.95
+                P.at(s,26+(i-1)*54,302-h,54,h)
+            end
+        end
     end
-    if not F.flame or P.db.reduce or F.mode~="awake" then
+    t.energy=energy
+    t.base=60+math.min(n,5)*4+energy*1.8
+    F.flame=smooth and (energy>0 or t.pct~=pct)
+    if F.flame then
+        if not t.tick then t.tick=GetTime() sizeFlame(t,t.base) end
+        F:Animate()
+    else
+        t.tick=nil
+        sizeFlame(t,t.base)
         for _,s in ipairs(t.sparks) do s:Hide() end
         t.aura:SetAlpha(energy*.05)
     end
 end
 function F:AnimateHeat(now)
     local t=self.homeData
-    t.pct=t.pct+(t.goal-t.pct)*math.min(1,14*(now-(t.tick or now-.016)))
+    t.pct=t.pct+(t.goal-t.pct)*math.min(1,14*math.max(0,now-(t.tick or now)))
     t.tick=now
     if math.abs(t.goal-t.pct)<.002 then t.pct=t.goal end
     t.rail:SetWidth(math.max(1,324*t.pct))
-    t.aura:SetAlpha(t.energy*(.044+.011*math.sin(now*7)))
+    local wave=math.sin(now*6)
+    t.aura:SetAlpha(t.energy*(.05+.012*wave))
+    sizeFlame(t,t.base+t.energy*.58*wave)
     for i,s in ipairs(t.fire) do
-        local height=6+t.energy*(1.42+.62*math.sin(now*8+i*2.5))
-        P.at(s,21+(i-1)*44,310-height,62,height)
+        if t.energy>0 then
+            local h=8+t.energy*(1+.35*math.sin(7*now+2.5*i))
+            P.at(s,26+(i-1)*54,302-h,54,h)
+        end
     end
     for i,s in ipairs(t.sparks) do
-        local a=(now*(1+i%3*.26)+i*.73)%1
-        s:SetShown(i<=t.energy*2 and t.energy>0)
-        if s:IsShown() then
-            local k=(1-a)*(14+t.energy)+4
-            P.at(s,22+(i*109)%306+5*math.cos(i+now*4),307-a*(10+t.energy*3),k,k*1.25)
+        local a=(now*(.64+i%3*.2)+i*.73)%1
+        s:SetShown(i<=t.energy*2)
+        if i<=t.energy*2 then
+            local k=(1-a)*8+4
+            P.at(s,247+(i*73)%94+6*math.cos(i+now*4),288-a*(63+t.energy*3),k,k*1.32)
             s:SetAlpha(math.sin(a*math.pi))
         end
     end
-    if t.energy==0 and t.pct==t.goal then self.flame=nil end
+    if t.energy==0 and t.pct==t.goal then self.flame=nil t.tick=nil end
+end
+local function meter(t)
+    F:Image(6,182,364,148,F.path.."Ridge.tga")
+    tall(26,195,106,25,"MATCH K.O.",18,"bed3ff")
+    t.count=tall(24,214,102,76,"0",65)
+    t.phase=tall(128,220,130,34,"",25)
+    t.life=F:Text(129,254,123,24,"",16,"dbe6ff")
+    t.aura=F:Image(209,182,158,146,F.path.."Spark.tga")
+    t.aura:SetVertexColor(1,.34,.04)
+    t.aura:SetBlendMode("ADD")
+    t.emblem=F:Image(268,235,60,60,F.path.."Flare.tga")
+    for i=1,20 do
+        local s=F:Image(260,277,1,1,F.path.."Spark.tga")
+        s:SetVertexColor(1,i%2==0 and .5 or .89,.21)
+        s:SetBlendMode("ADD")
+        s:Hide()
+        t.sparks[i]=s
+    end
+    for i=0,4 do
+        local track = F:Image(26+64.8*i,299,61,11,F.path.."Row.tga")
+        track:SetVertexColor(P.rgb("48567a"))
+    end
+    t.fire={}
+    for i=1,6 do
+        local s=F:Image(26+(i-1)*54,289,54,13,P.media.."Heat.tga")
+        local v=i%2==0 and .25 or 0
+        s:SetTexCoord(.75,1,v,v+.25)
+        s:SetBlendMode("ADD")
+        t.fire[i]=s
+    end
+    t.rail=F:Image(26,299,1,11,F.path.."Rail.tga")
+    for i=1,4 do
+        local cut=F:Image(24+324*i/5,298,4,13,F.path.."App.tga")
+        cut:SetVertexColor(P.rgb("111b36"))
+    end
+    tap(6,182,364,148,function() F:Open("stats") end)
 end
 local function pick(k)
     local v=P.personalPickups
@@ -92,100 +184,173 @@ local function pick(k)
     if not t or t<=0 then return "Off" end
     return ("~%d:%02d"):format(math.floor(t/60),t%60)
 end
+-- A preview is a shortcut to a specific item. Resolve its photo without
+-- borrowing any social profile or storing a contact name on disk.
+local function sender(row,n)
+    local id=n and tonumber(n.kind:match("^partner(%d+)$"))
+    local t=row.photo
+    if t.letterMask then t:RemoveMaskTexture(t.letterMask) t.letterMask=nil end
+    if id and id>=1 and id<=16 then
+        local x,y=((id-1)%4)/4,math.floor((id-1)/4)/4
+        t:SetTexture(P.media.."Album\\romance.blp")
+        t:SetTexCoord(x+.006,x+.244,y+.006,y+.244)
+        if F.body.CreateMaskTexture and t.AddMaskTexture and t.RemoveMaskTexture then
+            pcall(function()
+                local m=t.letterShape or F.body:CreateMaskTexture()
+                t.letterShape=m
+                if m:SetTexture(P.media.."Letters\\Avatar.tga")==false then return end
+                m:ClearAllPoints()
+                m:SetAllPoints(t)
+                t:AddMaskTexture(m)
+                t.letterMask=m
+            end)
+        end
+    else
+        local kind=n and n.kind
+        t:SetTexture(F.path..(kind=="match" and "match" or kind=="cheer" and "stats" or "messages")..".tga")
+        t:SetTexCoord(0,1,0,1)
+    end
+end
+local function preview(row,n,single)
+    if n~=row.note or row.single~=single then
+        local b=F.current and F.pool.Button[F.current]
+        if b and (b==row.open or b==row.close) then F:Blur() end
+        row.open.arm,row.close.arm=nil,nil
+        row.open.phoneMove(nil,0)
+        sender(row,n)
+    end
+    row.note,row.single=n,single
+    local show=n~=nil or row.y==5
+    for _,obj in ipairs(row.parts) do obj:SetShown(show) end
+    if not show then return end
+    local y=row.y
+    local unread=n and n.unread
+    local intro=n and n.guide and n.guide.tip=="hello"
+    local accent=intro and "ff80b3" or "57d6ff"
+    local h=single and 166 or 80
+    local face=single and 80 or 50
+    local left=single and 122 or 86
+    local top=y+(single and 25 or 7)
+    local file=F.path..(single and "Card" or "Row")..".tga"
+    for _,obj in ipairs({row.panel,row.open}) do P.at(obj,6,y,364,h) end
+    P.at(row.edge,4,y-2,368,h+4)
+    P.at(row.light,4,y-2,368,h+4)
+    row.open.shine:SetTexture(file)
+    row.close.shine:SetTexture(file)
+    row.panel:SetTexture(file)
+    row.edge:SetTexture(file)
+    row.light:SetTexture(file)
+    row.edge:SetVertexColor(P.rgb(accent))
+    row.edge:SetShown(not not unread)
+    row.light:Hide()
+    row.bloom:Hide()
+    row.panel:SetVertexColor(P.rgb(unread and (intro and "482044" or "143465") or "101e38"))
+    row.panel:SetAlpha(unread and 1 or .88)
+    P.at(row.photo,21,y+(single and 25 or 15),face,face)
+    P.at(row.title,left,top,(single and 319 or 262)-left,23)
+    P.at(row.text,left,top+24,334-left,single and 49 or 38)
+    P.at(row.time,single and 16 or 267,single and y+119 or y+7,single and 90 or 58,23)
+    P.at(row.dot,single and 87 or 59,y+(single and 25 or 13),15,15)
+    row.title:SetText(n and n.title or "Messages")
+    row.title:SetTextColor(P.rgb(unread and "ffffff" or "d7e5f9"))
+    row.text:SetText(intro and unread and not single and "Tap to choose my portrait" or n and n.text or "Your inbox is quiet. For now.")
+    row.text:SetTextColor(P.rgb(unread and "ffffff" or "b7c8e3"))
+    row.text:SetWordWrap(true)
+    row.time:SetText(n and n.stamp or "")
+    row.time:SetShown(n~=nil)
+    row.dot:SetShown(not not unread)
+    row.close:SetShown(n~=nil)
+    row.action:SetShown(single and n~=nil)
+    row.pill:SetShown(single and n~=nil)
+    if single and n then
+        row.pill:SetVertexColor(P.rgb(unread and accent or "304666"))
+        row.action:SetTextColor(P.rgb(unread and "141631" or "e0ecff"))
+        row.action:SetText(intro and unread and "Meet your partner" or n.kind=="match" and "Open Match" or "Read conversation")
+    end
+end
 function F:UpdateHome(notes)
+    if notes then self:ShowUnread() end
     local t=self.homeData
     if not t then return end
-    local stamp=date("%H:%M")
-    if t.last~=stamp then
-        t.last=stamp
-        t.hour:SetText(stamp)
-        t.date:SetText(date("%A, %B %d"))
-    end
     if t.regen then
         t.regen:SetText(pick(2))
         t.berserk:SetText(pick(1))
     end
     heat()
     if not notes then return end
-    for i,row in ipairs(t.rows) do
-        local n=self.notes[#self.notes+1-i]
-        if row.note~=n then
-            local b=self.current and self.pool.Button[self.current]
-            if b and (b==row.open or b==row.close) then self:Blur() end
-            row.open.arm,row.close.arm=nil,nil
-            row.open.phoneMove(nil,0)
-        end
-        row.note=n
-        row.title:SetText(n and n.title or i==1 and "Messages" or "Tel'Abim Mobile")
-        row.text:SetText(n and n.text or i==1 and "No recent notifications" or P.mapCode and (P.mapNames[P.mapCode].."   /   "..P:PhaseLabel()) or "Open the phone to view your apps")
-        row.time:SetText(n and n.stamp or "")
-        row.close:SetShown(n~=nil)
+    local recent=self:Previews()
+    for i,row in ipairs(t.rows) do preview(row,recent[#recent+1-i],#recent<2) end
+end
+-- Only a fresh delivery pulses. Redrawing or reopening never replays a ping.
+function F:Signal(note)
+    if not self.homeData or self.mode=="off" or P.db.reduce or self.cover:IsShown() then return end
+    self.arrival={note=note,since=GetTime(),length=note.guide and note.guide.tip=="hello" and 3.6 or 1.65}
+    self:AnimateSignal(GetTime())
+    self:Animate()
+end
+function F:AnimateSignal(now)
+    local a=self.arrival
+    local row=self.homeData and self.homeData.rows[1]
+    local t=(now-a.since)/a.length
+    if not row or row.note~=a.note or not a.note.unread or P.db.reduce or t>=1 or self.cover:IsShown() then
+        self.arrival=nil
+        if row then row.light:Hide() row.bloom:Hide() end
+        return
     end
+    row.light:Show()
+    local pulse=(.5+.5*math.cos(t*math.pi*(a.length>2 and 6 or 4)))*(1-t)
+    row.light:SetAlpha(pulse)
+    row.bloom:Show()
+    local size=(row.single and 113 or 61)+pulse*14
+    local x,y=row.single and 61 or 46,row.single and 70 or 45
+    P.at(row.bloom,x-size/2,y-size/2,size,size)
+    row.bloom:SetAlpha(.87*pulse)
+end
+local function messageRow(y)
+    local row={y=y}
+    row.edge=F:Box(4,y-2,368,84,"57d6ff")
+    row.light=F:Box(4,y-2,368,84,"ffffff")
+    row.bloom=F:Image(11,y,108,80,F.path.."Spark.tga")
+    row.bloom:SetBlendMode("ADD")
+    row.panel=F:Box(6,y,364,80,"101e38")
+    row.photo=F:Icon("messages",21,y+15,50)
+    row.dot=F:Image(60,y+10,15,15,F.path.."Dot.tga")
+    row.dot:SetVertexColor(P.rgb("ff2248"))
+    row.title=F:Text(86,y+6,200,24,"",17)
+    row.title:SetWordWrap(false)
+    row.text=F:Text(86,y+31,248,38,"",15)
+    row.time=F:Text(20,y+110,75,24,"",14,"c7d4f4","CENTER")
+    row.pill=F:Box(120,y+108,216,39,"304666")
+    row.action=F:Text(120,y+108,216,39,"",15,"ffffff","CENTER")
+    row.action:SetShadowOffset(0,0)
+    local function dismiss() if row.note then F:DismissNote(row.note) end end
+    row.open=tap(6,y,364,80,function()
+        if row.note then F:Follow(row.note)
+        elseif F.mode=="dock" then F:Home()
+        else F:Open("messages") end
+    end,function(dx,dy)
+        row.open.phoneMove(nil,0)
+        if dx < -60 and math.abs(dx)>math.abs(dy) then dismiss() end
+    end)
+    row.open.phoneMove=function(_,dx)
+        if P.db.reduce then return end
+        local a=math.max(.26,1+math.min(0,dx)/106)
+        for _,o in ipairs(row.fade) do o:SetAlpha(a) end
+    end
+    row.close=F:Button(328,y+2,41,48,"x",dismiss,false,"dde7ff",16)
+    row.close:SetFrameLevel(row.open:GetFrameLevel()+1)
+    row.close.shine:ClearAllPoints()
+    row.close.shine:SetAllPoints(row.open)
+    row.fade={row.title,row.text,row.photo,row.action,row.time,row.dot}
+    row.parts={row.open,row.panel,row.edge,row.light,row.bloom,row.photo,row.title,row.text,
+               row.dot,row.time,row.action,row.pill,row.close}
+    return row
 end
 F:Register("home",function(self)
-    local t={rows={},sparks={},fire={}}
+    local t={rows={},sparks={},hour=self.statusTime}
     self.homeData=t
-    t.hour=self:Text(12,4,128,76,"",43)
-    t.date=self:Text(145,14,225,27,"",16)
-    self:Text(145,41,225,24,"iPeel  /  Tel'Abim Mobile",14,"e0ecff")
-    tap(8,0,358,80,function() if F.mode=="dock" then F:Home() else F:Open("clock") end end)
-    for i=1,2 do
-        local y=92+(i-1)*68
-        local row={}
-        t.rows[i]=row
-        row.panel=self:Box(6,y,364,62,"122446",.84)
-        self:Icon("messages",17,y+12,38)
-        row.title=self:Text(66,y+3,206,24,"",15)
-        row.text=self:Text(66,y+26,260,32,"",14,"edf3ff")
-        row.text:SetWordWrap(false)
-        row.time=self:Text(269,y+3,57,23,"",12,"c7d4f4","RIGHT")
-        local function dismiss()
-            for k,n in ipairs(F.notes) do
-                if n==row.note then table.remove(F.notes,k) break end
-            end
-            F:UpdateHome(true)
-        end
-        row.open=tap(6,y,364,62,function()
-            local n=row.note
-            if not n then if F.mode=="dock" then F:Home() else F:Open("messages") end return end
-            F:Follow(n)
-        end,function(dx,dy) row.open.phoneMove(nil,0) if dx < -60 and math.abs(dx)>math.abs(dy) then dismiss() end end)
-        row.open.phoneMove=function(_,dx)
-            if P.db.reduce then return end
-            local a=math.max(.26,1+math.min(0,dx)/106)
-            row.title:SetAlpha(a) row.time:SetAlpha(a) row.text:SetAlpha(a) row.panel:SetAlpha(.84*a)
-        end
-        row.close=self:Button(328,y+7,41,48,"x",dismiss,false,"ccd9ed",17)
-        row.close:SetFrameLevel(row.open:GetFrameLevel()+1)
-        row.close.shine:ClearAllPoints()
-        row.close.shine:SetAllPoints(row.open)
-        row.close.shine:SetTexture(self.path.."Row.tga")
-    end
-    self:Box(6,234,364,102,"101d38",.9)
-    t.aura=self:Image(0,239,375,121,self.path.."Spark.tga")
-    t.aura:SetVertexColor(1,.23,.02)
-    t.count=self:Text(22,240,75,54,"0",42)
-    self:Text(99,258,70,30,"K.O.",18)
-    t.phase=self:Text(155,242,195,28,"",19,nil,"RIGHT")
-    t.life=self:Text(185,270,165,21,"",14,nil,"RIGHT")
-    self:Box(26,304,324,10,"4a5677")
-    t.rail=self:Image(26,304,1,10,self.path.."Rail.tga")
-    for i=1,7 do
-        local s=self:Image(21+(i-1)*44,297,62,13,P.media.."Heat.tga")
-        local cell=i%2==0 and 7 or 3
-        local v=math.floor(cell/4)*.25
-        s:SetTexCoord(.75,1,v,v+.25)
-        s:SetBlendMode("ADD")
-        t.fire[i]=s
-    end
-    for i=1,20 do
-        local s=self:Image(22,304,1,1,self.path.."Spark.tga")
-        s:SetVertexColor(1,i%2==0 and .5 or .81,.2)
-        s:SetBlendMode("ADD")
-        s:Hide()
-        t.sparks[i]=s
-    end
-    tap(6,234,364,102,function() F:Open("stats") end)
+    for i=1,2 do t.rows[i]=messageRow(5+(i-1)*86) end
+    meter(t)
     if self.mode=="dock" then
         t.regen,t.berserk=nil,nil
         self:UpdateHome(true)
@@ -207,8 +372,9 @@ F:Register("home",function(self)
     self:UpdateHome(true)
 end)
 F:Tick(function(self,now)
-    if self.active and self.mode~="off" and self.homeData and now>=(self.nextHome or 0) then
+    if self.active and self.mode~="off" and now>=(self.nextHome or 0) then
         self.nextHome=now+.9
+        self.statusTime:SetText(date("%H:%M"))
         self:UpdateHome()
     end
 end)

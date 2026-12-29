@@ -69,6 +69,8 @@ def textures():
         for index in range(1, count + 1):
             result[f"Atlas/{field}{index}.tga"] = (512, 256)
     result.update({
+        "Phone/Ridge.tga": (512,256), "Phone/Flare.tga": (256,256),
+        "Tablet/Lead.tga": (512,1024), "Tablet/Buds.tga": (512,256), "Tablet/Home.tga": (128,128),
         "Tablet/Shell.tga": (1024,1024), "Tablet/Icons.tga": (256,256),
         "Tablet/Aurora.tga": (512,128), "Tablet/Tile.tga": (512,256),
         "Tablet/Focus.tga": (256,64), "Tablet/Tab.tga": (256,64),
@@ -84,7 +86,7 @@ TGA = textures()
 def inventory():
     files = {PREFIX + name for name in ["iPeel.toc", "Bindings.xml", *MODULES]}
     files.update(MEDIA + name for name in [*TGA, *ALBUM, *SOUNDS, "BarlowCondensed-Bold.ttf", "BarlowCondensed-OFL.txt"])
-    require(len(files) == len({name.casefold() for name in files}) == 429, "Review file inventory")
+    require(len(files) == len({name.casefold() for name in files}) == 434, "Review file inventory")
     return files
 
 
@@ -178,7 +180,7 @@ def public_kit(sources):
     for slot, original in REPLACEMENTS.items():
         for suffix in (".ogg", "Soft.ogg"):
             contents[MEDIA + slot + suffix] = sources[MEDIA + original + suffix]
-    require(len(contents) == 442 and len({name.casefold() for name in contents}) == 442, "Review public kit")
+    require(len(contents) == 447 and len({name.casefold() for name in contents}) == 447, "Review public kit")
     return version, contents
 
 

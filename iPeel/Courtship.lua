@@ -299,8 +299,8 @@ end
 -- The home notification has room for a single line. Preserve the entire
 -- punch line and the interactive attachment inside its conversation.
 local previews={
-    {hello="Hey. I need a face.",match="Match? I am not flexing.",queue="Stats, coffee, game plan?"},
-    {hello="Hi! Pick my good side?",match="Match? My eyelid twitched.",queue="Stats date? I made tea!"}
+    {hello="Hey. I need a face.",welcome="How’s my good side?",match="Match? I am not flexing.",queue="Stats, coffee, game plan?"},
+    {hello="Hi! Pick my good side?",welcome="My first selfie for you!",match="Match? My eyelid twitched.",queue="Stats date? I made tea!"}
 }
 function C.preview(row)
     return previews[row.voice][row.tip]
@@ -310,9 +310,8 @@ function C.text(row,name)
     return ((row.tip=="hello" and lines or lines[row.line]):gsub("{name}",name))
 end
 local function removeNotes()
-    for i=#F.notes,1,-1 do
-        if F.notes[i].guide then table.remove(F.notes,i) end
-    end
+    for _,row in ipairs(guide.rows) do row.dismissed,row.unread=true,false end
+    F:RemoveNotes(function(n) return n.guide end)
 end
 local function record(kind,id,stamp)
     local v=C.voice(id)
@@ -327,15 +326,10 @@ local function record(kind,id,stamp)
         end
         line=choices[math.random(#choices)]
     end
-    local row={id=id,tip=kind,ended=stamp,voice=v,line=line}
+    local row={id=id,tip=kind,ended=stamp,voice=v,line=line,unread=kind~="welcome"}
     if #rows>=4 then
         local old=table.remove(rows,1)
-        for i=#F.notes,1,-1 do
-            local n=F.notes[i].guide
-            if type(n)=="table" and n.id==old.id and n.tip==old.tip and n.ended==old.ended then
-                table.remove(F.notes,i)
-            end
-        end
+        F:RemoveNotes(function(n) return n.guide==old end)
     end
     rows[#rows+1]=row
     guide.last=stamp
@@ -365,11 +359,26 @@ function C.load(old,profile,who,notify)
         if type(r)=="table" and validVoice(r.voice) and integer(r.id,1,16) and integer(r.ended,1,4294967295)
             and (r.tip=="hello" or r.tip=="welcome" or r.tip=="match" or r.tip=="queue")
             and integer(r.line,1,r.tip=="hello" and 1 or #voices[r.voice][r.tip]) then
-            table.insert(guide.rows,{id=r.id,tip=r.tip,ended=r.ended,voice=r.voice,line=r.line})
+            -- Earlier profiles tracked the outstanding portrait invitation
+            -- without tracking reads. Do not replay old match or queue tips.
+            local legacy=r.unread==nil and state=="waiting" and r.tip=="hello" and i==#notes
+            local unread=legacy or r.unread==true
+            local dismissed=r.dismissed==true or not legacy and type(r.unread)~="boolean"
+            table.insert(guide.rows,{id=r.id,tip=r.tip,ended=r.ended,voice=r.voice,line=r.line,
+                unread=not dismissed and unread,dismissed=dismissed or nil})
         end
     end
     if state=="waiting" and (#guide.rows==0 or guide.rows[#guide.rows].tip~="hello") then guide.state="done" end
     nextCheck,waiting,idle=0,nil,nil
+end
+function C.restore()
+    if not partner.enabled then return end
+    for _,row in ipairs(guide.rows) do
+        if not row.dismissed and (row.tip=="hello" and guide.state=="waiting"
+            or row.tip=="welcome" or guide.tips and (row.tip=="queue" or row.tip=="match")) then
+            emit(row,true)
+        end
+    end
 end
 function C.clear()
     guide.rows,guide.state,guide.matchAt={},"done",nil
@@ -389,18 +398,26 @@ function C.choose(id)
     removeNotes()
     local stamp=when()
     if stamp then
-        record("welcome",id,stamp)
+        -- Choosing a portrait opens its welcome immediately.
+        emit(record("welcome",id,stamp),true)
         guide.matchAt=guide.tips and stamp+180 or nil
     end
 end
 function C.field()
     -- Never leave a tutorial toast in front of a live request.
-    removeNotes()
+    F:RemoveNotes(function(n) return n.guide end,true)
     waiting,idle=nil,nil
 end
 function C.quiet()
     guide.tips=not guide.tips
-    if not guide.tips then guide.matchAt=nil removeNotes() end
+    if not guide.tips then
+        guide.matchAt=nil
+        local function tip(row) return row and (row.tip=="match" or row.tip=="queue") end
+        for _,row in ipairs(guide.rows) do
+            if tip(row) then row.dismissed,row.unread=true,false end
+        end
+        F:RemoveNotes(function(n) return tip(n.guide) end)
+    end
 end
 local function inQueue()
     for _,ticket in ipairs(P.queues or {}) do

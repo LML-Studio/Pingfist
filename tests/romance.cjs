@@ -29,7 +29,7 @@ async function run(browser,build){
  const messages=()=>click('#dock [data-app=messages]');
  const choose=(id,value)=>find('#'+id).selectOption(value);
  const feed=()=>find('#feed>div>span').allTextContents();
- const alerts=()=>find('#alerts .msg').allTextContents();
+ const teamLines=()=>page.evaluate(()=>chat.map(m=>m.text));
  const thread=find('#partnerThread');
  const items=find('#partnerThread article');
  const history=[],examples=[];
@@ -214,7 +214,7 @@ async function run(browser,build){
    await score(0);
    assert.equal(await end.isEnabled(),true);
    assert.equal(await find('#partnerAlert').isVisible(),false);
-   const prior=await alerts();
+   const prior=await teamLines();
    assert.equal(prior.length,2);
    if(ko===10){
     for(let i=0;i<3;i++)await click('#boost');
@@ -239,7 +239,8 @@ async function run(browser,build){
    await end.dispatchEvent('click');
    await find('#kill').dispatchEvent('click');
    await score(ko);
-   assert.deepEqual(await alerts(),prior);
+   assert.deepEqual(await teamLines(),prior,'Private texts stay out of team chat');
+   assert.equal(await find('#alerts .alert').first().getAttribute('data-kind'),'partner');
    if(ko===4){
     assert.equal(await find('#partnerPeek').isVisible(),true);
     await click('#pageOne');
@@ -269,7 +270,7 @@ async function run(browser,build){
     assert.equal(await find('#reply button').isDisabled(),true);
     await find('#reply').evaluate(form=>form.requestSubmit());
    }
-   assert.deepEqual(await feed(),prior.slice().reverse(),'No team sends');
+   assert.deepEqual(await feed(),prior,'No team sends');
    await click('#back');await click('#openCheers');
    assert.equal(await find('#koThread article').count(),ko,'K.O. cheers remain separate');
    await click('#done');

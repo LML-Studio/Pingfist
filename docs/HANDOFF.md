@@ -1,12 +1,12 @@
 # iPeel by Tel'Abim Mobile
 
-**0.9.0-beta.3 targets WoW Forever 1.60.1.71619, Interface 16001.** The phone is the default interface for new profiles. The compact panel remains available in the same add-on. [Install or migrate](INSTALL.md), then try the [five-second timer](PLAYTEST.md#first-minute). Native qualification is pending in [#53](https://github.com/LML-Studio/iPeel/issues/53).
+**0.9.0-beta.4 targets WoW Forever 1.60.1.71619, Interface 16001.** The phone is the default interface for new profiles. The compact panel remains available in the same add-on. [Install or migrate](INSTALL.md), then try the [five-second timer](PLAYTEST.md#first-minute). Native qualification is pending in [#53](https://github.com/LML-Studio/iPeel/issues/53).
 
 ## What runs where
 
-[Current decisions](BETA3.md) · [First town review](BETA2.md) · [One-match procedure](BETA2.md#one-match-in-forever) · [Photo roll](BETA3.md#private-camera-roll)
+[Current decisions](BETA4.md) · [Partner and tablet](BETA3.md) · [First town review](BETA2.md) · [One-match procedure](BETA2.md#one-match-in-forever) · [Photo roll](BETA3.md#private-camera-roll)
 
-The first native review covered town in beta 1. Clock alerts, dismissal, daily controls and lap controls worked there. In beta 2 the player confirmed Contacts and reported that Selfie appeared to work. UI reload alone cannot populate Photos. This beta adds portrait onboarding, editable personalities, individual bubbles, Match stories, Factions, a PvP tablet, a stronger tap and an optional Windows picker. Check the [delivery map](PARITY.md) before reopening historical work. Keep private sounds, imported textures and their local index outside the public kit. A prepared update and an installed build are different states. Check the local deployment receipt for the installed revision.
+The first native review covered town in beta 1. Clock alerts, dismissal, daily controls and lap controls worked there. In beta 2 the player confirmed Contacts and reported that Selfie appeared to work. UI reload alone cannot populate Photos. Beta 3 added portrait onboarding, editable personalities, individual bubbles, Match stories, Factions, a PvP tablet, a stronger tap and an optional Windows picker. In beta 3 the player heard the greeting but missed the visual cue, liked the Match photos and wanted the report to feel like a physical tablet. Match data was still sparse. Beta 4 keeps those views, adds a fingerprint return, moves time into the status strip and distinguishes incoming, read and dismissed cards. Check the [delivery map](PARITY.md) before reopening historical work. Keep private sounds, imported textures and their local index outside the public kit. A prepared update and an installed build are different states. Check the local deployment receipt for the installed revision.
 
 | Surface | Source and purpose |
 | --- | --- |
