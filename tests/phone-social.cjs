@@ -54,6 +54,7 @@ async function run(browser,build){
   const x=image.x+image.width/2,y=image.y+image.height/3;
   await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+d*image.width,y,{steps:6});await page.mouse.up();
  };
+ await pull(-.08);assert.equal(await plate.getAttribute('data-n'),'1','A short drag is not a new picture');
  await pull(-.32);assert.equal(await plate.getAttribute('data-n'),'2');
  await pull(.32);assert.equal(await plate.getAttribute('data-n'),'1');
  await plate.getByRole('button',{name:'Previous illustration'}).press('Enter');

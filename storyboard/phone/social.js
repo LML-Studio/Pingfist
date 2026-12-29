@@ -263,7 +263,7 @@ const socialView = (() => {
     '<b>Level '+p.level+' · '+p.spec+'</b><p>'+p.bio+'</p><small>'+flag+p.zone+'</small></div><span class="soStamp" hidden></span></div>'+
     '<div class="soSwipe">'+btn('pass',cross+'Pass',()=>decide(false),'soSoft','Pass on '+p.name)+
     btn('like',heart+'Like',()=>decide(true),'soMain','Like '+p.name)+'</div>'+
-    info(ui.info||'Swipe photos. Tap bio for details or swipe to vote.');
+    info(ui.info||'Swipe photos. Tap bio to read, left to pass, right to like.');
   }
 
   function inviteButton(p){
@@ -400,7 +400,7 @@ const socialView = (() => {
     if(!pointer||pointer[0]!==e.pointerId)return;
     const [,x,y,b]=pointer;pointer=null;
     const dx=e.clientX-x,dy=e.clientY-y;
-    if(Math.abs(dx)>Math.max(22,Math.abs(dy)*1.25))move(dx<0?1:-1);
+    if(Math.abs(dx)>Math.max(36*photo.getBoundingClientRect().width/photo.offsetWidth,Math.abs(dy)*1.25))move(dx<0?1:-1);
     else if(b&&Math.hypot(dx,dy)<9)move(Number(b.dataset.snap));
    };
    photo.onclick=e=>{if(!e.detail&&e.target.dataset.snap)move(Number(e.target.dataset.snap))};

@@ -781,7 +781,7 @@ local function session(p)
         local a=l.data:Stats(l.filter,not l.history)
         for i,v in ipairs({number(a.n),number(a.w),number(a.l),pct(a),number(a.k),number(a.d),ratio(a)}) do value(top[i],v) end
         for i,v in ipairs({number(a.hk),number(a.honor),number(a.hour),number(a.rep),duration(a.seconds),number(a.streak)}) do value(extra[i],v) end
-        local coverageText=phrase("Newest first    /    Losses incl. %d draws    /    Readable matches out of %d     KO + deaths  %d     HK  %d     Honor  %d     Rep  %d     Time  %d     Honor + time  %d",
+        local coverageText=phrase("Newest first   /   Draws in losses  %d   /   Coverage of %d      KO + deaths  %d      HK  %d      Honor  %d      Rep  %d      Time  %d      Honor + time  %d",
             a.draws or 0,a.n,a.rated or 0,a.hkN or 0,a.honorN or 0,a.repN or 0,a.timeN or 0,a.paired or 0)
         local col=l.sortColumn
         local list=l.data:Rows(l.filter,not l.history)

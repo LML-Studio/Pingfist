@@ -389,6 +389,7 @@ local function trends(d)
         if height>0 then F:Box(x+10,325-height,24,height,color)
         else F:Box(x+9,323,26,2,v and color or cloud) end
         text(x+1,300-height,42,22,v and num(v) or "?",14,bright)
+        F:Box(x+5,333,34,26,navy,.85)
         text(x+1,335,42,22,won and "W" or "L",15,color)
         if picked==i then F:Box(x+6,361,32,4,lemon) end
         F:Button(x,207,44,164,"",function() selectBar(j) end,false)

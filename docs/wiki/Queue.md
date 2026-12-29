@@ -32,7 +32,7 @@ The Lua screenshots were rendered offline. The linked design reference comes fro
 - Select a ticket to follow its **WAIT** clock. **AVG** is the game's estimate of the average wait. An invitation can arrive earlier or later. **PAUSED** and **N/A** mean suspended and unavailable respectively.
 - Use the minus button to keep a small clock. Click the clock to restore the report. Unlock the header for drag and mouse wheel scaling. Lock it when finished.
 - Choose a map in **Overview** to change the history filter independently. You can watch the Alterac clock and compare your Warsong matches. An unrecognized ticket keeps its own name and wait. Select the appropriate map manually to plan its reputation.
-- Close the report to hide it. Waiting continues. A real invitation takes priority over the report. If it expires or is declined while another ticket remains, automatic display restores the previous full or compact view unless you dismissed it. Accept or decline in the game itself. iPeel cannot accept, join or cancel a real queue.
+- Close the report to hide it. Waiting continues. A real invitation takes priority over the report. When another ticket remains after expiry or decline, the minimized clock can return. Phone mode keeps the full tablet closed until you ask for it. Compact mode can restore the report automatically unless dismissed. Accept or decline in the game itself. iPeel cannot accept, join or cancel a real queue.
 
 ## Overview
 

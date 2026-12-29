@@ -230,6 +230,7 @@ local function command(text)
     if cmd == "" then P:Toggle()
     elseif cmd=="phone" then phone:Switch(true)
     elseif cmd=="compact" then phone:Switch(false)
+    elseif phone.active and cmd=="factions" then phone:Open("reputation")
     elseif phone.active and phone.apps[cmd] then phone:Open(cmd)
     elseif phone.active and (cmd=="test" or cmd=="alert" or cmd=="ko" or cmd=="guide" or cmd=="news" or cmd=="pickups" or cmd=="index" or cmd=="opening" or cmd=="range") then
         if cmd=="index" or cmd=="opening" then phone:Open(cmd=="index" and "map" or "call")

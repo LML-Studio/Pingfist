@@ -546,7 +546,7 @@ function Pingfist_FieldKey(id)
     local l=P.lobby
     if l and l:IsVisible() then
         if id=="REPORT" and l.tabs then
-            local nextTab=({board="session",session="best",best="rep",rep="board"})[l.page]
+            local nextTab=({board="session",session="best",best="rep",rep="rank",rank="board"})[l.page]
             if nextTab and l.tabs[nextTab]:IsVisible() then l.page=nextTab P:DrawReport(true) end
         end
         return
