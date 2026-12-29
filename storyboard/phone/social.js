@@ -242,7 +242,7 @@ const socialView = (() => {
    const deck=[...excluded,...roster].filter(visible),p=deck[0];
    const filter='<div class="soFilters">'+[false,true].map(f=>btn(f?'priests':'all',f?'Priests':'All classes',()=>{ui.priest=f;ui.info=''},!!ui.priest===f?'chosen':'')).join('')+
     '<small>'+deck.length+' available</small></div>';
-   if(!p)return filter+'<div class="soEnd">'+heart+'<h2>All caught up</h2><p>Find saved matches in Contacts. A one-sided like stays private until both players agree.</p>'+
+   if(!p)return filter+'<div class="soEnd">'+heart+'<h2>All caught up</h2><p>Find saved matches in Contacts. In game, their add-on receives your Like. Mutual interest opens chat.</p>'+
     (data.passes.length?btn('review','Review skipped players',()=>{data.passes=[];ui.priest=false;ui.info='';save()},'soMain'):'')+
     btn('history','View matches',()=>go('matches'),'soLink')+'</div>';
    if(ui.album===p.id)return '<div class="soWelcome"><div class="soTriplet">'+reel(p).items.map(item=>'<div class="soFace">'+tile(item)+'</div>').join('')+'</div>'+

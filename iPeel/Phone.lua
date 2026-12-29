@@ -247,7 +247,7 @@ function F:Follow(n)
     for i,item in ipairs(self.notes) do
         if item==n then
             table.remove(self.notes,i)
-            if n.app=="messages" then self:Thread(n.kind) else self:Open(n.app) end
+            if n.app=="messages" then self:Thread(n.kind,nil,n.guide) else self:Open(n.app) end
             return
         end
     end

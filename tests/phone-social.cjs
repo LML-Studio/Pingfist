@@ -177,6 +177,7 @@ async function run(browser,build){
   await control('pass').press('Enter');
  }
  assert.equal(portraits.size,10);
+ assert.match(await screen.locator('.soEnd').textContent(),/their add-on receives your Like/);
  assert.equal(await card.count(),0);
  await tap('review');
  assert.equal(await card.count(),1);

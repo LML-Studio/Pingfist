@@ -342,7 +342,7 @@ F:Init(function(self)
     end
     C.load(old,partner,who,function(row)
         self:Notify("partner"..row.id,senders[row.id].." / Fiction",C.preview(row),"messages")
-        self.notes[#self.notes].guide=true
+        self.notes[#self.notes].guide=row
     end)
     self.db.partner=partner
     loadInbox(self)
@@ -484,13 +484,40 @@ function F:EnterMessages()
     if opening then return end
     self.thread,selected,selectedId,expanded,offset,scroll=nil,nil,nil,nil,0,0
 end
-function F:Thread(k,ref)
+local function partnerItems(filter)
+    local rows={}
+    local function add(row)
+        if not filter or row.id==filter then
+            -- Stable insertion keeps the last received message first on
+            -- equal timestamps. At most 20 results and 4 guide cards exist.
+            local i=#rows+1
+            while i>1 and rows[i-1].ended>row.ended do rows[i]=rows[i-1] i=i-1 end
+            rows[i]=row
+        end
+    end
+    for _,row in ipairs(history) do add(row) end
+    for _,row in ipairs(partner.guide.rows) do add(row) end
+    if filter then while #rows>20 do table.remove(rows,1) end end
+    return rows
+end
+function F:Thread(k,ref,guide)
     local id=type(k)=="string" and tonumber(k:match("^partner(%d+)$"))
     if id then k="partner" ref=id end
     selected,selectedId,expanded,offset=nil,nil,nil,0
     if k=="archive" and ref then selected=ref
     elseif k=="partner" then
         selectedId=ref or history[#history] and history[#history].id or who()
+        -- Two tips from the same sender can be waiting on Home. Resolve
+        -- against the visible thread, even if the saved rows were rebuilt.
+        if type(guide)=="table" then
+            local rows=partnerItems(selectedId)
+            for i=#rows,1,-1 do
+                if rows[i].tip==guide.tip and rows[i].ended==guide.ended then
+                    offset=#rows-i
+                    break
+                end
+            end
+        end
     elseif k~="team" and k~="cheer" then return self:Open("messages") end
     self.thread=k
     openThread()
@@ -613,22 +640,6 @@ local function previewRow(kind,id,r)
     if kind=="partner" then return phrase(r) end
     if kind=="cheer" then return C.cheer(r) end
     return (r.mine and "You   " or "")..r.text
-end
-local function partnerItems(filter)
-    local rows={}
-    local function add(row)
-        if not filter or row.id==filter then
-            -- Stable insertion keeps the last received message first on
-            -- equal timestamps. At most 20 results and 4 guide cards exist.
-            local i=#rows+1
-            while i>1 and rows[i-1].ended>row.ended do rows[i]=rows[i-1] i=i-1 end
-            rows[i]=row
-        end
-    end
-    for _,row in ipairs(history) do add(row) end
-    for _,row in ipairs(partner.guide.rows) do add(row) end
-    if filter then while #rows>20 do table.remove(rows,1) end end
-    return rows
 end
 local function recent()
     local entries,found={},{}

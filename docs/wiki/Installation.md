@@ -20,11 +20,12 @@ Upgrading an existing iPeel test? Save the private audio, `LocalPhotos.lua` inde
 
 ## Build from source
 
-Use Git and Python 3.10 or newer. In a clean checkout, select the reviewed revision before running the builder. Record the full revision, file count and archive digest.
+Use Git and Python 3.10 or newer. In a clean checkout, use the full commit from the [published guide](https://github.com/LML-Studio/iPeel/wiki/Installation) in place of the revision placeholder if you are reading the source copy. Record the full revision, file count and archive digest.
 
 ```sh
 git clone https://github.com/LML-Studio/iPeel.git
 cd iPeel
+git checkout --detach REVIEWED_COMMIT
 git rev-parse HEAD
 python tools/kit.py
 ```

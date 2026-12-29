@@ -128,7 +128,8 @@
 .ptKpi b{font-size:23px}
 .ptKpi small,.ptHero>span>small,.ptBottom>div:first-of-type{text-transform:uppercase}
 .ptObjective .ptKpi small,.ptRecords small{text-transform:none}
-.ptSegments button{flex:1}
+.ptSegments{flex-wrap:wrap}
+.ptSegments button{flex:1 0 max-content;min-width:max-content}
 .ptGraph{height:126px;display:flex;margin:16px 0 35px;gap:10px}
 .ptGraph>div:first-child{display:flex;flex-direction:column;justify-content:space-between;width:36px;text-align:right;font-size:13px;color:var(--dim);margin-block:-8px}
 .ptGraph>div+div{position:relative;flex:1;display:flex;background:repeating-linear-gradient(#608bb647 0 1px,transparent 1px 50%)}

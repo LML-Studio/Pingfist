@@ -4,7 +4,7 @@ The **0.9.0-beta.3** test build targets Forever 1.60.1.71619, Interface 16001. U
 
 ## Before you extract
 
-Building from source requires Git and Python 3.10 or later. Use the [wiki installation steps](https://github.com/LML-Studio/iPeel/wiki/Installation) to select the exact reviewed commit. Run `python tools/kit.py` from the repository root. Check for 442 files, 34 Lua modules and 13 public audio replacements. Record the SHA-256 printed by the builder.
+Building from source requires Git and Python 3.10 or later. Use the [wiki installation steps](https://github.com/LML-Studio/iPeel/wiki/Installation) to find the exact reviewed commit. Replace `REVIEWED_COMMIT` in `git checkout --detach REVIEWED_COMMIT` with that full revision in a clean clone. Run `python tools/kit.py` from the repository root. Check for 442 files, 34 Lua modules and 13 public audio replacements. Record the SHA-256 printed by the builder.
 
 ## Install or upgrade
 

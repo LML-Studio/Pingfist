@@ -4,9 +4,11 @@
 
 Somewhere on Tel'Abim, a gnome figured out how to make a banana ring. Now your healer has a phone.
 
-**[Take one for a spin](https://lml-studio.github.io/iPeel/phone/)** · [Build and install the free beta](docs/INSTALL.md) · [Pocket guide](https://github.com/LML-Studio/iPeel/wiki) · [What's new](docs/BETA3.md)
+**[Try the browser prototype](https://lml-studio.github.io/iPeel/phone/)** · [Build and install the free beta](docs/INSTALL.md) · [Pocket guide](https://github.com/LML-Studio/iPeel/wiki) · [What's new](docs/BETA3.md)
 
 Open `/ipeel` in **World of Warcraft Forever**. Call for help, find a teammate, compare your last few battlegrounds or set a five-minute timer for the pasta. The phone fits in a corner. The pasta is still your responsibility.
+
+*The gallery shows offline renders of the Lua interface with fictional test data. Click any screen to enlarge it.*
 
 ## We hired a data analyst. She's in your texts.
 
@@ -32,7 +34,7 @@ Pick a portrait, change the personality or skip the romance. The relationship is
 
 <a href="docs/media/native/dial.png"><img src="docs/media/native/dial.png" width="248" alt="Speed dial with four available orders"></a>
 <a href="docs/media/native/basin.png"><img src="docs/media/native/basin.png" width="248" alt="Arathi Basin with a contested Blacksmith"></a>
-<a href="docs/media/native/threads.png"><img src="docs/media/native/threads.png" width="248" alt="A dated battleground, the announcer and Selene in Messages"></a>
+<a href="docs/media/native/sent.png"><img src="docs/media/native/sent.png" width="248" alt="The Arathi Basin log shows Blacksmith - 3 incoming!"></a>
 
 Start with **Call → INC → Blacksmith → 3** or **Map → Blacksmith → INC → 3**. Both request the same line. The chevron lets you leave quietly. Once a live call goes through, you're back on Home.
 
@@ -58,8 +60,6 @@ Five hundred illustrated scenes. Three per profile. Swipe the picture to browse,
 - **Hear from the fan club.** The Announcer and your optional fictional sweetheart keep their comments private. Your teammates will never know what Selene thought of that last match.
 - **Frame the evidence.** WoW saves screenshots. [Bring selected photos back into your phone](docs/BETA3.md#private-camera-roll) with an optional local import between sessions.
 - **Swipe for more.** Get twelve minimap shortcuts per page. Unlock the padlock to drag and resize the open and docked phone separately. The timer keeps running while you play.
-
-*All interface images above are offline renders of the Lua interface with fictional test data. Click any screen to enlarge it. The browser uses a separate interactive prototype.*
 
 ### From the Tel'Abim test bench
 

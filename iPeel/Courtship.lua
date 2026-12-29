@@ -328,7 +328,15 @@ local function record(kind,id,stamp)
         line=choices[math.random(#choices)]
     end
     local row={id=id,tip=kind,ended=stamp,voice=v,line=line}
-    if #rows>=4 then table.remove(rows,1) end
+    if #rows>=4 then
+        local old=table.remove(rows,1)
+        for i=#F.notes,1,-1 do
+            local n=F.notes[i].guide
+            if type(n)=="table" and n.id==old.id and n.tip==old.tip and n.ended==old.ended then
+                table.remove(F.notes,i)
+            end
+        end
+    end
     rows[#rows+1]=row
     guide.last=stamp
     return row
