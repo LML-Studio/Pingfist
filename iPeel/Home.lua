@@ -222,25 +222,7 @@ local function report()
     F:Dock()
     P:ShowLobby()
 end
-F:Register("reputation",function(self)
-    self:Title("Factions")
-    self:Icon("reputation",9,12,52)
-    self:Text(74,10,292,29,"Faction progress",21)
-    self:Text(74,40,293,27,"Current standing",14,self.dim)
-    for i,code in ipairs(P.order) do
-        local y=82+(i-1)*112
-        self:Box(3,y,370,101)
-        self:Text(19,y+7,340,29,P.mapNames[code],18,self.accent)
-        local entry=P:GetReputation(code)
-        self:Text(19,y+38,340,26,entry and entry.name or "Reputation unavailable",16)
-        if entry then
-            self:Text(19,y+65,334,22,entry.remaining==0 and "Exalted" or entry.current.." / "..entry.total.."    "..entry.remaining.." to Exalted",14,self.dim)
-            self:Box(17,y+91,math.max(1,336*entry.current/entry.total),4,"46cbaa")
-        end
-    end
-    self:Button(3,541,370,52,"Open full PvP report",report)
-    self:Text(6,605,364,24,"Forever, session, rewards and match history",14,self.dim,"CENTER")
-end)
+F:Register("reputation",function(self) self:DrawFactions(report) end)
 local function cycle(cur,choices)
     for i,v in ipairs(choices) do if v==cur then return choices[1+i%#choices] end end
     return choices[1]

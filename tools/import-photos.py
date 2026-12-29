@@ -73,13 +73,21 @@ def write_index(base, photos, game=False):
         rows = [row] + [r for r in rows if ROW.fullmatch(r)[1] != key]
     payload = (HEADER + "\n".join(rows[:LIMIT]) + "\n}\n").encode("ascii")
     require(read_index(payload) == rows[:LIMIT], "Photo index verification failed.")
-    with tempfile.NamedTemporaryFile(dir=base, delete=False) as temp:
-        temp.write(payload)
-    pending = Path(temp.name)
     if game:
         GUARDS["closed"]()
-    require(index.read_bytes() == original and pending.read_bytes() == payload, "Index changed during import.")
-    os.replace(pending, index)
+    pending = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=base, delete=False) as temp:
+            pending = Path(temp.name)
+            temp.write(payload)
+        if game:
+            GUARDS["closed"]()
+        require(index.read_bytes() == original and pending.read_bytes() == payload, "Index changed during import.")
+        os.replace(pending, index)
+        pending = None
+    finally:
+        if pending is not None:
+            pending.unlink(missing_ok=True)
     require(index.read_bytes() == payload, "Photo index readback failed.")
     return len(rows[:LIMIT])
 
@@ -94,7 +102,7 @@ def main():
     require(root.name == "_forever_", "Choose the Forever installation.")
     base = GUARDS["directory"](root/"Screenshots")
     game = GUARDS["directory"](GUARDS["directory"](GUARDS["directory"](root/"Interface")/"AddOns")/"iPeel")
-    require(b"## Version: 0.9.0-beta.2" in (game/"iPeel.toc").read_bytes(), "This helper requires beta 2.")
+    require(b"## Version: 0.9.0-beta.3" in (game/"iPeel.toc").read_bytes(), "This helper requires beta 3.")
     require(0 < len(args.files) <= LIMIT and all(PATTERN.fullmatch(f) for f in args.files), "Choose 1 to 20 exact screenshot filenames.")
     selected = [base/name for name in args.files]
     for source in selected:

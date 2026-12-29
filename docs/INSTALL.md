@@ -1,14 +1,14 @@
 # Install iPeel for WoW Forever
 
-The **0.9.0-beta.2** test build targets Forever 1.60.1.71619, Interface 16001. Use one add-on folder named **iPeel**. Pingfist and iPeel share their saved variable names and binding IDs. Never load both together.
+The **0.9.0-beta.3** test build targets Forever 1.60.1.71619, Interface 16001. Use one add-on folder named **iPeel**. Pingfist and iPeel share their saved variable names and binding IDs. Never load both together.
 
 ## Before you extract
 
-Building from source requires Git and Python 3.10 or later. Use the [wiki installation steps](https://github.com/LML-Studio/iPeel/wiki/Installation) to select the exact reviewed commit. Run `python tools/kit.py` from the repository root. Check for 405 files, 32 Lua modules and 13 public audio replacements. Record the SHA-256 printed by the builder.
+Building from source requires Git and Python 3.10 or later. Use the [wiki installation steps](https://github.com/LML-Studio/iPeel/wiki/Installation) to select the exact reviewed commit. Run `python tools/kit.py` from the repository root. Check for 442 files, 34 Lua modules and 13 public audio replacements. Record the SHA-256 printed by the builder.
 
 ## Install or upgrade
 
-1. Close all WoW clients. Keep the previous add-on folder, [private camera roll](BETA2.md#private-camera-roll) and any personal sounds in a private location outside the game. If upgrading from Pingfist, move its folder out of `_forever_/Interface/AddOns`. Leave its saves in place.
+1. Close all WoW clients. Keep the previous add-on folder, [private camera roll](BETA3.md#private-camera-roll) and any personal sounds in a private location outside the game. If upgrading from Pingfist, move its folder out of `_forever_/Interface/AddOns`. Leave its saves in place.
 2. Extract the test ZIP into `_forever_/Interface/AddOns`. Check that the manifest is at `_forever_/Interface/AddOns/iPeel/iPeel.toc`, with no second iPeel folder inside it. Install only the add-on folder. The source, migration helper and tests stay outside the game.
 3. If you have a Pingfist profile to carry over, complete the optional migration below **before first login**. New players can skip it. Existing iPeel players retain their iPeel saves.
 4. Start Forever and enable iPeel on the character selection screen. A folder change requires client discovery at startup. In game, open **Esc > Options > AddOns > iPeel** or use `/ipeel`. The Settings page can open the phone, restore its position, toggle the minimap launcher or select the compact panel.

@@ -63,6 +63,7 @@ const kudos=(()=>{
   "I nearly dropped my keyboard!"
  ];
  const samples=["Kael","Vesper","Moss","Briar","Eira","Flint","Sable","Tavi","Kestrel","Pip","Nori","Nim","Copper","Rhys","Venn","Alda","Wisp","Ori","Echo","Astrid","Axel","Rue","Cinder","Lumen","Juno","Lyra","Mako","Rook","Quill","Kira","Oak","Rin","Elio","Skye","Tess","Talon","Nyx","Eden","Mica"];
+ let deck;
  let pool=[],history=[],names=[],lines=[],pending=[],timer,lastFrom,lastLine;
  function draw(bag,source,previous){
   if(!bag.length){
@@ -100,7 +101,9 @@ const kudos=(()=>{
  }
  function gain(ko){
   lastFrom=draw(names,pool,lastFrom)||'Team';
-  lastLine=draw(lines,phrases,lastLine);
+  const choice=pocket.cheers(phrases);
+  if(deck!==choice){lines=[];deck=choice}
+  lastLine=draw(lines,deck,lastLine);
   const m={from:lastFrom,line:lastLine,time:Date.now(),ko};
   history.push(m);if(history.length>20)history.shift();
   if(el('koThread'))paint();

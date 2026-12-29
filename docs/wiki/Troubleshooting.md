@@ -17,7 +17,7 @@
 | Match deck empty | Both players must opt in this login, be online in a compatible realm and share a supported roster or direct offer. Try **All classes** and allow one profile refresh. |
 | Invite unavailable | Check the current party, leader, combat state, capacity, local holds and contact presence. Saved matches need fresh mutual interest. [Social guide](Controls.md#match-and-contacts) |
 | Shortcut missing or blocked | Check that its owner is loaded. Use the original control when the phone cannot offer a supported action. |
-| Photo missing | Check the game's Screenshots folder. Photos lists confirmations separately. Use the [offline import](https://github.com/LML-Studio/iPeel/blob/main/docs/BETA2.md#private-camera-roll) to add actual thumbnails. |
+| Photo missing | Open **Photos > Import help**. Reload cannot import a file. Check the game's Screenshots folder. Photos lists confirmations separately. Use the [offline import](https://github.com/LML-Studio/iPeel/blob/main/docs/BETA3.md#private-camera-roll) to add actual thumbnails. |
 | Queue report or final score seems wrong | Compare the [report](Queue.md) with native statistics and the final scoreboard. Include missing readings in the test result. |
 
 ## One launcher

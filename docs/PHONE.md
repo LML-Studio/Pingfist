@@ -1,5 +1,7 @@
 > **Interactive browser guide** · Use only fictional data here. Use the [iPeel beta handoff](HANDOFF.md) for current behavior.
 
+Start with [the current phone, tablet and fictional guide](BETA3.md). Older studies below show the path to iPeel.
+
 # iPeel · Tel'Abim Mobile
 
 ## One phone, several Home pages

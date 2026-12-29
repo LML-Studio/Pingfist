@@ -69,6 +69,7 @@ function F:Box(x,y,w,h,c,a)
 end
 function F:Image(x,y,w,h,file)
     local f=at(acquire("Image"),x,y,w,h)
+    if f.letterMask and f.RemoveMaskTexture then f:RemoveMaskTexture(f.letterMask) f.letterMask=nil end
     f:SetTexture(file)
     f:SetVertexColor(1,1,1)
     f:SetTexCoord(0,1,0,1)

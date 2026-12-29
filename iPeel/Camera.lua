@@ -335,9 +335,28 @@ F:Register("photo",function(self)
     self:Button(110,605,156,44,fill and "Fit image" or "Fill screen",function() fill=not fill self:Refresh() end)
     self:Button(273,605,98,44,"Next",function() step(1) end,false,self.accent)
 end)
+F:Register("importHelp",function(self)
+    self:Title("Import photos",function() self:Open("photos") end)
+    self:Icon("photos",16,22,62)
+    self:Text(94,23,263,32,"From WoW to Photos",21)
+    self:Text(94,57,264,22,"A private roll on this computer",15,self.dim)
+    local tips={
+        {"Keep the originals","Your shots are in Screenshots. Reloading the UI cannot import them."},
+        {"Close the game","Run Camera Roll.pyw in the iPeel tools folder. Choose up to 20 WoW screenshots."},
+        {"Open Photos next login","The latest 20 imports appear here for all characters on this computer."},
+    }
+    for i,row in ipairs(tips) do
+        local top=118+130*(i-1)
+        self:Box(10,top,356,120)
+        self:Text(26,top+10,317,30,i.."   "..row[1],18,self.accent)
+        self:Text(26,top+44,315,65,row[2],16)
+    end
+    self:Button(11,546,354,56,"Back to Photos",function() self:Open("photos") end)
+end)
 F:Register("photos",function(self)
     self:Title("Photos")
     self:Text(9,10,355,36,"Camera roll",25)
+    self:Button(193,7,175,38,"Import help",function() self:Open("importHelp") end,self.card,self.accent)
     if #gallery>0 then
         local function scroll(d)
             offset=math.min(6*math.floor((#gallery-1)/6),math.max(0,offset+d*6))
@@ -365,7 +384,7 @@ F:Register("photos",function(self)
         self:Text(10,158,356,31,"No imports yet",19,nil,"CENTER")
         self:Text(11,191,354,67,"Your shots live in WoW's Screenshots folder. Import selected photos while the game is closed.",15,self.dim,"CENTER")
     end
-    self:Text(10,300,360,25,"This session   /   Awaiting import",16,self.dim)
+    self:Text(10,300,360,25,"This login   /   Files saved by WoW",16,self.dim)
     if #roll==0 then self:Text(10,366,354,35,"No new captures",18,self.fg,"CENTER") end
     for i,item in ipairs(roll) do
         local y=329+(i-1)*37

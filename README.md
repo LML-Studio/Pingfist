@@ -4,9 +4,29 @@
 
 Somewhere on Tel'Abim, a gnome figured out how to make a banana ring. Now your healer has a phone.
 
-**[Take one for a spin](https://lml-studio.github.io/iPeel/phone/)** · [Build and install the free beta](docs/INSTALL.md) · [Pocket guide](https://github.com/LML-Studio/iPeel/wiki) · [What's new](docs/BETA2.md)
+**[Take one for a spin](https://lml-studio.github.io/iPeel/phone/)** · [Build and install the free beta](docs/INSTALL.md) · [Pocket guide](https://github.com/LML-Studio/iPeel/wiki) · [What's new](docs/BETA3.md)
 
 Open `/ipeel` in **World of Warcraft Forever**. Call for help, find a teammate, compare your last few battlegrounds or set a five-minute timer for the pasta. The phone fits in a corner. The pasta is still your responsibility.
+
+## We hired a data analyst. She's in your texts.
+
+[![The iPeel tablet with a field split, recent outcomes, performance chart and rank progress](docs/media/native/tablet-overview.png)](docs/media/native/tablet-overview.png)
+
+Leave the phone on Home while you queue. Your fictional plus-one might suggest a stats date. **You** decide whether to open the big screen. Track four queues, inspect individual games, compare sessions or settle the age-old question of how many more flags stand between you and a reputation tabard.
+
+<a href="docs/media/native/performance.png"><img src="docs/media/native/performance.png" width="248" alt="Phone results with a win ring and individual games"></a>
+<a href="docs/media/native/factions.png"><img src="docs/media/native/factions.png" width="248" alt="Four illustrated battleground standings"></a>
+<a href="docs/media/native/faction-forecast.png"><img src="docs/media/native/faction-forecast.png" width="248" alt="Compare reputation gains and games to goal"></a>
+
+Try **Factions → Arathi Basin → Forecast**. Switch between wins, losses and your actual pace. A blank reading stays unknown. A real zero stays zero. [Read the numbers](docs/wiki/Queue.md).
+
+## Say it with a screenshot
+
+<a href="docs/media/native/selector.png"><img src="docs/media/native/selector.png" width="248" alt="Choose among sixteen local characters"></a>
+<a href="docs/media/native/welcome.png"><img src="docs/media/native/welcome.png" width="248" alt="A private welcome with a separate picture and a speech bubble"></a>
+<a href="docs/media/native/queuetip.png"><img src="docs/media/native/queuetip.png" width="248" alt="An invitation to check your numbers while you wait"></a>
+
+Pick a portrait, change the personality or skip the romance. The relationship is fictional. The spreadsheet is very real. [Meet the people of Tel'Abim](docs/BETA3.md#one-phone-two-voices).
 
 ## Three at Blacksmith. Both hands busy.
 
@@ -21,27 +41,29 @@ The **last required tap can send a real message**. Try it [in the browser](https
 ## The only phone that gets hotter when you win a fight
 
 <a href="docs/media/native/heat.png"><img src="docs/media/native/heat.png" width="248" alt="Ten finishing blows and two private cheers"></a>
-<a href="docs/media/native/performance.png"><img src="docs/media/native/performance.png" width="248" alt="Filter the win rate, K.O.s and honor by session or map"></a>
+<a href="docs/media/native/trends.png"><img src="docs/media/native/trends.png" width="248" alt="Review a single match in the results timeline"></a>
 <a href="docs/media/native/rank.png"><img src="docs/media/native/rank.png" width="248" alt="How many games until the next rank, using measured gains"></a>
 
 Five finishing blows fill the meter. By ten, the warranty department is nervous. Death cools the streak and keeps your total. **PvP Stats** shows the games behind your pace. Tap the win ring, inspect a result or compare how many wins and losses might get you to the next rank. [How estimates work](docs/wiki/Queue.md).
 
-## And while the queue says “soon”...
+## Swipe right for someone who will actually defend Farm
 
-<a href="docs/media/native/match.png"><img src="docs/media/native/match.png" width="248" alt="Pink Match discovery card with your profile hidden"></a>
-<a href="docs/media/native/clock.png"><img src="docs/media/native/clock.png" width="248" alt="Timer, stopwatch and daily alarms"></a>
-<a href="docs/media/native/camera.png"><img src="docs/media/native/camera.png" width="248" alt="Scenery and Selfie modes with a three-second countdown"></a>
+<a href="docs/media/native/match.png"><img src="docs/media/native/match.png" width="248" alt="Match preview with discovery off"></a>
+<a href="docs/media/native/discover.png"><img src="docs/media/native/discover.png" width="248" alt="Browse a profile without sending a like"></a>
+<a href="docs/media/native/match-album.png"><img src="docs/media/native/match-album.png" width="248" alt="Open the bio for three illustrated scenes"></a>
 
-- **Meet your next teammate.** Match starts hidden. Turn it on to share a profile with your guild and current group. Like someone back, send a whisper or invite them. Your friends and guild have their own place in [Contacts](docs/wiki/Controls.md#match-and-contacts).
+Five hundred illustrated scenes. Three per profile. Swipe the picture to browse, swipe the bio to pass or like. **No personal photos leave the phone.**
+
+- **Meet your next teammate.** Match starts hidden. Turn it on to share a [public character profile](docs/BETA3.md#three-pictures-zero-uploads) with your guild and current group. Like someone back, send a whisper or invite them. Your friends and guild have their own place in [Contacts](docs/wiki/Controls.md#match-and-contacts).
 - **Hear from the fan club.** The Announcer and your optional fictional sweetheart keep their comments private. Your teammates will never know what Selene thought of that last match.
-- **Frame the evidence.** WoW saves screenshots. [Bring selected photos back into your phone](docs/BETA2.md#private-camera-roll) with an optional local import between sessions.
+- **Frame the evidence.** WoW saves screenshots. [Bring selected photos back into your phone](docs/BETA3.md#private-camera-roll) with an optional local import between sessions.
 - **Swipe for more.** Get twelve minimap shortcuts per page. Unlock the padlock to drag and resize the open and docked phone separately. The timer keeps running while you play.
 
-*All phone images above are offline renders of the Lua interface with fictional test data. Click any screen to enlarge it. The browser uses a separate interactive prototype.*
+*All interface images above are offline renders of the Lua interface with fictional test data. Click any screen to enlarge it. The browser uses a separate interactive prototype.*
 
 ### From the Tel'Abim test bench
 
-**0.9.0-beta.2** targets Forever 1.60.1.71619. Native testing is [still open](https://github.com/LML-Studio/iPeel/issues/53). [One-match checklist](docs/BETA2.md#one-match-in-forever) · [Known limits](docs/roadmap.md) · [Report an issue](https://github.com/LML-Studio/iPeel/issues/new/choose)
+**0.9.0-beta.3** targets Forever 1.60.1.71619. Native testing is [still open](https://github.com/LML-Studio/iPeel/issues/53). [One-match checklist](docs/BETA2.md#one-match-in-forever) · [Known limits](docs/roadmap.md) · [Report an issue](https://github.com/LML-Studio/iPeel/issues/new/choose)
 
 [Source](iPeel/iPeel.toc) · [Storyboard comparison](docs/PARITY.md) · [Project handoff](docs/HANDOFF.md) · [Contributor tests](CONTRIBUTING.md) · [Change log](CHANGELOG.md) · [Credits](NOTICE.md) · [Private reports](SECURITY.md)
 

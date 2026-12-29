@@ -8,13 +8,15 @@ The home screen keeps the two most recent alerts above the match total. A dismis
 
 ## Private messages
 
+On a fresh phone, read the private hello and pick a portrait or skip the romance. Change **Personality** independently in partner preferences. Turn off Match and queue tips separately. [See the conversation](../media/native/welcome.png).
+
 **Messages** lists dated field threads, Announcer, your fictional sender by name and recent direct chats. Team history keeps submitted text and iPeel alerts without sender labels. Use History to manage it. Direct chats end at logout or reload. Partner history keeps the latest 20 entries for this character. The photo range changes at 1, 5 and 10 personal K.O.s, while the final text range begins at 11. Read the latest message, browse earlier ones and open a photo to see it enlarged. Changing the sender selection leaves old pictures tied to their original sender. Check the partner settings before opting out or clearing the history.
 
 **Match** and **Contacts** are separate. A fictional reaction cannot invite a player. See [real whispers and invitations](Controls.md#match-and-contacts).
 
 ## Local tools
 
-Clock offers a timer, stopwatch and local daily alarms. Keep the game running for alerts. Camera can request a game screenshot outside combat if the required functions are available. Photos lists session confirmations and displays selected files from a [private import](https://github.com/LML-Studio/iPeel/blob/main/docs/BETA2.md#private-camera-roll). Open `_forever_/Screenshots` to view the files. The illustrated partner album is separate from your screenshots.
+Clock offers a timer, stopwatch and local daily alarms. Keep the game running for alerts. Camera can request a game screenshot outside combat if the required functions are available. Photos lists session confirmations and displays selected files from a [private import](https://github.com/LML-Studio/iPeel/blob/main/docs/BETA3.md#private-camera-roll). Open `_forever_/Screenshots` to view the files. The illustrated partner album is separate from your screenshots.
 
 ## Compact fallback
 

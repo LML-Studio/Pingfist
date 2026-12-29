@@ -16,6 +16,26 @@ const socialView = (() => {
  const star=icon('m12 3 2.8 5.8 6.3 1-4.5 4.4 1.1 6.3-5.7-3-5.7 3 1.1-6.3-4.5-4.4 6.3-1Z',17);
  const search=icon('M17 17l4 4M3 11a8 8 0 1 0 16 0a8 8 0 0 0-16 0',19);
 
+ // Choose once for the page visit. Sprite coordinates never contain personal data.
+ const samples=new Map();
+ function reel(p){
+  if(!samples.has(p.id)){
+   const sheet=[5,3,1,14,6,13,10,2,4,7,0,11,15,9,8,12,3,5][Number(p.id.slice(1))]??0;
+   const role=['Druid','Hunter','Mage','Paladin','Priest','Rogue','Shaman','Warlock','Warrior'].findIndex(k=>p.spec.endsWith(k));
+   const pick=max=>Math.floor(Math.random()*max),a=pick(20),b=pick(19);
+   samples.set(p.id,{items:[[sheet,a],[sheet,b>=a?b+1:b],[16+Math.max(0,role),pick(20)]],index:0});
+  }
+  return samples.get(p.id);
+ }
+ function tile([sheet,k]){
+  return '<img alt="" draggable="false" style="transform:translate(-'+(k%4*25+12.5)+'%,-'+(Math.floor(k/4)*20+10)+'%)" src="'+matchArt[sheet]+'">';
+ }
+ function photos(p){
+  const stream=reel(p),label=(stream.index===2?'Class':'Story')+' · '+(stream.index+1)+' of 3';
+  return '<div class="soPlate" data-art="'+stream.items[stream.index].join('-')+'" data-n="'+stream.index+'">'+tile(stream.items[stream.index])+
+   '<div class="soDashes" aria-hidden="true">'+[0,1,2].map(i=>'<i class="'+(i===stream.index?'lit':'')+'"></i>').join('')+'</div>'+
+   '<span aria-live="polite">'+label+'</span><button type="button" data-snap="-1" aria-label="Previous illustration"></button><button type="button" data-snap="1" aria-label="Next illustration"></button></div>';
+ }
  const profileData=[
   ['Vesper','Shadow Priest','I run tunnel escorts. Need someone to peel at midfield.','Warsong Gulch',true],
   ['Glint','Frost Mage','I can slow the push while you take their flag.','Warsong Gulch',false],
@@ -192,8 +212,8 @@ const socialView = (() => {
   const head=()=>'<div class="soSub"><strong>'+region+' · '+realm+'</strong><span>'+people+' Group '+group+'/'+capacity+(group>=capacity?' · Full':count()?' · '+count()+' pending':'')+'</span></div>';
   const editField=(name,label,value,n)=>'<input type="text" name="'+name+'" aria-label="'+label+'" placeholder="'+label+'" maxlength="'+n+'" value="'+safe(value)+'" autocomplete="off">';
   function intro(){
-   return '<div class="soWelcome"><div class="soTriplet">'+['p3','p0','p2'].map(id=>face(byId.get(id).art)).join('')+'</div>'+
-    '<h2>Find your PvP team</h2><p>Meet players in your region and realm type. When you both like each other, send a message or choose Invite.</p>'+
+   return '<div class="soWelcome"><div class="soTriplet">'+['p3','p0','p2'].map(id=>'<div class="soFace">'+tile(reel(byId.get(id)).items[0])+'</div>').join('')+'</div>'+
+    '<h2>Find your PvP team</h2><p>Browse illustrated stories. A mutual like unlocks chat and Invite. Your photos stay private.</p>'+
     '<div class="soIdentity">'+own()+'<div><strong>My profile is hidden</strong><small>Holy Priest · Level 60</small></div></div>'+
     btn('enable','Turn on Match',()=>{data.visible=true;save()},'soMain')+
     btn('edit','Edit my profile',()=>go('profile'),'soLink')+'</div>';
@@ -234,12 +254,12 @@ const socialView = (() => {
     }
     save();
    };
-   return filter+'<div class="swipeCard" data-player="'+p.id+'" style="--tint:'+tint[p.art]+'">'+face(p.art)+
+   return filter+'<div class="swipeCard" data-player="'+p.id+'" style="--tint:'+tint[p.art]+'">'+photos(p)+
     '<div class="soDetails"><div><strong>'+p.name+'</strong>'+status(p)+'</div>'+
     '<b>Level '+p.level+' · '+p.spec+'</b><p>'+p.bio+'</p><small>'+flag+p.zone+'</small></div><span class="soStamp" hidden></span></div>'+
     '<div class="soSwipe">'+btn('pass',cross+'Pass',()=>decide(false),'soSoft','Pass on '+p.name)+
     btn('like',heart+'Like',()=>decide(true),'soMain','Like '+p.name)+'</div>'+
-    info(ui.info||'Swipe right to like or left to pass.');
+    info(ui.info||'Swipe the photo to browse. Swipe the bio to vote.');
   }
 
   function inviteButton(p){
@@ -312,7 +332,7 @@ const socialView = (() => {
    const history=root.querySelector('.soHistory');
    if(history)history.scrollTop=history.scrollHeight;
    if(prior&&y&&root.querySelector('.soRows'))root.querySelector('.soRows').scrollTop=y;
-   for(const b of root.querySelectorAll('button')){
+   for(const b of root.querySelectorAll('button[data-social]')){
     const {social,player}=b.dataset;
     const action=controls.get(social+'-'+(player||''));
     if(b.closest('.soTabs,.soFilters')||social==='friends'||social==='friend'){
@@ -351,6 +371,40 @@ const socialView = (() => {
   }
   function wireCard(card){
    const stamp=card.querySelector('.soStamp');
+   const photo=card.querySelector('.soPlate');
+   const move=dir=>{
+    const stream=reel(byId.get(card.dataset.player));
+    stream.index=(stream.index+dir+3)%3;
+    const tmp=document.createElement('div');
+    tmp.innerHTML=photos(byId.get(card.dataset.player));
+    const contents=tmp.firstChild;
+    photo.querySelector('img').replaceWith(contents.firstChild);
+    photo.dataset.n=contents.dataset.n;
+    photo.dataset.art=contents.dataset.art;
+    photo.querySelector('.soDashes').replaceWith(contents.querySelector('.soDashes'));
+    photo.querySelector('span').textContent=contents.querySelector('span').textContent;
+   };
+   let pointer;
+   photo.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    e.stopPropagation();
+    pointer=[e.pointerId,e.clientX,e.clientY,e.target.closest('button')];
+    photo.setPointerCapture(e.pointerId);
+   };
+   photo.onpointercancel=photo.onlostpointercapture=()=>pointer=null;
+   photo.onpointerup=e=>{
+    if(!pointer||pointer[0]!==e.pointerId)return;
+    const [,x,y,b]=pointer;pointer=null;
+    const dx=e.clientX-x,dy=e.clientY-y;
+    if(Math.abs(dx)>Math.max(22,Math.abs(dy)*1.25))move(dx<0?1:-1);
+    else if(b&&Math.hypot(dx,dy)<9)move(Number(b.dataset.snap));
+   };
+   photo.onclick=e=>{if(!e.detail&&e.target.dataset.snap)move(Number(e.target.dataset.snap))};
+   photo.onkeydown=e=>{
+    if(['ArrowRight','ArrowLeft'].includes(e.key)){
+     e.preventDefault(); e.stopPropagation(); move(e.key==='ArrowRight'?1:-1);
+    }
+   };
    let drag;
    function reset(){
     drag=null;card.classList.remove('dragging');card.style.transform='';stamp.hidden=true;

@@ -1,8 +1,42 @@
 -- Five pages share a report, map filter and queue selection. Queue
 -- ticks only refresh ticket labels. No report control performs a game action.
 local _, P = ...
-local label, at, art, rgb, button = P.label, P.at, P.art, P.rgb, P.button
-local gold, paper, mint, pink, dim, ink = "ffe438","fff6df","5bf9e0","ff65a3","d9c7e6","170923"
+local at, art, rgb = P.at, P.art, P.rgb
+local gold, paper, mint, pink, dim, ink = "ffdc75","f7faff","55eed1","ff8c9e","b9cde4","0a1931"
+local blue="83ccff"
+local icons="Tablet\\Icons"
+local surface,tab,focus,aurora="Tablet\\Tile","Tablet\\Tab","Tablet\\Focus","Tablet\\Aurora"
+-- Keep the shared placement, translation and input contracts. The tablet
+-- uses the native phone body face instead of the compact board type.
+local function label(p,text,x,y,w,h,size,c,align)
+    return P.label(p,text,x,y,w,h,size,c or paper,align,true)
+end
+local function button(p,x,y,w,h,txt,tip,fn,bg,size)
+    -- Keep the phone's exact touch cue and mute switch in device mode.
+    -- Compact mode still respects its individual key mix and muted IDs.
+    local b=P.button(p,x,y,w,h,txt,tip,function(control,key)
+        if P.Phone and P.Phone.active then P.Phone:Sound("tap") else P:Audio("Tap") end
+        fn(control,key)
+    end,bg,size)
+    b.silent=true
+    local title=b.title
+    if P.locale=="enUS" and STANDARD_TEXT_FONT and title:SetFont(STANDARD_TEXT_FONT,title.pfSize,"") then
+        title.pfFont,title.pfLast=STANDARD_TEXT_FONT,nil
+        P.Fit(title,txt)
+    end
+    function b:Tone(c)
+        self.frameColor=c
+        self.skin:SetVertexColor(rgb(c))
+        self.skin:SetAlpha(self.highlighted and .81 or 1)
+    end
+    b:HookScript("OnEnter",function(s)
+        if s.frameColor then s:Tone(s.frameColor) end
+        s.title:SetShadowOffset(0,0)
+    end)
+    b:HookScript("OnLeave",function(s) if s.frameColor then s:Tone(s.frameColor) end end)
+    if bg==focus then b:Tone("ffffff") title:SetTextColor(rgb(ink)) end
+    return b
+end
 local fmt, floor, min, max = string.format, math.floor, math.min, math.max
 local L=P.L
 local function phrase(key,...) return fmt(L(key),...) end
@@ -119,9 +153,13 @@ local function solid(p,x,y,w,h,c,a,layer)
 end
 local function glyph(p,id,x,y,w,h,tint,layer)
     local t=art(p,nil,x,y,w,h or w,layer)
-    P.tile(t,"DashGlyphs",id)
+    P.tile(t,icons,id)
     if tint then t:SetVertexColor(rgb(tint)) end
     return t
+end
+local scene={WSG=6,AB=3,DS=1,AV=10}
+local function landscape(parent,code,x,y,w,h)
+    return art(parent,"Atlas\\"..code..scene[code],x,y,w,h,"BORDER")
 end
 local function hero(f,code)
     P.tile(f,code..(P.horde and "H" or "A"))
@@ -135,12 +173,12 @@ local function portrait(t,code,top,bottom)
 end
 local function pane(p,x,y,w,h)
     local f=group(p,x,y,w,h)
-    art(f,"DashPane",0,0,w,h,"BACKGROUND")
+    art(f,surface,0,0,w,h,"BACKGROUND")
     return f
 end
 local function heading(p,x,y,w,text)
-    glyph(p,12,x,y+5,16,23)
-    return label(p,text,x+21,y,w-21,32,26,paper,"LEFT")
+    solid(p,x,y+6,4,20,gold)
+    return label(p,text,x+14,y,w-14,32,21,paper,"LEFT")
 end
 local function value(f,text,c)
     if f.baseSize and f.pfSize~=f.baseSize then
@@ -160,19 +198,15 @@ local function stat(p,x,y,w,h,title,c,size)
     return sized(p,x,y,w,h-17,size or 34,c or paper)
 end
 local function choice(p,x,y,w,h,txt,tip,fn,size)
-    local b=button(p,x,y,w,h,txt,tip,fn,false,size or 16)
-    local border=solid(b,0,0,w,h,"654276")
-    local body=solid(b,1,1,w-2,h-2,"352044")
+    local b=button(p,x,y,w,h,txt,tip,fn,tab,size or 16)
+    local line=art(b,tab,2,2,w-4,h-4,"BORDER")
     function b:Select(yes,row)
-        color(border,yes and "ffdc46" or row and "483056" or "654276")
-        color(body,yes and (row and "502161" or gold) or row and "221531" or "352044")
+        self:Tone(yes and (row and blue or gold) or row and "203b59" or "355471")
         self.title:SetTextColor(rgb(yes and not row and ink or paper))
+        line:SetShown(not yes or row)
+        line:SetVertexColor(rgb(row and (yes and "224872" or "1b3250") or "243f60"))
     end
     b:Select(false)
-    local glow=solid(b,1,1,w-2,h-2,"ffe2ff",.12,"OVERLAY")
-    glow:Hide()
-    b:HookScript("OnEnter",function() glow:Show() end)
-    b:HookScript("OnLeave",function() glow:Hide() end)
     return b
 end
 -- Only the active page animates. Stop after the entrance and one glint,
@@ -183,9 +217,8 @@ local function motion(fn)
     fn(1,1)
 end
 local function strip(p,x,y,w,h)
-    solid(p,x-1,y-1,w+2,h+2,"64436a")
-    solid(p,x,y,w,h,"120b20")
-    local t=art(p,"DashGauge",x,y,w,h)
+    solid(p,x,y,w,h,"385473")
+    local t=solid(p,x,y,w,h,mint,1,"ARTWORK")
     local glint=solid(p,x,y,1,h,"fff9cd",.55,"OVERLAY")
     glint:Hide()
     return function(rep)
@@ -219,7 +252,7 @@ local function progress(p,x,y,w,h)
     end
 end
 local function recordButton(p,x,y,w,fn)
-    local b=button(p,x,y,w,41,"PROJECTION","Plan the climb to Exalted",fn,"Key",19)
+    local b=button(p,x,y,w,41,"PROJECTION","Plan the climb to Exalted",fn,focus,15)
     at(b.title,4,0,w-30,38)
     value(b.title,"PROJECTION")
     glyph(b,6,w-34,10,20,20,ink)
@@ -244,7 +277,7 @@ end
 local function radar(p,x,y)
     local size=76
     local arcs={}
-    for layer,c in ipairs({pink,"887da2",mint}) do
+    for layer,c in ipairs({pink,"415d7e",mint}) do
         local parts={}
         for q=0,3 do
             -- Overlap internal edges so independent pixel rounding cannot expose
@@ -258,8 +291,7 @@ local function radar(p,x,y)
         end
         arcs[layer]=parts
     end
-    art(p,"DashRing",x,y,152,152,"OVERLAY")
-    local center=sized(p,x+26,y+49,100,41,32,paper)
+    local center=sized(p,x+23,y+49,106,41,28,paper)
     label(p,"WIN RATE",x+24,y+88,104,18,13,mint)
     local function segment(i,n)
         for q=0,3 do
@@ -318,10 +350,10 @@ local function comparison(p)
         end)
         p.rows[code]=b
         b.face=art(b,nil,1,0,44,44)
-        label(b,maps[code]:upper(),55,3,176,22,18,paper,"LEFT")
+        label(b,maps[code],55,3,176,22,16,paper,"LEFT")
         b.tally=sized(b,232,3,148,22,15,dim,"RIGHT")
         b.rate=sized(b,383,1,82,42,24,paper)
-        solid(b,56,30,322,7,"81718f")
+        solid(b,56,30,322,7,"587292",1,"ARTWORK")
         b.win=solid(b,56,30,1,7,mint,1,"ARTWORK")
         b.loss=solid(b,56,30,1,7,pink,1,"ARTWORK")
     end
@@ -362,9 +394,9 @@ local function comparison(p)
     end
 end
 local function reputationStrip(p)
-    P.tile(art(p,nil,20,13,60,60),"Moves",2)
+    glyph(p,2,28,19,44,44,gold)
     local tier=label(p,"",85,14,108,20,14,dim,"LEFT")
-    label(p,"EXALTED",85,32,108,36,27,gold,"LEFT")
+    label(p,"EXALTED",85,32,98,36,22,gold,"LEFT")
     local track=progress(p,194,16,388,15)
     local gap=stat(p,593,16,128,54,"POINTS LEFT")
     local left=stat(p,735,16,132,54,"EST. MATCHES",gold)
@@ -384,8 +416,8 @@ end
 -- A missing observation breaks the path. The plotted time slots still have
 -- working hit areas, so a result can be inspected even without a scorecard.
 local function recent(p)
-    art(p,"DashFlash",15,12,501,85)
-    P.tile(art(p,nil,23,22,62,62),"Moves",1)
+    art(p,aurora,15,12,501,85)
+    glyph(p,1,29,29,49,49,blue)
     local scope=label(p,"",92,24,218,19,14,paper,"LEFT")
     local summary=sized(p,92,43,215,32,21,paper,"LEFT")
     local kills=stat(p,307,24,52,55,"KO",paper,30)
@@ -405,11 +437,11 @@ local function recent(p)
     for i=1,3 do
         local y=204+(i-1)*53
         axes[i]=sized(p,5,y-11,43,21,14,dim,"RIGHT")
-        for j=0,37 do solid(p,55+j*12,y,6,1,"dab8e2",.29) end
+        for j=0,37 do solid(p,55+j*12,y,6,1,"c0dffc",.29) end
     end
     local empty=label(p,"",40,205,450,52,19,dim)
-    solid(p,50,355,458,34,"11071e",.7)
-    solid(p,49,355,3,34,gold)
+    solid(p,50,355,458,34,"091c33",.76,"BORDER")
+    solid(p,49,355,3,34,gold,1,"BORDER")
     local pickLabel=label(p,"",63,356,193,32,17,gold,"LEFT")
     local pickValue=label(p,"",260,356,236,32,17,paper,"RIGHT")
     local mean=label(p,"",50,394,207,22,16,dim,"LEFT")
@@ -435,7 +467,7 @@ local function recent(p)
         end,false)
         b.cursor=solid(b,17,0,1,128,gold,.55)
         b.dot=glyph(b,8,9,0,18)
-        b.halo=glyph(b,11,6,0,24,24,nil,"OVERLAY")
+        b.halo=glyph(b,11,6,0,24,24,blue,"OVERLAY")
         b.outcome=label(b,"",0,127,35,24,16,mint)
         b:HookScript("OnEnter",function() describe(index) b.halo:SetShown(b.known) end)
         b:HookScript("OnLeave",function()
@@ -445,11 +477,14 @@ local function recent(p)
         points[i]=b
         if i>1 then
             local area={}
-            for j=1,16 do area[j]=art(p,"DashSlices",0,0,1,1) end
+            for j=1,16 do
+                area[j]=art(p,"DashSlices",0,0,1,1)
+                area[j]:SetVertexColor(.27,.92,1)
+            end
             local path
             if p.CreateLine then
                 path=p:CreateLine(nil,"OVERLAY")
-                path:SetColorTexture(rgb(gold))
+                path:SetColorTexture(rgb(blue))
                 path:SetThickness(3.5)
             end
             lines[i]=function(a,b,alpha)
@@ -519,7 +554,8 @@ local function recent(p)
                 at(b,b.x-17.5,190,35,160)
                 at(b.dot,8.5,b.y-199,18,18)
                 at(b.halo,5.5,b.y-202,24,24)
-                P.tile(b.dot,"DashGlyphs",r.result==1 and 8 or r.result==0 and 9 or 10)
+                P.tile(b.dot,icons,8)
+                b.dot:SetVertexColor(rgb(colors[r.result]))
                 b.dot:SetShown(b.known)
                 b.halo:SetShown(b.known and l.pick==i)
                 b.cursor:SetShown(l.pick==i)
@@ -554,7 +590,7 @@ local objectiveKeys={
 }
 P.objectiveLabels=objectiveKeys
 local function objectives(p)
-    art(p,"DashFlash",15,12,501,85)
+    art(p,aurora,15,12,501,85)
     glyph(p,3,25,26,52,52,gold)
     label(p,"PvP RANK",85,22,180,22,18,paper,"LEFT")
     p.rankValue=sized(p,85,44,268,31,21,paper,"LEFT")
@@ -567,9 +603,20 @@ local function objectives(p)
     p.rows={}
     for i,code in ipairs(order) do
         local r=group(p,20,145+(i-1)*62,490,58)
-        solid(r,0,0,490,58,"4b255b",.58)
-        r.mark=solid(r,0,0,4,58,gold)
-        label(r,code,12,1,54,55,19,gold)
+        solid(r,0,0,490,58,"254768",.58)
+        local id=code
+        local photo=landscape(r,id,0,0,76,58)
+        photo:SetTexCoord(.15,.85,0,1)
+        photo:SetAlpha(.32)
+        r.mark=solid(r,0,0,4,58,gold,1,"ARTWORK")
+        label(r,code,6,1,64,55,19,gold)
+        r.filter=button(r,0,0,490,58,"",phrase("Filter by %s",L(maps[code])),function()
+            local l=P.lobby
+            local filter
+            if l.filter~=id then filter=id end
+            l.filter,l.rep,l.pick,l.scroll,l.goal=filter,filter or l.selected,nil,0,nil
+            P:DrawReport()
+        end,false)
         local width=410/#objectiveKeys[code]
         for j,key in ipairs(objectiveKeys[code]) do
             r[j]=stat(r,70+(j-1)*width,3,width-4,49,key,paper,24)
@@ -609,6 +656,29 @@ local function overview(p)
     end
 end
 
+-- A sort changes the viewport, never live history, tie order or the ledger.
+-- Sorting a second time reverses, a third restores the incoming chronology.
+local fieldKeys={[3]="k",[4]="d",[6]="hk",[7]="honor",[8]="rep",[9]="seconds",[10]="rp"}
+local function orderRows(list,key,ascending)
+    local order={}
+    local peak=0
+    for i,r in ipairs(list) do
+        order[r]=i
+        peak=max(peak,r[key or "honor"] or 0)
+    end
+    if key then
+        table.sort(list,function(a,b)
+            -- The display walks this list backwards.
+            if a[key]==b[key] then return order[a]<order[b] end
+            if not a[key] then return true end
+            if not b[key] then return false end
+            if ascending then return a[key]>b[key] end
+            return a[key]<b[key]
+        end)
+    end
+    return peak
+end
+
 local function session(p)
     local f=pane(p,21,199,1052,530)
     local title=heading(f,18,12,292,"CURRENT SESSION")
@@ -625,26 +695,47 @@ local function session(p)
     local labels={"MATCHES","WINS","LOSSES","WIN RATE","KO","DEATHS","K/D"}
     for i,title in ipairs(labels) do
         local x=20+(i-1)*146
-        art(f,"DashTab",x,56,140,83)
+        art(f,tab,x,56,140,83):SetVertexColor(rgb("203f60"))
         top[i]=stat(f,x+7,67,126,60,title,({[2]=mint,[3]=pink,[7]=gold})[i])
     end
     for i,title in ipairs({"HONORABLE KILLS","HONOR","HONOR / BG HOUR","REPUTATION","TIME IN BG","WIN STREAK"}) do
         extra[i]=stat(f,21+(i-1)*169,146,165,50,title,paper,24)
     end
-    solid(f,20,205,1012,1,"613769")
+    solid(f,20,205,1012,1,"405a73")
     local coverage=sized(f,21,210,1010,26,15,dim,"LEFT")
     local tableArea=group(f,20,242,1012,223)
     local widths={203,95,68,81,96,70,105,96,111,87}
     local titles={"BATTLEGROUND","RESULT","KO","DEATHS","K/D","HK","HONOR","REP","DURATION","RP"}
-    solid(tableArea,0,0,1012,31,"381a4b")
+    solid(tableArea,0,0,1012,31,"243f60")
     local rows={}
     p.rows=rows
+    p.sortButtons={}
+    local left=0
+    local function sort(index)
+        local l=P.lobby
+        if l.sortColumn~=index then l.sortColumn,l.lowFirst=index,false
+        elseif not l.lowFirst then l.lowFirst=true
+        else l.sortColumn,l.lowFirst=nil,nil end
+        l.scroll=0
+        P:DrawReport()
+    end
+    for col,w in ipairs(widths) do
+        local index=col
+        if fieldKeys[col] then
+            local b=button(tableArea,left,0,w,31,"","Sort highest, lowest, then newest",function() sort(index) end,false)
+            p.sortButtons[col]=b
+            b.x,b.w=left+8,w-16
+            b.cue=solid(b,8,28,w-16,2,blue,.5)
+        end
+        left=left+w
+    end
     for i=0,6 do
         local row=group(tableArea,0,i*32,1012,32)
         rows[i]=row
         if i>0 then
-            if i%2==0 then solid(row,0,0,1012,32,"d0a2f5",.06) end
+            if i%2==0 then solid(row,0,0,1012,32,"9bd3ff",.06) end
             row.face=art(row,nil,9,2,29,29)
+            row.mark=solid(row,0,29,1,2,blue,.85)
         end
         local x=0
         for col,w in ipairs(widths) do
@@ -675,6 +766,7 @@ local function session(p)
             return
         end
         l.resetUntil,l.filter,l.scroll,l.change=nil,nil,0,L("New session. Records and reputation kept.")
+        l.sortColumn,l.lowFirst=nil,nil
         l.data:ResetSession()
         P:DrawReport()
     end)
@@ -689,9 +781,26 @@ local function session(p)
         local a=l.data:Stats(l.filter,not l.history)
         for i,v in ipairs({number(a.n),number(a.w),number(a.l),pct(a),number(a.k),number(a.d),ratio(a)}) do value(top[i],v) end
         for i,v in ipairs({number(a.hk),number(a.honor),number(a.hour),number(a.rep),duration(a.seconds),number(a.streak)}) do value(extra[i],v) end
-        value(coverage,phrase("Newest first    /    Losses incl. %d draws    /    Readable matches out of %d     KO + deaths  %d     HK  %d     Honor  %d     Rep  %d     Time  %d     Honor + time  %d",
-            a.draws or 0,a.n,a.rated or 0,a.hkN or 0,a.honorN or 0,a.repN or 0,a.timeN or 0,a.paired or 0))
+        local coverageText=phrase("Newest first    /    Losses incl. %d draws    /    Readable matches out of %d     KO + deaths  %d     HK  %d     Honor  %d     Rep  %d     Time  %d     Honor + time  %d",
+            a.draws or 0,a.n,a.rated or 0,a.hkN or 0,a.honorN or 0,a.repN or 0,a.timeN or 0,a.paired or 0)
+        local col=l.sortColumn
         local list=l.data:Rows(l.filter,not l.history)
+        local peak=orderRows(list,fieldKeys[col],l.lowFirst)
+        for j,b in pairs(p.sortButtons) do
+            color(b.cue,col==j and gold or blue,col==j and 1 or .4)
+            value(rows[0][j],titles[j],col==j and gold or blue)
+        end
+        local measure=p.sortButtons[col or 7]
+        if col then
+            local first=L(titles[col]).." "..(l.lowFirst and "low first" or "high first")
+            local tail=coverageText:match("/.*$")
+            coverageText=first.."   "..(tail or coverageText)
+        end
+        value(coverage,coverageText)
+        value(p.next.title,col and "Next" or "Older")
+        value(p.back.title,col and "Prev" or "Newer")
+        p.next.tip=col and "Next matches" or "Older matches"
+        p.back.tip=col and "Previous matches" or "Newer matches"
         l.scroll=min(l.scroll,max(0,#list-6))
         value(empty,#list==0 and "No completed matches in this selection." or "")
         for i,row in ipairs(rows) do
@@ -699,6 +808,13 @@ local function session(p)
             row:SetShown(not not r)
             if r then
                 hero(row.face,r.code)
+                local points=r[fieldKeys[col] or "honor"]
+                row.mark:SetShown(points and points>0 or false)
+                if points and points>0 then
+                    local length=max(2,measure.w*points/peak)
+                    at(row.mark,measure.x+measure.w-length,29,length,2)
+                    color(row.mark,col and gold or blue,.76)
+                end
                 for j,v in ipairs({maps[r.code],results[r.result],number(r.k),number(r.d),ratio(r),number(r.hk),
                         number(r.honor),r.rep and "+"..number(r.rep) or "N/A",duration(r.seconds),number(r.rp)}) do
                     value(row[j],v,j==2 and colors[r.result] or paper)
@@ -717,26 +833,32 @@ local function records(p)
     local cards={}
     for i,code in ipairs(order) do
         local b=group(f,20+(i-1)*256,58,244,420)
+        local id=code
+        b.open=button(b,0,0,244,420,"",L("History").."   /   "..L(maps[code]),function()
+            local l=P.lobby
+            l.page,l.history,l.filter,l.rep,l.goal,l.scroll,l.pick="session",true,id,id,nil,0,nil
+            l.sortColumn,l.lowFirst=nil,nil
+            P:DrawReport(true)
+        end,false)
         cards[code]=b
-        solid(b,0,0,244,420,"723a85")
-        solid(b,1,1,242,418,"271437")
-        solid(b,1,1,242,112,({"e52477","db7614","078c95","5436b6"})[i])
-        local t=art(b,"DashFrame",1,1,242,112,"BORDER")
-        t:SetTexCoord(.006,.17,.008,.156)
-        t:SetAlpha(.38)
+        solid(b,0,0,244,420,"416181")
+        solid(b,1,1,242,418,"102139")
+        solid(b,1,1,242,112,({"164461","675132","21676d","363a77"})[i])
+        local t=landscape(b,code,1,1,242,112)
+        t:SetAlpha(.76)
         b.face=art(b,nil,2,1,148,112)
         glyph(b,2,188,12,41,41,gold)
-        solid(b,151,62,85,25,"10071c",.93,"ARTWORK")
+        solid(b,151,62,85,25,"091b30",.93,"ARTWORK")
         b.matches=sized(b,154,62,79,25,15,paper)
         solid(b,0,113,244,3,gold)
-        solid(b,1,116,242,35,"10071c")
+        solid(b,1,116,242,35,"091b30")
         label(b,maps[code]:upper(),1,116,242,35,20)
         label(b,"BEST K/D",2,157,240,20,15,dim)
         b.kd=sized(b,10,176,224,49,44,gold)
         b.pair=label(b,"",3,223,238,21,16,dim)
         for j,title in ipairs({"Most KO","Deathless","Overall K/D","Win streak","Honor in one BG"}) do
             local y=249+(j-1)*33
-            solid(b,13,y,218,1,"55315d")
+            solid(b,13,y,218,1,"29405d")
             label(b,title,13,y,124,32,16,dim,"LEFT")
             b[j]=sized(b,138,y,93,32,18,paper,"RIGHT")
         end
@@ -785,20 +907,20 @@ local function reputation(p)
     local outcomes={}
     for i,title in ipairs({"WINS ONLY","OBSERVED PACE","LOSSES ONLY"}) do
         local box=group(forecast,19+(i-1)*209,2,204,121)
-        art(box,"DashTab",0,0,204,121)
+        art(box,tab,0,0,204,121):SetVertexColor(rgb("203f60"))
         label(box,title,8,11,188,19,16,dim)
         outcomes[i]={sized(box,13,30,178,53,39,({mint,gold,pink})[i]),label(box,"",8,84,188,24,16,dim)}
     end
-    solid(forecast,22,144,616,126,"663672")
-    solid(forecast,23,145,614,124,"140920")
+    solid(forecast,22,144,616,126,"354f73")
+    solid(forecast,23,145,614,124,"101f36")
     local target=label(forecast,"",40,153,310,30,18,paper,"LEFT")
     local estimate=sized(forecast,351,151,267,36,23,gold,"RIGHT")
     local mix=label(forecast,"",376,190,242,37,18,dim,"RIGHT")
     local track=group(forecast,75,196,260,40)
     p.slider=track
-    solid(track,0,18,260,6,"603475")
+    solid(track,0,18,260,6,"3d536f")
     local fill=solid(track,0,18,1,6,gold)
-    local cursor=glyph(track,8,-12,9,24)
+    local cursor=glyph(track,8,-17,4,34,34,gold)
     local function predict(l,percent)
         l.goal=max(0,min(100,floor(percent+.5)))
         local n,w,d=l.data:Forecast(l.rep,l.goal)
@@ -810,7 +932,7 @@ local function reputation(p)
             not s.gainD and l.goal<100 and "Need a loss" or "Try a different win rate")
         fill:SetWidth(max(1,2.6*l.goal))
         fill:SetShown(l.goal>0)
-        at(cursor,l.goal*2.6-12,9,24,24)
+        at(cursor,l.goal*2.6-17,4,34,34)
     end
     local function drag()
         if IsMouseButtonDown and not IsMouseButtonDown("LeftButton") then
@@ -930,8 +1052,8 @@ local function log(p)
         local x=30+((i-1)%3)*332
         local y=i<=3 and 255 or 357
         label(f,L(c[1]).."   /   "..L("MAX").." "..c[3],x,y-32,290,24,15,dim,"LEFT")
-        solid(f,x,y,305,51,"644175")
-        solid(f,x+1,y+1,303,49,"130b22")
+        solid(f,x,y,305,51,"405571")
+        solid(f,x+1,y+1,303,49,"0c1b2f")
         local box=at(CreateFrame("EditBox",nil,f),x+13,y+2,277,47)
         box:SetFont(P.font,24,"")
         box:SetAutoFocus(false) box:SetNumeric(true) box:SetMaxLetters(#tostring(c[3]))
@@ -973,7 +1095,7 @@ local function log(p)
         if #medals>0 then l.change=l.change.."   /   "..L("Record").." "..table.concat(medals,", ") end
         l.page,l.filter,l.scroll,l.goal,l.pick,l.rep="session",nil,0,nil,nil,code
         P:DrawReport(true)
-    end,"Key",21)
+    end,focus,19)
     return function(l)
         if l.keepDraft then l.keepDraft=nil return end
         for i,id in ipairs(order) do if id==(l.filter or l.selected or "AB") then map=i end end
@@ -986,9 +1108,20 @@ local function log(p)
 end
 -- The rank bar uses the character's current threshold. Reputation with an
 -- individual battleground faction stays on its own page, in different units.
+-- Each field can be inspected on its own. The banner uses only matching
+-- session observations. Table scenarios keep their distinct history source.
+local function sessionPreview(s)
+    if s.matches then
+        return "~"..number(s.matches).." BGs   /   "..number(s.wins).." W   "..number(s.losses).." L"..
+            (s.playTime and "   /   ~"..duration(s.playTime).." in play" or "")
+    end
+    local status={empty="No matching session games",pending="Waiting for progress",unknown="Rank unavailable",
+        flat="No gain at this pace",missing="Missing rank gains",max="Max rank",capped="Cap reached"}
+    return L(status[s.state] or "N/A")
+end
 local function ranking(p)
     local banner=pane(p,21,199,1052,158)
-    art(banner,"DashFlash",14,12,198,132)
+    art(banner,aurora,14,12,198,132)
     label(banner,"PvP RANK",22,22,167,26,21,paper)
     p.rankNumber=sized(banner,24,42,158,85,62,gold)
     label(banner,"Next rank",230,16,219,28,20,paper,"LEFT")
@@ -1008,11 +1141,22 @@ local function ranking(p)
     p.rows={}
     for i,code in ipairs(order) do
         local r=group(f,19,81+(i-1)*55,1013,51)
-        solid(r,0,0,1013,51,i%2==0 and "2e1b40" or "402050")
+        solid(r,0,0,1013,51,i%2==0 and "1a304f" or "1e3a5c")
         r.face=art(r,nil,1,0,51,51)
         label(r,maps[code],54,4,151,43,17,paper,"LEFT")
-        r.rate=sized(r,216,1,96,27,19,paper)
-        r.rateSource=sized(r,216,26,96,21,14,dim)
+        local id=code
+        r.mark=solid(r,0,0,4,51,gold,1,"ARTWORK")
+        r.inspect=button(r,0,0,1013,51,"","Show session pace for "..L(maps[id]),function()
+            local l=P.lobby
+            if l.rankField==id then l.rankField=nil else l.rankField=id end
+            P:DrawReport()
+        end,false)
+        r.inspect:HookScript("OnEnter",function() r.mark:Show() end)
+        r.inspect:HookScript("OnLeave",function() r.mark:SetShown(P.lobby.rankField==id) end)
+        r.rate=sized(r,216,1,96,25,19,paper)
+        r.gauge=solid(r,228,46,72,3,pink)
+        r.share=solid(r,228,46,72,3,mint,1,"ARTWORK")
+        r.rateSource=sized(r,216,23,96,21,14,dim)
         r.win=sized(r,322,4,128,43,21,mint)
         r.mix=sized(r,455,4,140,43,25,gold)
         r.loss=sized(r,602,4,136,43,21,pink)
@@ -1041,8 +1185,8 @@ local function ranking(p)
         value(p.season,L("Season total").."   "..number(rank and rank.total))
         value(p.limit,number(rank and rank.cap))
         value(p.left,rank and rank.weekLeft and phrase("%s pts left",number(rank.weekLeft)) or "")
-        value(p.notice,status or "Rank points are separate from honor and reputation.")
-        value(p.rate,"Win rate by map. No matches yet? Use 50%.")
+        value(p.notice,status or "Rank points are separate from honor and reputation.",dim)
+        value(p.rate,"Rates use 50% when unknown. Tap a row for session pace.")
         for _,code in ipairs(order) do
             local r=p.rows[code]
             hero(r.face,code)
@@ -1051,8 +1195,17 @@ local function ranking(p)
             local percent=s.wr and floor(s.wr*100+.5) or 50
             local function plan(rate,context) return P:RankPlan(rank,code,rate,l.data,context) end
             local mixed=plan(percent)
+            r.mark:SetShown(l.rankField==code)
+            if l.rankField==code then
+                local pace=l.data:SessionPlan(rank,code,{[code]=mixed.bonus})
+                local detail=code.."   /   "..L("SESSION").."   /   "..sessionPreview(pace)
+                value(p.notice,detail.."   /   "..phrase("%d measured",pace.n),gold)
+            end
             local wins,losses=plan(100,mixed),plan(0,mixed)
             local provisional=wins.status=="provisional" or losses.status=="provisional" or mixed.status=="provisional"
+            color(r.gauge,s.wr and pink or "52687f")
+            r.share:SetShown(s.wr~=nil and s.wr>0)
+            if s.wr and s.wr>0 then r.share:SetWidth(max(1,s.wr*72)) end
             value(r.rate,(s.wr and "" or "~")..percent.."%",s.wr and paper or dim)
             value(r.rateSource,native and native.wr and "Forever" or s.wr and (l.fake and "DEMO" or "iPeel") or L("N/A"))
             value(r.win,span(wins))
@@ -1081,7 +1234,8 @@ local function openPage(l,key)
     for k,v in pairs(l.views) do v:SetShown(k==key) end
     for k,b in pairs(l.tabs) do
         local active=k==key or key=="log" and k=="session"
-        P.tile(b.skin,active and "DashSelected" or "DashTab")
+        P.tile(b.skin,active and focus or tab)
+        b:Tone(active and "ffffff" or "203851")
         b.title:SetTextColor(rgb(active and ink or dim))
         b.glyph:SetVertexColor(rgb(active and ink or dim))
     end
@@ -1093,6 +1247,7 @@ end
 local function resetView(l)
     l.filter,l.pick,l.goal,l.rep,l.selected,l.slot,l.change,l.resetUntil=nil,nil,nil,nil,nil,nil,nil,nil
     l.page,l.metric,l.scroll="board",1,0
+    l.sortColumn,l.lowFirst,l.rankField=nil,nil,nil
     l.history,l.useLocal,l.native,l.rank=false,nil,nil,nil
     l.picker:Hide()
 end
@@ -1119,7 +1274,8 @@ function P:SyncReportMode()
     l.lab:SetShown(not phone and not l.fake)
     l.log:SetShown(not phone and l.fake~=nil)
     if phone then l.add:Hide() l.picker:Hide() end
-    at(l.note,52,755,phone and 770 or 574,37)
+    at(l.note,63,748,562,37)
+    l.phone:SetShown(phone)
 end
 local function selectQueue(l)
     local list=displayTickets(l)
@@ -1221,26 +1377,22 @@ function P:SetReportLocked(locked)
     l.handle:EnableMouseWheel(not locked)
     l.resize:EnableMouse(not locked)
     l.resize:SetShown(not locked)
-    self.tile(l.lock.glyph,"Edge",locked and 0 or 1)
+    self.tile(l.lock.glyph,icons,locked and 13 or 14)
     l.lock.tip=locked and "Unlock report to move or resize" or "Lock report position and size"
 end
 local function mast(l)
-    l.handle=group(l,8,5,442,122)
+    l.handle=group(l,25,19,423,105)
     P:Grip(l,l.handle)
-    l.hero=art(l,nil,5,5,199,124)
-    l.tag=label(l,"",197,19,194,31,16,paper)
-    if L("PvP REPORT")~="PvP REPORT" then
-        -- The frame's English wordmark is part of the texture.
-        art(l,"DashSelected",180,40,286,78,"BORDER")
-        solid(l,198,17,194,25,ink,1,"ARTWORK")
-        at(l.tag,200,17,190,24)
-        label(l,"PvP REPORT",197,39,252,74,50,ink)
-    end
-    l.lock=choice(l,983,76,34,34,"",nil,function() P:SetReportLocked(not P.db.reportLocked) end):Glyph("Edge",0,26)
-    l.minimize=choice(l,983,26,34,34,"","Minimize report",function() compact(l) end):Glyph("DashGlyphs",4,21)
-    l.close=choice(l,1025,26,34,34,"","Close report. Your queues stay active.",function() l:Hide() end):Glyph("DashGlyphs",5,21)
-    l.add=choice(l,1025,76,39,34,"+ BG","Add a demo queue",function() l.picker:SetShown(not l.picker:IsShown()) end,15)
-    l.count=label(l,"",1020,73,52,39,17,mint)
+    l.hero=art(l,"Phone\\Peel256",37,30,84,84)
+    l.hero:SetVertexColor(rgb(gold))
+    label(l,"TEL'ABIM  /  MOBILE",134,24,311,22,14,gold,"LEFT")
+    label(l,L("PvP REPORT")=="PvP REPORT" and "PvP Report" or L("PvP REPORT"),131,45,318,46,36,paper,"LEFT")
+    l.tag=label(l,"",134,92,310,23,15,dim,"LEFT")
+    l.lock=choice(l,983,76,38,36,"",nil,function() P:SetReportLocked(not P.db.reportLocked) end):Glyph(icons,13,22)
+    l.minimize=choice(l,983,31,38,36,"","Minimize report",function() compact(l) end):Glyph(icons,4,22)
+    l.close=choice(l,1027,31,38,36,"","Close report. Your queues stay active.",function() l:Hide() end):Glyph(icons,5,22)
+    l.add=choice(l,1027,76,38,36,"+ BG","Add a demo queue",function() l.picker:SetShown(not l.picker:IsShown()) end,15)
+    l.count=label(l,"",1027,76,38,36,15,mint)
     l.tickets={}
     for j=1,4 do
         local id=j
@@ -1252,9 +1404,9 @@ local function mast(l)
                 P:RefreshLobby()
             end
         end,false)
-        b.border=solid(b,0,0,1,1,"9876a8")
-        b.base=solid(b,1,1,1,1,"321640")
-        b.single=art(b,"Key",0,0,1,1,"BORDER")
+        b.border=art(b,tab,0,0,1,1,"BACKGROUND")
+        b.base=art(b,tab,1,1,1,1,"BORDER")
+        b.single=art(b,aurora,0,0,1,1,"BORDER")
         b[1]=sized(b,0,0,1,1,18,paper,"LEFT")
         b[2]=sized(b,0,0,1,1,20,mint)
         b.avg=sized(b,0,0,1,1,20,paper)
@@ -1265,14 +1417,14 @@ local function mast(l)
         b:HookScript("OnLeave",function() b.base:SetAlpha(1) end)
         b.remove=button(b,222,5,32,36,"","Remove this demo queue",function(t)
             if l.fake and l.fake[id] and l.fake[id].name==t.index then removeDemo(l,id) end
-        end,false):Glyph("DashGlyphs",5,18)
+        end,false):Glyph(icons,5,18)
         l.tickets[j]=b
     end
     local picker=group(l,449,123,535,64)
     l.picker=picker
     picker:SetFrameLevel(60)
     picker:EnableMouse(true)
-    solid(picker,0,0,535,64,"170923")
+    solid(picker,0,0,535,64,"0e1c34")
     for i=1,5 do
         local id=i
         picker[i]=choice(picker,6+(i-1)*105,8,99,47,order[id] or "All four",maps[order[id]] or "All four demo queues",function()
@@ -1282,39 +1434,50 @@ local function mast(l)
     end
     picker:Hide()
     l.tabs={}
-    for i,tab in ipairs({{"board","OVERVIEW"},{"session","SESSION"},{"best","RECORDS"},{"rep","REPUTATIONS"},{"rank","PvP RANK"}}) do
-        local key=tab[1]
-        local b=button(l,23+210*(i-1),133,213,48,tab[2],nil,function()
+    for i,item in ipairs({{"board","OVERVIEW","Overview"},{"session","SESSION","Session"},{"best","RECORDS","Records"},
+        {"rep","REPUTATIONS","Reputations"},{"rank","PvP RANK","PvP Rank"}}) do
+        local key=item[1]
+        local title=P.locale=="enUS" and item[3] or item[2]
+        local b=button(l,24+211*(i-1),133,201,48,title,nil,function()
             l.page=key
             P:DrawReport(true)
-        end,"DashTab",21)
-        at(b.title,43,0,152,47)
-        value(b.title,tab[2])
-        b:Glyph("DashGlyphs",key=="rank" and 12 or i-1,23,20)
+        end,tab,18)
+        at(b.title,46,0,149,47)
+        value(b.title,title)
+        b:Glyph(icons,key=="rank" and 12 or i-1,26,15)
         l.tabs[key]=b
     end
-    glyph(l,1,25,763,21,21,dim)
-    l.note=sized(l,52,755,574,37,16,dim,"LEFT")
-    l.lab=choice(l,642,753,183,40,"Explore demo","Try the full report without altering your stats",function()
+    glyph(l,15,34,756,21,21,blue)
+    l.note=sized(l,63,748,562,37,15,dim,"LEFT")
+    l.phone=choice(l,643,747,183,38,"Return to phone","Return to phone",function()
+        if P.Phone and P.Phone.active and not l.fake and not (P.invited or P.mapCode or P.activeBattlefield) then
+            local target=l.returnApp=="reputation" and "reputation" or "stats"
+            l:Hide()
+            P.Phone:Open(target)
+        end
+    end)
+    l.phone:Hide()
+    l.lab=choice(l,642,747,183,38,"Explore demo","Try the full report without altering your stats",function()
         P:DemoReport()
     end)
-    l.log=choice(l,662,753,155,40,"+ Demo result","Add a practice result",function()
+    l.log=choice(l,662,747,155,38,"+ Demo result","Add a practice result",function()
         if l.fake and l.page~="log" then l.page="log" P:DrawReport(true) end
     end)
-    l.action=button(l,838,751,205,46,"",nil,function()
+    l.action=button(l,838,747,203,38,"",nil,function()
         if l.fake then
             for i,q in ipairs(l.fake) do if q.slot==l.slot then removeDemo(l,i,true) break end end
         else compact(l) end
-    end,"Key",19)
-    at(l.action.title,9,0,160,42)
-    glyph(l.action,6,167,11,24,24,ink)
+    end,focus,16)
+    at(l.action.title,9,0,160,36)
+    glyph(l.action,6,167,8,22,22,ink)
     l.resize=resizeGrip(l)
     P:SetReportLocked(P.db.reportLocked)
-    l.mini=button(UIParent,0,0,217,48,"","Restore PvP report",function() P:ShowLobby() end,"Plate",18)
+    l.mini=button(UIParent,0,0,217,48,"","Restore PvP report",function() P:ShowLobby() end,tab,16)
+    l.mini:Tone("152d47")
     l.mini:SetFrameStrata("HIGH")
     l.mini:ClearAllPoints()
     l.mini:SetPoint("TOP",UIParent,"TOP",0,-42)
-    l.mini:Glyph("DashGlyphs",0,22,14)
+    l.mini:Glyph(icons,0,22,14)
     at(l.mini.title,39,0,167,44)
     l.mini:Hide()
 end
@@ -1344,33 +1507,46 @@ local function tickets(l)
             if not many then value(b.state,q.suspended and "PAUSED" or demo and "DEMO QUEUE" or "IN QUEUE") end
             b.info=phrase("%s   /   Waited %s   /   Average %s",L(q.name),wait,avg)
         elseif b:IsShown() and l:IsShown() then
-            local x=one and 468 or 460+(j-1)%2*263
-            local y=one and 23 or 15+floor((j-1)/2)*54
-            local w,h=one and 490 or 257,one and 90 or 49
-            local key=on and ink or paper
-            local clockColor=on and "145767" or mint
+            local x=one and 459 or 455+(j-1)%2*260
+            local y=one and 27 or 22+floor((j-1)/2)*52
+            local w,h=one and 506 or 254,one and 90 or 47
+            local key=paper
+            local clockColor=mint
             local a=one and 277 or (demo and 114 or 137)
-            local width=one and 86 or 56
+            local width=one and 94 or 56
             local wide=one and 30 or 21
             -- Keep the API name for ticket identity even when its label is translated.
+            local summary
+            if not q then
+                -- No countdown placeholders out of queue. Cache this snapshot
+                -- between ticket ticks. A new scorecard bumps the revision.
+                if l.summaryRev~=l.data.revision or l.summaryOwner~=l.data then
+                    l.summary,l.summaryOwner,l.summaryRev=l.data:Stats(),l.data,l.data.revision
+                end
+                summary=l.summary
+            end
             local name=q and q.name or "Match history"
             local title=L(name)
             b.info=q and phrase("%s   /   Waited %s   /   Average %s",title,q.suspended and L("PAUSED") or clock(q.seconds),clock(q.average)) or title
+            if summary then
+                b.info=L("Tracked here").."   /   "..number(summary.n).." "..L("MATCHES")
+                title=title.."  ·  "..number(summary.n)
+            end
             b.index,b.remove.index=name,name
             at(b,x,y,w,h)
             at(b.border,0,0,w,h) at(b.base,1,1,w-2,h-2)
             b.base:SetShown(many) b.border:SetShown(many)
-            color(b.base,on and "ffda2e" or "281337",.96)
-            color(b.border,on and "fff073" or "965ca8")
+            b.base:SetVertexColor(rgb(on and "244c6e" or "1a3050"))
+            b.border:SetVertexColor(rgb(on and blue or "385371"))
             b.single:SetShown(one)
-            if one then at(b.single,0,0,w,h) key=ink end
+            if one then at(b.single,0,0,w,h) end
             b.remove:SetShown(demo and many)
             b.remove.glyph:SetVertexColor(rgb(key))
             if one then
-                at(b[1],40,32,a-47,39)
-                at(b.state,51,12,217,24)
+                at(b[1],25,34,a-38,39)
+                at(b.state,25,12,233,24)
                 b.state.baseSize=16
-                value(b.state,q and (q.suspended and "PAUSED" or demo and "DEMO QUEUE" or "IN QUEUE") or "NO ACTIVE QUEUE",ink)
+                value(b.state,q and (q.suspended and "PAUSED" or demo and "DEMO QUEUE" or "IN QUEUE") or "NO ACTIVE QUEUE",gold)
             elseif #title>14 and title:find(" ") then
                 local first,second=title:match("^(.+) ([^ ]+)$")
                 at(b[1],9,2,a-13,21)
@@ -1380,17 +1556,18 @@ local function tickets(l)
                 title=first or title
             else at(b[1],9,2,a-13,h-4) end
             b.state:SetShown(one or title~=L(name))
-            b[1].baseSize=one and 29 or 18
+            b[1].baseSize=one and 24 or 16
             value(b[1],title,key)
             for i,item in ipairs({b[2],b.avg}) do
                 local caption=i==1 and b.waitTitle or b.avgTitle
                 local left=a+(i-1)*width
-                local reading=q and (i==1 and (q.suspended and "PAUSED" or clock(q.seconds)) or clock(q.average)) or "N/A"
+                local reading=q and (i==1 and (q.suspended and "PAUSED" or clock(q.seconds)) or clock(q.average)) or number(i==1 and summary.w or summary.l)
                 at(caption,left,one and 13 or 3,width,one and 21 or 15)
                 at(item,left,one and 31 or 16,width,one and 40 or 30)
                 item.baseSize=wide
-                value(caption,i==1 and (one and "WAITED" or "WAIT") or (one and "AVERAGE" or "AVG"),key)
-                value(item,reading,i==1 and q and clockColor or key)
+                value(caption,summary and (i==1 and "WINS" or "LOSSES") or
+                    i==1 and (one and "WAITED" or "WAIT") or (one and "AVERAGE" or "AVG"),key)
+                value(item,reading,i==1 and clockColor or summary and pink or key)
             end
         end
     end
@@ -1400,12 +1577,6 @@ local function tickets(l)
     end
     if not l:IsShown() or static then return end
     l.close.tip=demo and "Close demo. Discard example matches." or "Close report. Your queues stay active."
-    if l.slot and not l.selected then
-        P.tile(l.hero,"Logo") at(l.hero,48,10,110,110)
-    else
-        at(l.hero,5,5,199,124)
-        portrait(l.hero,code,.025,.648)
-    end
     value(l.tag,L(P.horde and "HORDE" or P.teamKnown and "ALLIANCE" or "UNKNOWN").."   /   "..(demo and L("DEMO") or "iPeel"))
     l.count:SetText(#list.."/4")
     l.count:SetShown(not demo or #list==4)
@@ -1418,6 +1589,7 @@ local function tickets(l)
     end
     l.lab:SetShown(not demo and not l.phoneMode)
     l.log:SetShown(demo)
+    l.phone:SetShown(not demo and l.phoneMode)
     l.action.index=demo and ("invite/"..code) or "minimize"
     value(l.action.title,demo and (L("MOCK INVITE").."   /   "..code) or "MINIMIZE")
     l.action.tip=demo and "Simulate an invitation. Other demo queues stay active." or "Keep the selected queue clock"
@@ -1442,7 +1614,7 @@ function P:DrawReport(animate)
     l.activeView=view
     if work then
         local elapsed=0
-        local endAt=(l.page=="rep" or l.page=="board") and 1.1 or .25
+        local endAt=#work>0 and 1.1 or .25
         local function step(v,dt)
             elapsed=elapsed+dt
             v:SetAlpha(1-.6*(1-min(1,elapsed/.25))^3)
@@ -1516,7 +1688,10 @@ function P:ReportQueueState(queued,active,settingChanged)
             l.mini:Hide()
             if self.invited then l.returnMini=true end
         end
-        if active or not self.db.queue or not queued and not self.invited then l.returnMini=nil end
+        if active or not self.db.queue or not queued and not self.invited then
+            l.returnMini=nil
+            if not l:IsShown() then l.returnApp=nil end
+        end
     elseif l.returnMini and queued then
         l.returnMini=nil
         l.mini:Show()
@@ -1529,7 +1704,7 @@ function P:InitLobby()
     table.insert(UISpecialFrames,"iPeelLobby")
     l:SetFrameStrata("DIALOG") l:SetFrameLevel(25)
     l:SetClampedToScreen(true) l:EnableMouse(true)
-    art(l,"DashFrame",0,0,1094,812,"BACKGROUND")
+    l.shell=art(l,"Tablet\\Shell",0,0,1094,812,"BACKGROUND")
     l.views={}
     mast(l)
     resetView(l)
@@ -1539,7 +1714,10 @@ function P:InitLobby()
         if l.activeView then l.activeView:SetScript("OnUpdate",nil) l.activeView:SetAlpha(1) end
         l.picker:Hide()
         l.resetUntil=nil
-        if not l.mini:IsShown() and l.fake then leaveDemo(l) end
+        if not l.mini:IsShown() then
+            l.returnApp=nil
+            if l.fake then leaveDemo(l) end
+        end
     end)
     l:RegisterEvent("UPDATE_FACTION")
     pcall(l.RegisterEvent,l,"CRITERIA_UPDATE")

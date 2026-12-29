@@ -1,5 +1,12 @@
 # iPeel changelog
 
+## 0.9.0-beta.3 · Pocket studio
+
+- Choose a fictional guide, edit their personality and read separate messages and photos. Get a stats suggestion while queuing. Open the tablet on demand.
+- Compare field reputation with measured gains and estimates. Inspect five detailed tablet views, sortable history and individual records.
+- Browse three local illustrations per Match profile. An offer no longer automatically shares a profile in return. Skip disconnected peers. Hear a stronger phone tap.
+- Find import help in Photos. Use the optional Windows picker between sessions. [Tour and upgrade details](docs/BETA3.md).
+
 ## 0.9.0-beta.2
 
 - Resize the phone and its dock separately. Browse twelve add-on shortcuts at a time. Use one back arrow inside apps.

@@ -1,5 +1,7 @@
 # iPeel storyboard
 
+[Explore the new pocket studio](https://github.com/LML-Studio/iPeel/blob/main/docs/BETA3.md). Try a portrait, queue hint and three Match illustrations. Open PvP Stats or a field in Factions for an interactive tablet with sample data.
+
 ## One phone, several Home pages
 
 Unlock with the padlock beside the region. Try separate sizes when open and docked. Swipe sideways through add-ons, twelve at a time. The bottom grip folds the phone from any Home page. Opening an app hides the dock. Explore a dated conversation, try the round speed dial and tap the chart in PvP Stats. The new phone views below use sample data. Older study images farther down document earlier designs.

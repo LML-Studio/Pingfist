@@ -4,22 +4,26 @@
 
 Use the four phone tabs. Tap the Results ring to switch between wins and losses. Select a field or source. Rank uses the current session and comparable bonus periods. A measured pace gives a rounded mix that covers the actual target. No eligible sample means no pace. Compare rank scenarios separately using logged results. In Trends, pick a metric and a game to inspect it. Maps compares fields. All linked renders use synthetic data.
 
-> **Forever beta.** Open PvP Stats on the phone for your current data. The detailed report retains its independent layout. Earlier offline images can still show the Pingfist label.
+**The tablet opens on request.** In phone mode you may receive a private queue invitation to view statistics. You can ignore it. Tap the report button in PvP Stats or Factions to open the larger display and use the phone control to return. Select a result, sort the history or open a record. A fresh jump from Factions follows the field. A minimized report remembers its state.
+
+[Four illustrated fields](../media/native/factions.png) · [Measured pace](../media/native/faction-forecast.png) · [Inspect recent gains](../media/native/faction-history.png)
+
+In Factions, choose next standing or Exalted. Select a field and compare Progress, Forecast and History. An observed zero counts. Gaps and different factions cannot substitute for a measured gain. Estimates use reputation for the selected field, independently of rank and honor.
 
 Open `/ipeel stats` or choose **PvP Stats**. Review the full report outside an active battleground or invitation. To rehearse the earlier demo, first enter `/ipeel compact`, then use `/ipeel stats demo`. Return with `/ipeel phone`.
 
-[One ticket](../media/alpha/LobbySolo.png) · [Character totals](../media/alpha/LobbyCharacter.png) · [First visit without data](../media/alpha/LobbyFresh.png) · [Demo entry](../media/alpha/LobbyLog.png) · [Design reference](../media/queues.jpg)
+[Earlier compact examples](https://github.com/LML-Studio/iPeel/blob/main/docs/LOCAL-ALPHA.md)
 
-![Offline Lua demo with four tickets, the Alliance sample and the last twelve matches](../media/alpha/Lobby.png)
+![Overview, illustrated offline with test statistics](../media/native/tablet-overview.png)
 
 The Lua screenshots were rendered offline. The linked design reference comes from the English browser storyboard. All example matches are fictional. **Forever** shows character totals where the client exposes them. **iPeel** shows your local log. **Demo** uses a temporary profile for the player's faction.
 
 ## Fit the report to your screen
 
-![Report unlocked with a lower-right diagonal grip, rendered offline](../media/alpha/LobbyEdit.png)
+
 
 1. Open the padlock beside the queue count. Only the report unlocks. The tactical map, K.O. and chat controls keep their own state.
-2. Drag the portrait or left heading. Scroll over that same area to scale the panel. The first downward step starts at the size actually on screen.
+2. Drag the left heading. Scroll over that same area to scale the panel. The first downward step starts at the size actually on screen.
 3. Pull the striped corner diagonally to resize around the top-left corner. The report fits inside the viewport. Lock again to prevent accidental movement. The map lock does not move it.
 4. Minimize to the clock and restore. On the next login your character retains position, scale and lock. `/ipeel reset` restores all layout defaults, including the report.
 
@@ -32,7 +36,7 @@ The Lua screenshots were rendered offline. The linked design reference comes fro
 
 ## Overview
 
-![Simulated native counters for all four battlegrounds](../media/alpha/LobbyCharacter.png)
+
 
 **Forever** uses the counters from the character's Statistics tab. Check wins, matches and map objectives even before your first local match. Choose **iPeel** for the local trend and session summary. Counters from the two sources never add together. A missing reading stays unavailable. Select **Forever** to retry a read if the report opens on the local view.
 
@@ -53,7 +57,7 @@ In **iPeel**, choose **K.O.**, **Deaths**, **Honor**, **Rep** or **RP** (rank po
 
 ## Session
 
-![Current session counters and six sample scorecards](../media/alpha/LobbySession.png)
+![Current session counters and six sample scorecards](../media/native/tablet-session.png)
 
 Filter by battleground and use the wheel or **Older** and **Newer** to page through matches, newest first. The coverage line shows which values were readable. A personal killing blow and an honorable kill are different observations. K/D uses paired kills and deaths. Honor per hour uses only matches with both honor and duration. The time is match duration, excluding queue time.
 
@@ -63,13 +67,13 @@ A normal login starts a new session. A confirmed UI reload restores the previous
 
 ## Records
 
-![Four personal record cards in the Lua demo](../media/alpha/LobbyRecords.png)
+![Four personal record cards in the Lua demo](../media/native/tablet-best.png)
 
 Compare highest K.O. count, best finite K/D and its scorecard, best deathless game, overall K/D, longest win streak and highest single-match honor for each map. A 24/0 result competes for the deathless record. It cannot replace a finite ratio. An older best ratio without its source pair is identified as a legacy record.
 
 ## Reputations
 
-![Per-map standing, three estimates and the win rate slider](../media/alpha/LobbyRep.png)
+![Per-map standing, three estimates and the win rate slider](../media/native/tablet-rep.png)
 
 Open **Projection** or select **Reputations**. Pick a map for its faction, standing within the rank and points left to Exalted. iPeel compares the starting standing to the same faction at match end. Joining in progress without a starting reading still gives a result but no full-match gain. Bonuses can affect the sample. Changes after leaving may be missed.
 
@@ -79,7 +83,7 @@ Compare wins only, observed pace and losses only. Drag the slider, use the wheel
 
 ## PvP rank
 
-![Simulated rank, current progress, weekly limit and four map estimates](../media/alpha/LobbyRank.png)
+![Simulated rank, current progress, weekly limit and four map estimates](../media/native/tablet-rank.png)
 
 Use **PvP Rank** to check the next rank, season total and weekly ceiling. This page reads the [same progression as the native PvP panel](https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_UIPanels_Game/Camelot/PVPRankFrame.lua) for faction 2800. Rank points (RP), spendable honor and progress to Exalted are separate. The cap or maximum rank stops the forecast.
 

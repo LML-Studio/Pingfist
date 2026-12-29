@@ -45,7 +45,9 @@ The practice branch belongs to compact mode. Match uses a separate peer protocol
 | [Alerts](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Alerts.lua) | Optional team channel checks, payload validation and transient alerts |
 | [Phone](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Phone.lua) | Shell, reusable controls, power, optional keyboard focus, screen transitions and local alerts |
 | [Texts](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Texts.lua) | Local message catalogs for fictional reactions |
+| [Courtship](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Courtship.lua) | Private first steps, voice preferences and timed invitations to explore apps |
 | [Home](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Home.lua) | App grid, recent notifications, heat, totals and personal pickup timers |
+| [Factions](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Factions.lua) | Standing, reputation progress and measured estimates by battleground |
 | [Insights](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Insights.lua) | Five linked views of performance, rank, session scenarios, fields and trends |
 | [Inbox](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Inbox.lua) | Team thread, simulated cheers, partner history, album and viewer |
 | [Dial](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Dial.lua) | Action and place selection, cancellation and eligibility before calling the shared dispatcher |
@@ -64,11 +66,13 @@ The practice branch belongs to compact mode. Match uses a separate peer protocol
 
 ## Social protocol
 
-**Match** begins hidden. Logged add-on messages use the `iPeelPvP1` prefix. Profiles expire after 95 seconds. Likes refer to two current sessions. No incoming packet can trigger a party invitation or player whisper. Guild and group profiles use roster checks. A known contact can offer a direct profile. An opted-in client may respond with a rate-limited add-on profile.
+**Match** begins hidden. Logged add-on messages use the `iPeelPvP1` prefix. Profiles expire after 95 seconds. Likes refer to two current sessions. No incoming packet can trigger a party invitation or player whisper. Guild and group profiles use roster checks. A known contact can offer a direct profile. An offer creates a card without an automatic profile reply. A seven-byte optional appearance tag lets the receiver choose a local illustrated album. Live roster actions recheck the source.
 
 **Contacts** reads the requested source again at action time. A 35-second hold represents an attempted invitation. Joining the party, a changed roster, local release or timeout can clear that hold. The app never removes a party member. [Two-client Lua exercise](https://github.com/LML-Studio/iPeel/blob/main/tests/social.lua).
 
 ## Browser architecture
+
+The phone build compiles the local guide and personality banks from Courtship. Interactive phone modules include `pocket.js` for conversations, `standing.js` for reputation, `tablet.js` for the full report and `social.js` for profiles. Sample players, clock shortcuts and sample results belong only to the storyboard.
 
 [The phone](https://github.com/LML-Studio/iPeel/tree/main/storyboard/phone) uses a dedicated shell. The atlas returns a location to the same call flow used by the action list. The social module owns both Match and Contacts. Theme, name and template storage are separate from the archived studies. [Build details](https://github.com/LML-Studio/iPeel/blob/main/storyboard/README.md).
 

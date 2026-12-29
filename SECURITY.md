@@ -1,5 +1,7 @@
 # Security and privacy
 
+Review [Match opt-in and photo imports](docs/BETA3.md#three-pictures-zero-uploads). The logged profile can include a race and appearance code. Never attach private textures, camera roll indexes, whispers or unredacted character data to a public report.
+
 The current scope includes the Forever beta, its build tooling and the browser storyboard. Only a deliberate player action in live mode should request a chat message. Report accidental sends, leaks or unsafe execution privately.
 
 Use [Report a vulnerability](https://github.com/LML-Studio/iPeel/security/advisories/new) for a private report. Include the revision or link, client build or browser, reproducible steps, expected behavior and impact. Use synthetic data. Keep sensitive findings out of public issues, discussions, recordings and pull requests.

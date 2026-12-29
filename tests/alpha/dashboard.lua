@@ -25,7 +25,7 @@ local function page(key)
     end
     for id,tab in pairs(l.tabs) do
         local active = id==key or (key=="log" and id=="session")
-        assert(tab:IsVisible() and tab.skin.file==P.media..(active and "DashSelected" or "DashTab")..".tga")
+        assert(tab:IsVisible() and tab.skin.file==P.media..(active and "Tablet\\Focus" or "Tablet\\Tab")..".tga")
     end
     return l.views[key]
 end
@@ -82,7 +82,7 @@ assert(not l.resize:IsVisible() and not l.handle.mouse and not l.handle.wheel)
 press(l.lock)
 assert(not P.db.reportLocked and P.db.locked and not P.board:IsShown())
 assert(l.handle.mouse and l.handle.wheel and l.resize.mouse and l.resize:IsVisible())
-assert(l.lock.glyph.tc[1]==.25)
+assert(l.lock.glyph.tc[1]==.5)
 press(l.close)
 cmd("stats")
 assert(not P.db.reportLocked and l.handle.mouse and l.resize:IsVisible())
@@ -94,7 +94,7 @@ l.handle:run("OnMouseWheel",2)
 assert(P.db.lobby.x>0 and P.db.lobby.y>0 and l:GetScale()==1.1)
 press(l.lock)
 assert(P.db.reportLocked and P.db.locked and not l.handle.mouse and not l.handle.wheel)
-assert(not l.resize.mouse and not l.resize:IsVisible() and l.lock.glyph.tc[1]==0)
+assert(not l.resize.mouse and not l.resize:IsVisible() and l.lock.glyph.tc[1]==.25)
 l.handle:run("OnMouseWheel",1)
 l.resize:run("OnMouseDown","LeftButton")
 assert(not l.resize:GetScript("OnUpdate"))

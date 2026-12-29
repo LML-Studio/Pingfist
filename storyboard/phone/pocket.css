@@ -1,0 +1,91 @@
+/* Keep both live alerts and the clock on Home. Only the date makes room. */
+#tipNote{display:none}
+#studio[data-tab=home] #tipNote{display:flex;align-items:center;flex:1;min-width:0;padding:8px 3px 8px 8px;border-radius:18px;
+ background:linear-gradient(125deg,#532543f7,#201c39ee);box-shadow:inset 0 0 0 1px #ffbdde57}
+#studio[data-tab=home] .time:has(#tipNote){gap:10px}
+#studio[data-tab=home] .time:has(#tipNote)>span{display:none}
+#studio[data-tab=home] .time:has(#tipNote) #clock{font-size:45px}
+#tipNote button{display:flex;align-items:center;gap:8px;text-align:left;color:#fff;min-width:0;border-radius:12px;min-height:41px}
+#tipNote #readTip{flex:1}
+#tipNote .partnerPortrait{width:31px;box-shadow:0 0 0 1.5px #eb94bccc}
+#tipNote span{font-size:13px;line-height:1.5;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#tipNote b{font-size:15px;display:block;color:#ffc4e2}
+#tipNote small{font-size:11px;color:#fff5f9;display:inline}
+#tipNote #hideTip{justify-content:center;flex:none;width:28px;color:#ffdae8}
+#tipNote button:hover{background:#fff1}
+#guide #tipDemos{margin-top:15px;padding:10px 12px;background:#140f2557;border-radius:16px}
+#tipDemos b{display:flex;align-items:center;gap:8px;color:#ffd6ec;font-size:15px}
+#tipDemos div{display:flex;gap:5px;margin-block:8px}
+#guide #tipDemos button{justify-content:center;font-size:14px;padding:8px 2px;margin:0;border-radius:10px}
+#tipDemos button:disabled{opacity:.5}
+#tipDemos small{color:var(--fine);line-height:1.4}
+
+/* A single photo is a separate attachment. Never stretch the 2:3 album. */
+#glass{--received:color-mix(in srgb,var(--muted) 14%,var(--panel));--outgoing:#1162c0}
+#page .threadName{padding-block:7px;border-bottom:1px solid #7d8baa33}
+#page .threadName button{background:transparent;padding:8px 3px}
+#page .threadName button:hover{color:var(--ink)}
+#page .threadName button#partnerSettings{min-width:40px}
+#page .simHint{font-size:13px;padding-block:8px}
+#partnerThread article,#partnerThread section[data-tip]{padding:14px 3px 17px}
+#partnerThread :is(article,section[data-tip])+*{border-top:1px solid #7b839837}
+#partnerThread header{margin-bottom:6px}
+#partnerThread header time{color:var(--muted);font-size:13px;margin-left:auto}
+#partnerThread .partnerScore{padding:4px 0 12px 5px}
+#partnerThread .partnerSelfie{margin:2px 4px 11px;width:166px;border-radius:24px}
+#partnerThread .guideSelfie{margin:11px 4px}
+#partnerThread .guideSelfie .partnerPortrait{width:165px;border-radius:24px;box-shadow:0 4px 12px #07092e26}
+#partnerThread .guideSelfie:hover,#partnerThread .partnerSelfie:hover{filter:brightness(1.09)}
+#page #feed{padding:9px 20px}
+#page #feed>div{gap:5px}
+#feed small{font-size:13px;font-variant-numeric:tabular-nums;padding-inline:6px}
+#page #feed span,#partnerThread :is(article,section[data-tip]) p,#koThread article{
+ position:relative;background:var(--received);border-radius:23px;color:var(--ink);overflow-wrap:anywhere;
+ width:fit-content;max-width:87%;font-size:16px;line-height:1.32;padding:11px 16px;margin:0
+}
+#partnerThread :is(article,section[data-tip]) p{margin-left:4px}
+#page #feed .out span{background:var(--outgoing);color:white}
+#page #feed span:before,#partnerThread :is(article,section[data-tip]) p:before,#koThread article:before{
+ content:"";position:absolute;bottom:1px;left:-6px;width:19px;height:24px;background:inherit;
+ clip-path:path("M 6 0 Q 8 19 0 24 Q 10 24 17 17 L 12 7 Z")
+}
+#page #feed .out span:before{left:auto;right:-6px;transform:scaleX(-1)}
+#page #reply{border-top:1px solid #7d8baa33;padding:10px 16px 14px}
+#page #reply input{border-radius:26px;padding-inline:17px}
+#page #reply button{background:var(--outgoing)}
+#koThread article{margin:12px 4px;min-width:226px;max-width:94%}
+#koThread strong{color:var(--accent);font-size:14px}
+#koThread time{margin:2px 0 0 8px}
+#koThread article p{margin:5px 0 0}
+#partnerThread .inviteLink{display:flex;align-items:center;gap:13px;min-height:103px;border-radius:23px;
+ padding:16px;text-align:left;margin:13px 4px 11px;background:color-mix(in srgb,var(--accent) 12%,var(--panel));
+ width:87%;box-shadow:0 2px 5px #16152b14}
+#partnerThread .inviteLink[data-app=match]{background:color-mix(in srgb,var(--heart) 13%,var(--panel))}
+#partnerThread .inviteLink .icon{color:white;display:grid;place-items:center;flex:none;width:57px;height:57px;border-radius:16px}
+#partnerThread .inviteLink span{flex:1}
+#partnerThread .inviteLink b{font-size:19px;display:block}
+#partnerThread .inviteLink small{display:block;color:var(--muted);font-size:14px;line-height:1.4}
+#partnerThread .guideAction,#choosePartner,#skipPartner,#cancelPartner{display:block;width:100%;padding:14px;
+ border-radius:26px;font-size:16px;font-weight:650;margin-top:12px;background:#ad235b;color:#fff}
+#partnerThread .guideAction[data-app=stats]{background:var(--outgoing)}
+#partnerThread section>small{display:block;text-align:center;color:var(--muted);margin-top:10px}
+#skipPartner,#cancelPartner{background:var(--received);color:var(--accent);margin-top:7px}
+#portraitPicker{padding:9px 14px;text-align:center}
+#portraitPicker h2{margin:4px 0;font-size:23px;letter-spacing:-.5px}
+#portraitPicker p{margin:6px 0 14px;font-size:14px;color:var(--muted)}
+#portraitPicker [role=group]{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#portraitPicker [data-cell]{display:grid;place-items:center;gap:4px;border-radius:19px;padding:7px 4px;font-size:15px;font-weight:630}
+#portraitPicker [data-cell] .partnerPortrait{width:60px;box-shadow:0 1px 5px #17153130}
+#portraitPicker [aria-pressed=true]{background:color-mix(in srgb,var(--heart) 14%,var(--panel));color:var(--heart)}
+#portraitPicker [aria-pressed=true] i{box-shadow:0 0 0 3px var(--heart)}
+#portraitPicker [data-cell]:hover{background:var(--panel)}
+#portraitPicker output{display:block;margin:13px 0 6px;font-size:16px;font-weight:600}
+#partnerPanel #partnerTips{flex:none;width:19px;accent-color:#168353}
+#partnerPanel #editPortrait{display:flex;align-items:center;gap:8px;color:var(--heart);font-weight:650;padding:8px 0;font-size:15px}
+#partnerPanel #editPortrait svg:last-child{margin-left:auto}
+#partnerPanel .partnerChoices label.partnerToggle{font-size:15px;color:var(--ink);margin-top:9px}
+@media(prefers-reduced-motion:no-preference){
+ #tipNote{animation:inboxEnter .2s ease-out}
+ #portraitPicker i{transition:transform .18s ease-out}
+ #portraitPicker [aria-pressed=true] i{transform:scale(1.04)}
+}

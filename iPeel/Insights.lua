@@ -12,6 +12,24 @@ local metric,offset,picked,lossRate=1,0,nil,false
 local compare,detail=false,false
 local native,sampled,dirty,due,revision
 local win,loss,gold,muted
+-- The dark glass strip stays dark in both themes. Use high-contrast chart
+-- ink for that strip and the theme palette for everything on phone paper.
+local bright,cloud,navy,lemon,sea,rose="ffffff","d2e7ff","0a1931","ffdc75","65f9d3","ff9fb0"
+local plate=P.media.."Tablet\\Aurora.tga"
+local scenes={WSG=6,AB=3,DS=1,AV=10}
+local function emblem(id,x,y,w,c)
+    local t=F:Image(x,y,w,w,P.media.."Tablet\\Icons.tga")
+    local u,v=(id%4)*.25,floor(id/4)*.25
+    t:SetTexCoord(u,u+.25,v,v+.25)
+    t:SetVertexColor(P.rgb(c))
+end
+local function glass(y,h)
+    F:Box(4,y,368,h,bright):SetTexture(plate)
+end
+local function landscape(code,x,y,w,h)
+    local t=F:Image(x,y,w,h,P.media.."Atlas\\"..code..scenes[code]..".tga")
+    t:SetTexCoord(.24,.76,.06,.94)
+end
 local function tone()
     if F.db.theme=="Light" then
         win,loss,gold,muted="007059","ac174c","904700","9baec8"
@@ -63,7 +81,7 @@ local function bar(x,y,w,h,rate,bg,fg)
     if rate and rate>0 then F:Box(x,y,min(w,max(2,w*rate)),h,fg) end
 end
 local function pill(x,y,w,h,name,fn,on)
-    return F:Button(x,y,w,h,name,fn,on and "1963bf" or F.card,on and "ffffff" or F.fg,15)
+    return F:Button(x,y,w,h,name,fn,on and lemon or F.card,on and navy or F.fg,15)
 end
 local function segment(y,labels,current,select)
     local gap=4
@@ -73,10 +91,10 @@ local function segment(y,labels,current,select)
         local x=4+(i-1)*(w+gap)
         local function press() select(name,i) end
         if labels==tabs then
-            F:Button(x,y,w,39,name,press,false,name==current and F.accent or F.dim,17)
-            if name==current then F:Box(x+7,y+37,w-14,3,F.accent) end
+            F:Button(x,y,w,39,name,press,false,name==current and gold or F.dim,17)
+            if name==current then F:Box(x+7,y+37,w-14,3,gold) end
         elseif y==101 then
-            F:Button(x,y,w,39,name,press,name==current and "1963bf",name==current and "ffffff" or F.fg,15)
+            F:Button(x,y,w,39,name,press,name==current and "1865ac",name==current and bright or F.fg,15)
         else
             pill(x,y,w,39,name,press,name==current)
         end
@@ -97,6 +115,14 @@ local function showFull()
     if P.mapCode or P.activeBattlefield or P.invited then
         F:Toast("Full reports open after leaving the battleground.")
         return
+    end
+    -- A fresh report opens on the same field. A minimized report keeps
+    -- its drill-down and queue, so the player never loses a working view.
+    local l=P.lobby
+    if l and not l.mini:IsShown() and not l:IsShown() then
+        l.page,l.filter,l.rep,l.scroll="board",field,field,0
+        l.goal,l.pick,l.useLocal=nil,nil,source~="Forever"
+        l.returnApp="stats"
     end
     F:Dock()
     P:ShowLobby()
@@ -168,21 +194,40 @@ local function arc(x,y,r,pct,c)
 end
 local function results(d,rank)
     local s=stats(d,field)
-    panel(150,155)
+    glass(150,155)
     local rate=s.wr
     if rate and lossRate then rate=1-rate end
-    local principal=lossRate and loss or win
-    arc(18,165,62,100,rate and (lossRate and win or loss) or muted)
-    if rate then arc(18,165,62,floor(rate*100+.5),principal) end
-    text(36,200,88,34,percent(rate),23,rate and principal or F.dim)
-    text(34,233,92,21,lossRate and "Loss rate" or "Win rate",14)
-    text(163,162,192,22,field and P.mapNames[field] or "All battlegrounds",16,F.dim,"LEFT")
-    text(163,187,192,39,s.n and num(s.n).." played" or "Unavailable",27,nil,"LEFT")
-    text(163,232,90,24,num(s.w).." W",19,win,"LEFT")
-    text(259,232,95,24,num(s.l).." L",19,loss,"LEFT")
-    text(163,269,195,22,rate and "Tap to flip the chart" or s.n==0 and "No finished games" or "No outcome data",14,F.dim,"LEFT")
+    local principal=lossRate and rose or sea
+    arc(15,160,68,100,rate and (lossRate and sea or rose) or "55729b")
+    if rate then arc(15,160,68,floor(rate*100+.5),principal) end
+    text(38,200,90,34,percent(rate),22,bright)
+    text(38,233,90,21,lossRate and "Loss rate" or "Win rate",14,rate and principal or cloud)
+    text(161,162,199,22,field and P.mapNames[field] or "All battlegrounds",16,cloud,"LEFT")
+    text(161,184,199,39,s.n and num(s.n).." played" or "Unavailable",27,bright,"LEFT")
+    text(161,226,95,24,num(s.w).." W",20,sea,"LEFT")
+    text(259,226,98,24,num(s.l).." L",20,rose,"LEFT")
+    -- Recent form drills down to the exact scorecard. Only a personal
+    -- source can supply individual matches. Forever totals have no history.
+    local rows=rate and source~="Forever" and d:Rows(field,source=="Session")
+    if rows and #rows>0 then
+        local first=max(1,#rows-7)
+        for i=first,#rows do
+            local slot=i
+            local row,x=rows[i],160+(i-first)*25
+            local won=row.result==1
+            F:Box(x,261,22,27,won and sea or rose)
+            text(x,261,22,27,won and "W" or "L",14,navy)
+            F:Button(x-1,255,25,40,"",function()
+                page,picked,offset="Trends",slot,0
+                F:Refresh()
+            end,false)
+        end
+    else
+        text(161,264,200,24,rate and "Tap to flip the chart" or s.n==0 and "No finished games" or "No outcome data",14,cloud,"LEFT")
+    end
     if rate then
-        F:Button(4,150,368,155,"",function() lossRate=not lossRate F:Refresh() end,false)
+        local function flip() lossRate=not lossRate F:Refresh() end
+        F:Swipe(F:Button(4,150,150,155,"",flip,false),flip)
     end
     panel(316,68)
     local list={{"K.O.",num(s.k)},{"Deaths",num(s.d)},{"K/D",kd(s)},{"HKs",num(s.hk)}}
@@ -190,15 +235,22 @@ local function results(d,rank)
         if detail then
             list={{"HKs",num(s.hk)},{"Rep",num(s.rep)},{"Duration",shortTime(s.seconds)},{"Honor/h",num(s.hour)}}
         else list[4]={"Honor",num(s.honor)} end
-        F:Button(4,316,368,68,"",function() detail=not detail F:Refresh() end,false)
+        local function toggle() detail=not detail F:Refresh() end
+        F:Swipe(F:Button(4,316,368,68,"",toggle,false),toggle)
         F:Box(173,377,13,3,detail and muted or F.accent)
         F:Box(190,377,13,3,detail and F.accent or muted)
     end
-    for i,m in ipairs(list) do metricCell(10+(i-1)*90,324,86,m[1],m[2]) end
+    for i,m in ipairs(list) do
+        local x=10+(i-1)*90
+        if i>1 then F:Box(x-3,332,1,31,muted,.7) end
+        metricCell(x,324,86,m[1],m[2],i==3 and gold)
+    end
     panel(395,114)
-    text(18,404,341,26,destination(rank),19,gold,"LEFT")
+    emblem(12,17,405,23,gold)
+    text(46,404,312,26,destination(rank),19,gold,"LEFT")
     text(18,434,340,24,rank and not rank.maxed and num(rank.remaining).." RP left" or "PvP rank",16,nil,"LEFT")
-    text(196,434,159,24,"View rank  >",15,F.accent,"RIGHT")
+    text(191,434,145,24,"View rank",15,F.accent,"RIGHT")
+    emblem(6,340,438,17,F.accent)
     bar(18,464,340,8,progress(rank),muted,gold)
     local sPlan=forecast(d,rank)
     text(18,477,340,25,(sPlan.matches and "Session   " or "")..projection(sPlan),15,F.fg,"LEFT")
@@ -206,8 +258,12 @@ local function results(d,rank)
     local a=source=="Session" and "This session since login or reset" or
         source=="iPeel" and "All results logged by this character" or
         "Forever counters  ·  "..(native and native.coverage or 0).."/4 complete fields"
-    tip(522,a,"Draws count as losses. N/A means unavailable.")
-    F:Button(4,579,368,46,"Open full PvP report",showFull,"165bb5","ffffff")
+    tip(517,a,rows and #rows>0 and "Tap W or L for details. Draws count as losses."
+        or "Draws count as losses. N/A means unavailable.")
+    F:Box(4,576,368,49,lemon)
+    emblem(0,23,587,26,navy)
+    emblem(6,330,590,22,navy)
+    F:Button(4,576,368,49,"Open full PvP report",showFull,false,navy,18)
 end
 
 -- A comparison is always labeled separately from the personal projection.
@@ -241,14 +297,15 @@ end
 
 local function rankView(d,rank)
     local p=forecast(d,rank)
-    panel(105,136)
-    text(18,114,338,22,rank and rankTitle(rank.level) or "PvP Rank",15,F.dim,"LEFT")
-    text(18,140,338,34,destination(rank),21,gold,"LEFT")
-    bar(18,181,340,10,progress(rank),muted,gold)
+    glass(105,136)
+    emblem(12,321,118,39,lemon)
+    text(18,114,338,22,rank and rankTitle(rank.level) or "PvP Rank",15,cloud,"LEFT")
+    text(18,140,300,34,destination(rank),21,lemon,"LEFT")
+    bar(18,181,340,10,progress(rank),"597698",lemon)
     local left=rank and not rank.maxed and num(rank.remaining).." RP left" or ""
     local totals=rank and not rank.maxed and num(rank.current).." / "..num(rank.threshold).." RP" or (rank and "Complete" or "Data unavailable")
-    text(18,199,188,27,totals,16,nil,"LEFT")
-    text(207,199,150,27,left,16,F.dim,"RIGHT")
+    text(18,199,188,27,totals,16,bright,"LEFT")
+    text(207,199,150,27,left,16,cloud,"RIGHT")
 
     local canCompare=p.matches or p.state=="empty" or p.state=="missing" or p.state=="flat"
     if compare and canCompare then scenarios(d,rank) return end
@@ -258,9 +315,10 @@ local function rankView(d,rank)
     local sample=p.n==1 and "1 measured game" or num(p.n).." measured games"
     if p.filtered>0 then sample=sample.."  ·  "..num(p.filtered).." excluded by bonus"
     elseif p.playTime then sample=sample.."  ·  ~"..shortTime(p.playTime).." in play" end
-    text(18,328,340,23,p.rate and "Played   "..num(p.won).." W  ·  "..num(p.lost).." L  ·  "..percent(p.rate).." wins"
+    bar(18,326,340,7,p.rate,p.rate and loss or muted,win)
+    text(18,338,340,23,p.rate and "Played   "..num(p.won).." W  ·  "..num(p.lost).." L  ·  "..percent(p.rate).." wins"
         or "No eligible session results",16,F.fg,"LEFT")
-    text(18,358,340,24,sample,14,F.dim,"LEFT")
+    text(18,363,340,24,sample,14,F.dim,"LEFT")
     local function per(n)
         if n then return fmt("%.1f RP",n) end
         return "N/A"
@@ -275,6 +333,8 @@ local function rankView(d,rank)
         text(x,416,163,22,a[1],15,a[4])
         text(x,439,163,37,need(a[3]),22)
         text(x,478,163,22,a[2] and per(a[2]).." per game" or "No sample",14,F.dim)
+        local peak=max(p.gainV or 0,p.gainD or 0)
+        bar(x+10,506,143,4,peak>0 and a[2] and a[2]/peak,muted,a[4])
     end
     local week="Weekly limit unavailable"
     if rank and rank.weekLeft then week=num(rank.weekLeft).." RP left this week" end
@@ -282,7 +342,7 @@ local function rankView(d,rank)
     text(8,530,360,22,week.."  ·  "..num(rank and rank.total).." RP total",15)
     if canCompare then
         text(7,551,362,22,"Pace uses matching bonus periods only.",14,F.dim)
-        F:Button(4,581,368,44,"Compare rank scenarios",function() compare=true F:Refresh() end,"165bb5","ffffff")
+        F:Button(4,581,368,44,"Compare rank scenarios",function() compare=true F:Refresh() end,lemon,navy)
     else
         tip(563,"Estimates use matching bonus periods only.",
             "RP measures rank, separate from honor and rep.")
@@ -310,7 +370,8 @@ local function trends(d)
     local last=#rows-offset
     local first=max(1,last-7)
     picked=picked and min(last,max(first,picked)) or last
-    panel(201,177)
+    glass(201,177)
+    for j=0,2 do F:Box(17,245+40*j,342,1,cloud,.37) end
     local peak=0
     for i=first,last do peak=max(peak,rows[i][key] or 0) end
     local function selectBar(i)
@@ -322,14 +383,14 @@ local function trends(d)
         local x=12+(i-first)*44
         local v=rows[i][key]
         local won=rows[i].result==1
-        local color=won and win or loss
+        local color=won and sea or rose
         local height=v and v>0 and max(3,floor(80*v/peak)) or 0
-        if picked==i then F:Box(x,207,44,164,muted,.52) end
+        if picked==i then F:Box(x,207,44,164,cloud,.16) end
         if height>0 then F:Box(x+10,325-height,24,height,color)
-        else F:Box(x+9,323,26,2,v and color or F.dim) end
-        text(x+1,300-height,42,22,v and num(v) or "?",14)
+        else F:Box(x+9,323,26,2,v and color or cloud) end
+        text(x+1,300-height,42,22,v and num(v) or "?",14,bright)
         text(x+1,335,42,22,won and "W" or "L",15,color)
-        if picked==i then F:Box(x+6,361,32,4,F.accent) end
+        if picked==i then F:Box(x+6,361,32,4,lemon) end
         F:Button(x,207,44,164,"",function() selectBar(j) end,false)
     end
     local row=rows[picked]
@@ -360,11 +421,12 @@ local function maps(d)
         local y=151+(i-1)*77
         panel(y,69)
         if field==code then F:Box(7,y+9,4,51,F.accent) end
-        text(20,y+3,232,25,P.mapNames[code],17,field==code and F.accent or F.fg,"LEFT")
+        landscape(code,15,y+7,50,55)
+        text(74,y+3,176,25,P.mapNames[code],17,field==code and F.accent or F.fg,"LEFT")
         text(252,y+3,104,25,percent(s.wr),17,win,"RIGHT")
-        text(20,y+26,238,23,num(s.n).." played  ·  "..num(s.w).." W  ·  "..num(s.l).." L",15,F.dim,"LEFT")
-        text(258,y+26,98,23,num(s.k).." K.O.",15,F.dim,"RIGHT")
-        bar(20,y+53,336,6,s.wr,s.wr and loss or muted,win)
+        text(74,y+26,197,23,num(s.n).." played  ·  "..num(s.w).." W  ·  "..num(s.l).." L",15,F.dim,"LEFT")
+        text(271,y+26,85,23,num(s.k).." K.O.",15,F.dim,"RIGHT")
+        bar(74,y+53,282,6,s.wr,s.wr and loss or muted,win)
         F:Button(4,y,368,69,"",function() field=field~=id and id or nil reset() end,false)
     end
     local s=stats(d,field)
