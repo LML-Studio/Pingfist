@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44">
+ <defs>
+  <linearGradient id="bevel" x2=".28" y2="1">
+   <stop stop-color="#85502c"/><stop offset=".22" stop-color="#ffdc88"/>
+   <stop offset=".45" stop-color="#fff2c7"/><stop offset=".62" stop-color="#975b34"/>
+   <stop offset=".87" stop-color="#ffdc8c"/><stop offset="1" stop-color="#fff1c2"/>
+  </linearGradient>
+  <radialGradient id="button" cx=".6" cy="1" r="1">
+   <stop stop-color="#354455"/><stop offset=".65" stop-color="#111b2a"/><stop offset="1" stop-color="#03070c"/>
+  </radialGradient>
+ </defs>
+ <circle cx="22" cy="22" r="21" fill="#020409" stroke="#485261" stroke-width=".6"/>
+ <circle cx="22" cy="22" r="19.9" fill="url(#bevel)"/>
+ <circle cx="22" cy="22" r="17.9" fill="url(#button)" stroke="#110d07"/>
+ <path fill="none" stroke-linecap="round" stroke="#ffdf96" stroke-width="1.55" d="
+ M11.7 18C13 14.1 17.1 10.6 22 10.6C25 10.6 28 11.7 29.7 13.8
+ M31.7 16C34.5 20.1 32 24 33.4 27
+ M10.4 25.1C12.3 23.1 10.6 21.9 12 21
+ M12.5 28.4C16.5 24.9 12 18.8 18.5 14.7C21 13.4 24.7 13.9 26.7 15.7
+ M28.8 17.8C31.3 21.6 28.6 26.4 31 29.6
+ M15.2 30.4C17.9 28.5 17.9 24.7 17.9 21
+ M19 18.3C21.9 15.5 27 17.7 27 21.8C27 26.8 26.4 29.4 28.4 32
+ M18.3 32.2C21.4 29.4 20.7 25.2 20.9 21.8C20.9 19.5 24 19.5 24 22
+ M24 24.6C23.5 28.7 24.7 31.5 21.5 33.4"/>
+</svg>

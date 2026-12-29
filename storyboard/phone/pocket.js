@@ -14,19 +14,34 @@ const pocket=(()=>{
   try{
    const data=JSON.parse(localStorage.getItem(key)||'{}')||{};
    const rows=[];
+   let legacyIntro;
    if(Array.isArray(data.rows))for(const r of data.rows.slice(-4)){
     if(!r||!Number.isInteger(r.cell)||!profiles[r.cell]||
      !kinds.includes(r.kind)||!options.slice(1).includes(r.voice)||!validTime(r.time)||
      !Number.isInteger(r.i)||r.i<0||r.i>=deck[r.voice][r.kind].length)continue;
-    rows.push({cell:r.cell,kind:r.kind,voice:r.voice,time:r.time,i:r.i});
+    rows.push({cell:r.cell,kind:r.kind,voice:r.voice,time:r.time,i:r.i,
+     unread:r.unread===true,dismissed:r.dismissed===true||typeof r.unread!=='boolean'});
+    if(r.kind==='hello'&&r.unread===undefined&&(r.dismissed===undefined||r.dismissed===false))legacyIntro=rows.at(-1);
    }
    state={rows,tips:data.tips!==false,known:data.known===true||!!rows.length||!prefs.enabled||
      prefs.partnerRace!=='Auto'||prefs.partnerGender!=='Auto'||!!romance.summary().time,
     voice:options.includes(data.voice)?data.voice:options[0],
     due:prefs.enabled&&data.tips!==false&&validTime(data.due)?data.due:0};
+   // In beta 3 only a pending portrait invitation was actionable after a
+   // reload. Save its status once. Other historical tips stay in the thread.
+   if(legacyIntro&&legacyIntro===rows.at(-1)&&prefs.enabled&&!state.due&&
+     prefs.partnerRace==='Auto'&&prefs.partnerGender==='Auto'&&
+     !rows.some(r=>r.kind==='welcome')&&!romance.summary().time){
+    legacyIntro.unread=true;
+    legacyIntro.dismissed=false;
+    save();
+   }
   }catch{temporary=true}
  }
  restore();
+ if(prefs.enabled)for(const row of state.rows){
+  if(!row.dismissed&&(state.tips||row.kind==='hello'||row.kind==='welcome'))addNotice('partner',row,!row.unread,true);
+ }
  function save(){
   try{localStorage.setItem(key,JSON.stringify(state));temporary=false}
   catch{temporary=true}
@@ -35,11 +50,19 @@ const pocket=(()=>{
   const profile=profiles[row.cell];
   return {...profile,...row,text:deck[row.voice][row.kind][row.i].replace('{name}',profile.name)};
  }
- function dismiss(){
-  el('tipNote')?.remove();
+ function saveGuide(n,dismissed=false){
+  n.entry.unread=!n.read;
+  n.entry.dismissed=dismissed;
+  save();
+ }
+ function syncGuides(){
+  notices=notices.filter(n=>n.kind!=='partner'||prefs.enabled&&(!n.entry.kind||
+   state.rows.includes(n.entry)&&!n.entry.dismissed));
+  notifications();
  }
  function clear(){
-  dismiss();
+  notices=notices.filter(n=>n.kind!=='partner');
+  notifications();
   state.rows=[];
   state.due=0;
   state.known=true;
@@ -52,39 +75,26 @@ const pocket=(()=>{
   const m=romance.summary(),r=latest();
   return r&&r.time>=(m.time||0)?{...r,image:portrait(r)}:m;
  }
- function alert(m){
-  dismiss();
-  const face=portrait(m);
-  const compact=m.kind==='hello'?(m.voice==='Feminine'?'Hi! Pick my good side?':'Hey. I need a face.'):
-    m.kind==='match'?'About that Match app…':'Stats date?';
-  const note=document.createElement('div');
-  note.id='tipNote';
-  note.dataset.noPage='';
-  note.setAttribute('aria-live','polite');
-  note.innerHTML='<button id="readTip">'+face+'<span><b>'+m.name+' ♥ <small>Simulated</small></b>'+compact+'</span></button>'+
-   '<button id="hideTip" aria-label="Dismiss private text">'+symbol('cross',16)+'</button>';
-  note.firstChild.onclick=()=>romance.open();
-  note.lastChild.onclick=dismiss;
-  el('home').querySelector('.time').append(note);
-  phoneSounds.notify();
- }
  function record(kind){
   if(!prefs.enabled||!state.tips&&['match','queue'].includes(kind))return;
   const v=voice(),set=deck[v][kind],last=state.rows.findLast(r=>r.kind===kind&&r.voice===v);
   const possible=set.map((_,i)=>i).filter(i=>i!==last?.i);
   const i=possible[Math.floor(Math.random()*possible.length)]??0;
-  const row={kind,i,voice:v,time:Date.now(),cell:sender().cell};
+  const row={kind,i,voice:v,time:Date.now(),cell:sender().cell,unread:kind!=='welcome'};
   if(kind==='hello')state.rows=state.rows.filter(r=>r.kind!=='hello');
+  if(kind==='welcome')for(const previous of state.rows)previous.dismissed=true;
   if(kind==='match'||kind==='hello')state.due=0;
   state.rows.push(row);
   state.rows=state.rows.slice(-4);
   state.known=true;
   save();
-  if(kind!=='welcome')alert(read(row));
+  addNotice('partner',row,!row.unread);
+  if(row.unread)phoneSounds.notify();
+  syncGuides();
  }
  function check(){
   if(!prefs.enabled||app||mode!=='open'||el('studio').dataset.tab!=='home'||
-    isLibrary()||document.hidden||el('devicePreview')||el('partnerNote')||el('tipNote')||
+    isLibrary()||document.hidden||el('devicePreview')||el('alerts').querySelector('.unread[data-kind=partner]')||
     el('koText')&&!el('koText').hidden||document.querySelector('dialog[open]'))return;
   if(!state.known)record('hello');
   else if(state.tips&&state.due&&Date.now()>=state.due)record('match');
@@ -93,7 +103,8 @@ const pocket=(()=>{
   if(!prefs.enabled||id==='partnerRace'||id==='partnerGender'){
    state.known=true;
    state.rows=state.rows.filter(r=>r.kind!=='hello');
-   dismiss();
+   for(const row of state.rows)row.dismissed=true;
+   syncGuides();
   }
   if(!prefs.enabled)state.due=0;
   save();
@@ -152,6 +163,7 @@ const pocket=(()=>{
    const current=state.rows.at(-1)===row&&prefs.enabled;
    const appId=match?'match':'stats';
    section.dataset.tip=m.kind;
+   section.dataset.time=m.time;
    section.innerHTML='<header>'+portrait(m)+'<div><strong>'+m.name+' <span>♥</span></strong>'+
     '<small>'+m.race+' · '+m.gender+'</small></div><time>'+clock(m.time)+'</time></header>'+
     (intro?'<button class="guideSelfie" aria-label="Open selfie from '+m.name+'" aria-haspopup="dialog">'+portrait(m)+'</button>':
@@ -183,7 +195,11 @@ const pocket=(()=>{
   panel.querySelector('#partnerVoice').onchange=e=>{state.voice=e.target.value;save()};
   panel.querySelector('#partnerTips').onchange=e=>{
    state.tips=e.target.checked;
-   if(!state.tips){state.due=0;dismiss()}
+   if(!state.tips){
+    state.due=0;
+    for(const row of state.rows)if(['match','queue'].includes(row.kind))row.dismissed=true;
+    syncGuides();
+   }
    save();
    sync();
   };
@@ -210,6 +226,6 @@ const pocket=(()=>{
    el('readTip')?.focus();
   };
  }
- return {deck,voice,latest,summary,dismiss,clear,changes,guide,settings,panel,check,
+ return {deck,voice,latest,summary,read,saveGuide,clear,changes,guide,settings,panel,check,
     temporary:()=>temporary,cheers:fallback=>prefs.enabled?deck[voice()].cheers:fallback};
 })();

@@ -1,5 +1,11 @@
 # iPeel changelog
 
+## 0.9.0-beta.4 · First impressions
+
+- See the first fictional text, read it and find it again on Home. Track incoming texts on Messages and beside the clock while docked. [Welcome defect](https://github.com/LML-Studio/iPeel/issues/81).
+- Follow a new five-segment heat display, with the full match score separate from this life.
+- Return to the phone from the tablet's fingerprint button. The earbuds are included. Untangling them costs extra. [Illustrated tour](docs/BETA4.md).
+
 ## 0.9.0-beta.3 · Pocket studio
 
 - Choose a fictional guide, edit their personality and read separate messages and photos. Get a stats suggestion while queuing. Open the tablet on demand.

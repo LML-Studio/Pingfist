@@ -4,7 +4,7 @@
 
 Use the four phone tabs. Tap the Results ring to switch between wins and losses. Select a field or source. Rank uses the current session and comparable bonus periods. A measured pace gives a rounded mix that covers the actual target. No eligible sample means no pace. Compare rank scenarios separately using logged results. In Trends, pick a metric and a game to inspect it. Maps compares fields. All linked renders use synthetic data.
 
-**The tablet opens on request.** In phone mode you may receive a private queue invitation to view statistics. You can ignore it. Tap the report button in PvP Stats or Factions to open the larger display and use the phone control to return. Select a result, sort the history or open a record. A fresh jump from Factions follows the field. A minimized report remembers its state.
+**The tablet opens on request.** In phone mode you may receive a private queue invitation to view statistics. You can ignore it. Tap the report button in PvP Stats or Factions to open the larger display and use either the fingerprint or the phone control to return. Select a result, sort the history or open a record. A fresh jump from Factions follows the field. A minimized report remembers its state.
 
 [Four illustrated fields](../media/native/factions.png) · [Measured pace](../media/native/faction-forecast.png) · [Inspect recent gains](../media/native/faction-history.png)
 

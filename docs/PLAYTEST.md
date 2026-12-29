@@ -1,6 +1,6 @@
 # iPeel field checklist
 
-**0.9.0-beta.3 for WoW Forever 1.60.1.71619** · [Install or upgrade](INSTALL.md) · [Native review #53](https://github.com/LML-Studio/iPeel/issues/53)
+**0.9.0-beta.4 for WoW Forever 1.60.1.71619** · [Install or upgrade](INSTALL.md) · [Native review #53](https://github.com/LML-Studio/iPeel/issues/53)
 
 These are expected results to verify in game. Mark each case **pass**, **fail** or **blocked** in your own notes. Keep Match hidden and start outside a battleground. No chat, invitations or real screenshots are needed for the first minute.
 
@@ -12,6 +12,9 @@ These are expected results to verify in game. Mark each case **pass**, **fail** 
 4. Open **Call** and **Map** outside a battleground. Expect no live pins or active orders. Try each left side key. Neither should send a chat line.
 
 ## Solo checks
+
+- [ ] With sound off, look for a pink introduction on the first unlocked Home. A pending older greeting may return silently. No new introduction is required for a configured partner. Look for the number on Messages and beside the time while docked. Open the card, return, then dismiss it. Compare [the three states](BETA4.md). Try a second alert with less motion.
+- [ ] Open the report from Factions. Tap the bottom fingerprint. Expect the same app. Repeat from PvP Stats. Check the top edge and cable at your normal UI scale. In compact mode the fingerprint minimizes the report.
 
 - [ ] Wake a fresh phone and follow the fictional greeting. Pick a portrait. Check the separate picture and message tail. Change voice and check an older message keeps its wording. Verify mute survives reload and portrait changes cannot silently re-enable it.
 - [ ] Leave Home idle for three minutes after selecting. Check the Match joke once. Queue outside combat and verify an optional stats tip without a forced report. Interrupt with a real invitation. Use the game controls.
@@ -48,7 +51,7 @@ These are expected results to verify in game. Mark each case **pass**, **fail** 
 
 ## Private messages and Match
 
-- [ ] With a consenting tester, browse three pictures and expand the bio. Confirm no like, invitation or contact change. Test a directed offer from a friend outside the group. Beta 3 should only exchange the return card after an explicit Like or Share.
+- [ ] With a consenting tester, browse three pictures and expand the bio. Confirm no like, invitation or contact change. Test a directed offer from a friend outside the group. This build should only exchange the return card after an explicit Like or Share.
 
 - [ ] Compare a killing blow with an assist and a teammate's kill. Expect one simulated cheer per newly credited personal K.O. when enabled. Check bursts and late scores. Five in one life fills the bar. Flames peak at ten. Death resets this life while the match total remains. Dismissing a Home preview must leave the thread intact.
 - [ ] With **Settings > Partner texts** enabled and an available fictional sender, expect one private reaction after exiting a completed field with a confirmed personal total. Check 0, 1, 4, 5, 9, 10 and 11. At ten the photo range changes. At eleven the text changes. An unknown score or early departure must yield no reaction.

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="512" preserveAspectRatio="none" viewBox="0 0 364 148">
+ <defs>
+  <linearGradient id="sky" x2=".8" y2="1">
+   <stop stop-color="#111933"/><stop offset=".45" stop-color="#272856"/><stop offset=".8" stop-color="#795183"/><stop offset="1" stop-color="#f68282"/>
+  </linearGradient>
+  <linearGradient id="dark" x2=".89" y2="0">
+   <stop stop-color="#0e1936"/><stop offset=".52" stop-color="#111a3a" stop-opacity=".81"/><stop offset="1" stop-color="#122147" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="foot" x2="0" y2="1">
+   <stop stop-color="#1a2349"/><stop offset="1" stop-color="#090f25"/>
+  </linearGradient>
+  <clipPath id="bounds"><rect width="364" height="148" rx="21"/></clipPath>
+  <path id="pine" d="m0 0 -2 9 1 -1 -3 7 2 -1 -4 8 6 -2 6 2 -4 -8 2 1 -3 -7 1 1Z"/>
+ </defs>
+ <g clip-path="url(#bounds)">
+  <rect width="364" height="148" fill="url(#sky)"/>
+  <circle cx="293" cy="66" r="79" stroke="#ffb6ab" stroke-opacity=".22" fill="#ffbaa2" fill-opacity=".035"/>
+  <circle cx="293" cy="66" r="62" stroke="#ffcdae" stroke-opacity=".35" fill="#ffbaa2" fill-opacity=".06" stroke-dasharray="1 4"/>
+  <circle cx="293" cy="66" r="51" stroke="#ffdecf" stroke-opacity=".22" fill="#ffbfa2" fill-opacity=".1"/>
+  <path fill="#ffe2b7" d="M220 26l1 3 3 1-3 1-1 4-1-4-3-1 3-1zM336 24l1 4 4 1-4 1-1 4-1-4-4-1 4-1zM243 65l.8 2 2 .7-2 .8-.8 2-.8-2-2-.8 2-.7z"/>
+  <path stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".6" d="M196 17h.1M239 44h.1M262 18h.1M319 9h.1M347 54h.1M280 20h.1M206 64h.1M326 67h.1M84 21h.1M166 35h.1M160 13h.1M228 74h.1M356 28h.1"/>
+  <path fill="#383465" d="M0 75 45 43 53 57 81 40 131 79 148 75 169 83 205 58 214 70 225 74 242 90 274 95 324 80 355 50 358 54 364 48V148H0Z"/>
+  <path fill="#b47a98" d="M205 58l9 12 11 4 17 16-22-11 1 3-11-7-1 3zM355 50l-7 17-2-3-20 16Z"/>
+  <path fill="#24264b" d="M0 71 96 78 135 101 174 83 198 95 235 77 255 94 269 97 312 102 363 68 365 146H0Z"/>
+  <path fill="#101b39" d="m0 99 44-24 48 24 27-12 54 22 50-16 50 18 91-28v65H0Z"/>
+  <g fill="#101b39"><use href="#pine" transform="translate(351 68) scale(1.7)"/><use href="#pine" x="340" y="75"/><use href="#pine" x="243" y="86"/><use href="#pine" x="224" y="77"/><use href="#pine" x="323" y="84"/></g>
+  <path fill="url(#foot)" d="m0 78 22-8 24 23 53 7 18-9 50 10 30-5 42 10 65 4 60-20v58H0Z"/>
+  <rect width="364" height="148" fill="url(#dark)"/>
+  <rect x=".7" y=".7" width="362.6" height="146.6" rx="20" fill="none" stroke="#e4c7ff" stroke-opacity=".26"/>
+ </g>
+</svg>

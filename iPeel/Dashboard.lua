@@ -1240,7 +1240,7 @@ end
 local pages={rank=ranking,board=overview,session=session,best=records,rep=reputation,log=log}
 local function openPage(l,key)
     if not l.views[key] then
-        local paneRoot=group(l,0,0,1094,812)
+        local paneRoot=group(l.screen,0,0,1094,790)
         paneRoot.paint=pages[key](paneRoot)
         l.views[key]=paneRoot
     end
@@ -1289,6 +1289,8 @@ function P:SyncReportMode()
     if phone then l.add:Hide() l.picker:Hide() end
     at(l.note,63,748,562,37)
     l.phone:SetShown(phone)
+    l.home.tip=phone and "Return to phone" or "Minimize report"
+    l.home.index=phone and "phone" or "compact"
 end
 local function selectQueue(l)
     local list=displayTickets(l)
@@ -1322,7 +1324,7 @@ end
 -- Resize along the report diagonal. Cursor deltas stay in UIParent units
 -- even as the report changes scale. The top left stays pinned throughout.
 local function resizeGrip(l)
-    local g=group(l,1049,766,38,38)
+    local g=group(l.screen,1045,748,38,38)
     g.tip="Drag to resize the report"
     if g.CreateLine then
         for i=0,2 do
@@ -1394,22 +1396,23 @@ function P:SetReportLocked(locked)
     l.lock.tip=locked and "Unlock report to move or resize" or "Lock report position and size"
 end
 local function mast(l)
-    l.handle=group(l,25,19,423,105)
+    local screen=l.screen
+    l.handle=group(screen,25,19,423,105)
     P:Grip(l,l.handle)
-    l.hero=art(l,"Phone\\Peel256",37,30,84,84)
+    l.hero=art(screen,"Phone\\Peel256",37,30,84,84)
     l.hero:SetVertexColor(rgb(gold))
-    label(l,"TEL'ABIM  /  MOBILE",134,24,311,22,14,gold,"LEFT")
-    label(l,L("PvP REPORT")=="PvP REPORT" and "PvP Report" or L("PvP REPORT"),131,45,318,46,36,paper,"LEFT")
-    l.tag=label(l,"",134,92,310,23,15,dim,"LEFT")
-    l.lock=choice(l,983,76,38,36,"",nil,function() P:SetReportLocked(not P.db.reportLocked) end):Glyph(icons,13,22)
-    l.minimize=choice(l,983,31,38,36,"","Minimize report",function() compact(l) end):Glyph(icons,4,22)
-    l.close=choice(l,1027,31,38,36,"","Close report. Your queues stay active.",function() l:Hide() end):Glyph(icons,5,22)
-    l.add=choice(l,1027,76,38,36,"+ BG","Add a demo queue",function() l.picker:SetShown(not l.picker:IsShown()) end,15)
-    l.count=label(l,"",1027,76,38,36,15,mint)
+    label(screen,"TEL'ABIM  /  MOBILE",134,24,311,22,14,gold,"LEFT")
+    label(screen,L("PvP REPORT")=="PvP REPORT" and "PvP Report" or L("PvP REPORT"),131,45,318,46,36,paper,"LEFT")
+    l.tag=label(screen,"",134,92,310,23,15,dim,"LEFT")
+    l.lock=choice(screen,983,76,38,36,"",nil,function() P:SetReportLocked(not P.db.reportLocked) end):Glyph(icons,13,22)
+    l.minimize=choice(screen,983,31,38,36,"","Minimize report",function() compact(l) end):Glyph(icons,4,22)
+    l.close=choice(screen,1027,31,38,36,"","Close report. Your queues stay active.",function() l:Hide() end):Glyph(icons,5,22)
+    l.add=choice(screen,1027,76,38,36,"+ BG","Add a demo queue",function() l.picker:SetShown(not l.picker:IsShown()) end,15)
+    l.count=label(screen,"",1027,76,38,36,15,mint)
     l.tickets={}
     for j=1,4 do
         local id=j
-        local b=button(l,0,0,1,1,"",function(t) return t.info end,function(t)
+        local b=button(screen,0,0,1,1,"",function(t) return t.info end,function(t)
             local q=displayTickets(l)[id]
             if q and q.name==t.index then
                 l.slot,l.queueName=q.slot,q.name
@@ -1433,7 +1436,7 @@ local function mast(l)
         end,false):Glyph(icons,5,18)
         l.tickets[j]=b
     end
-    local picker=group(l,449,123,535,64)
+    local picker=group(screen,449,123,535,64)
     l.picker=picker
     picker:SetFrameLevel(60)
     picker:EnableMouse(true)
@@ -1451,7 +1454,7 @@ local function mast(l)
         {"rep","REPUTATIONS","Reputations"},{"rank","PvP RANK","PvP Rank"}}) do
         local key=item[1]
         local title=P.locale=="enUS" and item[3] or item[2]
-        local b=button(l,24+211*(i-1),133,201,48,title,nil,function()
+        local b=button(screen,24+211*(i-1),133,201,48,title,nil,function()
             l.page=key
             P:DrawReport(true)
         end,tab,18)
@@ -1460,23 +1463,31 @@ local function mast(l)
         b:Glyph(icons,key=="rank" and 12 or i-1,26,15)
         l.tabs[key]=b
     end
-    glyph(l,15,34,756,21,21,blue)
-    l.note=sized(l,63,748,562,37,15,dim,"LEFT")
-    l.phone=choice(l,643,747,183,38,"Return to phone","Return to phone",function()
+    glyph(screen,15,34,756,21,21,blue)
+    l.note=sized(screen,63,748,562,37,15,dim,"LEFT")
+    local function returnToPhone()
         if P.Phone and P.Phone.active and not l.fake and not (P.invited or P.mapCode or P.activeBattlefield) then
             local target=l.returnApp=="reputation" and "reputation" or "stats"
             l:Hide()
             P.Phone:Open(target)
         end
-    end)
+    end
+    l.phone=choice(screen,643,747,183,38,"Return to phone","Return to phone",returnToPhone)
     l.phone:Hide()
-    l.lab=choice(l,642,747,183,38,"Explore demo","Try the full report without altering your stats",function()
+    -- Reuse the guarded return path. In compact view Home parks the report
+    -- without discarding its ticket clocks or a draft practice result.
+    l.home=button(l,641,849,44,44,"","Minimize report",function()
+        if P.Phone and P.Phone.active then returnToPhone() else compact(l) end
+    end,"Tablet\\Home")
+    at(l.home.skin,3,3,38,38)
+    l.home:HookScript("OnEnter",function(b) b.skin:SetVertexColor(.63,1,1) end)
+    l.lab=choice(screen,642,747,183,38,"Explore demo","Try the full report without altering your stats",function()
         P:DemoReport()
     end)
-    l.log=choice(l,662,747,155,38,"+ Demo result","Add a practice result",function()
+    l.log=choice(screen,662,747,155,38,"+ Demo result","Add a practice result",function()
         if l.fake and l.page~="log" then l.page="log" P:DrawReport(true) end
     end)
-    l.action=button(l,838,747,203,38,"",nil,function()
+    l.action=button(screen,838,747,203,38,"",nil,function()
         if l.fake then
             for i,q in ipairs(l.fake) do if q.slot==l.slot then removeDemo(l,i,true) break end end
         else compact(l) end
@@ -1712,12 +1723,18 @@ function P:ReportQueueState(queued,active,settingChanged)
     if active and l:IsShown() then l:Hide() end
 end
 function P:InitLobby()
-    local l=self:Panel("lobby",1094,812,"iPeelLobby")
+    local l=self:Panel("lobby",1256,928,"iPeelLobby")
     self.lobby=l
     table.insert(UISpecialFrames,"iPeelLobby")
     l:SetFrameStrata("DIALOG") l:SetFrameLevel(25)
-    l:SetClampedToScreen(true) l:EnableMouse(true)
-    l.shell=art(l,"Tablet\\Shell",0,0,1094,812,"BACKGROUND")
+    -- Place and resize the entire silhouette. Only the display and the
+    -- fingerprint receive clicks. Loose wire and earbuds pass input through.
+    l:SetClampedToScreen(true)
+    l.lead=art(l,"Tablet\\Lead",0,274,512,654,"BACKGROUND")
+    l.shell=art(l,"Tablet\\Shell",86,32,1154,872,"BORDER")
+    l.buds=art(l,"Tablet\\Buds",820,0,290,71)
+    l.screen=group(l,116,60,1094,790)
+    l.screen:EnableMouse(true)
     l.views={}
     mast(l)
     resetView(l)

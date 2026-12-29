@@ -78,7 +78,7 @@ for (const id of ['TapA','TapB','TapC','Focus','Call','Shield','Mend','Cleanse',
   }
 }
 const tests = new Set(['run','hud','calls','signals','regressions','surfaces','field','wow','ledger','dashboard','rank','character','edge','locales','messages','field7','arcade7','speech8','heat8','rally9','hud10','alerts10','tactics7','readings7','recovery'].map(f => 'tests/alpha/'+f+'.lua'));
-for(const part of ['dial','phone','utilities','social','inbox','insights','tablet','factions','letters'])tests.add('tests/'+part+'.lua');
+for(const part of ['dial','phone','utilities','social','inbox','insights','tablet','factions','letters','unread','glance'])tests.add('tests/'+part+'.lua');
 const albums=Array.from(names).filter(name=>/^iPeel\/Media\/Album\/[a-z]+(?:-\d\d)?\.blp$/.test(name));
 assert.equal(albums.length,193);
 const matchArt=Array.from(names).filter(n=>/^iPeel\/Media\/Match\/(?:0\d|1\d|2[0-4])\.blp$/.test(n));

@@ -134,6 +134,7 @@ async function exercise(browser,root){
   assert.equal(await find('#home').isVisible(),true);
   await click('#regen');await click('#berserk');
   assert.match(await read('#picks'),/Regen~0:\d\dBerserking~[12]:/);
+  await click('#ally');
   const text=await first();
   const b=await find('[data-message]').first().boundingBox();
   await page.mouse.move(b.x+180,b.y+20);await page.mouse.down();
@@ -173,7 +174,7 @@ async function exercise(browser,root){
    await click('[data-action=INC]');
    if(from==='call')await click('[data-location="2"]');
    await click('[data-count="3"]');
-   assert.equal(await first(),'3 at Blacksmith');
+   assert.equal(await read('#banner'),'3 at Blacksmith');
   }
   assert.equal(await find('.application[data-app="wuber"]').count(),0);
   assert.equal(await find('#apps .icon-clock [data-clock-hour]').count(),1);
@@ -207,12 +208,12 @@ async function exercise(browser,root){
   await click('#done');
   await find('#heal').focus();
   await page.keyboard.down('Enter');await page.keyboard.down('Enter');await page.keyboard.up('Enter');
-  assert.equal(await first(),'Heal me, please!');
-  assert.notEqual(await find('.msg').nth(1).textContent(),'Heal me, please!');
+  assert.equal(await read('#banner'),'Heal me, please!');
+  assert.equal(await page.evaluate(()=>chat.filter(m=>m.text==='Heal me, please!').length),1);
   await click('#power');assert.equal(await find('#stage').getAttribute('data-mode'),'dock');
-  await click('#heal');assert.equal(await first(),'Heal me, please!');
-  await click('#dispel');assert.equal(await first(),'Dispel, please!');
-  await find('#fit').tap();assert.equal(await find('#stage').getAttribute('data-mode'),'open');
+  await click('#heal');assert.equal(await read('#banner'),'Heal me, please!');
+  await click('#dispel');assert.equal(await read('#banner'),'Dispel, please!');
+  await find('#heat').tap();assert.equal(await find('#stage').getAttribute('data-mode'),'open');
   await find('#power').focus();await page.keyboard.down('Enter');
   await find('#off').waitFor();await page.keyboard.up('Enter');
   await click('#ally');assert.equal(await find('#off').isVisible(),true);

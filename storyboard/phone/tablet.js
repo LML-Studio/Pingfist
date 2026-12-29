@@ -206,11 +206,15 @@ window.openTablet=function(start='board',code,source=1){
   rep:v=>{selected=+v;goal=null},inspect:v=>inspect=inspect===+v?-1:+v
  };
  const all=summary(1);
- tablet.innerHTML='<header>'+emblem(brands[peelIndex][6])+'<div><small>TEL’ABIM / MOBILE</small><h2>PvP Report</h2><span>'+side+' / iPeel</span></div>'+
+ tablet.innerHTML='<div class="ptLead" aria-hidden="true"></div><div class="ptCase"><div class="ptScreen">'+
+  '<header>'+emblem(brands[peelIndex][6])+'<div><small>TEL’ABIM / MOBILE</small><h2>PvP Report</h2><span>'+side+' / iPeel</span></div>'+
   '<div class="ptHero"><span><small>Sample data</small><b>Match history · '+all.played+'</b></span><div class="ptKpi">'+chips({Wins:all.won,Losses:all.lost})+'</div></div>'+
   '<button data-pt="close" aria-label="Close report">'+symbol('cross',26)+'</button></header>'+
   '<nav aria-label="Tablet report"></nav><div class="ptPage"></div><footer><small>Storyboard · Estimates use sample matches</small>'+
-  '<button data-pt="return">Return to phone '+symbol('next',17)+'</button></footer>';
+  '<button data-pt="return">Return to phone '+symbol('next',17)+'</button></footer></div>'+
+  '<button data-pt="home" aria-label="Return to phone" title="Return to phone"></button></div>'+
+  '<div class="ptBuds" aria-hidden="true"></div>';
+ const screen=tablet.querySelector('.ptScreen');
  function paint(trigger){
   const items=Object.entries(labels).map(([key,label],i)=>[key,icons[i]?symbol(icons[i],21)+label:label]);
   tablet.querySelector('nav').innerHTML=controls('tab',items,tab);
@@ -221,14 +225,14 @@ window.openTablet=function(start='board',code,source=1){
   if(trigger){
    const focus=[...tablet.querySelectorAll('[data-pt]')].find(b=>b.dataset.pt===trigger.pt&&b.dataset.val===trigger.val);
    (focus||tablet.querySelector('nav [aria-pressed=true]')).focus({preventScroll:true});
-   if(trigger.pt==='tab'||trigger.pt==='record')tablet.scrollTop=0;
+   if(trigger.pt==='tab'||trigger.pt==='record')screen.scrollTop=0;
   }
  }
  tablet.onclick=e=>{
   const button=e.target.closest('[data-pt]');
   if(!button)return;
   const {pt,val}=button.dataset;
-  if(pt==='close'||pt==='return'){tablet.close();return}
+  if(pt==='close'||pt==='return'||pt==='home'){tablet.close();return}
   actions[pt](val);
   paint({pt,val});
  };

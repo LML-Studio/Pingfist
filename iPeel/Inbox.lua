@@ -122,7 +122,10 @@ local function safeBody(text)
         and type(text)=="string" and #text<=255 and not text:find("[{}]") and P.PlainCallText(text)
 end
 local function push(rows,row)
-    if #rows>=20 then table.remove(rows,1) end
+    if #rows>=20 then
+        local old=table.remove(rows,1)
+        F:RemoveNotes(function(n) return n.row==old end)
+    end
     rows[#rows+1]=row
 end
 local function capArchive()
@@ -213,7 +216,7 @@ function F:Team(sender,text,isMine)
     names[row]=isMine and "You" or safeBody(sender) and sender or "Teammate"
     push(team,row)
     if row.at then remember() end
-    self:Notify("team",names[row],text,"messages",isMine)
+    if not row.mine then self:Notify("team",names[row],text,"messages",false,row) end
     refreshInbox("team")
 end
 local function openThread()
@@ -223,6 +226,34 @@ local function openThread()
 end
 local function forPartner(kind)
     return type(kind)=="string" and kind:match("^partner%d*$")
+end
+local function partnerItems(filter)
+    local rows={}
+    local function add(row)
+        if not filter or row.id==filter then
+            -- Stable insertion keeps arrival order on equal timestamps.
+            -- At most 20 results and 4 guide cards exist.
+            local i=#rows+1
+            while i>1 and rows[i-1].ended>row.ended do rows[i]=rows[i-1] i=i-1 end
+            rows[i]=row
+        end
+    end
+    for _,row in ipairs(history) do add(row) end
+    for _,row in ipairs(partner.guide.rows) do add(row) end
+    if filter then while #rows>20 do table.remove(rows,1) end end
+    return rows
+end
+local function notifyPartner(row,restore)
+    local kind="partner"..row.id
+    -- A separate guide and album share the same twenty places in a chat.
+    if #history+#partner.guide.rows>20 then
+        local visible={}
+        for _,item in ipairs(partnerItems(row.id)) do visible[item]=true end
+        F:RemoveNotes(function(n) return n.kind==kind and not visible[n.row] end)
+        if not visible[row] then return end
+    end
+    local text=row.tip and C.preview(row) or phrase(row)
+    F:Notify(kind,senders[row.id].." / Fiction",text,"messages",false,row,restore)
 end
 function F:Credit(n,cold)
     if not self.active or P.demo or not integer(n,1,500) then return end
@@ -239,7 +270,7 @@ function F:Credit(n,cold)
             local text=C.cheer(row)
             names[row]=name
             push(cheers,row)
-            self:Notify("cheer","Simulated / "..name,text,"messages",i~=n)
+            self:Notify("cheer","Simulated / "..name,text,"messages",i~=n,row)
         end
         capArchive()
         refreshInbox("cheer")
@@ -291,10 +322,9 @@ function F:Deliver()
     for k=1,20 do if not unseen[k] then table.insert(choices,k) end end
     row.line=#choices>0 and choices[math.random(#choices)] or history[1].line
     if selectedId==id then anchor("partner",1) end
-    if #history==20 then table.remove(history,1) end
-    table.insert(history,row)
+    push(history,row)
     capArchive()
-    self:Notify("partner"..id,senders[id].." / Fiction",phrase(row),"messages")
+    notifyPartner(row)
     if not self.thread or selectedId==id then refreshInbox("partner") end
 end
 function F:NewField(code)
@@ -305,10 +335,8 @@ function F:NewField(code)
     beginField(code)
     bag={}
     self.draft,self.teamPending=nil,nil
-    for i=#self.notes,1,-1 do
-        local k=self.notes[i].kind
-        if k=="cheer" or k=="team" then table.remove(self.notes,i) end
-    end
+    self:RemoveNotes(function(n) return n.kind=="cheer" or n.kind=="team" end)
+    if not code and old then C.restore() end
     if code and partner and partner.pending and self:Read(IsInInstance) and self:Read(C_PvP and C_PvP.GetActiveMatchState)~=5 then partner.pending=nil end
     self:ResetRoutes()
     if self.toast then self.toast:Hide() self.toast.arm=nil end
@@ -340,14 +368,13 @@ F:Init(function(self)
             table.insert(history,{code=v.code,ended=v.ended,k=v.k,id=v.id,line=v.line,photo=v.photo,mask=mask,voice=integer(v.voice,1,2) and v.voice or nil})
         end
     end
-    C.load(old,partner,who,function(row)
-        self:Notify("partner"..row.id,senders[row.id].." / Fiction",C.preview(row),"messages")
-        self.notes[#self.notes].guide=row
-    end)
+    C.load(old,partner,who,notifyPartner)
     self.db.partner=partner
     loadInbox(self)
     beginField(P.mapCode)
     self.thread=nil
+    self:RemoveNotes(function(n) return n.app=="messages" end,true)
+    if not field then C.restore() end
 end)
 local function clearAsk(self)
     self:Title("Delete partner history?",function() self:Open("partner") end)
@@ -355,7 +382,7 @@ local function clearAsk(self)
     self:Button(18,235,340,50,"Delete partner texts",function()
         history={} partner.history=history partner.pending=nil photo=nil albumPage=1
         C.clear()
-        for i=#self.notes,1,-1 do if forPartner(self.notes[i].kind) then table.remove(self.notes,i) end end
+        self:RemoveNotes(function(n) return forPartner(n.kind) end)
         self:Open("partner")
     end,"b92245","ffffff")
     self:Button(18,300,340,50,"Cancel",function() self:Open("partner") end)
@@ -484,42 +511,24 @@ function F:EnterMessages()
     if opening then return end
     self.thread,selected,selectedId,expanded,offset,scroll=nil,nil,nil,nil,0,0
 end
-local function partnerItems(filter)
-    local rows={}
-    local function add(row)
-        if not filter or row.id==filter then
-            -- Stable insertion keeps the last received message first on
-            -- equal timestamps. At most 20 results and 4 guide cards exist.
-            local i=#rows+1
-            while i>1 and rows[i-1].ended>row.ended do rows[i]=rows[i-1] i=i-1 end
-            rows[i]=row
-        end
-    end
-    for _,row in ipairs(history) do add(row) end
-    for _,row in ipairs(partner.guide.rows) do add(row) end
-    if filter then while #rows>20 do table.remove(rows,1) end end
-    return rows
-end
-function F:Thread(k,ref,guide)
+function F:Thread(k,ref,target)
     local id=type(k)=="string" and tonumber(k:match("^partner(%d+)$"))
     if id then k="partner" ref=id end
-    selected,selectedId,expanded,offset=nil,nil,nil,0
-    if k=="archive" and ref then selected=ref
+    local archive,person,skip=nil,nil,0
+    if k=="archive" and ref then archive=ref
     elseif k=="partner" then
-        selectedId=ref or history[#history] and history[#history].id or who()
-        -- Two tips from the same sender can be waiting on Home. Resolve
-        -- against the visible thread, even if the saved rows were rebuilt.
-        if type(guide)=="table" then
-            local rows=partnerItems(selectedId)
-            for i=#rows,1,-1 do
-                if rows[i].tip==guide.tip and rows[i].ended==guide.ended then
-                    offset=#rows-i
-                    break
-                end
-            end
+        person=ref or history[#history] and history[#history].id or who()
+        -- A conversation can contain multiple cards from the same sender.
+        -- Resolve the actual row, never just a sender or a timestamp.
+        if target then
+            local rows=partnerItems(person)
+            local i=#rows
+            while i>0 and rows[i]~=target do i=i-1 end
+            if i==0 then return end
+            skip=#rows-i
         end
     elseif k~="team" and k~="cheer" then return self:Open("messages") end
-    self.thread=k
+    self.thread,selected,selectedId,expanded,offset=k,archive,person,nil,skip
     openThread()
 end
 local function updateSend(self)
@@ -583,9 +592,7 @@ local function clearAction(title,description,action)
     F:Button(24,342,328,49,"Cancel",historySettings)
 end
 local function removeNotes(kind)
-    for i=#F.notes,1,-1 do
-        if F.notes[i].kind==kind then table.remove(F.notes,i) end
-    end
+    F:RemoveNotes(function(n) return n.kind==kind end)
 end
 local function clearCalls(off)
     if off then F.db.inbox.save=false end
@@ -645,8 +652,10 @@ local function recent()
     local entries,found={},{}
     local function add(kind,title,caption,r,ref,at)
         local id=kind=="partner" and ref or nil
+        local key=id and "partner"..id or kind=="direct" and "contacts" or kind
         entries[#entries+1]={kind=kind,title=title,caption=caption,ref=ref,at=at or 0,
-            text=previewRow(kind,id,r),order=#entries+1}
+            text=previewRow(kind,id,r),order=#entries+1,
+            unread=F:Unread(key,kind=="direct" and ref.contains)}
     end
     local function pushBattle(record)
         local current=record==field
@@ -679,6 +688,7 @@ local function recent()
     end
     table.sort(entries,function(a,b)
         if a.kind=="team" or b.kind=="team" then return a.kind=="team" and b.kind~="team" end
+        if (a.unread>0)~=(b.unread>0) then return a.unread>0 end
         if a.at==b.at then return a.order<b.order end
         return a.at>b.at
     end)
@@ -710,7 +720,11 @@ local function conversationList(self)
         if kind=="partner" then portrait(item.ref,10,y+14,54)
         elseif kind=="direct" and self.social and self.social.Face then self.social.Face(item.title,10,y+14,54)
         else self:Icon(kind=="cheer" and "stats" or kind=="team" and "call" or "map",10,y+14,54) end
-        line(78,y+3,203,25,item.title,17)
+        line(78,y+3,item.unread>0 and 158 or 196,25,item.title,17)
+        if item.unread>0 then
+            self:Box(240,y+3,34,25,"bd1646"):SetTexture(art.."Pill.tga")
+            self:Text(240,y+3,34,25,tostring(item.unread),15,"ffffff","CENTER")
+        end
         line(278,y+4,76,24,stamp,14,self.dim,"RIGHT")
         line(78,y+29,274,18,item.caption,14,self.accent)
         line(78,y+48,274,25,item.text,15,self.dim)
@@ -719,8 +733,14 @@ local function conversationList(self)
         arrow:SetVertexColor(P.rgb(self.dim))
         self:Box(77,y+80,288,2,self.dim,.2)
         browse(self:Button(2,y,372,82,"",function()
-            if kind=="direct" then item.ref.open()
-            else self:Thread(kind,item.ref) end
+            if kind=="direct" then return item.ref.open() end
+            if kind=="partner" and item.unread>0 then
+                local key="partner"..item.ref
+                for j=#self.notes,1,-1 do
+                    if self.notes[j].kind==key then return self:Follow(self.notes[j]) end
+                end
+            end
+            self:Thread(kind,item.ref)
         end,false),move)
     end
     if n==0 then
@@ -892,7 +912,12 @@ local function renderThread(self)
         else
             for i=1,cap do postGame(rows[#rows-offset-cap+i],i,cap,shift) end
         end
-    else balloons(rows,cap,shift) end
+        if latest.tip then latest.unread=false end
+        self:MarkRead(function(n) return n.row==latest or cap==2 and n.row==previous end)
+    else
+        balloons(rows,cap,shift)
+        if not archived and offset==0 then self:MarkRead(function(n) return n.kind==key end) end
+    end
     local blue,card=palette()
     if #rows>cap then
         if offset<#rows-cap then chip(3,524,116,39,"Older",function() shift(cap) end,card,self.accent,15) end

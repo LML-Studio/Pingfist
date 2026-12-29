@@ -39,12 +39,14 @@ function routes({field,team,flag,names}){
   const actual=all('#page [data-'+key+']').map(el=>el.dataset[key]).sort();
   check(actual.join('|')===expected.map(String).sort().join('|'),key+' options '+actual+' expected '+expected);
  }
- const latest=()=>all('#alerts [data-message]').map(el=>({id:Number(el.dataset.message),text:el.querySelector('.msg').textContent}));
+ const latest=()=>chat.slice(-2).reverse();
  function sent(expected,before){
   check(query('#opened').hidden,'Expected to return Home');
   const messages=latest();
   check(messages[0].text===expected,'Expected "'+expected+'", saw "'+messages[0].text+'"');
-  check(messages[1].id===before.id&&messages[0].id===before.id+1,'Expected one new message and the prior alert');
+  check(messages[0].from==='You'&&messages[1]===before,'Expected exactly one outbound call');
+  check(query('#banner').textContent===expected,'Expected a receipt for the call');
+  check(!all('#alerts .msg').some(el=>el.textContent===expected),'Outbound call displaced an incoming alert');
   sends++;
   return messages[0].text;
  }
@@ -159,6 +161,7 @@ async function run(browser,build){
  try{
   const url=pathToFileURL(resolve(__dirname,'../storyboard/dist',build,'phone/index.html'));
   await page.goto(url.href);
+  await page.locator('#readTip').waitFor();
   await page.evaluate(()=>document.fonts.ready);
   let sends=0;
   for(const [field,names] of locations.entries())for(const team of ['A','H']){
@@ -224,11 +227,12 @@ async function run(browser,build){
   await tap('#page .atlasPlace:visible');
   await tap('#page [data-action="INC"]');
   await tap('#page [data-count="15"]');
-  assert.equal((await recent())[0],'INC Farm ×15!');
+  assert.equal(await page.locator('#banner').textContent(),'INC Farm ×15!');
+  assert.deepEqual(await recent(),before);
   await page.selectOption('#field','0');
   await tap('.application[data-app="map"]');
   await tap('#page [data-spot="1"]');
-  assert.equal((await recent())[0],'EFC at North tunnel!');
+  assert.equal(await page.locator('#banner').textContent(),'EFC at North tunnel!');
   assert.deepEqual(errors,[]);
   console.log('PASS '+build+' · 48 places, 2 factions, both flag states, '+(sends+2)+' simulated sends, illustrated routes, touch and cancellation');
  }finally{

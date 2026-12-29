@@ -50,8 +50,6 @@
 #studio[data-tab=names] #lab .listing{min-height:88px}
 #studio[data-tab=names] #guide .choices button b{font-size:inherit;font-weight:600}
 #studio[data-tab=names] #guide .choices button .pick{flex:none}
-.time span:has(#phoneName){min-width:0}
-#phoneName{max-width:100%;overflow-wrap:anywhere;line-height:1.16}
 .brand svg.deviceGlyph{width:75%;height:75%}
 #studio #context h1{overflow-wrap:anywhere}
 
@@ -92,7 +90,6 @@
  box-shadow:inset 0 0 2px 2px #4c320d,0 24px 32px #03081270,0 1px 5px 2px #0005
 }
 #handset[data-edition=gold] .side{background:linear-gradient(90deg,#f3cc7c,#835421 62%,#51300d);color:#fff7d7}
-#handset[data-edition=gold] #phoneName:after{content:"  ·  Tel'Abim Mobile";white-space:pre;opacity:.88}
 #devicePreview[data-view=boot] .maker{position:absolute;bottom:10%;letter-spacing:.25em;color:#ffe8ab;font-size:12px}
 #devicePreview[data-skin=gold][data-view=boot]{background:radial-gradient(ellipse at 50% 45%,#191205,#030303 52%)}
 #guide .deviceTours{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}

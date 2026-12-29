@@ -4,7 +4,7 @@ The priority for **WoW Forever 1.60.1.71619** is to qualify the native phone in 
 
 ## What changed from the storyboard
 
-The [browser phone](../storyboard/phone) is a design reference. This table describes the beta code. See the [current decisions and review](BETA3.md) and [previous town review](BETA2.md).
+The [browser phone](../storyboard/phone) is a design reference. This table describes the beta code. See the [current decisions and review](BETA4.md), [welcome and reports](BETA3.md) and [previous town review](BETA2.md).
 
 | Area | What to expect in Forever |
 | --- | --- |

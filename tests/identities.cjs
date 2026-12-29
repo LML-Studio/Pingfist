@@ -117,7 +117,7 @@ async function run(browser,build){
   await click('#namePrev');
   // Wake from the dock instantly, but show the mark on a full restart.
   await click('#power');
-  await find('#fit').tap();
+  await find('#heat').tap();
   await closed();
   await find('#power').focus();
   await page.keyboard.down('Enter');

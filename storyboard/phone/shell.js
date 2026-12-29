@@ -12,7 +12,9 @@ new ResizeObserver(layout).observe(el('stage'));
 function clockTick(){
  if(!el('clock'))return;
  const now=new Date();
- el('clock').textContent=clock();
+ const stamp=clock();
+ if(el('clock').textContent!==stamp)el('clock').textContent=stamp;
+ if(mode!=='open'||app||isLibrary())return;
  const face=el('apps')?.querySelector('.icon-clock');
  if(face){
   const minutes=now.getMinutes(),seconds=now.getSeconds();
@@ -20,7 +22,6 @@ function clockTick(){
    face.querySelector('[data-clock-'+unit+']').setAttribute('transform','rotate('+degree+' 12 12)');
   }
  }
- el('date').textContent=now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
  el('picks').innerHTML=['regen','berserk'].map(k=>{
   const t=Math.max(0,Math.ceil(((deadlines[k]||0)-Date.now())/1000));
   return '<span class="'+k+(t?'':' idle')+'">'+symbol(k==='regen'?'regen':'bolt',18)+(k==='regen'?'Regen':'Berserking')+'<b>'+(t?'~'+Math.floor(t/60)+':'+String(t%60).padStart(2,'0'):'Off')+'</b></span>';
@@ -29,54 +30,150 @@ function clockTick(){
 function heat(){
  const level=tier(),len=Math.min(100,streak*20);
  const fire=streak<5?0:Math.min(10,1+(streak-5)*2);
- const sparks=Array.from({length:level+fire},(_,i)=>'<i style="left:'+((i*41+3)%100)+'%;animation-delay:-'+i*.178+'s"></i>').join('');
- el('heat').dataset.tier=level;
- el('heat').dataset.fire=fire;
- el('heat').style.setProperty('--intensity',fire/10);
- el('heat').innerHTML='<div class="ko"><span><strong>'+total+'</strong> K.O.</span><div>'+phase()+'<small>'+streak+' this life</small></div></div>'+
- '<div class="meter" role="meter" aria-label="Heat" aria-valuetext="'+streak+' this life, '+phase()+'" aria-valuenow="'+len+'" aria-valuemin="0" aria-valuemax="100"><b style="width:'+len+'%">'+(fire?flameLayer(fire):'')+sparks+'</b></div>';
+ const card=el('heat'),signature=[total,streak,ended].join('/');
+ if(card.dataset.score===signature)return;
+ card.dataset.score=signature;
+ card.dataset.tier=level;
+ card.dataset.fire=fire;
+ card.style.setProperty('--intensity',fire/10);
+ const sparks=Array.from({length:fire?7+fire:0},(_,i)=>
+  '<i style="left:'+((i*41+3)%100)+'%;--rise:-'+(16+(i*17)%35+fire*1.5)+'px;animation-delay:-'+i*.178+'s"></i>').join('');
+ card.innerHTML='<div class="ko"><span>Match K.O.<strong style="font-size:'+(total>=1000?36:total>=100?51:66)+'px">'+total+'</strong></span>'+
+  '<div>'+phase()+'<small>'+streak+' this life</small></div><i class="flare" aria-hidden="true"></i></div>'+
+  '<div class="meter" role="meter" aria-label="Heat" aria-valuetext="'+streak+' this life, '+phase()+'" aria-valuenow="'+len+'" aria-valuemin="0" aria-valuemax="100">'+
+  '<b style="width:'+len+'%">'+(fire?flameLayer(fire):'')+sparks+'</b></div>';
+}
+function messageBadges(){
+ const unread=notices.filter(n=>!n.read&&!n.dismissed);
+ const count=unread.length;
+ const label='Messages'+(count?', '+count+' unread':'');
+ const badge=el('messageBadge'),compact=el('dockUnread');
+ badge.hidden=compact.hidden=!count;
+ badge.textContent=compact.lastChild.textContent=count?String(count):'';
+ badge.parentNode.setAttribute('aria-label',label);
+ compact.setAttribute('aria-label',label);
+ for(const [id,kind] of [['openTeam','team'],['openCheers','cheer'],['openPartner','partner']]){
+  const row=el(id);
+  if(!row)continue;
+  const pending=unread.filter(n=>n.kind===kind).length;
+  row.classList.toggle('unread',!!pending);
+  row.dataset.unread=String(pending);
+  const name=id==='openPartner'?'Partner texts':row.querySelector('b').textContent;
+  row.setAttribute('aria-label',name+(pending?', '+pending+' unread':''));
+ }
+}
+function cardText(n){
+ const m=n.entry;
+ if(n.kind==='team')return {name:m.from,text:m.text,icon:'messages'};
+ if(n.kind==='cheer')return {name:m.from,text:m.line,icon:'bolt',tag:'Simulated · K.O. '+m.ko};
+ if(!m.kind)return {name:m.name+' ♥',text:m.text,portrait:m,tag:'Simulated · Partner'};
+ const p=pocket.read(m);
+ const text=m.kind==='hello'?'Tap to choose my portrait':m.kind==='welcome'?'My first selfie for you!':m.kind==='match'?'About that Match app…':'Stats date?';
+ return {name:p.name+' ♥',portrait:p,text,tag:m.kind==='hello'?'Welcome':'Simulated'};
+}
+function alertCard(n,first){
+ const {kind,id,entry}=n;
+ const {name,text,icon,portrait,tag}=cardText(n);
+ const guide=entry.kind,hello=guide==='hello';
+ const node=document.createElement('div');
+ node.className='alert '+(n.read?'read':'unread')+(hello?' welcome':'');
+ node.dataset.kind=kind;
+ if(first)node.id=guide?'tipNote':'partnerNote';
+ const dismissLabel=guide?'Dismiss private text':kind==='partner'?'Dismiss partner notification':'Dismiss '+name;
+ node.innerHTML='<button data-message="'+id+'"'+(first?' id="'+(guide?'readTip':'partnerAlert')+'"':'')+'>'+
+   (portrait?romance.portrait(portrait):'<i class="noteIcon">'+symbol(icon,25)+'</i>')+
+   '<span><b>'+esc(name)+(tag?'<small>'+esc(tag)+'</small>':'')+'<time>'+clock(entry.time)+'</time></b>'+
+   '<span class="msg">'+esc(text)+'</span><span class="readAction">'+(hello&&!n.read?'Meet your partner':'Read conversation')+'</span></span></button>'+
+   '<button class="dismiss" '+(first&&guide?'id="hideTip" ':'')+'aria-label="'+esc(dismissLabel)+'">'+symbol('cross',16)+'</button>';
+ const row=node.firstChild;
+ row.setAttribute('aria-label',(n.read?'Read':'Unread')+', '+name+', '+(tag?tag+', ':'')+text);
+ if(n.fresh&&!n.read&&!reducedMotion()&&mode!=='off'&&!app&&!isLibrary()){
+  node.classList.add('arrival');
+  for(const event of ['animationcancel','animationend'])node.addEventListener(event,()=>node.classList.remove('arrival'),{once:true});
+ }
+ n.fresh=false;
+ function dismiss(){
+  if(!node.isConnected)return;
+  const focused=node.contains(document.activeElement);
+  n.dismissed=true;
+  if(guide)pocket.saveGuide(n,true);
+  notifications();
+  if(mode!=='open')return;
+  if(focused)el('alerts').querySelector('button')?.focus({preventScroll:true});
+  toast('Dismissed · Undo');
+  const banner=el('banner');
+  banner.classList.add('undo');
+  banner.removeAttribute('role');
+  banner.tabIndex=0;
+  banner.onclick=()=>{
+   n.dismissed=false;
+   if(guide&&notices.includes(n))pocket.saveGuide(n);
+   notifications();
+   banner.hidden=true;
+   banner.onclick=null;
+   el('alerts').querySelector('button')?.focus({preventScroll:true});
+  };
+ }
+ node.lastChild.onclick=dismiss;
+ let x=null,d=0;
+ row.onpointerdown=e=>{
+  if(e.button||!e.isPrimary)return;
+  x=e.clientX;d=0;row.setPointerCapture(e.pointerId);
+ };
+ row.onpointermove=e=>{
+  if(x===null||!row.hasPointerCapture(e.pointerId))return;
+  d=e.clientX-x;
+  if(!reducedMotion())node.style.transform='translateX('+Math.min(d,0)+'px)';
+ };
+ row.onpointercancel=row.onlostpointercapture=()=>{x=null;node.style.transform=''};
+ row.onpointerup=()=>{
+  if(x===null)return;
+  x=null;node.style.transform='';
+  if(d< -node.getBoundingClientRect().width*.2)dismiss();
+ };
+ row.onclick=e=>{
+  if(!node.isConnected||Math.abs(d)>=6&&e.detail)return;
+  if(mode==='dock')change('open');
+  if(kind==='partner'){romance.open(entry);return}
+  openApp('messages',null,false);
+  if(kind==='cheer')kudos.open();
+  else{openTeam();el('returnTeam').focus({preventScroll:true})}
+ };
+ return node;
 }
 function notifications(){
- const active=chat.filter(m=>!m.seen).slice(-2).reverse();
- el('alerts').innerHTML=active.map(m=>'<div class="alert"><button data-message="'+m.id+'"><i>'+symbol('messages',22)+'</i><span><b>'+m.from+'<time>'+clock(m.time)+'</time></b><span class="msg">'+esc(m.text)+'</span></span></button><button class="dismiss" aria-label="Dismiss '+m.from+'">'+symbol('cross',15)+'</button></div>').join('')+
- (active.length?'':'<button id="empty" data-app="messages">No recent notifications · Team chat</button>');
- el('alerts').querySelectorAll('.alert').forEach(node=>{
-  const row=node.firstChild;
-  const dismiss=()=>{
-   const m=chat.find(x=>x.id===+row.dataset.message);
-   if(!m)return;
-   m.seen=true;notifications();
-   if(mode==='open'){toast('Dismissed · Undo');el('banner').classList.add('undo');el('banner').removeAttribute('role');el('banner').tabIndex=0;el('banner').onclick=()=>{m.seen=false;notifications();el('banner').hidden=true;el('banner').onclick=null}}
-  };
-  node.lastChild.onclick=dismiss;
-  let x=null,d=0;
-  row.onpointerdown=e=>{
-   if(e.button||!e.isPrimary)return;
-   x=e.clientX;d=0;row.setPointerCapture(e.pointerId);
-  };
-  row.onpointermove=e=>{
-   if(x===null||!row.hasPointerCapture(e.pointerId))return;
-   d=e.clientX-x;node.style.transform='translateX('+Math.min(d,0)+'px)';
-  };
-  row.onpointercancel=row.onlostpointercapture=()=>{x=null;node.style.transform=''};
-  row.onpointerup=e=>{
-   if(x===null)return;
-   x=null;node.style.transform='';
-   if(d< -node.getBoundingClientRect().width*.2)dismiss();
-  };
-  row.onclick=e=>{if(node.isConnected&&(Math.abs(d)<6||!e.detail)){openApp('messages');openTeam()}};
- });
+ messageBadges();
+ const active=notices.filter(n=>!n.dismissed).slice(-2).reverse();
+ const list=el('alerts'),signature=active.map(n=>n.id+'-'+n.read).join('/');
+ if(signature===list.dataset.signature)return;
+ const focused=list.contains(document.activeElement)?document.activeElement:null;
+ list.dataset.signature=signature;
+ if(!active.length){
+  list.innerHTML='<button id="empty" data-app="messages">'+symbol('messages',24)+' Your inbox is quiet. For now.</button>';
+  return;
+ }
+ const partner=active.find(n=>n.kind==='partner'&&!n.entry.kind);
+ const guide=active.find(n=>n.entry.kind);
+ list.replaceChildren(...active.map(n=>alertCard(n,n===partner||n===guide)));
+ // Older entries can surface on dismissal, without replaying a new arrival.
+ for(const n of notices)n.fresh=false;
+ if(focused){
+  const id=focused.parentNode?.querySelector('[data-message]')?.dataset.message;
+  const row=list.querySelector('[data-message="'+id+'"]');
+  const restore=row&&focused.classList.contains('dismiss')?row.nextSibling:row;
+  (restore||list.querySelector('button')).focus({preventScroll:true});
+ }
 }
 function updateHome(){
  el('server').textContent=region+' · '+realm;
- el('phoneName').textContent=brands[nameIndex][0];
  clockTick();heat();notifications();
 }
 function setup(){
- el('home').innerHTML='<div class="time"><b id="clock"></b><span><b id="date"></b><small id="phoneName"></small></span></div>'+
- '<div id="alerts"></div><button id="heat" data-app="stats"></button><div id="picks" title="Estimates from your last personal pickups"></div><nav id="apps" aria-label="Applications">'+
+ el('home').innerHTML='<div id="alerts" aria-label="Recent messages" role="region" aria-live="polite"></div><button id="heat" data-app="stats"></button><div id="picks" title="Estimates from your last personal pickups"></div><nav id="apps" aria-label="Applications">'+
  ['stats','reputation','match','contacts','photos','clock','music','settings'].map(tile).join('')+'</nav>';
  el('dock').innerHTML=['call','messages','map','camera'].map(tile).join('');
+ el('dock').querySelector('[data-app=messages]').insertAdjacentHTML('beforeend','<b id="messageBadge" class="messageCount" hidden></b>');
+ el('dockUnread').innerHTML=symbol('messages',20)+'<b class="messageCount"></b>';
  el('bars').innerHTML='<svg width="79" height="16" viewBox="0 0 79 16" fill="currentColor" aria-hidden="true"><path d="M1 14V10h3v4zm5 0V8h3v6zm5 0V5h3v9zm5 0V2h3v12z"/><path d="M25 6Q34-2 43 6L41 8Q34 2 27 8ZM28 9Q34 4 40 9L38 11Q34 8 30 11ZM31 12Q34 9 37 12L34 15Z"/><rect x="50" y="2" width="24" height="12" rx="3" fill="none" stroke="currentColor"/><rect x="52" y="4" width="18" height="8" rx="1"/><path d="M76 6v4q4-2 0-4"/></svg>';
  el('back').innerHTML=symbol('back');
  el('heal').innerHTML=symbol('heal',16);el('dispel').innerHTML=symbol('dispel',16);el('power').innerHTML=symbol('power',15);
@@ -118,7 +215,10 @@ function setup(){
  power.onkeyup=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();release()}};
  power.onclick=e=>{if(e.detail===0&&!pressed&&mode!=='off')toggle()};
  window.addEventListener('blur',stop);
- el('fit').addEventListener('click',e=>{if(mode==='dock'&&!e.target.closest('.side,#head')){e.stopPropagation();change('open')}},true);
+ el('fit').addEventListener('click',e=>{
+  if(mode!=='dock'||e.target.closest('.side,#head,[data-message],.dismiss'))return;
+  e.stopPropagation();change('open');
+ },true);
  window.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!e.defaultPrevented&&mode==='open'&&app&&!document.querySelector('dialog[open]'))back();
  });
@@ -132,7 +232,7 @@ function change(next){
  mode=next;el('stage').dataset.mode=mode;
  el('fit').hidden=mode==='off';el('off').hidden=mode!=='off';
  glass.inert=mode==='off';
- for(const id of ['desktops','dock','gesture'])el(id).inert=mode!=='open';
+ for(const id of ['dock','gesture'])el(id).inert=mode!=='open';
  el('fit').tabIndex=mode==='dock'?0:-1;
  el('fit').setAttribute('aria-label',mode==='dock'?'Wake phone':'Phone');
  el('fit').onkeydown=e=>{
@@ -154,7 +254,7 @@ function syncMatch(){
  syncTeam();
 }
 function paintStudioMark(){
- el('wordmark').innerHTML=nameCard(peelIndex)+'<b>iPeel <span>/ Studio</span></b>';
+ el('wordmark').innerHTML=nameCard(nameIndex)+'<b><strong id="phoneName">'+esc(brands[nameIndex][0])+'</strong> <span>/ Studio</span></b>';
  phone.dataset.edition=nameIndex===peelIndex?'gold':'study';
 }
 function panel(){
@@ -207,8 +307,8 @@ function panel(){
  };
  const progress=n=>{
   if(ended)return;
-  for(let i=0;i<n;i++){total++;streak++;kudos.gain(total)}
-  heat();
+  for(let i=0;i<n;i++){total++;streak++;kudos.gain(total,i<n-1)}
+  heat();notifications();
  };
  el('kill').onclick=()=>progress(1);
  el('boost').onclick=()=>progress(([3,5,10].find(x=>x>streak)??(streak+1))-streak);
@@ -222,11 +322,9 @@ function route(){
  const context=el('context'),guide=el('guide'),lab=el('lab');
  const intro=location.hash==='#ipeel';
  if(tab==='build'||intro||!location.hash||location.hash==='#home')nameIndex=peelIndex;
- const [n]=brands[nameIndex];
  el('launcher').innerHTML=nameCard(nameIndex);
  paintStudioMark();
  el('studio').dataset.tab=tab;
- el('phoneName').textContent=n;
  if(tab==='home'){
   panel();
   if(intro){

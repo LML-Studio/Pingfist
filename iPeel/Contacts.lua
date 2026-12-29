@@ -256,6 +256,30 @@ local function touch(thread)
     sequence=sequence+1
     thread.seq=sequence
 end
+-- A whisper can reach two already open sources for the same character.
+-- One opaque token links both lines to one generic, session-only preview.
+local function whisperIndex(thread,token)
+    if not token then return false end
+    for i,line in ipairs(thread.lines) do
+        if line.whisper==token then return i end
+    end
+    return false
+end
+local function pruneWhispers()
+    if not F.RemoveNotes then return end
+    local retained={}
+    for _,thread in pairs(S.threads) do
+        for _,line in ipairs(thread.lines) do
+            if line.whisper then retained[line.whisper]=true end
+        end
+    end
+    F:RemoveNotes(function(n) return n.kind=="contacts" and not retained[n.row] end)
+end
+function S.DropThread(id)
+    if not S.threads[id] then return end
+    S.threads[id]=nil
+    pruneWhispers()
+end
 local function reserve()
     if S.total(S.threads)<20 then return end
     local oldest
@@ -265,12 +289,12 @@ local function reserve()
         local other=first and #first.lines==0 and not first.draft
         if not first or blank and not other or blank==other and t.seq<first.seq then oldest=id end
     end
-    S.threads[oldest]=nil
+    S.DropThread(oldest)
 end
-local function rememberLine(thread,body,mine)
-    if #thread.lines>=20 then table.remove(thread.lines,1) end
+local function rememberLine(thread,body,mine,token)
+    if #thread.lines>=20 and table.remove(thread.lines,1).whisper then pruneWhispers() end
     thread.at=read(time) or read(GetServerTime) or 0
-    table.insert(thread.lines,{body=body,mine=mine,at=thread.at})
+    table.insert(thread.lines,{body=body,mine=mine,at=thread.at,whisper=token})
     touch(thread)
     if thread.older and thread.older>0 then thread.older=math.min(#thread.lines-3,thread.older+1) end
 end
@@ -286,6 +310,28 @@ function F:NewContactMessage()
     S.lastApp,S.query,S.starred,S.source,S.page=nil,nil,nil,"all",1
     self:Open("contacts")
 end
+local function openChat(id,thread,token)
+    if not S.open() or not S.chat() or not S.same(S.context(),S.scope) or not available(id,thread) then
+        return F:Toast("Chat unavailable")
+    end
+    local person=thread.person
+    local r=rows(person.source,S.scope,person.name)[1]
+    if not r or r.session~=person.session or r.reason then return F:Toast("Contact changed") end
+    if r.source=="match" and not S.Live(r.name) then return F:Toast("Check this match again") end
+    local index=whisperIndex(thread,token)
+    thread.older=index and math.max(0,#thread.lines-index-2) or 0
+    S.openThread=r
+    F:Open("contacts")
+end
+function F:OpenWhisper(token)
+    local selected
+    for id,thread in pairs(S.threads) do
+        if whisperIndex(thread,token) and available(id,thread)
+            and (not selected or thread.seq>S.threads[selected].seq) then selected=id end
+    end
+    if not selected then return self:Toast("Chat unavailable") end
+    openChat(selected,S.threads[selected],token)
+end
 function F:MessageContacts()
     local items={}
     if not next(S.threads) or not S.open() or not S.chat() or not S.same(S.context(),S.scope) then return items end
@@ -294,15 +340,9 @@ function F:MessageContacts()
             local person=thread.person
             local line=thread.lines[#thread.lines]
             items[#items+1]={id=id,name=person.name,source=person.source,text=line.body,mine=line.mine,
-                at=thread.at,seq=thread.seq,open=function()
-                    if F.app~="messages" or F.mode~="awake" or not S.open() or not S.chat()
-                        or not S.same(S.context(),S.scope) or not available(id,thread) then return end
-                    local r=rows(person.source,S.scope,person.name)[1]
-                    if not r or r.session~=person.session or r.reason then return F:Toast("Contact changed") end
-                    if r.source=="match" and not S.Live(r.name) then return F:Toast("Check this match again") end
-                    thread.older=0
-                    S.openThread=r
-                    F:Open("contacts")
+                at=thread.at,seq=thread.seq,contains=function(token) return whisperIndex(thread,token) end,
+                open=function()
+                    if F.app=="messages" and F.mode=="awake" then openChat(id,thread) end
                 end}
         end
     end
@@ -322,18 +362,19 @@ function S.OnEvent(event,text,sender)
             or not safe(sender) or not S.same(S.context(),S.scope) then return end
         local who=S.localName(sender,S.scope.realm)
         if not who or not S.allowed(who) then return end
+        local token={}
         local touched=false
         for _,thread in pairs(S.threads) do
             if thread.person.name==who and current(thread.person) then
-                rememberLine(thread,text,false)
+                rememberLine(thread,text,false,token)
                 touched=true
             end
         end
         if touched then
-            if F.mode=="awake" and S.person and S.person.name==who and S.paint
-                and (F.app=="contacts" or F.app=="match") then S.paint()
-            else
-                F:Notify("contacts","New whisper","Check your open conversations.","messages")
+            local seen=F.mode=="awake" and S.person and S.person.name==who and S.paint
+                and (F.app=="contacts" or F.app=="match") and S.paint(token)
+            if not seen then
+                F:Notify("contacts","New whisper","Check your open conversations.","messages",false,token)
                 if F.mode=="awake" and F.app=="messages" and not F.thread then F:Refresh() end
             end
         end
@@ -348,13 +389,15 @@ function S.OnEvent(event,text,sender)
     if event=="IGNORELIST_UPDATE" then
         for id,thread in pairs(S.threads) do
             if not S.allowed(thread.person.name) then
-                S.threads[id]=nil
+                S.DropThread(id)
                 if S.person and S.person.name==thread.person.name then S.person,S.paint,S.editing=nil,nil,nil end
             end
         end
-        for name in pairs(S.peers) do
+        for name,peer in pairs(S.peers) do
             if not S.allowed(name) then
-                S.peers[name],S.matches[name],S.threads["match:"..name]=nil,nil,nil
+                if peer.notice then F:DismissNote(peer.notice) end
+                S.DropThread("match:"..name)
+                S.peers[name],S.matches[name]=nil,nil
                 if S.person and S.person.name==name then S.person=nil end
             end
         end
@@ -400,7 +443,7 @@ local function conversationBubbles(thread,peer,matched)
             if math.abs(dy)>28 and math.abs(dy)>math.abs(dx) then shift(dy>0 and -1 or 1) end
         end)
     end
-    S.paint=function()
+    S.paint=function(token)
         local n=#thread.lines-(thread.older or 0)
         if expanded and thread.lines[n]~=expanded and thread.lines[n-1]~=expanded
             and thread.lines[n-2]~=expanded then expanded=nil end
@@ -430,6 +473,15 @@ local function conversationBubbles(thread,peer,matched)
             else b.bg:SetVertexColor(P.rgb(mine and (matched and pink or blue) or F.card)) end
             b.body:SetTextColor(P.rgb(mine and "ffffff" or F.fg))
             b.bg:SetAlpha(content and 1 or 0)
+        end
+        if not expanded then
+            if F.MarkRead then
+                F:MarkRead(function(note)
+                    local i=note.kind=="contacts" and whisperIndex(thread,note.row)
+                    return i and (n==#thread.lines or i>n-3 and i<=n)
+                end)
+            end
+            return n==#thread.lines and whisperIndex(thread,token)
         end
     end
     S.paint()
@@ -507,6 +559,7 @@ local function conversation(person)
     else
         F:Button(228,444,134,31,"Clear chat",function()
             thread.lines,thread.draft,thread.older={},nil,nil
+            pruneWhispers()
             F:Refresh()
         end,F.card,F.fg,15)
     end

@@ -19,7 +19,7 @@ function buildReview(context,guide,lab){
     'In Darkspear, gate Hold and Cap Now on confirmed possession. Cancel stale selections and enforce the call limit.']
   },{
    id:'messages',title:'Team messages',icon:'messages',
-   tryIt:'Return Home and tap the left Heal key. Dismiss the alert with a left swipe. Open Messages and the live match. Start a new game and read the previous thread by date.',
+   tryIt:'Return Home and try Ally call. Open the new card, then check its read state on Home. Swipe left to dismiss. The call stays in Messages.',
    actions:[['home','Home'],['messages','Messages']],
    gap:'In the beta, Heal and Dispel use SAY. Team messages use instance chat. A local receipt records the attempt. Check delivery on another client.',
    checks:['With a willing teammate, compare one outbound call with one received alert. Reject echoes and unrelated senders.',
@@ -92,7 +92,7 @@ function buildReview(context,guide,lab){
   }
  ];
  context.innerHTML='<div class="eyebrow">iPeel · Tel&#39;Abim Mobile</div><h1>Build plan</h1>'+
-  '<p>iPeel 0.9.0-beta.3 opens the phone by default in Forever. Try each feature with samples here. In-game checks remain open.</p>';
+  '<p>iPeel 0.9.0-beta.4 opens the phone by default in Forever. Try each feature with samples here. In-game checks remain open.</p>';
  guide.innerHTML='<label class="buildPicker">Choose a feature<select id="buildSelect"></select></label>'+
   '<div class="buildList" role="group" aria-label="Choose a feature"></div>';
  const list=guide.querySelector('.buildList'),select=guide.querySelector('#buildSelect');

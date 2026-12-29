@@ -149,7 +149,7 @@ const romance=(()=>{
    transient=false;
   }catch{transient=true}
  }
- let unread=false,peekTimer;
+ let peekTimer;
  const score=n=>n+(n===1?' K.O.':' K.O.s');
  function compose(ko,field){
   const tier=tierOf(ko);
@@ -170,40 +170,25 @@ const romance=(()=>{
   clearTimeout(peekTimer);
   el('partnerPeek')?.remove();
  }
- function start(){
-  hide();
-  el('partnerNote')?.remove();
- }
- function badge(){
-  const button=el('openPartner');
-  if(!button)return;
-  button.classList.toggle('unread',unread);
-  button.setAttribute('aria-label',unread?'Partner texts, unread':'Partner texts');
- }
+ function start(){hide()}
  function finish(ko,field){
   if(!prefs.enabled)return;
   restore();
-  pocket.dismiss();
   const m=compose(ko,field);
   history.push(m);
-  if(history.length>limit)history.shift();
+  if(history.length>limit){
+   const expired=history.shift();
+   const first=notices.find(n=>n.kind==='partner'&&!n.entry.kind&&n.entry.time===expired.time);
+   if(first)notices=notices.filter(n=>n!==first);
+  }
   persist();
+  addNotice('partner',m,!!el('partnerThread'));
   if(mode!=='off')phoneSounds.notify();
   if(el('partnerThread')){partnerAlbum.close(false);paint();return}
-  unread=true;
-  const card=document.createElement('div');
-  card.id='partnerNote';
-  card.dataset.noPage='';
-  card.setAttribute('aria-live','polite');
-  card.innerHTML='<button id="partnerAlert">'+portrait(m)+'<span><b>'+m.name+' ♥ <small>'+symbol('camera',14)+' Simulated · Partner</small></b><span>'+esc(m.text)+'</span></span></button>'+
-   '<button aria-label="Dismiss partner notification">'+symbol('cross',16)+'</button>';
-  card.firstChild.onclick=open;
-  card.lastChild.onclick=start;
-  el('home').querySelector('.time').after(card);
   if(mode==='open'&&(app||isLibrary())){
    const peek=document.createElement('button');
    peek.id='partnerPeek';peek.setAttribute('aria-live','polite');
-   peek.innerHTML=card.firstChild.innerHTML;
+   peek.innerHTML=portrait(m)+'<span><b>'+m.name+' ♥ <small>Simulated · Partner</small></b><span>'+esc(m.text)+'</span></span>';
    peek.onclick=open;el('glass').append(peek);
    peekTimer=setTimeout(hidePeek,6000);
   }
@@ -214,7 +199,7 @@ const romance=(()=>{
    foot.innerHTML='<span>Clear all partner texts?</span><button id="partnerCancel">Cancel</button><button id="partnerConfirm">Clear</button>';
    el('partnerCancel').onclick=()=>{controls();el('partnerClear').focus({preventScroll:true})};
    el('partnerConfirm').onclick=()=>{
-    history.length=0;pocket.clear();start();unread=false;persist();paint();
+    history.length=0;pocket.clear();start();persist();paint();
     el('returnTeam').focus({preventScroll:true});
    };
    el('partnerCancel').focus({preventScroll:true});
@@ -242,9 +227,14 @@ const romance=(()=>{
   });
   feed.scrollTop=feed.scrollHeight;
  }
- function open(){
+ function open(entry){
   if(mode!=='open')return;
-  kudos.hide();start();pocket.dismiss();unread=false;restore();
+  // A private thread can contain several unseen guide cards. Opening one
+  // targets that item only. The inbox opens the next unread item first.
+  const target=entry?.time?entry:notices.findLast(n=>n.kind==='partner'&&!n.read&&!n.dismissed)?.entry;
+  kudos.hide();start();
+  if(target)readNotices('partner',target);
+  restore();
   if(app!=='messages')openApp('messages',null,false);
   el('page').innerHTML='<div class="thread"><div class="threadName"><button id="returnTeam">'+symbol('back',16)+' Messages</button>'+esc(pocket.summary().name)+' ♥'+
    '<button id="partnerSettings" aria-label="Partner settings">'+symbol('settings',20)+'</button></div>'+
@@ -254,6 +244,10 @@ const romance=(()=>{
   el('returnTeam').onclick=()=>{thread();el('openPartner').focus({preventScroll:true})};
   el('partnerSettings').onclick=showSettings;
   paint();
+  if(target){
+   const item=el('partnerThread').querySelector('[data-time="'+target.time+'"]');
+   if(item)item.parentNode.scrollTop=item.offsetTop;
+  }
   el('returnTeam').focus({preventScroll:true});
  }
  function showSettings(){
@@ -301,5 +295,5 @@ const romance=(()=>{
   const entry=history.at(-1)||sender();
   return {...entry,image:portrait(entry)};
  }
- return {start,finish,hide,badge,open,settings,summary,showSettings,sender,prefs,profiles,portrait,savePreferences};
+ return {start,finish,hide,open,settings,summary,showSettings,sender,prefs,profiles,portrait,savePreferences};
 })();

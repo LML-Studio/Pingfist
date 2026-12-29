@@ -25,6 +25,8 @@ lua5.1 tests/insights.lua
 lua5.1 tests/tablet.lua
 lua5.1 tests/factions.lua
 lua5.1 tests/letters.lua
+lua5.1 tests/unread.lua
+lua5.1 tests/glance.lua
 lua5.1 tests/inbox.lua
 lua5.1 tests/utilities.lua
 python tests/migrate-profile.py
@@ -61,6 +63,7 @@ node tests/romance.cjs
 node tests/partner-albums.cjs
 node tests/standing.cjs
 node tests/tablet.cjs
+node tests/glance.cjs
 node tests/pocket.cjs
 node tests/plays.cjs
 node tests/phones.cjs

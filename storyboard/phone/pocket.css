@@ -1,18 +1,4 @@
-/* Keep both live alerts and the clock on Home. Only the date makes room. */
-#tipNote{display:none}
-#studio[data-tab=home] #tipNote{display:flex;align-items:center;flex:1;min-width:0;padding:8px 3px 8px 8px;border-radius:18px;
- background:linear-gradient(125deg,#532543f7,#201c39ee);box-shadow:inset 0 0 0 1px #ffbdde57}
-#studio[data-tab=home] .time:has(#tipNote){gap:10px}
-#studio[data-tab=home] .time:has(#tipNote)>span{display:none}
-#studio[data-tab=home] .time:has(#tipNote) #clock{font-size:45px}
-#tipNote button{display:flex;align-items:center;gap:8px;text-align:left;color:#fff;min-width:0;border-radius:12px;min-height:41px}
-#tipNote #readTip{flex:1}
-#tipNote .partnerPortrait{width:31px;box-shadow:0 0 0 1.5px #eb94bccc}
-#tipNote span{font-size:13px;line-height:1.5;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
-#tipNote b{font-size:15px;display:block;color:#ffc4e2}
-#tipNote small{font-size:11px;color:#fff5f9;display:inline}
-#tipNote #hideTip{justify-content:center;flex:none;width:28px;color:#ffdae8}
-#tipNote button:hover{background:#fff1}
+/* Optional demos use the same cards as automatic delivery. */
 #guide #tipDemos{margin-top:15px;padding:10px 12px;background:#140f2557;border-radius:16px}
 #tipDemos b{display:flex;align-items:center;gap:8px;color:#ffd6ec;font-size:15px}
 #tipDemos div{display:flex;gap:5px;margin-block:8px}
@@ -85,7 +71,6 @@
 #partnerPanel #editPortrait svg:last-child{margin-left:auto}
 #partnerPanel .partnerChoices label.partnerToggle{font-size:15px;color:var(--ink);margin-top:9px}
 @media(prefers-reduced-motion:no-preference){
- #tipNote{animation:inboxEnter .2s ease-out}
  #portraitPicker i{transition:transform .18s ease-out}
  #portraitPicker [aria-pressed=true] i{transform:scale(1.04)}
 }

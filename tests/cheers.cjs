@@ -12,6 +12,7 @@ async function run(browser,build){
  page.setDefaultTimeout(5000);
  await page.clock.install({time:new Date('2026-06-28T13:05:10')});
  await page.goto(pathToFileURL(resolve('storyboard/dist',build,'phone/index.html')).href);
+ await page.locator('#readTip').waitFor();
  const click=sel=>page.locator(sel).click();
  const alerts=()=>page.locator('#alerts .msg').allTextContents();
  const items=page.locator('#koThread article');
@@ -23,8 +24,8 @@ async function run(browser,build){
  await click('#reset');
  const prior=await alerts();
  await click('#kill');
- assert.match(await page.locator('#koText').innerText(),/Simulated · K.O. 1/);
- await click('#koText');
+ assert.match(await page.locator('#alerts [data-kind=cheer]').innerText(),/Simulated · K.O. 1/);
+ await click('#alerts [data-kind=cheer] [data-message]');
  assert.equal(await items.count(),1);
  assert.equal(await page.locator('#reply').count(),0);
  await click('#ally');
@@ -58,7 +59,8 @@ async function run(browser,build){
    return [from,line];
   }));
   await click('#death');
-  assert.deepEqual(await alerts(),initial);
+  assert.deepEqual(await alerts(),rows.slice(-2).reverse().map(([,line])=>line));
+  assert.deepEqual(await page.evaluate(()=>chat.map(m=>m.text)),initial.reverse());
   await log();
   assert.equal(await items.count(),20);
   const visible=await items.evaluateAll(rr=>rr.reverse().map(r=>[r.querySelector('strong').textContent,r.querySelector('p').textContent]));
@@ -83,6 +85,7 @@ async function run(browser,build){
   await click('#done');
  }
  // Three distinct notifications for three rapid events. No replays after reset.
+ await click('#dock [data-app=messages]');
  await page.evaluate(()=>{for(let i=0;i<3;i++)document.querySelector('#kill').click()});
  const note=page.locator('#koText');
  assert.match(await note.innerText(),/K.O. 1/);
@@ -93,7 +96,8 @@ async function run(browser,build){
  await click('#reset');await page.clock.fastForward(5000);
  assert.equal(await note.isVisible(),false);
  await click('#power');await click('#kill');
- assert.equal(await note.isVisible(),true);
+ assert.equal(await page.locator('#alerts [data-kind=cheer]').isVisible(),true);
+ assert.equal(await note.isVisible(),false);
  await click('#power');
  await log();
  assert.equal(await items.count(),1);

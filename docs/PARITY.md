@@ -4,6 +4,7 @@ Use the [beta scope and limits](roadmap.md) and [field checklist](PLAYTEST.md) w
 
 | Feature | Source | Exercise |
 | --- | --- | --- |
+| [First impressions](BETA4.md), count, previews and heat | [Home](../iPeel/Home.lua), [Phone](../iPeel/Phone.lua), [Inbox](../iPeel/Inbox.lua) | [State](../tests/unread.lua) · [Native](../tests/glance.lua) · [Browser](../tests/glance.cjs) |
 | [Town review](BETA2.md), field snapshots and private reader | [Check](../iPeel/FieldCheck.lua), [reader](../tools/read-field-check.py) | [Field lifecycle](../tests/phone.lua), [inert save tests](../tests/read-field-check.py) |
 | Tablet drill-downs and history | [Dashboard](../iPeel/Dashboard.lua) | [Native](../tests/tablet.lua) · [Browser](../tests/tablet.cjs) |
 | Factions and forecasts | [Factions](../iPeel/Factions.lua) | [Native](../tests/factions.lua) · [Browser](../tests/standing.cjs) |

@@ -17,7 +17,7 @@ const handsetLayout=(()=>{
  const save=()=>{try{localStorage.setItem(key,JSON.stringify(value))}catch{}};
  function fit(){
   if(mode==='off')return;
-  const stage=el('stage'),h=mode==='dock'?339:820,p=value[mode];
+  const stage=el('stage'),h=mode==='dock'?410:820,p=value[mode];
   const ratio=Math.max(.1,Math.min(1.14,(stage.clientWidth-44)/430,(stage.clientHeight-8)/h))*p.scale;
   const width=430*ratio,height=h*ratio;
   const dx=Math.max(0,(stage.clientWidth-width-40)/2),dy=Math.max(0,(stage.clientHeight-height-8)/2);
