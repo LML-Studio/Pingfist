@@ -6,6 +6,8 @@ Somewhere on Tel'Abim, a gnome figured out how to make a banana ring. Now your h
 
 **[Try the browser prototype](https://lml-studio.github.io/iPeel/phone/)** · [Build and install the free beta](docs/INSTALL.md) · [Pocket guide](https://github.com/LML-Studio/iPeel/wiki) · [What's new](docs/BETA3.md)
 
+**Test build 0.9.0-beta.3** for Forever 1.60.1.71619. [In-game testing is open](https://github.com/LML-Studio/iPeel/issues/53). Start with [a five-second timer](docs/PLAYTEST.md#first-minute). No team chat required.
+
 Open `/ipeel` in **World of Warcraft Forever**. Call for help, find a teammate, compare your last few battlegrounds or set a five-minute timer for the pasta. The phone fits in a corner. The pasta is still your responsibility.
 
 *The gallery shows offline renders of the Lua interface with fictional test data. Click any screen to enlarge it.*
@@ -63,7 +65,7 @@ Five hundred illustrated scenes. Three per profile. Swipe the picture to browse,
 
 ### From the Tel'Abim test bench
 
-**0.9.0-beta.3** targets Forever 1.60.1.71619. Native testing is [still open](https://github.com/LML-Studio/iPeel/issues/53). [One-match checklist](docs/BETA2.md#one-match-in-forever) · [Known limits](docs/roadmap.md) · [Report an issue](https://github.com/LML-Studio/iPeel/issues/new/choose)
+[One-match checklist](docs/BETA2.md#one-match-in-forever) · [Known limits](docs/roadmap.md) · [Report an issue](https://github.com/LML-Studio/iPeel/issues/new/choose)
 
 [Source](iPeel/iPeel.toc) · [Storyboard comparison](docs/PARITY.md) · [Project handoff](docs/HANDOFF.md) · [Contributor tests](CONTRIBUTING.md) · [Change log](CHANGELOG.md) · [Credits](NOTICE.md) · [Private reports](SECURITY.md)
 

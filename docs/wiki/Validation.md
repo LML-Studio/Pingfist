@@ -8,7 +8,7 @@
 
 ## Native phone checks
 
-Use the [pocket studio tour](https://github.com/LML-Studio/iPeel/blob/main/docs/BETA3.md) with a new character and an existing one. Compare the portrait picker and voice override, queue message, five tablet views, unavailable reputation and a measured zero. Swipe the picture on a consenting profile and confirm that browsing sends nothing. Confirm the louder click in Soft, normal and muted settings.
+Use the [pocket studio tour](https://github.com/LML-Studio/iPeel/blob/main/docs/BETA3.md) with a new character and an existing one. Compare the portrait picker and voice override, queue message, five tablet views, unavailable reputation and a measured zero. Swipe the picture on a consenting profile and confirm that browsing sends nothing. Compare the click in **Full** and **Soft**. Check that **Off** is silent.
 
 [Example of the live counter with synthetic data](../media/native/check.png) · [Browsing contacts while Match checks the realm](../media/native/contacts.png)
 

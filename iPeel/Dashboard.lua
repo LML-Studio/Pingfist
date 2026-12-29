@@ -702,7 +702,7 @@ local function session(p)
         extra[i]=stat(f,21+(i-1)*169,146,165,50,title,paper,24)
     end
     solid(f,20,205,1012,1,"405a73")
-    local coverage=sized(f,21,210,1010,26,15,dim,"LEFT")
+    p.coverage=sized(f,21,210,1010,26,15,dim,"LEFT")
     local tableArea=group(f,20,242,1012,223)
     local widths={203,95,68,81,96,70,105,96,111,87}
     local titles={"BATTLEGROUND","RESULT","KO","DEATHS","K/D","HK","HONOR","REP","DURATION","RP"}
@@ -781,8 +781,21 @@ local function session(p)
         local a=l.data:Stats(l.filter,not l.history)
         for i,v in ipairs({number(a.n),number(a.w),number(a.l),pct(a),number(a.k),number(a.d),ratio(a)}) do value(top[i],v) end
         for i,v in ipairs({number(a.hk),number(a.honor),number(a.hour),number(a.rep),duration(a.seconds),number(a.streak)}) do value(extra[i],v) end
-        local coverageText=phrase("Newest first   /   Draws in losses  %d   /   Coverage of %d      KO + deaths  %d      HK  %d      Honor  %d      Rep  %d      Time  %d      Honor + time  %d",
-            a.draws or 0,a.n,a.rated or 0,a.hkN or 0,a.honorN or 0,a.repN or 0,a.timeN or 0,a.paired or 0)
+        -- Give incomplete samples space without repeating every complete count.
+        local gaps={}
+        local function measured(label,n)
+            if (n or 0)<a.n then gaps[#gaps+1]=label.." "..(n or 0) end
+        end
+        measured("K/D",a.rated)
+        measured("HK",a.hkN)
+        measured("Honor",a.honorN)
+        measured("Rep",a.repN)
+        measured("Time",a.timeN)
+        measured("Honor/h",a.paired)
+        local detail=a.n==0 and "No results"
+            or #gaps==0 and (a.n==1 and "One match measured" or phrase("All %d matches measured",a.n))
+            or phrase("Partial samples out of %d    ",a.n)..table.concat(gaps,"   /   ")
+        local coverageText=phrase("Newest first   /   Draws in losses  %d   /   %s",a.draws or 0,detail)
         local col=l.sortColumn
         local list=l.data:Rows(l.filter,not l.history)
         local peak=orderRows(list,fieldKeys[col],l.lowFirst)
@@ -796,7 +809,7 @@ local function session(p)
             local tail=coverageText:match("/.*$")
             coverageText=first.."   "..(tail or coverageText)
         end
-        value(coverage,coverageText)
+        value(p.coverage,coverageText)
         value(p.next.title,col and "Next" or "Older")
         value(p.back.title,col and "Prev" or "Newer")
         p.next.tip=col and "Next matches" or "Older matches"

@@ -16,7 +16,7 @@ These are expected results to verify in game. Mark each case **pass**, **fail** 
 - [ ] Wake a fresh phone and follow the fictional greeting. Pick a portrait. Check the separate picture and message tail. Change voice and check an older message keeps its wording. Verify mute survives reload and portrait changes cannot silently re-enable it.
 - [ ] Leave Home idle for three minutes after selecting. Check the Match joke once. Queue outside combat and verify an optional stats tip without a forced report. Interrupt with a real invitation. Use the game controls.
 - [ ] Inspect all five tablet pages, sort by two columns and compare a record with its source game. Try the lock, grip, minimized clock, resuming and returning to the phone. Repeat from a field in Factions. Compare the standings, forecasts and gaps with the ledger.
-- [ ] Compare a tap in Soft, regular and muted modes. Take a picture. Check **Photos > Import help**. Use the [closed-game picker](BETA3.md#private-camera-roll) between sessions, then open the imported image.
+- [ ] Compare a tap in **Full** and **Soft**. Confirm silence in **Off**. Take a picture. Check **Photos > Import help**. Use the [closed-game picker](BETA3.md#private-camera-roll) between sessions, then open the imported image.
 
 
 - [ ] **In town.** Tap the padlock on both sizes. Move and resize each independently, lock and reload. Hover the entire notification and test the top strip against the clock. Scroll Settings from wallpaper to the last option. Check the home grip on add-on pages and the back arrow inside apps.

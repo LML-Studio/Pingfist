@@ -46,7 +46,7 @@ Swipe or tap the art to change pictures. Tap the bio for all three and the full 
 
 ## Sound check
 
-Compare the same tap in Normal, Soft and Off with the same game and device volume. The studio click is louder. The game mix and other add-ons stay under player control. Public builds contain only studio effects. Private replacements stay local.
+Keep game and device volume fixed. Try the same tap in **Full** and **Soft**, then check that **Off** is silent. The studio click is louder. The game mix and other add-ons stay under player control. Public builds contain only studio effects. Private replacements stay local.
 
 ## Where to continue
 
