@@ -423,7 +423,7 @@ local function recent(p)
     local kills=stat(p,307,24,52,55,"KO",paper,30)
     local deaths=stat(p,361,24,56,55,"DEATHS",paper,30)
     local kd=stat(p,420,24,86,55,"K/D",paper,30)
-    heading(p,18,108,274,"RECENT FORM")
+    heading(p,18,108,274,"iPeel · RECENT FORM")
     local info=label(p,"",299,110,210,28,15,dim,"RIGHT")
     p.metrics={}
     for i,field in ipairs(fields) do

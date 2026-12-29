@@ -60,6 +60,11 @@ async function run(browser,build){
  assert.equal(await plate.getAttribute('data-n'),'0');
  assert.equal(await card.getAttribute('data-player'),'p0');
  assert.equal((await current()).likes.length,0);
+ await card.locator('.soDetails').tap();
+ assert.equal(await screen.locator('.soTriplet img').count(),3);
+ await page.locator('#back').click();
+ assert.equal(await card.getAttribute('data-player'),'p0');
+ assert.equal((await current()).likes.length,0);
  await swipe(.32,true);
  await swipe(.04);
  assert.equal(await card.getAttribute('data-player'),'p0','Aborted and short swipes must leave the card alone');

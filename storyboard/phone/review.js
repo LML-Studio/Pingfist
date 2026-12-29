@@ -118,7 +118,7 @@ function insights(){
    (losses?100-rate:rate).toFixed(1)+'%<small>'+(losses?'lost':'won')+'</small></b></button>'+
    '<div><strong>'+fieldName()+'</strong><p>'+played+' played</p><b>'+won+' wins</b> · '+lost+' losses'+ribbon+'</div></article>'+
    (source===2?'<div class="pvKpi">'+chips(cells)+'</div>':'<button data-details class="pvKpi" aria-label="Switch performance metrics" aria-pressed="'+detail+'">'+chips(cells)+'</button>')+
-   forecast()+'<p>Session pace estimates rank. Draws count as losses.</p>'+
+   forecast()+'<p>'+(source===2?'Session pace estimates rank.':'Last '+Math.min(8,rows(source,selected).length)+' · Tap W/L for details.')+' Draws count as losses.</p>'+
    '<button id="openTablet">'+symbol('stats',22)+' Open full PvP report '+symbol('next',17)+'</button>';
  }
  function mapList(){

@@ -93,7 +93,7 @@ local function client(name,other,db)
     function F:Sound() end
     local function control(text)
         return {value=text,SetText=function(s,v) s.value=v end,GetText=function(s) return s.value end,
-            SetWordWrap=function() end,SetAlpha=function() end,HasFocus=function() return false end,
+            SetWordWrap=function() end,SetAlpha=function(s,v) s.alpha=v end,HasFocus=function() return false end,
             SetTextColor=function() end,SetVertexColor=function() end,
             SetScript=function(s,k,v) s[k]=v end,GetScript=function(s,k) return s[k] end}
     end
@@ -526,9 +526,19 @@ do
     assert(p.pic==3)
     button(120,17).fn()
     assert(p.pic==2)
+    local msg
+    for _,row in ipairs(v.text) do if row.value==p.bio then msg=row end end
+    button(377,17).phoneMove(nil,80,3)
+    assert(msg.alpha==0 and v:has("Like"))
+    button(377,17).swipe(1,4)
+    assert(msg.alpha==1 and not v:has("Like"))
     button(377,17).fn()
     assert(v.S.detail==p)
     v:click("Back to profile")
+    p.bio=""
+    button(377,17).fn()
+    assert(v.S.detail==p and v:has("No bio yet."))
+    v.back()
     assert(not v.S.detail and not p.mine and not v.S.pass.Astra and #v.invites==0 and #v.whispers==0 and #v.sent==0)
     local seen={}
     for j,role in ipairs({"DRUID","HUNTER","MAGE","PALADIN","PRIEST","ROGUE","SHAMAN","WARLOCK","WARRIOR"}) do

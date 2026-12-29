@@ -258,7 +258,7 @@ local function results(d,rank)
     local a=source=="Session" and "This session since login or reset" or
         source=="iPeel" and "All results logged by this character" or
         "Forever counters  ·  "..(native and native.coverage or 0).."/4 complete fields"
-    tip(517,a,rows and #rows>0 and "Tap W or L for details. Draws count as losses."
+    tip(517,a,rows and #rows>0 and ("Last "..min(8,#rows).." · Tap W/L for details. Draws count as losses.")
         or "Draws count as losses. N/A means unavailable.")
     F:Box(4,576,368,49,lemon)
     emblem(0,23,587,26,navy)

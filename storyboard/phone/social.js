@@ -195,7 +195,7 @@ const socialView = (() => {
    controls.set(uid,cb);
    return '<button type="button" class="'+cls+'" data-social="'+k+'"'+(id?' data-player="'+id+'"':'')+(title?' aria-label="'+safe(title)+'" title="'+safe(title)+'"':'')+'>'+html+'</button>';
   };
-  const go=tab=>{ui.tab=tab;ui.info='';ui.query='';ui.friends=false};
+  const go=tab=>{ui.album=null;ui.tab=tab;ui.info='';ui.query='';ui.friends=false};
   const viewPlayer=p=>{ui.person=p.id;ui.returnTo=ui.tab==='mutual'?'matches':ui.tab;ui.tab='chat';ui.info=''};
   const requested=byId.get(conversationId);
   if(contacts&&requested&&recent(requested)&&data.letters[requested.id]?.length){
@@ -245,6 +245,10 @@ const socialView = (() => {
    if(!p)return filter+'<div class="soEnd">'+heart+'<h2>All caught up</h2><p>Find saved matches in Contacts. A one-sided like stays private until both players agree.</p>'+
     (data.passes.length?btn('review','Review skipped players',()=>{data.passes=[];ui.priest=false;ui.info='';save()},'soMain'):'')+
     btn('history','View matches',()=>go('matches'),'soLink')+'</div>';
+   if(ui.album===p.id)return '<div class="soWelcome"><div class="soTriplet">'+reel(p).items.map(item=>'<div class="soFace">'+tile(item)+'</div>').join('')+'</div>'+
+    '<h2>'+safe(p.name)+'</h2><p>Level '+p.level+' · '+safe(p.spec)+'</p><p>'+safe(p.bio||'No bio yet.')+'</p><small>'+safe(p.zone)+'</small>'+
+    btn('back','Back to profile',()=>{ui.album=null},'soSoft')+'</div>';
+   ui.album=null;
    const decide=like=>{
     if(!data.visible||!visible(p))return;
     if(!like){data.passes.push(p.id);ui.info='Passed on '+p.name}
@@ -255,11 +259,11 @@ const socialView = (() => {
     save();
    };
    return filter+'<div class="swipeCard" data-player="'+p.id+'" style="--tint:'+tint[p.art]+'">'+photos(p)+
-    '<div class="soDetails"><div><strong>'+p.name+'</strong>'+status(p)+'</div>'+
+    '<div class="soDetails" role="button" tabindex="0" aria-label="Open profile album"><div><strong>'+p.name+'</strong>'+status(p)+'</div>'+
     '<b>Level '+p.level+' · '+p.spec+'</b><p>'+p.bio+'</p><small>'+flag+p.zone+'</small></div><span class="soStamp" hidden></span></div>'+
     '<div class="soSwipe">'+btn('pass',cross+'Pass',()=>decide(false),'soSoft','Pass on '+p.name)+
     btn('like',heart+'Like',()=>decide(true),'soMain','Like '+p.name)+'</div>'+
-    info(ui.info||'Swipe the photo to browse. Swipe the bio to vote.');
+    info(ui.info||'Swipe photos. Tap bio for details or swipe to vote.');
   }
 
   function inviteButton(p){
@@ -405,6 +409,14 @@ const socialView = (() => {
      e.preventDefault(); e.stopPropagation(); move(e.key==='ArrowRight'?1:-1);
     }
    };
+   function album(){
+    if(lastView!==ui||!root.contains(card))return;
+    ui.album=card.dataset.player;render();
+    root.querySelector('[data-social="back"]')?.focus({preventScroll:true});
+   }
+   card.querySelector('.soDetails').onkeydown=e=>{
+    if(['Enter',' '].includes(e.key)){e.preventDefault();if(!e.repeat)album()}
+   };
    let drag;
    function reset(){
     drag=null;card.classList.remove('dragging');card.style.transform='';stamp.hidden=true;
@@ -426,7 +438,9 @@ const socialView = (() => {
    card.onpointerup=e=>{
     if(drag?.id!==e.pointerId)return;
     const valid=horizontal(e),op=delta(e)>0?'like':'pass';
+    const tap=Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7;
     reset();
+    if(tap)return album();
     if(valid&&root.contains(card))root.querySelector('[data-social="'+op+'"]').click();
    };
    card.onpointercancel=card.onlostpointercapture=reset;

@@ -346,7 +346,7 @@ local function forecast(s)
         message=plan.timed.." timed   ·   "..duration(ceil(plan.seconds/plan.timed)).." per BG, queue excluded"
     end
     middle(5,566,366,26,message,16,F.dim)
-    middle(5,595,366,25,"Last 20 here. Draws count as losses.",14,F.dim)
+    middle(5,595,366,25,s.n.." of "..s.played.." measured · Draws count as losses.",14,F.dim)
 end
 
 local function history(s)

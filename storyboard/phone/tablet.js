@@ -120,7 +120,7 @@ window.openTablet=function(start='board',code,source=1){
    '<path d="'+path+'V112H'+xy[0][0]+'Z" fill="url(#ptFlow)"/><path d="'+path+'" stroke="#83ccff" stroke-width="3" fill="none"/></svg>';
   return '<div class="ptHero"><span><small>Session / '+(codes[field]||'All BGs')+'</small><b>'+s.played+' played · '+s.won+' W / '+s.lost+' L</b></span>'+
    '<div class="ptKpi">'+chips({KO:s.k,Deaths:s.d,'K/D':s.kd})+'</div></div>'+
-   '<div class="ptHead"><h3>Recent form</h3><span>'+list.length+' measured</span></div>'+
+   '<div class="ptHead"><h3>iPeel · Recent form</h3><span>'+list.length+' measured</span></div>'+
    '<div class="ptSegments">'+controls('metric',Object.entries(metrics),metric)+'</div>'+
    '<div class="ptGraph"><div><span>'+hi+'</span><span>'+hi/2+'</span><span>0</span></div><div>'+svg+
    xy.map((p,j)=>'<button data-pt="point" data-val="'+j+'" aria-pressed="'+(i===j)+'" aria-label="'+maps[list[j].map]+' · '+list[j][metric]+' '+metrics[metric]+

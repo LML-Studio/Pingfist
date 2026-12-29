@@ -534,6 +534,7 @@ local function discover()
     F:Text(231,80,131,35,n.." available",15,F.dim,"RIGHT")
     local p=candidate
     if not p then
+        S.detail=nil
         cupid(137,160,102)
         center(284,34,"All caught up",26)
         S.Wrap(24,328,328,68,"Looking for players with Match on in your guild and group. You can also share your profile from Contacts.",16,F.dim,"CENTER")
@@ -545,12 +546,14 @@ local function discover()
         return
     end
     if S.detail==p then
+        local function closeAlbum() S.detail=nil F:Refresh() end
+        F:Title("Match",closeAlbum)
         local deck=album(p)
         for i,item in ipairs(deck) do picture(item,14+(i-1)*117,125,113,116) end
         center(260,31,p.name,22)
         center(295,25,classes[p.class].."   ·   Level "..p.level.."   ·   "..fields[p.field],15,F.dim)
-        S.Wrap(21,329,334,167,p.bio,18,F.fg,"CENTER")
-        F:Button(17,520,342,52,"Back to profile",function() S.detail=nil F:Refresh() end,pink,"ffffff",18)
+        S.Wrap(21,329,334,167,p.bio~="" and p.bio or "No bio yet.",18,F.fg,"CENTER")
+        F:Button(17,520,342,52,"Back to profile",closeAlbum,pink,"ffffff",18)
         return
     end
     S.detail=nil
@@ -581,18 +584,20 @@ local function discover()
     local kind=p.look and ("  ·  "..raceName[math.floor(p.look/2)+1]) or ""
     F:Text(30,405,318,22,"Lv "..p.level..kind.."  ·  "..classes[p.class]..(p.grouped and "  ·  Party" or ""),15,"ffda94")
     F:Text(30,430,312,22,fields[p.field],15,"ffacce")
-    S.Wrap(30,454,315,46,p.bio~="" and p.bio or "No bio yet.",15,"ffffff","LEFT")
+    local bioLine=S.Wrap(30,454,315,46,p.bio~="" and p.bio or "No bio yet.",15,"ffffff","LEFT")
     local hit=F:Button(17,377,342,131,"",function()
-        if p.bio~="" and S.Live(p.name)==p then S.detail=p F:Refresh() end
+        if S.Live(p.name)==p then S.detail=p F:Refresh() end
     end,false)
     local hint=F:Text(29,458,318,34,"",21,"ffffff","CENTER")
     hit.phoneMove=function(_,dx,dy)
         local selected=math.abs(dx)>math.max(60,math.abs(dy)*1.35)
+        bioLine:SetAlpha(selected and 0 or 1)
         hint:SetText(selected and (dx>0 and "Like" or "Pass") or "")
         if not P.db.reduce then art:SetAlpha(selected and .5 or 1) end
     end
     F:Swipe(hit,function(dx,dy)
         art:SetAlpha(1)
+        bioLine:SetAlpha(1)
         hint:SetText("")
         if math.abs(dx)>math.max(60,math.abs(dy)*1.35) then choose(p,dx>0) end
     end)

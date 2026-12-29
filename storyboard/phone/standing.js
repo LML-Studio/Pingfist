@@ -110,7 +110,7 @@ function standingView(){
    target('Exalted',plan.exalted,s.remaining)+'<div><strong>Rep per BG</strong><b>'+average(plan.gain)+'</b><span>'+plan.n+' measured</span></div>')+'</div>'+
    nav(scenarios,'scenario',scenario,'Forecast scenario')+
    '<div class="stRows stPaces"><div class="stPair"><b>Rep per BG</b><small>Sample</small></div>'+charts+'</div>'+
-   '<p>'+hint+'</p><p>Last 20 here. Draws count as losses.</p>';
+   '<p>'+hint+'</p><p>'+s.n+' of '+s.played+' measured · Draws count as losses.</p>';
  }
  function history(){
   const s=fields[field],rows=s.rows.slice(older,older+8),n=rows.length;
