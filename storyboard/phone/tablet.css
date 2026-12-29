@@ -121,10 +121,13 @@
 .ptTrack{display:block;position:relative;height:8px;border-radius:4px;background:#8da8c34d;margin-top:4px;overflow:hidden}
 .ptTrack:before{content:"";display:block;width:var(--fill);height:100%;background:var(--win)}
 .ptSplit{background:var(--loss)}
-#peelTablet button.ptObjective{height:56px;margin:6px 0;padding:0;overflow:hidden;box-shadow:none}
+#peelTablet button.ptObjective{min-height:56px;margin:6px 0;padding:0;overflow:hidden;box-shadow:none}
 .ptObjective strong{color:var(--peel);position:absolute;width:54px;text-align:center;text-shadow:0 1px 3px #000}
-.ptObjective .pvPhoto{filter:brightness(.42)}
-.ptObjective .ptKpi{flex:1}
+.ptObjective .ptScene{position:relative;align-self:stretch;height:auto;flex-shrink:0}
+.ptObjective .pvPhoto{position:absolute;inset:0;filter:brightness(.42)}
+.ptObjective .ptKpi{flex:1;min-width:0;padding:4px 3px 4px 0;text-align:center}
+.ptObjective .ptKpi span{min-width:0}
+.ptObjective .ptKpi small{overflow-wrap:anywhere}
 .ptKpi b{font-size:23px}
 .ptKpi small,.ptHero>span>small,.ptBottom>div:first-of-type{text-transform:uppercase}
 .ptObjective .ptKpi small,.ptRecords small{text-transform:none}

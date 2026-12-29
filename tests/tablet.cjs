@@ -100,6 +100,11 @@ async function exercise(browser,url){
      await press('scope',1);
      await fits(width+' plot');
      await press('scope',2);
+     await fits(width+' objectives');
+     // A wider fallback font wraps the long Darkspear labels to two lines.
+     const wide=await page.addStyleTag({content:'#peelTablet .ptObjective small{font-family:Verdana,sans-serif;letter-spacing:1px}'});
+     await fits(width+' wide labels');
+     await wide.evaluate(el=>el.remove());
     }
    }
   }
