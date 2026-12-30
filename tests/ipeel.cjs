@@ -49,6 +49,13 @@ async function check(browser,build){
  page.on('pageerror',e=>errors.push(e.message));
  page.on('requestfailed',r=>errors.push(r.failure().errorText));
  try{
+  await page.goto(new URL('../signatures.html',url).href);
+  assert.equal(await find('#id').textContent(),'iPeel 01 / 30');
+  assert.equal(await find('.tile').count(),30);
+  await click('#prev');
+  assert.equal(await find('#id').textContent(),'iPeel 30 / 30');
+  await click('#next');
+  assert.equal(await find('#id').textContent(),'iPeel 01 / 30');
   // Hold both startup windows until we have checked the actual controls.
   // Reduced motion otherwise replaces the Skip button after just 1.1 s.
   await page.clock.install({time:new Date('2026-12-28T12:00:00Z')});

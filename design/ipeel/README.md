@@ -8,6 +8,8 @@
 
 Use the [wordmark for dark backgrounds](wordmark-dark.svg) or the [wordmark for light backgrounds](wordmark-light.svg). Both include the lettering as paths. The [gold symbol](symbol.svg) and [single-color mark](mark.svg) share the same three paths.
 
+[Explore the 30 design studies](https://lml-studio.github.io/iPeel/signatures.html) or open [the self-contained gallery](signatures.html) offline. It starts on 01. The other designs remain available for comparison. The gallery stays outside the add-on package.
+
 ## Earlier browser tour
 
 The captures below preserve the earlier artwork. Open the [interactive phone](https://lml-studio.github.io/iPeel/phone/#ipeel) to see the current mark. See the [beta handoff](../../docs/HANDOFF.md) for Forever behavior.
