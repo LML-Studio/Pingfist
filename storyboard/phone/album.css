@@ -4,7 +4,8 @@
  background:#171320;color:white;box-shadow:0 3px 7px #13152b21
 }
 .partnerSelfie img{width:100%;height:100%;display:block;object-fit:contain;border-radius:inherit}
-.partnerSelfie.legacyPhoto{aspect-ratio:1}
+.partnerSelfie.legacyPhoto,.partnerSelfie.squarePhoto{aspect-ratio:1}
+.partnerSelfie img{min-width:0;min-height:0}
 .partnerSelfie.legacyPhoto .partnerPortrait{width:100%;border-radius:inherit;box-shadow:none}
 .partnerSelfie>span[aria-hidden]{
  position:absolute;right:6px;bottom:6px;width:28px;height:28px;display:grid;place-items:center;

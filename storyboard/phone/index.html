@@ -44,7 +44,11 @@
  </div>
  <section id="lab" aria-label="Test controls"></section>
 </main>
-<dialog id="capture" aria-label="Practice camera. Click or press Escape to cancel."><canvas width="960" height="1200"></canvas><strong></strong></dialog>
+<dialog id="capture" aria-label="Practice camera. Click or press Escape to cancel.">
+ <canvas width="1200" height="1272" aria-label="Illustrated practice photo"></canvas>
+ <strong role="status" aria-atomic="true"></strong>
+ <button id="cancelShot" data-cancel>Cancel</button>
+</dialog>
 <div id="sample">Private simulation · No calls or invites leave this page</div>
 <script>'use strict';
 /* run */

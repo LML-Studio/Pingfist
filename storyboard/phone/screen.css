@@ -250,21 +250,51 @@ option{color:white;background:#18253b}
 .solid{padding:10px 19px;border-radius:22px}
 .empty{text-align:center;margin-top:80px}
 .empty .solid{margin-top:14px}
-.lens,.roll{text-align:center}
-.lens{background:#090a0f;color:white;height:100%}
-#scene{width:316px;height:395px;background:url(../art/arena.png) center/cover;display:flex;align-items:end;margin:auto}
-#subject{width:100%;height:316px;background:url(../art/fighters.png) left top/200% 200%}
-.lens>div+div{display:flex;align-items:center;justify-content:space-around;height:98px}
-.lens button{width:85px}
-#shoot{width:70px;height:70px;border-radius:50%;background:white;box-shadow:inset 0 0 0 3px white,inset 0 0 0 6px black}
-.roll img{max-height:415px;vertical-align:middle}
-.roll div{display:flex;gap:7px;justify-content:center;margin:13px}
-.roll div img{width:43px;height:54px;object-fit:cover;border-radius:8px}
-.roll a{color:var(--accent);font-weight:650}
-#capture{padding:0;position:fixed;color:white;background:black;border:0;overflow:hidden;min-width:0}
+.lens,.roll{text-align:center;height:100%;background:#080b11;color:white}
+#scene{width:400px;height:424px;position:relative;background:url(../art/arena.png) center/cover;touch-action:pan-y;user-select:none}
+#subject{position:absolute;inset:24px 0 0;background:url(../art/fighters.png) left top/200% 200%;pointer-events:none}
+#scene:after{content:"";position:absolute;inset:0;background:linear-gradient(#050911cc,transparent 28%,transparent 85%,#080b11),linear-gradient(90deg,#fff3 1px,transparent 1px) 0 0/33.333% 100%,linear-gradient(#fff3 1px,transparent 1px) 0 0/100% 33.333%;pointer-events:none}
+#scene i{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);height:88px;width:88px;border:2px solid #ffda55;border-radius:7px;filter:drop-shadow(0 1px 2px #14151a);clip-path:polygon(0 0,18% 0,18% 18%,82% 18%,82% 0,100% 0,100% 18%,82% 18%,82% 82%,100% 82%,100% 100%,82% 100%,82% 82%,18% 82%,18% 100%,0 100%,0 82%,18% 82%,18% 18%,0 18%)}
+#scene strong,#scene span{position:absolute;top:16px;z-index:1;text-shadow:0 1px 4px #000;font-size:17px;font-weight:650}
+#scene strong{left:20px}
+#scene span{right:20px;display:flex;align-items:center;gap:6px;color:#ffda55}
+.lensModes,.lensKeys,.photoStrip,.rollActions{display:flex;justify-content:center;align-items:center}
+.lensModes{height:66px;gap:6px}
+.lensModes button{font-size:18px;font-weight:650;height:48px;width:140px;border-radius:15px}
+.lensModes button[aria-pressed=true]{background:#ffda55;color:#080b11}
+.lensKeys{height:126px;justify-content:space-evenly}
+.lensKeys button{width:110px;height:124px;display:grid;grid-template-rows:96px 28px;place-items:center;border-radius:12px;font-size:16px;font-weight:600}
+.lensKeys span{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#353b48,#1b1f27);box-shadow:inset 0 0 0 1px #ffffff2b}
+.lensKeys button:first-child span{border-radius:12px;overflow:hidden}
+.lensKeys button img{width:54px;height:54px;object-fit:cover}
+#shoot span{width:90px;height:90px;background:linear-gradient(white,#edf1f8);box-shadow:inset 0 0 0 3px white,inset 0 0 0 7px #080b11}
+.lensKeys button:hover span{filter:brightness(1.12)}
+.lensKeys button:active span{transform:scale(.88)}
+@media(prefers-reduced-motion:no-preference){
+ .lensKeys span{transition:transform .11s ease-out}
+ .lensKeys button:hover:not(:active) span{transform:scale(1.04)}
+}
+.lens small,.roll small{height:42px;display:block;color:#d1d7e3;font-size:15px;line-height:38px}
+.roll header{display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 20px;font-size:17px}
+.roll #enlargeShot{display:block;margin:auto;width:376px;height:399px}
+.roll #enlargeShot img{width:100%;height:100%;vertical-align:middle;object-fit:contain}
+.roll #enlargeShot.expanded{width:100%;height:100%}
+.roll #enlargeShot.expanded img{max-height:none}
+.photoStrip{height:90px;gap:6px}
+.photoStrip button{width:54px;height:64px;overflow:hidden;border-radius:10px;padding:3px}
+.photoStrip [aria-pressed=true]{box-shadow:inset 0 0 0 2px #ffda55}
+.photoStrip img{width:100%;height:100%;object-fit:cover;border-radius:7px}
+.rollActions{gap:10px;height:65px}
+.rollActions a,.rollActions button{width:170px;display:grid;place-items:center;border-radius:16px;height:46px;font-size:16px;font-weight:600;background:#303644}
+.rollActions a{color:#080b11;background:#ffda55}
+#capture{padding:0;position:fixed;color:white;background:black;border:0;overflow:hidden;min-width:0;max-width:100vw;max-height:100svh}
 #capture::backdrop{background:black}
-#capture canvas{height:min(98svh,120vw);display:block}
-#capture strong{position:absolute;inset:0;display:grid;place-items:center;font-size:110px;text-shadow:0 6px 30px black}
+#capture canvas{width:min(100vw,94.33svh);display:block}
+#capture strong,#cancelShot{position:absolute;left:50%;transform:translateX(-50%);background:#060813db;color:#fff;display:grid;place-items:center}
+#capture strong{top:7%;font-size:clamp(34px,7vh,64px);min-width:1.65em;height:1.65em;border-radius:2em;box-shadow:inset 0 0 0 2px #ffda55}
+#capture strong:empty{display:none}
+#capture strong:not(:empty){padding:0 .41em}
+#cancelShot{bottom:7%;width:136px;height:46px;border-radius:20px;font-size:18px;font-weight:650}
 @media(max-width:1050px){
  #studio{padding:0 2vw;gap:12px}#mast{padding:0 2vw}#lab button{font-size:13px;padding:11px 5px}
 }

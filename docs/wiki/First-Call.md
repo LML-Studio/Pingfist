@@ -16,7 +16,7 @@
 
 ## Check the game safely
 
-Outside a battleground, type `/ipeel phone`, open **Call** and confirm the inactive field state. Switch to **Map**. No sample field should appear. Open **Settings** to inspect the templates. Editing text alone cannot request chat.
+Outside a battleground, type `/ipeel phone`, open **Call** and look for **No signal**. [See the idle screen](../media/heart/call.png). Switch to **Map**. No sample field should appear. Open **Settings** to inspect the templates. Editing text alone cannot request chat.
 
 During an eligible live Arathi match, verify the selected field, faction, phase, location and count. Use **one** route when the call is useful to consenting teammates. The last tap requests a send immediately. A local request cannot establish delivery. Ask one recipient to verify the line. Keep the incoming warning separate from a party invitation or a private whisper.
 

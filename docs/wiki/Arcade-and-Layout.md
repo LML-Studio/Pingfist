@@ -2,21 +2,21 @@
 
 ## Phone layout
 
+The default phone and dock scale is **0.714**, 15% smaller than the earlier 0.84. The first upgrade converts each 0.84 setting once. Other custom sizes stay independent. **Compact** is a separate interface.
+
+At login a visible phone can give two quick pulses outside combat. **Settings → Phone audio** controls the sound. Choose **Off** for silence. **Settings → Reduce motion** stops the shake separately. Both options together suit a very serious raid leader.
+
 Tap the padlock beside the region or type `/ipeel unlock`. Drag the status strip and resize with the mouse wheel. Awake and docked geometry are saved separately. Swipe sideways through groups of 12 add-on shortcuts. The dock stays on Home pages and hides in apps. Use `/ipeel lock` before calling. Tap the power key to dock or wake it. Hold power for three seconds to turn it off. The Heal and Dispel side keys remain available while docked when live calls are allowed. Use `/ipeel reset` for position recovery.
 
 The status strip shows the time. A red number on Messages counts unread texts. On the short phone look beside the clock. Open a card to read it. Its colored edge and unread dot disappear. The two most recent alerts stay above the match total until dismissed or replaced. [See the folded phone](../media/native/docked.png). A dismissed preview leaves the conversation intact. The heat bar fills at five personal K.O.s this life. Flames grow through ten. Death clears this streak while the match tally remains. [Personal timers](Battlegrounds.md) depend on observed pickup gains.
 
 ## Private messages
 
-On a fresh phone, read the private hello and pick a portrait or skip the romance. Change **Personality** independently in partner preferences. Turn off Match and queue tips separately. [See the conversation](../media/native/welcome.png).
-
-**Messages** lists dated field threads, Announcer, your fictional sender by name and recent direct chats. Team history keeps submitted text and iPeel alerts without sender labels. Use History to manage it. Direct chats end at logout or reload. Partner history keeps the latest 20 results and up to four separate guide cards for this character. Each conversation shows the newest 20 entries. The photo range changes at 1, 5 and 10 personal K.O.s, while the final text range begins at 11. Read the latest message, browse earlier ones and open a photo to see it enlarged. Changing the sender selection leaves old pictures tied to their original sender. Check the partner settings before opting out or clearing the history.
-
-**Match** and **Contacts** are separate. A fictional reaction cannot invite a player. See [real whispers and invitations](Controls.md#match-and-contacts).
+Read a [Sweetheart or Fan club thread](Messages.md) to see local fiction. Read [Match and Contacts](Controls.md#match-and-contacts) before sending a real whisper. A red count tells you something arrived. Always check the conversation before replying.
 
 ## Local tools
 
-Clock offers a timer, stopwatch and local daily alarms. Keep the game running for alerts. Camera can request a game screenshot outside combat if the required functions are available. Photos lists session confirmations and displays selected files from a [private import](https://github.com/LML-Studio/iPeel/blob/main/docs/BETA3.md#private-camera-roll). Open `_forever_/Screenshots` to view the files. The illustrated partner album is separate from your screenshots.
+Clock offers a timer, stopwatch and local daily alarms. Keep the game running for alerts. [Media and Camera](Media.md) covers War Talk, still frames, screenshots and the difference between a session confirmation and an imported photo.
 
 ## Compact fallback
 

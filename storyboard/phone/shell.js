@@ -52,24 +52,23 @@ function messageBadges(){
  badge.textContent=compact.lastChild.textContent=count?String(count):'';
  badge.parentNode.setAttribute('aria-label',label);
  compact.setAttribute('aria-label',label);
- for(const [id,kind] of [['openTeam','team'],['openCheers','cheer'],['openPartner','partner']]){
-  const row=el(id);
-  if(!row)continue;
-  const pending=unread.filter(n=>n.kind===kind).length;
+ for(const row of document.querySelectorAll('#inbox [data-kind]')){
+  const {kind,cell}=row.dataset;
+  const pending=unread.filter(n=>n.kind===kind&&(cell===undefined||n.entry.cell===Number(cell))).length;
   row.classList.toggle('unread',!!pending);
   row.dataset.unread=String(pending);
-  const name=id==='openPartner'?'Partner texts':row.querySelector('b').textContent;
+  const name=row.querySelector('b').textContent;
   row.setAttribute('aria-label',name+(pending?', '+pending+' unread':''));
  }
 }
 function cardText(n){
  const m=n.entry;
  if(n.kind==='team')return {name:m.from,text:m.text,icon:'messages'};
- if(n.kind==='cheer')return {name:m.from,text:m.line,icon:'bolt',tag:'Simulated · K.O. '+m.ko};
- if(!m.kind)return {name:m.name+' ♥',text:m.text,portrait:m,tag:'Simulated · Partner'};
+ if(n.kind==='cheer')return {name:m.from,text:m.line,portrait:m,tag:'K.O. '+m.ko};
+ if(!m.kind)return {name:m.name+' ♥',text:m.text,portrait:m,tag:m.deaths===0?'Flawless':'Sweetheart'};
  const p=pocket.read(m);
  const text=m.kind==='hello'?'Tap to choose my portrait':m.kind==='welcome'?'My first selfie for you!':m.kind==='match'?'About that Match app…':'Stats date?';
- return {name:p.name+' ♥',portrait:p,text,tag:m.kind==='hello'?'Welcome':'Simulated'};
+ return {name:p.name+' ♥',portrait:p,text,tag:m.kind==='hello'?'Welcome':'Sweetheart'};
 }
 function alertCard(n,first){
  const {kind,id,entry}=n;
@@ -136,7 +135,7 @@ function alertCard(n,first){
   if(mode==='dock')change('open');
   if(kind==='partner'){romance.open(entry);return}
   openApp('messages',null,false);
-  if(kind==='cheer')kudos.open();
+  if(kind==='cheer')kudos.open(entry);
   else{openTeam();el('returnTeam').focus({preventScroll:true})}
  };
  return node;
@@ -170,11 +169,11 @@ function updateHome(){
 }
 function setup(){
  el('home').innerHTML='<div id="alerts" aria-label="Recent messages" role="region" aria-live="polite"></div><button id="heat" data-app="stats"></button><div id="picks" title="Estimates from your last personal pickups"></div><nav id="apps" aria-label="Applications">'+
- ['stats','reputation','match','contacts','photos','clock','music','settings'].map(tile).join('')+'</nav>';
+ ['stats','reputation','match','contacts','photos','clock','media','settings'].map(tile).join('')+'</nav>';
  el('dock').innerHTML=['call','messages','map','camera'].map(tile).join('');
  el('dock').querySelector('[data-app=messages]').insertAdjacentHTML('beforeend','<b id="messageBadge" class="messageCount" hidden></b>');
  el('dockUnread').innerHTML=symbol('messages',20)+'<b class="messageCount"></b>';
- el('bars').innerHTML='<svg width="79" height="16" viewBox="0 0 79 16" fill="currentColor" aria-hidden="true"><path d="M1 14V10h3v4zm5 0V8h3v6zm5 0V5h3v9zm5 0V2h3v12z"/><path d="M25 6Q34-2 43 6L41 8Q34 2 27 8ZM28 9Q34 4 40 9L38 11Q34 8 30 11ZM31 12Q34 9 37 12L34 15Z"/><rect x="50" y="2" width="24" height="12" rx="3" fill="none" stroke="currentColor"/><rect x="52" y="4" width="18" height="8" rx="1"/><path d="M76 6v4q4-2 0-4"/></svg>';
+ el('bars').innerHTML='<svg width="79" height="16" viewBox="0 0 79 16" fill="currentColor" aria-hidden="true"><path class="cellBars" d="M1 14V10h3v4zm5 0V8h3v6zm5 0V5h3v9zm5 0V2h3v12z"/><path d="M25 6Q34-2 43 6L41 8Q34 2 27 8ZM28 9Q34 4 40 9L38 11Q34 8 30 11ZM31 12Q34 9 37 12L34 15Z"/><rect x="50" y="2" width="24" height="12" rx="3" fill="none" stroke="currentColor"/><rect x="52" y="4" width="18" height="8" rx="1"/><path d="M76 6v4q4-2 0-4"/></svg>';
  el('back').innerHTML=symbol('back');
  el('heal').innerHTML=symbol('heal',16);el('dispel').innerHTML=symbol('dispel',16);el('power').innerHTML=symbol('power',15);
  el('heal').onclick=()=>send('heal');el('dispel').onclick=()=>send('dispel');
@@ -246,8 +245,21 @@ function change(next){
 function syncPower(){
  if(el('sleep'))el('sleep').innerHTML=symbol(mode==='open'?'moon':'power',20)+(mode==='open'?'Dock phone':'Wake phone');
 }
+function syncSignal(){
+ const signal=hasSignal(),bars=el('bars');
+ bars.classList.toggle('noSignal',!signal);
+ bars.setAttribute('role','img');
+ bars.setAttribute('aria-label',signal?'Battleground signal':'No signal');
+ el('heal').disabled=el('dispel').disabled=!signal;
+ el('noSignal').checked=!signal;
+ el('noSignal').disabled=ended;
+ el('callHint').hidden=!signal;
+ el('signalHint').hidden=signal;
+ el('signalHint').textContent=ended?'Choose New game to restore service.':'Turn off Preview no signal to make calls again.';
+}
 function syncMatch(){
- for(const id of ['ally','kill','boost','death','regen','berserk','flag','heal','dispel','endMatch']){
+ syncSignal();
+ for(const id of ['ally','kill','boost','death','regen','berserk','flag','endMatch']){
   if(el(id))el(id).disabled=ended;
  }
  if(ended)el('endMatch').innerHTML=symbol('done',19)+'Final · '+total+' K.O.';
@@ -260,11 +272,12 @@ function paintStudioMark(){
 function panel(){
  el('context').innerHTML='<div class="eyebrow">'+symbol('signal',18)+' Tel&#39;Abim Mobile</div><h1>'+brands[nameIndex][0]+'</h1><p class="lead">'+deviceTitle(nameIndex)+'</p>'+
  choice('field','Battlefield',maps,null,map)+duo(choice('team','Faction',['Alliance','Horde'],['A','H'],team==='H'?1:0),choice('group','Party size',['1 / 5','2 / 5','3 / 5','4 / 5','5 / 5'],[1,2,3,4,5],group-1))+
- (map===2?'<label class="held"><input id="flag" type="checkbox" '+(hasFlag?'checked':'')+'> Our team has the flag</label>':'');
+ (map===2?'<label class="held"><input id="flag" type="checkbox" '+(hasFlag?'checked':'')+'> Our team has the flag</label>':'')+
+ '<label class="signalPreview">Preview no signal<input id="noSignal" type="checkbox" role="switch"></label>';
  el('guide').innerHTML=heading('01','Try both routes')+
  '<button data-demo="call">'+symbol('call')+'<span><b>Call</b>Choose an action first</span>'+symbol('next',18)+'</button>'+
- '<button data-demo="map">'+symbol('map')+'<span><b>Map</b>Start with a location</span>'+symbol('next',18)+'</button><p>'+
- ['Report the enemy carrier at North tunnel. Protect sends immediately.','Try INC, Blacksmith, then 3. The last tap sends the call.','Try Midfield with and without the flag.','Try INC at Icewing Bunker. Use the list to find all 21 locations.'][map]+'</p>';
+ '<button data-demo="map">'+symbol('map')+'<span><b>Map</b>Start with a location</span>'+symbol('next',18)+'</button><p id="callHint">'+
+ ['Report the enemy carrier at North tunnel. Protect sends immediately.','Try INC, Blacksmith, then 3. The last tap sends the call.','Try Midfield with and without the flag.','Try INC at Icewing Bunker. Use the list to find all 21 locations.'][map]+'</p><p id="signalHint" role="status" hidden></p>';
  if(nameIndex===peelIndex){
   el('guide').insertAdjacentHTML('beforeend','<div class="deviceTours"><button id="runIntro">Power on</button><button id="flipPhone">View back</button><button id="unlockPhone">Peel to unlock</button></div>');
   el('runIntro').onclick=e=>startup(e.currentTarget);
@@ -285,6 +298,16 @@ function panel(){
  const refresh=()=>{if(mode==='open')openApp('',null,false);updateHome();panel()};
  el('sampleApps').onchange=e=>{sampleApps=+e.target.value;refreshPages()};
  el('field').onchange=e=>{map=+e.target.value;reset();refresh()};
+ el('noSignal').onchange=e=>{
+  noSignal=e.target.checked;
+  syncSignal();
+  // Drop a pending location or count on either transition. Do not post a result.
+  if(mode==='open'&&(!app||app==='call'||app==='map')){
+   const narrow=matchMedia('(max-width:700px)').matches;
+   openApp('call',null,narrow);
+   if(narrow)el('stage').scrollIntoView({block:'center',behavior:'instant'});
+  }
+ };
  el('team').onchange=e=>{team=e.target.value;reset();refresh()};
  if(el('flag'))el('flag').onchange=e=>{hasFlag=e.target.checked;refresh()};
  el('group').onchange=e=>{group=+e.target.value;refresh()};
@@ -302,7 +325,8 @@ function panel(){
  el('endMatch').onclick=()=>{
   if(ended)return;
   ended=true;deadlines={};kudos.hide();
-  romance.finish(total,maps[map]);
+  if(app==='call')openApp('call',null,false);
+  romance.finish(total,maps[map],deaths);
   syncMatch();updateHome();
  };
  const progress=n=>{
@@ -312,7 +336,7 @@ function panel(){
  };
  el('kill').onclick=()=>progress(1);
  el('boost').onclick=()=>progress(([3,5,10].find(x=>x>streak)??(streak+1))-streak);
- el('death').onclick=()=>{if(ended)return;streak=0;heat()};
+ el('death').onclick=()=>{if(ended)return;if(deaths!==undefined)deaths++;streak=0;heat()};
  for(const k of ['regen','berserk'])el(k).onclick=()=>{if(ended)return;deadlines[k]=Date.now()+(k==='regen'?30000:120000);clockTick()};
 }
 function route(){

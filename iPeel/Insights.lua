@@ -167,8 +167,8 @@ local messages={
     empty="Finish a full match for session pace",
     pending="Waiting for rank progress",
     missing="Missing rank gains for this mix",
-    flat="No rank points gained at this pace",
-    max="Maximum rank reached",
+    flat="0 RP at this pace. The bar's on strike.",
+    max="Max rank. You outrank the ladder.",
     unknown="Waiting for Forever rank data",
 }
 local function projection(s)
@@ -256,7 +256,7 @@ local function results(d,rank)
     text(18,477,340,25,(sPlan.matches and "Session   " or "")..projection(sPlan),15,F.fg,"LEFT")
     F:Button(4,395,368,114,"",function() page,compare="Rank",false reset() end,false)
     local a=source=="Session" and "This session since login or reset" or
-        source=="iPeel" and "All results logged by this character" or
+        source=="iPeel" and "This character's log. Nice try, alts." or
         "Forever counters  ·  "..(native and native.coverage or 0).."/4 complete fields"
     tip(517,a,rows and #rows>0 and ("Last "..min(8,#rows).." · Tap W/L for details. Draws count as losses.")
         or "Draws count as losses. N/A means unavailable.")
@@ -357,7 +357,7 @@ local function trends(d)
     if #rows==0 then
         F:Icon("stats",156,244,64)
         text(6,325,364,35,"No matches in this view",20)
-        tip(374,"Trends need individual results logged by iPeel.",
+        tip(374,"iPeel needs match logs. Boasts don't count.",
             "Forever provides totals only.")
         F:Button(24,453,328,45,"View Forever totals",function()
             source,page="Forever","Results"

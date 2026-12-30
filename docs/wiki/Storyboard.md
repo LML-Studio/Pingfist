@@ -2,6 +2,8 @@
 
 [Explore the new pocket studio](https://github.com/LML-Studio/iPeel/blob/main/docs/BETA3.md). Try a portrait, queue hint and three Match illustrations. Open PvP Stats or a field in Factions for an interactive tablet with sample data.
 
+For the Forever candidate, follow [Media and Camera](Media.md), [local conversations](Messages.md) and [Match](Controls.md#match-and-contacts). The published storyboard may still show an earlier revision. The sample rosters, scores and pictures below are for practice.
+
 ## First impressions
 
 [First text](../media/native/home.png) · [After reading](../media/native/read.png) · [Docked](../media/native/docked.png) · [Ten this life](../media/native/heat.png) · [Wired tablet](../media/native/tablet-overview.png)
@@ -18,7 +20,7 @@ Unlock with the padlock beside the region. Try separate sizes when open and dock
 
 [![Call preview in the interactive build plan](../media/phone/tour-build.jpg)](https://lml-studio.github.io/iPeel/phone/#build)
 
-In [Build plan](https://lml-studio.github.io/iPeel/phone/#build), choose a feature to compare the browser behavior with remaining Forever checks. Start with **Calls & maps**. The [migration guide](https://github.com/LML-Studio/iPeel/blob/main/docs/IPEEL-MIGRATION.md) records the trial design. See the [native first call](First-Call.md) for the live beta and optional compact practice.
+In [Build plan](https://lml-studio.github.io/iPeel/phone/#build), choose a feature to compare the browser behavior with remaining Forever checks. Start with **Calls & maps**. The [migration guide](https://github.com/LML-Studio/iPeel/blob/main/docs/IPEEL-MIGRATION.md) records the trial design. See the [native first call](First-Call.md) for the Forever candidate and optional compact practice.
 
 [Open the phone](https://lml-studio.github.io/iPeel/phone/) · [Try a name](https://lml-studio.github.io/iPeel/phone/#names) · [Read the design review](https://github.com/LML-Studio/iPeel/blob/main/docs/PHONE.md)
 
@@ -44,6 +46,8 @@ Choose **Map → Explore** for an illustrated view from a landmark. Follow a nei
 - Try a theme in Settings. Take a practice selfie from bundled art. Photos last until reload. Wuber is simulated. Music is a placeholder.
 
 ## Partner texts
+
+These examples describe the earlier browser albums. The [Forever photo rules](Messages.md) also cover Fan club milestones and confirmed flawless results.
 
 Tap **New game**, add five K.O.s, try **Death** and choose **End match**. The simulated partner reacts to five, even when the streak reads zero. Compare zero with 1 to 4, 5 to 10 and 11 or more. Read the private history in **Messages → your fictional sender**. The thread opens at the newest match. Scroll up for earlier results. The last 20 texts survive reloading in the same browser when storage is available. The next text replaces the oldest. **Clear history** asks for confirmation.
 

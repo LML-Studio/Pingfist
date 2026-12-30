@@ -46,6 +46,18 @@ module.exports=function(dist,web,include){
   album[path.parse(name).name]=web?'../art/partners/'+name:'data:image/webp;base64,'+bytes.toString('base64');
  }
  if(Object.keys(album).length!==192)throw Error('Expected 16 albums of 12 photos each');
+ // Bonus scenes use the same portrait identities, outside the public 12-photo preview.
+ const dates=path.join(__dirname,'art','dates'),bonus=path.join(dist,'art','dates');
+ const people=Object.keys(album).filter(key=>key.endsWith('-00')).map(key=>key.slice(0,-3));
+ if(people.length!==16||fs.readdirSync(dates).length!==160)throw Error('Expected 16 sets of 10 bonus photos');
+ if(web)fs.mkdirSync(bonus,{recursive:true});
+ for(const person of people)for(let scene=12;scene<=21;scene++){
+  const key=person+'-'+scene,name=key+'.webp';
+  const bytes=fs.readFileSync(path.join(dates,name));
+  if(bytes.toString('ascii',8,12)!=='WEBP')throw Error('Invalid bonus photo '+name);
+  if(web)fs.writeFileSync(path.join(bonus,name),bytes);
+  album[key]=web?'../art/dates/'+name:'data:image/webp;base64,'+bytes.toString('base64');
+ }
  const profiles=[];
  const artDir=path.join(dist,'art','match');
  if(web)fs.mkdirSync(artDir,{recursive:true});
@@ -56,8 +68,8 @@ module.exports=function(dist,web,include){
   if(web)fs.writeFileSync(path.join(artDir,name),bytes);
   profiles.push(web?'../art/match/'+name:'data:image/webp;base64,'+bytes.toString('base64'));
  }
- const css=['screen','dial','atlas','social','launchers','identity','partner-art','feedback','timepiece','cheers','romance','album','device','migration','review','standing','tablet','pocket'].map(name=>file(name+'.css')).join('\n');
- const js='const peelPaths='+JSON.stringify(peelPaths)+';\nconst matchArt='+JSON.stringify(profiles)+';\nconst partnerAssets='+JSON.stringify(album)+';\n'+['icons','wall','dial','scenic','atlas','social','proposals','world','identity','cheers','album','romance','model','launchers','desktop','feedback','timepiece','apps','migration','review','standing','tablet','pocket','shell'].map(name=>name==='pocket'?file('pocket.js').replace('/* voice bank */{}',()=>JSON.stringify(partnerVoices()).replaceAll('<','\\u003c')):file(name+'.js')).join('\n;\n');
+ const css=['screen','dial','atlas','social','launchers','identity','partner-art','feedback','timepiece','cheers','romance','album','device','migration','review','standing','tablet','wartalk','pocket'].map(name=>file(name+'.css')).join('\n');
+ const js='const peelPaths='+JSON.stringify(peelPaths)+';\nconst matchArt='+JSON.stringify(profiles)+';\nconst partnerAssets='+JSON.stringify(album)+';\n'+['icons','wall','dial','scenic','atlas','social','proposals','world','identity','cheers','album','romance','model','launchers','desktop','feedback','timepiece','wartalk-art','wartalk','apps','migration','review','standing','tablet','pocket','shell'].map(name=>name==='pocket'?file('pocket.js').replace('/* voice bank */{}',()=>JSON.stringify(partnerVoices()).replaceAll('<','\\u003c')):file(name+'.js')).join('\n;\n');
  const html=file('index.html').replace('/* style */',()=>art(css)).replace('/* run */',()=>js);
  fs.writeFileSync(path.join(dir,'index.html'),html);
 };

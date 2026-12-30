@@ -195,7 +195,7 @@ async function exercise(browser,root){
   await click('[data-report="3"]');await click('[data-maprow="0"]');
   assert.equal(await find('[data-field="1"]').getAttribute('aria-pressed'),'true');
   await click('#done');
-  await app('music');assert.match(await read('#banner'),/placeholder/);
+  await app('media');await click('#page [data-app=music]');assert.match(await read('#page'),/tuning the lute/);await click('#done');
   assert.equal(await find('audio,video').count(),0);
   await app('camera');await click('#shoot');await page.keyboard.press('Escape');
   await click('#change');await click('#shoot');

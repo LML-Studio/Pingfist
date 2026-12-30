@@ -7,7 +7,7 @@
 | Phone missing or compact panel shown | Try `/ipeel phone`. Check **Esc → Options → AddOns → iPeel** for recovery and launcher visibility. |
 | Placement or scale makes controls unreachable | Use `/ipeel reset`. The detailed PvP report has its own lock. |
 | Command already owned | Try `/ipeelui`, native Options or **Toggle iPeel** in Key Bindings. |
-| No battleground available | Phone calls require a live, supported field. Use the [private exercise](First-Call.md) to rehearse. |
+| Call says **No signal** | Check that you are inside a supported field with a known, active phase. Outside it, the crossed bars are normal. Use the [private exercise](First-Call.md) to rehearse. |
 | Call blocked | Verify HUD, layout lock, current phase, faction, available charges, action eligibility and group. No automatic retry. |
 | Teammate missed an alert | Verify ordinary chat and the optional relay separately. Check Team alerts and the instance roster. Some clients restrict logged messages. |
 | Carrier report asks again | Recheck possession. A drop or return blocks the report. [Field notes](Battlegrounds.md) |
@@ -17,7 +17,11 @@
 | Match deck empty | Both players must opt in this login, be online in a compatible realm and share a supported roster or direct offer. Try **All classes** and allow one profile refresh. |
 | Invite unavailable | Check the current party, leader, combat state, capacity, local holds and contact presence. Saved matches need fresh mutual interest. [Social guide](Controls.md#match-and-contacts) |
 | Shortcut missing or blocked | Check that its owner is loaded. Use the original control when the phone cannot offer a supported action. |
-| Photo missing | Open **Photos > Import help**. Reload cannot import a file. Check the game's Screenshots folder. Photos lists confirmations separately. Use the [offline import](https://github.com/LML-Studio/iPeel/blob/main/docs/BETA3.md#private-camera-roll) to add actual thumbnails. |
+| Phone shakes or seems smaller | Set **Reduce motion** and adjust **Phone audio** separately. [Unlock and resize](Arcade-and-Layout.md#phone-layout) the phone and dock independently. |
+| War Talk looks frozen | Tap to resume or check **Reduce motion**. It deliberately shows still frames. [Browse clips](Media.md#war-talk). |
+| Partner won't reply | Open the current **Sweetheart** thread with partner texts enabled and finish the portrait choice. Fan club threads are read-only. [Message guide](Messages.md). |
+| Missing special photo | Check the final personal total, confirmed deaths and partner setting. Ten K.O.s qualify for a fan photo with cheers on. A flawless finish requires 11 or more. |
+| Photo missing | Open **Photos > Import help**. Reload cannot import a file. Check the game's Screenshots folder. Photos lists confirmations separately. Use the [offline import](https://github.com/LML-Studio/iPeel/blob/main/docs/INSTALL.md#private-camera-roll) to add actual thumbnails. |
 | Queue report or final score seems wrong | Compare the [report](Queue.md) with native statistics and the final scoreboard. Include missing readings in the test result. |
 
 ## One launcher

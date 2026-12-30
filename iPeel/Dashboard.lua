@@ -372,7 +372,9 @@ local function comparison(p)
         draw(s.w and s or {n=0})
         value(wins,number(s.w)) value(losses,number(s.l)) value(games,number(s.n))
         local line=phrase("%s KO    %s deaths    %s K/D",number(s.k),number(s.d),ratio(s))
-        if not native and s.n==0 then line="No results recorded yet" end
+        if not native and s.n==0 then
+            line=P.locale=="enUS" and "No results yet. Ink budget intact." or "No results recorded yet"
+        end
         if native and not s.w then line="Incomplete counters" end
         value(foot,line)
         for code,b in pairs(p.rows) do
@@ -916,7 +918,8 @@ local function reputation(p)
     local complete=group(f,0,160,657,271)
     glyph(complete,2,281,21,95,95,gold)
     label(complete,"EXALTED!",20,120,620,70,53,gold)
-    label(complete,"Goal reached. No matches left.",20,191,620,32,20,paper)
+    label(complete,P.locale=="enUS" and "Goal reached. Now tell them about your alt."
+        or "Goal reached. No matches left.",20,191,620,32,20,paper)
     local outcomes={}
     for i,title in ipairs({"WINS ONLY","OBSERVED PACE","LOSSES ONLY"}) do
         local box=group(forecast,19+(i-1)*209,2,204,121)

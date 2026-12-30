@@ -36,6 +36,10 @@ async function run(browser,build){
  await page.selectOption('#group','3');
  await open('match');
  assert.equal(await card.count(),0,'Discovery requires opt-in');
+ const voucher=screen.locator('.soVoucher');
+ assert.match(await voucher.innerText(),/Potion of Commitment/);
+ assert.equal(await voucher.locator('a,button,[tabindex]').count(),0,'Classifieds cannot intercept an action');
+ assert.equal(await control('manage').count(),0);
  await tap('profile');
  const bio='Flags & <b>support</b>';
  await screen.locator('[name=bio]').tap();
@@ -45,6 +49,8 @@ async function run(browser,build){
  assert.equal((await current()).visible,false,'Saving a profile cannot enable discovery');
  await tap('discover');
  await tap('enable');
+ assert.equal(await control('manage').count(),1);
+ assert.match(await voucher.innerText(),/Blink & Sons/);
  assert.match(await card.innerText(),/Level 60 .*Shadow Priest/);
  const plate=card.locator('.soPlate');
  await plate.getByRole('button',{name:'Next illustration'}).tap();
@@ -63,7 +69,11 @@ async function run(browser,build){
  assert.equal((await current()).likes.length,0);
  await card.locator('.soDetails').tap();
  assert.equal(await screen.locator('.soTriplet img').count(),3);
+ await tap('photo2');
+ assert.equal(await plate.getAttribute('data-n'),'2');
+ await card.locator('.soDetails').tap();
  await page.locator('#back').click();
+ assert.equal(await plate.getAttribute('data-n'),'2');
  assert.equal(await card.getAttribute('data-player'),'p0');
  assert.equal((await current()).likes.length,0);
  await swipe(.32,true);
@@ -177,7 +187,7 @@ async function run(browser,build){
   await control('pass').press('Enter');
  }
  assert.equal(portraits.size,10);
- assert.match(await screen.locator('.soEnd').textContent(),/their add-on receives your Like/);
+ assert.match(await screen.locator('.soEnd').textContent(),/No priests here/);
  assert.equal(await card.count(),0);
  await tap('review');
  assert.equal(await card.count(),1);

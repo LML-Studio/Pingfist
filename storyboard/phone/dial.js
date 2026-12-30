@@ -2,12 +2,32 @@
 
 // Both routes share the same eligibility rules and final dispatch.
 // A map pin fixes the location. Opening Call fixes the action first.
-function dialView({map,names,short,owners,team,hasFlag,spot,send,close}) {
+function dialView({map,names,short,owners,team,hasFlag,spot,send,close,signal,over}) {
  const screen=document.createElement('section');
  screen.className='dialApp';
  screen.setAttribute('aria-label','Team calls');
  const field=['Warsong Gulch','Arathi Basin','Darkspear Islands','Alterac Valley'][map];
  screen.field=field;
+ const hangUp=`<button class="dcHang" data-cancel><span>${symbol('call',34)}</span>Cancel</button>`;
+ if(!signal){
+  screen.field='Team calls';
+  screen.classList.add('dcLine','dcOffline');
+  screen.innerHTML=`<div class="dcRadio" aria-hidden="true">
+   <svg width="104" height="104" viewBox="0 0 104 104" fill="currentColor">
+    <rect x="10" y="68" width="13" height="21" rx="5"/><rect x="33" y="50" width="13" height="39" rx="5"/>
+    <rect x="56" y="32" width="13" height="57" rx="5"/><rect x="79" y="14" width="13" height="75" rx="5"/>
+    <path d="M10 10 94 94" stroke="#6a5299" stroke-width="17" stroke-linecap="round"/>
+    <path d="M10 10 94 94" stroke="#ff9ba8" stroke-width="9" stroke-linecap="round"/>
+   </svg>
+  </div>
+  <div class="dcIntro" role="status"><h2>No signal</h2>
+   <div>${over?'Match over. Choose New game to call again.':'Join a battleground to make team calls.'}</div></div>
+  <p>Our towers refuse to leave the field.</p>
+  <ul>${maps.map(name=>`<li>${name}</li>`).join('')}</ul>${hangUp}`;
+  screen.querySelector('[data-cancel]').onclick=()=>close(false);
+  screen.goBack=()=>close(true);
+  return screen;
+ }
  const ownerName={A:'Alliance',H:'Horde',N:'Neutral',C:'Contested'};
  const source=Number.isInteger(spot)?spot:null;
  const limit=map===3?40:15;
@@ -67,15 +87,23 @@ function dialView({map,names,short,owners,team,hasFlag,spot,send,close}) {
   const contextual=source!==null;
   const keys=actions.filter(k=>contextual?eligible(k,source):direct(k)||places(k).length);
   const tip=contextual?`${map===2&&source===4?'':marker(source)}${control(source)} · Available calls`:
-   map===0?'Support your carrier or report the enemy.':map===2?(hasFlag?'Your team holds the flag.':'Your team does not hold the flag.'):'Choose an order, then a location.';
+   map===0?'Protect sends now. Locate their carrier.':
+   map===2?(hasFlag?'We have the flag. Hold or Cap sends now.':'No allied carrier. Take mid sends on tap.'):'Choose an order, then a location.';
   const rows=keys.map(key=>{
    const now=direct(key)||(contextual&&key!=='INC');
    const title=labels[key][0],sub=labels[key][contextual?2:1];
    const tip=sub+' · '+(now?'Tap to call':key==='INC'&&contextual?'Pick a count':'Choose a location');
-   return `<button class="dcAction" data-action="${key}" aria-label="${title}. ${sub}. ${now?'Send now':key==='INC'&&contextual?'Pick a count':'Choose a location'}" title="${tip}">
+   return `<button class="dcAction" data-action="${key}"${now?' data-direct':''} aria-label="${title}. ${sub}. ${now?'Send now':key==='INC'&&contextual?'Pick a count':'Choose a location'}" title="${tip}">
     <span class="dcIcon">${icon(key,40)}</span><b>${title}</b></button>`;
   });
-  return top(contextual?here():'Team calls',tip)+`<div class="dcCards dcN${rows.length}">${rows.join('')}</div>`;
+  const pads=`<div class="dcCards dcN${rows.length}">${rows.join('')}</div>`;
+  if(contextual)return top(here(),tip)+pads;
+  // Fixed fictional operators from the existing portrait sheet, independent of partner preferences.
+  const operator=romance.profiles[[4,7,9,2][map]];
+  return `<div class="dcOperator" role="img" aria-label="Tel'Abim operator ${operator.name}">
+    ${romance.portrait(operator)}<span>${symbol('call',23)}</span>
+   </div><div class="dcIntro" aria-live="polite"><h2>Team calls</h2><div>${tip}</div></div>
+   ${pads}${hangUp}`;
  }
  function choices() {
   const count=action==='INC';
@@ -101,6 +129,7 @@ function dialView({map,names,short,owners,team,hasFlag,spot,send,close}) {
   return top(here(),'Incoming · Tap the enemy count to send.')+`<div class="dcKeys ${limit===40?'dcRaid':''}">${keys.join('')}</div>`;
  }
  function render(focus) {
+  screen.classList.toggle('dcLine',source===null&&action===null);
   screen.innerHTML=phase()==='actions'?menu():phase()==='locations'?choices():numbers();
   if(focus)screen.querySelector(focus)?.focus({preventScroll:true});
  }

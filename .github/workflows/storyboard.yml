@@ -21,6 +21,12 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y lua5.1
       - run: lua5.1 tests/alpha/run.lua
       - run: lua5.1 tests/phone.lua
+      - run: lua5.1 tests/wake.lua
+      - run: lua5.1 tests/heart.lua
+      - run: lua5.1 tests/heart-rewards.lua
+      - run: lua5.1 tests/wartalk.lua
+      - run: lua5.1 tests/camera.lua
+      - run: lua5.1 tests/comedy.lua
       - run: lua5.1 tests/dial.lua
       - run: lua5.1 tests/social.lua
       - run: lua5.1 tests/insights.lua
@@ -56,6 +62,7 @@ jobs:
       - run: npm run build && npm run check && npm test
       - run: node storyboard/build.cjs --web && node tests/storyboard.cjs --web
       - run: node tests/phone-routes.cjs
+      - run: node tests/dialweb.cjs
       - run: node tests/phone-social.cjs
       - run: node tests/direction.cjs
       - run: node tests/identities.cjs
@@ -70,6 +77,9 @@ jobs:
       - run: node tests/tablet.cjs
       - run: node tests/glance.cjs
       - run: node tests/pocket.cjs
+      - run: node tests/camera.cjs
+      - run: node tests/heart-copy.cjs
+      - run: node tests/wartalk.cjs
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:

@@ -235,9 +235,11 @@ local function arc(x,y,r,percent,c)
 end
 local function hint(s)
     if not s.remaining then return "Standing unavailable from Forever" end
-    if s.remaining==0 then return "Exalted! No more games needed." end
-    if s.n==0 then return "Finish a BG with readable reputation." end
-    if s.sum==0 then return "No positive gain measured yet." end
+    if s.remaining==0 then return "Exalted! They wave first now." end
+    if s.n==0 then
+        return s.played>0 and "No matching rep readings in this sample." or "Finish a BG with readable reputation."
+    end
+    if s.sum==0 then return "0 rep measured. Tough crowd." end
     return s.n.." of "..s.played.." BGs measured   ·   "..average(s.gain).." rep / BG"
 end
 local function progress(s)
@@ -292,7 +294,7 @@ local function progress(s)
     end
     middle(5,585,366,24,hint(s),15,F.dim)
     if s.remaining and s.remaining>0 then
-        middle(5,610,366,21,"Tap a standing to see the full journey.",14,F.dim)
+        middle(5,610,366,21,"Tap a standing to size up the grind.",14,F.dim)
     end
 end
 
@@ -340,7 +342,7 @@ local function forecast(s)
     local message=hint(s)
     if active and not plan.gain then
         if scenario==1 then message="Need a win with readable gains."
-        elseif scenario==3 then message="Need a loss with readable gains." end
+        elseif scenario==3 then message="Need a loss with rep data. Don't volunteer." end
     elseif active and plan.gain==0 then message="This pace earns no reputation."
     elseif active and plan.timed>0 then
         message=plan.timed.." timed   ·   "..duration(ceil(plan.seconds/plan.timed)).." per BG, queue excluded"
@@ -354,7 +356,7 @@ local function history(s)
     if n==0 then
         F:Icon("reputation",150,297,76)
         middle(12,393,352,34,"No games logged here yet",21)
-        middle(6,436,364,28,"Your last 20 results will appear here.",16,F.dim)
+        middle(6,436,364,28,"Your last 20 BGs. Even the ugly ones.",16,F.dim)
         return
     end
     older=min(older,floor((n-1)/8)*8)

@@ -31,7 +31,7 @@ const toc = read('iPeel/iPeel.toc');
 const modules = toc.split(/\r?\n/).filter(x => x && !x.startsWith('#'));
 const loadOrder = read('docs/wiki/Architecture.md').split('## Load order')[1].split('## Browser architecture')[0];
 assert.deepEqual(Array.from(loadOrder.matchAll(/\/iPeel\/(\w+\.lua)\)/g), m => m[1]), modules, 'Wiki module order differs from TOC');
-assert.deepEqual(modules, ['Language.lua', 'Locales.lua', 'ReportLocales.lua', 'Core.lua', 'Calls.lua', 'Messages.lua', 'Ledger.lua', 'Signals.lua', 'Readings.lua', 'Effects.lua', 'Field.lua', 'Board.lua', 'Dashboard.lua', 'Panels.lua', 'Integration.lua', 'Alerts.lua', 'Phone.lua', 'Texts.lua', 'Courtship.lua', 'Home.lua', 'Factions.lua', 'Insights.lua', 'Inbox.lua', 'Dial.lua', 'Atlas.lua', 'Social.lua', 'Contacts.lua', 'Clock.lua', 'LocalPhotos.lua', 'Camera.lua', 'Launchers.lua', 'Device.lua', 'FieldCheck.lua', 'Main.lua']);
+assert.deepEqual(modules, ['Language.lua', 'Locales.lua', 'ReportLocales.lua', 'Core.lua', 'Calls.lua', 'Messages.lua', 'Ledger.lua', 'Signals.lua', 'Readings.lua', 'Effects.lua', 'Field.lua', 'Board.lua', 'Dashboard.lua', 'Panels.lua', 'Integration.lua', 'Alerts.lua', 'Phone.lua', 'Texts.lua', 'Courtship.lua', 'Heart.lua', 'Home.lua', 'WarTalk.lua', 'Factions.lua', 'Insights.lua', 'Inbox.lua', 'Dial.lua', 'Atlas.lua', 'Social.lua', 'Contacts.lua', 'Clock.lua', 'LocalPhotos.lua', 'Camera.lua', 'Launchers.lua', 'Device.lua', 'FieldCheck.lua', 'Main.lua']);
 assert.equal(read('iPeel/LocalPhotos.lua').trim().split(/\r?\n/).at(-1), 'P.LocalPhotos={}', 'Do not include private photos');
 assert(!Array.from(names).some(name=>name.startsWith('iPeel/Media/Local/')), 'Private textures stay out of source');
 const runtime = new Set(['iPeel/iPeel.toc', 'iPeel/Bindings.xml', ...modules.map(f => 'iPeel/'+f)]);
@@ -70,7 +70,7 @@ for (const id of ['Frame','Pane','Tab','Selected','Flash','Gauge','Ring','Glyphs
 for (const id of ['INDEX','NEXT','PREV','FOCUS','USE','BACK','REPORT']) {
   assert(read('iPeel/Bindings.xml').includes('Pingfist_FieldKey("'+id+'")'), id);
 }
-for (const id of ['TapA','TapB','TapC','Focus','Call','Shield','Mend','Cleanse','Blocked','KO','Double','Surge']) {
+for (const id of ['TapA','TapB','TapC','Focus','Call','Shield','Mend','Cleanse','Blocked','KO','Double','Surge','Buzz']) {
   for (const suffix of ['','Soft']) {
     const file = id==='KO' && !suffix ? 'tools/assets/Knockout.ogg' : 'iPeel/Media/'+id+suffix+'.ogg';
     const bytes = fs.readFileSync(path.join(root,file));
@@ -78,9 +78,9 @@ for (const id of ['TapA','TapB','TapC','Focus','Call','Shield','Mend','Cleanse',
   }
 }
 const tests = new Set(['run','hud','calls','signals','regressions','surfaces','field','wow','ledger','dashboard','rank','character','edge','locales','messages','field7','arcade7','speech8','heat8','rally9','hud10','alerts10','tactics7','readings7','recovery'].map(f => 'tests/alpha/'+f+'.lua'));
-for(const part of ['dial','phone','utilities','social','inbox','insights','tablet','factions','letters','unread','glance'])tests.add('tests/'+part+'.lua');
+for(const part of ['dial','phone','utilities','social','inbox','insights','tablet','factions','letters','unread','glance','camera','heart','heart-rewards','comedy','wartalk','wake'])tests.add('tests/'+part+'.lua');
 const albums=Array.from(names).filter(name=>/^iPeel\/Media\/Album\/[a-z]+(?:-\d\d)?\.blp$/.test(name));
-assert.equal(albums.length,193);
+assert.equal(albums.length,353);
 const matchArt=Array.from(names).filter(n=>/^iPeel\/Media\/Match\/(?:0\d|1\d|2[0-4])\.blp$/.test(n));
 assert.equal(matchArt.length,25);
 albums.push(...matchArt);

@@ -16,8 +16,8 @@ end
 function F:Register(name,render) self.apps[name]=render end
 function F:Init(fn) table.insert(self.initializers,fn) end
 function F:Tick(fn) table.insert(self.ticks,fn) end
-local audio={tap="touch",send="sentmsg",recv="incmsg",camera="camerashutter",alarm="incmsg"}
-local fallback={tap="TapA",send="Mend",recv="Focus",camera="TapC",alarm="Surge"}
+local audio={buzz="Buzz",tap="touch",send="sentmsg",recv="incmsg",camera="camerashutter",alarm="incmsg"}
+local fallback={buzz="TapB",tap="TapA",send="Mend",recv="Focus",camera="TapC",alarm="Surge"}
 function F:Sound(key)
     if not self.db or not P.db.sound or self.db.audio==0 or not audio[key] or not PlaySoundFile then return end
     local suffix=self.db.audio==1 and "Soft.ogg" or ".ogg"
@@ -38,16 +38,21 @@ local function label(f,text,size,color,align)
     f:SetText(text or "")
 end
 local function acquire(kind)
+    local parent=F.messageParent or F.body
     local p=F.pool[kind]
     if not p then p={used=0}; F.pool[kind]=p end
     p.used=p.used+1
     local obj=p[p.used]
     if not obj then
-        if kind=="Text" then obj=F.body:CreateFontString(nil,"OVERLAY","GameFontNormal")
-        elseif kind=="Image" or kind=="Box" then obj=F.body:CreateTexture(nil,kind=="Box" and "BACKGROUND" or "ARTWORK")
-        else obj=CreateFrame(kind,nil,F.body) end
+        if kind=="Text" then obj=parent:CreateFontString(nil,"OVERLAY","GameFontNormal")
+        elseif kind=="Image" or kind=="Box" then obj=parent:CreateTexture(nil,kind=="Box" and "BACKGROUND" or "ARTWORK")
+        else obj=CreateFrame(kind,nil,parent) end
         p[p.used]=obj
+    elseif obj:GetParent()~=parent then
+        obj:SetParent(parent)
     end
+    if kind=="Button" then obj.messageReveal,obj.messagePhoto=nil,nil end
+    obj.messageY,obj.messageH,obj.messageHidden=nil,nil,nil
     obj:SetAlpha(1)
     obj:Show()
     return obj
@@ -152,6 +157,7 @@ local function setupButton(b,x,y,w,h,text,fn,bg,fg,size)
     return b
 end
 function F:Button(...) return setupButton(acquire("Button"),...) end
+function F:MessageClip(x,y,w,h) return at(acquire("Frame"),x,y,w,h) end
 function F:Swipe(b,fn) b.swipe=fn return b end
 function F:Input(x,y,w,h,text,max,fn,hint)
     local e=at(acquire("EditBox"),x,y,w,h)
@@ -193,6 +199,7 @@ function F:Blur()
     if self.focusRing then self.focusRing:Hide() end
 end
 local function clear()
+    F.messageParent,F.messageScroll=nil,nil
     F.generation=F.generation+1
     F:Blur()
     F.writing=nil
@@ -284,7 +291,7 @@ function F:RemoveNotes(test,suspend)
     for i=#self.notes,1,-1 do
         if removed[self.notes[i]] then table.remove(self.notes,i) end
     end
-    self:UpdateHome(true)
+    if not self.collectNotes then self:UpdateHome(true) end
 end
 function F:DismissNote(note)
     self:RemoveNotes(function(n) return n==note end)
@@ -301,6 +308,7 @@ function F:Notify(kind,title,text,app,quiet,row,restore)
     if n.guide then n.guide.unread=n.unread end
     cards[#cards+1]=n
     if n.unread then self.notes[#self.notes+1]=n end
+    if self.collectNotes then return n end
     self:UpdateHome(true)
     if restore or self.mode=="off" then return n end
     if self.Signal then self:Signal(n) end
@@ -345,6 +353,8 @@ local function draw()
     F.root:EnableMouseWheel(not P.db.locked)
     F.dragger:EnableMouseWheel(not P.db.locked)
     F.status:SetTextColor(rgb(F.fg))
+    F.statusTime:SetTextColor(1,1,1) -- Permanent black camera island in every case.
+    if F.RefreshSignal then F:RefreshSignal() end
     F.back=nil
     F.bar.title:SetTextColor(rgb(F.fg))
     at(F.body,47,home and 60 or 100,376,home and 751 or 640)
@@ -353,7 +363,16 @@ local function draw()
 end
 function F:Refresh()
     if not self.active or self.mode=="off" or self.cover:IsShown() then return end
+    if P.db.reduce and self.fade then
+        self.fade=nil
+        self.body:SetAlpha(1)
+    end
     draw()
+end
+-- The mixer and advanced settings can overlay a running app. Repaint only
+-- screens whose controls change with motion, leaving other editors alone.
+function F:RefreshMotion()
+    if self.app=="wartalk" or self.app=="settings" then self:Refresh() end
 end
 function F:Open(name)
     if not self.active or not self.apps[name] then return end
@@ -391,6 +410,7 @@ function F:Dock()
     self:Refresh()
 end
 function F:Off()
+    self:EndBuzz()
     if self.app=="camera" then self:CancelCamera() end
     self.db.off=true
     self.mode="off"
@@ -402,14 +422,15 @@ function F:Off()
     if self.hold then self.hold:Hide() end
 end
 function F:Interrupt()
+    self:EndBuzz()
     self:Blur()
     self.gesture=(self.gesture or 0)+1
     self.powerStart=nil
 end
 function F:ResetLayout()
     local t=self.db
-    t.x,t.y,t.scale=.3,0,.84
-    t.dockX,t.dockY,t.dockScale=.3,0,.84
+    t.x,t.y,t.scale=.3,0,.714
+    t.dockX,t.dockY,t.dockScale=.3,0,.714
     self:Place()
 end
 function F:Place()
@@ -431,10 +452,11 @@ function F:Place()
     local x=math.max(-dx,math.min(dx,(dock and t.dockX or t.x)*w/scale))
     if dock then
         local bottom=math.max(0,math.min(h/scale-height,t.dockY*h/scale))
-        r:SetPoint("BOTTOM",UIParent,"BOTTOM",x,bottom)
+        self.rest={"BOTTOM",x,bottom}
     else
-        r:SetPoint("CENTER",UIParent,"CENTER",x,math.max(-dy,math.min(dy,t.y*h/scale)))
+        self.rest={"CENTER",x,math.max(-dy,math.min(dy,t.y*h/scale))}
     end
+    r:SetPoint(self.rest[1],UIParent,self.rest[1],self.rest[2],self.rest[3])
 end
 function F:Resize(delta)
     if self.dragging or delta==0 then return end
@@ -459,6 +481,17 @@ function F:Key(key)
     if key=="INDEX" then self:Open("map") return end
     if key=="REPORT" then self:Open("stats") return end
     if self.mode=="dock" then self:Home() return end
+    if key=="FOCUS" then
+        local inputs=self.pool.EditBox
+        for i=1,inputs and inputs.used or 0 do
+            local e=inputs[i]
+            if e:IsVisible() and (not e.IsEnabled or e:IsEnabled()) then
+                self:Blur()
+                e:SetFocus()
+                return
+            end
+        end
+    end
     local p=self.pool.Button
     if not p or p.used==0 then return end
     if self.selectedAt and GetTime()-self.selectedAt>=8 then self:Blur() end
@@ -477,8 +510,10 @@ function F:Key(key)
     for i=1,p.used do
         self.current=((self.current or (d==1 and 0 or 1))+d-1)%p.used+1
         local b=p[self.current]
-        if b:IsVisible() and b:IsEnabled() and b.fn then
+        local canReveal=b.messageReveal and not b.messageHidden and b:GetParent():IsVisible()
+        if (b:IsVisible() or canReveal) and b:IsEnabled() and b.fn then
             self.selectedAt=GetTime()
+            if b.messageReveal then b.messageReveal() end
             self.focusRing:ClearAllPoints()
             self.focusRing:SetPoint("BOTTOMLEFT",b,"BOTTOMLEFT",2,0)
             self.focusRing:SetSize(b:GetWidth()-4,3)
@@ -510,6 +545,8 @@ local function initControls(r)
     F.toast:SetFrameLevel(r:GetFrameLevel()+28)
     F.status=P.label(r,"",78,23,97,28,14,"ffffff")
     F.statusTime=P.label(r,date("%H:%M"),184,22,78,30,18,"ffffff")
+    F.radio=P.art(r,"Phone\\Radio",323,23,26,26,"OVERLAY")
+    F.radio:Hide()
     F.compactBadge=P.art(r,"Phone\\Dot",295,24,25,25,"OVERLAY")
     F.compactBadge:SetVertexColor(rgb("ed163d"))
     F.compactNumber=P.label(r,"",295,23,25,26,15,"ffffff")
@@ -599,6 +636,12 @@ local function initControls(r)
     F.grip.mark=P.art(F.grip,"Phone\\Row",10,10,128,5)
 end
 local function bootTick(f,dt)
+    if P.db.reduce then
+        f:SetScript("OnUpdate",nil)
+        f.track:Hide()
+        f.mark:SetAlpha(1)
+        return
+    end
     local v=math.min(1,(GetTime()-f.since)/2.18)
     f.track:SetWidth(math.max(2,168*v*v*(3-2*v)))
     f.mark:SetAlpha(math.min(1,v*1.25+.16))
@@ -664,7 +707,7 @@ end
 local function animate(r)
     local now=GetTime()
     if F.fade then
-        local p=math.min(1,(now-F.fade)/.19)
+        local p=P.db.reduce and 1 or math.min(1,(now-F.fade)/.19)
         F.body:SetAlpha(.48+.52*(1-(1-p)^3))
         if F.slide then
             at(F.body,47+F.slide*18*(1-p)^3,F:IsDesktop() and 60 or 100)
@@ -680,6 +723,47 @@ local function animate(r)
     if not (F.arrival or F.fade or F.powerStart or F.toast:IsShown() or F.flame and not P.db.reduce and F.mode=="awake" and not F.cover:IsShown()) then r:SetScript("OnUpdate",nil) end
 end
 function F:Animate() self.root:SetScript("OnUpdate",animate) end
+-- A two-pulse wake cue on the shell only. Stop before any user placement.
+function F:EndBuzz()
+    if not self.buzzAt then return end
+    self.buzzAt=nil
+    self.ripple:SetScript("OnUpdate",nil)
+    self.ripple:Hide()
+    local a=self.rest
+    self.root:ClearAllPoints()
+    self.root:SetPoint(a[1],UIParent,a[1],a[2],a[3])
+end
+local function pulse(r)
+    local t=GetTime()-F.buzzAt
+    if t>=.48 or P.db.reduce or InCombatLockdown() then F:EndBuzz() return end
+    local beat=t<.24 and t or t-.24
+    local gain=math.sin(math.pi*math.min(1,beat/.19))
+    local a=F.rest
+    F.root:ClearAllPoints()
+    F.root:SetPoint(a[1],UIParent,a[1],a[2]+2.6*gain*math.sin(112*t),a[3])
+    for i=1,4 do
+        local p=(beat/.24+(i>2 and .5 or 0))%1
+        local x=(i%2==1 and 19-19*p or 436+19*p)
+        local h=52+80*p
+        at(r[i],x,F.root:GetHeight()*.44-h/2,15,h)
+        r[i]:SetAlpha(.76*math.sin(math.pi*p))
+    end
+end
+function F:WakeBuzz()
+    if self.woke or not self.rest or InCombatLockdown() or not self.root:IsVisible() then return end
+    self.woke=true
+    self:Sound("buzz")
+    if P.db.reduce then return end
+    local r=CreateFrame("Frame",nil,self.root)
+    r:SetAllPoints(self.root)
+    for i=1,4 do
+        r[i]=P.art(r,"Phone\\Dot",0,0,1,1,"OVERLAY")
+        r[i]:SetVertexColor(.53,.91,1)
+        r[i]:SetAlpha(0)
+    end
+    self.ripple,self.buzzAt=r,GetTime()
+    r:SetScript("OnUpdate",pulse)
+end
 function F:Start()
     local db=P.db
     if type(db.phone)~="table" then db.phone={} end
@@ -688,7 +772,13 @@ function F:Start()
     if type(t.version)=="number" and t.version>1 then return end
     t.version=1
     t.x,t.y=P.clamp(t.x,-.5,.5,.3),P.clamp(t.y,-.5,.5,0)
-    t.scale=P.clamp(t.scale,.55,1.1,.84)
+    -- Compact only the original factory sizes once. Keep independent custom sizes.
+    if not t.pocketSize then
+        if t.scale==.84 then t.scale=.714 end
+        if t.dockScale==.84 then t.dockScale=.714 end
+        t.pocketSize=1
+    end
+    t.scale=P.clamp(t.scale,.55,1.1,.714)
     if t.theme~="Lagoon" and t.theme~="Dusk" and t.theme~="Light" then t.theme="Lake" end
     t.dockX,t.dockY=P.clamp(t.dockX,-.5,.5,t.x),P.clamp(t.dockY,0,1,0)
     t.dockScale=P.clamp(t.dockScale,.55,1.1,t.scale)
@@ -716,5 +806,6 @@ function F:Start()
         if t.docked then self:Dock()
         elseif db.reduce or InCombatLockdown() or t.startup==false then self:Home()
         else self:Boot() end
+        self:WakeBuzz()
     end
 end

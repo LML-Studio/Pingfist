@@ -1,5 +1,15 @@
 # iPeel changelog
 
+## 1.0.0-rc.1 · Love in a low-signal area
+
+**Forever test candidate.** [Tour and kit changes](docs/RC1.md) · [Upgrade and keep your photos](docs/INSTALL.md) · [In-game checks still needed](docs/PLAYTEST.md)
+
+- Start with a smaller phone and dock, a brief login buzz and a no-signal screen between battlegrounds. Sound and motion have separate switches.
+- Text a fictional partner. Pick from 72 prompts or write your own. Two personalities answer in words and pictures. The 16 illustrated albums gain 160 square photos.
+- Revisit named Fan club threads. Every five personal K.O.s in a match earn a picture with cheers on. Finish above ten with verified zero deaths for a private partner bonus.
+- Find teammates through redesigned Match profiles. Browse three local illustrations, check the party count and invite separately. Our parody sponsors accept neither gold nor responsibility.
+- Open Media for 20 animated War Talk shorts. Music is still a placeholder. Frame a photo or selfie with the new camera and bring selected screenshots into Photos between sessions.
+
 ## 0.9.0-beta.4 · First impressions
 
 - Find iPeel by its new [banana crescent](design/ipeel/README.md) on the launcher, in the AddOns list, at startup and on the back of the phone.

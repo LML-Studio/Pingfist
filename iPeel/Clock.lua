@@ -221,7 +221,7 @@ local function timer()
     display=F:Text(84,104,208,80,duration(remaining(now)),56,F.fg,"CENTER")
     local note="Minutes and seconds"
     if deadline and date and time then note="Ends at "..date("%H:%M:%S",time()+ceil(remaining(now)))
-    elseif cfg.left then note="Ready to resume" end
+    elseif not deadline and cfg.left then note="Even time needs mana." end
     F:Text(91,190,194,26,note,15,F.dim,"CENTER")
     local function begin()
         if deadline then return end
@@ -265,8 +265,8 @@ local function timer()
         local entry=F:Input(203,355,153,40,duration(cfg.period),5,custom,"MM:SS")
         primary(18,416,340,"Start",function() custom(entry:GetText()) end)
     end
-    F:Text(14,493,348,24,"Your timer continues with iPeel off.",15,F.dim,"CENTER")
-    F:Text(14,518,348,24,"Alerts require WoW to be running.",15,F.dim,"CENTER")
+    F:Text(14,493,348,24,"Running timers keep going with iPeel off.",15,F.dim,"CENTER")
+    F:Text(14,518,348,24,"Alerts only while logged in on this character.",15,F.dim,"CENTER")
 end
 local function stopwatch()
     local has=elapsed>0 or #laps>0
@@ -297,7 +297,11 @@ local function stopwatch()
     F:Text(26,248,70,24,"Lap",16,F.dim)
     F:Text(82,248,117,24,"Split",16,F.dim,"RIGHT")
     F:Text(220,248,126,24,"Total",16,F.dim,"RIGHT")
-    if #laps==0 then F:Text(20,341,336,32,"Tap Lap to record a split.",19,F.dim,"CENTER") end
+    if #laps==0 then
+        local prompt=started and "Tap Lap to record a split." or has and "Resume to record a lap."
+            or "Tap Start to time a corpse run."
+        F:Text(20,341,336,32,prompt,19,F.dim,"CENTER")
+    end
     for row=1,6 do
         local i=#laps-(lapPage-1)*6-row+1
         if i<1 then break end
@@ -334,7 +338,7 @@ local function alarms()
     local entry=F:Input(18,169,156,44,"",5,add,"HH:MM")
     F:Button(184,169,174,44,"Add alarm",function() add(entry:GetText()) end,F.accent,INK,18)
     F:Text(21,223,335,27,"Daily alarms",17,F.dim)
-    if #cfg.alarms==0 then F:Text(24,333,328,30,"No alarms set",19,F.dim,"CENTER") end
+    if #cfg.alarms==0 then F:Text(24,333,328,30,"No alarms. Let the peons sleep.",19,F.dim,"CENTER") end
     local pages=max(1,ceil(#cfg.alarms/5))
     alarmPage=min(alarmPage,pages)
     for row=1,5 do

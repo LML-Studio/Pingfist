@@ -17,6 +17,9 @@
 | `/ipeel call` or `/ipeel map` | Open a live [tactical route](Battlegrounds.md) in phone mode |
 | `/ipeel messages` | Open the phone inbox. In compact mode this opens the template editor. |
 | `/ipeel match` or `/ipeel contacts` | Browse the corresponding phone app |
+| `/ipeel partner` | Choose a portrait and [reply to a fictional partner](Messages.md) |
+| `/ipeel media` or `/ipeel wartalk` | Open Media or go straight to [War Talk](Media.md) |
+| `/ipeel camera` or `/ipeel photos` | Open [Camera or Photos](Media.md#camera). Opening Camera takes no shot. |
 | `/ipeel stats` | Open [PvP Stats](Queue.md) |
 | `/ipeel fieldcheck` | Arm, stop or read one optional local match check in phone mode |
 | `/ipeel coverage` | Inspect personal K.O. counters privately |
@@ -43,15 +46,19 @@ Team alerts use the optional `Pingfist1` logged add-on relay. Both players need 
 
 ## Match and Contacts
 
+**Looking for a fictional date?** [Open your Sweetheart thread](Messages.md). Match and Contacts reach real people.
+
 Open Contacts even while Match is hidden. Each readable roster can load separately. Discovery and live actions still need enough information to verify the intended character and destination. See the capability label in Field check if something is missing.
 
-**Discovery begins hidden each login.** Edit **My profile** and save your short PvP note. **Turn on Match** shares your character name, class, level, race and appearance when readable, field preference, group status and note through logged add-on messages with your guild and current group, including battleground allies. Others listening to the prefix can read these profiles. Avoid private information. Profiles refresh every 40 seconds while enabled and can remain visible remotely for 95 seconds.
+**Discovery begins hidden each login.** Edit **My profile** and save your short PvP note for this session. The limit is 84 characters or 137 UTF-8 bytes, whichever comes first. Accented letters can use more than one byte. **Turn on Match** shares your character name, class, level, race and appearance when readable, field preference, group status and note through logged add-on messages with your guild and current group, including battleground allies. Others listening to the prefix can read these profiles. Avoid private information. Profiles refresh every 40 seconds while enabled and can remain visible remotely for 95 seconds. Docking can leave discovery on. Tap **Sharing · Manage** or **My profile**, then **Hide my profile** to stop.
 
 - Browse the same realm and faction, even in a full party. Select **Priests** to narrow the deck. Swipe left to pass, right to like, or use the buttons. Review skipped cards after reaching the end.
-- Swipe the picture or tap its sides to browse three local illustrations. Tap the bio to read more, or swipe it left to pass and right to like. An older or long profile can show three class scenes. Browse [the illustrated album](../media/native/match-album.png).
+- Swipe the picture or tap its sides to browse three local illustrations. Tap the bio to read more, or swipe it left to pass and right to like. Tap a thumbnail in the expanded album to return to that picture. An older or long profile can show three class scenes. [See an offline profile](../media/heart/album.png). The illustrated sponsor tickets are local jokes. They have no links or purchase buttons.
 - Your like goes directly to the other add-on. Only mutual interest opens a Match conversation. The four phrases and the **Send** button request real WoW whispers. Sending a message never invites a player.
 - Choose **Save name** to keep a mutual contact on this character. Up to 40 entries store only the character name, region and realm ID. Re-establish mutual interest after login. **Forget match** asks for a second tap and removes the saved entry. **Hide my profile** clears session matches and likes. Saved names remain available in Contacts.
-- **Battle.net**, **WoW**, **Guild** and **Match** have separate lists. The Battle.net view uses available Forever characters. **Share profile** offers your card directly to a known contact. In beta 3 an incoming offer leaves it to the other player to Like or Share. Older versions can reply automatically. Stars, drafts and open conversations reset on reload.
+- **Battle.net**, **WoW**, **Guild** and **Match** have separate lists. The Battle.net view uses available Forever characters. **Share profile** offers your card directly to a known contact. An incoming offer leaves it to the other player to Like or Share. Older versions can reply automatically. Stars, drafts and open conversations reset on reload.
+- Direct cards expire after 95 seconds. When the chat shows less than 45 seconds left, tap **Share profile** to request a refresh. The other player must answer with **Share profile**. A fresh roster check still applies.
+- Check the group count and held seats before you invite. The count reflects your party, and a hold represents a request awaiting a response. Two likes alone do not fill a seat.
 - **Invite** checks the current source, presence, realm, group authority and free seats. In combat, instance groups, raids or uncertain states, check the native party UI. iPeel holds a place locally for up to 35 seconds after a request. **Release hold** frees the local place only. It cannot revoke a Blizzard invitation or remove a member.
 
 ## Customize tactical text

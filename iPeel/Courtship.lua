@@ -1,4 +1,4 @@
--- All messages here are private fiction. Only local variant IDs enter the save.
+-- Local companion and fan-club messages. Only variant IDs enter the save.
 -- Each voice has a separate twenty-line deck for each of the four score bands.
 -- Existing beta 2 postcards retain their original wording in Texts.lua.
 local _,P=...
@@ -232,7 +232,7 @@ local voices={
     },
 }
 C.voices=voices
--- The announcer still credits a simulated teammate, never a real whisper.
+-- Fan-club reactions stay separate from the whisper transport.
 voices[2].cheers={
     "That finish? Gorgeous.", "Saving this for the scrapbook!", "Oh, you made that sparkle!",
     "I just squealed!", "I’m stealing that move.", "You made it look like dancing.",

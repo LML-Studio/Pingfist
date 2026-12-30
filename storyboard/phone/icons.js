@@ -1,6 +1,8 @@
 'use strict';
 function symbol(name,size=24){
  const icons={
+  wartalk:'<path fill="currentColor" stroke="none" d="M2 6L6 18H10L12 12L14 18H18L22 6H18L16 13L14 5H10L8 13L6 6Z"/>',
+  media:'<rect width="10" height="10" x="1" y="1" rx="2" fill="#171228" stroke="none"/><rect width="10" height="10" x="13" y="1" rx="2" fill="#f33d58" stroke="none"/><path stroke-width="1.2" d="M3 4L4.8 8 6 5 7.4 8 9 4 M17 8V4l3 -1v4 M17 8h-1M20 7h-1"/>',
   call:'<path d="M6 3c-2-1-4 1-4 4 1 7 9 15 16 15 3 0 5-3 3-5l-4-3q-1-1-2 0l-2 2q-4-2-6-6l2-2q1-1 0-2Z" fill="currentColor" stroke="none"/>',
   messages:'<path d="M21 11c0 4.6-4 8.4-9.1 8.4q-1.5 0-3-.4L4 21l1-4.1C.8 13 2 4 11.8 3 17 3 21 6.3 21 11Z" fill="currentColor" stroke="none"/>',
   map:'<path d="M0 0h24v24H0Z" fill="#6dd481" stroke="none"/><path d="M0 8 24 23V24H0Z" fill="#67bafa" stroke="none"/><path d="M-2 6 26 22M2 23 24 3" stroke="white" stroke-width="3.6"/><path d="M6 -1 14 24" stroke="#ffc641" stroke-width="2.6"/><path d="M14 17q-8-8-4-12a5.6 5.6 0 0 1 8 8Z" fill="#fc4160" stroke-width=".8" stroke="white"/><circle cx="14" cy="8.8" r="1.4" fill="white" stroke="white"/>',
@@ -34,7 +36,7 @@ function symbol(name,size=24){
  };
  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[name]+'</svg>';
 }
-const appLabels={contacts:'Contacts',match:'Match',stats:'PvP Stats',reputation:'Factions',photos:'Photos',settings:'Settings',music:'Music',clock:'Clock',map:'Map',call:'Call',camera:'Camera',messages:'Messages'};
+const appLabels={contacts:'Contacts',match:'Match',stats:'PvP Stats',reputation:'Factions',photos:'Photos',settings:'Settings',media:'Media',wartalk:'War Talk',music:'Music',clock:'Clock',map:'Map',call:'Call',camera:'Camera',messages:'Messages'};
 function tile(key){
  return '<button type="button" class="application" data-app="'+key+'"><i class="icon icon-'+key+'">'+symbol(key,key==='map'?59:key==='clock'?54:42)+'</i><span>'+appLabels[key]+'</span></button>';
 }

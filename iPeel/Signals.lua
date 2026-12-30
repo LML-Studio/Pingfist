@@ -264,6 +264,10 @@ local function reconcileKills()
     local side=factionIndex() or finalTeam
     local row=playerRow(read(UnitGUID,"player"))
     if side==nil or get(row,"faction")~=side then return false end
+    if not C_PvP.CanDisplayDeaths or read(C_PvP.CanDisplayDeaths)==true then
+        local deaths=get(row,"deaths")
+        if count(deaths) and deaths>0 then kills.died=true end
+    end
     local n=get(row,"killingBlows")
     if not count(n) or kills.card and n<=kills.card then return false end
     local seed=not kills.fromStart and not kills.card
@@ -381,6 +385,25 @@ local function outcomeIndex(value)
     if value==0 or value==1 or value==2 then return value end
 end
 
+-- The final score may overtake the delayed combat feedback or be amended
+-- after the field meter has already reset. Settle only previously unseen
+-- credits from this match. Never revive a combat effect on the results page.
+local function settleMail(sample)
+    local saved=result.saved
+    if count(sample.d) and sample.d>0 then kills.died=true end
+    if not (P.Phone and P.Phone.active and saved and count(saved.k)) then return end
+    if kills.died or result.verifiedKills~=saved.k then result.verifiedKills=nil end
+    if sample.k==saved.k and sample.d==0 and not kills.died then result.verifiedKills=saved.k end
+    if count(sample.k) and sample.k==saved.k and saved.k>kills.announced then
+        if kills.fromStart or kills.card~=nil then
+            P.Phone:Credit(saved.k-kills.announced,true,saved.k)
+        end
+        kills.announced=saved.k
+    end
+    P.Phone:FinalScore(saved,result.verifiedKills==saved.k,result.mailStarted)
+    result.mailStarted=true
+end
+
 -- One outcome, possibly several reads. Never substitute time spent in queue,
 -- time since login, an assist, or a faction's total standing for match data.
 local function recordResult()
@@ -429,7 +452,7 @@ local function recordResult()
         local old=result.saved.result
         local changed=ledger:Amend(result.saved,row,true)
         if changed and P.Phone and P.Phone.TraceResult then P.Phone:TraceResult(result.saved) end
-        if changed and P.Phone and P.Phone.active then P.Phone:FinalScore(result.saved) end
+        if changed or row.k~=nil and row.d~=nil then settleMail(row) end
         if changed and old~=outcome and not result.careerOnly then
             local keys={[0]="losses","wins","draws"}
             session[keys[old]]=math.max(0,session[keys[old]]-1)
@@ -440,7 +463,7 @@ local function recordResult()
     result.saved=ledger:Add(row,result.careerOnly)
     if not result.saved then return false end
     if P.Phone and P.Phone.TraceResult then P.Phone:TraceResult(result.saved) end
-    if P.Phone and P.Phone.active then P.Phone:FinalScore(result.saved) end
+    settleMail(row)
     if not result.careerOnly then
         local key = outcome==2 and "draws" or outcome==1 and "wins" or "losses"
         session[key] = session[key]+1
@@ -928,6 +951,7 @@ local function dispatch(_, event, first, second)
         return
     elseif event == "PLAYER_DEAD" then
         if P:MatchPhase()==3 and not dead then
+            kills.died=true
             if P.Phone and P.Phone.active then
                 P.Phone.life=0
                 if kills.due then kills.cold=true end

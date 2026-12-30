@@ -92,7 +92,7 @@ function buildReview(context,guide,lab){
   }
  ];
  context.innerHTML='<div class="eyebrow">iPeel · Tel&#39;Abim Mobile</div><h1>Build plan</h1>'+
-  '<p>iPeel 0.9.0-beta.4 opens the phone by default in Forever. Try each feature with samples here. In-game checks remain open.</p>';
+  '<p>iPeel 1.0.0-rc.1 opens the phone by default in Forever. Try each feature with samples here. In-game checks remain open.</p>';
  guide.innerHTML='<label class="buildPicker">Choose a feature<select id="buildSelect"></select></label>'+
   '<div class="buildList" role="group" aria-label="Choose a feature"></div>';
  const list=guide.querySelector('.buildList'),select=guide.querySelector('#buildSelect');

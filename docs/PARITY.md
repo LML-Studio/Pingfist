@@ -1,9 +1,12 @@
 # iPeel delivery map
 
-Use the [beta scope and limits](roadmap.md) and [field checklist](PLAYTEST.md) with the [interactive storyboard](https://lml-studio.github.io/iPeel/phone/#build). The following links identify the implementation and its executable offline checks. Native review stays open in [#53](https://github.com/LML-Studio/iPeel/issues/53).
+Use the [candidate scope and limits](roadmap.md) and [field checklist](PLAYTEST.md) with the [interactive storyboard](https://lml-studio.github.io/iPeel/phone/#build). The following links identify the implementation and its executable offline checks. Native review stays open in [#53](https://github.com/LML-Studio/iPeel/issues/53).
 
 | Feature | Source | Exercise |
 | --- | --- | --- |
+| [Phone, dock and idle signal](RC1.md) | [Phone](../iPeel/Phone.lua), [Dial](../iPeel/Dial.lua) | [Startup](../tests/phone.lua), [routes](../tests/dial.lua) |
+| [Local chat and rewards](wiki/Messages.md) | [Dialogue](../iPeel/Heart.lua), [Inbox](../iPeel/Inbox.lua) | [Conversations](../tests/heart.lua), [score evidence](../tests/heart-rewards.lua) |
+| [Media and Camera](wiki/Media.md) | [War Talk](../iPeel/WarTalk.lua), [Camera](../iPeel/Camera.lua) | [Loops](../tests/wartalk.lua), [capture](../tests/camera.lua), [imports](../tests/photos.py) |
 | [First impressions](BETA4.md), count, previews and heat | [Home](../iPeel/Home.lua), [Phone](../iPeel/Phone.lua), [Inbox](../iPeel/Inbox.lua) | [State](../tests/unread.lua) · [Native](../tests/glance.lua) · [Browser](../tests/glance.cjs) |
 | [Town review](BETA2.md), field snapshots and private reader | [Check](../iPeel/FieldCheck.lua), [reader](../tools/read-field-check.py) | [Field lifecycle](../tests/phone.lua), [inert save tests](../tests/read-field-check.py) |
 | Tablet drill-downs and history | [Dashboard](../iPeel/Dashboard.lua) | [Native](../tests/tablet.lua) · [Browser](../tests/tablet.cjs) |

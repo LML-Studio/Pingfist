@@ -1,4 +1,4 @@
-// Private, fictional K.O. messages. No roster, whispers, Match storage or chat transport.
+// Supporters are local characters with their own portraits, never a team or contact roster.
 const kudos=(()=>{
  const phrases=[
   "That finish was clean!",
@@ -62,17 +62,20 @@ const kudos=(()=>{
   "Textbook finish. Seriously.",
   "I nearly dropped my keyboard!"
  ];
- const samples=["Kael","Vesper","Moss","Briar","Eira","Flint","Sable","Tavi","Kestrel","Pip","Nori","Nim","Copper","Rhys","Venn","Alda","Wisp","Ori","Echo","Astrid","Axel","Rue","Cinder","Lumen","Juno","Lyra","Mako","Rook","Quill","Kira","Oak","Rin","Elio","Skye","Tess","Talon","Nyx","Eden","Mica"];
- let deck;
- let pool=[],history=[],names=[],lines=[],pending=[],timer,lastFrom,lastLine;
- function draw(bag,source,previous){
+ const fans=['Pip Finch','Nell Vale','Tarn Brass','Winnie Flint','Fenn Oak','Lua Bloom','Bolt Mox','Penny Zip',
+  'Rok Iron','Rika Ash','Mort Gray','Vee Cinder','Horn Reed','Mika Dawn','Zim Echo','Nala Moon'];
+ const chats=new Map();
+ let deck,excluded,previous,lastLine,timer,pending=[],latest;
+ let names=[],lines=[];
+ const rewards=[];
+ function draw(bag,source,last){
   if(!bag.length){
    bag.push(...source);
    for(let i=bag.length-1;i>0;i--){
     const j=Math.floor(Math.random()*(i+1));
     [bag[i],bag[j]]=[bag[j],bag[i]];
    }
-   if(bag.length>1&&bag.at(-1)===previous)[bag[0],bag[bag.length-1]]=[bag.at(-1),bag[0]];
+   if(bag.length>1&&bag.at(-1)===last)[bag[0],bag[bag.length-1]]=[bag.at(-1),bag[0]];
   }
   return bag.pop();
  }
@@ -80,64 +83,66 @@ const kudos=(()=>{
   clearTimeout(timer);timer=null;pending=[];
   if(el('koText'))el('koText').hidden=true;
  }
- function start(field){
+ function start(){
   hide();
-  // Team size includes the player. The roster can contain duplicate entries.
-  const size=[10,15,15,40][field];
-  const roster=['You',...samples.slice(0,size-1)];
-  pool=[...new Set(roster.filter(x=>x!=='You'))];
-  names=[];lines=[];history=[];lastFrom=lastLine=null;
+  names=[];lines=[];previous=lastLine=null;
  }
  function display(){
   const card=el('koText');
   if(!pending.length||!card||mode==='off'){hide();return}
   const m=pending.shift();
   card.hidden=false;
-  card.innerHTML='<i>'+symbol('messages',24)+'</i><span><strong>'+esc(m.from)+'<small>Simulated · K.O. '+m.ko+'</small></strong><span>'+esc(m.line)+'</span></span>';
+  card.innerHTML=romance.portrait(m)+'<span><strong>'+esc(m.from)+'<small>K.O. '+m.ko+'</small></strong><span>'+esc(m.line)+'</span></span>';
+  card.onclick=()=>{if(mode==='open')open(m)};
   card.classList.toggle('isOverlay',!!app||isLibrary());
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)card.animate([{opacity:0,transform:'translateY(-9px)'},{opacity:1,transform:'none'}],{duration:170});
+  if(!reducedMotion())card.animate([{opacity:0,transform:'translateY(-9px)'},{opacity:1,transform:'none'}],{duration:170});
   phoneSounds.notify();
   timer=setTimeout(display,pending.length?1250:3200);
  }
  function gain(ko,quiet=false){
-  lastFrom=draw(names,pool,lastFrom)||'Team';
+  if(!romance.prefs.cheers||!Number.isSafeInteger(ko)||ko<1)return;
+  const partner=romance.sender().cell;
+  if(excluded!==partner){names=[];excluded=partner}
+  const cell=draw(names,romance.profiles.map(p=>p.cell).filter(id=>id!==partner),previous);
+  previous=cell;
   const choice=pocket.cheers(phrases);
   if(deck!==choice){lines=[];deck=choice}
   lastLine=draw(lines,deck,lastLine);
-  const m={from:lastFrom,line:lastLine,time:Date.now(),ko};
-  history.push(m);
-  if(history.length>20){
-   const expired=history.shift();
+  const m={...romance.profiles[cell],from:fans[cell],line:lastLine,time:Date.now(),ko};
+  if(ko%5===0){
+   m.photo=draw(rewards,[12,13,14,15,16],lastReward);
+   lastReward=m.photo;
+   m.line=ko+' K.O.s! '+romance.reward(m.photo);
+  }
+  const rows=chats.get(cell)||[];
+  chats.delete(cell);
+  chats.set(cell,rows);
+  rows.push(m);
+  latest=m;
+  if(rows.length>20){
+   const expired=rows.shift();
    notices=notices.filter(n=>n.entry!==expired);
   }
-  addNotice('cheer',m,!!el('koThread'));
-  if(el('koThread'))paint();
-  if(el('openCheers'))thread();
+  const here=storyChat.viewing('cheer',cell);
+  addNotice('cheer',m,here&&storyChat.atBottom(el('koThread')));
+  if(here)storyChat.paint('cheer',rows);
+  if(el('inbox'))thread();
   if(mode==='off'||quiet)return;
-  // On Home the card itself is the delivery. Never cover it with a second banner.
-  if((!app&&!isLibrary())||el('koThread')){phoneSounds.notify();return}
+  if((!app&&!isLibrary())||here){phoneSounds.notify();return}
   pending.push(m);
   if(!timer)display();
   else if(pending.length===1){clearTimeout(timer);timer=setTimeout(display,680)}
  }
- function paint(){
-  const feed=el('koThread');
-  const keep=feed.scrollTop>10,top=feed.scrollTop,height=feed.scrollHeight;
-  feed.innerHTML=history.length?history.slice().reverse().map(m=>'<article><strong>'+esc(m.from)+'</strong><time>K.O. '+m.ko+' · '+clock(m.time)+'</time><p>'+esc(m.line)+'</p></article>').join(''):'<p>Try K.O. +1 to get a private cheer.</p>';
-  if(keep)feed.scrollTop=top+feed.scrollHeight-height;
- }
- function open(){
-  hide();
-  readNotices('cheer');
-  el('page').innerHTML='<div class="thread"><div class="threadName"><button id="returnTeam">'+symbol('back',16)+' Messages</button> Announcer</div><div class="simHint">Simulated teammates · Only you see these</div><div id="koThread" role="log" tabindex="0"></div></div>';
-  el('returnTeam').onclick=()=>{thread();el('openCheers').focus({preventScroll:true})};
-  paint();el('returnTeam').focus({preventScroll:true});
+ let lastReward;
+ function open(entry,cell=entry?.cell??latest?.cell){
+  const rows=chats.get(cell);
+  if(!rows||mode!=='open')return;
+  storyChat.open('cheer',rows.at(-1),rows,entry);
  }
  function init(){
   const card=document.createElement('button');
   card.id='koText';card.hidden=true;card.setAttribute('aria-live','polite');
-  card.onclick=()=>{if(mode==='open'){if(app!=='messages')openApp('messages');open()}};
   el('glass').append(card);
  }
- return {init,start,gain,hide,open,latest:()=>history.at(-1),count:()=>history.length};
+ return {init,start,gain,hide,open,latest:()=>latest,recent:()=>[...chats.values()].reverse().map(rows=>rows.at(-1))};
 })();

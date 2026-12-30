@@ -1,19 +1,59 @@
 # Install iPeel for WoW Forever
 
-The **0.9.0-beta.4** test build targets Forever 1.60.1.71619, Interface 16001. Use one add-on folder named **iPeel**. Pingfist and iPeel share their saved variable names and binding IDs. Never load both together.
+**1.0.0-rc.1** is a test candidate for Forever 1.60.1.71619, Interface 16001. One add-on folder, **iPeel**. Pingfist and iPeel share variable names and binding IDs. Never load both together.
+
+[Fresh install](#install-or-upgrade) · [Existing phone](#keep-your-local-files) · [Old Pingfist profile](#carry-over-a-pingfist-profile) · [Import photos](#private-camera-roll) · [Rollback](#recovery-and-first-checks)
 
 ## Before you extract
 
-Building from source requires Git and Python 3.10 or later. Use the [wiki installation steps](https://github.com/LML-Studio/iPeel/wiki/Installation) to find the exact reviewed commit. Replace `REVIEWED_COMMIT` in `git checkout --detach REVIEWED_COMMIT` with that full revision in a clean clone. Run `python tools/kit.py` from the repository root. Check for 447 files, 34 Lua modules and 13 public audio replacements. Record the SHA-256 printed by the builder.
+Use a verified test ZIP supplied for this revision. If you have no kit, the [browser phone](https://lml-studio.github.io/iPeel/phone/) needs no installation. The repository's **Download ZIP** contains development files and lacks the substitute sounds.
+
+Building a test kit requires Git, Python 3.10 or later and the full reviewed commit ID from the person providing the build. Use a clean clone. A published wiki or the default branch can still describe an earlier beta. Replace `REVIEWED_COMMIT` below. Stop if you have no matching reviewed commit or if the [manifest](../iPeel/iPeel.toc) at that revision has a different version.
+
+```sh
+git clone https://github.com/LML-Studio/iPeel.git
+cd iPeel
+git checkout --detach REVIEWED_COMMIT
+git rev-parse HEAD
+python tools/kit.py
+```
+
+The [builder](../tools/kit.py) reads committed HEAD. Look in `dist/` for `iPeel-1.0.0-rc.1-<short-commit>-test.zip`. The expected inventory is **642 files, 36 Lua modules and 13 public audio replacements**. Record the printed SHA-256 and compare it with the one supplied for that exact kit. A count alone cannot identify the build. [Package history](RC1.md#package-history)
+
+## Keep your local files
+
+Close **all WoW clients** before copying. Keep the old folder and saves together somewhere private outside WoW. Existing iPeel players can skip the Pingfist helper.
+
+| Keep | How to carry it forward |
+| --- | --- |
+| Account and character settings | Back up the account `iPeel.lua` and each character's `iPeel.lua` under the SavedVariables paths shown [below](#carry-over-a-pingfist-profile). Leave the originals in place for iPeel upgrades. |
+| Imported pictures | Save `iPeel/LocalPhotos.lua` and `iPeel/Media/Local/` together. The kit starts with an empty index. Restore your own matching index and textures as a pair in the fresh folder, or [import from the originals](#private-camera-roll). |
+| Personal audio | If you previously supplied sounds, keep only your own replacement files. Under `iPeel/Media/` the slots are `KO.ogg` plus the regular and `Soft` versions of `Warhorn`, `Charge`, `touch`, `incmsg`, `sentmsg` and `camerashutter`. For example, `touch.ogg` and `touchSoft.ogg`. Leave the new `KOSoft.ogg`, `Buzz.ogg` and `BuzzSoft.ogg` in place. |
 
 ## Install or upgrade
 
-1. Close all WoW clients. Keep the previous add-on folder, [private camera roll](BETA3.md#private-camera-roll) and any personal sounds in a private location outside the game. If upgrading from Pingfist, move its folder out of `_forever_/Interface/AddOns`. Leave its saves in place.
-2. Extract the test ZIP into `_forever_/Interface/AddOns`. Check that the manifest is at `_forever_/Interface/AddOns/iPeel/iPeel.toc`, with no second iPeel folder inside it. Install only the add-on folder. The source, migration helper and tests stay outside the game.
-3. If you have a Pingfist profile to carry over, complete the optional migration below **before first login**. New players can skip it. Existing iPeel players retain their iPeel saves.
-4. Start Forever and enable iPeel on the character selection screen. A folder change requires client discovery at startup. In game, open **Esc > Options > AddOns > iPeel** or use `/ipeel`. The Settings page can open the phone, restore its position, toggle the minimap launcher or select the compact panel.
+1. Keep WoW closed. Move the previous iPeel or Pingfist folder outside `_forever_/Interface/AddOns`. Leave saves in place. Avoid merging two versions.
+2. Extract only **iPeel** from the kit into `_forever_/Interface/AddOns`. Check for exactly `_forever_/Interface/AddOns/iPeel/iPeel.toc`. Keep desktop tools and source files outside the game.
+3. Restore the selected private files above if needed. For a first switch from Pingfist, complete the [profile transfer](#carry-over-a-pingfist-profile) **before first login**. A fresh player can skip both steps.
+4. Start Forever. Enable the gold iPeel entry at character selection. **Esc → AddOns** controls activation. In game, type `/ipeel phone`. Check [the first minute](PLAYTEST.md#first-minute). Compare your earlier history, bindings, launcher, portraits and sounds after a logout and login.
 
-The public kit uses studio effects in all 13 personal audio slots. It does not include private recordings. A source checkout alone lacks those substitute files. To build the test ZIP from a committed source revision, run `python tools/kit.py` at the repository root. The builder writes the verified ZIP to `dist/`.
+## Private camera roll
+
+WoW saves the original under `_forever_/Screenshots`. Photos can show a confirmation before it has a thumbnail. **Reloading the UI cannot import a screenshot.** The phone never scans your files or uploads them. All characters using this installation can see the imported roll.
+
+1. Use the matching **1.0.0-rc.1** source tools on Windows with Python 3.10+, Tk, FFmpeg and ffprobe on PATH. Start with the candidate installed and WoW closed. A new phone can use its supplied empty index.
+2. Double-click [Camera Roll.pyw](../tools/Camera%20Roll.pyw). Select 1 to 20 original `WoWScrnShot_` files from the same Forever Screenshots folder. Review the names before confirming. Cancel to leave the roll as it was.
+3. The picker saves the previous index under `%USERPROFILE%/iPeel Camera Rolls`. Wait for confirmation. Restart Forever and open **Photos**. The newest 20 distinct imports are visible. Older textures and originals remain on disk.
+4. To return to a previous selection, close WoW, preserve the current roll, then restore its earlier index with the corresponding textures. Keep them out of public reports and source control.
+
+### Command line
+
+The [command-line importer](../tools/import-photos.py) uses FFmpeg and ffprobe without the picker. Back up the index yourself. Supply your own client path and exact filenames, oldest first. The first command previews the selection. The second writes with WoW closed.
+
+```powershell
+python tools/import-photos.py "D:\Games\World of Warcraft\_forever_" WoWScrnShot_123026_183501.jpg
+python tools/import-photos.py "D:\Games\World of Warcraft\_forever_" WoWScrnShot_123026_183501.jpg --apply
+```
 
 ## Carry over a Pingfist profile
 
@@ -48,7 +88,7 @@ To undo one migration before playing, replace the example code with the code fro
 python tools/migrate-profile.py "D:\Games\World of Warcraft\_forever_" --recover 0123456789abcdef
 ```
 
-Recovery removes only unchanged copies or staged files recorded by that run when the original is still identical. It refuses changed profiles. If a copy was interrupted before recording its identity, leave any unrecognized temporary file in place for private review. To return to the previous add-on after playing, close WoW, move the iPeel folder outside AddOns and restore the previous folder. Preserve both sets of saves. Progress made in iPeel is separate.
+Recovery removes only unchanged copies or staged files recorded by that run when the original is still identical. It refuses changed profiles. If a copy was interrupted before recording its identity, leave any unrecognized temporary file in place for private review. To return to the previous add-on after playing, close WoW and preserve the newer folder and saves separately. Restore the previous folder and its matching saves from your private copy. Keep only one version in AddOns. New progress stays with the newer saves.
 
 For a short check outside combat, enter `/ipeel phone`, open Clock and start a five-second custom timer with `00:05`. Dock the phone. Expect one visible alert that stays until dismissed. Try `/ipeel compact` and `/ipeel phone` to switch views. If a slash command is taken, use the Settings page. With SMBHUD active, its drawer or the Settings page can replace the minimap launcher. Confirm your preferred layout and history after a logout and login.
 

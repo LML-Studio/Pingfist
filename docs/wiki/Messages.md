@@ -1,0 +1,44 @@
+# Who just texted me?
+
+**Match** is for real players. **Sweetheart** and **Fan club** are fictional conversations on this phone. A wink from a fictional human does not mean a real priest has agreed to heal you.
+
+| Thread | Where your words go |
+| --- | --- |
+| Your partner's name | Only to the local reply system. No player, guild or online service receives your text. |
+| Fan club | Local, read-only cheers from fictional supporters. |
+| Battleground | The current field can send live team text. A previous field is a record. |
+| A player from Match or Contacts | Quick phrases and **Send** request real WoW whispers. **Invite** is separate. [Profile sharing and contacts](Controls.md#match-and-contacts) |
+
+## Send a terrible opening line
+
+1. Open the private greeting on Home and choose a portrait. Missed it? Open **Settings → Partner texts**, pick a portrait and use **View thread**. Only the current partner can reply.
+2. Try a suggestion or tap **+**. Use **Next** or swipe through eight topics with nine lines each. Tap **What if… → What if I was a frog?** to send it immediately. Watch for the typing indicator.
+3. Try **Photos → Send a selfie.** inside the **+** menu. Tap the attachment to enlarge it, then swipe down to return. This uses the illustrated album. Your own camera roll stays separate.
+4. Type a short message and tap **Send** or press Enter. The phone matches familiar words to written replies. It can miss the nuance of a four-paragraph poem about Warsong Gulch.
+
+**Personality** can follow the portrait or use the Masculine or Feminine writing style. The change applies to future messages. When the conversation gets busy, scroll up to reread a line. A message you dismiss on Home stays in its thread.
+
+## Did dying at four ruin my photo?
+
+No. The match total and this life's heat are different counters.
+
+| Example with texts and cheers on | What to look for |
+| --- | --- |
+| Four personal K.O.s, a death, then one more | Five for the match. The fan sends a picture. Heat starts over and shows one. |
+| Ten for the match, zero deaths | Another fan picture at ten. The regular top photo range is open. |
+| Eleven or more and **zero confirmed deaths** | Leave the completed field for a special partner message and photo. Ten is one short. |
+| Eleven or more with a death or unknown death count | The normal result applies if the total is confirmed. Unknown deaths cannot qualify for the bonus. |
+| Unknown personal total or an early exit without a result | No invented score or consolation text. |
+
+Each newly credited personal finishing blow can earn a local cheer. Every fifth in that match carries a photo. The fictional name and portrait stay with the saved entry. Where possible, the crowd reflects friendly race and gender appearances. The names are invented. No teammate authored the lines or sent a picture.
+
+Each of 16 identities has 12 regular pictures, five new milestone shots and five new flawless finishes. That's **160 new square pictures**. The fan shots live in Fan club threads. Look in **Photos → Partner album** for your partner's retained pictures.
+
+## What survives logout?
+
+- The character keeps recent preset exchanges, up to 20 match results and up to 20 cheers per fictional supporter. A conversation shows at most 20 entries. New entries can displace old ones.
+- Custom partner text and the reply it triggers are session-only. A reload or logout ends that session. iPeel also keeps real direct chats in memory only. WoW and other add-ons can have their own logs.
+- Saved team history can contain words you sent. Review **Messages → History** to turn it off or clear calls and cheers separately. Keep private details out of team messages.
+- **Settings → Partner texts** has separate controls for partner texts, Match and queue tips, and K.O. cheers. Muting leaves history in place. **Clear partner history** asks first. Cancel to keep your letters.
+
+[Home and heat](Arcade-and-Layout.md) · [Real players](Controls.md#match-and-contacts) · [Camera and Media](Media.md) · [Pocket guide](Home.md)

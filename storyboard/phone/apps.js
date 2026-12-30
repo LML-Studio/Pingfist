@@ -10,7 +10,7 @@ function paintThread(preserve=false,entries=chat){
  if(!feed){if(el('inbox'))thread();return}
  if(feed.hasAttribute('data-archive'))return;
  const pos=feed.scrollTop, reading=preserve&&feed.scrollHeight-pos-feed.clientHeight>24;
- feed.innerHTML=entries.map(m=>'<div class="'+(m.from==='You'?'out':'in')+'"><small>'+m.from+' · '+clock(m.time)+'</small><span>'+esc(m.text)+'</span></div>').join('');
+ feed.innerHTML=entries.map(m=>'<div class="'+(m.from==='You'?'out':'in')+'">'+(m.from==='You'?'':'<i class="teamAvatar" aria-hidden="true">'+esc(m.from[0])+'</i>')+'<small>'+esc(m.from)+' · '+clock(m.time)+'</small><span>'+esc(m.text)+'</span></div>').join('');
  feed.scrollTop=reading?pos:feed.scrollHeight;
 }
 function syncTeam(){
@@ -24,27 +24,41 @@ function syncTeam(){
  messageBadges();
 }
 function thread(){
- const page=el('page'),last=chat.at(-1),cheer=kudos.latest(),partner=pocket.summary();
- const stamp=ms=>new Date(ms).toLocaleDateString('en-US',{month:'short',day:'numeric'});
- const row=(id,avatar,name,when,body,kind)=>'<button id="'+id+'" class="letter '+kind+'">'+avatar+
-  '<span><b>'+esc(name)+'</b><time>'+esc(when)+'</time><small>'+esc(body)+'</small></span>'+symbol('next',16)+'</button>';
+ const page=el('page'),last=chat.at(-1);
+ const when=ms=>new Date(ms).toDateString()===new Date().toDateString()?clock(ms):
+  new Date(ms).toLocaleDateString('en-US',{month:'short',day:'numeric'});
  const crest=i=>'<i class="field'+i+'">'+symbol('flag',27)+'</i>';
  const preview=m=>m.from+' · '+m.text;
  const old=el('inbox')?page.scrollTop:0,focus=page.contains(document.activeElement)?document.activeElement.id:'';
- const direct=socialView.recent(region,realm).slice(0,17);
- const past=matchThreads.slice(0,17-direct.length);
+ const rows=[{id:'openTeam',avatar:crest(map),name:maps[map],stamp:ended?'Final':'Live',body:preview(last),
+  style:'current',kind:'team',open:()=>openTeam()}];
+ const stories=romance.recent().map(m=>{
+  const active=m.cell===romance.sender().cell;
+  return {id:active?'openPartner':'partner-'+m.cell,cell:m.cell,avatar:romance.portrait(m),name:m.name+' ♥',
+   time:m.time||0,body:m.text?(m.mine?'You · ':'')+m.text:'Say hello or choose a portrait',
+   style:'romantic',kind:'partner',active,open:()=>romance.open(null,m.cell)};
+ });
+ for(const [i,m] of kudos.recent().entries()){
+  stories.push({id:i?'fan-'+m.cell:'openCheers',cell:m.cell,avatar:romance.portrait(m),name:m.from,
+   time:m.time,body:m.line,style:'fan',kind:'cheer',open:()=>kudos.open(null,m.cell)});
+ }
+ for(const row of stories)row.unread=notices.some(n=>n.kind===row.kind&&n.entry.cell===row.cell&&!n.read&&!n.dismissed);
+ stories.sort((a,b)=>Number(!!b.active)-Number(!!a.active)||Number(b.unread)-Number(a.unread)||b.time-a.time);
+ // Player contacts have their own route. Only the local characters use the story composer.
+ const direct=socialView.recent(region,realm).map(p=>({id:'contact-'+p.id,
+  avatar:'<i>'+esc(p.name.charAt(0))+'</i>',name:p.name,stamp:p.source,body:p.line,style:'direct',open:()=>openApp('contacts',p.id)}));
+ const past=matchThreads.map((m,i)=>({id:'past'+i,avatar:crest(m.map),name:maps[m.map],
+  stamp:when(m.time),body:preview(m.messages.at(-1)),style:'past',open:()=>openTeam(m,i)}));
+ const count=Math.min(19,stories.filter(r=>r.active||r.unread).length);
+ rows.push(...stories.slice(0,count),...direct,...stories.slice(count),...past);
+ rows.splice(20);
  page.innerHTML='<section id="inbox"><header><h2>Conversations</h2><button data-app="contacts" aria-label="Open Contacts">'+symbol('contacts',23)+'</button></header><div>'+
-  row('openTeam',crest(map),maps[map],ended?'Final':'Live',preview(last),'current')+
-  row('openCheers','<i>'+symbol('bolt',26)+'</i>','Announcer',cheer?clock(cheer.time):'',cheer?cheer.line:'Your private K.O. cheers','announcer')+
-  row('openPartner',partner.image,partner.name+' ♥',partner.time?stamp(partner.time):'',partner.text||'A photo after your next match','romantic')+'</div>'+
-  (direct.length?'<h3>Contacts</h3><div>'+direct.map(p=>row('contact-'+p.id,'<i>'+esc(p.name.charAt(0))+'</i>',p.name,p.source,p.line,'direct')).join('')+'</div>':'')+
-  (past.length?'<h3>Past battlegrounds</h3><div>'+past.map((m,i)=>row('past'+i,crest(m.map),maps[m.map],stamp(m.time)+' · '+clock(m.time),preview(m.messages.at(-1)),'past')).join('')+'</div>':'')+
-  '<p>Team history lasts for this visit. Private texts are simulated.</p></section>';
- el('openCheers').onclick=kudos.open;
- el('openPartner').onclick=romance.open;
- el('openTeam').onclick=()=>openTeam();
- direct.forEach(p=>el('contact-'+p.id).onclick=()=>openApp('contacts',p.id));
- past.forEach((m,i)=>el('past'+i).onclick=()=>openTeam(m,i));
+  rows.map(r=>'<button id="'+esc(r.id)+'" class="letter '+r.style+'"'+
+   (r.kind?' data-kind="'+r.kind+'"':'')+(r.cell!==undefined?' data-cell="'+r.cell+'"':'')+'>'+r.avatar+
+   '<span><b>'+esc(r.name)+'</b><time>'+esc(r.stamp||(r.time?when(r.time):''))+'</time>'+
+   '<small>'+(r.style==='fan'?'<em>Fan club</em> ':'')+esc(r.body)+'</small></span>'+symbol('next',16)+'</button>').join('')+
+  '</div></section>';
+ rows.forEach(r=>el(r.id).onclick=r.open);
  messageBadges();
  page.scrollTop=old;
  if(focus&&el(focus))el(focus).focus({preventScroll:true});
@@ -74,7 +88,7 @@ function openTeam(record,index){
  syncTeam();
  paintThread();
  el('reply').onsubmit=e=>{
-  e.preventDefault();if(ended)return;
+  e.preventDefault();if(ended||!e.target.isConnected||e.target!==el('reply'))return;
   const input=e.target.firstChild;
   const text=clean(input.value);
   if(!/[\p{L}\p{N}\p{S}]/u.test(text))return;
@@ -110,13 +124,56 @@ function report(){
  if(app==='reputation')return standingView();
 }
 function lensView(){
- el('page').innerHTML='<div class="lens"><div id="scene">'+(scenery?'':'<div id="subject"></div>')+'</div><div><button id="change">'+(scenery?'Selfie':'Scenery')+'</button><button id="shoot" aria-label="Take photo"></button><button data-app="photos">Photos</button></div><small>Practice art only · No camera or screen access</small></div>';
- el('change').onclick=()=>{scenery=!scenery;lensView()};
+ const page=el('page');
+ const timer='<svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v4m6 2 2-2m-8 3v5l4 2"/></svg>';
+ const flip='<svg width="31" height="31" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11A9 9 0 0 1 19 6V2m0 4h-5m7 7A9 9 0 0 1 5 18v4m0-4h5"/></svg>';
+ const thumb=shots.length?'<img alt="" src="'+shots[0]+'">':symbol('photos',36);
+ page.innerHTML='<section class="lens" aria-label="Practice camera">'+
+  '<div id="scene"><div id="subject"></div><i aria-hidden="true"></i><strong>Practice art</strong><span>'+timer+' 3 s</span></div>'+
+  '<div class="lensModes" role="group" aria-label="Camera mode">'+
+  '<button data-lens="scenery">Scenery</button><button data-lens="selfie">Selfie</button></div>'+
+  '<div class="lensKeys"><button data-app="photos"><span>'+thumb+'</span>Photos</button>'+
+  '<button id="shoot" aria-label="Take photo after 3 seconds" aria-describedby="lensPrivacy"><span></span>Take photo</button>'+
+  '<button id="change"><span>'+flip+'</span>Flip</button></div>'+
+  '<small id="lensPrivacy">Illustrations only · No camera or screen access</small></section>';
+ const scene=el('scene'),modes=page.querySelector('.lensModes');
+ function choose(isScenery){
+  scenery=isScenery;
+  scene.dataset.mode=scenery?'scenery':'selfie';
+  el('subject').hidden=scenery;
+  el('change').setAttribute('aria-label',scenery?'Flip to Selfie':'Flip to Scenery');
+  for(const b of modes.children)b.setAttribute('aria-pressed',String(b.dataset.lens===scene.dataset.mode));
+ }
+ choose(scenery);
+ for(const b of modes.children){
+  b.onclick=()=>choose(b.dataset.lens==='scenery');
+  b.onkeydown=e=>{
+   if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+   e.preventDefault();
+   choose(e.key==='ArrowLeft');
+   modes.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+  };
+ }
+ let start;
+ scene.onpointerdown=e=>{
+  if(!e.isPrimary||e.button)return;
+  scene.setPointerCapture(e.pointerId);
+  start=e;
+ };
+ scene.onpointerup=e=>{
+  if(start?.pointerId!==e.pointerId)return;
+  const x=e.clientX-start.clientX,y=e.clientY-start.clientY;
+  start=null;
+  if(Math.abs(x)>Math.max(32,Math.abs(y)))choose(x>0);
+ };
+ scene.onlostpointercapture=scene.onpointercancel=()=>{start=null};
+ el('change').onclick=()=>choose(!scenery);
  el('shoot').onclick=capture;
 }
 async function capture(){
- const dialog=el('capture'),cv=dialog.firstChild,cap=dialog.lastChild,g=cv.getContext('2d');
- if(dialog.open)return;
+ const dialog=el('capture'),cv=dialog.querySelector('canvas'),cap=dialog.querySelector('strong');
+ const scene=el('scene');
+ if(dialog.open||!scene||document.hidden)return;
  const bg=async node=>{
   const im=new Image();
   im.src=getComputedStyle(node).backgroundImage.slice(5,-2);
@@ -125,14 +182,18 @@ async function capture(){
  const delay=ms=>new Promise(done=>setTimeout(done,ms));
  const run=Symbol();
  dialog.run=run;dialog.onclick=()=>dialog.close();
- const active=()=>dialog.run===run&&dialog.open&&!document.hidden;
- g.clearRect(0,0,960,1200);cap.textContent='';dialog.showModal();
+ const active=()=>dialog.run===run&&dialog.open&&!document.hidden&&scene.isConnected;
+ const g=cv.getContext('2d');
+ g.clearRect(0,0,cv.width,cv.height);
+ cap.textContent='';dialog.showModal();
  try{
-  const [world,person]=await Promise.all([bg(el('scene')),scenery?null:bg(el('subject'))]);
+  const [world,person]=await Promise.all([bg(scene),scenery?null:bg(el('subject'))]);
   if(!active())return;
-  const w=world.height*.8;
-  g.drawImage(world,(world.width-w)/2,0,w,world.height,0,0,960,1200);
-  if(person)g.drawImage(person,0,0,person.width/2,person.height/2,0,240,960,960);
+  // Match the center/cover background and the lower square sprite in #scene.
+  const scale=Math.max(cv.width/world.width,cv.height/world.height);
+  const w=world.width*scale,h=world.height*scale;
+  g.drawImage(world,(cv.width-w)/2,(cv.height-h)/2,w,h);
+  if(person)g.drawImage(person,0,0,person.width/2,person.height/2,0,cv.height-cv.width,cv.width,cv.width);
   for(let n=3;n>=0;n--){
    if(!active())return;
    cap.textContent=n;await delay(n?1000:220);
@@ -140,18 +201,33 @@ async function capture(){
   if(!active())return;
   cap.textContent='';await delay(150);
   if(!active())return;
-  shots.unshift(cv.toDataURL('image/png'));shots=shots.slice(0,6);
+  const png=cv.toDataURL('image/png');
+  if(!png.startsWith('data:image/png;'))throw Error('Practice image unavailable');
+  cap.textContent='Saving';
   await delay(1000);
   if(!active())return;
+  shots.unshift(png);shots.length=Math.min(6,shots.length);
+  phoneSounds.shutter();
   dialog.close();openApp('photos');
- }catch{if(active())toast('Open the hosted or offline build for photos.')}
+  el('enlargeShot').focus({preventScroll:true});
+ }catch{if(active())toast('Could not save this illustration. Try again.')}
  finally{if(dialog.run===run)dialog.close()}
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)el('capture').close()});
 function photos(i=0){
  const page=el('page');
- if(!shots.length){page.innerHTML='<div class="pane empty">'+symbol('photos',86)+'<h2>No photos yet</h2><button class="solid" data-app="camera">Open Camera</button></div>';return}
- page.innerHTML='<div class="roll"><button id="enlargeShot" aria-expanded="false" aria-label="Enlarge photo"><img alt="Practice photo" src="'+shots[i]+'"></button><div>'+shots.map((src,j)=>'<button data-shot="'+j+'" aria-label="Show photo '+(j+1)+'"><img alt="" src="'+src+'"></button>').join('')+'</div><a download="Practice-photo.png" href="'+shots[i]+'">Save PNG</a> · Six latest shots, cleared on reload</div>';
+ if(!shots.length){
+  page.innerHTML='<div class="pane empty">'+symbol('photos',86)+'<h2>No practice photos</h2>'+
+   '<p>Keep six illustrations until you reload.<br>Even the paparazzi are in queue.</p>'+
+   '<button class="solid" data-app="camera">Open Camera</button></div>';
+  return;
+ }
+ page.innerHTML='<section class="roll" aria-label="Practice photos">'+
+  '<header><b>Practice roll</b><span>'+(i+1)+' of '+shots.length+'</span></header>'+
+  '<button id="enlargeShot" aria-expanded="false" aria-label="Enlarge photo"><img alt="Practice photo" src="'+shots[i]+'"></button>'+
+  '<div class="photoStrip">'+shots.map((src,j)=>'<button data-shot="'+j+'" aria-pressed="'+(j===i)+'" aria-label="Show photo '+(j+1)+'"><img alt="" src="'+src+'"></button>').join('')+'</div>'+
+  '<div class="rollActions"><button data-app="camera">Open Camera</button><a download="Practice-photo.png" href="'+shots[i]+'">Save PNG</a></div>'+
+  '<small role="status">Latest six only · Clears on reload</small></section>';
  const zoom=el('enlargeShot');
  zoom.onclick=()=>{
   const active=zoom.classList.toggle('expanded');
@@ -159,12 +235,14 @@ function photos(i=0){
   zoom.setAttribute('aria-label',active?'Close photo':'Enlarge photo');
   zoom.nextElementSibling.inert=zoom.nextElementSibling.nextElementSibling.inert=active;
  };
- page.querySelectorAll('[data-shot]').forEach(b=>b.onclick=()=>photos(+b.dataset.shot));
+ page.querySelectorAll('[data-shot]').forEach(b=>b.onclick=()=>{
+  photos(+b.dataset.shot);
+  page.querySelector('[data-shot][aria-pressed=true]').focus({preventScroll:true});
+ });
 }
 function openApp(key,spot=null,moveFocus=true){
  endDemo();
  if(mode!=='open')return;
- if(key==='music'){toast('Music is a placeholder.');return}
  const page=el('page');
  kudos.hide();
  romance.hide();
@@ -176,16 +254,19 @@ function openApp(key,spot=null,moveFocus=true){
  el('title').textContent=appLabels[key]||'';
  page.replaceChildren();page.scrollTop=0;
  updateHome();
+ if(key==='media'||key==='wartalk'||key==='music')page.append(warTalkView(key));
  if(key==='match'||key==='contacts')page.append(socialView({app,region,realm,group,capacity:5,conversationId:spot}));
  if(key==='call'){
-  const menu=dialView({...field(),spot,send:(...args)=>{if(menu.isConnected)send(...args)},close:home=>openApp(home||spot===null?'':'map')});
+  const menu=dialView({...field(),spot,signal:hasSignal(),over:ended,
+   send:(...args)=>{if(menu.isConnected)send(...args)},
+   close:home=>{if(menu.isConnected)openApp(home||spot===null?'':'map')}});
   el('title').textContent=menu.field;
   page.append(menu);
  }
  if(key==='map'){
   const atlas=atlasView({...field(),pick:i=>{
    if(!atlas.isConnected)return;
-   if(map===0)send('efc',i);else openApp('call',i);
+   if(map===0&&hasSignal())send('efc',i);else openApp('call',i);
   }});
   page.append(atlas);
  }
@@ -195,10 +276,11 @@ function openApp(key,spot=null,moveFocus=true){
  if(key==='camera')lensView();
  if(key==='photos')photos();
  if(key==='clock')page.append(timepieceView());
- if(moveFocus&&key)(page.querySelector('[data-action],.atlasViewport,.social [data-social=enable],#openTeam,#reply input')||el('done')).focus({preventScroll:true});
+ if(moveFocus&&key)(page.querySelector('[data-action],.dcOffline [data-cancel],.atlasViewport,.social [data-social=enable],#openTeam,#reply input')||el('done')).focus({preventScroll:true});
  if(!key&&moveFocus)el('gesture').focus({preventScroll:true});
 }
 function back(){
+ if(app==='wartalk'||app==='music'){openApp('media');return}
  if(partnerAlbum.close())return;
  if(el('cancelPartner')){el('cancelPartner').click();return}
  if(el('enlargeShot')?.classList.contains('expanded')){el('enlargeShot').click();return}

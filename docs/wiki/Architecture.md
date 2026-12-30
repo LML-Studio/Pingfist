@@ -1,4 +1,4 @@
-# Inside the iPeel beta
+# Inside iPeel for Forever
 
 [Manifest](https://github.com/LML-Studio/iPeel/blob/main/iPeel/iPeel.toc) · [Source](https://github.com/LML-Studio/iPeel/tree/main/iPeel) · [Offline tests](https://github.com/LML-Studio/iPeel/tree/main/tests)
 
@@ -46,7 +46,9 @@ The practice branch belongs to compact mode. Match uses a separate peer protocol
 | [Phone](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Phone.lua) | Shell, reusable controls, power, optional keyboard focus, screen transitions and local alerts |
 | [Texts](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Texts.lua) | Local message catalogs for fictional reactions |
 | [Courtship](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Courtship.lua) | Private first steps, voice preferences and timed invitations to explore apps |
+| [Heart](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Heart.lua) | Partner prompts, personality and reply choices |
 | [Home](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Home.lua) | App grid, recent notifications, heat, totals and personal pickup timers |
+| [WarTalk](https://github.com/LML-Studio/iPeel/blob/main/iPeel/WarTalk.lua) | Media folder and the vertical animated feed |
 | [Factions](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Factions.lua) | Standing, reputation progress and measured estimates by battleground |
 | [Insights](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Insights.lua) | Four linked views covering results, rank scenarios, trends and maps |
 | [Inbox](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Inbox.lua) | Team thread, simulated cheers, partner history, album and viewer |
@@ -63,6 +65,8 @@ The practice branch belongs to compact mode. Match uses a separate peer protocol
 | [Main](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Main.lua) | Initialization and synchronization between surfaces |
 
 **Persistent scope** · `PingfistWelcomeDB` stores account-wide guide state. `PingfistDB` stores character preferences, anchors, aggregate results and the last 64 detailed results for each supported map. Session checkpoints retain up to 256 rows for a confirmed UI reload. A new login starts a fresh session. Forever counters are read separately and never imported into the ledger. [Data coverage](Queue.md). The nested phone preferences include display and clock settings and up to 20 fictional partner results plus four separate guide cards. Each explicitly remembered mutual match stores only character name, realm ID and region. Saved team history includes iPeel call text and submitted team lines without sender labels. The Messages list is capped at 20 conversations with 20 entries each. Real direct conversations stay in memory. BattleTags, peer bios and pending invitations are excluded. Optional field diagnostics store up to 180 samples on one character. Imported photo textures are local to the installation. Temporary queues, cooldowns and recent-victim deduplication stay in memory. Inputs from restricted APIs can be absent. Use the [pressure interpretation guide](Nearby-Pressure.md).
+
+**Fictional threads** · [Messages](Messages.md) shows preset exchanges by partner and recent cheers by fictional supporter. A saved preset records the prompt, identity, personality and optional picture as identifiers. Typed partner messages and their replies last for the session. Each group of five personal match K.O.s can earn a fan picture. The special partner picture needs a verified final total above ten and zero deaths. [Media](Media.md) keeps War Talk likes and saves in memory.
 
 ## Social protocol
 
@@ -116,4 +120,4 @@ Two accepted calls can coexist in a rolling five-second window across all four m
 | Browser preferences | Panel position, launcher choice, size, opacity, sound and motion preferences where storage is available |
 | Exportable review | Notes, votes, opening lines and selected design elements |
 
-For the native beta, verify each input in the actual Forever build. If the client cannot establish an observation, preserve an unknown state or leave the action unavailable. The [decision log](https://github.com/LML-Studio/iPeel/blob/main/docs/decisions.md) and [validation plan](Validation.md) capture the reasons and checks.
+For the candidate, verify each input in the actual Forever build. If the client cannot establish an observation, preserve an unknown state or leave the action unavailable. The [decision log](https://github.com/LML-Studio/iPeel/blob/main/docs/decisions.md) and [validation plan](Validation.md) capture the reasons and checks.

@@ -1,8 +1,8 @@
 -- Phone widgets consume native snapshots. An empty field never opens a practice game.
 local _,P=...
 local F=P.Phone
-local apps={"stats","reputation","match","contacts","photos","clock","music","settings","call","messages","map","camera"}
-local names={"PvP Stats","Factions","Match","Contacts","Photos","Clock","Music","Settings","Call","Messages","Map","Camera"}
+local apps={"stats","reputation","match","contacts","photos","clock","media","settings","call","messages","map","camera"}
+local names={"PvP Stats","Factions","Match","Contacts","Photos","Clock","Media","Settings","Call","Messages","Map","Camera"}
 local function switch(dx,dy)
     if F.mode=="awake" and dx < -50 and math.abs(dx)>math.abs(dy) then F:Open("launchers") end
 end
@@ -188,6 +188,7 @@ end
 -- borrowing any social profile or storing a contact name on disk.
 local function sender(row,n)
     local id=n and tonumber(n.kind:match("^partner(%d+)$"))
+    if n and n.kind=="cheer" and n.row then id=n.row.avatar end
     local t=row.photo
     if t.letterMask then t:RemoveMaskTexture(t.letterMask) t.letterMask=nil end
     if id and id>=1 and id<=16 then
@@ -379,9 +380,9 @@ F:Tick(function(self,now)
     end
 end)
 F:Register("music",function(self)
-    self:Title("Music")
+    self:Title("Music",function() self:Open("media") end)
     self:Icon("music",145,125,86)
-    self:Text(18,224,340,72,"Music is coming later.",19,nil,"CENTER")
+    self:Text(18,224,340,72,"Still tuning the lute. Music is coming later.",19,nil,"CENTER")
 end)
 local function report()
     if P.mapCode or P.activeBattlefield or P.invited then F:Toast("Full reports open after leaving the battleground.") return end

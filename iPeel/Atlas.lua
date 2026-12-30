@@ -65,6 +65,12 @@ local _,P=...
 local F=P.Phone
 local art=P.media.."Atlas\\"
 local first={AB=3,WSG=6,DS=5,AV=9}
+local searchHints={
+    WSG="Try 'Roof'. We have two.",
+    AB="Try 'Mill'. Mind the cliff.",
+    DS="Try 'Cove'. Bring dry socks.",
+    AV="Try 'GY'. Plenty of parking.",
+}
 local W,H,X,Y=398,513,-11,56
 local function clamp(value,lo,hi)
     return math.max(lo,math.min(hi,value))
@@ -143,7 +149,9 @@ local function places(r)
     local function wheel(_,delta)
         if delta~=0 then page(r.first+(delta<0 and 8 or -8)) end
     end
-    if #matches==0 then F:Text(12,168,352,64,"No matching places",18,F.dim,"CENTER") end
+    if #matches==0 then
+        F:Text(12,168,352,64,"No matching places.\n"..searchHints[r.map],18,F.dim,"CENTER")
+    end
     for n=r.first,math.min(#matches,r.first+7) do
         local i=matches[n]
         local y=68+(n-r.first)*61
@@ -168,7 +176,7 @@ end
 local function pins(r)
     F:Title(P.mapNames[r.map])
     local instruction=r.map=="WSG" and "Tap a pin to report the enemy carrier." or "Tap a pin to choose a call."
-    if r.phase~=3 then instruction="Preparation  /  Explore the field." end
+    if r.phase~=3 then instruction="Gates closed. Explore before the stampede." end
     local image=F:Image(X,Y,W,H,art..r.map..(r.simple and "Simple" or "")..".tga")
     local wide=r.map=="AB" or r.map=="DS"
     local chart=sites[r.map]

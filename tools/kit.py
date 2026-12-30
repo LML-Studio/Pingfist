@@ -13,18 +13,18 @@ PREFIX = "iPeel/"
 MEDIA = PREFIX + "Media/"
 PUBLIC_CUE = "tools/assets/Knockout.ogg"
 CUE_DIGEST = "13c1d986864a48755568692c3388329dd7eaba4177cf4b4fc10aa5ba0b8c78d9"
-SOUNDS_DIGEST = "9628bd8dc35ec764b38d5a742966714d6c589ba5051b847ada558021812c05b6"
+SOUNDS_DIGEST = "0afa1b51411ca803e199c929aebe13c3d5d4056250270ab3561a19104b4a8988"
 FONT_DIGEST = "e476562ec9c1e16cf16475895b511f08c804f438cc9a9f80a44ea50a0eeb5b65"
 
 # Keep this independent of the manifest and artwork generators. A new module,
 # renamed asset or extra file in the committed add-on requires explicit review.
 MODULES = [name + ".lua" for name in (
     "Language Locales ReportLocales Core Calls Messages Ledger Signals Readings Effects "
-    "Field Board Dashboard Panels Integration Alerts Phone Texts Courtship Home Factions Insights Inbox Dial Atlas "
+    "Field Board Dashboard Panels Integration Alerts Phone Texts Courtship Heart Home WarTalk Factions Insights Inbox Dial Atlas "
     "Social Contacts Clock LocalPhotos Camera Launchers Device FieldCheck Main"
 ).split()]
 SOUNDS = [name + suffix + ".ogg"
-          for name in "Blocked Call Cleanse Mend Shield TapA TapB TapC Focus Double Surge".split()
+          for name in "Blocked Call Cleanse Mend Shield TapA TapB TapC Focus Double Surge Buzz".split()
           for suffix in ("", "Soft")] + ["KOSoft.ogg"]
 REPLACEMENTS = {
     "Warhorn": "Shield", "Charge": "Call", "touch": "TapA", "incmsg": "Focus",
@@ -33,6 +33,9 @@ REPLACEMENTS = {
 ALBUM = {f"Album/{name}-{index:02d}.blp": 512
          for name in "alden bram dex drog hanu hildi kora mira muna selene silas thalen tilly vera zalo zina".split()
          for index in range(12)}
+ALBUM.update({f"Album/{name}-{index:02d}.blp": 256
+              for name in "alden bram dex drog hanu hildi kora mira muna selene silas thalen tilly vera zalo zina".split()
+              for index in range(12, 22)})
 ALBUM["Album/romance.blp"] = 1024
 ALBUM.update({f"Match/{i:02}.blp": 1024 for i in range(25)})
 
@@ -59,7 +62,7 @@ def textures():
         (1024, 1024): "DashFrame DashSlices",
     }
     result = {f"{name}.tga": size for size, names in sizes.items() for name in names.split()}
-    for name in "call camera clock contacts map match messages music photos reputation settings stats".split():
+    for name in "call camera clock contacts map match messages music photos reputation settings stats media wartalk".split():
         result[f"Phone/{name}.tga"] = (128, 128)
     for index in range(1, 11):
         result[f"Social/Face{index}.tga"] = (256, 256)
@@ -77,6 +80,12 @@ def textures():
         "Letters/Bubble.tga": (256,128), "Letters/Avatar.tga": (128,128),
         "Letters/Pill.tga": (256,128), "Factions/Veil.tga": (256,128),
     })
+    result.update({f"WarTalk/{index:02d}.tga": (256,512) for index in range(1,21)})
+    result.update({"WarTalk/Cast.tga": (1024,1024), "WarTalk/Props.tga": (1024,1024),
+                   "MatchUI/Bloom.tga": (512,1024), "MatchUI/Veil.tga": (512,512),
+                   "MatchUI/Marks.tga": (256,256), "MatchUI/Voucher.tga": (512,64),
+                   "Phone/Radio.tga": (128,128), "Phone/Violet.tga": (512,1024),
+                   "Phone/Optics.tga": (256,256)})
     return result
 
 
@@ -86,7 +95,7 @@ TGA = textures()
 def inventory():
     files = {PREFIX + name for name in ["iPeel.toc", "Bindings.xml", *MODULES]}
     files.update(MEDIA + name for name in [*TGA, *ALBUM, *SOUNDS, "BarlowCondensed-Bold.ttf", "BarlowCondensed-OFL.txt"])
-    require(len(files) == len({name.casefold() for name in files}) == 434, "Review file inventory")
+    require(len(files) == len({name.casefold() for name in files}) == 629, "Review file inventory")
     return files
 
 
@@ -180,7 +189,8 @@ def public_kit(sources):
     for slot, original in REPLACEMENTS.items():
         for suffix in (".ogg", "Soft.ogg"):
             contents[MEDIA + slot + suffix] = sources[MEDIA + original + suffix]
-    require(len(contents) == 447 and len({name.casefold() for name in contents}) == 447, "Review public kit")
+    require(len(contents) == 642 and len({name.casefold() for name in contents}) == 642, "Review public kit")
+    require(sum(map(len,contents.values())) < 1_000_000_000, "Runtime exceeds the 1 GB budget")
     return version, contents
 
 
@@ -204,6 +214,14 @@ def build():
     dest.parent.mkdir(exist_ok=True)
     write_archive(dest, contents)
     print(f"{dest.name} · {len(contents)} files · {len(MODULES)} Lua modules · 13 public audio replacements")
+    # Keep a comparable per-build record without inspecting private installations.
+    import json
+    sizes = {group: sum(len(data) for name,data in contents.items() if name.startswith(MEDIA+group+"/"))
+             for group in ("Album", "Match", "WarTalk", "Phone", "MatchUI", "Tablet", "Atlas")}
+    report = dict(revision=sha, version=version, runtimeBytes=sum(map(len,contents.values())),
+                  archiveBytes=dest.stat().st_size, limitBytes=1_000_000_000, mediaGroups=sizes)
+    dest.with_suffix(".sizes.json").write_text(json.dumps(report, indent=2)+"\n", encoding="utf8")
+    print(f"Installed {report['runtimeBytes']:,} bytes, download {report['archiveBytes']:,} bytes")
     print("SHA256", hashlib.sha256(dest.read_bytes()).hexdigest())
 
 
