@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict');
 const {resolve}=require('node:path');
 const {readFileSync,readdirSync}=require('node:fs');
-const {pathToFileURL}=require('node:url');
+const portablePhone=require('./story-fixture.cjs');
 const {chromium}=require('playwright-core');
 
 const people={
@@ -72,7 +72,10 @@ async function check(browser,build){
   return route.abort();
  });
  try{
-  await page.goto((build==='web'?origin+'phone/index.html':pathToFileURL(resolve(root,'phone/index.html')).href)+'#home');
+  const url=build==='web'?origin+'phone/index.html':await portablePhone(page,resolve(root,'phone/index.html'));
+  await page.goto(url+'#home');
+  assert.deepEqual(failures,[],'Phone initialization');
+  await at('#studio[data-tab="home"] #apps [data-app=settings]').waitFor({state:'visible'});
   await tap('#apps [data-app=settings]');
   assert.equal(fetched.size,0,'Do not fetch any album on startup');
   const viewer=at('#partnerViewer');

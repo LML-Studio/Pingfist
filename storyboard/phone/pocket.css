@@ -38,6 +38,9 @@
 #page .storyThread #partnerSettings{width:44px;justify-self:end}
 #page #pickContact,.fanName{display:grid;gap:4px;justify-items:center;line-height:1.1;font-size:14px;color:var(--ink)}
 #pickContact b{color:var(--heart);font-weight:650}
+#page .storyThread #pickContact{gap:2px}
+#page .storyThread #pickContact small{font-size:12px;font-weight:500}
+#pickContact .partnerPortrait{width:38px}
 .storyThread .partnerPortrait{width:44px;box-shadow:none}
 #page .teamName{padding-block:8px;color:var(--ink);border-bottom:1px solid var(--chatLine)}
 #teamLabel{flex:1;text-align:right}
@@ -103,7 +106,8 @@
 #loveKeyboard [data-key=" "]{flex:1;font-size:16px}
 #loveKeyboard :is([aria-pressed=true],[data-key=OK]){color:white;background:var(--outgoing)}
 #loveOptions button:hover,#loveReply button:hover:enabled{filter:brightness(.94)}
-#loveDrawer button:hover{background:var(--received)}
+#loveDrawer nav button:hover,#loveDrawer nav+div button:hover{background:var(--received)}
+#loveInput::placeholder,#page #reply input::placeholder{color:var(--muted);opacity:1}
 #loveReply button:disabled{opacity:.5}
 #choosePortrait,#choosePartner,#skipPartner,#cancelPartner{display:block;width:100%;padding:12px;
  border-radius:26px;font-size:16px;font-weight:650;margin-top:8px;background:#ad235b;color:#fff}

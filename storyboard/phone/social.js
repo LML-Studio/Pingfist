@@ -3,6 +3,9 @@
 const socialView = (() => {
  const saveKey='pingfist.phone.social.v1';
  const realms=['PvE','PvP','RP-PvP'];
+ const goals=['Any battleground','Warsong Gulch','Arathi Basin','Darkspear Islands','Alterac Valley'];
+ const sharing='In game, your guild and group get your name, class, level, race, appearance, goal, group status and bio in logged messages every 40s. Art stays local.';
+ const holdMs=35000;
  const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const clean=(s,n=84)=>typeof s==='string'?Array.from(s.replaceAll(String.fromCodePoint(0x2014),' ').replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,' ').trim()).slice(0,n).join(''):'';
  const readable=s=>/[\p{L}\p{N}\p{S}]/u.test(s);
@@ -138,21 +141,25 @@ const socialView = (() => {
  const portrait=p=>p.source==='match'?'<span class="soFace soLocal" aria-hidden="true">'+tile(reel(p).items[0])+'</span>':face(p.art);
  const own=()=>portrait(owner);
  const seen=(values,allow)=>Array.isArray(values)?[...new Set(values.filter(id=>byId.has(id)&&allow(byId.get(id))))]:[];
- function restore(o={}){
+ const direct=id=>byId.get(id)?.source!=='match';
+ function restore(o={},session){
   o=o||{};
-  const matches=seen(o.matches,p=>p.reciprocal);
-  for(const id of ['p16','p17'])if(!matches.includes(id))matches.push(id);
+  // Mutual cards and Match chats live only in this visit. Older demos
+  // persisted every match. Import only names the player explicitly friended.
+  const matches=o.visible===true?(session?.matches||['p16','p17']):[];
+  const saved=seen(o.saved??o.friends,p=>p.reciprocal);
   const eligible=p=>p.source!=='match'||matches.includes(p.id);
-  const friends=seen(o.friends,eligible);
+  const friends=seen(o.friends,p=>direct(p.id));
+  for(const id of matches)if(session?.friends.includes(id))friends.push(id);
   const likes=o.visible===true?seen(o.likes,p=>p.source==='match'&&!p.reciprocal):[];
   const passes=seen(o.passes,p=>p.source==='match'&&!matches.includes(p.id)&&!likes.includes(p.id));
   const letters={},pending={};
   for(const player of roster.filter(eligible)){
-   const list=o.letters?.[player.id],until=o.pending?.[player.id];
+   const list=(direct(player.id)?o:session)?.letters?.[player.id],until=o.pending?.[player.id];
    if(Array.isArray(list))letters[player.id]=list.slice(-20).map(t=>clean(t,128)).filter(readable);
-   if(!player.reason&&player.online&&Number.isSafeInteger(until)&&until>Date.now()&&until<=Date.now()+60000)pending[player.id]=until;
+   if(!player.reason&&player.online&&Number.isSafeInteger(until)&&until>Date.now()&&until<=Date.now()+holdMs)pending[player.id]=until;
   }
-  return {visible:o.visible===true,bio:clean(o.bio),likes,passes,matches,friends,pending,letters};
+  return {visible:o.visible===true,bio:clean(o.bio),goal:goals.includes(o.goal)?o.goal:goals[0],likes,passes,matches,saved,friends,pending,letters};
  }
  // Each region and realm type has an independent sample roster and match history.
  const db={faces,realms:{}};
@@ -167,7 +174,7 @@ const socialView = (() => {
   if(next===snapshot)return false;
   // Another window can withdraw consent. Never overwrite that with an old tab's roster.
   snapshot=next;lastView=null;clearTimeout(expiry);
-  for(const id of Object.keys(db.realms))db.realms[id]=restore(current.realms?.[id]);
+  for(const id of Object.keys(db.realms))db.realms[id]=restore(current.realms?.[id],db.realms[id]);
   window.dispatchEvent(new Event('rosterchange'));
   return true;
  }
@@ -175,7 +182,12 @@ const socialView = (() => {
  function save(){
   if(reconcile())return;
   try{
-   const next=JSON.stringify(db);
+   const next=JSON.stringify(db,(key,value)=>{
+    if(key==='matches')return undefined;
+    if(key==='friends')return value.filter(direct);
+    if(key==='letters')return Object.fromEntries(Object.entries(value).filter(([id])=>direct(id)));
+    return value;
+   });
    localStorage.setItem(saveKey,next);
    snapshot=next;localOnly=false;
   }catch{localOnly=true}
@@ -187,7 +199,7 @@ const socialView = (() => {
   root.className='social '+(contacts?'soContacts':'soMatch');
   root.setAttribute('aria-label',contacts?'Contacts':'Match');
   const key=district+'.'+app;
-  const ui=lastView?.key===key?lastView:{key,tab:contacts?'bnet':'discover',memo:data.bio,drafts:{},query:'',info:''};
+  const ui=lastView?.key===key?lastView:{key,tab:contacts?'bnet':'discover',memo:data.bio,goal:data.goal,drafts:{},query:'',info:''};
   lastView=ui;
   const controls=new Map();
   const home=()=>contacts?'bnet':'discover';
@@ -202,20 +214,20 @@ const socialView = (() => {
   const badge=p=>regionOf(p)+' · '+realmOf(p);
   const recent=p=>p.source!=='match'||data.matches.includes(p.id);
   function reason(p){
-   if(!recent(p))return 'No match';
+   if(!recent(p))return 'Re-match';
    if(!p.online)return 'Offline';
    if(regionOf(p)!==region)return 'Other region';
    if(realmOf(p)!==realm)return 'Other realm type';
    if(p.reason==='grouped')return 'In a group';
    if(group>=capacity)return 'Group full';
-   if(data.pending[p.id])return 'Invited';
+   if(data.pending[p.id])return 'Held';
    if(!free())return 'Seats held';
    return '';
   }
   function invite(p){
    clearExpired();
    if(reason(p))return false;
-   data.pending[p.id]=Date.now()+60000;
+   data.pending[p.id]=Date.now()+holdMs;
    return true;
   }
   const available=p=>compatible(p)&&p.online&&p.source==='match'&&!recent(p)&&!data.likes.includes(p.id)&&!data.passes.includes(p.id);
@@ -242,7 +254,7 @@ const socialView = (() => {
   const info=text=>'<p role="status" class="soInfo">'+safe(text)+'</p>';
   const head=()=>'<div class="soSub"><strong>'+region+' · '+realm+'</strong>'+
    (!contacts&&data.visible?btn('manage','Sharing · Manage',()=>go('profile'),'soManage'):'')+
-   '<span>'+people+' Group '+group+'/'+capacity+(group>=capacity?' · Full':count()?' · '+count()+' pending':'')+'</span></div>';
+   '<span>'+people+' Group '+group+'/'+capacity+(group>=capacity?' · Full':count()?' · '+count()+' held':'')+'</span></div>';
   const editField=(name,label,value,n)=>'<input type="text" name="'+name+'" aria-label="'+label+'" placeholder="'+label+'" maxlength="'+n+'" value="'+safe(value)+'" autocomplete="off">';
   function album(p,interactive){
    const album=reel(p);
@@ -250,31 +262,41 @@ const socialView = (() => {
     btn('photo'+i,tile(item),()=>{album.index=i;ui.album=null},'soFace'+(album.index===i?' active':''),'Open photo '+(i+1)):
     '<div class="soFace">'+tile(item)+'</div>').join('')+'</div>';
   }
+  function enable(){
+   samples.delete(owner.id);
+   data.visible=true;
+   data.matches=['p16','p17'];
+  }
   function intro(){
    return '<div class="soWelcome">'+album(owner,false)+
     crest+'<h2>Find your PvP match</h2><p>Like each other to chat. You choose who to invite.</p>'+
-    '<div class="soIdentity">'+own()+'<div><strong>Hidden until you turn on Match</strong><small>In game, your guild and group get your name, class, level, race, appearance, goal, group status and bio in logged messages every 40s. Art stays local.</small></div></div>'+
-    btn('enable',heart+'Turn on Match',()=>{samples.delete(owner.id);data.visible=true;save()},'soMain')+
+    '<div class="soIdentity">'+own()+'<div><strong>Hidden until you turn on Match</strong><small>'+sharing+'</small></div></div>'+
+    btn('enable',heart+'Turn on Match',()=>{enable();save()},'soMain')+
     btn('edit',tabIcon.profile+'Edit my profile',()=>go('profile'),'soLink')+'</div>'+voucher();
   }
   function profile(){
    function update(toggle){
     // Hiding must work even when an unfinished profile fails validation.
     if(toggle&&data.visible){
-     data.visible=false;data.likes=[];ui.memo=data.bio;save();go(home());return;
+     for(const id of data.matches){delete data.letters[id];delete data.pending[id]}
+     data.visible=false;data.likes=[];data.passes=[];data.matches=[];data.friends=data.friends.filter(direct);
+     ui.memo=data.bio;ui.goal=data.goal;ui.drafts={};ui.card=ui.person=null;
+     save();go(home());return;
     }
     const bio=clean(ui.memo);
     if(new TextEncoder().encode(bio).length>137){ui.info='Use plain text up to 137 bytes.';return}
     if(bio&&!readable(bio)){ui.info='Enter a readable message.';return}
-    if(toggle){samples.delete(owner.id);data.visible=true;}
-    data.bio=ui.memo=bio;save();
+    if(toggle)enable();
+    data.bio=ui.memo=bio;data.goal=ui.goal;save();
     if(toggle)go(home());else ui.info=localOnly?'Saved for this session.':'Profile saved on this device.';
    }
    return '<div class="soProfile">'+album(owner,false)+'<h2>Holy Priest</h2><p>Level 60 · '+region+' · '+realm+'</p>'+
     '<label>What would you like to play?'+editField('bio','Short PvP message',ui.memo,84)+'</label>'+info(ui.info||(data.visible?'Bonus points for snacks.':'Sample art. A new set appears at opt-in.'))+
+    btn('goal',flag+ui.goal,()=>{ui.goal=goals[(goals.indexOf(ui.goal)+1)%goals.length];ui.info=''},'soGoal','Change goal · '+ui.goal)+
+    '<small class="soSharing">'+sharing+'</small>'+
     btn('save','Save profile',()=>update(false),'soMain')+
     btn('visibility',data.visible?'Hide my profile':'Save and turn on Match',()=>update(true),'soSoft')+
-    '<small>Hiding clears unanswered likes. Saved matches and friends stay available in Contacts.</small></div>';
+    '<small>Hiding clears matches, chats, drafts and likes. Saved names stay in Contacts.</small></div>';
   }
 
   function discover(){
@@ -286,7 +308,7 @@ const socialView = (() => {
     '<small>'+deck.length+' available</small></div>';
    if(!p)return filter+'<div class="soEnd">'+crest+(filtered?
     '<h2>No priests here</h2><p>The Light is out to lunch. Tap All classes to meet the other players who are ready to queue.</p>':
-    '<h2>All caught up</h2><p>Even Cupid has a queue. In game, their add-on receives your Like. Mutual interest opens chat.</p>')+
+    '<h2>All caught up</h2><p>Even the queue is in a queue. In game, their add-on receives your Like. Mutual interest opens chat.</p>')+
     (data.passes.length?btn('review','Review skipped players',()=>{data.passes=[];ui.priest=false;ui.info='';save()},'soMain'):'')+
     btn('history','View matches',()=>go('matches'),'soLink')+'</div>'+voucher(ui.sponsor||1);
    if(ui.album===p.id)return filter+'<div class="soWelcome soAlbum">'+album(p,true)+
@@ -312,59 +334,78 @@ const socialView = (() => {
   }
 
   function inviteButton(p){
+   const held=data.pending[p.id];
+   if(held)return btn('release','Release hold',()=>{
+    if(data.pending[p.id]!==held)return;
+    delete data.pending[p.id];ui.info='Seat released locally. The invite is unchanged.';save();
+   },'soRelease','Release hold for '+p.name,p.id);
    const why=reason(p);
-   if(why)return '<span class="soReason'+(why==='Invited'?' pending':'')+'" data-reason="'+why+'" data-player="'+p.id+'">'+why+'</span>';
+   if(why)return '<span class="soReason" data-reason="'+why+'" data-player="'+p.id+'">'+why+'</span>';
    return btn('invite','Invite',()=>{
-    if(invite(p)){ui.info='Seat held for '+p.name+' · 60 s';save()}
+    if(invite(p)){ui.info='Seat held locally for '+p.name+' · 35s. Demo only.';save()}
    },'soInvite','Invite '+p.name,p.id);
   }
   function list(){
    const mixed=!contacts||ui.tab==='match';
-   const all=mixed?data.matches.map(id=>byId.get(id)):roster.filter(p=>p.source===ui.tab);
+   const all=mixed?[...new Set([...data.matches,...data.saved])].map(id=>byId.get(id)):roster.filter(p=>p.source===ui.tab);
    const query=ui.query.trim().toLowerCase();
    const chosen=all.filter(p=>(!ui.friends||data.friends.includes(p.id))&&[p.name,p.spec,badge(p)].join(' ').toLowerCase().includes(query));
    const rows=chosen.map(p=>{
     const friend=data.friends.includes(p.id);
+    const known=data.saved.includes(p.id);
     const summary='<span class="soPerson">'+portrait(p)+'<span class="soNames"><strong>'+p.name+(friend?' '+star:'')+'</strong><small>'+p.spec+'</small>'+
-     '<small>'+badge(p)+' · '+(p.online?'Online':'Offline')+'</small></span></span>';
+     '<small>'+badge(p)+' · '+(!recent(p)?'Saved name':(p.online?'Online':'Offline')+(known?' · Saved':''))+'</small></span></span>';
+    if(!recent(p))return '<div class="soRow">'+summary+inviteButton(p)+'</div>';
     return '<div class="soRow">'+btn('message',summary,()=>viewPlayer(p),'soOpen','Message '+p.name,p.id)+inviteButton(p)+'</div>';
    }).join('');
+   const filter=mixed?'Starred':'Friends';
+   const empty=query?'No players found.':ui.friends?(mixed?'Open a match and tap Star.':'Open a player and tap Add friend.'):'Mutual matches and saved names appear here.';
    return '<div class="soList"><div class="soTools"><label>'+search+editField('query','Find a player',ui.query,40)+'</label>'+
-    btn('friends',star+(ui.friends?'All':'Friends'),()=>{ui.friends=!ui.friends;ui.info=''},'soFilter'+(ui.friends?' chosen':''),ui.friends?'Show everyone':'Show saved friends')+'</div>'+
-    '<div class="soRows">'+(rows||'<p class="soEmpty">'+(query?'No players found.':ui.friends?'Open a player and tap Add friend.':'No saved matches.')+'</p>')+'</div>'+
-    info(ui.info||'Invitations stay on this device.')+'</div>';
+    btn('friends',star+(ui.friends?'All':filter),()=>{ui.friends=!ui.friends;ui.info=''},'soFilter'+(ui.friends?' chosen':''),ui.friends?'Show everyone':'Show '+filter)+'</div>'+
+    '<div class="soRows">'+(rows||'<p class="soEmpty">'+empty+'</p>')+'</div>'+
+    info(ui.info||(count()?'35s demo holds. Release only frees the local seat.':mixed?'Saved names need a new match to chat.':'Invitations stay on this device.'))+'</div>';
   }
 
   const presets=['Hey, up for a group?','Want to duo?','Join our five-player group?','One more game?'];
   function conversation(){
    const p=byId.get(ui.person),mutual=ui.tab==='mutual',match=p.source==='match';
    const friend=data.friends.includes(p.id);
+   const saved=data.saved.includes(p.id);
+   const remember=()=>{
+    if(!match||!recent(p)||!p.online||data.saved.includes(p.id))return;
+    data.saved.unshift(p.id);save();
+    ui.info=localOnly?'Name kept for this visit.':'Name saved in this browser. Re-match to chat next visit.';
+   };
    const toggle=()=>{
     if(friend)data.friends=data.friends.filter(id=>id!==p.id);
     else data.friends.unshift(p.id);
-    ui.info=friend?'Removed from friends.':'Saved to friends.';save();
+    ui.info=match?(friend?'Star removed.':'Starred for this visit.'):(friend?'Removed from friends.':'Saved to friends.');save();
    };
    function send(text){
+    if(match&&(!recent(p)||!p.online)){ui.info='This match is offline. Try again later.';return}
     const line=clean(text,128);
     if(!readable(line)){ui.info='Type a message first.';return}
     const messages=(data.letters[p.id]||[]).slice(-19).concat(line);
     delete data.letters[p.id];
     data.letters[p.id]=messages;
     if(text===ui.drafts[p.id])ui.drafts[p.id]='';
-    ui.tab='chat';ui.info='Message saved on this device.';save();
+    ui.tab='chat';ui.info=match?'Demo chat lasts for this visit.':'Message saved on this device.';save();
    }
    const messages=data.letters[p.id]||[];
-   const availability=data.pending[p.id]?'Seat held · 60 s max':'';
+   const availability=data.pending[p.id]?'35s demo hold. Release only frees the local seat.':'';
+   const starAction=match?(friend?'Unstar':'Star'):(friend?'Friends':'Add friend');
+   const memory=!match?'':saved?'<small>Name saved</small>':p.online?btn('remember','Save name',remember,'soSave'):'';
    const bar='<div class="soPartner">'+(mutual?'':btn('back',back,()=>{ui.tab=ui.returnTo;ui.info=''},'soBack','Back to contacts'))+
     portrait(p)+'<div><strong>'+p.name+'</strong><small>'+p.spec+' · '+p.level+'</small></div>'+status(p)+'</div>'+
-    '<div class="soMini">'+btn('friend',star+(friend?'Friends':'Add friend'),toggle,'soSave'+(friend?' chosen':''),friend?'Remove friend':'Add friend')+
-    inviteButton(p)+(data.pending[p.id]?btn('cancel','Cancel',()=>{delete data.pending[p.id];ui.info='Invite canceled.';save()},'soCancel','Cancel invite'):'')+'</div>';
-   const messageHistory='<div class="soHistory" role="log"><p>'+p.bio+'</p>'+messages.map(m=>'<p class="soSent">'+safe(m)+'</p>').join('')+'</div>';
+    '<div class="soMini">'+btn('friend',star+starAction,toggle,'soSave'+(friend?' chosen':''),!match&&friend?'Remove friend':starAction)+
+    inviteButton(p)+memory+'</div>';
+   const bio='<p class="soBio"><strong>Bio · </strong>'+safe(p.bio)+'</p>';
+   const messageHistory='<div class="soHistory" role="log">'+messages.map(m=>'<p class="soSent">'+safe(m)+'</p>').join('')+'</div>';
    const reply=match?'<div class="soPresets">'+presets.map((line,i)=>btn('preset'+(i+1),line,()=>send(line),'soPhrase')).join('')+'</div>':'';
    return '<div class="soTalk">'+(mutual?'<div class="soSuccess">'+heart+'<h2>You matched!</h2></div>':'')+
-    bar+(mutual?'<p class="soMatchLine">Saved in Contacts · No automatic invite</p>':messageHistory)+
-    reply+'<div class="soCompose">'+editField('message','Message '+p.name,128)+btn('send',arrow,()=>send(ui.drafts[p.id]),'soSend','Send message')+'</div>'+
-    info(ui.info||availability||'This chat stays on your device.')+
+    bar+bio+(mutual?'':messageHistory)+
+    reply+'<div class="soCompose">'+editField('message','Message '+p.name,'',128)+btn('send',arrow,()=>send(ui.drafts[p.id]),'soSend','Send message')+'</div>'+
+    info(ui.info||availability||(match&&!saved?'Save name keeps the name, region and realm only.':'This chat stays on your device.'))+
     (mutual?btn('next','Keep matching',()=>go('discover'),'soLink'):'')+'</div>'+(mutual?voucher(ui.sponsor||1):'');
   }
 
@@ -393,7 +434,7 @@ const socialView = (() => {
      if(ev.detail===0){
       let next=root.querySelector('[data-social="'+social+'"]'+(player?'[data-player="'+player+'"]':''));
       if(social==='send')next=root.querySelector('[name="message"]');
-      if(!next&&player)next=root.querySelector('[data-social="message"][data-player="'+player+'"]');
+      if(!next&&player)next=root.querySelector('[data-social="'+(social==='invite'?'release':'invite')+'"][data-player="'+player+'"]')||root.querySelector('[data-social="message"][data-player="'+player+'"]');
       if(!next&&['chat','mutual'].includes(ui.tab))next=root.querySelector('[name="message"]');
       if(!next&&ui.tab==='discover')next=root.querySelector('[data-social="pass"],[data-social="enable"]');
       if(!next)next=root.querySelector('button');

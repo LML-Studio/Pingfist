@@ -1,10 +1,12 @@
 # The PvP report
 
-[Offline Results view](../media/native/performance.png) · [Next rank](../media/native/rank.png) · [Scenarios](../media/native/scenarios.png) · [Trends](../media/native/trends.png) · [Map comparison](../media/native/fields.png)
+[Results](../media/native/performance.png) · [Next rank](../media/native/rank.png) · [Scenarios](../media/native/scenarios.png) · [Trends](../media/native/trends.png) · [Map comparison](../media/native/fields.png)
 
 Use the four phone tabs. Tap the Results ring to switch between wins and losses. Select a field or source. Rank uses the current session and comparable bonus periods. A measured pace gives a rounded mix that covers the actual target. No eligible sample means no pace. Compare rank scenarios separately using logged results. In Trends, pick a metric and a game to inspect it. Maps compares fields. All linked renders use synthetic data.
 
-**The tablet opens on request.** In phone mode you may receive a private queue invitation to view statistics. You can ignore it. Tap the report button in PvP Stats or Factions to open the larger display and use either the fingerprint or the phone control to return. Select a result, sort the history or open a record. A fresh jump from Factions follows the field. A minimized report remembers its state.
+**The tablet opens on request.** With no active field or invitation, choose **PvP Stats → Results → Open full PvP report**. A fresh report opens on Overview with your field filter. The first phone source is Session if it has games, then Forever if it has readable results, otherwise iPeel. The Overview pictured below uses Forever and All BGs. Select iPeel for local results.
+
+Opening **Factions → Open full PvP report** from the field list opens a fresh tablet on Reputations. An existing minimized report keeps its view. Use the fingerprint or **Return to phone** to go back. A private suggestion while queuing never opens the tablet by itself.
 
 [Four illustrated fields](../media/native/factions.png) · [Measured pace](../media/native/faction-forecast.png) · [Inspect recent gains](../media/native/faction-history.png)
 
@@ -14,7 +16,7 @@ Open `/ipeel stats` or choose **PvP Stats**. Review the full report outside an a
 
 [Earlier compact examples](https://github.com/LML-Studio/iPeel/blob/main/docs/LOCAL-ALPHA.md)
 
-![Overview, illustrated offline with test statistics](../media/native/tablet-overview.png)
+![Overview with the Forever win rate, field objectives and reputation projection](../media/native/tablet-overview.png)
 
 The Lua screenshots were rendered offline. The linked design reference comes from the English browser storyboard. All example matches are fictional. **Forever** shows character totals where the client exposes them. **iPeel** shows your local log. **Demo** uses a temporary profile for the player's faction.
 
@@ -57,7 +59,7 @@ In **iPeel**, choose **K.O.**, **Deaths**, **Honor**, **Rep** or **RP** (rank po
 
 ## Session
 
-![Current session counters and six sample scorecards](../media/native/tablet-session.png)
+![Current session counters and six scorecards](../media/native/tablet-session.png)
 
 Filter by battleground and use the wheel or **Older** and **Newer** to page through matches, newest first. The coverage line shows which values were readable. A personal killing blow and an honorable kill are different observations. K/D uses paired kills and deaths. Honor per hour uses only matches with both honor and duration. The time is match duration, excluding queue time.
 
@@ -83,7 +85,7 @@ Compare wins only, observed pace and losses only. Drag the slider, use the wheel
 
 ## PvP rank
 
-![Simulated rank, current progress, weekly limit and four map estimates](../media/native/tablet-rank.png)
+![PvP rank, current progress, weekly limit and four map estimates](../media/native/tablet-rank.png)
 
 Use **PvP Rank** to check the next rank, season total and weekly ceiling. This page reads the [same progression as the native PvP panel](https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_UIPanels_Game/Camelot/PVPRankFrame.lua) for faction 2800. Rank points (RP), spendable honor and progress to Exalted are separate. The cap or maximum rank stops the forecast.
 

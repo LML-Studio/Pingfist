@@ -266,8 +266,10 @@ local function command(text)
             and "Launcher enabled, paused while SMBHUD is active." or "Launcher enabled.")
     elseif cmd == "test" and (extra == "" or extra == "ab" or extra == "wsg" or extra == "ds" or extra == "av") then
         P:Preview(extra == "" and "AB" or extra:upper())
+    elseif phone.active then
+        P:Print(slash .. "  phone | compact | messages | call | map | stats | match | camera | clock | wartalk | settings")
     else
-        P:Print(slash .. "  config | alert | messages | stats [demo] | index | pickups | opening | mix | guide | news | range | coverage | lock | unlock | reset | icon | ko | test [AB, WSG, DS, AV]")
+        P:Print(slash .. "  phone | compact | config | alert | messages | stats [demo] | index | pickups | opening | mix | guide | news | range | coverage | lock | unlock | reset | icon | ko | test [AB, WSG, DS, AV]")
     end
 end
 

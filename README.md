@@ -10,23 +10,25 @@ Three enemies at Blacksmith. One hand on the mouse. **iPeel** puts the warning, 
 
 ## Your first call
 
-In the browser, choose **Arathi Basin** and open **Call**. Tap **INC → Blacksmith → 3**. With the default English wording, look in Messages for **Blacksmith - 3 incoming!**
+Choose **Arathi Basin** in the browser. Open **Call**, tap **INC**, pick **Blacksmith** from the list and tap **3**. Open Messages to see **INC Blacksmith ×3!** with the browser defaults.
 
-*Tap a screen to enlarge it. These are offline previews with sample players, including earlier layouts. The banner is an illustration.*
+*Call → INC → Blacksmith → 3. Tap any screen to enlarge it. The gallery uses offline previews of the Forever interface.*
 
-<a href="docs/media/heart/dial.png"><img src="docs/media/heart/dial.png" width="244" alt="The live Arathi dial offers INC."></a>
-<a href="docs/media/native/basin.png"><img src="docs/media/native/basin.png" width="244" alt="The map route starts at Blacksmith in the middle of Arathi Basin."></a>
-<a href="docs/media/native/sent.png"><img src="docs/media/native/sent.png" width="244" alt="The Arathi thread shows the request for three incoming."></a>
+<a href="docs/media/heart/dial.png"><img src="docs/media/heart/dial.png" width="244" alt="Choose INC on the Arathi Basin dial."></a>
+<a href="docs/media/heart/location.png"><img src="docs/media/heart/location.png" width="244" alt="Pick Blacksmith, third in the list of five bases."></a>
+<a href="docs/media/heart/count.png"><img src="docs/media/heart/count.png" width="244" alt="Tap 3 on the count pad to send, or choose Cancel."></a>
 
-Already looking at the map? **Map → Blacksmith → INC → 3** requests the same line. Back out before the count to cancel. Outside a supported field, **No signal** in Call means you're off duty. [Practice safely](docs/wiki/First-Call.md) or [explore all 48 locations](docs/wiki/Battlegrounds.md).
+**Map shortcut** · [Tap Blacksmith on the map](docs/media/native/basin.png), then **INC → 3**. Both routes use the same template. In Forever the default English line is [Blacksmith - 3 incoming!](docs/media/heart/result.png) Custom wording and other languages can change it.
+
+Back out before the count to cancel. Outside a supported field, **No signal** in Call means you're off duty. [Practice safely](docs/wiki/First-Call.md) or [explore all 48 locations](docs/wiki/Battlegrounds.md).
 
 ## A date for two. A party for five.
 
-**Match finds real players.** Turn it on to share a profile in logged messages with your guild and current group. Swipe a picture to browse. Swipe the bio right to like. A mutual like opens chat. **Invite** is a separate choice. Docking can leave sharing on. Use **Sharing · Manage → Hide my profile** to stop. [Who sees what](docs/wiki/Controls.md#match-and-contacts)
+**Match finds real players.** Turn it on to share a profile in logged messages with your guild and current group. Swipe a picture to browse. Swipe the bio right to like. Mutual likes unlock chat. **Invite** is a separate choice. Docking can leave sharing on. Use **Sharing · Manage → Hide my profile** to stop. [Who sees what](docs/wiki/Controls.md#match-and-contacts)
 
 <a href="docs/media/heart/hidden.png"><img src="docs/media/heart/hidden.png" width="244" alt="Match starts hidden and explains who gets your card."></a>
-<a href="docs/media/heart/browse.png"><img src="docs/media/heart/browse.png" width="244" alt="A sample priest wants baked goods in exchange for heals."></a>
-<a href="docs/media/heart/album.png"><img src="docs/media/heart/album.png" width="244" alt="Three local illustrations on the expanded profile, with a fictional sponsor ticket."></a>
+<a href="docs/media/heart/browse.png"><img src="docs/media/heart/browse.png" width="244" alt="A priest asks for baked goods in exchange for heals."></a>
+<a href="docs/media/heart/album.png"><img src="docs/media/heart/album.png" width="244" alt="Three pictures, a party availability check and a Blink & Sons coupon."></a>
 
 The group count tells you how many seats are taken. The sponsor coupons are jokes. Blink & Sons Moving Co. has yet to deliver a single box.
 
@@ -48,9 +50,11 @@ The **Fan club** sends a picture every five personal K.O.s in a match, even if y
 
 ## The numbers your sweetheart left out
 
-[![Offline PvP tablet showing four fields, recent results, performance chart and rank progress](docs/media/native/tablet-overview.png)](docs/media/native/tablet-overview.png)
+[![PvP Report overview with a 48.8% win rate, four battlegrounds, objectives and reputation progress](docs/media/native/tablet-overview.png)](docs/media/native/tablet-overview.png)
 
-Open **PvP Stats** to inspect a game. Try **Factions → Arathi Basin → Forecast** to compare wins, losses and your measured pace. Missing readings stay unknown. Tap the tablet's fingerprint to return to your phone. [Read your report](docs/wiki/Queue.md).
+Outside a battleground, with no invitation pending, choose **PvP Stats → Results → Open full PvP report**. The tablet stays closed until you ask. The example above shows **Overview → Forever → All BGs**. Tap the fingerprint to return.
+
+On the phone, try **Factions → Arathi Basin → Forecast** to compare wins, losses and your measured pace. Missing readings stay unknown. [Read your report](docs/wiki/Queue.md).
 
 ## Find your phone
 

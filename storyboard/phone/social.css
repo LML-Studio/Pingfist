@@ -46,7 +46,7 @@
 .social label input{margin-top:7px}
 .social .soProfile>small{max-width:302px;margin-top:6px}
 .social .soFilters{display:flex;align-items:center;gap:6px;padding:0 0 7px;height:42px;flex-shrink:0}
-.social .soFilters button,.social .soFilter,.social .soSave,.social .soCancel{height:34px;border-radius:18px;background:var(--soTint);padding:0 13px;font-size:14px}
+.social .soFilters button,.social .soFilter,.social .soSave,.social .soRelease{height:34px;border-radius:18px;background:var(--soTint);padding:0 13px;font-size:14px}
 .social .soFilters small{margin-left:auto;padding-right:5px}
 .social .chosen,.social .soFilters .chosen{color:color-mix(in srgb,#f13871 56%,var(--ink));background:var(--glow)}
 .social .chosen svg{fill:currentColor}
@@ -94,8 +94,7 @@
 .social .soInvite,.social .soReason{display:grid;place-items:center;height:36px;padding:0 13px;border-radius:20px;font-size:14px;font-weight:640;flex-shrink:0}
 .social .soInvite{color:color-mix(in srgb,#247ce3 62%,var(--ink));background:color-mix(in srgb,#3489ff 13%,var(--paper))}
 .social .soReason{background:var(--soTint);font-size:13px;color:var(--soBare)}
-.social .pending{color:color-mix(in srgb,#16bf97 59%,var(--ink));background:color-mix(in srgb,#10cb80 15%,var(--paper))}
-.social .soCancel{background:transparent;color:var(--soPink)}
+.social .soRelease{height:36px;color:color-mix(in srgb,#16bf97 40%,var(--ink));background:color-mix(in srgb,#10cb80 15%,var(--paper))}
 .social .soPartner{height:60px;padding:0 5px;flex-shrink:0}
 .social .soPartner .soBack{border-radius:23px;width:36px;height:42px;background:var(--soTint)}
 .social .soPartner .soOnline{margin-left:auto}
@@ -107,7 +106,7 @@
 .social .soPresets .soPhrase{height:48px;font-size:14px;line-height:1.06;padding:4px 9px;text-align:center;border-radius:17px;font-weight:580;background:color-mix(in srgb,var(--accent) 12%,var(--panel));color:var(--ink)}
 .social .soSuccess{display:flex;justify-content:center;align-items:center;gap:9px;min-height:54px;color:color-mix(in srgb,#f23b76 80%,var(--ink));background:radial-gradient(ellipse at center,var(--glow),transparent 72%)}
 .social .soSuccess h2{font-size:28px}
-.social .soMatchLine{text-align:center;font-size:14px;color:var(--soBare);padding:4px 0 12px}
+.social .soBio{text-align:left;font-size:14px;color:var(--soBare);padding:6px 10px;border-left:3px solid var(--soEdge);overflow-wrap:anywhere}
 .social .soHistory{padding:6px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;flex:1;min-height:0;border-top:1px solid var(--soEdge)}
 .social .soHistory p{max-width:80%;width:fit-content;overflow-wrap:anywhere;text-align:left;padding:7px 12px;font-size:15px;line-height:1.25;border-radius:17px 17px 17px 5px;background:var(--soTint);margin:3px 0}
 .social .soHistory .soSent{margin-left:auto;background:#1272d6;color:white;border-radius:17px 17px 5px 17px}
@@ -191,7 +190,12 @@
 .soMatch .soAlbum .soTriplet .soFace{height:106px;margin:0;transform:none;border-color:#bc5a7f}
 .soMatch .soAlbum .soTriplet .soFace.active{border-color:#ffdc93}
 .soMatch .soAlbum .soTriplet{gap:6px;height:110px}
-.soMatch .soProfile .soTriplet{height:117px}
+.soMatch .soProfile{gap:6px;min-height:0;overflow:auto;justify-content:safe center}
+.soMatch .soProfile .soTriplet{height:108px}
+.soMatch .soProfile :is(.soMain,.soSoft){height:43px}
+.soMatch .soProfile .soGoal{width:100%;min-height:36px;background:var(--soTint);border-radius:14px;color:#ffdc93}
+.soMatch .soProfile>small{margin-top:0;max-width:100%;font-size:14px}
+.soMatch .soProfile .soSharing{color:var(--ink);text-align:left;background:#32152e;padding:8px 12px;border-radius:12px}
 .soMatch .soTalk:has(.soSuccess){justify-content:center;gap:12px}
 .soMatch .soTalk:has(.soSuccess) .soFace{width:61px;height:61px;border:2px solid #ffdc93}
 .soMatch .soFilters{height:38px;padding-bottom:6px}
@@ -233,10 +237,9 @@
 .soMatch .soVoucher b{margin-left:auto;width:44px;border-left:1px dashed #78212490;padding:6px 0;text-align:center}
 .soMatch .soSuccess{color:#ffdb91;background:transparent}
 .soMatch .soSuccess svg{color:#ff7295}
-.soMatch .soCancel{color:#ffc0d2}
+.soMatch .soRelease{color:#85ffd9;background:#103c3b}
 .soMatch .soHistory .soSent{background:#bf185d}
 .soMatch .soInvite{background:#c61459;color:white}
-.soMatch .soReason.pending{color:#85ffd9;background:#103c3b}
 .soMatch .soOnline:not(.soAway){color:#95ffcb}
 .soMatch .soNames strong svg{color:#ffdf86}
 @media(prefers-reduced-motion:no-preference){

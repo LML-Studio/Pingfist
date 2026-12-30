@@ -3,6 +3,7 @@
 const assert=require('node:assert/strict');
 const {resolve}=require('node:path');
 const {pathToFileURL}=require('node:url');
+const portablePhone=require('./story-fixture.cjs');
 const {chromium}=require('playwright-core');
 
 async function run(browser,build){
@@ -40,7 +41,8 @@ async function run(browser,build){
  };
  try{
   await page.clock.install({time:new Date('2027-01-15T12:00:00')});
-  await page.goto(pathToFileURL(resolve('storyboard/dist',build,'phone/index.html')).href+'#home');
+  const file=resolve('storyboard/dist',build,'phone/index.html');
+  await page.goto((build==='offline'?await portablePhone(page,file):pathToFileURL(file).href)+'#home');
   await at('#readTip').waitFor();
   const initial=await team();
   await tap('#readTip');await tap('#choosePortrait');await pick(5);
@@ -67,7 +69,10 @@ async function run(browser,build){
   await quick(19);
   assert.deepEqual(await sent(),['Send a selfie.']);
   assert.equal(await at('#loveSend').isDisabled(),true);
+  await input.fill('Draft for later');
+  await input.evaluate(n=>n.setSelectionRange(2,5));
   await waitForAnswer();
+  assert.deepEqual(await input.evaluate(n=>[n.value,n.selectionStart,n.selectionEnd]),['Draft for later',2,5]);
   const answer=feed.locator('article.in').last();
   assert.match(await answer.locator('p').innerText(),/first take/);
   assert.match(await answer.locator('.partnerSelfie img').getAttribute('data-shot'),/^selene-0[78]$/);

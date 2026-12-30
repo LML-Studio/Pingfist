@@ -337,6 +337,8 @@ const romance=(()=>{
   const foot=el('partnerFoot');
   if(!foot)return;
   const person=profiles[cell],focus=foot.contains(document.activeElement);
+  const editor=el('loveInput');
+  const selection=editor&&editor===document.activeElement?[editor.selectionStart,editor.selectionEnd,editor.selectionDirection]:null;
   if(prefs.enabled&&pocket.waiting(cell)){
    foot.innerHTML='<button id="choosePortrait">Pick a portrait</button><button id="skipPartner">Skip partner texts</button>';
    el('choosePortrait').onclick=()=>pocket.gallery(false,cell);
@@ -363,6 +365,7 @@ const romance=(()=>{
    if(form.isConnected)send(cell,null,input.value);
   };
   if(focus)input.focus({preventScroll:true});
+  if(selection)input.setSelectionRange(...selection);
   if(busy){
    more.disabled=el('loveSend').disabled=true;
    options.innerHTML='<div role="status">'+person.name+' is typing…</div>';
@@ -562,7 +565,7 @@ const storyChat=(()=>{
   const page=el('page');
   page.innerHTML='<div class="thread storyThread"><div class="threadName">'+
    '<button id="returnTeam">Messages</button>'+
-   (partner?'<button id="pickContact" aria-label="Change portrait">'+romance.portrait(person)+'<b>'+name+' ♥</b></button>'+
+   (partner?'<button id="pickContact" aria-label="Change portrait for '+name+'">'+romance.portrait(person)+'<b>'+name+' ♥</b><small>On this phone</small></button>'+
     '<button id="partnerSettings" aria-label="Partner settings">'+symbol('settings',22)+'</button>':
     '<div class="fanName">'+romance.portrait(person)+'<b>'+esc(name)+'</b></div><small>Fan club</small>')+'</div>'+
    '<div class="storyFeed" id="'+(partner?'partnerThread':'koThread')+'" data-cell="'+cell+'" role="log" aria-label="Messages with '+esc(name)+'" tabindex="0"></div>'+

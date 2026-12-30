@@ -173,7 +173,7 @@ function setup(){
  el('dock').innerHTML=['call','messages','map','camera'].map(tile).join('');
  el('dock').querySelector('[data-app=messages]').insertAdjacentHTML('beforeend','<b id="messageBadge" class="messageCount" hidden></b>');
  el('dockUnread').innerHTML=symbol('messages',20)+'<b class="messageCount"></b>';
- el('bars').innerHTML='<svg width="79" height="16" viewBox="0 0 79 16" fill="currentColor" aria-hidden="true"><path class="cellBars" d="M1 14V10h3v4zm5 0V8h3v6zm5 0V5h3v9zm5 0V2h3v12z"/><path d="M25 6Q34-2 43 6L41 8Q34 2 27 8ZM28 9Q34 4 40 9L38 11Q34 8 30 11ZM31 12Q34 9 37 12L34 15Z"/><rect x="50" y="2" width="24" height="12" rx="3" fill="none" stroke="currentColor"/><rect x="52" y="4" width="18" height="8" rx="1"/><path d="M76 6v4q4-2 0-4"/></svg>';
+ el('bars').innerHTML='<svg width="79" height="16" viewBox="0 0 79 16" fill="currentColor" aria-hidden="true"><g class="cellLost"><circle cx="10" cy="8" r="8" fill="#35172f"/><path fill="none" stroke="#fff" stroke-width="1.5" d="M5 10v1m3-3v3m4-6v4m3-5v4"/><path stroke="#ff6374" stroke-width="2" stroke-linecap="round" d="M5 3l10 10"/></g><path class="cellBars" d="M1 14V10h3v4zm5 0V8h3v6zm5 0V5h3v9zm5 0V2h3v12z"/><path d="M25 6Q34-2 43 6L41 8Q34 2 27 8ZM28 9Q34 4 40 9L38 11Q34 8 30 11ZM31 12Q34 9 37 12L34 15Z"/><rect x="50" y="2" width="24" height="12" rx="3" fill="none" stroke="currentColor"/><rect x="52" y="4" width="18" height="8" rx="1"/><path d="M76 6v4q4-2 0-4"/></svg>';
  el('back').innerHTML=symbol('back');
  el('heal').innerHTML=symbol('heal',16);el('dispel').innerHTML=symbol('dispel',16);el('power').innerHTML=symbol('power',15);
  el('heal').onclick=()=>send('heal');el('dispel').onclick=()=>send('dispel');

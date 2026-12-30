@@ -35,13 +35,13 @@ The remaining controls and offline images describe the older Pingfist layout. Us
 
 On the right half of the screen, the handle sits to the left of the map and points left, just like the folded tab. On the left half, both point right. Clicking the handle folds the panel to the nearest edge. Drag it vertically even while locked. Dragging the tab never moves the full panel. Click to restore the map. To change edges, restore the map and move its header across screen center with the layout unlocked.
 
-[![Folded board at the edge of the offline scene](../media/alpha/Dock.jpg)](Controls.md)
+[![Folded board at the edge of the screen](../media/alpha/Dock.jpg)](Controls.md)
 
 **Settings > HUD size and opacity** lets you set the map width from 304 to 480 UI units in steps of two, and opacity from 60% to 100%. A small screen can constrain the actual width. Reset here to restore the default width and full opacity without moving every panel.
 
 ## Sound and effects
 
-![Mixer beside Arathi in a simulated scene](../media/alpha/Mixer.png)
+![Sound mixer beside the Arathi Basin map](../media/alpha/Mixer.png)
 
 Open `/ipeel mix`. Choose **Off**, **Soft** or **Full** for interface sounds, tactical calls and K.O. sounds separately. Click a cue to listen and right-click to mute or restore just that cue. A live tactical cue takes priority over celebration audio. Stopping an effect for a call preserves the short streak window. A test cannot extend a live streak.
 
@@ -62,7 +62,7 @@ In **PRACTICE / NO CHAT**, try **HOLD**, then **TAKE MID** immediately on Darksp
 
 ## Private reactions
 
-![Private Farm call and the first, fifth and tenth practice K.O., rendered offline](../media/alpha/Reactions.png)
+![Private Farm call and the first, fifth and tenth practice K.O.](../media/alpha/Reactions.png)
 
 [Watch one call and ten practice K.O.s](../media/alpha/Pingfist-reactions.gif)
 

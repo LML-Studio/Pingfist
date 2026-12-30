@@ -47,6 +47,14 @@ assert(not F.buzzAt and not F.ripple:IsShown())
 assert(F.app=="home" and not F.cover:IsVisible() and not P.guide:IsShown())
 advance(.4)
 capture("home")
+local function helpCheck()
+    local old,value=DEFAULT_CHAT_FRAME
+    DEFAULT_CHAT_FRAME={AddMessage=function(_,msg) value=msg end}
+    SlashCmdList.PINGFIST("help")
+    DEFAULT_CHAT_FRAME=old
+    assert(value and value:find("phone | compact",1,true))
+end
+helpCheck()
 F:Thread("team")
 Pingfist_FieldKey("FOCUS")
 assert(F.teamEdit:HasFocus() and #ui.sends==0,"keyboard must select the composer without a send")
@@ -194,6 +202,7 @@ capture("gallery")
 F:Back()
 assert(F.app=="messages")
 F:Switch(false)
+helpCheck()
 assert(not F.active and not F.root:IsShown())
 SlashCmdList.IPEEL("phone")
 assert(F.active and F.root:IsVisible() and F.mode=="awake" and not P.board:IsVisible())

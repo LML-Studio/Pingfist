@@ -134,7 +134,7 @@
 .dcLine .dcRadio{display:grid;place-items:center;flex:none;width:166px;height:166px;background:#6a5299;margin-top:42px}
 .dcOffline p{color:#e7dcff;font-size:16px;margin:6px auto 0}
 .dcOffline ul{list-style:none;margin:auto 0;padding:0;font-size:18px;line-height:1.85}
-#bars.noSignal .cellBars{display:none}
+#bars:not(.noSignal) .cellLost,#bars.noSignal .cellBars{display:none}
 #studio #context .signalPreview{
  display:flex;align-items:center;justify-content:space-between;gap:8px;
  margin-top:10px;min-height:40px;font-size:15px;cursor:pointer;

@@ -8,7 +8,7 @@ Type `/ipeel phone`. Open **Clock → Timer**, enter `00:05` and press **Start**
 
 **Call** starts with an order. **Map** starts with a place. Both use live battleground data. **The last required tap can send real chat.** In town, **No signal** means team calls are off duty.
 
-[![Offline Home preview with a private greeting, an empty K.O. bar and the new Media folder](../media/heart/home.png)](Arcade-and-Layout.md)
+[![Home with a private greeting, an empty K.O. bar and the new Media folder](../media/heart/home.png)](Arcade-and-Layout.md)
 
 ## What do you want to do?
 

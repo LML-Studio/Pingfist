@@ -3,6 +3,7 @@
 const assert=require('node:assert/strict');
 const {resolve}=require('node:path');
 const {pathToFileURL}=require('node:url');
+const portablePhone=require('./story-fixture.cjs');
 const {chromium}=require('playwright-core');
 // The supporter at each portrait index has a stage name, independent of player data.
 const fans=['Pip Finch','Nell Vale','Tarn Brass','Winnie Flint','Fenn Oak','Lua Bloom','Bolt Mox','Penny Zip',
@@ -15,7 +16,8 @@ async function run(browser,build){
  page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push('unexpected network request')});
  page.setDefaultTimeout(5000);
  await page.clock.install({time:new Date('2026-06-28T13:05:10')});
- await page.goto(pathToFileURL(resolve('storyboard/dist',build,'phone/index.html')).href+'#home');
+ const file=resolve('storyboard/dist',build,'phone/index.html');
+ await page.goto((build==='offline'?await portablePhone(page,file):pathToFileURL(file).href)+'#home');
  await page.locator('#readTip').waitFor();
  const click=sel=>page.locator(sel).click();
  const alerts=()=>page.locator('#alerts .msg').allTextContents();

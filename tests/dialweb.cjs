@@ -35,7 +35,13 @@ async function calls(page,build){
  await find('#readTip').waitFor();
  for(const [field,name,cell,now] of [[0,'Thalen',4,['protect']],[1,'Tilly',7,[]],[2,'Kora',9,['Hold','Cap Now']],[3,'Bram',2,[]]]){
   await page.selectOption('#field',String(field));
-  if(field===2)await find('#flag').check();
+  if(field===2){
+   await tap('#dock [data-app=call]');
+   assert.equal(await find('.dcLine [data-direct]').getAttribute('data-action'),'Take Mid');
+   await capture(page,'take-mid');
+   await tap('.dcHang');
+   await find('#flag').check();
+  }
   await tap('#dock [data-app=call]');
   await find('#fit').scrollIntoViewIfNeeded();
   const face=find('.dcOperator .partnerPortrait');
@@ -72,6 +78,7 @@ async function calls(page,build){
  assert.match(await find('#signalHint').innerText(),/Turn off/);
  assert.equal(await find('.dcRadio rect').count(),4);
  assert.equal(await find('#bars .cellBars').isVisible(),false);
+ assert.equal(await find('#bars .cellLost').isVisible(),true);
  assert.equal(await find('#bars rect:visible').count(),2);
  assert.equal(await find('#heal:disabled,#dispel:disabled').count(),2);
  assert.equal(await find('[data-action],[data-count],[data-location]').count(),0);
@@ -80,9 +87,16 @@ async function calls(page,build){
  assert(await find('#home').isVisible());
  await tap('#power');
  assert.equal(await find('#bars .cellBars').isVisible(),false);
+ assert.equal(await find('#bars .cellLost').isVisible(),true);
  await tap('#power');
+ await tap('#mast [href="#build"]');
+ if(mobile)await page.selectOption('#buildSelect','calls');
+ else await tap('[data-build=calls]');
+ assert.match(await find('#buildDetail > a').innerText(),/Turn off Preview no signal/);
+ await tap('#buildDetail > a');
  await find('#noSignal').uncheck();
  assert(await find('#bars .cellBars').isVisible());
+ assert.equal(await find('#bars .cellLost').isVisible(),false);
  assert(await find('#heal').isEnabled());
  await page.evaluate(()=>window.oldCount.click());
  assert.deepEqual(await sent(),[]);
@@ -104,6 +118,7 @@ async function calls(page,build){
  assert(await find('.dcOffline').isVisible());
  await tap('#reset');
  assert(await find('#bars .cellBars').isVisible());
+ assert.equal(await find('#bars .cellLost').isVisible(),false);
  await tap('#dock [data-app=map]');await tap('[data-spot="1"]');
  assert.deepEqual(await sent(),['EFC at North tunnel!']);
 

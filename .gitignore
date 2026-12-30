@@ -26,3 +26,4 @@ test-results/
 /iPeel/Media/camerashutter*.ogg
 /iPeel/Media/incmsg*.ogg
 /iPeel/Media/sentmsg*.ogg
+/dist/*.sizes.json

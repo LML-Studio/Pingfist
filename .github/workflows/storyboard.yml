@@ -50,7 +50,7 @@ jobs:
   verify:
     name: Check links, build and browser interactions
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -77,6 +77,7 @@ jobs:
       - run: node tests/tablet.cjs
       - run: node tests/glance.cjs
       - run: node tests/pocket.cjs
+      - run: node tests/stories.cjs
       - run: node tests/camera.cjs
       - run: node tests/heart-copy.cjs
       - run: node tests/wartalk.cjs

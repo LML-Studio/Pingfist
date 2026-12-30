@@ -1,6 +1,6 @@
 # iPeel storyboard
 
-[Explore the new pocket studio](https://github.com/LML-Studio/iPeel/blob/main/docs/BETA3.md). Try a portrait, queue hint and three Match illustrations. Open PvP Stats or a field in Factions for an interactive tablet with sample data.
+[Explore the new pocket studio](https://github.com/LML-Studio/iPeel/blob/main/docs/BETA3.md). Try a portrait, queue hint and three Match illustrations. For the tablet, choose **Open full PvP report** in **PvP Stats → Results** or at the bottom of the **Factions** list. If you opened a field, go back to the list first.
 
 For the Forever candidate, follow [Media and Camera](Media.md), [local conversations](Messages.md) and [Match](Controls.md#match-and-contacts). The published storyboard may still show an earlier revision. The sample rosters, scores and pictures below are for practice.
 
@@ -28,7 +28,7 @@ In [Build plan](https://lml-studio.github.io/iPeel/phone/#build), choose a featu
 
 [![Round speed dial inside the phone](../media/phone/review-call.png)](https://lml-studio.github.io/iPeel/phone/)
 
-On Arathi, select **Call → INC → Blacksmith → 3**. Repeat using **Map → Blacksmith → INC → 3**. Read both lines in **Messages**. Call keeps the map closed. The final count sends directly. Settings can change both messages with a single template.
+On Arathi, select **Call → INC → Blacksmith → 3**. Repeat using **Map → Blacksmith → INC → 3**. Read both lines in **Messages**. The default preview says **INC Blacksmith ×3!** The default English template in Forever says **Blacksmith - 3 incoming!** Call keeps the map closed. The final count sends directly. Settings can change both messages with a single template.
 
 In Warsong, choose **Call → Protect** or tap a map position to report the enemy carrier. Darkspear changes its midfield actions with possession. Search **Places** on Alterac to find any of the 21 objectives.
 
@@ -73,7 +73,7 @@ Tap **K.O. +1**. Open the simulated banner or choose **Messages → Announcer** 
 
 Swipe left across the home apps or tap the second page dot. Tap DBM to try settings. Tap AtlasLoot to browse, right-click or hold for Favorites, and Shift-click for Options. Try the initials on Leatrix Plus for a missing shortcut. Find Wuber on page two and compare Ride with Drive. Switch the sample off in Settings to remove its tile.
 
-![The second Home page with twelve sample add-ons](../media/phone/review-extras.png)
+![The second Home page with twelve add-on shortcuts](../media/phone/review-extras.png)
 
 These are demo icons and actions. Real add-ons may use custom buttons and different gestures. [Native integration checks](https://github.com/LML-Studio/iPeel/issues/53) remain open.
 

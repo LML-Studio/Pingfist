@@ -5,6 +5,7 @@ local F=P.Phone
 local S={peers={},saved={},pending={},threads={},stars={},tab="discover",source="all",
     bio="",field=1,pass={},matches={},blocked={},faces={},portrait=0}
 F.social=S
+S.refreshWindow=45
 local prefix="iPeelPvP1"
 local routes={"GUILD","PARTY","RAID","INSTANCE_CHAT"}
 local classes={DRUID="Druid",HUNTER="Hunter",MAGE="Mage",PALADIN="Paladin",PRIEST="Priest",
@@ -366,6 +367,7 @@ function S.Hide()
         end
     end
     for name in pairs(S.peers) do withdraw(name) end
+    S.fieldDraft,S.bioDraft,S.editor=nil,nil,nil
     S.visible,S.pass,S.matches,S.tab,S.person,S.id=false,{},{},"discover",nil,nil
 end
 local function match(p)
@@ -644,7 +646,7 @@ local function discover()
         S.detail=nil
         mark(7,157,154,62)
         center(226,37,other and "No priests here" or "All caught up",27,pearl)
-        center(268,23,other and "The Light is out to lunch." or "Even Cupid has a queue.",16,apricot)
+        center(268,23,other and "The Light is out to lunch." or "Even the queue is in a queue.",16,apricot)
         S.Wrap(24,303,328,78,other and "Tap All classes to meet the other players who are ready to queue."
             or "Looking for players with Match on in your guild and group. You can share a profile from Contacts, too.",16,F.dim,"CENTER")
         if next(S.pass) then
@@ -778,7 +780,7 @@ F:Tick(function(self,now)
         end
         for name,p in pairs(S.peers) do
             if now>=p.untilTime then withdraw(name)
-            elseif p.untilTime-now<45 and not p.stale then
+            elseif p.untilTime-now<S.refreshWindow and not p.stale then
                 p.stale=true
                 if S.matches[name] then S.dirty=true end
             end

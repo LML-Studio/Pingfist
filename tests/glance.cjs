@@ -4,6 +4,7 @@
 const assert=require('node:assert/strict');
 const {resolve}=require('node:path');
 const {pathToFileURL}=require('node:url');
+const portablePhone=require('./story-fixture.cjs');
 const {chromium}=require('playwright-core');
 
 async function run(browser,build){
@@ -43,7 +44,8 @@ async function run(browser,build){
  };
  try{
   await page.clock.install({time:new Date('2027-01-15T13:05:10')});
-  await page.goto(pathToFileURL(resolve('storyboard/dist',build,'phone/index.html')).href+'#home');
+  const file=resolve('storyboard/dist',build,'phone/index.html');
+  await page.goto((build==='offline'?await portablePhone(page,file):pathToFileURL(file).href)+'#home');
   await find('#readTip').waitFor();
   assert.equal(await text('#head #clock'),'13:05');
   assert.equal(await find('#home :is(.time,#phoneName,#date,#clock)').count(),0);

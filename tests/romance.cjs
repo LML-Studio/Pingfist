@@ -2,7 +2,7 @@
 // Exercise the finished phone through its controls. No live match or account is needed.
 const assert=require('node:assert/strict');
 const {resolve}=require('node:path');
-const {pathToFileURL}=require('node:url');
+const portablePhone=require('./story-fixture.cjs');
 const {chromium}=require('playwright-core');
 
 const races=['Human','Dwarf','Night Elf','Gnome','Orc','Undead','Tauren','Troll'];
@@ -20,7 +20,7 @@ async function run(browser,build){
  const context=await browser.newContext({viewport,hasTouch:true,reducedMotion:'reduce'});
  const page=await context.newPage();
  const errors=[];
- page.setDefaultTimeout(5000);
+ page.setDefaultTimeout(10000);
  page.on('pageerror',e=>errors.push(e.message));
  page.on('requestfailed',r=>errors.push(r.resourceType()+' '+r.failure().errorText));
  const find=s=>page.locator(s);
@@ -151,7 +151,7 @@ async function run(browser,build){
  try{
   // Serve only local build assets to an isolated web origin. Reject any outbound requests.
   const root=resolve(__dirname,'../storyboard/dist',build),origin='https://ipeel.test/';
-  const url=build==='web'?origin+'phone/index.html':pathToFileURL(resolve(root,'phone/index.html')).href;
+  const url=build==='web'?origin+'phone/index.html':await portablePhone(page,resolve(root,'phone/index.html'));
   await context.route(/^https?:/,route=>{
    const request=route.request(),file=request.url().slice(origin.length);
    if(build==='web'&&request.method()==='GET'&&request.url().startsWith(origin)&&
@@ -171,6 +171,7 @@ async function run(browser,build){
   await messages();
   await click('#openPartner');
   assert.equal(await find('#choosePortrait').isVisible(),true);
+  assert.equal(await find('#tipNote.read').count(),1,'Read the first greeting before any match result (#84)');
   assert.equal(await items.count(),0,'The starting score must not generate a text');
   await click('#partnerSettings');
   assert.equal(await find('#partnerEnabled').isChecked(),true);
