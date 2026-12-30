@@ -77,7 +77,9 @@ Everything on this page runs in your browser. The in-game phone uses real contac
 
 ## Device identity
 
-The selected phone is **iPeel by Tel'Abim Mobile**. [Revisit the 50 studies](https://lml-studio.github.io/iPeel/phone/#names-world) alongside 78 earlier ideas. The [decision and screening record](https://github.com/LML-Studio/iPeel/blob/main/docs/WORLD-NAMES.md) explains the banana mark and the limits of the name search. The native folder and manifest now use iPeel. Pingfist was the earlier compact alpha.
+**iPeel by Tel'Abim Mobile** carries a crescent banana with a short stem. The long cut through the fruit follows the sweep of a thumb lifting the peel. Look for the same curve beside the name and on the back of the [gold phone illustration](../media/phone/ipeel-gold.png).
+
+[Revisit the 50 naming studies](https://lml-studio.github.io/iPeel/phone/#names-world) alongside 78 earlier ideas. The [decision and screening record](https://github.com/LML-Studio/iPeel/blob/main/docs/WORLD-NAMES.md) explains the original banana theme and the limits of the name search. The native folder and manifest now use iPeel. Pingfist was the earlier compact alpha.
 
 [Continue from the project handoff](https://github.com/LML-Studio/iPeel/blob/main/docs/HANDOFF.md) for the design record and outstanding Forever checks.
 

@@ -16,7 +16,7 @@ assert.equal(git(root,'rev-parse','HEAD'),sha);
 const source = path.join(root,'docs/wiki');
 const pages = git(root,'ls-tree','--name-only',sha+':docs/wiki').split('\n');
 const prefix = 'https://github.com/LML-Studio/iPeel';
-const banner = 'https://raw.githubusercontent.com/LML-Studio/iPeel/'+sha+'/docs/media/native/hello.png';
+const banner = 'https://raw.githubusercontent.com/LML-Studio/iPeel/'+sha+'/docs/media/phone/ipeel-gold.png';
 const output = new Map();
 for (const page of pages) {
   assert(/^[_a-zA-Z-]+\.md$/.test(page),page);
