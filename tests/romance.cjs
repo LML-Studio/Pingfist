@@ -164,8 +164,12 @@ async function run(browser,build){
   await end.waitFor();
   const startingScore=await find('.ko strong').textContent();
   assert.match(await end.innerText(),/End match/i);
+  // Read the welcome before ending any matches. Otherwise the first idle tick
+  // can deliver it between results, and the inbox correctly targets that unread guide.
+  await find('#readTip').waitFor();
   await messages();
   await click('#openPartner');
+  assert.equal(await find('#choosePortrait').isVisible(),true);
   assert.equal(await items.count(),0,'The starting score must not generate a text');
   await click('#partnerSettings');
   assert.equal(await find('#partnerEnabled').isChecked(),true);
