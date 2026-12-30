@@ -23,6 +23,10 @@ function partnerVoices(){
 }
 module.exports=function(dist,web,include){
  const dir=path.join(dist,'phone'),file=name=>fs.readFileSync(path.join(__dirname,'phone',name),'utf8');
+ // Keep the three overlapping shapes separate so evenodd cuts only the peel slit.
+ const mark=fs.readFileSync(path.join(__dirname,'../design/ipeel/mark.svg'),'utf8');
+ const peelPaths=Array.from(mark.matchAll(/\bd="(M[MLCQZ0-9 .,-]+)"/g),m=>m[1]);
+ if(peelPaths.length!==3)throw Error('Expected three paths in the iPeel mark');
  fs.mkdirSync(dir,{recursive:true});
  const art=s=>s.replace(/url\((['"]?)\.\.\/art\/([\w-]+\.(?:png|svg))\1\)/g,(_,q,name)=>{
    if(web)return 'url("../'+include('art/'+name)+'")';
@@ -53,7 +57,7 @@ module.exports=function(dist,web,include){
   profiles.push(web?'../art/match/'+name:'data:image/webp;base64,'+bytes.toString('base64'));
  }
  const css=['screen','dial','atlas','social','launchers','identity','partner-art','feedback','timepiece','cheers','romance','album','device','migration','review','standing','tablet','pocket'].map(name=>file(name+'.css')).join('\n');
- const js='const matchArt='+JSON.stringify(profiles)+';\nconst partnerAssets='+JSON.stringify(album)+';\n'+['icons','wall','dial','scenic','atlas','social','proposals','world','identity','cheers','album','romance','model','launchers','desktop','feedback','timepiece','apps','migration','review','standing','tablet','pocket','shell'].map(name=>name==='pocket'?file('pocket.js').replace('/* voice bank */{}',()=>JSON.stringify(partnerVoices()).replaceAll('<','\\u003c')):file(name+'.js')).join('\n;\n');
+ const js='const peelPaths='+JSON.stringify(peelPaths)+';\nconst matchArt='+JSON.stringify(profiles)+';\nconst partnerAssets='+JSON.stringify(album)+';\n'+['icons','wall','dial','scenic','atlas','social','proposals','world','identity','cheers','album','romance','model','launchers','desktop','feedback','timepiece','apps','migration','review','standing','tablet','pocket','shell'].map(name=>name==='pocket'?file('pocket.js').replace('/* voice bank */{}',()=>JSON.stringify(partnerVoices()).replaceAll('<','\\u003c')):file(name+'.js')).join('\n;\n');
  const html=file('index.html').replace('/* style */',()=>art(css)).replace('/* run */',()=>js);
  fs.writeFileSync(path.join(dir,'index.html'),html);
 };

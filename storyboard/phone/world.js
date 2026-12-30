@@ -1,4 +1,4 @@
-// Preview art is independent of installed package identity and live login.
+// The iPeel mark comes from the shared SVG. Other identities are preview studies.
 const worldFamilies=['Phone puns','Handset models','Apps and systems','Places that ring','Fictional carriers'];
 const deviceMarks={
  moon:["#dbbcff","#6039ad","M86 68A39 39 0 1 1 69 15Q46 12 35 31C13 69 58 96 86 68ZM16 49a4.6 4.6 0 1 0 9.2 0 4.6 4.6 0 1 0-9.2 0M20 35a3.7 3.7 0 1 0 7.4 0 3.7 3.7 0 1 0-7.4 0M20 63a3.7 3.7 0 1 0 7.4 0 3.7 3.7 0 1 0-7.4 0 M61 18 63 26 70 28 63 30 61 38 59 30 52 28 59 26Z M48 72 51 60 54 60 54 50 52 48 57 48 61 36 65 48 70 48 68 50 68 60 71 60 74 72 65 75 65 66Q61 60 57 66V75Z M59 60H63V53Q61 49 59 53Z"],
@@ -12,7 +12,7 @@ const deviceMarks={
  wave:["#96d4ff","#234697","M7 45Q50 0 93 45L86 52Q50 16 14 52ZM19 60Q50 27 81 60L74 67Q50 44 26 67ZM33 75Q50 57 67 75L60 82Q50 72 40 82ZM41 89A9 9 0 1 1 59 89Z"],
  crown:["#ffe183","#8f4d05","M7 26 32 46 50 12 68 46 93 26 81 70H19ZM50 40 43 52 50 64 57 52ZM20 77H80V87H20Z"],
  cog:["#ffcc79","#9d390d","M41 6H59L61 18 73 24 84 20 93 35 83 44 83 56 93 65 84 80 73 76 61 82 59 94H41L39 82 27 76 16 80 7 65 17 56 17 44 7 35 16 20 27 24 39 18ZM28 50A22 22 0 1 0 72 50A22 22 0 1 0 28 50M52 31 38 54 48 54 48 69 62 46 52 46Z"],
- peel:["#ffdf58","#865000","M40 52C62 50 78 33 81 10Q84 17 90 15Q88 22 96 23C91 56 66 80 38 72Q44 61 40 52Z M35 51Q18 44 4 66C2 45 20 30 35 51Z M31 54Q42 56 33 75Q29 84 33 92Q13 77 21 62Q25 56 31 54Z"],
+ peel:["#ffdf58","#865000",peelPaths],
  fruit:["#ffe484","#995511","M5 68Q67 76 76 17L71 7 84 4 85 17Q99 83 32 88Q12 87 5 68ZM14 57Q25 57 32 39Q28 64 14 57ZM9 47Q13 44 17 38Q16 49 9 47Z"],
  paw:["#ffb9b4","#aa2c47","M14 78Q14 64 31 52Q50 29 69 52Q86 64 86 78Q84 93 65 88Q50 83 35 88Q16 93 14 78ZM5 32a9 14-22 1 0 12-6A8 12 0 0 0 5 32M25 22a10 15 0 1 0 20 0 10 15 0 1 0-20 0M55 22a10 15 0 1 0 20 0 10 15 0 1 0-20 0M77 38a9 13 22 1 0 17 6A9 13 22 1 0 77 38Z"],
  leaf:["#c6fb9c","#1f6e43","M12 70Q0 18 87 10Q93 90 28 82L71 29 16 86 8 90 7 80 57 33Z"]
@@ -38,7 +38,7 @@ const worldNames=[
  ["Kodo Flip","horn","Kodo + flip phone","A heavy-duty phone that folds into your bag.","A flip model may set the wrong expectation for the screen."],
  ["PhoneMourne","ice","Phone + Frostmourne","The runeblade got a touchscreen. It still takes souls.","People may spell the last syllable morn."],
  ["Elune One","moon","Elune + flagship model","A moonlit screen that travels with you through the night.","Sounds like a model number. Try it with the subtitle."],
- ["iPeel","peel","i prefix + Tel'Abim banana","Peel to unlock. A tropical fruit doubles as a receiver.","Without the banana mark, the Warcraft reference is easy to miss."],
+ ["iPeel","peel","i prefix + Tel'Abim banana","Peel to unlock. A single curved cut traces the peel.","Can you hear the Tel'Abim reference without seeing the fruit?"],
  ["iGnoll","paw","i prefix + gnoll","A gnoll in your pocket who screens calls from adventurers.","The silent G makes it harder to spell from voice."],
  ["iConjure","spark","i prefix + conjuration","Tap once to conjure your apps out of thin air.","Mage players may expect a food or portal shortcut."],
  ["iZug","cog","i prefix + Zug zug","A two-syllable orc answer to a luxury phone.","The joke leans Horde."],
@@ -61,7 +61,7 @@ const worldNames=[
  ["Goblin Telecom Authority","cog","GTA initials + goblin bureaucracy","A fictional regulator that also happens to sell your phone plan.","A great carrier gag. Long for a project title."],
  ["Gadgetzan Wireless","cog","Gadgetzan + wireless","Coverage everywhere. Terms negotiable.","Could be a fictional network inside another brand."],
  ["ZugZug Mobile","horn","Orc greeting + mobile","The service contract is just two words.","One faction will recognize this fastest."],
- ["Tel'Abim Mobile","fruit","Tel'Abim banana + handset","The original curved handset grows on trees.","The fruit joke needs the icon. The place name has other uses."],
+ ["Tel'Abim Mobile","peel","Tel'Abim + mobile","The island that grows the fruit also makes the phone.","The place name alone could sound like a carrier."],
  ["WyrmWire","horn","Wyrm + wire","Long-distance service delivered by dragonflight.","Voice chat may turn wyrm into worm."],
  ["Darkmoon Telecom","world","Darkmoon Faire + telecom","An entire fairground behind a glass screen.","The full name sounds like an event utility."],
  ["KajaCall","cog","Kaja'Cola + call","A fizz-powered handset with surprisingly good ideas.","Does Kaja mean anything to players outside goblin lore?"],
@@ -72,7 +72,8 @@ const worldNames=[
 
 const deviceTitle=i=>i>=78?'In-Game Smartphone':'PvP Battlegrounds';
 function emblem(path){
- return '<svg viewBox="0 0 100 100" aria-hidden="true" fill="currentColor" fill-rule="evenodd"><path d="'+path+'"/></svg>';
+ const paths=Array.isArray(path)?path:[path];
+ return '<svg viewBox="0 0 100 100" aria-hidden="true" fill="currentColor" fill-rule="evenodd">'+paths.map(d=>'<path d="'+d+'"/>').join('')+'</svg>';
 }
 let activeDemo;
 function endDemo(focus=false){
