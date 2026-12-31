@@ -67,6 +67,9 @@ async function check(browser,build){
   await tap('.wtFolder [data-app=doughdash]');
   assert.match(await find('.dxReceipt').innerText(),/Conjured water.*35s/s);
   await inspect('doughdash');
+  // Font metrics vary by host. Exercise the extra line even on narrow system fonts.
+  const wrap=await page.addStyleTag({content:'.dispatch .dxSample{max-width:28ch;align-self:center;text-align:center}'});
+  try{await inspect('doughdash-wrapped')}finally{await wrap.evaluate(el=>el.remove())}
   await back();await checkFocus('.wtFolder [data-app=doughdash]');
   await tap(taxi);await inspect('roles');
   assert.deepEqual(await find('.dxRole strong').allTextContents(),['Need a ride?','Offer a ride']);

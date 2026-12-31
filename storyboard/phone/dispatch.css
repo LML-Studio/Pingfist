@@ -110,9 +110,11 @@
 }
 #dxHelp{color:var(--dxDim);font-size:16px;text-align:center;min-height:25px}
 .dxMeter:has([aria-invalid])+#dxHelp{color:#ffa2ac}
+#glass[data-current=doughdash] .dispatch{gap:10px}
 #glass[data-current=doughdash] .dispatch header{background-size:100% 100%;min-height:100px;border-radius:15px}
-.dxReceipt{background:var(--dxCard);border-radius:22px;padding:22px}
-.dxReceipt hr{border:0;border-bottom:1px dashed #ffffff5c;margin:20px 0}
+#glass[data-current=doughdash] .dxPrimary{margin-top:auto}
+.dxReceipt{background:var(--dxCard);border-radius:22px;padding:16px 22px}
+.dxReceipt hr{border:0;border-bottom:1px dashed #ffffff5c;margin:12px 0}
 .dxReceipt p{display:flex;align-items:center;gap:8px;padding-block:5px}
 .dxReceipt b{color:var(--dxAccent);margin-left:auto}
 .dxReceipt span{font-size:16px;margin-top:8px}
