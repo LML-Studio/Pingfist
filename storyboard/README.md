@@ -1,16 +1,29 @@
-> **Design archive** · This record describes the earlier design or compact alpha. Use the [iPeel beta handoff](../docs/HANDOFF.md) for current behavior.
-
-[Current design and sample screens](../docs/BETA3.md) · Open the phone and try Factions, the full PvP tablet, Match photo selection and partner guides. All sessions here are samples.
-
 # Interactive storyboard
 
-**[Phone studio](https://lml-studio.github.io/iPeel/phone/)** · [Current interactions](../docs/PHONE.md) · [Names](https://lml-studio.github.io/iPeel/phone/#names) · [Design history](../docs/decisions.md)
+**[Phone studio](https://lml-studio.github.io/iPeel/phone/)** · [Media](https://lml-studio.github.io/iPeel/phone/#media) · [Build plan](https://lml-studio.github.io/iPeel/phone/#build) · [Forever candidate](../docs/HANDOFF.md)
 
-Run `npm run build` and open `storyboard/dist/offline/phone/index.html`. Keep the output tree together to follow Archive links. The phone itself works as one file. The hosted build lives in `storyboard/dist/web/phone` after `node storyboard/build.cjs --web`.
+Run `npm run build` and open `storyboard/dist/offline/phone/index.html`. Keep the output tree together to follow Archive links. The phone itself works as one file. The hosted build lives in `storyboard/dist/web/phone` after `node storyboard/build.cjs --web`. Both builds use sample players, results and events. Calls, whispers and invites stay on the page.
+
+## Try the phone
+
+- Open **[KekTok](https://lml-studio.github.io/iPeel/phone/#kektok)** in Media. Swipe, scroll or use the arrow keys to browse 20 shorts. Double-tap to like, follow a creator or save a clip. Try opening comments and returning to the same frame. With reduced motion, use Play to start a short.
+- Open **[SpotiFight](https://lml-studio.github.io/iPeel/phone/#spotifight)**. Pick a track or use + to queue it. Open the mini player to seek, then tap the artist or album name to browse. Back returns to the player. In SpotiFight settings, enable Automatic music, then switch Simulate combat on and off. With all mixes on, Battle replaces Chill and Fanfare plays once before Chill resumes. The Media arrow exits the app. Escape steps back through its views. Stop music in the studio header works even with the phone closed.
+- Music starts silent. The first play or mix selection can start audio in this tab. The demo volume is separate from phone effects. In Forever, turn on SpotiFight first and confirm changes to the shared Music volume. Only the three bundled tracks from The Innkeepers are included in the preview. The [builder](handset.cjs) embeds them offline and serves them on demand online. It never reads the private import manifest.
+- In **Settings**, try Show startup and Peel lock. Reload the plain phone URL without a fragment. Reduced motion skips automatic startup. Replay startup and View back are available on demand. Phone and dock sizes can differ. Unlock and drag the status bar or scroll over it to resize.
+- Hold the power button for three seconds. Use the launcher to wake the phone, or enter `/ipeel spotifight` or `/ipeel kektok` to open a media app directly.
+- Try **New game**, eleven personal K.O.s and End match without a death. Compare the Fan club photos at five and ten with the private partner reply. The practice camera captures illustrations only.
+
+Use the [walkthrough](phone/migration.js) to compare 12 features, 24 previews and 36 checks that still need the game. After both builds, run `node tests/music-engine.cjs` and `node tests/music.cjs` for the simulated transport and actual browser playback. The latter opens an isolated offline file and a local HTTP server. See the [browser checks](../CONTRIBUTING.md#browser-verification) for the complete suite.
+
+## Implementation
 
 The current implementation lives in [phone](phone). [handset.cjs](handset.cjs) assembles both builds. Call and Map share one dispatcher. Match and Contacts share a simulated address book. [Map](phone/atlas.js) and [Explore](phone/scenic.js) render original artwork locally. The [second page](phone/launchers.js) uses mock minimap buttons and actions. [Run the checks](../CONTRIBUTING.md) with both builds present. The main route opens the phone, while legacy hashes still open the map studio.
 
-[Clock](phone/timepiece.js) owns countdowns, stopwatch laps and daily alarms. [Phone sounds](phone/feedback.js) handles local interaction sounds and mute. [K.O. texts](phone/cheers.js) keeps sample cheers separate from the team thread. [Partner texts](phone/romance.js) rotates 20 fictional replies per score range and stores up to 20 local messages across games. The [portrait sheet](art/romance.png) supplies 16 avatars and the original photos for older messages. [Partner albums](phone/album.js) selects a scene by sender and match total, restores the rotation and opens the full-screen viewer. [Art notes](../docs/PARTNER-ART.md) cover all 192 WebP attachments. The web build loads images on demand. The offline phone embeds the same assets. [Identity](phone/identity.js) preserves 128 studies across five groups. [The device](phone/world.js) owns the startup, gold shell and unlock sheet. [Build plan](phone/migration.js) connects each scenario to its native checks. Open [the iPeel sequence](https://lml-studio.github.io/iPeel/phone/#ipeel), [the feature walkthrough](https://lml-studio.github.io/iPeel/phone/#build) or [the device specification](../design/ipeel/README.md). The [handoff](../docs/HANDOFF.md) records the migration scope.
+[Clock](phone/timepiece.js) owns countdowns, stopwatch laps and daily alarms. [Phone sounds](phone/feedback.js) handles local interaction sounds and mute. [KekTok](phone/wartalk.js) uses the shared [clip data](phone/wartalk-art.js) and [four opening scenes](phone/kektok-scenes.js). [SpotiFight](phone/music.js) shares one [player](phone/music-player.js) across phone views.
+
+[K.O. texts](phone/cheers.js) keeps sample cheers separate from the team thread. [Partner texts](phone/romance.js) rotates 20 fictional replies per score range and stores up to 20 local messages across games. [Partner albums](phone/album.js) selects a scene by sender and match total, restores the rotation and opens the full-screen viewer. The 16 identities have [192 original photos](../docs/PARTNER-ART.md) and another 160 bonus photos. The web build loads them on demand. The offline phone embeds the same assets.
+
+[Identity](phone/identity.js) preserves 128 studies across five groups. [The device](phone/world.js) owns the startup, gold shell and unlock sheet. Open [the iPeel sequence](https://lml-studio.github.io/iPeel/phone/#ipeel), [the feature walkthrough](https://lml-studio.github.io/iPeel/phone/#build) or [the device specification](../design/ipeel/README.md). The [handoff](../docs/HANDOFF.md) records the migration scope.
 
 ## Archive
 

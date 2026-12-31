@@ -618,6 +618,7 @@ local function initMixer()
     local function option(key,caption,tip,x,y,w)
         local b=button(f,x,y,w,34,"",tip,function()
             P.db[key]=not P.db[key]
+            if key=="reduce" and P.Phone and P.Phone.RefreshMotion then P.Phone:RefreshMotion() end
             if key=="sound" or key=="streakSounds" then
                 P:StopAudio(key=="streakSounds" and "ko" or nil)
                 if key=="sound" then P.koPlayable=nil end

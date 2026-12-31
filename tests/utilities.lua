@@ -173,7 +173,7 @@ function Screenshot()
     if raiseError then error("capture failed") end
 end
 local function prepare()
-    tap("Take photo   /   3s")
+    tap("Take photo")
     assert(not UIParent:IsShown() and F.captureOverlay:IsVisible() and F.captureNumber:GetText()=="3")
     for i=2,0,-1 do advance(1) assert(F.captureNumber:GetText()==tostring(i)) end
     assert(not UIParent:IsShown(),"UI must stay hidden")
@@ -182,13 +182,13 @@ local function prepare()
     assert(not UIParent:IsShown() and count==before,"clean rendered frame required")
 end
 F:Open("camera")
-tap("Take photo   /   3s")
+tap("Take photo")
 assert(not UIParent:IsShown())
 F:CancelCamera()
 advance(4)
 assert(count==0 and blank==1 and UIParent:IsShown())
 P.invited=true
-tap("Take photo   /   3s")
+tap("Take photo")
 advance(4)
 assert(blank==1)
 P.invited=nil

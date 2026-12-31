@@ -1,9 +1,13 @@
 **[iPeel · Tel'Abim Mobile](Home.md)**
 
-**Forever beta**
+**Forever candidate**
 - [Installation and migration](Installation.md)
 - [First call](First-Call.md)
 - [Controls, Match and Contacts](Controls.md)
+- [Messages and the Fan club](Messages.md)
+- [SpotiFight and local music](SpotiFight.md)
+- [Language and call wording](Controls.md#language-and-call-wording)
+- [KekTok, Camera and Photos](Media.md)
 - [Battleground atlas](Battlegrounds.md)
 - [Home, heat and layout](Arcade-and-Layout.md)
 - [PvP report](Queue.md)

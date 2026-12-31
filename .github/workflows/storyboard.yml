@@ -18,9 +18,23 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: sudo apt-get update -qq && sudo apt-get install -y lua5.1
+      - run: sudo apt-get update -qq && sudo apt-get install -y lua5.1 ffmpeg python3-tk
       - run: lua5.1 tests/alpha/run.lua
       - run: lua5.1 tests/phone.lua
+      - run: lua5.1 tests/wake.lua
+      - run: lua5.1 tests/heart.lua
+      - run: lua5.1 tests/heart-rewards.lua
+      - run: lua5.1 tests/wartalk.lua
+      - run: lua5.1 tests/music-engine.lua
+      - run: lua5.1 tests/music-ui.lua
+      - run: lua5.1 tests/music.lua
+      - run: lua5.1 tests/localization.lua
+      - run: lua5.1 tests/issue53_town.lua
+      - run: lua5.1 tests/issue53_field.lua
+      - run: lua5.1 tests/issue53_consent.lua
+      - run: lua5.1 tests/issue53_results.lua
+      - run: lua5.1 tests/camera.lua
+      - run: lua5.1 tests/comedy.lua
       - run: lua5.1 tests/dial.lua
       - run: lua5.1 tests/social.lua
       - run: lua5.1 tests/insights.lua
@@ -34,6 +48,8 @@ jobs:
       - run: python3 tests/migrate-profile.py
       - run: python3 tests/read-field-check.py
       - run: python3 tests/photos.py
+      - run: python3 -B tests/kit.py
+      - run: python3 -B -m unittest discover -s tests -p 'import_music*.py'
       - run: python3 tools/kit.py
       - name: Enforce all thirteen alpha regressions
         run: |
@@ -44,7 +60,7 @@ jobs:
   verify:
     name: Check links, build and browser interactions
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -56,6 +72,7 @@ jobs:
       - run: npm run build && npm run check && npm test
       - run: node storyboard/build.cjs --web && node tests/storyboard.cjs --web
       - run: node tests/phone-routes.cjs
+      - run: node tests/dialweb.cjs
       - run: node tests/phone-social.cjs
       - run: node tests/direction.cjs
       - run: node tests/identities.cjs
@@ -70,6 +87,12 @@ jobs:
       - run: node tests/tablet.cjs
       - run: node tests/glance.cjs
       - run: node tests/pocket.cjs
+      - run: node tests/stories.cjs
+      - run: node tests/camera.cjs
+      - run: node tests/heart-copy.cjs
+      - run: node tests/wartalk.cjs
+      - run: node tests/music-engine.cjs
+      - run: node tests/music.cjs
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:

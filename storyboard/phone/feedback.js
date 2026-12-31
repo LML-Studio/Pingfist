@@ -7,6 +7,7 @@ const phoneSounds=(()=>{
  const Context=window.AudioContext||window.webkitAudioContext;
  let enabled=true,volume=38,started=false,context,master,unavailable=!Context;
  let ringTimer,ringSource,ringEnd,ringDeadline=0,lastSample=-Infinity,unlocked=false;
+ let buzzDevice,buzzSource;
  const clips=new Map(),active=new Set();
  let localOnly=false;
  try{
@@ -27,6 +28,7 @@ const phoneSounds=(()=>{
   toggle:[.068,1250,-920,.41,.21,6,.023],
   open:[.087,370,543,.09,.29,6,0],
   hardware:[.07,475,-298,.48,.31,6,.024],
+  buzz:[.435,124,27,.13,.32,1.3,.24],
   swipe:[.108,490,-310,.88,.21,3,0],
   mark:[.066,1130,-738,.22,.25,5,0],
   dispatch:[.121,493,833,.16,.28,5,0],
@@ -42,10 +44,11 @@ const phoneSounds=(()=>{
   let random=623;
   const strike=(start,strength)=>{
    let phase=0,smooth=0;
-   const first=Math.floor(start*rate),length=samples.length-first;
+   // Leave a quiet gap between the two motor pulses in the same buffer.
+   const first=Math.floor(start*rate),length=samples.length-(kind==='buzz'?Math.floor(echo*rate):first);
    for(let i=0;i<length;i++){
     const u=i/length,t=i/rate;
-    const attack=kind==='swipe'?0.028:kind==='alarm'?0.005:0.0014;
+    const attack=kind==='buzz'?0.018:kind==='swipe'?0.028:kind==='alarm'?0.005:0.0014;
     const envelope=Math.min(1,t/attack)*Math.exp(-decay*u)*Math.min(1,(1-u)*15);
     random=(Math.imul(random,1664525)+1013904223)>>>0;
     const white=random/2147483648-1;
@@ -56,7 +59,7 @@ const phoneSounds=(()=>{
    }
   };
   strike(0,1);
-  if(echo)strike(echo,kind==='alarm'?0.93:0.58);
+  if(echo)strike(echo,kind==='alarm'||kind==='buzz'?0.93:0.58);
   clips.set(kind,b);return b;
  }
  function hush(source){
@@ -66,6 +69,12 @@ const phoneSounds=(()=>{
  function stopRing(){
   clearInterval(ringTimer);clearTimeout(ringEnd);ringDeadline=0;
   hush(ringSource);ringSource=null;
+ }
+ function stopBuzz(){
+  if(pending==='buzz')pending='';
+  if(buzzDevice)delete buzzDevice.dataset.buzz;
+  buzzDevice=null;
+  hush(buzzSource);buzzSource=null;
  }
  function update(){
   const panel=document.getElementById('soundPanel');
@@ -96,14 +105,15 @@ const phoneSounds=(()=>{
   }
   return true;
  }
- function play(kind){
+ function play(kind,device=buzzDevice){
   try{
+   if(kind==='buzz'&&(document.hidden||!device?.isConnected||device!==buzzDevice))return;
    if(!connect())return;
    if(context.state!=='running'){
     const stamp=performance.now(),deadline=ringDeadline;
     context.resume().then(()=>{
      if(context.state==='running'&&performance.now()-stamp<240&&
-        (kind!=='alarm'||(ringDeadline&&deadline===ringDeadline)))play(kind);
+        (kind!=='alarm'||(ringDeadline&&deadline===ringDeadline)))play(kind,device);
     }).catch(()=>{});
     return;
    }
@@ -114,6 +124,7 @@ const phoneSounds=(()=>{
    active.add(voice);
    voice.onended=()=>{active.delete(voice);voice.disconnect()};
    if(kind==='alarm')ringSource=voice;
+   if(kind==='buzz')buzzSource=voice;
    voice.start();
   }catch{
    unavailable=true;stopRing();update();
@@ -187,7 +198,7 @@ const phoneSounds=(()=>{
     setTimeout(()=>{if(!e.defaultPrevented)play(node.matches('[role=switch]')?'toggle':node.matches('[data-lx=close]')?'back':'tap')},0);
     return;
    }
-   if(node.matches('#shoot'))cue('shutter');
+   if(node.matches('#shoot'))cue('tap');
    else if(node.matches('#heal,#dispel'))cue('hardware');
    else if(node.matches('#back,#done,#gesture,#capture,[data-tp=stop],[data-back],[data-cancel],[data-social=pass],.dismiss,.atlasLeave'))cue('back');
    else if(node.matches('[data-social=send],[data-social=invite],[data-social=like],[data-count],.atlasSend,#ally,#reply button,.soSend'))cue('dispatch');
@@ -224,10 +235,12 @@ const phoneSounds=(()=>{
    }
   });
   observer.observe(stage,{subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['data-mode','aria-pressed','data-current','hidden']});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopBuzz()});
   window.addEventListener('pagehide',()=>{
-   stopRing();clearTimeout(timer);timer=0;pending='';
+   stopBuzz();stopRing();clearTimeout(timer);timer=0;pending='';
    for(const source of active)hush(source);
   });
  }
- return {init,settings,ring,stopRing,notify:()=>cue('message')};
+ return {init,settings,ring,stopRing,notify:()=>cue('message'),shutter:()=>cue('shutter'),
+  buzz(device){buzzDevice=device;cue('buzz')},stopBuzz};
 })();

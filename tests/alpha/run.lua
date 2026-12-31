@@ -55,7 +55,7 @@ if not mode then
         local fresh, view = client()
         chunk(fresh, tests .. suite .. ".lua")(view)
     end
-    for _,code in ipairs({"enUS","frFR","esES","esMX","ruRU","deDE","zhCN","koKR","enGB","itIT"}) do
+    for _,code in ipairs({"enUS","frFR","esES","esMX","ruRU","deDE","zhCN","koKR","enGB","itIT","ptBR","zhTW"}) do
         local fresh,view=client()
         fresh.GetLocale=function() return code end
         chunk(fresh,tests.."locales.lua")(view,code)

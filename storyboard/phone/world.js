@@ -78,16 +78,20 @@ function emblem(path){
 let activeDemo;
 function endDemo(focus=false){
  if(!activeDemo)return;
- const {device,source,blocked,timer}=activeDemo;
+ const {device,source,blocked,timer,buzzTimer}=activeDemo;
  const restoreFocus=device.contains(document.activeElement);
  activeDemo=null;
  clearTimeout(timer);
+ clearTimeout(buzzTimer);
+ if(device.dataset.view==='boot')phoneSounds.stopBuzz();
  device.remove();blocked.forEach(n=>n.inert=false);
  if(focus&&restoreFocus&&source?.isConnected)source.focus({preventScroll:true});
 }
 function powerOn(){
  change('open');
- if(nameIndex>=78&&(nameIndex!==peelIndex||!reducedMotion()))previewDevice('boot',el('gesture'));
+ if(nameIndex===peelIndex){
+  if(showStartup&&!reducedMotion())previewDevice('boot',el('gesture'),true,peelLock);
+ }else if(nameIndex>=78)previewDevice('boot',el('gesture'));
 }
 const reducedMotion=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function startup(source){
@@ -125,6 +129,13 @@ function previewDevice(view,source,focus=true,unlock=false){
  blocked.forEach(n=>n.inert=true);
  const demo=activeDemo={device,blocked,source};
  glass.append(device);
+ if(boot&&title==='iPeel'&&!document.hidden){
+  if(!reducedMotion()){
+   device.dataset.buzz='';
+   demo.buzzTimer=setTimeout(()=>delete device.dataset.buzz,500);
+  }
+  phoneSounds.buzz(device);
+ }
  const done=()=>{
   if(activeDemo!==demo)return;
   if(unlock)previewDevice('peel',source);

@@ -51,7 +51,7 @@ local function configMode(f,phone)
     end
     placeButton(f.visibility,21,582,phone and 167 or 110,33)
     placeButton(f.fold,phone and 190 or 133,582,phone and 167 or 110,33)
-    fit(f.subtitle,phone and "Unlock, then drag the top of the phone." or "Unlock, then drag a header or scroll to resize.")
+    fit(f.subtitle,phone and "Unlock to drag the status bar. Drops void the warranty." or "Unlock, then drag a header or scroll to resize.")
 end
 function P:RefreshConfig()
     local f=self.config
@@ -77,9 +77,9 @@ function P:RefreshConfig()
     fit(f.practice,self.db.locked and "PRACTICE   /   NO CHAT" or "LOCK LAYOUT AND PRACTICE   /   NO CHAT")
     fit(f.status,self:LauncherSuppressed() and "SMBHUD active   /   launcher parked" or (self.slash and (L("Recover with   %s reset"):format(self.slash)) or "Restore layout with RESET POSITIONS"))
     fit(f.size,L("Panel %d%%     K.O. %d%%"):format((phone and P.Phone.db.scale or self.db.board.s)*100+.5,self.db.ko.s*100+.5))
-    if phone then fit(f.phoneSize,("Phone size   /   %d%%"):format(P.Phone.db.scale*100+.5)) end
+    if phone then fit(f.phoneSize,("Tel'Abim Mobile   /   Phone size   %d%%"):format(P.Phone.db.scale*100+.5)) end
     local language=L("Automatic")
-    for i,code in ipairs(P.languages) do if self.db.language==code then language=L(P.languageNames[i]) end end
+    for i,code in ipairs(P.uiLanguages) do if self.db.language==code then language=L(P.uiLanguageNames[i]) end end
     if self.fontFallback and self.fontFallback==self.db.language then
         fit(f.language.title,language.."  /  English active")
     else fit(f.language.title,L("Language").."  /  "..language) end
@@ -121,13 +121,15 @@ function P:InitSettings()
     end},
         {"bubble","Comic bubble","Personal portrait reactions"},{"reduce","Less motion","Static K.O."},
         {"launcher","Launcher","Show at minimap or collector"},{"auto","Open in BG","Open when entering a supported BG"},
-        {"queue","Queue stats","Open the queue report while waiting"}}) do
+        {"queue","Queue stats",P.uiLocale=="enUS" and "Auto-open the queue report in compact mode only."
+            or "Open the queue report while waiting"}}) do
         local k=t[1]
         local b=button(f,21+((i-1)%2)*169,130+math.floor((i-1)/2)*33,167,32,"",t[3],function()
             if k=="launcher" then P:SetLauncherVisible(not P:LauncherVisible())
             else P.db[k]=not P.db[k] end
             if k=="queue" then P:QueueUpdate(true) end
             if k=="bubble" or k=="reduce" then P:ClearEffects() end
+            if k=="reduce" and P.Phone and P.Phone.RefreshMotion then P.Phone:RefreshMotion() end
             if k=="reduce" and P.board:IsVisible() then P:RefreshReadings() end
             if (k=="voice" or k=="sound") and P.db[k] then P.koPlayable=nil end
             if (k=="voice" or k=="sound") and not P.db[k] then
@@ -169,14 +171,14 @@ function P:InitSettings()
     local function phoneScale(step)
         local phone=P.Phone
         if not phone.active then return end
-        phone.db.scale=P.clamp(phone.db.scale+step,.55,1.1,.84)
+        phone.db.scale=P.clamp(phone.db.scale+step,.55,1.1,.714)
         phone:Place()
         P:RefreshConfig()
     end
     f.phoneSize=label(f,"",22,333,335,19,15,C.ice,"LEFT")
-    f.smaller=button(f,21,356,167,36,"Smaller",nil,function() phoneScale(-.05) end,"Sky",16)
-    f.larger=button(f,190,356,167,36,"Larger",nil,function() phoneScale(.05) end,"Sky",16)
-    f.phoneSettings=button(f,190,462,167,35,"Phone settings",nil,function()
+    f.smaller=button(f,21,356,167,36,"Smaller","Shrink iPeel. Fits most gnome pockets.",function() phoneScale(-.05) end,"Sky",16)
+    f.larger=button(f,190,356,167,36,"Larger","Enlarge iPeel. Tauren thumbs welcome.",function() phoneScale(.05) end,"Sky",16)
+    f.phoneSettings=button(f,190,462,167,35,"Phone settings","Wallpaper, sound and other raid essentials.",function()
         if P.Phone.active then f:Hide() P.Phone:Open("settings") end
     end,"Sky",16)
     -- Hiding lasts until the next open. HUD Off survives a new battleground.
@@ -231,14 +233,14 @@ function P:InitSettings()
     f.tuneBox:HookScript("OnShow",function() menu:Hide() end)
     menu:Hide()
     menu:SetFrameLevel(f:GetFrameLevel()+15)
-    at(menu,15,307,350,195)
+    at(menu,15,187,350,315)
     menu:EnableMouse(true)
-    art(menu,nil,0,0,350,195,"BACKGROUND"):SetColorTexture(.09,.025,.16,.99)
+    art(menu,nil,0,0,350,315,"BACKGROUND"):SetColorTexture(.09,.025,.16,.99)
     label(menu,"Language after /reload",10,4,330,25,17,C.gold)
     f.choices={}
-    for i=0,#P.languages do
-        local code=P.languages[i]
-        local choice=button(menu,8+i%2*168,31+math.floor(i/2)*40,166,38,P.languageNames[i] or "Automatic",nil,function()
+    for i=0,#P.uiLanguages do
+        local code=P.uiLanguages[i]
+        local choice=button(menu,8+i%2*168,31+math.floor(i/2)*40,166,38,P.uiLanguageNames[i] or "Automatic",nil,function()
             P.db.language=code
             menu:Hide()
             P:RefreshConfig()
@@ -345,7 +347,7 @@ end
 local function headline(f)
     local name=guideName()
     local greeting=L(f.tour and "LET'S GO, %s!" or "BACK FOR MORE, %s?")
-    local font=P.locale~="enUS" and P.font or name:find("[\196-\255]") and STANDARD_TEXT_FONT or P.media.."BarlowCondensed-Bold.ttf"
+    local font=P.uiLocale~="enUS" and P.font or name:find("[\196-\255]") and STANDARD_TEXT_FONT or P.media.."BarlowCondensed-Bold.ttf"
     local title=f.head
     local function fit(text)
         title:SetText(text)

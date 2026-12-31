@@ -2,6 +2,7 @@
 -- A character row is only an address, not permission to act on a stale list.
 local _,P=...
 local F=P.Phone
+local L=P.L or function(text) return text end
 local S=F.social
 local read,safe,plain,number=S.read,S.safe,S.plain,S.number
 local pink,blue=S.pink,"1c63ba"
@@ -70,7 +71,7 @@ local function bnetRow(i,j,c)
         online=g.isOnline==true and g.isAppearOffline==false,reason=reason}
 end
 local sources={"match","wow","guild","bnet"}
-local function rows(source,c,find)
+local function rows(source,c,find,snapshot)
     local list,seen={},{}
     local function add(r)
         if not r then return end
@@ -91,7 +92,7 @@ local function rows(source,c,find)
     end
     if source=="all" then
         for _,id in ipairs(sources) do
-            local items=rows(id,c)
+            local items=snapshot and snapshot[id] and snapshot[id].rows or rows(id,c,nil,snapshot)
             for _,r in ipairs(items) do add(r) end
         end
     elseif source=="guild" then
@@ -128,8 +129,9 @@ local function rows(source,c,find)
     elseif source=="match" and c.id and S.same(c,S.scope) then
         for name in pairs(S.matches) do
             local p=S.peers[name]
-            if p then
-                add({name=name,online=p.untilTime>GetTime(),session=p.session,
+            if p and (not find or find==name) then
+                local online=S.Live(name,snapshot)==p
+                add({name=name,online=online,reason=not online and "Check status" or nil,session=p.session,
                     class=p.class:sub(1,1)..p.class:sub(2):lower(),level=p.level,grouped=p.grouped})
             end
         end
@@ -144,33 +146,34 @@ function S.Online(source,name,c,snapshot)
     if snapshot then
         if not snapshot[source] then
             local members={}
-            for _,row in ipairs(rows(source,c)) do
+            local roster=rows(source,c)
+            for _,row in ipairs(roster) do
                 if row.online and not row.reason then members[row.name]=true end
             end
-            snapshot[source]=members
+            snapshot[source]={rows=roster,members=members}
         end
-        return snapshot[source][name]
+        return snapshot[source].members[name]
     end
     local r=rows(source,c,name)[1]
     return r and r.online and not r.reason
 end
-local function eligibility(person,c)
+local function eligibility(person,c,snapshot)
     if not c or not S.same(c,S.scope) or not S.open() then return "Unavailable" end
     if not S.allowed(person.name) then return "Restricted" end
     if person.reason then return person.reason end
     if not person.online then return "Offline" end
     if person.source=="match" then
-        local peer=S.Live(person.name)
+        local peer=S.Live(person.name,snapshot)
         if not peer or not S.matches[person.name] or peer.session~=person.session then return "Re-match" end
-        if peer.untilTime-GetTime()<45 then return "Check status" end
+        if peer.untilTime-GetTime()<S.refreshWindow then return "Refresh first" end
     end
 end
-local function current(person)
+local function current(person,snapshot)
     local c=S.context()
     if not S.same(c,S.scope) then return nil,"Identity changed" end
-    local r=rows(person.source,c,person.name)[1]
+    local r=rows(person.source,c,person.name,snapshot)[1]
     if not r or r.session~=person.session then return nil,"Contact changed" end
-    local reason=eligibility(r,c)
+    local reason=eligibility(r,c,snapshot)
     if reason then return nil,reason end
     return r
 end
@@ -193,9 +196,9 @@ local function group()
     end
     return g
 end
-local function reason(person,g,why)
+local function reason(person,g,why,snapshot)
     if S.pending[person.name] then return "Pending" end
-    local unavailable=eligibility(person,S.scope)
+    local unavailable=eligibility(person,S.scope,snapshot)
     if unavailable then return unavailable end
     if not g then return why end
     if g.members[person.name] then return "In party" end
@@ -208,6 +211,12 @@ local function reason(person,g,why)
     if read(api.CanInvite)~=true or (g.size>1 and read(UnitIsGroupLeader,"player",LE_PARTY_CATEGORY_HOME)~=true) then
         return "No authority"
     end
+end
+function S.PartyHint(p)
+    -- Informational only. The real invite still needs a mutual match
+    -- and all of the usual live checks when the player presses Invite.
+    local g,why=group()
+    return reason({name=p.name,online=true,grouped=p.grouped},g,why) or "Room to invite"
 end
 local function invite(person)
     local now=GetTime()
@@ -235,8 +244,8 @@ function S.Reconcile(now,rosterChanged)
         end
     end
 end
-local function inviteButton(person,x,y,w,g,why)
-    local blocked=reason(person,g,why)
+local function inviteButton(person,x,y,w,g,why,snapshot)
+    local blocked=reason(person,g,why,snapshot)
     if blocked=="Pending" then
         local hold=S.pending[person.name]
         F:Button(x,y,w,37,"Release hold",function()
@@ -292,7 +301,11 @@ local function reserve()
     S.DropThread(oldest)
 end
 local function rememberLine(thread,body,mine,token)
-    if #thread.lines>=20 and table.remove(thread.lines,1).whisper then pruneWhispers() end
+    if #thread.lines>=20 then
+        local removed=table.remove(thread.lines,1)
+        if thread.anchor==removed then thread.anchor,thread.offset=thread.lines[1],0 end
+        if removed.whisper then pruneWhispers() end
+    end
     thread.at=read(time) or read(GetServerTime) or 0
     table.insert(thread.lines,{body=body,mine=mine,at=thread.at,whisper=token})
     touch(thread)
@@ -320,6 +333,7 @@ local function openChat(id,thread,token)
     if r.source=="match" and not S.Live(r.name) then return F:Toast("Check this match again") end
     local index=whisperIndex(thread,token)
     thread.older=index and math.max(0,#thread.lines-index-2) or 0
+    thread.target=index and thread.lines[index] or nil
     S.openThread=r
     F:Open("contacts")
 end
@@ -416,7 +430,11 @@ local function closePerson()
     end
     F:Refresh()
 end
-local function conversationBubbles(thread,peer,matched)
+local function introText(peer,fallback)
+    return peer and peer.bio and peer.bio~="" and "Bio · "..peer.bio or L(fallback)
+end
+-- The compact contact view also works without the phone shell.
+local function compactBubbles(thread,peer,matched)
     local bubbles,expanded={},nil
     local function shift(step)
         expanded=nil
@@ -426,7 +444,7 @@ local function conversationBubbles(thread,peer,matched)
     local stride=matched and 60 or 88
     for i=1,3 do
         local y=172+(i-1)*stride
-        local b={bg=F:Box(14,y,304,stride-6,F.card),body=S.Wrap(26,y+4,280,stride-14,"",15,F.fg,"LEFT"),
+        local b={bg=F:Box(14,y,304,stride-6,F.card),body=S.Wrap(26,y+4,280,stride-14,"",15,F.fg,"LEFT",true),
             stamp=F:Text(14,y,51,stride-6,"",13,F.dim,"CENTER")}
         bubbles[i]=b
         local hit=F:Button(14,y,348,stride-5,"",function()
@@ -454,7 +472,7 @@ local function conversationBubbles(thread,peer,matched)
             if line then
                 content=line.body
             elseif i==3 and n==0 then
-                content=peer and peer.bio~="" and peer.bio or "Whispers appear here after you open this chat."
+                content=introText(peer,"Whispers appear here after you open this chat.")
             end
             local mine=line and line.mine
             if expanded and expanded~=line then content=nil end
@@ -485,17 +503,103 @@ local function conversationBubbles(thread,peer,matched)
         end
     end
     S.paint()
-    for i,caption in ipairs({"Older","Newer","Latest"}) do
-        local step=i==1 and 3 or i==2 and -3 or -20
-        F:Button(14+(i-1)*70,matched and 358 or 444,66,31,caption,function() shift(step) end,F.card,F.fg,14)
+end
+local function conversationBubbles(thread,peer,matched)
+    if not F.BeginMessages then return compactBubbles(thread,peer,matched) end
+    -- Capture Match colors at paint time. Delayed whispers can arrive after
+    -- the main phone palette has been restored for notifications.
+    local incoming=F.fg
+    local bubble=F.app=="match" and F.card or nil
+    local pane=F:BeginMessages(170,matched and 183 or 268)
+    local slots,gen={},F.generation
+    for i=1,20 do
+        local slot={}
+        slots[i]=slot
+        slot.bg=F:Box(0,0,1,1)
+        slot.body=S.Wrap(0,0,240,280,"",16,F.fg,"LEFT",true)
+        slot.time=F:Text(0,0,54,40,"",13,F.dim,"CENTER")
+        slot.hit=pane:touch(F:Button(0,0,1,1,"",nil,false),0,1)
     end
+    local function visible(obj,show)
+        obj.messageHidden=not show
+        obj:SetShown(show)
+    end
+    local function moved(api,pos)
+        local latest=pos>=api.max
+        local n=#thread.lines
+        local last=0
+        thread.anchor,thread.offset=nil,nil
+        for i=1,n do
+            local slot=slots[i]
+            -- Keep the first visible bubble and the scroll offset inside it.
+            -- Its index can change when the conversation reaches the line cap.
+            if not latest and not thread.anchor and slot.top+slot.h>pos then
+                thread.anchor,thread.offset=thread.lines[i],pos-slot.top
+            end
+            if slot.top+slot.h<=pos+api.height then last=i end
+        end
+        thread.older=latest and 0 or math.max(1,n-last)
+        if F.MarkRead then
+            F:MarkRead(function(note)
+                local i=note.kind=="contacts" and whisperIndex(thread,note.row)
+                return i and (latest or i<=last and slots[i].top>=pos)
+            end)
+        end
+    end
+    S.paint=function(token)
+        if gen~=F.generation then return end
+        local y,target,position,offset=0,thread.target,nil,0
+        local n=#thread.lines
+        if not target and (thread.older or 0)>0 then
+            target,offset=thread.anchor,thread.offset or 0
+            position=0
+        end
+        for i,slot in ipairs(slots) do
+            local entry=thread.lines[i]
+            local mine=entry and entry.mine
+            local text=entry and entry.body
+            if i==1 and n==0 then text=introText(peer,"Your first whisper goes here.") end
+            visible(slot.bg,text~=nil)
+            visible(slot.body,text~=nil)
+            visible(slot.time,text~=nil)
+            visible(slot.hit,text~=nil)
+            if text then
+                pane:anchor(slot.body,0,0,242,340)
+                if slot.text~=text then
+                    if P.FitPhone then P.FitPhone(slot.body,text,16,true) else slot.body:SetText(text) end
+                    slot.text=text
+                end
+                slot.body:SetTextColor(P.rgb(mine and "ffffff" or incoming))
+                local raw=read(slot.body.GetUnboundedStringWidth,slot.body) or #text*9
+                local w=math.min(287,math.max(102,math.ceil(raw)+45))
+                local x=mine and 364-w or 10
+                local height=read(slot.body.GetStringHeight,slot.body)
+                local h=math.max(40,height and height>0 and math.ceil(height)+18 or math.ceil(raw/(w-40))*21+19)
+                F:ShapeBubble(slot.bg,mine,mine and matched and pink or not mine and bubble or nil)
+                pane:anchor(slot.bg,x,y,w,h)
+                pane:anchor(slot.body,x+(mine and 12 or 22),y+4,w-38,h-8)
+                pane:anchor(slot.time,mine and x-56 or x+w+2,y,52,h)
+                pane:anchor(slot.hit,6,y,360,h)
+                slot.time:SetText(entry and read(date,"%H:%M",entry.at) or "")
+                slot.top,slot.h=y,h
+                if target and target==entry then position=y+offset end
+                y=y+h+7
+            end
+        end
+        thread.target=nil
+        pane:finish(y,position,moved)
+        return thread.older==0 and whisperIndex(thread,token)
+    end
+    S.paint()
 end
 local function conversation(person)
     local name,id=person.name,key(person)
     local matched=person.source=="match"
-    local peer=matched and S.Live(name)
+    -- Share roster reads within one paint only. Button actions check again.
+    local snapshot=matched and {} or nil
+    local peer=matched and S.Live(name,snapshot)
     local known=matched and S.saved[name]
-    local usable,reasonText=current(person)
+    local usable,reasonText=current(person,snapshot)
     local thread=S.threads[id]
     if not thread and not matched and not person.reason then
         -- WoW, Guild and Battle.net can list the very same local character.
@@ -517,17 +621,22 @@ local function conversation(person)
     local g,why=group()
     F:Title(person.mutual and "You matched!" or labels[person.source],closePerson)
     if matched then F:Box(14,8,348,80,"911047") end
-    S.Face(name,25,18,60)
-    if matched then S.cupid(307,22,41) end
-    F:Text(99,17,matched and 203 or 250,29,name,21,matched and "ffffff" or F.fg)
-    F:Text(99,48,matched and 204 or 249,23,labels[person.source].."  ·  "..(reasonText or "Online")..(known and "  ·  Saved" or ""),15,matched and "ffe1eb" or F.dim)
+    S.MatchFace(person,25,18,60)
+    if matched then S.MatchCrest(307,22,41) end
+    F:Text(99,17,matched and 203 or 250,29,name,21,matched and "ffffff" or F.fg,nil,true)
+    F:Text(99,48,matched and 204 or 249,23,L(labels[person.source]).."  ·  "..L(reasonText or "Online")..(known and "  ·  "..L("Saved") or ""),15,matched and "ffe1eb" or F.dim,nil,true)
     local starred=S.stars[id]
     F:Button(14,98,104,37,starred and "Unstar" or "Star",function()
         S.stars[id]=not starred
         F:Refresh()
     end,starred and pink or F.card,starred and "ffffff" or F.fg,16)
-    inviteButton(person,124,98,116,g,why)
-    if matched and not known and usable then
+    inviteButton(matched and usable or person,124,98,116,g,why,snapshot)
+    if matched and peer and (peer.requested or peer.untilTime-GetTime()<S.refreshWindow) then
+        F:Button(246,98,116,37,"Share profile",function()
+            if S.person==person and S.Live(name)==peer and peer.session==person.session then S.Share(name)
+            else F:Toast("Contact unavailable") end
+        end,pink,"ffffff",15)
+    elseif matched and not known and usable then
         F:Button(246,98,116,37,"Save name",function()
             S.Remember(name)
             F:Refresh()
@@ -541,7 +650,27 @@ local function conversation(person)
             else F:Toast("Contact unavailable") end
         end,F.card,F.fg,15)
     else F:Text(246,98,116,37,"Remembered",15,F.dim,"CENTER") end
-    if matched then
+    if matched and peer and (peer.route=="WHISPER" or peer.requested) then
+        local line=F:Text(14,141,348,24,"",14,F.dim,"CENTER")
+        local function update(now)
+            local left=peer.untilTime-now
+            local message
+            if left<=0 then message=L("Profile expired.")
+            elseif peer.requested or left<S.refreshWindow then
+                local key=peer.requested and "Expires in %ds. Share profile to reply." or "Expires in %ds. Share profile to refresh."
+                message=L(key):format(math.ceil(left))
+            else
+                local wait=math.ceil(left-S.refreshWindow)
+                local hint=wait>0 and L("Refresh in %ds."):format(wait) or L("Refresh soon.")
+                message=hint.." "..L(known and "Name saved on this character." or "Save name, region and realm.")
+            end
+            if line:GetText()~=message then
+                if P.FitPhone then P.FitPhone(line,message,14,true) else line:SetText(message) end
+            end
+        end
+        update(GetTime())
+        S.expiryHint={gen=F.generation,update=update}
+    elseif matched then
         F:Text(14,141,348,24,known and "Saved on this character. Re-match after login." or "Save name keeps only the character, region and realm.",14,F.dim,"CENTER")
     else F:Text(14,141,348,24,"Whisper   ·   Only stored for this session",14,F.dim,"CENTER") end
     conversationBubbles(thread,peer,matched)
@@ -559,6 +688,7 @@ local function conversation(person)
     else
         F:Button(228,444,134,31,"Clear chat",function()
             thread.lines,thread.draft,thread.older={},nil,nil
+            thread.anchor,thread.offset,thread.target=nil,nil,nil
             pruneWhispers()
             F:Refresh()
         end,F.card,F.fg,15)
@@ -585,12 +715,13 @@ local function conversation(person)
         F:Text(14,395,348,20,"Tap a phrase to whisper",14,F.dim,"CENTER")
         for i,label in ipairs(presets) do
             local text=label
-            F:Button(14+((i-1)%2)*177,421+math.floor((i-1)/2)*42,171,37,text,function() send(text,true) end,F.card,F.fg,14)
+            F:Button(14+((i-1)%2)*177,421+math.floor((i-1)/2)*42,171,37,text,function() send(text,true) end,F.card,F.fg,14,true)
         end
     else
         F:Text(9,477,358,28,"Share your profile or send a group invitation.",14,F.dim,"CENTER")
     end
-    box=F:Input(14,511,263,40,thread.draft or "",128,function(text) send(text,false) end,"Whisper "..name)
+    box=F:Input(14,574,263,45,thread.draft or "",128,function(text) send(text,false) end,"Whisper")
+    if box.hint and P.FitPhone then P.FitPhone(box.hint,L("Whisper").." "..name,15,true) end
     if box.fill then box.fill:SetTexture(P.media.."Letters\\Pill.tga") end
     S.editing=box
     local update=box:GetScript("OnTextChanged")
@@ -601,16 +732,25 @@ local function conversation(person)
             if plain(text,512) then thread.draft=text end
         end
     end)
-    local sendKey=F:Button(283,511,79,40,"Send",function() send(read(box.GetText,box),false) end,matched and pink or blue,"ffffff",16)
+    local sendKey=F:Button(283,574,79,45,"Send",function() send(read(box.GetText,box),false) end,matched and pink or blue,"ffffff",16)
     if sendKey.face then sendKey.face:SetTexture(P.media.."Letters\\Pill.tga") end
     if matched then
-        F:Button(14,565,165,39,"Keep matching",function()
+        F:Button(14,510,165,39,"Keep matching",function()
             S.person,S.paint,S.tab=nil,nil,"discover"
             F:Open("match")
         end,pink,"ffffff",16)
-    else F:Button(14,565,165,39,S.fromMessages and "Back to messages" or "Back to contacts",closePerson,F.card,F.fg,16) end
-    F:Button(186,565,176,39,"Check status",function() F:Refresh() end,F.card,F.fg,16)
-    F:Text(15,607,346,20,"Right side shows requests. Confirm in WoW chat.",14,F.dim,"CENTER")
+    else F:Button(14,510,165,39,S.fromMessages and "Back to messages" or "Back to contacts",closePerson,F.card,F.fg,16) end
+    F:Button(186,510,176,39,"Check status",function()
+        if S.person~=person or F.generation~=generation then return end
+        F:Refresh()
+        if matched then
+            local contact,why=current(person)
+            if why=="Check status" then F:Toast("Could not confirm this contact is online.")
+            elseif why=="Refresh first" then F:Toast("Use Share profile to request a refresh.")
+            else F:Toast(contact and "Online. Profile is current." or why) end
+        end
+    end,F.card,F.fg,16)
+    F:Box(14,560,348,1,F.dim,.24)
 end
 -- Query only on an explicit visit or refresh. A roster event redraws the
 -- list, never requests another update in a loop.
@@ -630,7 +770,8 @@ local function request(source,manual)
     end
 end
 local function list(source,g,why,c)
-    local roster,message=rows(source,c)
+    local snapshot=(source=="match" or source=="all") and {} or nil
+    local roster,message=rows(source,c,nil,snapshot)
     local selected={}
     local find,generation=nil,F.generation
     local function search(text)
@@ -657,7 +798,8 @@ local function list(source,g,why,c)
     local pages=math.max(1,math.ceil(#selected/5))
     S.page=math.min(pages,S.page or 1)
     if #selected==0 then
-        S.Face("1",140,210,96)
+        if F.app=="match" then S.MatchCrest(157,224,62)
+        else S.Face("1",140,210,96) end
         S.Wrap(28,321,320,74,message or (S.starred and "Open a player and tap Star." or q~="" and "No players found."
             or source=="match" and "Mutual matches and remembered names appear here." or "No visible characters."),18,F.dim,"CENTER")
     end
@@ -666,33 +808,33 @@ local function list(source,g,why,c)
         if not r then break end
         local y=130+(i-1)*79
         F:Box(14,y,348,73,F.card)
-        S.Face(r.name,25,y+12,49)
-        F:Text(83,y+6,156,23,(S.stars[key(r)] and "* " or "")..r.name,18)
-        local detail=r.class and ((r.level and r.level.." " or "")..r.class)
-        F:Text(83,y+30,156,18,source=="all" and labels[r.source] or detail or labels[r.source],14,F.dim)
+        S.MatchFace(r,25,y+12,49)
+        F:Text(83,y+6,156,23,(S.stars[key(r)] and "* " or "")..r.name,18,nil,nil,true)
+        local detail=r.class and ((r.level and r.level.." " or "")..(r.source=="match" and L(r.class) or r.class))
+        F:Text(83,y+30,156,18,source=="all" and labels[r.source] or detail or labels[r.source],14,F.dim,nil,source~="all" and detail~=nil)
         F:Text(83,y+49,156,18,r.reason or (r.online and "Online" or "Offline"),14,F.dim)
         if c.id and (not r.reason or r.source=="match") then
             F:Button(14,y,222,73,"",function()
                 S.person,S.fromMessages=r,nil
                 F:Refresh()
             end,false)
-            if r.online or S.pending[r.name] then inviteButton(r,242,y+18,114,g,why)
+            if r.online or S.pending[r.name] then inviteButton(r,242,y+18,114,g,why,snapshot)
             else F:Text(242,y+18,107,37,">",20,F.dim,"RIGHT") end
         elseif r.reason~="View only" then F:Text(242,y+18,114,37,"View only",15,F.dim,"CENTER") end
     end
     if S.page>1 then F:Button(14,532,105,36,"Previous",function() S.page=S.page-1 F:Refresh() end) end
-    F:Button(125,532,126,36,"Refresh "..S.page.."/"..pages,function()
+    F:Button(125,532,126,36,L("Refresh").." "..S.page.."/"..pages,function()
         request(source,true)
         S.query=""
         F:Refresh()
-    end)
+    end,nil,nil,nil,true)
     if S.page<pages then F:Button(257,532,105,36,"Next",function() S.page=S.page+1 F:Refresh() end) end
     local hint=source=="bnet" and "Only Forever character names are shown."
         or source=="match" and "Remembered names need fresh mutual interest."
         or "Tap a name to whisper or share a Match profile."
-    local note=c.id and hint.." Releasing a hold only affects iPeel."
+    local note=c.id and L(hint).." "..L("Releasing a hold only affects iPeel.")
         or "You can browse available characters now. Refresh once the client can verify your identity."
-    S.Wrap(16,573,344,48,note,14,F.dim,"CENTER")
+    S.Wrap(16,573,344,48,note,14,F.dim,"CENTER",c.id~=nil)
 end
 local function page(contacts)
     local c,missing,partial=S.context()
@@ -707,8 +849,9 @@ local function page(contacts)
         S.person,S.fromMessages,S.openThread=nil,nil,nil
         if not contacts then
             F:Title("Match")
+            S.MatchSkin()
             S.cupid(135,105,106)
-            S.Wrap(25,229,326,72,"Match is paused. Your "..missing.." is unavailable.",19,F.fg,"CENTER")
+            S.Wrap(25,229,326,72,L("Match is paused. Your %s is unavailable."):format(L(missing)),19,F.fg,"CENTER",true)
             F:Button(18,315,340,43,"Check again",function() F:Refresh() end,pink,"ffffff")
             F:Button(18,370,340,43,"Browse Contacts",function() F:Open("contacts") end)
             if S.visible then F:Button(18,425,340,43,"Hide my profile",function() S.Hide() F:Refresh() end) end
@@ -718,6 +861,7 @@ local function page(contacts)
     if contacts and S.openThread then
         S.person,S.openThread,S.fromMessages=S.openThread,nil,true
     end
+    if not contacts then S.MatchSkin() end
     if S.person then return conversation(S.person) end
     F:Title(contacts and "Contacts" or "Match")
     local tabs=contacts and {"all","wow","guild","bnet","match"} or {"discover","matches","profile"}
@@ -726,26 +870,41 @@ local function page(contacts)
     for i,id in ipairs(tabs) do
         local target=id
         local selected=(contacts and S.source or S.tab)==target
-        F:Button(x,6,widths[i]-3,36,labels[id],function()
+        local function openTab()
             S.detail=nil
             if contacts then S.source=target request(target) else S.tab=target end
             S.query,S.page,S.starred=nil,1,nil
             F:Refresh()
-        end,selected and (contacts and blue or pink) or F.card,selected and "ffffff" or F.fg,15)
+        end
+        if contacts then F:Button(x,6,widths[i]-3,36,labels[id],openTab,selected and blue or F.card,selected and "ffffff" or F.fg,15)
+        else S.MatchTab(i,x,widths[i]-3,labels[id],openTab,selected) end
         x=x+widths[i]
     end
     if not c then
-        F:Text(18,47,344,24,"View only   ·   Waiting for "..missing,15,F.dim)
+        F:Text(18,47,344,24,L("View only").."   ·   "..L("Waiting for").." "..L(missing),15,F.dim,nil,true)
         return list(S.source,nil,nil,partial)
     end
     local g,why=group()
     local region=({[1]="NA",[2]="KR",[3]="EU",[4]="TW",[5]="CN"})[c.region]
-    F:Text(18,47,175,24,(region or "Region "..c.region).."  ·  "..(c.realm or "Realm "..c.id),15,F.dim)
+    if not contacts and S.visible then
+        F:Text(18,47,46,24,region or tostring(c.region),15,F.dim,nil,true)
+        F:Button(58,45,134,28,"Sharing  ·  Manage",function()
+            if S.tab=="profile" then return end
+            S.tab,S.detail="profile",nil
+            F:Refresh()
+        end,"652241","ffdc93",14)
+    else F:Text(18,47,175,24,(region or "Region "..c.region).."  ·  "..(c.realm or "Realm "..c.id),15,F.dim,nil,true) end
     local held=S.total(S.pending)
-    F:Text(196,47,162,24,g and "Group "..g.size.."/"..g.capacity..(held>0 and "  ·  "..held.." held" or "") or why,15,F.dim,"RIGHT")
+    local pending=L("Pending")
+    local seats=held>0 and "  ·  "..(pending=="Pending" and held.." held" or pending.." "..held) or ""
+    F:Text(196,47,162,24,g and L("Group").." "..g.size.."/"..g.capacity..seats or why,15,F.dim,"RIGHT",g~=nil)
     if contacts or S.tab=="matches" then list(contacts and S.source or "match",g,why,c)
     elseif S.tab=="profile" then S.editing=true S.edit()
     else S.discover() end
 end
 F:Register("contacts",function() page(true) end)
-F:Register("match",function() page(false) end)
+F:Register("match",function()
+    local fg,dim,card=F.fg,F.dim,F.card
+    page(false)
+    F.fg,F.dim,F.card=fg,dim,card
+end)

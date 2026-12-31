@@ -1,0 +1,388 @@
+-- SpotiFight has its own playback lifetime. Closing iPeel does not stop a mix.
+local _,P=...
+local M={}
+P.music=M
+
+local function readable(v)
+    return (not issecretvalue or not issecretvalue(v)) and (not canaccessvalue or canaccessvalue(v))
+end
+local function number(v)
+    return readable(v) and type(v)=="number" and v==v and math.abs(v)<math.huge
+end
+local function plain(v)
+    return readable(v) and type(v)=="table" and (not canaccesstable or canaccesstable(v))
+end
+local function read(fn,...)
+    if type(fn)~="function" then return end
+    local ok,v=pcall(fn,...)
+    if ok and readable(v) then return v end
+end
+
+-- Keep display metadata separate from paths. Reject broken UTF-8, control
+-- bytes and WoW markup before handing private text to a font string.
+local function text(s)
+    if not readable(s) or type(s)~="string" or #s>=512 or not s:find("%S")
+        or s:find("[%z\1-\31\127|]") then return end
+    local i=1
+    while i<=#s do
+        local b=s:byte(i)
+        if b<128 then i=i+1
+        else
+            if b<194 or b>244 then return end
+            local n=b<224 and 1 or b<240 and 2 or 3
+            if i+n>#s then return end
+            for k=i+1,i+n do
+                local c=s:byte(k)
+                if c<128 or c>191 then return end
+            end
+            local c=s:byte(i+1)
+            if b==194 and c<160 or b==224 and c<160 or b==237 and c>=160
+                or b==240 and c<144 or b==244 and c>=144 then return end
+            i=i+n+1
+        end
+    end
+    return s
+end
+
+local tracks,paths,queue={},{},{}
+local mixes={Chill={},Battle={},Fanfare={}}
+local function add(kind,title,artist,album,file,duration,imported)
+    local id=#tracks+1
+    tracks[id]={id=id,kind=kind,title=title,artist=artist,album=album,
+        file=file,duration=duration,localFile=imported}
+    paths[id]=P.media..(imported and "LocalMusic\\" or "Music\\")..file:gsub("/","\\")
+    if imported then table.insert(mixes[kind],id) end
+end
+local function sample(kind,title,duration)
+    add(kind,title,"The Innkeepers","One More Pull",kind..".ogg",duration,false)
+end
+sample("Chill","Rested XP",24)
+sample("Battle","Pull First",20)
+sample("Fanfare","Loot Window",4.8)
+
+if plain(P.localMusic) then
+    local seen={}
+    for i=1,100 do
+        local row=rawget(P.localMusic,i)
+        if plain(row) then
+            local kind,file,duration=rawget(row,"kind"),rawget(row,"file"),rawget(row,"duration")
+            if readable(kind) and type(kind)=="string" and mixes[kind] and readable(file)
+                and type(file)=="string" and #file<=#kind+101 and not seen[file:lower()]
+                and file:match("^"..kind.."/[A-Za-z0-9_-]+%.ogg$")
+                and number(duration) and duration>=.5 and duration<=600 then
+                local title,artist,album=text(rawget(row,"title")),text(rawget(row,"artist")),text(rawget(row,"album"))
+                if title and artist and album then
+                    seen[file:lower()]=true
+                    add(kind,title,artist,album,file,duration,true)
+                end
+            end
+        end
+    end
+end
+-- Built-ins remain in the library. A personal mix replaces its own sample.
+for i=1,3 do
+    local list=mixes[tracks[i].kind]
+    if #list==0 then list[1]=i end
+end
+function M:Tracks() return tracks end
+function M:Mix(kind) return mixes[kind] end
+function M:Queue() return queue end
+
+local defaults={enabled=false,Chill=true,Battle=true,Fanfare=true}
+function M:Prefs()
+    local db=P.db
+    local prefs=db and db.music
+    if not plain(prefs) then
+        prefs={}
+        if db then db.music=prefs end
+    end
+    for k,v in pairs(defaults) do
+        if not readable(prefs[k]) or type(prefs[k])~="boolean" then prefs[k]=v end
+    end
+    return prefs
+end
+
+local entered,combat,stopped=false,false,false
+local current,problem
+local blockedUntil=0
+local cursor={}
+local function accessible()
+    return P.db and P.db.hudEnabled~=false and P.Phone.active and not (P.db.phone and P.db.phone.compact)
+end
+local function change(ok,err)
+    problem=err
+    if M.onChange then M.onChange() end
+    return ok
+end
+function M:State()
+    local mode=not self:Prefs().enabled and "off" or stopped and "stopped"
+        or current and current.manual and "manual" or "auto"
+    local err=problem
+    if current and current.interrupted then err="Cannot stop track"
+    elseif GetTime()<blockedUntil then err=mode=="off" and "Cannot stop track" or err or "Playback unavailable"
+    elseif not current and err=="Cannot stop track" then err=nil end
+    return {track=current and current.track,mode=mode,combat=combat,error=err,
+        elapsed=current and math.max(0,math.min(GetTime()-current.start,current.track.duration)) or 0}
+end
+
+local volumeKey="Sound_MusicVolume"
+local function cvar(key)
+    local value=read(C_CVar and C_CVar.GetCVar or GetCVar,key)
+    if type(value)=="string" or type(value)=="number" then return tonumber(value) end
+end
+function M:Volume()
+    local v=cvar(volumeKey)
+    if number(v) and v>=0 and v<=1 then return math.floor(v*100+.5) end
+end
+local muteStatus,muteChecked
+local function muted()
+    muteStatus=cvar(volumeKey)==0 or cvar("Sound_EnableMusic")==0
+        or cvar("Sound_EnableAllSound")==0 or cvar("Sound_MasterVolume")==0
+    muteChecked=GetTime()
+    return muteStatus
+end
+-- Idle redraws share one reading per phone tick. Actual playback and CVar
+-- events always refresh the snapshot immediately.
+function M:IsMuted()
+    if muteChecked and GetTime()-muteChecked<.2 then return muteStatus end
+    return muted()
+end
+
+-- Invalidate callbacks before StopSound, which may emit a synchronous event.
+-- After an ambiguous play result, wait out the clip without guessing a handle.
+local function release()
+    if GetTime()<blockedUntil then return false,"Cannot stop track" end
+    local item=current
+    if not item then return true end
+    current=nil
+    local playing=read(C_Sound and C_Sound.IsPlaying,item.handle)
+    if playing==true or (playing~=false and GetTime()<item.deadline) then
+        local ok,result=pcall(StopSound,item.handle)
+        if not ok or not readable(result) or result==false then
+            item.interrupted=true
+            current=item
+            return false,"Cannot stop track"
+        end
+    end
+    if item.timer then item.timer:Cancel() end
+    return true
+end
+local complete
+local function start(id,manual)
+    if not M:Prefs().enabled then return false end
+    if not number(id) or not tracks[id] then return false,"Track unavailable" end
+    if not entered or not accessible() or type(PlaySoundFile)~="function" or type(StopSound)~="function"
+        or not C_Timer or type(C_Timer.NewTimer)~="function" then return false,"Playback unavailable" end
+    local ok,err=release()
+    if not ok then return false,err end
+    if muted() then return false,"Music is muted" end
+    local track=tracks[id]
+    local now=GetTime()
+    local success,played,handle=pcall(PlaySoundFile,paths[id],"Music")
+    if not success or (readable(played) and played==nil) then return false,"Track unavailable" end
+    if readable(played) and played==false then return false,"Track unavailable",true end
+    if not readable(played) or played~=true or not number(handle) or handle<1 or handle%1~=0 then
+        blockedUntil=now+track.duration
+        return false,"Playback unavailable"
+    end
+    stopped=false
+    local item={track=track,manual=manual,handle=handle,start=now,deadline=now+track.duration}
+    current=item
+    item.timer=read(C_Timer.NewTimer,track.duration,function() complete(item) end)
+    if not item.timer then
+        local _,failure=release()
+        return false,failure or "Playback unavailable"
+    end
+    return true
+end
+
+-- The preview and the actual transition use the same selection. An automatic
+-- Fanfare hands off to Chill before the queue. A manual one is a normal track.
+local function selectTrack(delta,fanfare,ending)
+    if not entered or stopped or not accessible() or (ending and ending.interrupted) then return end
+    local prefs=P.db.music
+    if not plain(prefs) or prefs.enabled~=true then return end
+    if ending and queue[1] and (ending.manual or ending.track.kind~="Fanfare") then
+        return queue[1]
+    end
+    local kind=combat and "Battle" or fanfare and prefs.Fanfare and "Fanfare" or "Chill"
+    if not prefs[kind] then return end
+    local list=mixes[kind]
+    local index=((cursor[kind] or (delta<0 and 1 or 0))+delta-1)%#list+1
+    return list[index],index
+end
+function M:UpNext()
+    if not current then return nil end
+    local id,mixIndex=selectTrack(1,false,current)
+    return tracks[id],mixIndex~=nil
+end
+local function validIndex(i)
+    return number(i) and i>=1 and i<=#queue and i%1==0
+end
+local function playQueued(i)
+    local ok,err=start(queue[i],true)
+    if ok then table.remove(queue,i) end
+    return ok,err
+end
+local function automatic(delta,fanfare,ending)
+    local id,index=selectTrack(delta,fanfare,ending)
+    if not id then return release() end
+    if not index then return playQueued(1) end
+    local ok,err,rejected=start(id,false)
+    -- A definite refusal consumes one mix position, never an automatic retry.
+    -- Preserve the position for mute, ownership or capability failures.
+    if ok or rejected then cursor[tracks[id].kind]=index end
+    return ok,err
+end
+function M:PlayQueue(i)
+    if not readable(i) then return change(false,"Track unavailable") end
+    if i==nil then i=1 end
+    if not validIndex(i) then return change(false,"Track unavailable") end
+    return change(playQueued(i))
+end
+complete=function(item,finished)
+    if item~=current then return end
+    -- A metadata deadline is only an estimate. Retire a confirmed long
+    -- playback before allowing any successor, even after a delayed timer.
+    if finished then current=nil
+    else
+        item.timer=nil
+        local ok,err=release()
+        if not ok then return change(false,err) end
+    end
+    if item.interrupted or stopped or not M:Prefs().enabled or not accessible() then
+        change(true)
+    elseif GetTime()<item.deadline-.25 then
+        -- Another audio owner or device interrupted playback. Do not fight it.
+        stopped=true
+        change(false,"Playback unavailable")
+    else
+        change(automatic(1,false,item))
+    end
+end
+function M:Play(id) return change(start(id,true)) end
+function M:Stop()
+    stopped=true
+    return change(release())
+end
+function M:Auto()
+    if not self:Prefs().enabled then return change(false) end
+    stopped=false
+    return change(automatic(1))
+end
+local function skip(delta)
+    if delta>0 and #queue>0 then return M:PlayQueue() end
+    if not M:Prefs().enabled then return change(false) end
+    if current and current.manual then return M:Play((current.track.id+delta-1)%#tracks+1) end
+    stopped=false
+    return change(automatic(delta))
+end
+function M:Next() return skip(1) end
+function M:Previous() return skip(-1) end
+function M:Enqueue(id)
+    if not number(id) or not tracks[id] then return change(false,"Track unavailable") end
+    if #queue>=100 then return change(false,"Queue full") end
+    queue[#queue+1]=id
+    return change(true)
+end
+function M:Remove(i)
+    if not validIndex(i) then return change(false,"Track unavailable") end
+    table.remove(queue,i)
+    return change(true)
+end
+function M:Clear()
+    for i=#queue,1,-1 do queue[i]=nil end
+    return change(true)
+end
+function M:SetEnabled(value)
+    if not readable(value) or type(value)~="boolean" or not P.db then return change(false) end
+    local prefs=self:Prefs()
+    if not value then
+        prefs.enabled=false
+        return self:Stop()
+    end
+    if prefs.enabled then return change(true,problem) end
+    prefs.enabled=true
+    return self:Auto()
+end
+function M:SetCategory(kind,value)
+    if not readable(kind) or not mixes[kind] or not readable(value) or type(value)~="boolean" then return change(false) end
+    local prefs=self:Prefs()
+    prefs[kind]=value
+    if prefs.enabled and not stopped and (not current and kind==(combat and "Battle" or "Chill")
+        or current and not current.manual and current.track.kind==kind and not value) then
+        return change(automatic(1))
+    end
+    return change(true)
+end
+
+-- Only an explicit, confirmed action writes a single shared CVar. Read back
+-- the result once. Never restore, repeatedly enforce or enable a channel.
+local writing=false
+local function volumeChanged()
+    if muted() then
+        local _,err=release()
+        return change(not err,err or "Music is muted")
+    end
+    return change(true)
+end
+function M:SetVolume(percent,confirmed)
+    local set=C_CVar and C_CVar.SetCVar or SetCVar
+    if not readable(confirmed) or confirmed~=true or not entered or not accessible()
+        or not self:Prefs().enabled or not number(percent)
+        or percent<0 or percent>100 or percent%1~=0 or not self:Volume() or type(set)~="function" then
+        return change(false,"Volume unavailable")
+    end
+    writing=true
+    local ok,result=pcall(set,volumeKey,tostring(percent/100))
+    writing=false
+    if not ok or not readable(result) or result==false or self:Volume()~=percent then
+        return change(false,"Volume unavailable")
+    end
+    return volumeChanged()
+end
+
+local soundKeys={sound_musicvolume=true,sound_enablemusic=true,sound_enableallsound=true,sound_mastervolume=true}
+local events=CreateFrame("Frame")
+events:RegisterEvent("PLAYER_LOGIN")
+events:SetScript("OnEvent",function(self,event,value)
+    if event=="PLAYER_LOGIN" then
+        self:UnregisterEvent(event)
+        for _,name in ipairs({"PLAYER_ENTERING_WORLD","PLAYER_LEAVING_WORLD","PLAYER_LOGOUT",
+            "PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED","CVAR_UPDATE","SOUNDKIT_FINISHED"}) do
+            pcall(self.RegisterEvent,self,name)
+        end
+    elseif event=="PLAYER_ENTERING_WORLD" then
+        if entered then return end
+        entered=true
+        combat=read(InCombatLockdown)==true
+        if accessible() and M:Prefs().enabled and not stopped then change(automatic(1)) end
+    elseif event=="PLAYER_LEAVING_WORLD" or event=="PLAYER_LOGOUT" then
+        entered=false
+        if current then change(release()) end
+    elseif event=="SOUNDKIT_FINISHED" then
+        if current and readable(value) and value==current.handle
+            and read(C_Sound and C_Sound.IsPlaying,value)~=true then
+            if current.timer then current.timer:Cancel() end
+            complete(current,true)
+        end
+    elseif not entered then return
+    elseif event=="CVAR_UPDATE" then
+        if not writing and readable(value) and type(value)=="string" and soundKeys[value:lower()]
+            and M:Prefs().enabled then volumeChanged() end
+    else
+        local active=event=="PLAYER_REGEN_DISABLED"
+        if combat==active then return end
+        combat=active
+        if M:Prefs().enabled and not stopped then change(automatic(1,not active)) end
+    end
+end)
+-- The existing clock survives docking. Compact mode and a disabled HUD
+-- remove access to the player, so stop without waiting for the track to end.
+P.Phone:Tick(function()
+    if blockedUntil>0 and GetTime()>=blockedUntil then
+        blockedUntil=0
+        if not current and (problem=="Cannot stop track" or problem=="Playback unavailable") then change(true) end
+    end
+    if current and not current.interrupted and not accessible() then M:Stop() end
+end)

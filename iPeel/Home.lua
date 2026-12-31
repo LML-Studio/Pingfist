@@ -1,8 +1,9 @@
 -- Phone widgets consume native snapshots. An empty field never opens a practice game.
 local _,P=...
 local F=P.Phone
-local apps={"stats","reputation","match","contacts","photos","clock","music","settings","call","messages","map","camera"}
-local names={"PvP Stats","Factions","Match","Contacts","Photos","Clock","Music","Settings","Call","Messages","Map","Camera"}
+P.RegisterLanguagePage(F)
+local apps={"stats","reputation","match","contacts","photos","clock","media","settings","call","messages","map","camera"}
+local names={"PvP Stats","Factions","Match","Contacts","Photos","Clock","Media","Settings","Call","Messages","Map","Camera"}
 local function switch(dx,dy)
     if F.mode=="awake" and dx < -50 and math.abs(dx)>math.abs(dy) then F:Open("launchers") end
 end
@@ -41,8 +42,7 @@ end
 local display=P.media.."BarlowCondensed-Bold.ttf"
 local function tall(x,y,w,h,str,size,tint,align)
     local f=F:Text(x,y,w,h,str,size,tint,align)
-    f:SetFont(display,size,"")
-    f:SetWordWrap(false)
+    P.FitPhone(f,str,size,false,display)
     return f
 end
 local function red(b,count)
@@ -80,9 +80,16 @@ local function heat()
         t.count:SetFont(display,size,"")
     end
     t.count:SetText(digits)
-    t.phase:SetText(not active and "Off duty" or P.completed and "Final" or P.preparing and "Get ready"
-        or n>=10 and "Unstoppable" or n>=5 and "On fire" or n>=3 and "Heating up" or n>0 and "Spark" or "Ready")
-    t.life:SetText(n.." this life")
+    local phase=not active and "Off duty" or P.completed and "Final" or P.preparing and "Get ready"
+        or n>=10 and "Unstoppable" or n>=5 and "On fire" or n>=3 and "Heating up" or n>0 and "Spark" or "Ready"
+    if t.phaseKey~=phase then
+        t.phaseKey=phase
+        P.FitPhone(t.phase,phase,25,false,display)
+    end
+    if t.lifeCount~=n then
+        t.lifeCount=n
+        P.FitPhone(t.life,P.L("%d this life"):format(n),16,true)
+    end
     local energy=math.min(10,math.max(0,(n-5)*2+1))
     local pct=math.min(1,n/5)
     if not smooth or not t.pct or n==0 then t.pct=pct end
@@ -188,6 +195,7 @@ end
 -- borrowing any social profile or storing a contact name on disk.
 local function sender(row,n)
     local id=n and tonumber(n.kind:match("^partner(%d+)$"))
+    if n and n.kind=="cheer" and n.row then id=n.row.avatar end
     local t=row.photo
     if t.letterMask then t:RemoveMaskTexture(t.letterMask) t.letterMask=nil end
     if id and id>=1 and id<=16 then
@@ -251,9 +259,10 @@ local function preview(row,n,single)
     P.at(row.text,left,top+24,334-left,single and 49 or 38)
     P.at(row.time,single and 16 or 267,single and y+119 or y+7,single and 90 or 58,23)
     P.at(row.dot,single and 87 or 59,y+(single and 25 or 13),15,15)
-    row.title:SetText(n and n.title or "Messages")
+    P.FitPhone(row.title,n and n.title or "Messages",17,n~=nil)
     row.title:SetTextColor(P.rgb(unread and "ffffff" or "d7e5f9"))
-    row.text:SetText(intro and unread and not single and "Tap to choose my portrait" or n and n.text or "Your inbox is quiet. For now.")
+    local prompt=intro and unread and not single
+    P.FitPhone(row.text,prompt and "Tap to choose my portrait" or n and n.text or "Your inbox is quiet. For now.",15,n and not prompt)
     row.text:SetTextColor(P.rgb(unread and "ffffff" or "b7c8e3"))
     row.text:SetWordWrap(true)
     row.time:SetText(n and n.stamp or "")
@@ -265,7 +274,7 @@ local function preview(row,n,single)
     if single and n then
         row.pill:SetVertexColor(P.rgb(unread and accent or "304666"))
         row.action:SetTextColor(P.rgb(unread and "141631" or "e0ecff"))
-        row.action:SetText(intro and unread and "Meet your partner" or n.kind=="match" and "Open Match" or "Read conversation")
+        P.FitPhone(row.action,intro and unread and "Meet your partner" or n.kind=="match" and "Open Match" or "Read conversation",15)
     end
 end
 function F:UpdateHome(notes)
@@ -378,11 +387,6 @@ F:Tick(function(self,now)
         self:UpdateHome()
     end
 end)
-F:Register("music",function(self)
-    self:Title("Music")
-    self:Icon("music",145,125,86)
-    self:Text(18,224,340,72,"Music is coming later.",19,nil,"CENTER")
-end)
 local function report()
     if P.mapCode or P.activeBattlefield or P.invited then F:Toast("Full reports open after leaving the battleground.") return end
     F:Dock()
@@ -402,14 +406,14 @@ F:Register("settings",function(self)
     end
     local function on(value) return value and "On" or "Off" end
     add("photos","Wallpaper",db.theme,function() db.theme=cycle(db.theme,{"Lake","Light","Dusk","Lagoon"}) self:Refresh() end)
-    add("music","Phone audio",({"Off","Soft","Full"})[db.audio+1],function() db.audio=(db.audio+1)%3 self:Refresh() end)
+    add("settings","Phone audio",({"Off","Soft","Full"})[db.audio+1],function() db.audio=(db.audio+1)%3 self:Refresh() end)
     add("map","Reduce motion",on(P.db.reduce),function() P.db.reduce=not P.db.reduce self:Refresh() end)
     add("settings","Lock position",on(P.db.locked),function() self:ToggleLayout() end)
     add("Key","Show startup",on(db.startup~=false),function() db.startup=db.startup==false self:Refresh() end)
     add("Key","Peel lock",on(db.peel),function() db.peel=not db.peel self:Refresh() end)
     add("match","Partner texts",nil,function() self:Open("partner") end)
     add("call","Call wording",nil,function() P:OpenMessages() end)
-    add("music","Sound mixer",nil,function() P:ShowMixer() end)
+    add("settings","Sound mixer",nil,function() P:ShowMixer() end)
     add("stats","Field check",self:TraceLabel(),function() self:Open("fieldcheck") end)
     add("contacts","Add-on shortcuts",nil,function() self:Open("launchers") end)
     add("Key","Replay startup",nil,function() self:Boot() end)
@@ -418,6 +422,8 @@ F:Register("settings",function(self)
     add("settings","Larger",math.floor(db.scale*100+.5).."%",function() self:Resize(1) self:Refresh() end)
     add("settings","Reset size and position",nil,function() self:ResetLayout() self:Refresh() end)
     add("settings","Advanced settings",nil,function() P:Config() end)
+    add("settings","Language",P.db.language or P.L("Automatic"),function() self:Open("language") end)
+    add("music","SpotiFight",nil,function() self:Open("music") end)
     add("map","Compact panel",nil,function() self:Switch(false) end)
     local start=math.min(#fields-9,self.settingStart or 1)
     local function move(d)
@@ -434,7 +440,7 @@ F:Register("settings",function(self)
         local item=fields[i]
         self:Box(5,y,362,56,self.card,.82)
         self:Icon(item[1],17,y+11,34)
-        self:Text(64,y,219,56,item[2],17)
+        self:Text(64,y,item[3] and 200 or 258,56,item[2],17)
         if item[3] then self:Text(273,y,76,56,item[3],16,self.accent,"RIGHT")
         else
             local icon=self:Icon("Chevron",331,y+19,17)

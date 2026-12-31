@@ -54,6 +54,9 @@
 .layoutControls button,.options .optionsRow button{display:flex;gap:12px;align-items:center;padding:12px 14px;text-align:left;min-height:47px;border-radius:0;font-size:16px}
 .layoutControls button{justify-content:space-between;color:var(--accent)}
 .layoutControls button:after{content:'›';font-size:22px;color:var(--muted)}
+#bootOptions label{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:8px 14px;font-size:16px;cursor:pointer;border-bottom:1px solid #73809933}
+#bootOptions label:has(:disabled){color:var(--muted);cursor:default}
+#bootOptions input{flex:none;width:23px;height:23px;accent-color:var(--accent);margin:0}
 .options .optionsRow i{width:34px;height:34px;border-radius:9px}
 .options .optionsRow button[aria-pressed=true]{outline:none}
 .optionsRow button[aria-pressed=true]:after{margin-left:auto;content:'✓';font-size:20px;font-weight:700;color:var(--accent)}

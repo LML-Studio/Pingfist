@@ -1,7 +1,7 @@
 {
-  "name": "pingfist-storyboard",
+  "name": "ipeel-storyboard",
   "private": true,
-  "description": "Interactive design preview and project documentation for Pingfist",
+  "description": "Interactive design preview and project documentation for iPeel",
   "scripts": {
     "build": "node storyboard/build.cjs",
     "check": "node tools/check.cjs",

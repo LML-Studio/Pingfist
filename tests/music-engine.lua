@@ -1,0 +1,437 @@
+-- Lua 5.1, synthetic events and sound handles only. Never open an audio file.
+assert(_VERSION=="Lua 5.1")
+local secret,hidden={},{}
+local media="Interface\\AddOns\\iPeel\\Media\\"
+local function boot(options)
+    local o=options or {}
+    local env=setmetatable({},{__index=_G})
+    env._G=env
+    local ui=setfenv(assert(loadfile("tests/alpha/wow.lua")),env)()
+    local p=env.P
+    p.media=media
+    p.localMusic=o.imports
+    p.db={music=o.prefs,hudEnabled=not o.hudOff,phone={compact=o.compact},other="preserved"}
+    p.Phone={active=not o.inactive,mode="off"}
+    function p.Phone:Tick(fn) self.tick=fn end
+    function env.issecretvalue(v) return v==secret end
+    function env.canaccessvalue(v) return v~=hidden end
+    env.combat=o.combat
+    local s={env=env,p=p,ui=ui,plays={},stops={},writes={},timers={},changes=0}
+    local timer=env.C_Timer.NewTimer
+    function env.C_Timer.NewTimer(dt,fn)
+        local t=timer(dt,fn)
+        s.timers[#s.timers+1]=t
+        return t
+    end
+    function env.PlaySoundFile(path,channel)
+        local n=#s.plays+1
+        s.plays[n]={path=path,channel=channel}
+        return true,n+100
+    end
+    function env.StopSound(handle)
+        table.insert(s.stops,handle)
+        if s.echo then env.fire("SOUNDKIT_FINISHED",handle) end
+    end
+    s.vars={Sound_MusicVolume="0.37",Sound_EnableMusic="1",Sound_MasterVolume="1",Sound_EnableAllSound="1"}
+    function env.GetCVar(key) return s.vars[key] end
+    function env.SetCVar(key,value)
+        s.writes[#s.writes+1]={key,value}
+        s.vars[key]=value
+        env.fire("CVAR_UPDATE",key)
+    end
+    setfenv(assert(loadfile("iPeel/Music.lua")),env)("iPeel",p)
+    s.m=p.music
+    s.m.onChange=function() s.changes=s.changes+1 end
+    function s:check(id,mode,err)
+        local state=self.m:State()
+        assert(state.track==self.m:Tracks()[id],"unexpected active track")
+        assert(state.mode==mode,"mode was "..state.mode)
+        assert(state.error==err,"unexpected error "..tostring(state.error))
+        assert(#self.ui.sends==0)
+    end
+    if not o.noLogin then
+        env.fire("PLAYER_LOGIN")
+        env.fire("PLAYER_ENTERING_WORLD")
+    end
+    return s,s.m,env.fire,env.advance
+end
+
+-- A new or corrupted profile is silent. No owner settings or queue are saved.
+do
+    local s,m,fire=boot({prefs={enabled="yes",Chill=false,Battle=0,other="kept"}})
+    assert(not m:Prefs().enabled and not m:Prefs().Chill and m:Prefs().Battle and m:Prefs().Fanfare)
+    assert(m:Prefs().other=="kept" and s.p.db.other=="preserved")
+    assert(not m:SetEnabled(1) and not m:SetCategory("enabled",true))
+    assert(m:Enqueue(1) and not m:PlayQueue() and not m:Play(1) and not m:Next() and not m:Auto())
+    assert(not m:SetVolume(25,true) and m:Stop())
+    fire("PLAYER_REGEN_DISABLED")
+    fire("PLAYER_REGEN_ENABLED")
+    s:check(nil,"off")
+    assert(#s.plays==0 and #s.writes==0 and #s.timers==0 and #m:Queue()==1 and not m:Prefs().queue)
+    assert(#m:Tracks()==3 and m:Tracks()==m:Tracks())
+    for i,name in ipairs({"Rested XP","Pull First","Loot Window"}) do
+        local t=m:Tracks()[i]
+        assert(t.id==i and t.title==name and t.artist=="The Innkeepers" and t.album=="One More Pull")
+        assert(t.duration==({24,20,4.8})[i] and not t.localFile)
+    end
+end
+
+-- Login order, hidden playback, duplicate events, re-entry and a single coda.
+do
+    local s,m,fire,advance=boot({noLogin=true,prefs={enabled=true}})
+    fire("PLAYER_ENTERING_WORLD")
+    assert(#s.plays==0 and not m:Play(1))
+    fire("PLAYER_LOGIN")
+    assert(#s.plays==0)
+    fire("PLAYER_ENTERING_WORLD")
+    fire("PLAYER_ENTERING_WORLD")
+    fire("PLAYER_REGEN_ENABLED")
+    s:check(1,"auto")
+    assert(#s.plays==1 and s.plays[1].path==media.."Music\\Chill.ogg")
+    advance(2)
+    assert(m:State().elapsed==2 and not m:State().combat)
+    s.echo=true
+    fire("PLAYER_REGEN_DISABLED")
+    fire("PLAYER_REGEN_DISABLED")
+    s.timers[1].fn()
+    s:check(2,"auto")
+    assert(m:State().combat and #s.plays==2 and s.stops[1]==101 and s.timers[1].off)
+    advance(20)
+    s:check(2,"auto")
+    fire("PLAYER_REGEN_ENABLED")
+    fire("PLAYER_REGEN_ENABLED")
+    s:check(3,"auto")
+    advance(1)
+    fire("PLAYER_REGEN_DISABLED")
+    s.timers[4].fn()
+    s:check(2,"auto")
+    fire("PLAYER_REGEN_ENABLED")
+    advance(4.8)
+    s:check(1,"auto")
+    assert(#s.plays==7)
+    for _,call in ipairs(s.plays) do assert(call.channel=="Music") end
+    assert(m:Stop())
+    local count=#s.stops
+    fire("PLAYER_REGEN_DISABLED")
+    fire("PLAYER_REGEN_ENABLED")
+    fire("PLAYER_LEAVING_WORLD")
+    assert(not m:Play(2))
+    fire("PLAYER_ENTERING_WORLD")
+    advance(120)
+    assert(#s.plays==7 and #s.stops==count and #s.writes==0)
+    assert(m:Auto() and m:SetEnabled(false))
+    s:check(nil,"off")
+    fire("PLAYER_REGEN_DISABLED")
+    fire("PLAYER_REGEN_ENABLED")
+    assert(#s.plays==8 and not m:Prefs().enabled)
+end
+
+-- Per-category transitions, including fanfare-only, never mistake login for a win.
+do
+    local s,m,fire,advance=boot({combat=true,prefs={enabled=true,Chill=false,Battle=false}})
+    s:check(nil,"auto")
+    assert(m:SetCategory("Battle",true))
+    s:check(2,"auto")
+    assert(m:SetCategory("Battle",false))
+    fire("PLAYER_REGEN_ENABLED")
+    s:check(3,"auto")
+    advance(4.8)
+    s:check(nil,"auto")
+    assert(m:SetCategory("Chill",true))
+    assert(m:SetCategory("Fanfare",false))
+    s:check(1,"auto")
+    fire("PLAYER_REGEN_DISABLED")
+    s:check(nil,"auto")
+    fire("PLAYER_REGEN_ENABLED")
+    s:check(1,"auto")
+    assert(m:SetCategory("Fanfare",true))
+    fire("PLAYER_REGEN_DISABLED")
+    fire("PLAYER_REGEN_ENABLED")
+    s:check(3,"auto")
+    assert(m:SetCategory("Fanfare",false))
+    s:check(1,"auto")
+    assert(m:SetCategory("Chill",false) and m:Play(3))
+    s:check(3,"manual")
+    advance(4.8)
+    s:check(nil,"auto")
+    assert(#s.writes==0)
+end
+
+-- Queue order, manual library skips, wraparound, capacity and immediate callbacks.
+do
+    local s,m,fire,advance=boot()
+    assert(m:SetEnabled(true) and m:Enqueue(2) and m:Enqueue(3))
+    assert(m:PlayQueue(2) and #m:Queue()==1)
+    s:check(3,"manual")
+    advance(4.8)
+    s:check(2,"manual")
+    assert(m:Next() and m:Next())
+    s:check(1,"manual")
+    assert(m:Previous())
+    s:check(3,"manual")
+    advance(4.8)
+    s:check(1,"auto")
+    assert(m:Enqueue(3))
+    advance(24)
+    s:check(3,"manual")
+    fire("PLAYER_REGEN_DISABLED")
+    s:check(2,"auto")
+    assert(m:Enqueue(1) and m:Next())
+    s:check(1,"manual")
+    assert(not m:Play(999) and not m:Remove(0) and not m:PlayQueue(-1))
+    assert(not m:Enqueue(secret) and not m:PlayQueue(hidden))
+    for i=1,100 do assert(m:Enqueue(1)) end
+    local count=s.changes
+    assert(not m:Enqueue(1) and #m:Queue()==100 and s.changes==count+1)
+    s:check(1,"manual","Queue full")
+    assert(m:Remove(1) and #m:Queue()==99 and m:Clear() and #m:Queue()==0)
+    assert(m:SetEnabled(false))
+    s:check(nil,"off")
+end
+
+-- Validate the importer boundary, including sparse rows and private Unicode tags.
+local function localRow(i)
+    return {kind="Chill",file="Chill/s_"..i.."-a.ogg",duration=.5,
+        title="Préparation "..i,artist="夜",album="Tempo"}
+end
+-- Repeated previews never consume a queue entry, advance a mix or refresh UI.
+do
+    local s,m,fire,advance=boot({imports={localRow(1),localRow(2)}})
+    local function preview(id)
+        local changes,plays,stops,queued,timers=s.changes,#s.plays,#s.stops,#m:Queue(),#s.timers
+        local track=m:Tracks()[id]
+        assert(m:UpNext()==track and m:UpNext()==track)
+        assert(s.changes==changes and #s.plays==plays and #s.stops==stops and #s.writes==0)
+        assert(#m:Queue()==queued and #s.timers==timers)
+    end
+    assert(m:Enqueue(2))
+    preview(nil)
+    assert(m:SetEnabled(true))
+    preview(2)
+    s.p.db.hudEnabled=false
+    preview(nil)
+    s.p.db.hudEnabled=true
+    assert(m:Clear())
+    preview(5)
+    advance(.5)
+    s:check(5,"auto")
+    fire("PLAYER_REGEN_DISABLED")
+    preview(2)
+    assert(m:Enqueue(1))
+    preview(1)
+    fire("PLAYER_REGEN_ENABLED")
+    s:check(3,"auto")
+    preview(4)
+    advance(4.8)
+    s:check(4,"auto")
+    preview(1)
+    assert(m:Play(3))
+    preview(1)
+    advance(4.8)
+    s:check(1,"manual")
+    preview(5)
+    assert(m:SetCategory("Chill",false))
+    preview(nil)
+    assert(m:Enqueue(2) and m:Stop())
+    preview(nil)
+    assert(m:Play(1) and m:SetEnabled(false))
+    preview(nil)
+end
+-- A rejected automatic file pauses until a gesture. Next must escape it.
+do
+    local s,m,_,advance=boot({imports={localRow(1),localRow(2),localRow(3)},prefs={enabled=true}})
+    local play,rejections=s.env.PlaySoundFile,0
+    s.env.PlaySoundFile=function(path,channel)
+        if path:find("s_2-a.ogg",1,true) then rejections=rejections+1 return false end
+        return play(path,channel)
+    end
+    s:check(4,"auto")
+    assert(m:UpNext()==m:Tracks()[5])
+    advance(.5)
+    s:check(nil,"auto","Track unavailable")
+    advance(60)
+    assert(rejections==1 and #s.plays==1 and not m:UpNext() and m:Next())
+    s:check(6,"auto")
+    assert(m:UpNext()==m:Tracks()[4] and rejections==1)
+    advance(.5)
+    s:check(4,"auto")
+    s.vars.Sound_MusicVolume="0"
+    assert(not m:Next())
+    s:check(nil,"auto","Music is muted")
+    s.vars.Sound_MusicVolume="1"
+    s.env.PlaySoundFile=play
+    assert(m:Next())
+    s:check(5,"auto")
+end
+do
+    local imports={localRow(1),localRow(2),localRow(2)}
+    imports[2].duration=600
+    for _,bad in ipairs({"../a.ogg","Chill/../a.ogg","Chill/a.ogg.exe","Chill/x/y.ogg","Battle/abc.ogg",
+        "Chill/"..string.rep("x",97)..".ogg","Chill/a.OGG","Chill/|T.ogg","Chill\\a.ogg"}) do
+        local row=localRow(#imports+1)
+        row.file=bad
+        table.insert(imports,row)
+    end
+    for _,bad in ipairs({0/0,math.huge,-1,.49,600.01,"1",hidden,secret}) do
+        local row=localRow(#imports+1)
+        row.duration=bad
+        table.insert(imports,row)
+    end
+    for _,bad in ipairs({"","\n","  ","|TWorld|t","\0ignored","\255","\192\128","\237\160\128",
+        "\244\144\128\128",string.rep("a",512),secret,hidden}) do
+        local row=localRow(#imports+1)
+        row.album=bad
+        table.insert(imports,row)
+    end
+    imports[96]=setmetatable({},{__index=function() error("unexpected metadata access") end})
+    imports[97],imports[98],imports[99]=secret,hidden,false
+    imports[100]=localRow(100)
+    imports[101]=localRow(101)
+    local s,m,_,advance=boot({imports=imports,prefs={enabled=true}})
+    assert(#m:Tracks()==6 and m:Tracks()[4].localFile and m:Tracks()[4].artist=="夜")
+    assert(#m:Mix("Chill")==3 and m:Mix("Battle")[1]==2 and m:Mix("Fanfare")[1]==3)
+    s:check(4,"auto")
+    assert(s.plays[1].path==media.."LocalMusic\\Chill\\s_1-a.ogg")
+    advance(.5)
+    s:check(5,"auto")
+    assert(m:Previous() and m:Previous())
+    s:check(6,"auto")
+    assert(m:Next())
+    s:check(4,"auto")
+    assert(m:Play(1))
+    s:check(1,"manual")
+end
+
+-- Respect other owners, confirmed writes only, readback, mute and capability loss.
+do
+    local s,m,fire,advance=boot()
+    local get,count=s.env.GetCVar,0
+    s.env.GetCVar=function(key) count=count+1 return get(key) end
+    for i=1,30 do assert(not m:IsMuted()) end
+    assert(count==4 and #s.writes==0 and s.changes==0)
+    s.vars.Sound_EnableMusic="0"
+    advance(.21)
+    assert(m:IsMuted() and #s.plays==0 and #s.writes==0)
+    assert(not m:SetEnabled(true))
+    s.vars.Sound_EnableMusic="1"
+    fire("CVAR_UPDATE","Sound_EnableMusic")
+    assert(not m:IsMuted() and #s.plays==0 and #s.writes==0)
+end
+do
+    local s,m,fire=boot({prefs={enabled=true}})
+    local e=s.env
+    assert(m:Volume()==37 and #s.writes==0)
+    assert(not m:SetVolume(45) and not m:SetVolume(-1,true) and not m:SetVolume(100.5,true))
+    assert(not m:SetVolume(secret,true) and not m:SetVolume(90,hidden) and #s.writes==0)
+    assert(m:SetVolume(42,true))
+    assert(#s.writes==1 and s.writes[1][1]=="Sound_MusicVolume" and m:Volume()==42)
+    s.vars.Sound_MusicVolume=".71"
+    fire("CVAR_UPDATE","SOUND_MUSICVOLUME")
+    assert(m:Volume()==71 and #s.writes==1 and #s.plays==1)
+    e.C_CVar={GetCVar=e.GetCVar,SetCVar=e.SetCVar}
+    e.GetCVar,e.SetCVar=nil,nil
+    assert(m:SetVolume(0,true))
+    s:check(nil,"auto","Music is muted")
+    assert(not m:Auto() and #s.plays==1)
+    s.vars.Sound_EnableMusic="0"
+    assert(m:SetVolume(80,true) and not m:Play(1))
+    s.vars.Sound_EnableMusic="1"
+    fire("CVAR_UPDATE","Sound_EnableMusic")
+    assert(#s.plays==1 and m:Auto())
+    e.C_CVar.SetCVar=function() end
+    assert(not m:SetVolume(50,true) and m:Volume()==80)
+    s:check(1,"auto","Volume unavailable")
+    e.C_CVar.GetCVar=function() return hidden end
+    assert(m:Volume()==nil and not m:SetVolume(70,true))
+    e.C_CVar=nil
+    assert(m:SetEnabled(false) and #s.writes==3 and #s.stops==2)
+end
+do
+    local s,m,fire,advance=boot()
+    local e=s.env
+    local play,stop=e.PlaySoundFile,e.StopSound
+    e.StopSound=nil
+    assert(not m:SetEnabled(true) and #s.plays==0)
+    e.StopSound=stop
+    e.PlaySoundFile=function() return false,777 end
+    assert(m:Enqueue(3) and not m:PlayQueue() and #m:Queue()==1)
+    e.PlaySoundFile=function() end
+    assert(not m:PlayQueue() and m:State().error=="Track unavailable")
+    e.PlaySoundFile=function() return true,secret end
+    assert(not m:PlayQueue() and not m:SetEnabled(false))
+    s:check(nil,"off","Cannot stop track")
+    assert(m:Clear() and m:Enqueue(3))
+    s:check(nil,"off","Cannot stop track")
+    e.PlaySoundFile=play
+    assert(not m:Play(2) and #s.stops==0 and #s.plays==0 and m:SetCategory("Chill",false))
+    advance(4.8)
+    s.p.Phone.tick()
+    s:check(nil,"off")
+    assert(m:SetEnabled(true))
+    assert(m:PlayQueue())
+    assert(m:SetCategory("Chill",true))
+    fire("SOUNDKIT_FINISHED",secret)
+    fire("SOUNDKIT_FINISHED",102)
+    s:check(3,"manual")
+    e.StopSound=function() return false end
+    assert(not m:Play(1) and #s.plays==1)
+    assert(not m:SetEnabled(false))
+    s:check(3,"off","Cannot stop track")
+    e.StopSound=stop
+    assert(m:Stop() and s.stops[1]==101)
+    s:check(nil,"off")
+    assert(m:SetEnabled(true))
+    fire("SOUNDKIT_FINISHED",102)
+    s:check(nil,"stopped","Playback unavailable")
+    advance(100)
+    assert(#s.plays==2)
+end
+
+-- Never overlap a clip that outlives its metadata. Never stop a retired handle.
+do
+    local s,m,fire,advance=boot({prefs={enabled=true}})
+    local e=s.env
+    e.C_Sound={IsPlaying=function() return false end}
+    assert(m:Next() and #s.stops==0)
+    e.C_Sound.IsPlaying=function() return true end
+    fire("SOUNDKIT_FINISHED",102)
+    s:check(1,"auto")
+    advance(54)
+    assert(s.stops[1]==102 and #s.plays==3)
+    local stop=e.StopSound
+    e.StopSound=function() error("blocked") end
+    advance(24)
+    s:check(1,"auto","Cannot stop track")
+    assert(#s.plays==3)
+    e.StopSound=stop
+    assert(m:Stop() and s.stops[2]==103)
+    assert(m:Auto())
+    fire("PLAYER_LOGOUT")
+    assert(s.stops[3]==104 and not m:Play(2) and not m:SetVolume(50,true) and #s.writes==0)
+end
+do
+    local s,m=boot()
+    s.env.C_Timer.NewTimer=function() error("timer unavailable") end
+    assert(not m:SetEnabled(true) and s.stops[1]==101)
+    s:check(nil,"auto","Playback unavailable")
+end
+for _,key in ipairs({"compact","inactive","hudOff"}) do
+    local s,m,fire=boot({prefs={enabled=true},[key]=true})
+    fire("PLAYER_REGEN_DISABLED")
+    assert(#s.plays==0 and not m:Play(1))
+end
+do
+    local s,m,fire=boot({prefs={enabled=true}})
+    s.p.Phone.tick()
+    assert(#s.stops==0)
+    s.p.db.hudEnabled=false
+    s.p.Phone.tick()
+    s.p.db.hudEnabled=true
+    fire("PLAYER_REGEN_DISABLED")
+    assert(#s.plays==1 and #s.stops==1)
+    assert(m:Auto())
+    s.p.db.phone.compact=true
+    s.p.Phone.tick()
+    s:check(nil,"stopped")
+end
+print("SpotiFight engine: library, queue, automation, lifecycle, owned audio and shared volume passed")

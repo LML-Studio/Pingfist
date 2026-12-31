@@ -264,6 +264,10 @@ local function reconcileKills()
     local side=factionIndex() or finalTeam
     local row=playerRow(read(UnitGUID,"player"))
     if side==nil or get(row,"faction")~=side then return false end
+    if not C_PvP.CanDisplayDeaths or read(C_PvP.CanDisplayDeaths)==true then
+        local deaths=get(row,"deaths")
+        if count(deaths) and deaths>0 then kills.died=true end
+    end
     local n=get(row,"killingBlows")
     if not count(n) or kills.card and n<=kills.card then return false end
     local seed=not kills.fromStart and not kills.card
@@ -351,6 +355,13 @@ end
 local function duration(v)
     if count(v) and v>0 and v<=86400 then return v end
 end
+-- Reuse the inbox's continuity rule. Both sides of a loading screen must
+-- identify live play and the same start, allowing for whole-second clocks.
+local function liveStart()
+    local elapsed=duration(read(C_PvP and C_PvP.GetActiveMatchDuration))
+    local now=elapsed and read(GetServerTime)
+    if count(now) and now>elapsed and now<=4294967295 then return now-elapsed end
+end
 
 local function rankSample()
     local sample=read(P.ReadRank,P)
@@ -379,6 +390,25 @@ local function observeMatch(code,phase,event)
 end
 local function outcomeIndex(value)
     if value==0 or value==1 or value==2 then return value end
+end
+
+-- The final score may overtake the delayed combat feedback or be amended
+-- after the field meter has already reset. Settle only previously unseen
+-- credits from this match. Never revive a combat effect on the results page.
+local function settleMail(sample)
+    local saved=result.saved
+    if count(sample.d) and sample.d>0 then kills.died=true end
+    if not (P.Phone and P.Phone.active and saved and count(saved.k)) then return end
+    if kills.died or result.verifiedKills~=saved.k then result.verifiedKills=nil end
+    if sample.k==saved.k and sample.d==0 and not kills.died then result.verifiedKills=saved.k end
+    if count(sample.k) and sample.k==saved.k and saved.k>kills.announced then
+        if kills.fromStart or kills.card~=nil then
+            P.Phone:Credit(saved.k-kills.announced,true,saved.k)
+        end
+        kills.announced=saved.k
+    end
+    P.Phone:FinalScore(saved,result.verifiedKills==saved.k,result.mailStarted)
+    result.mailStarted=true
 end
 
 -- One outcome, possibly several reads. Never substitute time spent in queue,
@@ -429,7 +459,7 @@ local function recordResult()
         local old=result.saved.result
         local changed=ledger:Amend(result.saved,row,true)
         if changed and P.Phone and P.Phone.TraceResult then P.Phone:TraceResult(result.saved) end
-        if changed and P.Phone and P.Phone.active then P.Phone:FinalScore(result.saved) end
+        if changed or row.k~=nil and row.d~=nil then settleMail(row) end
         if changed and old~=outcome and not result.careerOnly then
             local keys={[0]="losses","wins","draws"}
             session[keys[old]]=math.max(0,session[keys[old]]-1)
@@ -440,7 +470,7 @@ local function recordResult()
     result.saved=ledger:Add(row,result.careerOnly)
     if not result.saved then return false end
     if P.Phone and P.Phone.TraceResult then P.Phone:TraceResult(result.saved) end
-    if P.Phone and P.Phone.active then P.Phone:FinalScore(result.saved) end
+    settleMail(row)
     if not result.careerOnly then
         local key = outcome==2 and "draws" or outcome==1 and "wins" or "losses"
         session[key] = session[key]+1
@@ -816,20 +846,32 @@ local function beginResult(winner,seconds)
     recordResult()
 end
 
-local function newMatch(code)
-    if P.Phone and P.Phone.TraceField then P.Phone:TraceField(code) end
+local function enterField(code,raw)
+    local start=raw==3 and liveStart()
+    local same=code and code==P.mapCode and not P.completed and not ending
+        and start and kills.start and math.abs(start-kills.start)<=2
+    if P.Phone and P.Phone.TraceField then P.Phone:TraceField(code,same) end
+    if not same then
+        resetKills()
+        kills.start=start
+        finalTeam, result, observed = nil, nil, false
+        entryRep, entryRank, entryBonus, engaged = nil, nil, nil, false
+        recent = {}
+    end
+    -- Rebind the chat and clear drafts and pending gestures even on a
+    -- confirmed return. The score and reward baselines above stay intact.
+    local life=same and P.Phone and P.Phone.life
     if P.Phone and P.Phone.root then P.Phone:NewField(code) end
-    resetKills()
     P.practiceKills=0
     if P.ForgetFieldNotes then P:ForgetFieldNotes() end
     if P.readings then P.readings:Hide() end
     P.mapCode, P.completed, P.preparing, P.phase = code, false, false, 0
     P.scores, P.pressure = nil, nil
     eventStart, ending, countdown, pace = nil, nil, nil, nil
-    gateEnd, lastSample, finalTeam, result, observed = nil, nil, nil, nil, false
-    entryRep, entryRank, entryBonus, engaged = nil, nil, nil, false
-    recent = {}
+    gateEnd, lastSample = nil, nil
     dead = read(UnitIsDeadOrGhost,"player")
+    if same and dead==true then kills.died=true end
+    if life and dead==false then P.Phone.life=life end
 end
 local function refresh(force,event)
     if loading then return end
@@ -842,8 +884,10 @@ local function refresh(force,event)
     local raw=code and read(C_PvP and C_PvP.GetActiveMatchState)
     if code ~= P.mapCode or code and event=="PLAYER_ENTERING_WORLD" or
         code and P.completed and event=="PVP_MATCH_ACTIVE" and raw==3 then
-        newMatch(code)
+        enterField(code,raw)
         changed = true
+    elseif raw==3 and not P.completed and not ending and not kills.start then
+        kills.start=liveStart()
     end
     local phone=P.Phone and P.Phone.active
     if phone and not code and P.Phone.entered then P.Phone:Deliver() end
@@ -928,6 +972,7 @@ local function dispatch(_, event, first, second)
         return
     elseif event == "PLAYER_DEAD" then
         if P:MatchPhase()==3 and not dead then
+            kills.died=true
             if P.Phone and P.Phone.active then
                 P.Phone.life=0
                 if kills.due then kills.cold=true end

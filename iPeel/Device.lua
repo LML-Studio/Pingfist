@@ -78,12 +78,19 @@ F:Init(function(self)
     frame:RegisterEvent("PLAYER_ENTERING_WORLD")
     frame:RegisterEvent("PLAYER_LEAVING_WORLD")
     frame:SetScript("OnEvent",function(_,event)
+        -- Compact mode can span a loading screen. Keep the world state fresh
+        -- even when the phone has no active screen to redraw.
+        F.entered=event=="PLAYER_ENTERING_WORLD"
         if not F.active then return end
         if event=="PLAYER_ENTERING_WORLD" then
-            F.entered=true
             F:Deliver()
+            -- Leaving the world invalidated the playback callback even when
+            -- the same screen survived the loading screen. Rebind it once.
+            if F.app=="wartalk" and F.mode=="awake" and F.root:IsShown() and not F.cover:IsShown() then
+                F:Refresh()
+            end
         else
-            F.entered=false
+            if F.app=="wartalk" then F:InterruptKekTap() end
             F:ResetRoutes()
             F.generation=F.generation+1
             F.powerStart=nil

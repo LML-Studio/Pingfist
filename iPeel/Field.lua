@@ -467,7 +467,7 @@ local bindings={NEXT="Next objective",PREV="Previous objective",FOCUS="Preview n
 function P:FieldBindings()
     local phone=self.Phone and self.db and self.db.phone
     local phoneNames=phone and not phone.compact and {
-        NEXT="Next phone control",PREV="Previous phone control",FOCUS="Highlight next control",
+        NEXT="Next phone control",PREV="Previous phone control",FOCUS="Focus a text field or highlight next control",
         USE="Activate selected control",BACK="Back or dock",REPORT="PvP Stats or next report tab",INDEX="Open Map"}
     for id,name in pairs(bindings) do _G["BINDING_NAME_PINGFIST_"..id]=phoneNames and phoneNames[id] or L(name) end
 end

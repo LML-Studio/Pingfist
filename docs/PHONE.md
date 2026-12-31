@@ -1,6 +1,6 @@
-> **Interactive browser guide** · Use only fictional data here. Use the [iPeel beta handoff](HANDOFF.md) for current behavior.
+> **Interactive browser guide** · Use only fictional data here. This page preserves earlier browser studies. Use the [candidate handoff](HANDOFF.md) for current behavior.
 
-Start with [the current phone, tablet and fictional guide](BETA3.md). Older studies below show the path to iPeel.
+Start with [the beta 3 phone, tablet and fictional guide](BETA3.md). Older studies below show the path to iPeel.
 
 # iPeel · Tel'Abim Mobile
 
@@ -150,7 +150,7 @@ Use fictional text. The browser stores the selected name, theme, call templates,
 | Camera and Photos | Take a selfie or scenery shot from two bundled art layers. The countdown disappears before capture. Click or press Escape to cancel. Export a PNG or keep six temporary photos. Actual client framing, screenshots, UI restoration and gallery access are unverified. |
 | Wuber | The sample starts on page two. Toggle its availability in Settings to see how the grid changes. In Forever, check availability before attempting an explicit open. Never request a ride automatically. |
 | Settings | Compare Twilight, Lagoon and Dusk. Edit templates for the phone’s actions. Installing external skins and porting all 25 native templates are separate work. |
-| Music | A placeholder icon only. No playback or audio access. |
+| Music | An icon in this study. For the current player see [SpotiFight](wiki/SpotiFight.md). |
 
 ## Identity review
 

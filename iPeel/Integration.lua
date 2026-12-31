@@ -231,6 +231,8 @@ local function command(text)
     elseif cmd=="phone" then phone:Switch(true)
     elseif cmd=="compact" then phone:Switch(false)
     elseif phone.active and cmd=="factions" then phone:Open("reputation")
+    elseif phone.active and cmd=="kektok" then phone:Open("wartalk")
+    elseif phone.active and cmd=="spotifight" then phone:Open("music")
     elseif phone.active and phone.apps[cmd] then phone:Open(cmd)
     elseif phone.active and (cmd=="test" or cmd=="alert" or cmd=="ko" or cmd=="guide" or cmd=="news" or cmd=="pickups" or cmd=="index" or cmd=="opening" or cmd=="range") then
         if cmd=="index" or cmd=="opening" then phone:Open(cmd=="index" and "map" or "call")
@@ -266,8 +268,10 @@ local function command(text)
             and "Launcher enabled, paused while SMBHUD is active." or "Launcher enabled.")
     elseif cmd == "test" and (extra == "" or extra == "ab" or extra == "wsg" or extra == "ds" or extra == "av") then
         P:Preview(extra == "" and "AB" or extra:upper())
+    elseif phone.active then
+        P:Print(slash .. "  phone | compact | messages | call | map | stats | match | camera | clock | kektok | spotifight | settings")
     else
-        P:Print(slash .. "  config | alert | messages | stats [demo] | index | pickups | opening | mix | guide | news | range | coverage | lock | unlock | reset | icon | ko | test [AB, WSG, DS, AV]")
+        P:Print(slash .. "  phone | compact | config | alert | messages | stats [demo] | index | pickups | opening | mix | guide | news | range | coverage | lock | unlock | reset | icon | ko | test [AB, WSG, DS, AV]")
     end
 end
 

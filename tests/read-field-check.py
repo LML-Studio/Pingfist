@@ -68,6 +68,12 @@ with tempfile.TemporaryDirectory(prefix="PrivateName") as temp:
     assert out["samples"]["peaks"]["life"] == 4 and out["samples"]["peaks"]["events"] is None
     assert out["samples"]["berserking_active"] == 1 and out["samples"]["regen_active"] == 2
     assert out["counters"]["declined"] == 1
+    # Earlier peaks are independent of the final card, including after the
+    # meter is cleared. A reported zero must still survive as an integer.
+    missing = CHECK.replace("k = 7, ", "").replace("phase=5, team=true, ko=7", "phase=5, team=true")
+    out = run(DOC % missing)
+    assert out["scoreboard"]["k"] is None and out["samples"]["peaks"]["ko"] == 7
+    assert run(DOC % CHECK.replace("k = 7", "k = 0"))["scoreboard"]["k"] == 0
     assert run(DOC % CHECK.replace('"result"] = 1', '"result"] = 2'))["result"] == "draw"
     assert run(DOC % CHECK.replace('"result"] = 1', '"result"] = 0'))["result"] == "loss"
     part = '{state="left",code="AV",elapsed=1,samples={},incomplete=true,truncated=true}'

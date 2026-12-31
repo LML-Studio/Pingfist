@@ -24,7 +24,7 @@ def selection(paths):
     game = guards["directory"](guards["directory"](guards["directory"](client / "Interface") / "AddOns") / "iPeel")
     toc = game / "iPeel.toc"
     guards["inspect"](toc)
-    require(b"## Version: 0.9.0-beta.4" in toc.read_bytes().splitlines(), "Install the matching iPeel beta first.")
+    require(importer["matching_manifest"](toc.read_bytes()), "Install the matching iPeel version first.")
     index = game / "LocalPhotos.lua"
     guards["inspect"](index)
     importer["read_index"](index.read_bytes())

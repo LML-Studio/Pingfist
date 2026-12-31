@@ -44,7 +44,15 @@ end
 local function games(n)
     if not n then return "N/A" end
     if n==0 then return "Done" end
-    return "~"..num(n)..(n==1 and " BG" or " BGs")
+    return "~"..(n==1 and "1 "..P.L("BG") or P.L("%s BGs"):format(num(n)))
+end
+local function english()
+    return P.uiLocale=="enUS" or P.uiLocale=="enGB"
+end
+local function measured(n,total)
+    local count=P.L("%s of %s"):format(n,total)
+    if english() then return count.." measured" end
+    return P.L("Measured").."  ·  "..count
 end
 local function prediction(points,sum,n)
     if points==0 then return 0 end
@@ -91,17 +99,11 @@ function F:FactionSnapshot(code,withRows)
     return s
 end
 
-local function text(x,y,w,h,caption,size,color,align)
-    local t=F:Text(x,y,w,h,tostring(caption),size,color,align or "LEFT")
-    t:SetWordWrap(false)
-    if t.GetUnboundedStringWidth then
-        local actual=t:GetUnboundedStringWidth()
-        if actual>w then t:SetFont(STANDARD_TEXT_FONT or P.font,max(12,floor(size*w/actual)),"") end
-    end
-    return t
+local function text(x,y,w,h,caption,size,color,align,raw)
+    return F:Text(x,y,w,h,tostring(caption),size,color,align or "LEFT",raw)
 end
-local function middle(x,y,w,h,caption,size,color)
-    return text(x,y,w,h,caption,size,color,"CENTER")
+local function middle(x,y,w,h,caption,size,color,raw)
+    return text(x,y,w,h,caption,size,color,"CENTER",raw)
 end
 local function segments(y,labels,current,select)
     local width=372/#labels
@@ -139,11 +141,11 @@ local function landscape(s,y,detail)
     local shade=F:Image(4,y,368,114,P.media.."Factions\\Veil.tga")
     local top=light and .5 or 0
     shade:SetTexCoord(0,1,top+.5/128,top+63.5/128)
-    local function line(x,v,w,h,caption,n,color,align)
-        return text(x,y+v,w,h,caption,n,color or "ffffff",align)
+    local function line(x,v,w,h,caption,n,color,align,raw)
+        return text(x,y+v,w,h,caption,n,color or "ffffff",align,raw)
     end
     line(18,7,217,27,P.mapNames[code],20)
-    local name=line(18,34,214,23,s.name or "Faction unavailable",15,"edf6ff")
+    local name=line(18,34,214,23,s.name or P.L("Faction unavailable"),15,"edf6ff",nil,true)
     name:SetShadowColor(0,0,0,.78)
     name:SetShadowOffset(0,-1)
     if detail then
@@ -155,11 +157,11 @@ local function landscape(s,y,detail)
     local plan=s.plans[2]
     local points=goal==1 and s.toNext or s.remaining
     local estimate=goal==1 and plan.next or plan.exalted
-    local status=s.standing or "No standing"
-    if points and points>0 then status=status.."   ·   "..num(points).." rep left" end
+    local status=P.L(s.standing or "No standing")
+    if points and points>0 then status=status.."   ·   "..P.L("%s rep left"):format(num(points)) end
     local progress=goal==1 and s.progress or s.remaining and max(0,1-s.remaining/42000)
     local value=estimate and games(estimate) or not s.remaining and "View" or plan.n==0 and rate(progress) or "No gain"
-    line(18,62,210,29,status,16,"ffffff")
+    line(18,62,210,29,status,16,"ffffff",nil,true)
     line(229,60,128,31,value,(estimate or progress and plan.n==0) and 21 or 15,c,"RIGHT")
     bar(18,y+96,340,6,progress,c,"42556b")
 end
@@ -235,10 +237,13 @@ local function arc(x,y,r,percent,c)
 end
 local function hint(s)
     if not s.remaining then return "Standing unavailable from Forever" end
-    if s.remaining==0 then return "Exalted! No more games needed." end
-    if s.n==0 then return "Finish a BG with readable reputation." end
-    if s.sum==0 then return "No positive gain measured yet." end
-    return s.n.." of "..s.played.." BGs measured   ·   "..average(s.gain).." rep / BG"
+    if s.remaining==0 then return "Exalted! They wave first now." end
+    if s.n==0 then
+        return s.played>0 and "No matching rep readings in this sample." or "Finish a BG with readable reputation."
+    end
+    if s.sum==0 then return "0 rep measured. Tough crowd." end
+    if english() then return s.n.." of "..s.played.." BGs measured   ·   "..average(s.gain).." rep / BG" end
+    return measured(s.n,s.played).."   ·   "..P.L("Rep per BG").."  "..average(s.gain)
 end
 local function progress(s)
     local target=s.remaining and (goal==1 and s.nextRank or "Exalted")
@@ -259,9 +264,10 @@ local function progress(s)
     if fraction then arc(19,240,65,min(fraction==1 and 100 or 99,floor(fraction*100+.5)),good) end
     middle(39,275,90,33,rate(fraction),22,good)
     middle(39,305,90,26,not milestone and goal==1 and "This tier" or "Overall",14)
-    text(168,237,186,26,complete and "EXALTED" or target and "To "..target or "No standing",17,good)
+    local label=complete and P.L("EXALTED") or target and (english() and "To " or "")..P.L(target) or P.L("No standing")
+    text(168,237,186,26,label,17,good,nil,true)
     text(168,265,188,39,complete and "Complete" or games(count),28)
-    text(168,306,186,26,needed and num(needed).." rep left" or "Waiting for data",16,F.dim)
+    text(168,306,186,26,needed and P.L("%s rep left"):format(num(needed)) or P.L("Waiting for data"),16,F.dim,nil,true)
     if s.remaining then
         text(168,337,185,26,milestone and "Reset goal" or "Change goal",15,F.accent)
         F:Button(4,225,368,160,"",function()
@@ -286,13 +292,13 @@ local function progress(s)
                 F:Refresh()
             end,false)
         end
-        text(13,y,85,26,ranks[4+i],15,on and good or F.fg)
-        bar(101,y+10,166,7,fill,on and good or neutral)
+        text(13,y,102,26,ranks[4+i],15,on and good or F.fg)
+        bar(118,y+10,149,7,fill,on and good or neutral)
         text(275,y,88,26,on and "Done" or num(left),16,on and good or F.fg,"RIGHT")
     end
     middle(5,585,366,24,hint(s),15,F.dim)
     if s.remaining and s.remaining>0 then
-        middle(5,610,366,21,"Tap a standing to see the full journey.",14,F.dim)
+        middle(5,610,366,21,"Tap a standing to size up the grind.",14,F.dim)
     end
 end
 
@@ -306,7 +312,7 @@ local function forecast(s)
         local timed=count and count>0 and plan.timed>0
         middle(x+6,233,168,23,name,16,c)
         middle(x+6,timed and 254 or 264,168,35,games(count),24)
-        middle(x+6,timed and 287 or 303,168,25,left and num(left).." rep left" or "No reading",15,F.dim)
+        middle(x+6,timed and 287 or 303,168,25,left and P.L("%s rep left"):format(num(left)) or P.L("No reading"),15,F.dim,true)
         if timed then
             local total=ceil(count*plan.seconds/plan.timed)
             middle(x+6,311,168,21,"~"..duration(total).." in BGs",14,F.dim)
@@ -317,7 +323,7 @@ local function forecast(s)
         F:Box(192,226,180,117)
         middle(198,233,168,23,"Rep per BG",16,c)
         middle(198,264,168,35,average(plan.gain),24)
-        middle(198,303,168,25,plan.n.." measured",15,F.dim)
+        middle(198,303,168,25,P.L("%d measured"):format(plan.n),15,F.dim,true)
     else
         summary(4,target,s.toNext,plan.next)
         summary(192,"Exalted",s.remaining,plan.exalted)
@@ -340,13 +346,13 @@ local function forecast(s)
     local message=hint(s)
     if active and not plan.gain then
         if scenario==1 then message="Need a win with readable gains."
-        elseif scenario==3 then message="Need a loss with readable gains." end
+        elseif scenario==3 then message="Need a loss with rep data. Don't volunteer." end
     elseif active and plan.gain==0 then message="This pace earns no reputation."
     elseif active and plan.timed>0 then
         message=plan.timed.." timed   ·   "..duration(ceil(plan.seconds/plan.timed)).." per BG, queue excluded"
     end
     middle(5,566,366,26,message,16,F.dim)
-    middle(5,595,366,25,s.n.." of "..s.played.." measured · Draws count as losses.",14,F.dim)
+    middle(5,595,366,25,measured(s.n,s.played).." · "..P.L("Draws count as losses")..".",14,F.dim,true)
 end
 
 local function history(s)
@@ -354,7 +360,7 @@ local function history(s)
     if n==0 then
         F:Icon("reputation",150,297,76)
         middle(12,393,352,34,"No games logged here yet",21)
-        middle(6,436,364,28,"Your last 20 results will appear here.",16,F.dim)
+        middle(6,436,364,28,"Your last 20 BGs. Even the ugly ones.",16,F.dim)
         return
     end
     older=min(older,floor((n-1)/8)*8)
@@ -370,7 +376,7 @@ local function history(s)
         F:Refresh()
     end
     text(12,226,170,25,"Reputation earned",17)
-    text(183,226,181,25,s.n.." of "..n.." measured",15,F.dim,"RIGHT")
+    text(183,226,181,25,measured(s.n,n),15,F.dim,"RIGHT",true)
     F:Box(4,260,368,149)
     for j=1,count do
         local i=older+count+1-j
@@ -385,11 +391,13 @@ local function history(s)
         else
             middle(x,320,42,22,"?",17,F.dim)
         end
-        middle(x,377,42,23,r.win and "W" or "L",14,ink)
+        middle(x,377,42,23,P.L(r.win and "W" or "L"),14,ink,true)
         F:Button(x,265,42,140,"",function() pick(i) end,false)
     end
     if older+count<n then F:Button(4,418,88,38,"Older",function() page(8) end) end
-    middle(96,421,184,30,(n-older-count+1).." to "..(n-older).." of "..n,15,F.dim)
+    local sep=english() and " to " or "-"
+    local range=(n-older-count+1)..sep..(n-older)
+    middle(96,421,184,30,P.L("%s of %s"):format(range,n),15,F.dim,true)
     if older>0 then F:Button(284,418,88,38,"Newer",function() page(-8) end) end
     F:Box(4,469,368,117)
     text(18,481,142,25,row.draw and "Draw (loss)" or row.win and "Victory" or "Defeat",18,row.win and good or poor)

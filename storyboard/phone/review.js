@@ -3,7 +3,9 @@
 // Keep each posture relative to its safe travel area when the stage changes size.
 const handsetLayout=(()=>{
  const key='ipeel.layout.v1';
- const initial=()=>({locked:true,open:{x:0,y:0,scale:1},dock:{x:0,y:1,scale:1}});
+ // Leave automatic scales unset so a narrow viewport can still use its full width.
+ const initial=()=>({locked:true,pocketSize:1,open:{x:0,y:0},dock:{x:0,y:1}});
+ const scaleFor=p=>p.scale??(matchMedia('(max-width:700px)').matches?1:.85);
  const clamp=(n,low,high)=>Math.max(low,Math.min(high,n));
  let value=initial(),drag;
  try{
@@ -11,6 +13,8 @@ const handsetLayout=(()=>{
   if(data?.locked===false)value.locked=false;
   for(const kind of ['open','dock'])for(const k of ['x','y','scale']){
    const n=data?.[kind]?.[k];
+   // Earlier builds wrote the factory 1 even when the user never resized.
+   if(k==='scale'&&n===1&&!data.pocketSize)continue;
    if(Number.isFinite(n))value[kind][k]=k==='scale'?clamp(n,.65,1):clamp(n,-1,1);
   }
  }catch{}
@@ -18,7 +22,7 @@ const handsetLayout=(()=>{
  function fit(){
   if(mode==='off')return;
   const stage=el('stage'),h=mode==='dock'?410:820,p=value[mode];
-  const ratio=Math.max(.1,Math.min(1.14,(stage.clientWidth-44)/430,(stage.clientHeight-8)/h))*p.scale;
+  const ratio=Math.max(.1,Math.min(1.14,(stage.clientWidth-44)/430,(stage.clientHeight-8)/h))*scaleFor(p);
   const width=430*ratio,height=h*ratio;
   const dx=Math.max(0,(stage.clientWidth-width-40)/2),dy=Math.max(0,(stage.clientHeight-height-8)/2);
   const frame=el('fit');
@@ -44,7 +48,7 @@ const handsetLayout=(()=>{
  }
  function resize(step){
   const p=value[mode];
-  p.scale=clamp(Math.round(100*p.scale+step)/100,.65,1);
+  p.scale=clamp(Math.round(100*scaleFor(p)+step)/100,.65,1);
   save();fit();toast((mode==='dock'?'Dock':'Phone')+' · '+Math.round(p.scale*100)+'%');
  }
  function init(){
@@ -63,7 +67,7 @@ const handsetLayout=(()=>{
   };
   head.onlostpointercapture=()=>{if(drag)save();drag=null};
   phone.addEventListener('wheel',e=>{
-   if(value.locked||mode==='off'||e.ctrlKey||!e.deltaY)return;
+   if(value.locked||mode==='off'||e.ctrlKey||!e.deltaY||e.target.closest('#page'))return;
    e.preventDefault();resize(e.deltaY<0?5:-5);
   },{passive:false});
   lock.onkeydown=e=>{
@@ -88,13 +92,31 @@ function decorateSettings(page){
  const h=opts.querySelectorAll('h3');
  h[0].insertAdjacentHTML('afterbegin',icon('photos','#1977de'));
  h[1].insertAdjacentHTML('afterbegin',icon('call','#0baa68'));
- el('soundPanel').insertAdjacentHTML('beforebegin',section('Sounds','music','#eb415a'));
+ el('soundPanel').insertAdjacentHTML('beforebegin',section('Sounds','sounds','#eb415a'));
+ el('soundPanel').insertAdjacentHTML('afterend','<div class="layoutControls"><button data-app="music">'+
+  '<span>'+symbol('music',24)+' SpotiFight · Separate music controls</span></button></div>');
  el('partnerPanel').insertAdjacentHTML('beforebegin',section('Post-match','match','#f02e88'));
  opts.querySelector('.transport').insertAdjacentHTML('beforebegin',section('Add-ons','settings','#858ca1'));
  opts.insertAdjacentHTML('afterbegin',section('Phone layout','settings','#627898')+
   '<div class="layoutControls"><button id="layoutState">'+(handsetLayout.locked()?'Unlock layout':'Lock layout')+'</button><button id="layoutReset">Reset position and size</button></div>');
  el('layoutState').onclick=handsetLayout.toggle;
  el('layoutReset').onclick=handsetLayout.reset;
+ if(nameIndex===peelIndex){
+  opts.insertAdjacentHTML('beforeend',section('Startup','power','#976914')+
+   '<div class="layoutControls" id="bootOptions"><label>Show startup<input type="checkbox" role="switch" id="showStartup"></label>'+
+   '<label>Peel lock<input type="checkbox" role="switch" id="peelLock"></label>'+
+   '<button id="replayBoot">Replay startup</button><button id="showCase">View back</button></div>'+
+   '<p>Reduced motion skips automatic startup and the Peel lock. You can still replay them here.</p>');
+  el('showStartup').checked=showStartup;
+  el('peelLock').checked=peelLock;
+  el('peelLock').disabled=!showStartup;
+  el('showStartup').onchange=e=>{
+   showStartup=e.target.checked;el('peelLock').disabled=!showStartup;save();
+  };
+  el('peelLock').onchange=e=>{peelLock=e.target.checked;save()};
+  el('replayBoot').onclick=()=>startup(el('gesture'));
+  el('showCase').onclick=()=>previewDevice('back',el('gesture'));
+ }
 }
 
 function insights(){

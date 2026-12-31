@@ -2,9 +2,11 @@
 -- action may put a mutual contact's character name in per-character saves.
 local _,P=...
 local F=P.Phone
+local L=P.L or function(text) return text end
 local S={peers={},saved={},pending={},threads={},stars={},tab="discover",source="all",
     bio="",field=1,pass={},matches={},blocked={},faces={},portrait=0}
 F.social=S
+S.refreshWindow=45
 local prefix="iPeelPvP1"
 local routes={"GUILD","PARTY","RAID","INSTANCE_CHAT"}
 local classes={DRUID="Druid",HUNTER="Hunter",MAGE="Mage",PALADIN="Paladin",PRIEST="Priest",
@@ -163,7 +165,7 @@ end
 function S.Scope(c)
     if same(c,S.scope) then return end
     if F.RemoveNotes then F:RemoveNotes(function(n) return n.kind=="contacts" or n.kind=="match" end) end
-    S.detail=nil
+    S.detail,S.card=nil,nil
     S.scope,S.saved,S.stars,S.peers,S.pass,S.matches,S.threads,S.blocked,S.pending=c,{},{},{},{},{},{},{},{}
     S.fieldDraft,S.bioDraft,S.fromMessages,S.openThread=nil,nil,nil,nil
     S.visible,S.person,S.draft,S.bio,S.tab=nil,nil,nil,"","discover"
@@ -193,7 +195,9 @@ end
 local function inRoster(channel,name,c,snapshot)
     if channel=="GUILD" then return read(IsInGuild)==true and S.Online("guild",name,c,snapshot) end
     if channel=="WHISPER" then
-        return S.saved[name] or S.matches[name] or S.Online("wow",name,c,snapshot) or S.Online("bnet",name,c,snapshot)
+        -- Saved and mutual names grant no presence. A direct card must still
+        -- match a readable, online friend, guild member or current group.
+        return S.Online("wow",name,c,snapshot) or S.Online("bnet",name,c,snapshot)
             or S.Online("guild",name,c,snapshot) or inRoster("GROUP",name,c)
     end
     local kind,cat=groupRoute()
@@ -279,7 +283,8 @@ local function profile()
     local grouped=read(IsInGroup,LE_PARTY_CATEGORY_HOME)
     if type(grouped)~="boolean" then return end
     local bio,style=S.bio,look()
-    if style and #bio<=137 then bio=string.format("[iP%02d] ",style)..bio end
+    if #bio>137 or not style and bio:match("^%[iP%d%d%] ") then return end
+    if style then bio=string.format("[iP%02d] ",style)..bio end
     return table.concat({class,level,S.field,grouped and 1 or 0,bio},":")
 end
 -- One-field probe. 0 ready, 1 character, 2 realm, 3 region, 4 faction,
@@ -318,10 +323,18 @@ function S.Share(name)
     end
     if (S.direct or 0)>GetTime() then return F:Toast("Wait a few seconds") end
     S.direct=GetTime()+5
-    F:Toast(transmit("WHISPER","Q",data,name) and "Profile offered to this contact" or "Profile unavailable")
+    local peer=S.Live(name)
+    local answer=S.matches[name] and peer and peer.requested
+    if not transmit("WHISPER",answer and "P" or "Q",data,name) then return F:Toast("Profile unavailable") end
+    if peer and S.matches[name] then
+        peer.requested=nil
+        F:Refresh()
+    end
+    F:Toast(answer and "Profile refreshed for this contact" or "Profile offered to this contact")
 end
 local function withdraw(name)
     if S.detail and S.detail.name==name then S.detail=nil end
+    if S.card and S.card.name==name then S.card=nil end
     if S.threads["match:"..name] then S.inboxDirty=true S.DropThread("match:"..name) end
     local peer=S.peers[name]
     if peer and peer.notice then F:DismissNote(peer.notice) end
@@ -355,6 +368,7 @@ function S.Hide()
         end
     end
     for name in pairs(S.peers) do withdraw(name) end
+    S.fieldDraft,S.bioDraft,S.editor=nil,nil,nil
     S.visible,S.pass,S.matches,S.tab,S.person,S.id=false,{},{},"discover",nil,nil
 end
 local function match(p)
@@ -399,8 +413,13 @@ local function receive(tag,msg,channel,sender)
         or (bio~="" and not bio:find("[%w\128-\255]")) or S.closed[name]==sid
         or (old and (tonumber(when)<old.when or old.session==sid and old.when==tonumber(when) and op=="P"))
         or (not old and total(S.peers)>=100) or not inRoster(channel,name,c) then return end
-    if old and old.session~=sid then withdraw(name) old=nil end
+    -- A fresh offer may arrive between expiry and the next cleanup tick.
+    -- Retire the old consent and its private thread even if the sender never relogged.
+    local now=GetTime()
+    if old and (old.session~=sid or now>=old.untilTime) then withdraw(name) old=nil end
     local p=old or {name=name,session=sid}
+    if p.stale then S.dirty=true p.stale=nil end
+    if op=="Q" and S.matches[name] then p.requested=true S.dirty=true end
     local marker=tonumber(bio:match("^%[iP(%d%d)%] ") or "")
     if marker and marker<=15 then bio=bio:sub(8) else marker=nil end
     if p.class~=class or p.look~=marker then p.pic=1 S.dirty=true end
@@ -410,12 +429,12 @@ local function receive(tag,msg,channel,sender)
     -- A paired like includes a direct card. It must not replace an
     -- authoritative guild presence check with just the packet timestamp.
     if not old or channel~="WHISPER" or p.route~="GUILD" then p.route=channel end
-    p.when,p.untilTime=tonumber(when),GetTime()+95
+    p.when,p.untilTime=tonumber(when),now+95
     S.peers[name]=p
     -- A directed offer only creates a card. Only Like or Share can answer it.
 end
 local function choose(p,like)
-    if not S.open() or F.app~="match" or S.tab~="discover" or S.person or S.Live(p.name)~=p
+    if not S.open() or F.app~="match" or S.tab~="discover" or S.person or S.card~=p or S.detail or S.Live(p.name)~=p
         or S.pass[p.name] or p.mine then return F:Toast("Check this profile again") end
     if like then
         local data=profile()
@@ -425,6 +444,7 @@ local function choose(p,like)
         match(p)
         if not p.theirs then F:Toast("Liked. Waiting for mutual interest.") end
     else S.pass[p.name]=true end
+    S.sponsor=((S.sponsor or 1)+1)%8
     F:Refresh()
 end
 local function enable()
@@ -440,58 +460,139 @@ local function enable()
     if sent==0 then F:Toast("Use Share in Contacts or join a group") end
     F:Refresh()
 end
-local function center(y,h,t,size,col)
-    return F:Text(17,y,342,h,t,size or 16,col or F.fg,"CENTER")
+local function center(y,h,t,size,col,raw)
+    return F:Text(17,y,342,h,t,size or 16,col or F.fg,"CENTER",raw)
 end
-function S.Wrap(x,y,w,h,text,size,col,align)
-    local f=F:Text(x,y,w,h,"",size,col,align)
-    f:SetWordWrap(true)
-    if f.SetNonSpaceWrap then f:SetNonSpaceWrap(true) end
-    f:SetText(text)
-    return f
+function S.Wrap(x,y,w,h,text,size,col,align,raw)
+    return F:Text(x,y,w,h,text,size,col,align,raw)
 end
 local function myClass()
     local _,class=read(UnitClass,"player")
     local level=read(UnitLevel,"player")
-    return (classes[class] or "Class unavailable")..(number(level,255) and "  ·  Level "..level or "")
+    return L(classes[class] or "Class unavailable")..(number(level,255) and "  ·  "..L("Level %d"):format(level) or "")
 end
 local function cupid(x,y,size)
     F:Image(x,y,size,size,P.media.."Phone\\match.tga")
 end
 S.cupid=cupid
+-- Match has its own look. The phone theme resumes when leaving the Match screens.
+local skin=P.media.."MatchUI\\"
+local apricot,pearl="ffdc93","fff3ec"
+local offers={
+    {8,"Potion of Commitment","Lasts until the first wipe."},
+    {9,"Blink & Sons Moving Co.","We lose sight of your boxes."},
+    {10,"Portal Insurance","Wrong city? That's on us."},
+    {11,"The Tipsy Healer","Two drinks. One tank. No threat."},
+    {8,"Minor Healing Potion","For major red flags."},
+    {9,"Hearth & Home","Skip the graveyard commute."},
+    {10,"Spirit Healer Express","Come as you were."},
+    {11,"Intellect on Tap","Great ideas sold separately."}
+}
+local function mark(index,x,y,size,color)
+    local icon=F:Image(x,y,size,size,skin.."Marks.tga")
+    local u,v=(index%4)/4,math.floor(index/4)/4
+    if icon.SetTexCoord then icon:SetTexCoord(u+.002,u+.248,v+.002,v+.248) end
+    if color then icon:SetVertexColor(P.rgb(color)) end
+    return icon
+end
+-- Local jokes only. No links, focus, hit regions, click handlers or external traffic.
+local function ticket(y,index)
+    local offer=offers[1+index%#offers]
+    F:Image(17,y,342,48,skin.."Voucher.tga")
+    mark(offer[1],21,y+6,36)
+    F:Text(68,y+4,242,21,offer[2],15,"551730")
+    F:Text(68,y+24,242,18,offer[3],14,"61233b")
+    F:Text(317,y+4,40,40,"AD",13,"611729","CENTER")
+end
+local function pill(icon,x,y,w,h,title,fn,active,size)
+    F:Box(x,y,w,h,active and pink or F.card)
+    local key=F:Button(x,y,w,h,title,fn,false,"ffffff",size or 17)
+    if key.caption then
+        local d=h<40 and 18 or 22
+        local inset=h<40 and 6 or 12
+        local glyph=mark(icon,x+inset,y+(h-d)/2,d,active and "ffffff" or "ffb3ca")
+        if icon==12 and glyph.SetTexCoord then glyph:SetTexCoord(.248,.002,.752,.998) end
+        P.at(key.caption,inset+d+1,0,w-inset-d-6,h)
+        if P.FitPhone then P.FitPhone(key.caption,title,size or 17) end
+    end
+    return key
+end
+function S.MatchSkin()
+    F.fg,F.dim,F.card="fffaf8","efcddb","512443"
+    local back=F:Box(0,0,376,638,"ffffff")
+    if back.SetTexture then back:SetTexture(skin.."Bloom.tga") end
+end
+local tabs={2,4,3}
+function S.MatchTab(i,x,w,label,fn,selected)
+    return pill(tabs[i],x,6,w,36,label,fn,selected,15)
+end
+local function framePhoto(scene,x,y,w,h,outline)
+    F:Box(x-2,y-2,w+4,h+4,outline or "fda6c3")
+    local photo=picture(scene,x,y,w,h)
+    -- F:Image releases the borrower's mask when a pooled texture is reused.
+    if F.body and F.body.CreateMaskTexture and photo.AddMaskTexture and photo.RemoveMaskTexture then
+        pcall(function()
+            local m=photo.letterShape or F.body:CreateMaskTexture()
+            photo.letterShape=m
+            if m:SetTexture(P.media.."Phone\\Card.tga")==false then return end
+            m:ClearAllPoints()
+            m:SetAllPoints(photo)
+            photo:AddMaskTexture(m)
+            photo.letterMask=m
+        end)
+    end
+    return photo
+end
+function S.MatchFace(person,x,y,d)
+    -- Keep the first story as the avatar only for that mutual session.
+    -- A remembered name alone cannot restore anyone's old artwork.
+    local name=person.name
+    local peer=person.source=="match" and S.matches[name] and S.peers[name]
+    if peer and peer.session==person.session and peer.untilTime>GetTime() and lens[peer.class] then
+        return framePhoto(album(peer)[1],x,y,d,d)
+    end
+    return S.Face(name,x,y,d)
+end
+function S.MatchCrest(x,y,d)
+    mark(7,x,y,d)
+end
 local function intro()
     local deck=own()
     if deck then
-        picture(deck[3],17,83,94,174)
-        picture(deck[1],116,77,144,186)
-        picture(deck[2],265,83,94,174)
+        framePhoto(deck[3],29,107,100,112)
+        framePhoto(deck[2],247,107,100,112)
+        framePhoto(deck[1],120,82,136,151,apricot)
     else
-        S.Face("1",39,87,142)
-        S.Face("2",196,87,142)
+        S.Face("1",45,92,135)
+        S.Face("2",196,92,135)
     end
-    cupid(162,221,52)
-    center(278,36,"Find your PvP match",26)
-    center(318,24,"One teammate. Three little stories.",16,F.dim)
-    F:Box(16,352,344,123,F.card)
-    F:Text(31,360,316,27,"My profile is hidden",18)
-    S.Wrap(31,391,315,74,"While on, your guild and group get your name, class, level, race and appearance, goal, group status and bio in logged add-on messages.",15,F.fg,"LEFT")
-    F:Button(18,486,340,48,"Turn on Match",enable,pink,"ffffff",19)
-    F:Button(18,542,340,44,"Edit my profile",function() S.tab="profile" F:Refresh() end)
-    center(593,24,"Illustrated locally. No player photos sent.",15,F.dim)
+    mark(7,161,202,54)
+    center(258,35,"Find your PvP match",26,pearl)
+    center(294,24,"Like each other to chat. You choose who to invite.",14,F.dim)
+    F:Box(17,329,342,128,"32152e")
+    mark(6,29,337,22,"ffb7cc")
+    F:Text(59,335,286,25,"Hidden until you turn on Match",16,apricot)
+    S.Wrap(30,361,316,91,"While on, your guild and group get your name, class, level, race, appearance, goal, group status and bio in logged messages every 40s. Sample art stays local.",15,F.fg,"LEFT")
+    pill(1,17,467,342,46,"Turn on Match",enable,true,19)
+    pill(3,17,522,342,40,"Edit my profile",function() S.tab="profile" F:Refresh() end)
+    ticket(579,0)
 end
 local function edit()
     local deck=own()
     if deck then
-        for i,item in ipairs(deck) do picture(item,27+(i-1)*109,82,102,98) end
-    else S.Face("self",139,81,98) end
-    center(190,30,myClass(),22)
-    center(227,22,"What would you like to play?",16,F.dim)
+        for i,item in ipairs(deck) do framePhoto(item,24+(i-1)*112,87,104,97) end
+    else S.Face("self",139,84,98) end
+    center(194,29,myClass(),22,pearl,true)
+    center(225,24,S.visible and "A short bio. Bonus points for snacks." or "Sample art. A new set appears at opt-in.",15,F.dim)
     local editBox,generation=nil,F.generation
     local function save(turnOn)
         if not S.ActiveInput(editBox,generation) or F.app~="match" or S.tab~="profile" then return end
         local value=read(editBox.GetText,editBox)
-        if not plain(value,144) or value~="" and not value:find("[%w\128-\255]") then
-            return F:Toast("Use plain text up to 144 bytes")
+        if not plain(value,137) or value~="" and not value:find("[%w\128-\255]") then
+            return F:Toast("Use plain text up to 137 bytes")
+        end
+        if not look() and value:match("^%[iP%d%d%] ") then
+            return F:Toast("Start your bio without a portrait tag")
         end
         S.bio,S.field=value,S.fieldDraft or S.field
         S.fieldDraft=nil
@@ -510,62 +611,86 @@ local function edit()
         F:Refresh()
     end)
     if S.bioDraft then editBox:SetText(S.bioDraft) S.bioDraft=nil end
-    S.Wrap(20,370,336,60,"Sample album. Race and appearance go to your guild and group with the profile every 40s. Anyone there with the prefix can read it.",15,F.dim,"CENTER")
-    F:Button(18,445,340,44,"Save profile",function() save(false) end,pink,"ffffff",18)
+    S.Wrap(20,364,336,73,"While on, your guild and group get your name, class, level, appearance, race, goal, group status and bio every 40s. Logged messages. Art stays local.",15,F.dim,"CENTER")
+    pill(13,18,445,340,44,"Save profile",function() save(false) end,true,18)
     local visible=S.visible
-    F:Button(18,501,340,44,visible and "Hide my profile" or "Save and turn on Match",function()
+    pill(6,18,501,340,44,visible and "Hide my profile" or "Save and turn on Match",function()
         if visible then S.Hide() F:Refresh() else save(true) end
     end)
-    S.Wrap(20,553,336,63,"Hiding clears session matches, drafts and likes. Remembered names stay in Contacts. Remote cards can take 95 seconds to expire.",14,F.dim,"CENTER")
+    S.Wrap(20,553,336,70,"Hiding clears session matches, drafts and likes. Remembered names stay in Contacts. Remote cards can take 95 seconds to expire.",14,F.dim,"CENTER")
 end
+local lastPhoto
 local function discover()
     if not S.visible then return intro() end
     -- Share a roster snapshot only for this paint. Actions always recheck the selected player.
-    local candidate,n,snapshot=nil,0,{}
+    local candidate,n,snapshot,other=nil,0,{},false
     for name,p in pairs(S.peers) do
-        if not p.mine and not S.pass[name] and (not S.priest or p.class=="PRIEST") and S.Live(name,snapshot) then
-            n=n+1
-            if not candidate or name<candidate.name then candidate=p end
+        if not p.mine and not S.pass[name] and S.Live(name,snapshot) then
+            if not S.priest or p.class=="PRIEST" then
+                n=n+1
+                -- Peer objects are replaced on session change. Keep the exact
+                -- card while eligible, even if an earlier name joins mid-read.
+                if not candidate or p==S.card or candidate~=S.card and name<candidate.name then candidate=p end
+            else other=true end
         end
     end
+    S.card=candidate
     for i,label in ipairs({"All classes","Priests"}) do
         local priest=i==2
         local selected=(not not S.priest)==priest
         F:Button(14+(i-1)*107,80,100,35,label,function() S.priest=priest F:Refresh() end,
             selected and pink or F.card,selected and "ffffff" or F.fg,15)
     end
-    F:Text(231,80,131,35,n.." available",15,F.dim,"RIGHT")
+    F:Text(231,80,131,35,L("%d available"):format(n),15,F.dim,"RIGHT",true)
     local p=candidate
     if not p then
         S.detail=nil
-        cupid(137,160,102)
-        center(284,34,"All caught up",26)
-        S.Wrap(24,328,328,68,"Looking for players with Match on in your guild and group. You can also share your profile from Contacts.",16,F.dim,"CENTER")
+        mark(7,157,154,62)
+        center(226,37,other and "No priests here" or "All caught up",27,pearl)
+        center(268,23,other and "The Light is out to lunch." or "Even the queue is in a queue.",16,apricot)
+        S.Wrap(24,303,328,78,other and "Tap All classes to meet the other players who are ready to queue."
+            or "Looking for players with Match on in your guild and group. You can share a profile from Contacts, too.",16,F.dim,"CENTER")
         if next(S.pass) then
-            F:Button(22,420,332,43,"Review skipped players",function() S.pass={} S.priest=false F:Refresh() end)
+            F:Button(22,395,332,42,"Review skipped players",function() S.pass={} S.priest=false F:Refresh() end)
         end
-        F:Button(22,474,332,44,"View matches",function() S.tab="matches" F:Refresh() end,pink,"ffffff")
-        F:Button(22,532,332,42,"Open Contacts",function() F:Open("contacts") end)
+        pill(4,22,448,332,44,"View matches",function() S.tab="matches" F:Refresh() end,true)
+        pill(3,22,504,332,42,"Open Contacts",function() F:Open("contacts") end)
+        ticket(579,S.sponsor or 1)
         return
     end
+    local kind=p.look and ("  ·  "..L(raceName[math.floor(p.look/2)+1])) or ""
+    local resume=L("Level %d"):format(p.level)..kind.."  ·  "..L(classes[p.class])..(p.grouped and "  ·  "..L("Party") or "")
     if S.detail==p then
         local function closeAlbum() S.detail=nil F:Refresh() end
         F:Title("Match",closeAlbum)
         local deck=album(p)
-        for i,item in ipairs(deck) do picture(item,14+(i-1)*117,125,113,116) end
-        center(260,31,p.name,22)
-        center(295,25,classes[p.class].."   ·   Level "..p.level.."   ·   "..fields[p.field],15,F.dim)
-        S.Wrap(21,329,334,167,p.bio~="" and p.bio or "No bio yet.",18,F.fg,"CENTER")
-        F:Button(17,520,342,52,"Back to profile",closeAlbum,pink,"ffffff",18)
+        for i,item in ipairs(deck) do
+            local index,x=i,18+(i-1)*116
+            framePhoto(item,x,128,108,116,i==(p.pic or 1) and apricot or "c35f8a")
+            F:Button(x,128,108,116,"",function()
+                if S.detail==p and S.Live(p.name)==p then p.pic=index closeAlbum() end
+            end,false)
+        end
+        center(257,31,p.name,23,pearl,true)
+        center(290,25,resume,15,apricot,true)
+        center(316,25,L(fields[p.field]).."  ·  "..L(S.PartyHint(p)),14,"ffbdd6",true)
+        F:Box(17,354,342,141,"32152e")
+        S.Wrap(28,359,320,131,p.bio~="" and p.bio or "No bio yet.",17,F.fg,"CENTER",p.bio~="")
+        pill(12,17,510,342,46,"Back to profile",closeAlbum,true,18)
+        ticket(579,S.sponsor or 1)
         return
     end
     S.detail=nil
     local deck=album(p)
     local which=p.pic or 1
-    local art=picture(deck[which],17,120,342,254)
+    local art=framePhoto(deck[which],17,120,342,254,"752542")
+    F:Image(17,120,342,388,skin.."Veil.tga")
+    local fade=lastPhoto==p and not P.db.reduce
+    lastPhoto=nil
     local function browse(step)
-        if S.Live(p.name)~=p or S.person or F.app~="match" or S.tab~="discover" then return end
+        if S.Live(p.name)~=p or S.person or F.app~="match" or S.tab~="discover" or S.detail then return end
         p.pic=(which-1+step)%3+1
+        lastPhoto=p
         F:Refresh()
     end
     local function swipe(dx,dy)
@@ -577,17 +702,27 @@ local function discover()
     end
     local left=F:Button(17,120,171,254,"",function() browse(-1) end,false)
     local right=F:Button(188,120,171,254,"",function() browse(1) end,false)
+    if fade then
+        local generation,elapsed=F.generation,0
+        art:SetAlpha(.66)
+        left:SetScript("OnUpdate",function(button,dt)
+            if F.generation~=generation or F.app~="match" then button:SetScript("OnUpdate",nil) return end
+            elapsed=P.db.reduce and 1 or math.min(1,elapsed+dt/.18)
+            art:SetAlpha(1-.34*(1-elapsed)^3)
+            if elapsed>=1 then button:SetScript("OnUpdate",nil) end
+        end)
+    end
     F:Swipe(left,swipe)
     F:Swipe(right,swipe)
-    local flag=F:Button(26,335,121,29,(deck[which][1]>=16 and "Class" or "Story").."   "..which.." / 3",function() browse(1) end,"231731","ffffff",14)
+    local flag=F:Button(26,332,121,29,L("Photo").."   "..which.." / 3",function() browse(1) end,"341328","ffffff",14,true)
     F:Swipe(flag,swipe)
-    F:Box(17,367,342,141,"34182f")
-    F:Text(30,377,251,29,p.name,21,"ffffff")
-    F:Text(274,377,71,29,"Online",14,"88ffcb","RIGHT")
-    local kind=p.look and ("  ·  "..raceName[math.floor(p.look/2)+1]) or ""
-    F:Text(30,405,318,22,"Lv "..p.level..kind.."  ·  "..classes[p.class]..(p.grouped and "  ·  Party" or ""),15,"ffda94")
-    F:Text(30,430,312,22,fields[p.field],15,"ffacce")
-    local bioLine=S.Wrap(30,454,315,46,p.bio~="" and p.bio or "No bio yet.",15,"ffffff","LEFT")
+    F:Text(30,376,241,30,p.name,23,pearl,nil,true)
+    mark(13,270,383,17,"88ffcb")
+    F:Text(287,377,58,29,"Online",14,"88ffcb","RIGHT")
+    F:Text(30,405,318,22,resume,15,apricot,nil,true)
+    F:Text(30,429,291,22,fields[p.field],15,"ffacce")
+    mark(12,325,430,20,"ffacce")
+    local bioLine=S.Wrap(30,453,315,45,p.bio~="" and p.bio or "No bio yet.",15,"ffffff","LEFT",p.bio~="")
     local hit=F:Button(17,377,342,131,"",function()
         if S.Live(p.name)==p then S.detail=p F:Refresh() end
     end,false)
@@ -595,7 +730,7 @@ local function discover()
     hit.phoneMove=function(_,dx,dy)
         local selected=math.abs(dx)>math.max(60,math.abs(dy)*1.35)
         bioLine:SetAlpha(selected and 0 or 1)
-        hint:SetText(selected and (dx>0 and "Like" or "Pass") or "")
+        hint:SetText(selected and L(dx>0 and "Like" or "Pass") or "")
         if not P.db.reduce then art:SetAlpha(selected and .5 or 1) end
     end
     F:Swipe(hit,function(dx,dy)
@@ -604,10 +739,10 @@ local function discover()
         hint:SetText("")
         if math.abs(dx)>math.max(60,math.abs(dy)*1.35) then choose(p,dx>0) end
     end)
-    F:Button(17,519,154,51,"Pass",function() choose(p,false) end)
-    F:Button(181,519,178,51,"Like",function() choose(p,true) end,pink,"ffffff",19)
-    center(576,22,"Swipe art for photos. Tap bio for details.",15,F.dim)
-    center(599,22,"Swipe bio left to pass, right to like.",14,F.dim)
+    pill(0,17,514,154,38,"Pass",function() choose(p,false) end,false,17)
+    pill(1,181,514,178,38,"Like",function() choose(p,true) end,true,19)
+    center(553,25,"Swipe art for photos. Bio left to pass, right to like.",14,F.dim)
+    ticket(581,S.sponsor or 1)
 end
 S.edit,S.discover=edit,discover
 F:Init(function()
@@ -638,11 +773,19 @@ F:Tick(function(self,now)
     if (S.check or 0)>now then return end
     S.check=now+.8
     if S.visible then
+        if S.expiryHint and S.expiryHint.gen==F.generation then S.expiryHint.update(now)
+        else S.expiryHint=nil end
         if now>=S.next then
             S.next=now+40
             if active() then announce() end
         end
-        for name,p in pairs(S.peers) do if now>=p.untilTime then withdraw(name) end end
+        for name,p in pairs(S.peers) do
+            if now>=p.untilTime then withdraw(name)
+            elseif p.untilTime-now<S.refreshWindow and not p.stale then
+                p.stale=true
+                if S.matches[name] then S.dirty=true end
+            end
+        end
     end
     if next(S.pending) then S.Reconcile(now) end
     if S.inboxDirty then

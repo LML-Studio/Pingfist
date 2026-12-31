@@ -4,7 +4,7 @@
 
 **Selecting Stables while you defend Farm keeps the reading at Farm.** The map picks the subject of your message. Your character determines which contacts can be observed.
 
-![Three simulated readings showing disabled plates, separate counts, then a shared range](../media/alpha/Pressure.png)
+![Three readings showing disabled plates, separate counts, then a shared range](../media/alpha/Pressure.png)
 
 During preparation the meter can already sample group members. An unreadable result is possible until the gates open. Direct distance requires readable observations. A shorter estimate cannot establish 80-yard coverage. Darkspear base selection uses separate position data.
 
@@ -17,7 +17,7 @@ During preparation the meter can already sample group members. An unreadable res
 
 Click the meter to see the method and the two counts. With comparable readings, **No contact** means zero observed opponents. **Low** is below 0.8 opponents per ally, **Even** covers 0.8 through 1.2, **High** is above 1.2 and below 2, and **Critical** starts at 2. Less motion keeps the warning steady. Partial coverage never gets this ratio.
 
-![A critical local sample with two allies and four enemies](../media/alpha/PressureDetail.png)
+![Critical pressure with two allies and four enemies](../media/alpha/PressureDetail.png)
 
 ## What counts
 

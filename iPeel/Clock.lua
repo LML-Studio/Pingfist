@@ -126,7 +126,7 @@ local function checkAlarms(now)
             local at=stampFor(day,a.at)
             if a.enabled and at>lastMinute and at<=stamp and a.last~=day then
                 a.last=day
-                ring(duration(a.at).." alarm",now)
+                ring(P.L("%s alarm"):format(duration(a.at)),now)
             end
         end
     end
@@ -162,15 +162,16 @@ local function update(now)
                     if a.last~=day and stampFor(day,a.at)>minute then nextTime=a.at break end
                 end
             end
-            hint:SetText(nextTime and "Next today at "..duration(nextTime) or
-                first and "Next tomorrow at "..duration(first) or "No upcoming alarm")
+            local message=nextTime and P.L("Next today at %s"):format(duration(nextTime)) or
+                first and P.L("Next tomorrow at %s"):format(duration(first)) or P.L("No upcoming alarm")
+            if hint:GetText()~=message then P.FitPhone(hint,message,16,true) end
         end
     end
 end
 local function check(now)
     if deadline and deadline<=now then
         deadline,cfg.left,cfg.due=nil,nil,nil
-        ring(duration(cfg.period).." timer finished",now)
+        ring(P.L("%s timer finished"):format(duration(cfg.period)),now)
         if current() and tab=="Timer" then F:Refresh() end
     end
     if #cfg.alarms>0 and (not nextCheck or now>=nextCheck) then
@@ -199,7 +200,7 @@ end
 local function pager(page,total,y,go)
     if total<=1 then return end
     if page>1 then F:Button(20,y,88,34,"Previous",function() go(page-1) end) end
-    F:Text(110,y,156,34,page.." of "..total,15,F.dim,"CENTER")
+    F:Text(110,y,156,34,P.L("%s of %s"):format(page,total),15,F.dim,"CENTER",true)
     if page<total then F:Button(268,y,88,34,"Next",function() go(page+1) end) end
 end
 local function timer()
@@ -218,11 +219,12 @@ local function timer()
         marks[i]:SetTexture(dot)
     end
     F:Text(89,73,198,28,deadline and "REMAINING" or cfg.left and "PAUSED" or "DURATION",16,F.dim,"CENTER")
-    display=F:Text(84,104,208,80,duration(remaining(now)),56,F.fg,"CENTER")
-    local note="Minutes and seconds"
-    if deadline and date and time then note="Ends at "..date("%H:%M:%S",time()+ceil(remaining(now)))
-    elseif cfg.left then note="Ready to resume" end
-    F:Text(91,190,194,26,note,15,F.dim,"CENTER")
+    display=F:Text(84,104,208,80,duration(remaining(now)),56,F.fg,"CENTER",true)
+    local note
+    if deadline and date and time then note=P.L("Ends at %s"):format(date("%H:%M:%S",time()+ceil(remaining(now))))
+    elseif not deadline and cfg.left then note=P.L("Even time needs mana.")
+    else note=P.L("Minutes and seconds") end
+    F:Text(91,190,194,26,note,15,F.dim,"CENTER",true)
     local function begin()
         if deadline then return end
         cfg.left=cfg.left or cfg.period
@@ -232,7 +234,7 @@ local function timer()
         F:Refresh()
     end
     if cfg.left then
-        F:Text(20,312,336,34,duration(cfg.period).." timer",22,F.fg,"CENTER")
+        F:Text(20,312,336,34,P.L("%s timer"):format(duration(cfg.period)),22,F.fg,"CENTER",true)
         F:Button(18,384,164,48,"Cancel",function()
             deadline,cfg.left,cfg.due=nil,nil,nil
             F:Refresh()
@@ -265,14 +267,14 @@ local function timer()
         local entry=F:Input(203,355,153,40,duration(cfg.period),5,custom,"MM:SS")
         primary(18,416,340,"Start",function() custom(entry:GetText()) end)
     end
-    F:Text(14,493,348,24,"Your timer continues with iPeel off.",15,F.dim,"CENTER")
-    F:Text(14,518,348,24,"Alerts require WoW to be running.",15,F.dim,"CENTER")
+    F:Text(14,493,348,24,"Running timers keep going with iPeel off.",15,F.dim,"CENTER")
+    F:Text(14,518,348,24,"Alerts only while logged in on this character.",15,F.dim,"CENTER")
 end
 local function stopwatch()
     local has=elapsed>0 or #laps>0
     F:Box(18,69,340,105,F.card)
     F:Text(22,78,332,22,started and "RUNNING" or has and "PAUSED" or "SESSION",15,F.dim,"CENTER")
-    display=F:Text(22,97,332,64,watch(reading(GetTime())),44,F.fg,"CENTER")
+    display=F:Text(22,97,332,64,watch(reading(GetTime())),44,F.fg,"CENTER",true)
     if started then
         F:Button(18,187,164,48,"Lap",function()
             if #laps>=100 then F:Toast("100 laps saved. Pause and reset to clear.") return end
@@ -297,15 +299,19 @@ local function stopwatch()
     F:Text(26,248,70,24,"Lap",16,F.dim)
     F:Text(82,248,117,24,"Split",16,F.dim,"RIGHT")
     F:Text(220,248,126,24,"Total",16,F.dim,"RIGHT")
-    if #laps==0 then F:Text(20,341,336,32,"Tap Lap to record a split.",19,F.dim,"CENTER") end
+    if #laps==0 then
+        local prompt=started and "Tap Lap to record a split." or has and "Resume to record a lap."
+            or "Tap Start to time a corpse run."
+        F:Text(20,341,336,32,prompt,19,F.dim,"CENTER")
+    end
     for row=1,6 do
         local i=#laps-(lapPage-1)*6-row+1
         if i<1 then break end
         local y=276+(row-1)*34
         if row%2==1 then F:Box(18,y,340,32,F.card) end
-        F:Text(26,y,55,32,tostring(i),17,F.accent)
-        F:Text(82,y,117,32,watch(laps[i]-(laps[i-1] or 0)),17,F.fg,"RIGHT")
-        F:Text(220,y,126,32,watch(laps[i]),17,F.fg,"RIGHT")
+        F:Text(26,y,55,32,tostring(i),17,F.accent,nil,true)
+        F:Text(82,y,117,32,watch(laps[i]-(laps[i-1] or 0)),17,F.fg,"RIGHT",true)
+        F:Text(220,y,126,32,watch(laps[i]),17,F.fg,"RIGHT",true)
     end
     pager(lapPage,ceil(#laps/6),482,function(n) lapPage=n F:Refresh() end)
     F:Text(15,521,346,22,"Stopwatch and laps reset on reload.",15,F.dim,"CENTER")
@@ -334,7 +340,7 @@ local function alarms()
     local entry=F:Input(18,169,156,44,"",5,add,"HH:MM")
     F:Button(184,169,174,44,"Add alarm",function() add(entry:GetText()) end,F.accent,INK,18)
     F:Text(21,223,335,27,"Daily alarms",17,F.dim)
-    if #cfg.alarms==0 then F:Text(24,333,328,30,"No alarms set",19,F.dim,"CENTER") end
+    if #cfg.alarms==0 then F:Text(24,333,328,30,"No alarms. Let the peons sleep.",19,F.dim,"CENTER") end
     local pages=max(1,ceil(#cfg.alarms/5))
     alarmPage=min(alarmPage,pages)
     for row=1,5 do
@@ -343,7 +349,7 @@ local function alarms()
         if not a then break end
         local y=251+(row-1)*46
         F:Box(18,y,340,42,F.card)
-        F:Text(30,y,106,42,duration(a.at),24)
+        F:Text(30,y,106,42,duration(a.at),24,nil,nil,true)
         F:Button(153,y+4,91,34,a.enabled and "On" or "Off",function()
             checkAlarms(GetTime())
             a.enabled=not a.enabled

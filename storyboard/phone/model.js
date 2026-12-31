@@ -38,6 +38,7 @@ let nameIndex=brands.findIndex(([n])=>n===saved.name);
 let nameReviewed=saved.nameReviewed===true||nameIndex>0;
 if(nameIndex<0||!nameReviewed)nameIndex=peelIndex;
 let theme=themes.includes(saved.theme)?saved.theme:themes[0];
+let showStartup=saved.showStartup!==false,peelLock=saved.peelLock===true;
 const wording={...phDefaults};
 function valid(key,value){
  return typeof value==='string'&&value===clean(value)&&/[\p{L}\p{N}\p{S}]/u.test(value)&&
@@ -46,13 +47,16 @@ function valid(key,value){
 }
 for(const k in wording)if(valid(k,saved.wording?.[k]))wording[k]=saved.wording[k];
 function save(){
- try{localStorage.setItem(localKey,JSON.stringify({name:brands[nameIndex][0],nameReviewed,theme,wording}))}catch{toast('Settings last for this visit only.')}
+ try{localStorage.setItem(localKey,JSON.stringify({name:brands[nameIndex][0],nameReviewed,theme,wording,showStartup,peelLock}))}catch{toast('Settings last for this visit only.')}
 }
 let map=1,team='A',hasFlag=false,region='NA',realm='PvP',group=1,transport=true;
 let chatMap=map;
 const matchThreads=[];
-let teamDraft='',app='',mode='open',chat=[],nextId=0,shots=[],scenery=false,objective=null;
-let total=9,streak=5,deadlines={},ended=false;
+let teamDraft='',app='',mode='open',chat=[],nextId=0,shots=[],scenery=true,objective=null;
+let total=9,streak=5,deaths,deadlines={},ended=false;
+// Phone studio only. The field selector and the map stay available for browsing.
+let noSignal=false;
+const hasSignal=()=>!noSignal&&!ended;
 const scores=[[86,48],[55,33],[36,22],[48,25]];
 const tier=()=>[10,5,3,0].find(v=>streak>=v);
 const phase=()=>ended?'Final':({0:streak?'Spark':'Ready',3:'Heating up',5:'On fire',10:'Unstoppable'})[tier()];
@@ -99,16 +103,18 @@ const reports=[
 function reset(fresh=true){
  if(chat.length){
   matchThreads.unshift({map:chatMap,time:Date.now(),messages:chat});
-  matchThreads.splice(17);
+  matchThreads.splice(19);
  }
  chatMap=map;
- ended=false;romance.start();
+ ended=false;noSignal=false;romance.start();
  kudos.start(map);teamDraft='';
  chat=[];
  notices=notices.filter(n=>n.kind==='partner');
  receive('Kael',reports[map][1],94000);
  receive('Vesper',reports[map][0],17000);
  total=fresh?0:9;streak=fresh?0:5;hasFlag=false;
+ // The opening example starts mid-match. Its earlier deaths are unknown.
+ deaths=fresh?0:undefined;
  deadlines=fresh?{}:{regen:Date.now()+30000,berserk:Date.now()+120000};
 }
 function clock(t=Date.now()){
@@ -116,6 +122,7 @@ function clock(t=Date.now()){
 }
 function send(key,place,count){
  if(ended){toast('Match over · Start a new game to call.');return}
+ if(!hasSignal()){toast('No signal · Join a battleground to call.');return}
  const t=wording[key].replaceAll('{place}',full[map][place]||'').replaceAll('{count}',String(count));
  receive('You',t);
  if(app==='call'||app==='map')openApp('');
