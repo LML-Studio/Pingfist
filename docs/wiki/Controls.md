@@ -37,12 +37,21 @@ For keyboard review, bind **Next phone control**, **Previous phone control**, **
 
 | Live action | Intended route |
 | --- | --- |
-| Objective or carrier call | Eligible instance group chat |
+| INC from Call or Map | One destination. Follow the `/bg` rules below, with `/rw` for eligible raid leaders and assistants. |
+| Other objective or carrier calls | Eligible instance group chat |
 | Help or opening | Leader warning only with verified instance leadership, an instance raid and no home group. Otherwise the eligible instance channel applies. |
 | Heal or Dispel | Local Say. Speech bubbles depend on recipient settings. |
 | Open an app, dismiss an alert, change a template or trigger a K.O. effect | Private interface |
 
-Two tactical attempts share a rolling five-second budget. A request spends a charge even if the game refuses it. Blocked requests are never replayed automatically. An available opening, carrier order or final count can commit immediately.
+**Where does INC go?** The same rule applies whether you tap the map pin or start on the dial.
+
+- In a battleground group, use instance chat. If you also have a home party or raid, only the instance gets the call, even if you lead either group.
+- If the client explicitly reports no instance group and confirms a home group, use that raid or party's chat. Only those members can hear you. An unknown instance status never authorizes a home-group call.
+- In a single confirmed raid, a leader or assistant uses a raid warning (`/rw`) instead of the ordinary group line. No second copy goes to group chat.
+
+**The final tap can send immediately.** If direct chat is blocked and WoW opens an INC draft, check its channel and wording. Press **Enter** to send or **Escape** to cancel. iPeel leaves an existing draft untouched. It never retries or switches channels after a refusal.
+
+Two tactical attempts share a rolling five-second budget. A send attempt spends a charge even if WoW refuses it. Opening a draft alone costs nothing. An available opening or carrier order can also send immediately.
 
 Team alerts use the optional `Pingfist1` logged add-on relay. Both players need an eligible group, phase, interface state and compatible settings. The relay can include custom wording. Check ordinary chat and the recipient's alert separately. Practice, Heal and Dispel stay outside this relay.
 

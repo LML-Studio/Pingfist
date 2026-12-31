@@ -35,7 +35,7 @@ end
 local function activeField()
     if not P:IsPreview() and P.nodes[P.mapCode] and P:LiveMap()==P.mapCode then return P.mapCode end
 end
-function F:CanCall(key,relay)
+function F:CanCall(key,relay,incoming)
     if not self.active or not self.root or not self.root:IsVisible() or self.cover and self.cover:IsShown()
         or not P.db.hudEnabled or not P.db.locked
         or not (self.mode=="awake" or self.mode=="dock" and (sideKeys[key] or relay)) then
@@ -46,7 +46,9 @@ function F:CanCall(key,relay)
         return false,"Waiting for team data."
     end
     local api=C_ChatInfo and C_ChatInfo.InChatMessagingLockdown
-    if api and read(api)~=false then return false,"Chat is unavailable." end
+    if incoming and key=="inc" then
+        if not P:IncomingMode() then return false,"Chat is unavailable." end
+    elseif api and read(api)~=false then return false,"Chat is unavailable." end
     return P:CallAvailability(key)
 end
 
@@ -113,8 +115,8 @@ end
 -- A recycled button may represent another site. The shell checks the
 -- gesture generation too, including presses lost when the screen hides.
 function F:RouteButton(r,x,y,w,h,label,fn,bg,fg,size,sendKey)
-    local page,armed,destination,blocked=r.page
-    local b=self:Button(x,y,w,h,label,function(_,mouse)
+    local page,armed,destination,blocked,mode=r.page
+    local b=self:Button(x,y,w,h,label,function(_,mouse,native)
         if mouse and mouse~="LeftButton" then return end
         local down=armed
         armed=nil
@@ -126,18 +128,20 @@ function F:RouteButton(r,x,y,w,h,label,fn,bg,fg,size,sendKey)
             return
         end
         if sendKey then
-            local allowed,why=self:CanCall(sendKey)
-            if not allowed or not destination or destination~=P:CallDestination(sendKey) then
+            local allowed,why=self:CanCall(sendKey,false,sendKey=="inc")
+            if not allowed or not destination or destination~=P:CallDestination(sendKey)
+                or sendKey=="inc" and mode~=P:IncomingMode() then
                 self:Toast(blocked or why or "Field changed. Choose again.")
                 return
             end
         end
-        fn()
+        fn(native)
     end,bg,fg,size)
     b.phoneDown=function()
         armed=P.callGeneration or 0
         if sendKey then
-            local allowed,why=self:CanCall(sendKey)
+            local allowed,why=self:CanCall(sendKey,false,sendKey=="inc")
+            mode=sendKey=="inc" and P:IncomingMode()
             destination=allowed and P:CallDestination(sendKey) or nil
             blocked=why
             if allowed and not destination then blocked=P.L("No instance channel.") end
@@ -153,15 +157,27 @@ local function redraw()
     P:CancelConfirm()
     F:Refresh()
 end
-local function dispatch(key,index,count)
-    local ownerKey=index and route.map~="WSG" and P:Control(index) or nil
-    local ok,text,channel=P:SendBoardCall(key,index,count,nil,ownerKey,F)
+local function feedback(ok,text,channel)
     if F.TraceEvent then F:TraceEvent(ok and "sends" or "declined") end
     if ok then
         F:Home()
         F:Toast(channel=="RAID_WARNING" and "Raid warning requested." or "Team call requested.")
     else
         F:Toast(text or "Call unavailable.")
+    end
+end
+local function dispatch(key,index,count,native)
+    local ownerKey=index and route.map~="WSG" and P:Control(index) or nil
+    local ok,text,channel=P:SendBoardCall(key,index,count,nil,ownerKey,F,native)
+    if ok and native then
+        native.finish=function()
+            local accepted,reason=P:CompleteNativeCall(native,text,channel)
+            if not accepted then feedback(false,reason) return end
+            P:FinishBoardCall(key,index,F,text,channel)
+            feedback(true,text,channel)
+        end
+    else
+        feedback(ok,text,channel)
     end
 end
 function F:ArmQuick(key)
@@ -378,15 +394,17 @@ local function counts(r)
     local _,limit=P:CountRules()
     local columns,w,h=3,114,91
     if limit==40 then columns,w,h=5,70,57 end
+    local pad=F:CountPad()
     for i=1,limit do
         local x=(376-w*columns)/2+((i-1)%columns)*w
         local y=126+math.floor((i-1)/columns)*h
         local d=math.min(w,h)-6
-        local key=F:RouteButton(r,x+(w-d)/2,y,d,d,tostring(i),function()
-            dispatch("inc",index,i)
+        local key=F:RouteButton(r,x+(w-d)/2,y,d,d,tostring(i),function(native)
+            dispatch("inc",index,i,native)
         end,F.card,F.fg,limit==40 and 23 or 30,"inc")
         key.face:SetTexture(F.path.."DialFace.tga")
         key.shine:SetTexture(F.path.."DialFace.tga")
+        if pad then F:CountKey(pad,key,i,x+(w-d)/2,y,d) end
     end
 end
 function F:DialView()

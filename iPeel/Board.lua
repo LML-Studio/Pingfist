@@ -144,23 +144,26 @@ local function resetBudget()
         if h:IsShown() then resetBudget() end
     end)
 end
-function P:SendBoardCall(action,index,count,extra,owner,phone)
+function P:FinishBoardCall(action,index,phone,text,where)
+    if where~="PREVIEW" and where~="SAY" then
+        if self.db.alerts and self.RelayCall then self:RelayCall(action,text,where,index) end
+        if phone then phone:Team("You",text,true) end
+    end
+    if phone then phone:Sound("send") self:PhoneRally(action) end
+end
+function P:SendBoardCall(action,index,count,extra,owner,phone,native)
     if phone then
         if phone~=self.Phone then return false end
-        local allowed,why=phone:CanCall(action)
+        local allowed,why=phone:CanCall(action,false,action=="inc")
         if not allowed then return false,why end
     elseif self.Phone and self.Phone.active or not P.db.hudEnabled or not P.db.locked
         or P.db.collapsed or not P.board:IsVisible() then return end
     P:CancelCount()
     if not phone then P:InterruptKO(true) end
     local h=P.board
-    local ok,text,where,notice=P:Call(action,index,count,extra,owner)
-    if ok and where~="PREVIEW" and where~="SAY" then
-        if self.db.alerts and self.RelayCall then self:RelayCall(action,text,where,index) end
-        if phone then phone:Team("You",text,true) end
-    end
+    local ok,text,where,notice=P:Call(action,index,count,extra,owner,native)
+    if ok and not native then self:FinishBoardCall(action,index,phone,text,where) end
     if phone then
-        if ok then phone:Sound("send") P:PhoneRally(action) end
         return ok,text,where,notice
     end
     if not ok and owner then P:Refresh() end

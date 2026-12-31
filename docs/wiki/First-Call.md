@@ -18,7 +18,11 @@
 
 Outside a battleground, type `/ipeel phone`, open **Call** and look for **No signal**. [See the idle screen](../media/one/call.png). Switch to **Map**. No sample field should appear. Open **Settings → Call wording** to inspect the templates. Editing text alone cannot request chat.
 
-During an eligible live Arathi match, verify the selected field, faction, phase, location and count. Use **one** route when the call is useful to consenting teammates. The last tap requests a send immediately. A local request cannot establish delivery. Ask one recipient to verify the line. Keep the incoming warning separate from a party invitation or a private whisper.
+During a live Arathi match, check the field, faction, phase, location and count. Use **one** route when the warning is useful to consenting teammates. **The last tap can send immediately.**
+
+Both routes pick [one channel](Controls.md#who-hears-a-call) like `/bg`. The instance takes priority over a home group. If WoW confirms only a home raid or party, that group hears the call. A leader or assistant in a single confirmed raid uses `/rw` instead.
+
+If WoW blocks direct chat and opens a draft, check the channel and text. Press **Enter** to send or **Escape** to cancel. iPeel never overwrites an existing draft or automatically retries. Ask a teammate to confirm the channel and that they saw exactly one line.
 
 ## Optional compact exercise
 
