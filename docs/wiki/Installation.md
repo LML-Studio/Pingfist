@@ -1,6 +1,8 @@
 # Install iPeel on WoW Forever
 
-Target **1.60.1.71619 · Interface 16001**. Use a verified **1.0.0-rc.1** test kit or build a reviewed commit. Check the manifest before installation. A source ZIP lacks the substitute sounds. For a private preview without WoW, open the [browser storyboard](Storyboard.md).
+This local Apps preview includes Soulber and DoughDash. Disable the standalone Soulber add-on, and leave Wuber disabled for the first test. Existing iPeel saves stay in place. Standalone Soulber and Wuber data are separate. The public repository may not yet contain this preview. Use the supplied kit or the local preview checkout.
+
+Target **1.60.1.71619 · Interface 16001**. Use a verified **1.0.0-apps.1** test kit or build a reviewed commit. Check the manifest before installation. A source ZIP lacks the substitute sounds. For a private preview without WoW, open the [browser storyboard](Storyboard.md).
 
 ## Moving from Pingfist
 
@@ -20,7 +22,7 @@ Already using iPeel? Skip the Pingfist helper. Close WoW, preserve the old folde
 
 ## Build from source
 
-Use Git and Python 3.10 or newer. For a source copy, replace `REVIEWED_COMMIT` with the full reviewed commit ID from the build provider. For a published page, verify that the revision below targets 1.0.0-rc.1. Stop if it belongs to an earlier build. Record the full revision, file count and archive digest.
+Use Git and Python 3.10 or newer. For a source copy, replace `REVIEWED_COMMIT` with the full reviewed commit ID from the build provider. For a published page, verify that the revision below targets 1.0.0-apps.1. Stop if it belongs to an earlier build. Record the full revision, file count and archive digest.
 
 ```sh
 git clone https://github.com/LML-Studio/iPeel.git

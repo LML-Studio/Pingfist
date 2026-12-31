@@ -1,6 +1,13 @@
 # iPeel field checklist
 
-**1.0.0-rc.1 candidate for WoW Forever 1.60.1.71619** · [Install or upgrade](INSTALL.md) · [Earlier native review #53](https://github.com/LML-Studio/iPeel/issues/53)
+## Native Apps preview
+
+- [ ] Disable standalone Soulber and Wuber. Use phone mode, open Apps from Home and by `/ipeel apps`. Confirm the four icons in both themes. Enter and leave each app with the mouse and bindings. Expect one phone. Check compact mode, scale, keyboard focus, Escape, paging and a press followed by a drag.
+- [ ] Compare a solo search to a consenting partner listing in Dispatch. Verify the source, destination and fare. Compare a flight. Test cancellation, an expired quote, a transfer to another payee, a gift, partial payment, a different trade partner and a rejected trade. Check casts under combat, after hiding the interface and on a new target. Verify the queue, resumption after a reload, arrival and feedback.
+- [ ] Set a mage's kitchen price and publish locally. Enter another zone with the buyer. Compare the local listing with travel included. Mix usable water and food ranks, change quantities, then try stale stock, a different fee during confirmation, refusal, a free order and an exact manual trade. Only matched money and items should credit the order. Test no position sharing and explicit sharing. Recheck across layers and with one older Wuber client.
+- [ ] Leave the other phone apps working while receiving updates. Check alerts, command collisions, original-client conflicts, all private libraries and saved preferences. Report native results separately from generated previews.
+
+**1.0.0-apps.1 candidate for WoW Forever 1.60.1.71619** · [Install or upgrade](INSTALL.md) · [Earlier native review #53](https://github.com/LML-Studio/iPeel/issues/53)
 
 These are expected results to verify in game. Mark each case **pass**, **fail** or **blocked** in your own notes. Keep Match hidden and start outside a battleground. No chat, invitations or real screenshots are needed for the first minute.
 

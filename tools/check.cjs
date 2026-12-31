@@ -28,16 +28,20 @@ function visit(dir) {
 visit('');
 // Scope the native build to a single named add-on. Pages still builds from storyboard/.
 const toc = read('iPeel/iPeel.toc');
-const modules = toc.split(/\r?\n/).filter(x => x && !x.startsWith('#'));
+const modules = toc.split(/\r?\n/).filter(x => x && !x.startsWith('#')).map(x => x.replaceAll('\\','/'));
 const loadOrder = read('docs/wiki/Architecture.md').split('## Load order')[1].split('## Browser architecture')[0];
-assert.deepEqual(Array.from(loadOrder.matchAll(/\/iPeel\/(\w+\.lua)\)/g), m => m[1]), modules, 'Wiki module order differs from TOC');
+assert.deepEqual(Array.from(loadOrder.matchAll(/\/iPeel\/((?:Apps\/)?\w+\.lua)\)/g), m => m[1]), modules, 'Wiki module order differs from TOC');
 assert.deepEqual(modules, [
   'Language.lua', 'Locales.lua', 'ReportLocales.lua', 'PhoneLocales.lua', 'Core.lua', 'Calls.lua',
   'Messages.lua', 'Ledger.lua', 'Signals.lua', 'Readings.lua', 'Effects.lua', 'Field.lua', 'Board.lua',
   'Dashboard.lua', 'Panels.lua', 'Integration.lua', 'Alerts.lua', 'Phone.lua', 'Texts.lua', 'Courtship.lua',
   'Heart.lua', 'Home.lua', 'WarTalk.lua', 'LocalMusic.lua', 'Music.lua', 'MusicUI.lua', 'Factions.lua',
   'Insights.lua', 'Inbox.lua', 'Dial.lua', 'Atlas.lua', 'Social.lua', 'Contacts.lua', 'Clock.lua',
-  'LocalPhotos.lua', 'Camera.lua', 'Launchers.lua', 'Device.lua', 'FieldCheck.lua', 'Main.lua',
+  'LocalPhotos.lua', 'Camera.lua', 'Launchers.lua', 'Device.lua', 'FieldCheck.lua',
+  'Apps/Core.lua', 'Apps/Network.lua', 'Apps/Driver.lua', 'Apps/Bell.lua', 'Apps/ExtrasRoutes.lua',
+  'Apps/Extras.lua', 'Apps/ExtrasMeals.lua', 'Apps/ExtrasField.lua', 'Apps/Rider.lua', 'Apps/World.lua',
+  'Apps/Journey.lua', 'Apps/Legacy.lua', 'Apps/Provider.lua', 'Apps/TravelTools.lua', 'Apps/Passport.lua',
+  'Apps/Native.lua', 'Main.lua',
 ]);
 assert.equal(read('iPeel/LocalPhotos.lua').trim().split(/\r?\n/).at(-1), 'P.LocalPhotos={}', 'Do not include private photos');
 assert(!Array.from(names).some(name=>name.startsWith('iPeel/Media/Local/')), 'Private textures stay out of source');
@@ -49,7 +53,12 @@ for (const file of runtime) assert(names.has(file), file);
 assert.match(toc, /^## Interface: 16001\r?$/m);
 assert.match(toc, /^## IconTexture: Interface\\AddOns\\iPeel\\Media\\Phone\\Key\.tga\r?$/m);
 assert.match(toc.replace(/\|c[a-f0-9]{8}|\|r/gi,''), /^## Title: iPeel\s+Tel'Abim Mobile\r?$/m);
-assert.match(read('iPeel/Bindings.xml'), /Pingfist_Toggle\(\)/);
+const bindings = read('iPeel/Bindings.xml');
+assert.match(bindings, /Pingfist_Toggle\(\)/);
+assert.match(bindings, /<Binding\s+name="CLICK iPeelRitualButton:LeftButton"\s+category="ADDONS"\s*\/>/);
+const nativeApps = read('iPeel/Apps/Native.lua');
+assert(nativeApps.includes('BINDING_NAME_CLICK iPeelRitualButton:LeftButton'), 'Soulber ritual binding label');
+assert.match(nativeApps, /CreateFrame\("Button",\s*"iPeelRitualButton",\s*\w+,\s*"SecureActionButtonTemplate"\)/);
 for (const f of ['Edge.tga','Speech.tga','Heat.tga','Logo.tga','KO0.tga','KO1.tga','KO2.tga','BarlowCondensed-Bold.ttf','BarlowCondensed-OFL.txt',
                  ...['AB','AV','DS','WSG'].flatMap(code => ['','A','H'].map(team => code+team+'.tga'))]) {
   assert(names.has('iPeel/Media/'+f),f);
@@ -77,8 +86,23 @@ for (const id of ['Frame','Pane','Tab','Selected','Flash','Gauge','Ring','Glyphs
   const w=tga.readUInt16LE(12), h=tga.readUInt16LE(14);
   assert(tga[2]===2 && tga[16]===32 && tga[17]===8 && !(w&(w-1)) && !(h&(h-1)) && tga.length===18+w*h*4,file);
 }
+for (const [w,h,ids] of [
+  [128,128,['folder','soulber','doughdash']],
+  [512,128,['routes','kitchen','counter']],
+  [64,64,['bread','water','meal','bag','compass','tram','receipt','cloche']],
+]) {
+  for (const id of ids) {
+    const file = 'iPeel/Apps/Art/'+id+'.tga';
+    assert(names.has(file), file);
+    const tga = fs.readFileSync(path.join(root,file));
+    assert(tga[2]===2 && tga[16]===32 && tga[17]===8 && tga.readUInt16LE(12)===w &&
+      tga.readUInt16LE(14)===h && tga.length===18+w*h*4,file);
+    const pixels = tga.subarray(18);
+    assert(pixels.some((v,i)=>i%4===3 && v===255) && pixels.some((v,i)=>i%4===3 && v===0),file+' alpha');
+  }
+}
 for (const id of ['INDEX','NEXT','PREV','FOCUS','USE','BACK','REPORT']) {
-  assert(read('iPeel/Bindings.xml').includes('Pingfist_FieldKey("'+id+'")'), id);
+  assert(bindings.includes('Pingfist_FieldKey("'+id+'")'), id);
 }
 const publicOgg = new Set(['Chill','Battle','Fanfare'].map(id => 'iPeel/Media/Music/'+id+'.ogg'));
 for (const id of ['TapA','TapB','TapC','Focus','Call','Shield','Mend','Cleanse','Blocked','KO','Double','Surge','Buzz']) {

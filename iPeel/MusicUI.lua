@@ -124,7 +124,7 @@ local function indexTracks()
 end
 
 -- Library remembers its place under Queue, Settings and Help. A second tap
--- on Library jumps to its root. Only the outermost Back returns to Media.
+-- on Library jumps to its root. Only the outermost Back returns to Apps.
 function F:EnterMusic()
     tab,stack,draft,meter,expanded="Library",{},nil,nil,nil
 end

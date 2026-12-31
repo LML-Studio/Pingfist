@@ -1,0 +1,554 @@
+-- Two native routes in the existing phone. Screens only borrow iPeel's controls.
+local _,P=...
+local F,S=P.Phone,P.Mobility
+local food={eats=true,pantry=true,menu=true,cart=true,delivery=true,feedback=true,conjure=true,
+    foodranks=true,foodstock=true,foodhistory=true}
+local roots={soulber="ride",doughdash="eats"}
+local names={soulber="Soulber",doughdash="DoughDash"}
+local page,part,stack,dialog,wanted,editing=nil,1,{}
+local drafts={}
+local function owner(id) return food[id] and "doughdash" or "soulber" end
+function S.Visible()
+    return S.ready and F.active and F.entered~=false and F.mode=="awake" and roots[F.app] and F.root:IsVisible() and not F.cover:IsShown()
+end
+function S.Current() if S.Visible() then return page end end
+function F:RouteApps(name)
+    if not roots[name] and not roots[self.app] then return end
+    if roots[name] and S.ready then
+        if name=="soulber" then S.travelOpened=true end
+        S.Guard(S.Net.Connect)
+    end
+    drafts={}
+    self.resumeCast=nil
+    page,part,stack,dialog,editing=wanted or roots[name],1,{},nil,nil
+    wanted=nil
+end
+function F:SuspendApps()
+    if not roots[self.app] then return end
+    drafts={}
+    dialog,editing=nil,nil
+    self:DisarmApps()
+    local fields=self.pool.EditBox
+    for i=1,fields and fields.used or 0 do fields[i]:ClearFocus() end
+end
+function S.Open(id)
+    id=id or "ride"
+    if not F.active then P:Print("Choose phone mode with /ipeel phone.") return end
+    if not S.Renderer(id) then return end
+    wanted=id
+    F:Open(owner(id))
+    wanted=nil
+end
+function S.Close() if S.Visible() then F:Open("media") end end
+local function visit(id,reset)
+    if not S.Renderer(id) then S.Note("This screen is unavailable.") return end
+    if not S.Visible() or owner(id)~=F.app then S.Open(id) return end
+    if reset then stack={}
+    elseif id~=page then
+        if #stack>=16 then table.remove(stack,2) end
+        stack[#stack+1]={key=page,part=part}
+    end
+    drafts={}
+    page,part,dialog,editing=id,1,nil,nil
+    F:Refresh()
+end
+function S.Go(id) visit(id,false) end
+function S.Back()
+    if dialog then dialog=nil F:Refresh() return end
+    local previous=table.remove(stack)
+    if not previous then F:Open("media") return end
+    drafts={}
+    page,part,editing=previous.key,previous.part,nil
+    F:Refresh()
+end
+function S.Confirm(text,fn)
+    if not S.Visible() or dialog or S.Busy() then S.Note("Confirm outside combat with the app open.") return end
+    dialog={text=S.Clean(text,480),accept=fn}
+    F:Refresh()
+end
+function S.Paint()
+    if not S.Visible() or dialog or F.dragging or editing then return end
+    if F.current and F.selectedAt and S.Now()-F.selectedAt<8 then return end
+    local buttons,fields=F.pool.Button,F.pool.EditBox
+    for i=1,buttons and buttons.used or 0 do
+        local b=buttons[i]
+        if b.arm==F.generation then
+            if b.gesture==F.gesture and S.Read(IsMouseButtonDown,"LeftButton") then
+                S.Refresh()
+                return
+            end
+            b.arm=nil
+        end
+    end
+    for i=1,fields and fields.used or 0 do
+        if fields[i].HasFocus and fields[i]:HasFocus() then return end
+    end
+    F:Refresh()
+end
+local notices={}
+local function canNotify()
+    return F.active and F.mode=="awake" and F.root:IsVisible() and not F.cover:IsShown() and not dialog
+end
+function S.Toast(text)
+    if not canNotify() then return end
+    if F.toast:IsShown() then
+        if (notices[#notices] or F.toast.caption:GetText())~=text then
+            if #notices>=4 then table.remove(notices,1) end
+            notices[#notices+1]=text
+        end
+    else F:Toast(text,nil,true) end
+    return true
+end
+F:Tick(function(self,now)
+    if #notices==0 then return end
+    if self.mode~="awake" or not self.active then notices={}
+    elseif canNotify() and not self.toast:IsShown() then self:Toast(table.remove(notices,1),nil,true) end
+end)
+local aliases={dispatch="drive",travel="ride",trips="history",logbook="history",help="guide",tips="guide",
+    netreport="network",kitchen="pantry",orders="foodhistory"}
+function P:AppCommand(app,arg)
+    if not S.ready then F:Open(app) return end
+    local cmd,query=S.Clean(arg):match("^(%S*)%s*(.*)$")
+    cmd=cmd:lower()
+    if cmd=="close" then S.Close()
+    elseif cmd=="status" then S.Note(S.Net.Status())
+    elseif app=="doughdash" then
+        local id=aliases[cmd] or cmd
+        S.Open(food[id] and id or "eats")
+    elseif cmd=="find" then S.Search(query)
+    elseif cmd=="week" then S.OpenWeek()
+    elseif cmd=="" then S.Open("ride")
+    elseif S.Renderer(aliases[cmd] or cmd) and not food[cmd] then S.Open(aliases[cmd] or cmd)
+    else S.Search(arg) end
+end
+local lastSound=0
+S.On("RIDE",function(r)
+    if not r then return end
+    if not S.Visible() or F.app~="soulber" then
+        S.Note("Summon to "..r.dest.."  /  "..r.state.."  /  /ipeel soulber track")
+    end
+    if S.prefs.sound and S.Now()-lastSound>3 then lastSound=S.Now() F:Sound("recv") end
+end)
+local palettes={
+    {"Skyline","1b52c9","ffe076","9cc7ff","172d51","233f70"},
+    {"Deep sea","01655d","98ffe5","91e6df","123337","195158"},
+    {"Sunset","934112","ffd889","ffbead","382331","5f3642"},
+    {"Orchid","6842a8","f6d5ff","ccb6ff","30254a","49356b"},
+    {"High contrast","0043ac","ffff77","c7ecff","0a1427","173568"},
+}
+function S.Palette(ui)
+    local n=palettes[S.prefs.palette] and S.prefs.palette or 1
+    ui:Row("Soulber colours",palettes[n][1],function()
+        S.prefs.palette=n%#palettes+1
+    end,"Change","compass")
+end
+S.Page("more",function(ui)
+    ui:Pair("Quick setup",function() S.Go("guide") end,"Passport",function() S.Go("passport") end)
+    ui:Title("Connections")
+    ui:Row("Network",S.Net.Status(),function() S.Go("network") end,"View","bolt")
+    ui:Row("My alerts","Drivers and watched destinations",function() S.Go("saved") end,"Edit","bell")
+    ui:Title("Preferences")
+    S.Palette(ui)
+    ui:Toggle("Show drivers on the world map",S.prefs.pins~=false,S.SetPins)
+    ui:Toggle("Hide names in ride listings",S.prefs.private==true,function(v) S.prefs.private=v end)
+    ui:Toggle("Sound for trip updates",S.prefs.sound==true,function(v) S.prefs.sound=v end)
+    S.TravelPreferences(ui)
+    ui:Title("Compatibility")
+    ui:Row("Wuber",S.Legacy() and "Original add-on enabled" or "Independent mode",function() S.Go("legacy") end,"Details","portal")
+    ui:Text("iPeel "..S.version.."   /   "..(S.errorCount or 0).." local errors this session.")
+    ui:Action("Clear trip history",function()
+        S.Confirm("Remove this character's trip log? Food orders and the shift ledger will stay.",function()
+            local log=S.History()
+            for i=#log,1,-1 do
+                if log[i].kind~="Food received" and log[i].kind~="Food delivered" then table.remove(log,i) end
+            end
+        end)
+    end,"danger")
+end)
+
+-- Keep protected casts off the movable phone hierarchy. Recheck identity, page
+-- and geometry at the actual click, including a user-assigned ritual binding.
+_G["BINDING_NAME_CLICK iPeelRitualButton:LeftButton"]="Soulber - Cast the visible summoning ritual"
+local gate,ritual,meal,cast
+local function samePlace(c)
+    if not c or not S.Visible() or dialog or F.dragging or F.generation~=c.generation or page~=c.page then return false end
+    local x,y=F.body:GetCenter()
+    return x and y and math.abs(x-c.x)<.5 and math.abs(y-c.y)<.5 and F.body:GetEffectiveScale()==c.scale
+end
+function F:DisarmApps(interrupted)
+    if interrupted and cast then
+        if self.root and not self.root:IsVisible() then self.resumeCast=true else S.Refresh() end
+    end
+    cast=nil
+    if gate and not S.Busy() and (gate:IsShown() or ritual:IsShown() or meal:IsShown()) then
+        gate:Hide()
+        for _,b in ipairs({ritual,meal}) do
+            b:Hide()
+            b:SetAttribute("type",nil)
+            b:SetAttribute("spell",nil)
+            b:SetAttribute("unit",nil)
+        end
+    end
+end
+local function checkCast(b,key)
+    if S.Busy() then return end
+    b:SetAttribute("type",nil)
+    local c=cast
+    if editing or key~="LeftButton" or not samePlace(c) or c.button~=b or not b:IsVisible() then return end
+    local ok,reason=S.Guard(c.guard)
+    if ok~=true then S.Note(reason or "Check your spell and target again.") return end
+    local a=c.attrs
+    if a.type=="spell" and (type(a.spell)=="string" or type(a.spell)=="number") then
+        b:SetAttribute("spell",a.spell)
+        b:SetAttribute("unit",a.unit)
+        b:SetAttribute("type","spell")
+    end
+end
+local function prepare()
+    if gate or not RegisterStateDriver or S.Busy() then return end
+    gate=CreateFrame("Frame",nil,UIParent,"SecureHandlerBaseTemplate")
+    gate:Hide()
+    RegisterStateDriver(gate,"visibility","[combat] hide")
+    ritual=CreateFrame("Button","iPeelRitualButton",gate,"SecureActionButtonTemplate")
+    meal=CreateFrame("Button",nil,gate,"SecureActionButtonTemplate")
+    for _,b in ipairs({ritual,meal}) do
+        b:Hide()
+        b:RegisterForClicks("AnyDown","AnyUp")
+        b:SetScript("PreClick",checkCast)
+        b:SetScript("PostClick",function(self) if not S.Busy() then self:SetAttribute("type",nil) end end)
+    end
+    gate:SetScript("OnUpdate",function()
+        if not S.Busy() and not samePlace(cast) then F:DisarmApps() S.Refresh() end
+    end)
+end
+S.On("READY",prepare)
+S.On("PLAYER_REGEN_DISABLED",function() dialog=nil cast=nil S.Refresh() end)
+S.On("PLAYER_REGEN_ENABLED",function() F:DisarmApps() prepare() S.Refresh() end)
+local function arm(r,y,h)
+    if S.Busy() or not gate or not F.body.GetFrameStrata or F.dragging then return false end
+    local x,cy=F.body:GetCenter()
+    if not x or not cy then return false end
+    ritual:Hide()
+    meal:Hide()
+    local b=page=="ticket" and ritual or meal
+    cast={generation=F.generation,page=page,x=x,y=cy,scale=F.body:GetEffectiveScale(),button=b,attrs=r.attrs,guard=r.guard}
+    gate:SetFrameStrata(F.body:GetFrameStrata())
+    gate:SetFrameLevel(F.body:GetFrameLevel()+2)
+    gate:SetScale(cast.scale/UIParent:GetEffectiveScale())
+    gate:SetSize(376,640)
+    gate:ClearAllPoints()
+    gate:SetPoint("CENTER",UIParent,"BOTTOMLEFT",x,cy)
+    b:ClearAllPoints()
+    b:SetPoint("TOPLEFT",gate,"TOPLEFT",12,-y)
+    b:SetSize(352,h)
+    b:Show()
+    gate:Show()
+    return true
+end
+
+local ui,rows={},{}
+local function add(k,h,t,s,fn,edge,icon)
+    local r={kind=k,h=h,t=t,s=s,fn=fn,edge=edge,icon=icon}
+    rows[#rows+1]=r
+    return r
+end
+function ui:Title(t) add("title",30,t) end
+function ui:Text(t)
+    for line in (tostring(t or "").."\n"):gmatch("(.-)\n") do
+        line=S.Clean(line,2000)
+        while #line>0 do
+            local text=S.Clean(line,200)
+            if #text<#line then text=text:match("^(.*)%s+%S+$") or text end
+            add("text",math.ceil(#text/39)*18+13,text)
+            line=line:sub(#text+1):gsub("^%s+","")
+        end
+    end
+end
+function ui:Row(t,s,fn,edge,icon) return add("row",59,t,s,fn,edge,icon) end
+function ui:Action(t,fn,style) add("action",46,t,nil,fn).style=style end
+function ui:Pair(t,fn,b,g,style)
+    local r=add("pair",46,t,nil,fn)
+    r.other,r.second,r.style=b,g,style
+end
+function ui:Toggle(t,v,fn) add("toggle",46,t,nil,function() fn(not v) end,v and "On" or "Off") end
+function ui:Input(t,value,fn,max)
+    local r=add("edit",68,t,tostring(value or ""),fn)
+    r.max=math.min(512,math.max(1,S.Num(max) or 80))
+end
+function ui:Secure(t,attrs,guard)
+    if S.Busy() or type(guard)~="function" then self:Text("Use the spellbook outside combat.") return end
+    local r=add("secure",49,t)
+    r.attrs,r.guard=attrs,guard
+end
+function ui:Banner(t,s,art)
+    add("banner",102,t,s,nil,nil,page=="pantry" and "counter" or art)
+end
+function ui:Hero(t,s,art) self:Banner(t,s,art=="dispatch" and "routes" or art or "routes") end
+function ui:Ticket(from,to,sub,price) add("ticket",124,to,sub,nil,price).from=from end
+function ui:Stop(t,s,price,fn,tag) add("stop",65,t,s,fn,price).tag=tag end
+function ui:Merchant(name,location,details,price,fn,free)
+    local r=add("merchant",94,name,location,fn,price)
+    r.details,r.free=details,free
+end
+function ui:Product(icon,t,s,n,minus,plus,rank)
+    local r=add("product",87,t,s,rank,n,icon)
+    r.minus,r.plus=minus,plus
+end
+
+local ink,dim,card,secondary,primary,accent,tint,subtle,good,bad
+local function colours()
+    if F.app=="doughdash" then
+        if F.db.theme=="Light" then
+            ink,dim,card,secondary,primary,accent,tint,subtle,good,bad="3f1525","6a4542","ffebd9","ffd2b7","b31f35","aa263f","882b21","fde4ce","00604b","992033"
+        else
+            ink,dim,card,secondary,primary,accent,tint,subtle,good,bad="fff6e8","f0cfc4","392030","592933","bc243a","ffca79","ffa88e","2f1d2c","8ff1c7","ff958f"
+        end
+    elseif F.db.theme=="Light" then
+        local p=palettes[S.prefs.palette] or palettes[1]
+        ink,dim,card,secondary,primary,accent,tint,subtle,good,bad="112a49","38526e","e1ebfd","c8defc",p[2],p[2],"144b9d","d4e6fa","086247","a4213e"
+    else
+        local p=palettes[S.prefs.palette] or palettes[1]
+        ink,dim,card,secondary,primary,accent,tint,subtle,good,bad="f3f8ff","c2d4ec",p[5],p[6],p[2],p[3],p[4],"122340","8ef4cc","ffa1a6"
+    end
+end
+local function text(x,y,w,h,v,size,colour,align)
+    return F:Text(x,y,w,h,tostring(v or ""),size,colour or ink,align,true)
+end
+local glyph={bag=true,cloche=true,compass=true,tram=true,receipt=true}
+local function image(icon,x,y,size,colour)
+    if not icon then return end
+    if icon=="cab" then icon="soulber" end
+    local path=type(icon)=="string" and not icon:find("[/\\]") and S.Icon(icon) or icon
+    local pic=F:Image(x,y,size,size,path)
+    local mono=type(icon)=="string" and (icon:match("([^/\\]+)%.tga$") or icon)
+    if glyph[mono] or F.db.theme=="Light" and mono and mono~="soulber" and mono~="doughdash"
+        and mono~="meal" and mono~="bread" and mono~="water" and not mono:find("[/\\]") then
+        pic:SetVertexColor(P.rgb(colour or tint))
+    end
+    return pic
+end
+local total
+local function turn(d)
+    local n=math.min(total,math.max(1,part+d))
+    if n~=part and not dialog and not editing then drafts={} part=n F:Refresh() end
+end
+local function swipe(dx,dy)
+    if math.max(math.abs(dx),math.abs(dy))<35 then return end
+    if math.abs(dx)>math.abs(dy) then turn(dx<0 and 1 or -1) else turn(dy>0 and 1 or -1) end
+end
+local function callback(fn,editor)
+    local gen=F.generation
+    return function()
+        if not S.Visible() or gen~=F.generation then return end
+        if editing and not editor then
+            editing:SetFocus()
+            S.Note("Press Enter to save your edit or Escape to discard it.")
+            return
+        end
+        editing=nil
+        S.Guard(fn)
+        if gen==F.generation then S.Refresh() end
+    end
+end
+local function button(x,y,w,h,label,fn,bg,fg,size,editor)
+    if not fn then return end
+    local b=F:Button(x,y,w,h,label,callback(fn,editor),bg,fg,size or 16,true)
+    F:Swipe(b,swipe)
+    if total>1 and not dialog then
+        b:EnableMouseWheel(true)
+        b:SetScript("OnMouseWheel",function(_,delta) turn(delta>0 and -1 or 1) end)
+    end
+    return b
+end
+local function action(x,y,w,h,title,fn,style)
+    local main=style=="primary"
+    button(x,y,w,h,title,fn,main and primary or secondary,main and "ffffff" or style=="danger" and bad or ink)
+end
+function F:FocusAppField()
+    local fields=self.pool.EditBox
+    if not S.Visible() or not fields or fields.used==0 then return false end
+    local at=0
+    for i=1,fields.used do if fields[i]:HasFocus() then at=i break end end
+    self:Blur()
+    fields[at%fields.used+1]:SetFocus()
+    return true
+end
+local function showRow(r,y)
+    local k,h=r.kind,r.h-6
+    if k=="title" then
+        text(16,y,344,25,r.t,18,accent)
+    elseif k=="text" then
+        text(16,y,344,h,r.t,15,dim)
+    elseif k=="banner" then
+        F:Image(12,y,352,96,S.Icon(r.icon))
+        text(26,y+12,179,35,r.t,23,"ffffff")
+        text(26,y+47,180,39,r.s,15,"fff4d8")
+    elseif k=="ticket" then
+        F:Box(12,y,352,h,"153568")
+        F:Box(252,y+8,102,h-16,"ffda78")
+        text(23,y+7,217,25,r.from,15,"d7e7ff")
+        text(23,y+31,217,50,r.t,23,"ffffff")
+        text(23,y+82,217,29,r.s,14,"e0eaff")
+        text(256,y+21,94,22,"FARE",13,"47321b","CENTER")
+        text(256,y+44,94,49,r.edge,19,"1b2950","CENTER")
+    elseif k=="edit" then
+        text(16,y,344,21,r.t,14,tint)
+        local generation=F.generation
+        local function submit(v)
+            if generation~=F.generation or not S.Visible() then return end
+            editing=nil
+            drafts[r.t]=nil
+            S.Guard(r.fn,v)
+            if generation==F.generation then F:Refresh() end
+        end
+        local e=F:Input(12,y+23,275,39,drafts[r.t] or r.s,r.max,submit,"")
+        if drafts[r.t] then editing=e end
+        e:SetScript("OnTabPressed",function() F:FocusAppField() end)
+        local changed=e:GetScript("OnTextChanged")
+        e:SetScript("OnTextChanged",function(self,user)
+            if user then editing=self drafts[r.t]=self:GetText() end
+            changed(self,user)
+        end)
+        e:SetScript("OnEscapePressed",function(self)
+            editing=nil
+            drafts[r.t]=nil
+            self:ClearFocus()
+            F:Refresh()
+        end)
+        button(293,y+23,71,39,page=="ride" and "Search" or "Apply",function()
+            local v=e:GetText()
+            e:ClearFocus()
+            submit(v)
+        end,primary,"ffffff",15,e)
+    elseif k=="action" then
+        action(12,y,352,h,r.t,r.fn,r.style)
+    elseif k=="pair" then
+        action(12,y,173,h,r.t,r.fn,r.style)
+        action(191,y,173,h,r.other,r.second)
+    elseif k=="toggle" then
+        F:Box(12,y,352,h,card)
+        text(23,y,275,h,r.t,15)
+        text(302,y,54,h,r.edge,15,r.edge=="On" and good or dim,"CENTER")
+        button(12,y,352,h,"",r.fn,false)
+    elseif k=="secure" then
+        local enabled=arm(r,y,h)
+        F:Box(12,y,352,h,enabled and primary or secondary)
+        text(20,y,336,h,enabled and r.t or "Cast from your spellbook",16,enabled and "ffffff" or ink,"CENTER")
+    elseif k=="merchant" then
+        F:Box(12,y,352,h,card)
+        image("meal",19,y+7,42)
+        text(67,y+4,178,24,r.t,17)
+        text(246,y+4,108,24,r.edge,16,accent,"RIGHT")
+        text(67,y+27,r.free and 179 or 287,22,r.s,15,tint)
+        if r.free then text(246,y+27,108,22,"No travel fee",14,good,"RIGHT") end
+        text(24,y+51,328,32,r.details,14,dim)
+        button(12,y,352,h,"",r.fn,false)
+    elseif k=="product" then
+        F:Box(12,y,352,h,card)
+        image(r.icon,16,y+13,49)
+        text(68,y+4,174,28,r.t,16)
+        text(68,y+29,174,27,r.s,14,dim)
+        if r.fn then
+            text(68,y+55,174,20,"Choose rank  >",14,accent)
+            button(12,y,229,h,"",r.fn,false)
+        end
+        button(244,y+18,36,44,"-",r.minus,secondary,ink,23)
+        text(281,y+18,35,44,r.edge,18,ink,"CENTER")
+        button(318,y+18,38,44,"+",r.plus,primary,"ffffff",22)
+    elseif k=="stop" then
+        F:Box(12,y,352,h,card)
+        image("tram",22,y+13,31,accent)
+        text(64,y+4,183,25,r.t,17)
+        text(64,y+28,r.tag and 175 or 282,26,r.s,14,dim)
+        text(246,y+4,108,25,r.edge,15,accent,"RIGHT")
+        if r.tag then text(242,y+28,112,24,r.tag,13,tint,"RIGHT") end
+        button(12,y,352,h,"",r.fn,false)
+    else
+        F:Box(12,y,352,h,card)
+        local x=r.icon and 61 or 24
+        if r.icon then image(r.icon,21,y+10,33) end
+        local edge=r.edge and tostring(r.edge) or ""
+        local w=edge~="" and math.max(54,math.min(127,10+#edge*8)) or 0
+        text(x,y+3,350-x-w,23,r.t,16)
+        text(x,y+25,350-x,25,r.s,14,dim)
+        if w>0 then text(354-w,y+3,w,23,edge,15,accent,"RIGHT") end
+        button(12,y,352,h,"",r.fn,false)
+    end
+end
+local travel={{"ride","Explore","compass"},{"drive","Dispatch","tram"},{"services","Tools","map"},
+    {"history","Log","receipt"},{"more","More","more"}}
+local groups={track="ride",places="ride",saved="ride",queue="drive",ledger="drive",crew="drive",stations="drive",
+    network="more",guide="more",passport="history",flights="services",bounty="services",portal="services",
+    clickers="services",stow="services",foodstock="pantry",conjure="pantry",menu="eats",feedback="foodhistory"}
+local function footer()
+    local tabs=travel
+    if F.app=="doughdash" then
+        local n,status,to=S.FoodStatus()
+        tabs={{"eats","Menus","cloche"},{to,n>0 and ("Cart ("..n..")") or status,"bag"},{"foodhistory","Orders","receipt"}}
+        if S.Extra.Class()=="MAGE" then tabs[4]={"pantry","Kitchen","bread"} end
+    end
+    local root=stack[1] and stack[1].key or page
+    local main=groups[page] or groups[root] or root
+    for _,tab in ipairs(tabs) do if tab[1]==page then main=page end end
+    local w=math.floor(370/#tabs)
+    F:Box(3,576,370,62,subtle)
+    for i,tab in ipairs(tabs) do
+        local x,id=3+(i-1)*w,tab[1]
+        local on=main==id and (id~="eats" or i==1)
+        if on then F:Box(x+1,578,w-2,58,secondary) end
+        image(tab[3],x+math.floor((w-26)/2),582,26,on and accent or dim)
+        local title=tab[2]
+        if id=="drive" and S.Driver.Count()>0 then title="Line "..S.Driver.Count() end
+        text(x+2,608,w-4,24,title,14,on and accent or dim,"CENTER")
+        button(x+1,578,w-2,58,"",function() visit(id,true) end,false)
+    end
+end
+local function render()
+    F:Title(names[F.app],S.Back,true)
+    editing=nil
+    if not S.ready then
+        text(26,187,324,130,S.conflict and "Disable the standalone Soulber add-on and reload to use both apps inside iPeel." or
+            "These apps could not start. Check for an iPeel update.",18,F.fg,"CENTER")
+        return
+    end
+    colours()
+    if dialog then
+        local current=dialog
+        F:Box(12,90,352,392,card)
+        image(F.app,155,112,66)
+        text(27,185,322,190,current.text,17,ink,"CENTER")
+        button(26,402,156,50,"Cancel",S.Back,secondary,ink)
+        button(194,402,156,50,"Confirm",function()
+            if dialog~=current or S.Busy() then return end
+            dialog=nil
+            S.Guard(current.accept)
+        end,primary,"ffffff")
+        return
+    end
+    if not page or owner(page)~=F.app then page,part,stack=roots[F.app],1,{} end
+    rows={}
+    S.Guard(S.Renderer(page),ui)
+    if #rows==0 then ui:Text("No entries yet.") end
+    local starts,used={1},0
+    for i,r in ipairs(rows) do
+        local need=r.h
+        if r.kind=="title" and rows[i+1] then need=need+rows[i+1].h end
+        if used+need>520 then starts[#starts+1]=i used=0 end
+        used=used+r.h
+    end
+    total=#starts
+    part=math.min(part,total)
+    local y=6
+    for i=starts[part],(starts[part+1] or (#rows+1))-1 do
+        showRow(rows[i],y)
+        y=y+rows[i].h
+    end
+    if total>1 then
+        if part>1 then button(12,530,114,38,"Previous",function() turn(-1) end,card,tint,15) end
+        text(129,530,118,38,part.." / "..total,15,dim,"CENTER")
+        if part<total then button(250,530,114,38,"Next",function() turn(1) end,card,tint,15) end
+    end
+    footer()
+end
+F:Register("soulber",render)
+F:Register("doughdash",render)

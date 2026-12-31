@@ -18,7 +18,10 @@
 | `/ipeel messages` | Open the phone inbox. In compact mode this opens the template editor. |
 | `/ipeel match` or `/ipeel contacts` | Browse the corresponding phone app |
 | `/ipeel partner` | Choose a portrait and [reply to a fictional partner](Messages.md) |
-| `/ipeel media` or `/ipeel kektok` | Open Media or go straight to [KekTok](Media.md). The old `/ipeel wartalk` command still works |
+| `/ipeel apps` | Open the Apps folder in phone mode |
+| `/ipeel soulber` or `/ipeel soulber drive` | Find a destination or manage a shift |
+| `/ipeel doughdash` or `/ipeel doughdash kitchen` | Order provisions or open a mage kitchen |
+| `/ipeel media` or `/ipeel kektok` | Open Apps or go straight to [KekTok](Media.md). The old `/ipeel wartalk` command still works |
 | `/ipeel music` | Open [SpotiFight](SpotiFight.md). The alias `/ipeel spotifight` works too. Music stays off until you turn it on. |
 | `/ipeel clock` | Open the [timer, stopwatch and alarms](Arcade-and-Layout.md#local-tools) |
 | `/ipeel camera` or `/ipeel photos` | Open [Camera or Photos](Media.md#camera). Opening Camera takes no shot. |

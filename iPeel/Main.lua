@@ -56,6 +56,7 @@ local function login()
     P:InitLobby()
     P:InitSettings()
     P:InitCalls()
+    if P.StartApps then P.Mobility.Guard(P.StartApps,P) end
     P:InitIntegration()
     P.Phone:Start()
     P:FieldBindings()

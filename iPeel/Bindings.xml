@@ -9,4 +9,5 @@
     <Binding name="PINGFIST_USE">Pingfist_FieldKey("USE")</Binding>
     <Binding name="PINGFIST_BACK">Pingfist_FieldKey("BACK")</Binding>
     <Binding name="PINGFIST_REPORT">Pingfist_FieldKey("REPORT")</Binding>
+    <Binding name="CLICK iPeelRitualButton:LeftButton" category="ADDONS"/>
 </Bindings>

@@ -3,7 +3,7 @@ local _,P=...
 local F=P.Phone
 P.RegisterLanguagePage(F)
 local apps={"stats","reputation","match","contacts","photos","clock","media","settings","call","messages","map","camera"}
-local names={"PvP Stats","Factions","Match","Contacts","Photos","Clock","Media","Settings","Call","Messages","Map","Camera"}
+local names={"PvP Stats","Factions","Match","Contacts","Photos","Clock","Apps","Settings","Call","Messages","Map","Camera"}
 local function switch(dx,dy)
     if F.mode=="awake" and dx < -50 and math.abs(dx)>math.abs(dy) then F:Open("launchers") end
 end
@@ -373,7 +373,8 @@ F:Register("home",function(self)
     tap(6,347,364,45,function() F:Toast("Estimates from your own pickups only.") end)
     for i=1,8 do
         local x,y=20+((i-1)%4)*92,406+math.floor((i-1)/4)*93
-        self:Icon(apps[i],x,y,59)
+        if apps[i]=="media" then self:Image(x,y,59,59,"Interface\\AddOns\\iPeel\\Apps\\Art\\folder.tga")
+        else self:Icon(apps[i],x,y,59) end
         self:Text(x-16,y+60,91,24,names[i],14,"ffffff","CENTER")
         tap(x-13,y-1,85,87,function() F:Open(apps[i]) end)
     end
