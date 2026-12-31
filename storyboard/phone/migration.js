@@ -13,10 +13,10 @@ function buildReview(context,guide,lab){
    id:'calls',title:'Calls & maps',icon:'call',
    tryIt:'On Arathi Basin, try INC → Blacksmith → 3. Now use Map → Blacksmith → INC → 3. Compare both lines in Messages. Switch fields on the Phone tab.',
    actions:[['call','Call'],['map','Map']],
-   gap:'iPeel shares one dispatcher across 48 locations. In a supported battleground the last tap can send real chat. Use willing teammates for a live check.',
-   checks:['Check both factions on all four fields. Each last choice must send once, with the same custom wording.',
-    'In Warsong, try Protect with a known carrier. Unknown possession needs a second tap. A dropped flag must block the call.',
-    'In Darkspear, gate Hold and Cap Now on confirmed possession. Cancel stale selections and enforce the call limit.']
+   gap:'In Forever, Call opens on live locations. Left-click a site for battleground chat or right-click for a raid warning. Tap # beside a site if you want to include a count.',
+   checks:['Open Call from the phone in combat. Confirm one useful warning with a teammate. Check the layout locked and unlocked.',
+    'In Warsong, compare the carrier list with the Map tab. Back, Home and docking must never send.',
+    'In Darkspear, find all five locations even if control is unknown. Leave the match and check that the keys disappear.']
   },{
    id:'messages',title:'Team messages',icon:'messages',
    tryIt:'Return Home and try Ally call. Open the new card, then check its read state on Home. Swipe left to dismiss. The call stays in Messages.',
@@ -100,7 +100,7 @@ function buildReview(context,guide,lab){
   }
  ];
  context.innerHTML='<div class="eyebrow">iPeel · Tel&#39;Abim Mobile</div><h1>Build plan</h1>'+
-  '<p>iPeel 1.0.0-rc.1 opens the phone by default in Forever. Try each feature with samples here. In-game checks remain open.</p>';
+  '<p>iPeel '+esc(nativeVersion)+' opens the phone by default in Forever. This demo uses sample data and the earlier dial. Find Soulber and DoughDash in Apps in the game.</p>';
  guide.innerHTML='<label class="buildPicker">Choose a feature<select id="buildSelect"></select></label>'+
   '<div class="buildList" role="group" aria-label="Choose a feature"></div>';
  const list=guide.querySelector('.buildList'),select=guide.querySelector('#buildSelect');
