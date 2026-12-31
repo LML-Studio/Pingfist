@@ -104,7 +104,7 @@ assert(!Array.from(names).some(name=>/^(?:iPeel|tools\/SpotiFight)\/.*\.(?:mp3|w
        'Keep personal music inputs outside the checkout');
 const tests = new Set(['run','hud','calls','signals','regressions','surfaces','field','wow','ledger','dashboard','rank','character','edge','locales','messages','field7','arcade7','speech8','heat8','rally9','hud10','alerts10','tactics7','readings7','recovery'].map(f => 'tests/alpha/'+f+'.lua'));
 for(const part of ['dial','phone','utilities','social','inbox','insights','tablet','factions','letters','unread','glance','camera','heart','heart-rewards','comedy','wartalk','wake'])tests.add('tests/'+part+'.lua');
-for(const part of ['music','music-engine','music-ui','localization','issue53_field','issue53_results','issue53_consent','issue53_town'])tests.add('tests/'+part+'.lua');
+for(const part of ['music','music-engine','music-ui','localization','field_chat','issue53_field','issue53_results','issue53_consent','issue53_town'])tests.add('tests/'+part+'.lua');
 const albums=Array.from(names).filter(name=>/^iPeel\/Media\/Album\/[a-z]+(?:-\d\d)?\.blp$/.test(name));
 assert.equal(albums.length,353);
 const matchArt=Array.from(names).filter(n=>/^iPeel\/Media\/Match\/(?:0\d|1\d|2[0-4])\.blp$/.test(n));

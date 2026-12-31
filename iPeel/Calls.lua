@@ -601,11 +601,33 @@ function P:Budget()
 end
 
 local function teamChannel(action)
-    local category = LE_PARTY_CATEGORY_INSTANCE
-    if not category or read(IsInGroup, category) ~= true then return end
+    local categories = Enum and Enum.PartyCategory
+    local category = LE_PARTY_CATEGORY_INSTANCE or categories and categories.Instance
+    local home = LE_PARTY_CATEGORY_HOME or categories and categories.Home
+    if not category then return end
+    local instance = read(IsInGroup, category)
+    if action == "inc" then
+        -- Match the client's /bg routing. A missing or protected category
+        -- is not proof that we should speak to a different group.
+        local joined = home and read(IsInGroup, home)
+        if instance == true and joined ~= false then return "INSTANCE_CHAT" end
+        if instance == false and joined == true then
+            category = home
+        elseif instance ~= true then
+            return
+        end
+        local raid = read(IsInRaid, category)
+        if raid == true and (read(UnitIsGroupLeader, "player", category) == true
+            or read(UnitIsGroupAssistant, "player") == true) then return "RAID_WARNING" end
+        if instance then return "INSTANCE_CHAT" end
+        if raid == true then return "RAID" end
+        if raid == false then return "PARTY" end
+        return
+    end
+    if instance ~= true then return end
     -- An ambiguous group must never route a warning into a home raid.
-    if (action == "help" or action == "opening") and LE_PARTY_CATEGORY_HOME
-        and read(IsInGroup, LE_PARTY_CATEGORY_HOME) == false and read(IsInRaid, category) == true
+    if (action == "help" or action == "opening") and home
+        and read(IsInGroup, home) == false and read(IsInRaid, category) == true
         and read(UnitIsGroupLeader, "player", category) == true then
         return "RAID_WARNING"
     end
@@ -617,14 +639,66 @@ function P:CallDestination(action)
     return localSay[action] and "SAY" or teamChannel(action)
 end
 
+-- Use the client's own aliases, including localized clients. Only a generated
+-- single line may be handed to a native action button or to the chat editor.
+local aliases={INSTANCE_CHAT="/bg",RAID_WARNING="/rw",PARTY="/p",RAID="/raid"}
+local function chatLine(channel,text)
+    local preferred=aliases[channel]
+    if not preferred or not P.PlainCallText or not P.PlainCallText(text)
+        or text:find("[{}%[%];]") then return end
+    local first
+    for i=1,10 do
+        local alias=_G["SLASH_"..channel..i]
+        if readable(alias) and type(alias)=="string" and alias:match("^/[^%s%z%c/|]+$") then
+            first=first or alias
+            if alias:lower()==preferred then first=alias break end
+        end
+    end
+    local line=(first or preferred).." "..text
+    if #line<=255 then return line end
+end
+
+function P:IncomingMode()
+    local canChat=C_SocialRestrictions and C_SocialRestrictions.CanSendChat
+    if canChat and read(canChat)~=true then return end
+    local check=C_ChatInfo and C_ChatInfo.InChatMessagingLockdown
+    if not check then return "direct" end
+    local locked=read(check)
+    if locked==false then return "direct" end
+    if locked==true and ChatFrameUtil and ChatFrameUtil.ChooseBoxForSend and ChatFrameUtil.OpenChat then
+        return "draft"
+    end
+end
+
+local function offerDraft(text,channel,reason)
+    local util=ChatFrameUtil
+    local line=chatLine(channel,text)
+    if not line or not util or CHAT_FOCUS_OVERRIDE or not util.OpenChat then return false,reason end
+    local box=read(util.ChooseBoxForSend,DEFAULT_CHAT_FRAME)
+    if not box or read(box.GetText,box)~="" or read(box.HasFocus,box)~=false
+        or read(util.GetActiveWindow) then return false,L("Finish your chat first.") end
+    local ok,result=pcall(util.OpenChat,line,DEFAULT_CHAT_FRAME)
+    if not ok or not readable(result) or result==false then return false,reason end
+    return false,L("Press Enter in chat."),nil,"draft"
+end
+
 -- A single client attempt consumes one live slot even if chat rejects it.
 -- A successful API invocation is a local receipt, never proof of delivery.
+local sending,denied
+function P:CompleteNativeCall(key,text,channel)
+    if sending~=key then return false,L("Chat is unavailable.") end
+    sending=nil
+    if denied then return offerDraft(text,channel,L("Chat blocked. No retry.")) end
+    return true
+end
 local function attempt(text,channel)
     local send = C_ChatInfo and C_ChatInfo.SendChatMessage or SendChatMessage
     if type(send) ~= "function" then return false, L("Chat unavailable.") end
     live[#live+1] = GetTime()+5
+    sending,denied=true,false
     local ok, result = pcall(send, text, channel)
-    if not ok or not readable(result) or result == false then return false, L("Chat blocked. No retry.") end
+    sending=nil
+    if denied or not ok or not readable(result) or result == false then return false, L("Chat blocked. No retry.") end
     return true
 end
 
@@ -651,8 +725,8 @@ function P:SendTeamText(text)
 end
 
 -- Only a current user action enters this function. No event, delayed dispatch,
--- automatic resend or fallback to party/guild chat.
-function P:Call(action, index, count, reinforcements, owner)
+-- automatic resend or second channel attempt.
+function P:Call(action, index, count, reinforcements, owner, native)
     local rehearsal = self:IsPreview()
     local used = rehearsal and practice or live
     local previous = confirm
@@ -688,7 +762,23 @@ function P:Call(action, index, count, reinforcements, owner)
     end
     local channel = self:CallDestination(action)
     if not channel then return false, L("No instance channel.") end
+    if action=="inc" then
+        local mode=self:IncomingMode()
+        if not mode then return false,L("Chat is unavailable.") end
+        if mode=="draft" then return offerDraft(text,channel,L("Chat is unavailable.")) end
+        if native then
+            local line=chatLine(channel,text)
+            if not line then return false,L("Check the message.") end
+            -- Only PreClick on the visible enemy count key reaches here.
+            -- The native template owns OnClick. Nothing calls a macro from Lua.
+            native:SetAttribute("*macrotext1",line)
+            sending,denied=native,false
+            live[#live+1]=GetTime()+5
+            return true,text,channel
+        end
+    end
     local ok,blocked=attempt(text,channel)
+    if not ok and action=="inc" then return offerDraft(text,channel,blocked) end
     if not ok then return false,blocked end
     remember(action,index)
     return true, text, channel
@@ -702,11 +792,15 @@ function P:InitCalls()
     for event in pairs(system) do pcall(frame.RegisterEvent, frame, event) end
     for _,event in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_LEAVING_WORLD", "PVP_MATCH_ACTIVE",
         "PVP_MATCH_COMPLETE", "AREA_POIS_UPDATED", "UPDATE_UI_WIDGET", "UPDATE_ALL_UI_WIDGETS",
-        "PVP_MATCH_STATE_CHANGED", "LOADING_SCREEN_DISABLED" }) do
+        "PVP_MATCH_STATE_CHANGED", "LOADING_SCREEN_DISABLED", "ADDON_ACTION_BLOCKED", "ADDON_ACTION_FORBIDDEN" }) do
         pcall(frame.RegisterEvent, frame, event)
     end
-    frame:SetScript("OnEvent", function(_, event, value)
-        if system[event] then
+    frame:SetScript("OnEvent", function(_, event, value, name)
+        if event=="ADDON_ACTION_BLOCKED" or event=="ADDON_ACTION_FORBIDDEN" then
+            if sending and readable(value) and value=="iPeel" and readable(name) and type(name)=="string"
+                and (name:find("SendChatMessage",1,true) or name:find("RunMacroText",1,true)) then denied=true end
+            return
+        elseif system[event] then
             if P.mapCode ~= "WSG" then return end
             flagUpdate(value)
         elseif event=="AREA_POIS_UPDATED" or event=="UPDATE_ALL_UI_WIDGETS"

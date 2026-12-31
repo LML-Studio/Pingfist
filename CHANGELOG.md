@@ -13,6 +13,7 @@
 - Import personal playlists outside the game using [SpotiFight Studio for Windows](tools/SpotiFight/README.md). Keep the converter and your imported songs separate from the test kit.
 - Choose from [12 interface locales](docs/wiki/Controls.md#language-and-call-wording) and check which of the seven call languages your teammates will see. Save drafts and run `/reload` to apply. Some text can remain English.
 - Check a call again when the button is released. Cancel stale actions after a map drag, a permission change or an interrupted hold. Keep confirmed match credit through a loading screen and preserve unknown scores.
+- Route **INC** from Call and Map like `/bg`. An eligible leader or assistant in a single raid uses `/rw` instead. With both a home and an instance group, the instance wins. If WoW blocks direct chat, a [native draft](docs/wiki/First-Call.md#check-the-game-safely) can let you send with Enter. iPeel leaves existing text alone and never retries automatically.
 - Ask for new mutual interest after a Match profile expires. Keep your place in a conversation when new whispers arrive.
 - Frame a photo or selfie with the camera and bring [selected screenshots](docs/INSTALL.md#private-camera-roll) into Photos between sessions.
 

@@ -70,6 +70,8 @@ The bridge is full of riders. Your healer is trying to work out whether “bs in
 - **Map → Blacksmith → INC → 3** starts from the [pin on the bridge](docs/media/one/basin.png).
 - Both can send [the same line](docs/media/one/result.png). The default English call in Forever is **Blacksmith - 3 incoming!**
 
+**One INC, one channel.** Both routes follow [`/bg` or `/rw` for eligible raid leaders and assistants](docs/wiki/Controls.md#who-hears-a-call). If WoW opens a draft, check the channel and press Enter to send it.
+
 **The last required tap can send real chat.** To practice first, [open the browser phone](https://lml-studio.github.io/iPeel/phone/#home), choose **Phone → Battlefield → Arathi Basin**, turn off **Preview no signal** and try both routes. Check Messages for the two lines.
 
 **48 locations across four battlegrounds.** Protect a carrier in Warsong Gulch, call a base in Arathi Basin, time a capture on Darkspear Islands or explain which of the two Dun Baldar bunkers you meant in Alterac Valley. Pan, zoom or use **Places** when the pins get crowded. In town, [No signal](docs/media/one/call.png) is a feature.
