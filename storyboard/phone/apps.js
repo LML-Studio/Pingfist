@@ -240,30 +240,40 @@ function photos(i=0){
   page.querySelector('[data-shot][aria-pressed=true]').focus({preventScroll:true});
  });
 }
+const folderApps=['wartalk','music','taxi','doughdash'];
+function appBack(label){
+ el('back').innerHTML=symbol('back')+(label||'');
+ el('back').setAttribute('aria-label',label?'Back to '+label:'Back');
+}
 function openApp(key,spot=null,moveFocus=true){
  endDemo();
  if(mode!=='open')return;
  const page=el('page');
  kudos.hide();
  romance.hide();
- const previous=app;
+ const previous=app,callSpot=objective;
  app=key;objective=spot;
- // A bookmarked demo follows its app back to Media or Home. Keep other studio tabs intact.
- if(mediaRoutes[previous]===location.hash.toLowerCase()&&key!==previous){
-  history.replaceState(null,'',mediaRoutes[key]||'#home');
+ // A bookmarked demo follows its app back to Apps or Home. Keep other studio tabs intact.
+ if(linkedApp(location.hash)===previous&&key!==previous){
+  history.replaceState(null,'',appRoutes[key]||'#home');
  }
  el('glass').dataset.current=key;
  if(isLibrary())showDesktop(false);
  el('desktops').hidden=!!key;el('opened').hidden=!key;
  el('banner').hidden=true;
  el('title').textContent=appLabels[key]||'';
- const inMedia=key==='wartalk'||key==='music';
- el('back').innerHTML=symbol('back')+(inMedia?'Media':'');
- el('back').setAttribute('aria-label',inMedia?'Back to Media':'Back');
+ appBack(folderApps.includes(key)?'Apps':'');
  page.querySelector('.wtFeed,.sfMusic')?.dispose();
  page.replaceChildren();page.scrollTop=0;
  updateHome();
- if(key==='media'||key==='wartalk')page.append(warTalkView(key));
+ if(key==='media'){
+  page.innerHTML='<nav class="wtFolder" aria-label="Apps">'+folderApps.map(tile).join('')+'</nav>';
+ }
+ if(key==='wartalk')page.append(warTalkView());
+ if(key==='taxi'||key==='doughdash'){
+  const returnToCall=previous==='call'?()=>openApp('call',hasSignal()?null:callSpot):null;
+  page.append(dispatchView(key,team,returnToCall));
+ }
  if(key==='music')page.append(musicView());
  if(key==='match'||key==='contacts')page.append(socialView({app,region,realm,group,capacity:5,conversationId:spot}));
  if(key==='call'){
@@ -287,8 +297,8 @@ function openApp(key,spot=null,moveFocus=true){
  if(key==='photos')photos();
  if(key==='clock')page.append(timepieceView());
  if(moveFocus&&key){
-  const tile=key==='media'&&page.querySelector('[data-app="'+(previous==='music'?'music':'wartalk')+'"]');
-  const first=page.querySelector('[data-action],.dcOffline [data-cancel],.atlasViewport,.social [data-social=enable],.wtStage,[data-sf=home],#openTeam,#reply input');
+  const tile=key==='media'&&page.querySelector('[data-app="'+(folderApps.includes(previous)?previous:'wartalk')+'"]');
+  const first=page.querySelector('[data-action],.dcOffline .dcTaxi,.atlasViewport,.social [data-social=enable],.wtStage,[data-sf=home],.dispatch button,.standing button,#openTeam,#reply input');
   (tile||first||el('done')).focus({preventScroll:true});
  }
  if(!key&&moveFocus)el('gesture').focus({preventScroll:true});
@@ -296,7 +306,8 @@ function openApp(key,spot=null,moveFocus=true){
 function back(event){
  if(app==='music'&&event?.key==='Escape'&&el('page').querySelector('.sfMusic')?.back())return;
  if(app==='wartalk'&&el('page').querySelector('.wtComments:not([hidden])')){el('page').querySelector('[data-wt=close]').click();return}
- if(app==='wartalk'||app==='music'){openApp('media');return}
+ if(el('page').querySelector('.dispatch')?.goBack())return;
+ if(folderApps.includes(app)){openApp('media');return}
  if(partnerAlbum.close())return;
  if(el('cancelPartner')){el('cancelPartner').click();return}
  if(el('enlargeShot')?.classList.contains('expanded')){el('enlargeShot').click();return}

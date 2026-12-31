@@ -32,6 +32,9 @@ jobs:
       - run: lua5.1 tests/issue53_town.lua
       - run: lua5.1 tests/issue53_field.lua
       - run: lua5.1 tests/field_chat.lua
+      - run: lua5.1 tests/taxi.lua
+      - run: lua5.1 tests/equestfax.lua
+      - run: lua5.1 tests/dispatch_locales.lua
       - run: lua5.1 tests/issue53_consent.lua
       - run: lua5.1 tests/issue53_results.lua
       - run: lua5.1 tests/camera.lua
@@ -70,10 +73,12 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --ignore-scripts --no-audit
+      - run: node tools/music-controls.cjs --check
       - run: npm run build && npm run check && npm test
       - run: node storyboard/build.cjs --web && node tests/storyboard.cjs --web
       - run: node tests/phone-routes.cjs
       - run: node tests/dialweb.cjs
+      - run: node tests/dispatch.cjs
       - run: node tests/phone-social.cjs
       - run: node tests/direction.cjs
       - run: node tests/identities.cjs

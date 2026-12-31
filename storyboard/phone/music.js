@@ -13,10 +13,10 @@ function musicView(){
  const shapes={
   help:'<circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4 2.8c-.9.4-1 .9-1 1.7M12 17v.1"/>',
   play:'<path fill="currentColor" d="M6 4v16l14-8Z"/>',
-  pause:'<path d="M8 5v14m8-14v14" stroke-width="5" stroke-linecap="butt"/>',
-  stop:'<rect x="5" y="5" width="14" height="14" rx="1" fill="currentColor"/>',
-  previous:'<path fill="currentColor" d="M5 5v14m14 0V5L8 12Z"/>',
-  next:'<path fill="currentColor" d="M19 5v14M5 5v14l11-7Z"/>',
+  stop:'<rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/>',
+  previous:'<path fill="currentColor" stroke-width="3" d="M4 4v16m15 0V4L7 12Z"/>',
+  next:'<path fill="currentColor" stroke-width="3" d="M20 4v16M5 4v16l12-8Z"/>',
+  power:'<path stroke-width="2.75" d="M12 2v9m5.5-6a9 9 0 1 1-11 0"/>',
   add:'<circle cx="12" cy="12" r="9.5"/><path d="M12 8v8m-4-4h8"/>',
   queue:'<path d="M3 5h18M3 12h9M3 19h9m5-8v9l5-4.5Z"/>',
   dungeon:'<path d="M3 21V11a9 9 0 1 1 18 0v10ZM8 21V11a4 4 0 1 1 8 0v10M12 2v5m-9 4h5m8 0h5M6 5l3 3m9-3-3 3"/>',
@@ -66,7 +66,7 @@ function musicView(){
  function browse(){
   if(view==='category')return '<p>'+kinds[item].caption+'</p>'+trackRow(player.trackIndex(item))+
    (item==='Dungeon'?'<p>Dungeon shares Rested XP with Open World until you import dungeon tracks in Forever.</p>':'')+
-   '<button data-sf="mixes">'+symbol('tone')+'Automatic music<b></b>'+symbol('next',18)+'</button>';
+   '<button data-sf="mixes">'+symbol('tone')+'Mix settings<b></b>'+symbol('next',18)+'</button>';
   if(view==='artists')return artists.map((artist,i)=>{
    const n=albums.filter(t=>t.artist===artist).length;
    return collection('artist',i,artist,n+(n===1?' album':' albums'));
@@ -79,28 +79,30 @@ function musicView(){
   const title=view==='album'?'<h3>'+esc(album.album)+'</h3><p>'+esc(album.artist)+'</p>':mixGrid()+albumRow(album,item);
   return title+tracks.map((track,i)=>view==='home'||(track.artist===album.artist&&track.album===album.album)?trackRow(i):'').join('');
  }
+ const automatic='<button data-sf="auto" aria-label="Automatic music">Automatic music<span></span></button>';
  function settingsPage(){
   return '<label class="sfLevel">Demo volume <b></b><input type="range" min="0" max="100" step="5" data-sf="volume" aria-label="Demo volume"></label>'+
-   '<p>This slider only affects the demo. Forever asks before changing WoW’s shared Music volume.</p>'+
-   '<button data-sf="auto">Automatic music<span></span></button>'+
+   '<p>Only this demo changes. Forever asks before changing WoW’s shared Music volume.</p>'+
+   automatic+
    '<p class="sfAutoHint"></p>'+
    Object.entries(kinds).map(([key,mix])=>'<button data-sf="mix" data-kind="'+mix.id+'" data-mix="'+key+'">'+icon(mix.icon,22)+'<b>'+mix.label+'</b><small>'+mix.caption+'</small><span></span></button>').join('')+
-   '<h3>Try a fight</h3><p>Switch combat off to hear one Fanfare. The current zone mix resumes when it ends.</p>'+
+   '<h3>Try a fight</h3><p>End combat to hear one Fanfare, then the zone mix.</p>'+
    '<div class="sfScene"><button data-sf="dungeon">In a dungeon<span></span></button>'+
    '<button data-sf="combat">Simulate combat<span></span></button></div>';
  }
  function helpPage(){
-  return '<h3>Play a demo</h3><p>Tap a track to play it or tap + to add it to the queue. Open the mini player to seek. Music continues when you close the phone. Stop keeps it silent until you play again.</p>'+
-   '<h3>Follow the fight</h3><p>Turn on Automatic music in Settings. Try In a dungeon, then Simulate combat. Boss takes over. End the fight to hear one Fanfare before Dungeon or Open World returns. A new fight cuts the celebration short.</p>'+
+  return '<h3>Play a demo</h3><p>Turn on Automatic music in Library. Tap a track to play it or tap + to add it to the queue. Open the mini player to seek. Music continues when you close the phone.</p>'+
+   '<h3>Stop or switch off</h3><p>Stop keeps music silent. Play resumes the current mix. Tap Next or Play queue to hear queued tracks first. Power turns Automatic music off. Your mix choices stay in this tab.</p>'+
+   '<h3>Follow the fight</h3><p>In Settings, try In a dungeon, then Simulate combat. Boss takes over. End the fight to hear one Fanfare before Dungeon or Open World returns. A new fight cuts the celebration short.</p>'+
    '<h3>Audio in Forever</h3><p>SpotiFight replaces the game score by default. Turn on Mix with WoW in Audio to hear both. Confirming a volume change affects the shared Music channel.</p>'+
    '<h3>Import music in Forever</h3><p>Close WoW. In SpotiFight Studio, drop your WAV, MP3, Ogg or MIDI files into Battle (Boss), Dungeon, Chill (Open World) or Fanfare. Double-click Import in that folder, choose _forever_, confirm and relaunch WoW. The demo only plays the three bundled tracks.</p>';
  }
- const transport=control('previous','Previous')+control('play','Play')+control('next','Next')+control('stop','Stop');
+ const transport='<div class="sfTransport">'+control('previous','Previous')+control('play','Play')+control('next','Next')+control('power','Turn on SpotiFight')+'</div>';
  function fullPlayer(){
   return '<div class="sfFull">'+bars+'<small class="sfState"></small><h3 class="sfTitle"></h3>'+
    '<div class="sfArtist"><button data-sf-artist title="View artist"></button><span aria-hidden="true">·</span><button data-sf-album title="View album"></button></div>'+
    '<input type="range" step="0.1" min="0" data-sf="seek" aria-label="Seek">'+
-   '<div class="sfTimes"><time></time><time></time></div><div class="sfTransport">'+transport+'</div>'+
+   '<div class="sfTimes"><time></time><time></time></div>'+transport+
    '<button data-sf="queue">'+icon('queue')+'Queue <b class="sfCount"></b></button></div>';
  }
  function render(){
@@ -109,11 +111,10 @@ function musicView(){
   const header=view==='home'?symbol('music',35):control('back','Back');
   const tabs=isLibrary?'<nav aria-label="Library">'+library.map(key=>'<button data-sf="'+key+'" aria-pressed="'+(view===key)+'">'+labels[key]+(key==='queue'?'<b class="sfCount"></b>':'')+'</button>').join('')+'</nav>':'';
   const content=view==='queue'?'<div class="sfQueue"></div>':view==='player'?fullPlayer():view==='help'?helpPage():view==='settings'?settingsPage():browse();
-  const automatic=isLibrary&&view!=='queue'?'<button data-sf="mixes">'+symbol('tone')+'Automatic music<b></b>'+symbol('next',18)+'</button>':'';
-  const mini=view==='player'?'':'<footer><button data-sf="player" title="Open player">'+bars+'<span><b class="sfTitle"></b><small class="sfState"></small></span></button>'+transport+'<progress aria-label="Track progress"></progress></footer>';
+  const mini=view==='player'?'':'<footer><button data-sf="player" title="Open player">'+bars+'<b class="sfTitle"></b><small class="sfState"></small>'+symbol('next',18)+'</button><progress aria-label="Track progress"></progress>'+transport+'</footer>';
   root.innerHTML='<header>'+header+'<h2>'+(isLibrary?'Library':view==='category'?kinds[item].label:labels[view])+'</h2><small>Demo</small>'+
    (view==='help'?'':control('help','Help'))+(view==='settings'?'':control('settings','Settings'))+'</header>'+tabs+
-   automatic+'<div class="sfBody">'+content+'</div><div class="sfError" role="status"></div>'+mini;
+   (isLibrary?automatic:'')+'<div class="sfBody">'+content+'</div><div class="sfError" role="status"></div>'+mini;
   queueKey=controlsKey=null;
   sync(player.state());
  }
@@ -152,24 +153,35 @@ function musicView(){
   }
   if(view==='queue')syncQueue(s.queue);
   const t=tracks[s.index],active=s.loading||s.playing;
-  const status=s.loading?'Loading':s.playing?'Playing':s.paused?'Paused':s.suspended?'Stopped':'Ready';
+  const status=!s.auto?'Music off':s.loading?'Loading':s.playing?'Playing':s.paused?'Paused':s.suspended?'Stopped':s.waiting?'Waiting':'Ready';
   const signature=[s.index,s.kind,s.manual,status,s.volume,s.combat,s.dungeon,...Object.values(s.mixes),s.queue.length,s.error].join('|');
   if(signature===controlsKey)return;
   controlsKey=signature;
-  const action=active?'Pause':'Play';
+  const action=active||s.waiting?'Stop':'Play';
+  const needsTrack=s.auto&&!active&&!s.paused&&!Object.values(s.mixes).some(Boolean);
   root.dataset.playing=String(s.playing);
+  const power=s.auto?'Turn off SpotiFight':'Turn on SpotiFight';
+  get('power').title=power;
+  get('power').setAttribute('aria-label',power);
+  get('power').setAttribute('aria-pressed',String(s.auto));
+  get('previous').disabled=!s.auto||s.suspended||needsTrack;
+  get('next').disabled=!s.auto||s.suspended||(needsTrack&&!s.queue.length);
+  get('play').disabled=!s.auto||needsTrack;
   if(get('play').title!==action){
    get('play').title=action;
    get('play').setAttribute('aria-label',action);
    get('play').innerHTML=icon(action.toLowerCase());
   }
   find('.sfError').textContent=s.error;
-  find('.sfTitle').textContent=t.title;
-  find('.sfState').textContent=(s.volume===0?'Muted':status)+' · '+kinds[s.kind].label;
+  const idleTitle=!s.auto?'Music off':s.suspended?'Playback stopped':s.waiting?'Automatic music':'Choose a track';
+  find('.sfTitle').textContent=view==='player'||active||s.paused?t.title:idleTitle;
+  find('.sfState').textContent=!s.auto?'Tap power to start':needsTrack?(s.queue.length?'Use Play queue':'Select a song or mix'):s.waiting?'Waiting for a mix':s.suspended?'Press Play to resume':
+   (s.volume===0?'Muted':status)+' · '+kinds[s.kind].label;
   const count=find('.sfCount');
   if(count)count.textContent=s.queue.length||'';
   const mixes=get('mixes');
-  if(mixes)mixes.querySelector('b').textContent=(view==='category'?s.mixes[item]:s.auto)?'On':'Off';
+  if(mixes)mixes.querySelector('b').textContent=s.mixes[item]?'On':'Off';
+  if(get('auto'))pressed(get('auto'),s.auto);
   for(const button of root.querySelectorAll('[data-sf-category]')){
    button.classList.toggle('sfCurrent',active&&!s.manual&&button.dataset.sfCategory===s.kind);
   }
@@ -183,11 +195,10 @@ function musicView(){
   if(view==='settings'){
    find('.sfLevel b').textContent=s.volume+'%';
    get('volume').value=s.volume;
-   pressed(get('auto'),s.auto);
    pressed(get('combat'),s.combat);
    pressed(get('dungeon'),s.dungeon);
    for(const button of root.querySelectorAll('[data-sf=mix]'))pressed(button,s.mixes[button.dataset.mix]);
-   find('.sfAutoHint').textContent=s.suspended||s.paused?'Press Play to resume music and combat changes.':'Turning on a mix starts it when its phase is active.';
+   find('.sfAutoHint').textContent=!s.auto?'Turn on music to play a track or follow combat.':s.suspended||s.paused?'Press Play to resume music and combat changes.':'Turning on a mix starts it when its phase is active.';
   }
   for(const button of root.querySelectorAll('[data-sf-track]')){
    button.classList.toggle('sfCurrent',active&&Number(button.dataset.sfTrack)===s.index);
@@ -227,16 +238,16 @@ function musicView(){
   if(d.sfAdd!==undefined)return toast(player.enqueue(Number(d.sfAdd))?'Added to queue':'Queue full');
   if(d.sfRemove!==undefined)return player.remove(Number(d.sfRemove));
   if(key==='clear')return player.clearQueue();
-  if(key==='stop')return player.stop();
   if(!event.isTrusted)return;
+  const state=player.state();
+  if(key==='auto'||key==='power')return player.setAuto(!state.auto);
+  if(!state.auto&&(d.sfTrack!==undefined||d.sfQueued!==undefined||key==='play-queue'))return toast('Turn on music to play a track.');
   if(d.sfTrack!==undefined)return player.play(Number(d.sfTrack),view==='category'?item:undefined);
   if(d.sfQueued!==undefined)return player.playQueued(Number(d.sfQueued));
   if(key==='play-queue')return player.playQueued(0);
   if(key==='play')return player.toggle();
   if(key==='next')return player.next();
   if(key==='previous')return player.previous();
-  const state=player.state();
-  if(key==='auto')player.setAuto(!state.auto);
   if(key==='mix')player.setMix(d.mix,!state.mixes[d.mix]);
   if(key==='combat')player.setCombat(!state.combat);
   if(key==='dungeon')player.setDungeon(!state.dungeon);

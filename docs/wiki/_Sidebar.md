@@ -2,6 +2,8 @@
 
 **Forever candidate**
 - [Installation and migration](Installation.md)
+- [Taxi and DoughDash](Taxi-and-DoughDash.md)
+- [EQuestFax](EQuestFax.md)
 - [First call](First-Call.md)
 - [Controls, Match and Contacts](Controls.md)
 - [Messages and the Fan club](Messages.md)

@@ -144,7 +144,7 @@ end
 function S.Offers() return collect() end
 function S.Spot(v) return destinationPoint(v) end
 function S.SelectPlace(name)
-    S.Open("ride")
+    S.Open("stops")
     routeTo(name)
 end
 local function pin(v)
@@ -283,14 +283,14 @@ local function whisper(name,text)
 end
 local function searchFor(q)
     search=clean(q,60)
-    S.Go("ride")
+    S.Go("stops")
 end
 function S.Search(q)
     search=clean(q,60)
-    S.Open("ride")
+    S.Open("stops")
 end
 local function activeCard(ui,r)
-    ui:Stop(r.dest,nick(r.name).."  /  "..(r.state or "Active"),fare(r),go("track"),"Track")
+    ui:Stop(r.dest,nick(r.name).."  /  "..(r.state or "Active"),fare(r),go("track"),P.L("Track"))
 end
 local function browse(q,kind)
     query,category=q or "",kind
@@ -318,58 +318,69 @@ local function lastStop()
 end
 local function quickPlaces(ui)
     local recent=lastStop()
-    ui:Title("Quick stops")
+    ui:Title(P.L("Quick stops"))
     if recent then
-        ui:Stop(recent,"Last destination","Plan again",function() routeTo(recent) end)
+        ui:Stop(recent,P.L("Last destination"),P.L("Plan again"),function() routeTo(recent) end)
     end
-    ui:Pair("Cities & towns",function() browse("","town") end,"Dungeons",function() browse("","dungeon") end)
+    ui:Pair(P.L("Cities & towns"),function() browse("","town") end,P.L("Dungeons"),function() browse("","dungeon") end)
 end
 S.Page("ride",function(ui)
     local r=currentRide()
+    local active=r or N.Searching()
+    local line=r and P.L("Track  /  %s"):format(r.dest) or active and P.L("Follow your search") or P.L("Browse destinations and fares")
+    local jobs=S.Driver.Count()
+    local drive=jobs>0 and (jobs==1 and P.L("1 rider waiting") or P.L("%d riders waiting"):format(jobs)) or
+        S.Driver.Active() and S.ShiftLabel(S.Driver.Status()) or P.L("Set a fare for your location")
+    ui:TaxiChoices(line,go(active and "track" or "stops"),drive,go("drive"))
+end)
+S.Page("stops",function(ui)
+    local r=currentRide()
     local _,stops=stations(search)
     local limited=filtered() or search~=""
-    local clearLabel=search~="" and "Clear search" or "Clear filters"
+    local clearLabel=search~="" and P.L("Clear search") or P.L("Clear filters")
     if r then
-        ui:Title("Current ticket")
         activeCard(ui,r)
     elseif N.Searching() then
-        nav(ui,"Finding your next driver","Follow or stop the search","track","ticket","Track")
+        nav(ui,P.L("Finding your next driver"),P.L("Follow or stop the search"),"track","ticket",P.L("Track"))
     else
-        local zone=S.Location()
-        ui:Banner("Where to?",zone~="" and "From "..zone or "Choose a stop to compare fares","routes")
+        ui:Banner(P.L("Where to?"),P.L("From %s"):format(origin()),"map")
     end
-    ui:Input(S.prefs.private and "Destination" or "Destination or driver",search,searchFor,52)
-    ui:Pair("Find drivers",refreshList,"All stops",function() browse() end,"primary")
+    ui:Pair(P.L("Find drivers"),refreshList,P.L("Search & sort"),go("riderTools"),"primary")
+    if limited then
+        local detail=search~="" and search or "Price, favourites or availability"
+        ui:Row(clearLabel,detail,resetSearch,P.L("Clear"),"close")
+    end
     if #stops>0 then
-        ui:Pair(filtered() and "Edit filters" or "Sort & filter",go("filters"),
-            limited and clearLabel or "Saved",limited and resetSearch or go("saved"))
-        ui:Title(#stops..(#stops==1 and " stop" or " stops").."   /   "..sort)
+        ui:Title(#stops..(#stops==1 and " destination" or " destinations").."   /   "..sort)
         for _,stop in ipairs(stops) do drawStop(ui,stop,true) end
-        ui:Pair("Post a request",requestRide,"Flight planner",go("flights"))
     else
-        ui:Pair("Post a request",requestRide,"Flight planner",go("flights"))
         if limited then
-            ui:Title("No matching offers")
-            ui:Pair(clearLabel,resetSearch,"Edit filters",go("filters"))
+            ui:Title(P.L("No matching offers"))
             if search~="" then
                 local target=namedStop(search)
                 if S.Atlas[target] then
                     ui:Stop(target,"No matching offer  /  Map & alerts","Plan",function() routeTo(target) end)
-                else ui:Action("Search the atlas",function() browse(search) end) end
+                else ui:Action(P.L("Search the atlas"),function() browse(search) end) end
             end
         else
-            nav(ui,"No live offers yet",N.Status(),"network","bolt","Network")
-            quickPlaces(ui)
-            ui:Pair("Saved",go("saved"),"Sort & filter",go("filters"))
+            nav(ui,P.L("No rides listed yet"),N.Status(),"network","bolt",P.L("Network"))
         end
     end
-    if limited then nav(ui,"Saved","Drivers and destination alerts","saved","star") end
+    ui:Pair(P.L("All stops"),function() browse() end,P.L("Post a request"),requestRide)
+    if #stops==0 and not limited then quickPlaces(ui) end
     S.WeekLink(ui)
 end)
+S.Page("riderTools",function(ui)
+    ui:Title(P.L("Find a ride"))
+    ui:Input(S.prefs.private and P.L("Destination") or P.L("Destination or driver"),search,searchFor,52)
+    ui:Pair(P.L("Sort & filter"),go("filters"),P.L("Saved"),go("saved"))
+    ui:Pair(P.L("All stops"),function() browse() end,P.L("Flight planner"),go("flights"))
+    quickPlaces(ui)
+end)
 S.Page("filters",function(ui)
-    ui:Title("Fares")
-    ui:Toggle("Open now",openOnly,function(v) openOnly=v end)
-    ui:Toggle("Favourites only",starred,function(v) starred=v end)
+    ui:Title(P.L("Fares"))
+    ui:Toggle(P.L("Open now"),openOnly,function(v) openOnly=v end)
+    ui:Toggle(P.L("Favourites only"),starred,function(v) starred=v end)
     ui:Input("Maximum gold   /   blank for all",priceLimit and priceLimit/10000 or "",function(v)
         if v=="" then priceLimit=nil return end
         local n=S.Num((v:gsub(",",".")))
@@ -380,18 +391,22 @@ S.Page("filters",function(ui)
     for _,name in ipairs(orders) do
         ui:Toggle(name,name==sort,function() sort=name S.prefs.sort=name end)
     end
-    ui:Pair("Show stops",go("ride"),"Clear filters",clearFilters,"primary")
+    ui:Pair("Show stops",go("stops"),P.L("Clear filters"),clearFilters,"primary")
 end)
-S.Page("details",function(ui)
+local function reviewOffer(ui)
     if not chosen then return ui:Text("Choose a driver first.") end
     local d=collect()[key(chosen.name)]
     if not d or d.dest~=chosen.dest or d.price~=chosen.price or d.source~=chosen.source or d.bridge~=chosen.bridge or d.key~=chosen.key then
         ui:Text("That offer has changed or ended. Review the new price before requesting.")
-        ui:Pair("Check this stop",function() routeTo(chosen.dest) end,"Explore",go("ride"),"primary")
+        ui:Pair("Check this stop",function() routeTo(chosen.dest) end,"Rides",go("stops"),"primary")
         return
     end
-    local label=nick(d.name)
-    ui:Ticket(origin(),d.dest,"Summon quote  /  "..d.source,fare(d))
+    return d,nick(d.name)
+end
+S.Page("details",function(ui)
+    local d,label=reviewOffer(ui)
+    if not d then return end
+    ui:Ticket(origin(),d.dest,"Summon quote  /  "..S.SourceName(d.source),fare(d))
     ui:Row(label,status(d)..((d.queue or 0)>0 and "" or "  /  No queue reported"),nil,age(d.seen),"cab")
     if danger(d)>0 then
         ui:Text(d.danger==2 and "High PvP danger reported by this crew." or "This crew reports nearby PvP activity.")
@@ -401,15 +416,22 @@ S.Page("details",function(ui)
     if ticket~="" and not d.bridge then ui:Text("Available credit up to "..coin(credit)..". The driver confirms the final fare.") end
     if d.guildHouse then ui:Text("Guild discount available. Confirm the final price with the driver.") end
     local ok,why=canRequest(d)
-    if ok then ui:Action(d.price==0 and "Request free summon" or "Request summon for "..fare(d),function() bookRide(d) end,"primary")
+    if ok then ui:Action(d.price==0 and P.L("Request free summon") or P.L("Request summon for %s"):format(fare(d)),function() bookRide(d) end,"primary")
     else ui:Text(why) end
-    ui:Pair("Compare routes",function() routeTo(d.dest) end,
-        fav(d.name) and "Unsave driver" or "Save driver",function() flipFav(d.name) end)
+    ui:Pair(P.L("Compare routes"),function() routeTo(d.dest) end,P.L("Driver info"),go("driverInfo"))
     mapLine(ui,d)
-    if d.service and d.service~="" and not S.prefs.private then ui:Text("Service   /   "..d.service) end
-    if d.avgSummon then ui:Text("Crew average   /   "..d.avgSummon.." seconds per summon") end
     local fly=S.FlightInfo(d.dest)
     if fly then ui:Text("Flight comparison   /   "..fly) end
+    ui:Text("Confirm the summon in WoW. Pay only in the trade window.")
+end)
+S.Page("driverInfo",function(ui)
+    local d,label=reviewOffer(ui)
+    if not d then return end
+    ui:Row(label,d.dest.."  /  "..status(d),nil,fare(d),"cab")
+    ui:Pair("Review offer",go("details"),
+        fav(d.name) and "Unsave driver" or "Save driver",function() flipFav(d.name) end,"primary")
+    if d.service and d.service~="" and not S.prefs.private then ui:Text("Service   /   "..d.service) end
+    if d.avgSummon then ui:Text("Crew average   /   "..d.avgSummon.." seconds per summon") end
     ui:Action("Whisper about availability",function()
         whisper(d.name,"Are you still offering summons to "..d.dest.." for "..coin(d.price).."?")
     end)
@@ -424,7 +446,7 @@ S.Page("details",function(ui)
     ui:Action("Hide this driver",function()
         S.Confirm("Hide "..label.." from your offers?",function()
             retain(book.hidden,k,d.name)
-            S.Go("ride")
+            S.Go("stops")
         end)
     end,"danger")
 end)
@@ -650,7 +672,7 @@ local function lastTicket(ui,last)
             ui:Pair("Say thanks",function() thanks(last.name) end,"Rate trip",go("rate"))
         else ui:Action("Say thanks",function() thanks(last.name) end) end
     end
-    ui:Pair("Same destination",function() routeTo(last.dest) end,"Explore",go("ride"),"primary")
+    ui:Pair("Same destination",function() routeTo(last.dest) end,"Rides",go("stops"),"primary")
     S.Aftercare(ui,last)
 end
 S.Page("track",function(ui)
@@ -667,7 +689,7 @@ S.Page("track",function(ui)
         elseif last then lastTicket(ui,last)
         else
             ui:Text("No trip in progress.")
-            ui:Action("Find a ride",go("ride"),"primary")
+            ui:Action("Find a ride",go("stops"),"primary")
         end
         return
     end
@@ -732,7 +754,7 @@ S.On("RIDE",function(r)
         memo[r.id]=now()
         S.Record("Ride",r.name,r.dest,r.price,"Quoted fare")
     end
-    if S.Current()=="ride" or S.Current()=="track" then S.Refresh() end
+    if S.Current()=="ride" or S.Current()=="stops" or S.Current()=="track" then S.Refresh() end
 end)
 S.On("PLAYER_ENTERING_WORLD",function()
     if N.ride then S.Refresh() end
@@ -772,7 +794,7 @@ S.On("SECOND",function(t)
         for id,when in pairs(muted) do if t-when>600 then muted[id]=nil end end
     end
     local page=S.Current()
-    if S.Visible() and (page=="ride" or page=="track" or page=="place" or page=="details" or page=="places" or page=="saved") then S.Refresh() end
+    if S.Visible() and (page=="stops" or page=="track" or page=="place" or page=="details" or page=="places" or page=="saved") then S.Refresh() end
 end)
 local kindFilter="All"
 S.Page("history",function(ui)

@@ -14,17 +14,19 @@
 | --- | --- |
 | `/ipeel` | Dock or wake the phone |
 | `/ipeel phone` or `/ipeel compact` | Select the default phone or the earlier panel |
-| `/ipeel call` or `/ipeel map` | Open a live [tactical route](Battlegrounds.md) in phone mode |
+| `/ipeel call` or `/ipeel map` | Open a [tactical route](Battlegrounds.md) in a supported field. In town **Call** offers **Call a taxi**. |
 | `/ipeel messages` | Open the phone inbox. In compact mode this opens the template editor. |
 | `/ipeel match` or `/ipeel contacts` | Browse the corresponding phone app |
 | `/ipeel partner` | Choose a portrait and [reply to a fictional partner](Messages.md) |
 | `/ipeel apps` | Open the Apps folder in phone mode |
-| `/ipeel soulber` or `/ipeel soulber drive` | Find a destination or manage a shift |
-| `/ipeel doughdash` or `/ipeel doughdash kitchen` | Order provisions or open a mage kitchen |
+| `/ipeel taxi` or `/taxi` | Choose [Need a ride? or Offer a ride](Taxi-and-DoughDash.md). The older `/ipeel soulber` and `/soulber` aliases remain available where free. |
+| `/ipeel taxi drive` or `/ipeel taxi track` | Check your station or follow a booking. Use `/ipeel taxi network` to check the connection. |
+| `/ipeel doughdash` or `/ipeel doughdash kitchen` | [Order provisions or open a mage kitchen](Taxi-and-DoughDash.md#doughdash) |
 | `/ipeel media` or `/ipeel kektok` | Open Apps or go straight to [KekTok](Media.md). The old `/ipeel wartalk` command still works |
-| `/ipeel music` | Open [SpotiFight](SpotiFight.md). The alias `/ipeel spotifight` works too. Music stays off until you turn it on. |
+| `/ipeel music` | Open [SpotiFight](SpotiFight.md). The alias `/ipeel spotifight` works too. Use **Automatic music** in Library to turn it on or off. |
 | `/ipeel clock` | Open the [timer, stopwatch and alarms](Arcade-and-Layout.md#local-tools) |
 | `/ipeel camera` or `/ipeel photos` | Open [Camera or Photos](Media.md#camera). Opening Camera takes no shot. |
+| `/ipeel equestfax` or `/ipeel factions` | Open the [Faction Credit Report](EQuestFax.md) or reach Battlegrounds for PvP forecasts |
 | `/ipeel stats` | Open [PvP Stats](Queue.md) |
 | `/ipeel fieldcheck` | Arm, stop or read one optional local match check in phone mode |
 | `/ipeel coverage` | Inspect personal K.O. counters privately |
@@ -34,7 +36,7 @@
 | `/ipeel test AB` | Compact practice only. WSG, DS and AV select other fields. |
 | `/ipeel stats demo` | Compact report rehearsal only |
 
-For keyboard review, bind **Next phone control**, **Previous phone control**, **Activate selected control** and **Back or dock**. The highlight expires after eight seconds. **PvP Stats or next report tab** opens the summary from the dock or moves through all five tablet tabs. The map shortcut wakes directly to Map. Type `/ipeel factions` to review standings. Keyboard navigation stops during combat or text entry.
+For keyboard review, bind **Next phone control**, **Previous phone control**, **Activate selected control** and **Back or dock**. The highlight expires after eight seconds. **PvP Stats or next report tab** opens the summary from the dock or moves through all five tablet tabs. The map shortcut wakes directly to Map. Keyboard navigation stops during combat or text entry.
 
 ## Who hears a call?
 
@@ -47,7 +49,8 @@ For keyboard review, bind **Next phone control**, **Previous phone control**, **
 | Call → Help, Clear, Attack or Defend | Choose one site. Left requests battleground chat, right requests a raid warning. |
 | Map app, outside Call | Use the illustrated chart to explore or pick a location first. Its tactical menu uses the original group routing. |
 | Heal or Dispel | Local Say. Speech bubbles depend on recipient settings. |
-| Open an app, dismiss an alert, change a template or trigger a K.O. effect | Private interface |
+| Open Taxi or DoughDash | Can join add-on channels. Read [what you share](Taxi-and-DoughDash.md#what-you-share) before searching, ordering or listing a service. |
+| Read EQuestFax, dismiss an alert, change a template or trigger a K.O. effect | Private interface |
 
 **During combat, open Call from the phone dock.** The native keys are prepared on battleground entry. The layout lock does not gate a call. Joining during combat can delay setup until combat ends. In Warsong, report an enemy carrier position or open Protect for team orders. Back, Home and the side power key take the keys off screen. Reopening Call starts on locations again.
 

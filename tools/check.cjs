@@ -57,7 +57,7 @@ const bindings = read('iPeel/Bindings.xml');
 assert.match(bindings, /Pingfist_Toggle\(\)/);
 assert.match(bindings, /<Binding\s+name="CLICK iPeelRitualButton:LeftButton"\s+category="ADDONS"\s*\/>/);
 const nativeApps = read('iPeel/Apps/Native.lua');
-assert(nativeApps.includes('BINDING_NAME_CLICK iPeelRitualButton:LeftButton'), 'Soulber ritual binding label');
+assert(nativeApps.includes('BINDING_NAME_CLICK iPeelRitualButton:LeftButton'), 'Taxi ritual binding label');
 assert.match(nativeApps, /CreateFrame\("Button",\s*"iPeelRitualButton",\s*\w+,\s*"SecureActionButtonTemplate"\)/);
 for (const f of ['Edge.tga','Speech.tga','Heat.tga','Logo.tga','KO0.tga','KO1.tga','KO2.tga','BarlowCondensed-Bold.ttf','BarlowCondensed-OFL.txt',
                  ...['AB','AV','DS','WSG'].flatMap(code => ['','A','H'].map(team => code+team+'.tga'))]) {
@@ -105,6 +105,19 @@ for (const id of ['INDEX','NEXT','PREV','FOCUS','USE','BACK','REPORT']) {
   assert(bindings.includes('Pingfist_FieldKey("'+id+'")'), id);
 }
 const publicOgg = new Set(['Chill','Battle','Fanfare'].map(id => 'iPeel/Media/Music/'+id+'.ogg'));
+publicOgg.add('iPeel/Media/Silence.ogg');
+for (const [id,w,h] of [
+  ...['sfPrevious','sfPlay','sfStop','sfNext','sfPower'].map(id => ['Phone/'+id,64,64]),
+  ['Phone/reputation',128,128], ['EQuestFax/Mark',128,128], ['EQuestFax/Laurel',128,128],
+  ['EQuestFax/Wanted',128,128], ['EQuestFax/Note',512,256], ['EQuestFax/Files',512,1024],
+]) {
+  const file='iPeel/Media/'+id+'.tga';
+  assert(names.has(file),file);
+  const tga=fs.readFileSync(path.join(root,file));
+  assert(tga[2]===2 && tga[16]===32 && tga[17]===8 && tga.readUInt16LE(12)===w &&
+    tga.readUInt16LE(14)===h && tga.length===18+w*h*4,file);
+  assert(tga.subarray(18).some((v,i)=>i%4===3 && v>0),file+' blank texture');
+}
 for (const id of ['TapA','TapB','TapC','Focus','Call','Shield','Mend','Cleanse','Blocked','KO','Double','Surge','Buzz']) {
   for (const suffix of ['','Soft']) {
     const file = id==='KO' && !suffix ? 'tools/assets/Knockout.ogg' : 'iPeel/Media/'+id+suffix+'.ogg';
@@ -128,7 +141,7 @@ assert(!Array.from(names).some(name=>/^(?:iPeel|tools\/SpotiFight)\/.*\.(?:mp3|w
        'Keep personal music inputs outside the checkout');
 const tests = new Set(['run','hud','calls','signals','regressions','surfaces','field','wow','ledger','dashboard','rank','character','edge','locales','messages','field7','arcade7','speech8','heat8','rally9','hud10','alerts10','tactics7','readings7','recovery'].map(f => 'tests/alpha/'+f+'.lua'));
 for(const part of ['dial','phone','utilities','social','inbox','insights','tablet','factions','letters','unread','glance','camera','heart','heart-rewards','comedy','wartalk','wake'])tests.add('tests/'+part+'.lua');
-for(const part of ['music','music-engine','music-ui','localization','field_chat','issue53_field','issue53_results','issue53_consent','issue53_town'])tests.add('tests/'+part+'.lua');
+for(const part of ['music','music-engine','music-ui','localization','field_chat','taxi','equestfax','dispatch_locales','issue53_field','issue53_results','issue53_consent','issue53_town'])tests.add('tests/'+part+'.lua');
 const albums=Array.from(names).filter(name=>/^iPeel\/Media\/Album\/[a-z]+(?:-\d\d)?\.blp$/.test(name));
 assert.equal(albums.length,353);
 const matchArt=Array.from(names).filter(n=>/^iPeel\/Media\/Match\/(?:0\d|1\d|2[0-4])\.blp$/.test(n));

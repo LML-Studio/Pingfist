@@ -143,6 +143,11 @@ local function insideDungeon()
     return kind~="" and kind~="none"
 end
 local current,problem
+-- A temporary Stop belongs to this login, never to the saved On switch.
+-- A silent override is not a song and has no queue position or deadline.
+local hold,quiet,controlling=false,false,false
+local borrowed,writing={},false
+local retryRelease,holdProblem
 local blockedUntil=0
 local cursor={}
 local function accessible()
@@ -153,19 +158,28 @@ local function change(ok,err)
     if M.onChange then M.onChange() end
     return ok
 end
+-- Queue edits may clear a transient notification. They never settle an
+-- outstanding obligation to stop a stream or restore the Music controls.
+local function releaseProblem()
+    if not retryRelease then return end
+    if current or quiet or GetTime()<blockedUntil then return "Cannot stop track" end
+    if next(borrowed) then return "Volume unavailable" end
+end
 function M:State()
     local mode=not self:Prefs().enabled and "off" or stopped and "stopped"
         or current and current.manual and "manual" or "auto"
-    local err=problem
+    local pending=releaseProblem()
+    local err=pending or holdProblem or problem
     if current and current.interrupted then err="Cannot stop track"
     elseif GetTime()<blockedUntil then err=mode=="off" and "Cannot stop track" or err or "Playback unavailable"
-    elseif not current and err=="Cannot stop track" then err=nil end
-    return {track=current and current.track,mode=mode,combat=combat,error=err,dungeon=dungeon,
+    elseif not current and not quiet and err=="Cannot stop track" then err=nil end
+    return {track=current and current.track,mode=mode,combat=combat,error=err,dungeon=dungeon,enabled=mode~="off",
+        retryRelease=pending~=nil,silenced=quiet,
         kind=current and current.kind or context(),
         elapsed=current and math.max(0,math.min(GetTime()-current.start,current.track.duration)) or 0}
 end
 
-local volumeKey="Sound_MusicVolume"
+local volumeKey,channelKey="Sound_MusicVolume","Sound_EnableMusic"
 local function cvar(key)
     local value=read(C_CVar and C_CVar.GetCVar or GetCVar,key)
     if type(value)=="string" or type(value)=="number" then return tonumber(value) end
@@ -174,9 +188,49 @@ function M:Volume()
     local v=cvar(volumeKey)
     if number(v) and v>=0 and v<=1 then return math.floor(v*100+.5) end
 end
+-- Only confirmed edits can borrow a shared Music control. Keep the original
+-- precision in memory, never in SavedVariables. Relinquish an externally
+-- changed control independently, even if its update event has yet to arrive.
+local function matches(a,b)
+    return number(a) and number(b) and math.abs(a-b)<.000001
+end
+local function observe(key)
+    local value=cvar(key)
+    local entry=borrowed[key]
+    if entry and number(value) and not matches(value,entry.applied) then borrowed[key]=nil end
+    return value
+end
+local function write(key,value)
+    local set=C_CVar and C_CVar.SetCVar or SetCVar
+    if writing or type(set)~="function" then return false end
+    writing=true
+    local ok,result=pcall(set,key,tostring(value))
+    writing=false
+    return ok and readable(result) and result~=false and matches(cvar(key),value)
+end
+local function borrow(key,value)
+    local before=observe(key)
+    if not number(before) or before<0 or before>1 then return false end
+    if matches(before,value) then return true end
+    if not write(key,value) then return false end
+    controlling=true
+    local original=borrowed[key] and borrowed[key].original or before
+    if matches(original,value) then borrowed[key]=nil
+    else borrowed[key]={original=original,applied=value} end
+    return true
+end
+local function restore(key)
+    if not borrowed[key] then return true end
+    local value=observe(key)
+    local entry=borrowed[key]
+    if not entry then return true end
+    if not number(value) or not write(key,entry.original) then return false end
+    borrowed[key]=nil
+    return true
+end
 local muteStatus,muteChecked
 local function muted()
-    muteStatus=cvar(volumeKey)==0 or cvar("Sound_EnableMusic")==0
+    muteStatus=cvar(volumeKey)==0 or cvar(channelKey)==0
         or cvar("Sound_EnableAllSound")==0 or cvar("Sound_MasterVolume")==0
     muteChecked=GetTime()
     return muteStatus
@@ -199,26 +253,62 @@ end
 
 -- PlayMusic replaces zone music and loops until stopped. It has no private
 -- handle. Relinquish ownership if another addon takes over the music stream.
--- Our own calls run with current cleared, including synchronous callbacks.
-local watching=false
-local function externalMusic()
-    if not current or not current.native then return end
-    if current.timer then current.timer:Cancel() end
+-- Watch even in mixed mode: our handle can coexist with an independent
+-- stream, but temporary Stop must never replace that stream with silence.
+local watching,ownCall,foreign=false,false,false
+local silence,handoff
+local function musicCall(fn,...)
+    ownCall=true
+    local ok,result=pcall(fn,...)
+    ownCall=false
+    return ok,result
+end
+local function externalMusic(playing)
+    if ownCall then return end
+    local wasPlaying=foreign or quiet
+    foreign=playing
+    if hold and not current then
+        if not playing and not wasPlaying then return end
+        quiet,hold=false,true
+        holdProblem="Playback unavailable"
+        -- An owner may stop one song and start another in the same frame.
+        -- Wait for that handoff, then try once if the player still wants Stop.
+        local pending={}
+        handoff=pending
+        if not playing then
+            read(C_Timer and C_Timer.NewTimer,.2,function()
+                if handoff==pending and hold and stopped and not foreign and not quiet and not current
+                    and entered and accessible() and M:Prefs().enabled then change(silence()) end
+            end)
+        end
+        return change(false,holdProblem)
+    end
+    if not quiet and not (current and current.native) then return end
+    if current and current.timer then current.timer:Cancel() end
     current=nil
+    quiet,hold,holdProblem=false,false,nil
     stopped=true
     change(false,"Playback unavailable")
 end
 local function watchMusic()
     if watching or type(hooksecurefunc)~="function" then return end
     watching=true
-    pcall(hooksecurefunc,"PlayMusic",externalMusic)
-    pcall(hooksecurefunc,"StopMusic",externalMusic)
+    pcall(hooksecurefunc,"PlayMusic",function() externalMusic(true) end)
+    pcall(hooksecurefunc,"StopMusic",function() externalMusic(false) end)
 end
 
 -- Invalidate callbacks before StopSound, which may emit a synchronous event.
 -- After an ambiguous play result, wait out the clip without guessing a handle.
 local function release()
     if GetTime()<blockedUntil then return false,"Cannot stop track" end
+    if quiet then
+        quiet=false
+        local ok,result=musicCall(StopMusic)
+        if not ok or not readable(result) or result==false then
+            quiet=true
+            return false,"Cannot stop track"
+        end
+    end
     local item=current
     if not item then return true end
     current=nil
@@ -226,7 +316,7 @@ local function release()
     if not item.native then playing=read(C_Sound and C_Sound.IsPlaying,item.handle) end
     if item.native or playing==true or (playing~=false and GetTime()<item.deadline) then
         local ok,result
-        if item.native then ok,result=pcall(StopMusic)
+        if item.native then ok,result=musicCall(StopMusic)
         else ok,result=pcall(StopSound,item.handle) end
         if not ok or not readable(result) or result==false then
             item.interrupted=true
@@ -236,6 +326,42 @@ local function release()
     end
     if item.timer then item.timer:Cancel() end
     return true
+end
+-- StopMusic alone hands the stream back to zone music. A silent local
+-- PlayMusic loop keeps both scores quiet without touching effects, volume,
+-- the Music checkbox or a timer. Never compete with another music owner.
+local function claimSilence()
+    if quiet then return true end
+    if foreign then return true,"Playback unavailable" end
+    if otherPlayer() then hold="SMBHUD" return false,"SMBHUD is playing" end
+    local channel=cvar(channelKey)
+    if channel==0 then hold="channel" return true end
+    hold=true
+    if channel~=1 or type(PlayMusic)~="function" or type(StopMusic)~="function" then
+        return false,"Playback unavailable"
+    end
+    watchMusic()
+    local ok,result=musicCall(PlayMusic,P.media.."Silence.ogg")
+    if not ok or not readable(result) or result==false then return false,"Playback unavailable" end
+    quiet=true
+    return true
+end
+silence=function()
+    handoff=nil
+    local ok,err=claimSilence()
+    holdProblem=err
+    return ok,err
+end
+local function relinquish()
+    hold,controlling,holdProblem,handoff=false,false,nil,nil
+    local ok,err=release()
+    local channel=restore(channelKey)
+    local volume=restore(volumeKey)
+    retryRelease=not (ok and channel and volume)
+    muteChecked=nil
+    if not ok then return change(false,err) end
+    if not channel or not volume then return change(false,"Volume unavailable") end
+    return change(true)
 end
 local complete
 local function start(id,manual,kind)
@@ -254,11 +380,11 @@ local function start(id,manual,kind)
     local native=not prefs.mixWithWoW
     local success,played,handle
     if native then
-        if type(PlayMusic)~="function" or type(StopMusic)~="function" or cvar("Sound_EnableMusic")~=1 then
+        if foreign or type(PlayMusic)~="function" or type(StopMusic)~="function" or cvar(channelKey)~=1 then
             return false,"Playback unavailable"
         end
         watchMusic()
-        success,played=pcall(PlayMusic,paths[id])
+        success,played=musicCall(PlayMusic,paths[id])
     else
         -- Only an explicit choice allows the game soundtrack to keep playing.
         if type(PlaySoundFile)~="function" or type(StopSound)~="function" then return false,"Playback unavailable" end
@@ -270,7 +396,7 @@ local function start(id,manual,kind)
         blockedUntil=now+track.duration
         return false,"Playback unavailable"
     end
-    stopped=false
+    stopped,hold,controlling,handoff=false,false,true,nil
     local item={track=track,manual=manual,handle=handle,start=now,deadline=now+track.duration,
         native=native,kind=kind or canonical(track.kind)}
     current=item
@@ -320,11 +446,30 @@ local function automatic(delta,fanfare,ending)
     if ok or rejected then cursor[kind]=index end
     return ok,err
 end
+-- Play can fail after temporarily releasing the silent stream. Keep the
+-- queue untouched and try to re-establish Stop exactly once in that case.
+local function resume(action,...)
+    local held=hold
+    local ok,err=action(...)
+    if held then
+        if ok then
+            hold,holdProblem=false,nil
+        else
+            stopped,hold=true,held
+            if not current and not quiet and GetTime()>=blockedUntil then
+                local _,failure=silence()
+                err=failure or err
+            end
+            holdProblem=err
+        end
+    end
+    return change(ok,err)
+end
 function M:PlayQueue(i)
     if not readable(i) then return change(false,"Track unavailable") end
     if i==nil then i=1 end
     if not validIndex(i) then return change(false,"Track unavailable") end
-    return change(playQueued(i))
+    return resume(playQueued,i)
 end
 complete=function(item,finished)
     if item~=current then return end
@@ -346,17 +491,23 @@ complete=function(item,finished)
         change(automatic(1,false,item))
     end
 end
-function M:Play(id) return change(start(id,true)) end
+function M:Play(id) return resume(start,id,true) end
 function M:Stop()
     stopped=true
-    return change(release())
+    if not self:Prefs().enabled or not entered or not accessible() then return relinquish() end
+    hold,controlling,holdProblem=true,true,nil
+    if quiet then return change(true) end
+    local ok,err=release()
+    if not ok then return change(false,err) end
+    return change(silence())
 end
 function M:Auto()
     if not self:Prefs().enabled then return change(false) end
     stopped=false
-    return change(automatic(1))
+    return resume(automatic,1)
 end
 local function skip(delta)
+    if hold then return change(false,problem) end
     if delta>0 and #queue>0 then return M:PlayQueue() end
     if not M:Prefs().enabled then return change(false) end
     if current and current.manual then return M:Play((current.track.id+delta-1)%#tracks+1) end
@@ -385,9 +536,11 @@ function M:SetEnabled(value)
     local prefs=self:Prefs()
     if not value then
         prefs.enabled=false
-        return self:Stop()
+        stopped=true
+        return relinquish()
     end
     if prefs.enabled then return change(true,problem) end
+    if retryRelease and not relinquish() then return false end
     prefs.enabled=true
     return self:Auto()
 end
@@ -414,52 +567,42 @@ function M:SetMixWithWoW(value)
     return change(true)
 end
 
--- Only an explicit, confirmed action writes a shared setting. Read back
--- the result once. No automatic writes at login, zone changes or logout.
-local writing=false
 local function volumeChanged()
     if otherPlayer() then
         local _,err=release()
+        if hold and not quiet then hold,holdProblem="SMBHUD","SMBHUD is playing" end
         return change(false,err or "SMBHUD is playing")
     end
     if muted() then
-        local _,err=release()
-        return change(not err,err or "Music is muted")
+        local ok,err=true
+        if hold and M:ChannelOff() then hold="channel" end
+        if not quiet or hold=="channel" then ok,err=release() end
+        return change(ok,err or "Music is muted")
     end
+    if (hold=="channel" or hold=="SMBHUD") and not current then return change(silence()) end
+    if hold and not quiet then return change(false,problem) end
     return change(true)
 end
 function M:SetVolume(percent,confirmed)
     if otherPlayer() then return change(false,"SMBHUD is playing") end
-    local set=C_CVar and C_CVar.SetCVar or SetCVar
     if not readable(confirmed) or confirmed~=true or not entered or not accessible()
         or not self:Prefs().enabled or not number(percent)
-        or percent<0 or percent>100 or percent%1~=0 or not self:Volume() or type(set)~="function" then
+        or percent<0 or percent>100 or percent%1~=0 or not self:Volume() then
         return change(false,"Volume unavailable")
     end
-    writing=true
-    local ok,result=pcall(set,volumeKey,tostring(percent/100))
-    writing=false
-    if not ok or not readable(result) or result==false or self:Volume()~=percent then
-        return change(false,"Volume unavailable")
-    end
+    if not borrow(volumeKey,percent/100) then return change(false,"Volume unavailable") end
     return volumeChanged()
 end
 function M:ChannelOff()
-    return cvar("Sound_EnableMusic")==0
+    return cvar(channelKey)==0
 end
 function M:EnableChannel(confirmed)
-    local set=C_CVar and C_CVar.SetCVar or SetCVar
     if not readable(confirmed) or confirmed~=true or not entered or not accessible()
         or not self:Prefs().enabled or not self:ChannelOff() then return false end
     if otherPlayer() then return change(false,"SMBHUD is playing") end
-    if type(set)~="function" then return change(false,"Playback unavailable") end
-    writing=true
-    local ok,result=pcall(set,"Sound_EnableMusic","1")
-    writing=false
-    if not ok or not readable(result) or result==false or cvar("Sound_EnableMusic")~=1 then
-        return change(false,"Playback unavailable")
-    end
+    if not borrow(channelKey,1) then return change(false,"Playback unavailable") end
     if muted() then return change(false,"Music is muted") end
+    if hold and not current then return change(silence()) end
     if stopped or current then return change(true) end
     return self:Auto()
 end
@@ -478,6 +621,7 @@ local events=CreateFrame("Frame")
 events:RegisterEvent("PLAYER_LOGIN")
 events:SetScript("OnEvent",function(self,event,value)
     if event=="PLAYER_LOGIN" then
+        watchMusic()
         self:UnregisterEvent(event)
         for _,name in ipairs({"PLAYER_ENTERING_WORLD","PLAYER_LEAVING_WORLD","PLAYER_LOGOUT",
             "ZONE_CHANGED_NEW_AREA","PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED","CVAR_UPDATE","SOUNDKIT_FINISHED"}) do
@@ -488,22 +632,32 @@ events:SetScript("OnEvent",function(self,event,value)
         entered=true
         dungeon=insideDungeon()
         combat=read(InCombatLockdown)==true
-        if accessible() and M:Prefs().enabled and not stopped then change(automatic(1)) end
-    elseif event=="PLAYER_LEAVING_WORLD" or event=="PLAYER_LOGOUT" then
+        if accessible() and M:Prefs().enabled then
+            if hold and not current then change(silence())
+            elseif not stopped then change(automatic(1)) end
+        end
+    elseif event=="PLAYER_LOGOUT" then
         entered=false
-        if current then change(release()) end
+        relinquish()
+    elseif event=="PLAYER_LEAVING_WORLD" then
+        entered=false
+        if current or quiet then change(release()) end
     elseif event=="SOUNDKIT_FINISHED" then
         if current and not current.native and readable(value) and value==current.handle
             and read(C_Sound and C_Sound.IsPlaying,value)~=true then
             if current.timer then current.timer:Cancel() end
             complete(current,true)
         end
+    elseif event=="CVAR_UPDATE" then
+        if not writing and readable(value) and type(value)=="string" and soundKeys[value:lower()]
+            and M:Prefs().enabled then
+            if borrowed[channelKey] then observe(channelKey) end
+            if borrowed[volumeKey] then observe(volumeKey) end
+            if entered and accessible() then volumeChanged() end
+        end
     elseif not entered then return
     elseif event=="ZONE_CHANGED_NEW_AREA" then
         refreshZone()
-    elseif event=="CVAR_UPDATE" then
-        if not writing and readable(value) and type(value)=="string" and soundKeys[value:lower()]
-            and M:Prefs().enabled then volumeChanged() end
     else
         local active=event=="PLAYER_REGEN_DISABLED"
         if combat==active then return end
@@ -519,8 +673,12 @@ P.Phone:Tick(function()
         blockedUntil=0
         if not current and (problem=="Cannot stop track" or problem=="Playback unavailable") then change(true) end
     end
-    if current and not current.interrupted then
-        if not accessible() then M:Stop()
-        elseif otherPlayer() then volumeChanged() end
+    if controlling and not accessible() then
+        stopped=true
+        relinquish()
+    elseif hold=="SMBHUD" and entered and not foreign and not current and not otherPlayer() then
+        change(silence())
+    elseif (quiet and not retryRelease or current and not current.interrupted) and otherPlayer() then
+        volumeChanged()
     end
 end)

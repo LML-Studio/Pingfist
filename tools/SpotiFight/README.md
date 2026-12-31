@@ -17,7 +17,9 @@ Import your own tracks into the current iPeel Apps build for WoW Forever. Everyo
 
 4. Close WoW. Choose **Review all folders** or review a single playlist. The **Import** script inside each folder goes straight to its review.
 5. Select the **_forever_** folder containing iPeel. Check the destination and files, then click **Import**. Esc cancels the review.
-6. Wait for Studio to report success, then launch Forever. Open **iPeel > Apps > SpotiFight**, turn it on and play a track. Check WoW's Music volume if you hear nothing.
+6. Wait for Studio to report success, then launch Forever. Open **Apps → SpotiFight → Library**. Switch **Automatic music** on above the four mixes. Under **Tracks**, play an imported song. If you hear nothing, check WoW's Music channel and volume.
+
+**Stop** (square) keeps the switch on and silences SpotiFight and the zone music. **Play** (triangle) resumes the current mix. To hand music back to WoW, switch **Off** or use the power icon in the player. SpotiFight restores the Music settings it changed unless you changed them elsewhere.
 
 **Each selected, nonempty folder replaces that entire playlist.** Keep the tracks you still want in it. Empty folders leave their playlists alone. If a playlist links to a private library, importing that category replaces the links. The original files stay where they are. Imported tracks take priority in their automatic mix. The three original tracks stay in the library.
 

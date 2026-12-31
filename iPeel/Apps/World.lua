@@ -107,7 +107,7 @@ local function tip(b)
     if not t or not b.group then return end
     t:SetOwner(b,"ANCHOR_RIGHT")
     local shown=0
-    t:SetText("Soulber",.47,.95,.78)
+    t:SetText("Taxi",1,.8,.22)
     for _,g in ipairs(b.group) do
         t:AddLine(g.place..(g.approx and "  /  Area centre" or ""),.88,.81,1)
         for _,d in ipairs(g.list) do
@@ -497,7 +497,7 @@ local function dungeon(info)
     end
     if best then
         local r=best.list[1]
-        return "Soulber",{S.Nick(r.name).."  /  "..best.place.."  /  "..S.Gold(r.price)}
+        return "Taxi",{S.Nick(r.name).."  /  "..best.place.."  /  "..S.Gold(r.price)}
     end
 end
 local function attach()
@@ -505,8 +505,8 @@ local function attach()
     if a and openAPI~=a then
         openAPI=a
         read(a.RegisterMenuToggle,"Soulber",{
-            id="summons",label="Soulber summons",icon=S.Icon("soulber"),get=on,set=S.SetPins,
-            onRightClick=function() if not S.Busy() then S.Open("ride") end end,rightClickTip="Open Soulber"
+            id="summons",label="Taxi summons",icon=S.Icon("soulber"),get=on,set=S.SetPins,
+            onRightClick=function() if not S.Busy() then S.Open("ride") end end,rightClickTip="Open Taxi"
         })
         read(a.RegisterDungeonSection,"Soulber",function(info) return S.Guard(dungeon,info) end)
         read(a.RegisterCallback,world,"OpenMap_ViewChanged",update)

@@ -87,7 +87,7 @@ S.On("RIDE",function(r)
     end
 end)
 local function recap(t)
-    return "Soulber   /   "..t.rides.." rides, "..t.jobs.." summons, "..t.raids.." raid arrivals and "..t.flights.." flights."
+    return "Taxi   /   "..t.rides.." rides, "..t.jobs.." summons, "..t.raids.." raid arrivals and "..t.flights.." flights."
 end
 local function share(t)
     if not S.Read(IsInGroup) then S.Note("Join a party or raid first.") return end
@@ -184,25 +184,25 @@ S.On("SECOND",function(now)
     weekly=nil
     if S.prefs.weekly~=false and S.UnreadWeek() and db.notified~=db.week then
         db.notified=db.week
-        S.Note("Your weekly recap is ready. Open Log or use /soulber week.")
+        S.Note("Your weekly recap is ready. Open More > Trip log or use /ipeel taxi week.")
     end
 end)
 function S.OpenWeek() index=3 S.Open("passport") end
 S.Page("guide",function(ui)
-    ui:Hero("Quick setup","Soulber   /   "..S.version)
+    ui:Hero("Quick setup","Taxi   /   "..S.version)
     S.Palette(ui)
     ui:Toggle("Reduce iPeel motion",P.db.reduce==true,function(v) P.db.reduce=v end)
     ui:Toggle("Sound for trip updates",S.prefs.sound==true,function(v) S.prefs.sound=v end)
     ui:Toggle("Hide names in ride listings",S.prefs.private==true,function(v) S.prefs.private=v end)
     ui:Title("Get there")
-    ui:Text("Find a destination in Explore. Check the quoted fare and queue, then request a summon. A whisper and a group invite are separate from the ritual.")
-    ui:Pair("Find a ride",function() S.Go("ride") end,"Watch a place",function() S.Go("places") end)
+    ui:Text("Choose Need a ride? and tap a destination to check the fare and queue. Request the summon, then confirm. A group invite is separate from the ritual.")
+    ui:Pair("Find a ride",function() S.Go("stops") end,"Watch a place",function() S.Go("places") end)
     ui:Title("Start a service")
-    ui:Text("Check your Soul Shards and recruit two helpers under Crew. Choose a fare before listing. Keep the game trade window open until you verify the payment.")
-    ui:Pair("Crew",function() S.Go("crew") end,"Dispatch",function() S.Go("drive") end)
+    ui:Text("Check your Soul Shards and recruit two helpers under Crew. Set the fare, tap Go live and confirm the location. Check payments in the game trade window.")
+    ui:Pair("Crew",function() S.Go("crew") end,"Offer a ride",function() S.Go("drive") end)
     ui:Title("Streaming")
     ui:Toggle("Show stream capture marker",S.prefs.marker==true,function(v) S.prefs.marker=v stream() end)
     ui:Text("Displays two colour blocks in the upper left during play. External capture software is separate. Check the broadcast preview before relying on a scene switch.")
     ui:Title("Support")
-    ui:Text("Network status and local error counts appear under More. Share only details you choose. Soulber never uploads a diagnostic report.")
+    ui:Text("Network status and local error counts appear under More. Share only details you choose. Taxi never uploads a diagnostic report.")
 end)

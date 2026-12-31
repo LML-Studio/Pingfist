@@ -201,7 +201,6 @@ option{color:white;background:#18253b}
 .icon{width:59px;height:59px;border-radius:15px;display:grid;place-items:center;overflow:hidden;box-shadow:inset 0 1px 1px #ffffff66,0 3px 7px #050d2426;transition:transform .2s}
 .application:active i{transform:scale(.91)}
 .icon-stats{background:linear-gradient(#5fb2ff,#1e57ed)}
-.icon-reputation{background:linear-gradient(#ffc94d,#f16a1d)}
 .icon-match{background:linear-gradient(148deg,#ff7bcc,#f30673 61%,#bd0161)}
 .icon-contacts{background:linear-gradient(#f5e3cf,#b69b82);color:#866957}
 .icon-photos{background:white}

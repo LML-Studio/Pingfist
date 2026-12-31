@@ -68,6 +68,9 @@ local reads=0
 C_Reputation={GetFactionDataByID=function(id) reads=reads+1 return roster[id] end}
 P.horde,P.teamKnown=false,true
 F:Open("reputation")
+assert(F.app=="reputation" and F.bar.title:GetText()=="EQuestFax")
+tap("Battlegrounds")
+assert(F.app=="equestPvP")
 advance(.5)
 assert(shows("Silverwing") and shows("63%") and shows("Exalted"))
 record("factions-new")
@@ -80,7 +83,7 @@ tap("History")
 assert(shows("No games"))
 record("faction-empty")
 F:Back()
-assert(F.app=="reputation")
+assert(F.app=="equestPvP")
 -- Twenty observed games at most, keep zero and missing values distinct.
 for i=1,21 do
     ledger:Add({code="AB",result=i%3==0 and 2 or 1,rep=i==1 and 7500 or i%3==0 and 50 or 225,
@@ -212,11 +215,11 @@ fire("UPDATE_FACTION")
 advance(1)
 stale:run("OnMouseUp","LeftButton")
 stale:run("OnClick","LeftButton")
-assert(F.app=="reputation")
+assert(F.app=="equestPvP")
 local previous=P.lobby.page
 P.invited=true
 tap("Open full PvP report")
-assert(not P.lobby:IsShown() and F.app=="reputation" and P.lobby.page==previous)
+assert(not P.lobby:IsShown() and F.app=="equestPvP" and P.lobby.page==previous)
 P.invited=nil
 hit(60,340)
 F:Back()
@@ -228,6 +231,7 @@ assert(not P.lobby:IsShown() and F.app=="reputation")
 P.lobby.mini:Show()
 P.lobby.goal=70
 F:Open("reputation")
+tap("Battlegrounds")
 hit(60,210)
 F:Back()
 tap("Open full PvP report")

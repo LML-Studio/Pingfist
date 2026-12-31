@@ -4,7 +4,9 @@
 
 ## Follow one click
 
-The live **Call** app owns a set of protected buttons for the current battleground. The phone prepares them outside combat. Opening Call shows sites or enemy carrier positions. The **Map** tab inside Call uses the same commands on fixed pins. An optional **#** key selects a site and reveals counts without sending a line. A final left release requests battleground chat and a right release requests a raid warning. The game checks permissions and delivery. These native buttons bypass the add-on relay, charge budget and message history.
+In town, **Call → Call a taxi** opens the ride chooser. The town shortcut has no battleground action. A transition into a field needs a new input.
+
+In a supported match, **Call** owns a set of protected buttons for the current battleground. The phone prepares them outside combat. Opening Call shows sites or enemy carrier positions. The **Map** tab inside Call uses the same commands on fixed pins. An optional **#** key selects a site and reveals counts without sending a line. A final left release requests battleground chat and a right release requests a raid warning. The game checks permissions and delivery. These native buttons bypass the add-on relay, charge budget and message history.
 
 The separate **Map** app keeps its explorable atlas. The diagram below covers its tactical menu and the compact panel.
 
@@ -52,14 +54,14 @@ The practice branch belongs to compact mode. Match uses a separate peer protocol
 | [Courtship](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Courtship.lua) | Private first steps, voice preferences and timed invitations to explore apps |
 | [Heart](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Heart.lua) | Partner prompts, personality and reply choices |
 | [Home](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Home.lua) | App grid, recent notifications, heat, totals and personal pickup timers |
-| [WarTalk](https://github.com/LML-Studio/iPeel/blob/main/iPeel/WarTalk.lua) | Apps folder for KekTok, SpotiFight, Soulber and DoughDash, plus KekTok playback and layer ordering for the four films and sixteen sprite scenes |
+| [WarTalk](https://github.com/LML-Studio/iPeel/blob/main/iPeel/WarTalk.lua) | Apps folder for KekTok, SpotiFight, Taxi and DoughDash, plus KekTok playback and layer ordering for the four films and sixteen sprite scenes |
 | [LocalMusic](https://github.com/LML-Studio/iPeel/blob/main/iPeel/LocalMusic.lua) | Empty public index. The optional desktop converter writes a private library on the player's installation |
-| [Music](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Music.lua) | Track validation, session queue, owned handles, combat transitions and confirmed shared Music volume changes |
+| [Music](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Music.lua) | Track validation, session queue, soundtrack control, silence after Stop, combat transitions and confirmed shared Music changes |
 | [MusicUI](https://github.com/LML-Studio/iPeel/blob/main/iPeel/MusicUI.lua) | SpotiFight library, browsing history, Now playing, artist and album links, queue controls, mini player, settings and help |
-| [Factions](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Factions.lua) | Standing, reputation progress and measured estimates by battleground |
+| [Factions](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Factions.lua) | EQuestFax standings, private score, faction details and measured PvP estimates |
 | [Insights](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Insights.lua) | Four linked views covering results, rank scenarios, trends and maps |
 | [Inbox](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Inbox.lua) | Team conversations, fan threads, partner composer, albums and full-screen viewer |
-| [Dial](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Dial.lua) | Action and place selection, cancellation and eligibility before calling the shared dispatcher |
+| [Dial](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Dial.lua) | Town shortcut, protected field keys, counts and map pins, eligibility and cancellation |
 | [Atlas](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Atlas.lua) | Map pins, Places, Explore, zoom and pan |
 | [Social](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Social.lua) | Voluntary profile announcements, session-scoped likes, matching and remembered names |
 | [Contacts](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Contacts.lua) | Source-specific rosters, private whispers, invitation checks and local seat holds |
@@ -71,7 +73,7 @@ The practice branch belongs to compact mode. Match uses a separate peer protocol
 | [FieldCheck](https://github.com/LML-Studio/iPeel/blob/main/iPeel/FieldCheck.lua) | One optional character-local match receipt, capped at 180 samples |
 | [Apps/Core](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/Core.lua) | Shared pages, events, saved data and startup checks for a running standalone Soulber |
 | [Apps/Network](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/Network.lua) | Travel offers, bookings, channel selection, relays and send status |
-| [Apps/Driver](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/Driver.lua) | Soulber dispatch, shift controls, queue, crew assignments and receipts |
+| [Apps/Driver](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/Driver.lua) | Taxi dispatch, shift controls, queue, crew assignments and receipts |
 | [Apps/Bell](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/Bell.lua) | Optional Wuber crew messages and roster checks |
 | [Apps/ExtrasRoutes](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/ExtrasRoutes.lua) | Flight nodes, transfers, fares and connections |
 | [Apps/Extras](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/Extras.lua) | Shared service controls, observed flight data and route comparison |
@@ -84,7 +86,7 @@ The practice branch belongs to compact mode. Match uses a separate peer protocol
 | [Apps/Provider](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/Provider.lua) | Driver registration, queue events and status through the Soulber provider API |
 | [Apps/TravelTools](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/TravelTools.lua) | Flight timer, fare comparisons and optional supply markers in Baganator |
 | [Apps/Passport](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/Passport.lua) | Trip and meal totals, weekly recap and preference guide |
-| [Apps/Native](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/Native.lua) | Soulber and DoughDash screens, navigation, confirmation dialogs and protected spell buttons |
+| [Apps/Native](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/Native.lua) | Taxi and DoughDash screens, navigation, confirmation dialogs and protected spell buttons |
 | [Main](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Main.lua) | Initialization and synchronization between surfaces |
 
 **Persistent scope** · `PingfistWelcomeDB` stores account-wide guide state. `PingfistDB` stores character preferences, anchors, aggregate results and the last 64 detailed results for each supported map. Session checkpoints retain up to 256 rows for a confirmed UI reload. A new login starts a fresh session. Forever counters are read separately and never imported into the ledger. [Data coverage](Queue.md). The nested phone preferences include display and clock settings and up to 20 partner results plus four separate guide cards. Each explicitly remembered mutual match stores only character name, realm ID and region. Saved team history includes iPeel call text and submitted team lines without sender labels. The Messages list is capped at 20 conversations with 20 entries each. Real direct conversations stay in memory. BattleTags, peer bios and pending invitations are excluded. Optional field diagnostics store up to 180 samples on one character. Imported photo textures are local to the installation. Temporary queues, cooldowns and recent-victim deduplication stay in memory. Inputs from restricted APIs can be absent. Use the [pressure interpretation guide](Nearby-Pressure.md).
@@ -93,11 +95,17 @@ The practice branch belongs to compact mode. Match uses a separate peer protocol
 
 ## Native travel and food apps
 
-The Apps folder keeps the existing `media` route. Soulber and DoughDash use the phone's navigation and controls. Both share `P.Mobility`. At startup, a running standalone Soulber disables the embedded services to avoid two clients handling the same requests.
+The Apps folder keeps the existing `media` route. Only the exposed wallpaper dismisses it on a background click. Taxi keeps the internal `soulber` route, `SOULBER` protocol prefix and compatibility with `SoulberAPI`. Taxi and DoughDash share `P.Mobility`. At startup, a running standalone Soulber disables the embedded services to avoid two clients handling the same requests.
+
+Opening either service can join add-on channels. Searches can contact known drivers. The driver reviews the detected location and fare before publishing. Confirmation rechecks those terms. A local send result cannot prove receipt by another client. The trade window remains authoritative for names, amounts and items. [Sharing and recovery](Taxi-and-DoughDash.md#what-you-share).
 
 `PingfistDB.mobility` holds the character's preferences, rider and driver records, food settings, passport totals and up to 300 activity entries. `PingfistWelcomeDB.mobility` shares flight observations, the passenger collection and a list of the player's character names used by DoughDash.
 
 The optional [ritual binding](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Bindings.xml) targets `iPeelRitualButton`. The button checks the visible ticket, phone position, scale and spell conditions on the player's click. DoughDash uses a separate button for conjuring. The combat visibility rule hides both controls in combat.
+
+## Faction coverage
+
+[EQuestFax](EQuestFax.md) reads the available reputation list, watched and guild entries and known battleground faction IDs. It preserves native fold state, suppresses hidden records and merges repeated readings. A conflicting or unsupported standing can remain unrated. The score weights rated standings equally from 0 for Hated through 7 for Exalted. Progress within a rank adds no weight. Filters and the score are local to this session. The separate [Battlegrounds estimates](Queue.md) use measured gains in the character ledger.
 
 ## Social protocol
 
@@ -107,11 +115,11 @@ The optional [ritual binding](https://github.com/LML-Studio/iPeel/blob/main/iPee
 
 **Language** · `PingfistDB.language` stores the character's selection. After `/reload`, `P.uiLocale` controls authored labels and `P.locale` selects one of seven existing tactical template sets. [Check the mapping](Controls.md#language-and-call-wording). Player input, saved templates, names, music metadata and protocol keys keep their original values.
 
-**Playback** · [SpotiFight](SpotiFight.md) stores its enable switch and mix choices in `PingfistDB.music`. Its event frame listens for combat transitions and world changes separately from the phone view. The queue, current handle, stop state and pending volume change are temporary. The volume control can write WoW's shared Music setting on explicit confirmation. Track playback uses only the add-on's own sound handles. The separate [desktop tool](https://github.com/LML-Studio/iPeel/blob/main/tools/SpotiFight/README.md) and the player's imported library stay outside the distribution.
+**Playback** · [SpotiFight](SpotiFight.md) stores its enable switch and mix choices in `PingfistDB.music`. Its event frame listens for combat transitions and world changes separately from the phone view. The queue, stop state and pending volume change are temporary. By default the player requests the soundtrack through `PlayMusic`. Mixing with WoW uses `PlaySoundFile` and a sound handle. Stop holds the soundtrack with `Media/Silence.ogg` when available, even in mix mode. Play releases that hold. Off releases playback and restores temporary shared Music settings if their values still match the ones applied. An external change takes precedence. A release failure retains the pending operation for Retry, even with automatic music disabled. The separate [desktop tool](https://github.com/LML-Studio/iPeel/blob/main/tools/SpotiFight/README.md) and the player's imported library stay outside the distribution.
 
 ## Browser architecture
 
-The browser music player uses bundled tracks, simulated combat and a local volume setting. It cannot read the player's music index or change the WoW Music channel.
+`dispatch.js` simulates a booking, an offer and a kitchen menu without a channel or trade. `standing.js` uses a sample roster for EQuestFax. The browser music player uses bundled tracks, simulated combat and a local volume setting. It cannot read the player's music index or change the WoW Music channel.
 
 The phone build compiles the local guide and personality banks from Courtship. Interactive phone modules include `pocket.js` for conversations, `standing.js` for reputation, `tablet.js` for the full report and `social.js` for profiles. Sample players, clock shortcuts and sample results belong only to the storyboard.
 

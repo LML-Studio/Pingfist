@@ -1,16 +1,26 @@
 # iPeel changelog
 
-## 1.0.0-apps.1 · Native Apps preview
+## Apps update · Taxi, EQuestFax and a quieter ride
+
+**Forever test build.** Check the [manifest](iPeel/iPeel.toc) and commit before updating. [Installation and backup](docs/INSTALL.md) · [Field checks](docs/PLAYTEST.md) · [Release criteria](docs/wiki/Release-and-Credits.md)
+
+- In town, open **Call → Call a taxi**. [Taxi](docs/wiki/Taxi-and-DoughDash.md) replaces the Soulber tile. Compare destinations and fares as a rider. As a driver, review your detected location and price before you confirm **Go live**. Look under **More** for travel tools, the trip log and Network.
+- Use `/ipeel taxi` or `/taxi` where available. Earlier Soulber aliases and the existing protocol still work. Leave standalone Soulber disabled so both embedded services can start.
+- Open [Apps](docs/media/dispatch/apps.png) over your wallpaper. Look for the yellow cab and the red DoughDash D. Tap the wallpaper to close the folder.
+- Open **[EQuestFax](docs/wiki/EQuestFax.md)** for your Faction Credit Report. Review detected standings, distinctions, collections and PvP forecasts. Try `/ipeel equestfax` or the existing `/ipeel factions`.
+- [SpotiFight](docs/wiki/SpotiFight.md) fills the phone. **Stop** silences the player and zone music while **Automatic music** stays on. **Play** resumes the current mix. The power icon on the right can also turn the player on. A warning tells you when WoW music may still play. Hover to identify **Retry** after a failed shutdown. **Off** gives the soundtrack back to WoW and restores temporary settings that SpotiFight still controls.
+- Try the [browser demos](docs/wiki/Storyboard.md) with fictional data. Check live calls, prices, trades, reputation readings and actual sound in Forever separately.
+
+## 1.0.0-apps.1 · First native Apps preview
 
 - Gave [SpotiFight](docs/wiki/SpotiFight.md) four automatic mixes, a green wave icon and a new library. Boss takes over in combat. One fanfare leads into Dungeon or Open World. Zone music gives way during playback unless you choose Mix with WoW.
 - Added a fourth folder to [Studio](tools/SpotiFight/README.md). A private Dungeon playlist can replace the Open World fallback in instances.
 - Grouped incoming estimates on Call and Map. Six keys cover 1 to 15, starting with 1 and 2-3. Alterac Valley adds three groups up to 40.
-
 - Moved native battleground macros into **Call**. Open the app and left-click Farm for `/bg Incoming Farm`, or right-click to request a raid warning. The map tab and optional **#** counts use the same native controls. Back, Home and docking close the call surface. [Controls](docs/wiki/Controls.md#who-hears-a-call).
 - Renamed the phone folder to Apps, preserving the Media shortcut and existing player routes.
 - Added native Soulber destinations, tickets, dispatch, route comparisons and trip history. Added a separate DoughDash kitchen, menu, rank selector, cart, delivery status, receipt and review flow.
 - Kept personal imports outside the distribution. Existing saved variable names and phone controls are unchanged. A standalone Soulber conflict is reported in the phone.
-- [Offline travel views](design/apps/journey.png) · [Offline delivery views](design/apps/delivery.png) · [Field checklist](docs/PLAYTEST.md#native-apps-preview).
+- [Earlier offline travel views](design/apps/journey.png) · [Earlier offline delivery views](design/apps/delivery.png) · [Field checklist](docs/PLAYTEST.md#native-apps-preview).
 
 ## 1.0.0-rc.1 · Love in a low-signal area
 

@@ -629,6 +629,24 @@ local function counts(r)
         key.shine:SetTexture(F.path.."DialFace.tga")
     end
 end
+local function canHail()
+    if P.demo or F.entered==false or not F.apps or not F.apps.soulber or not P.Mobility or not P.Mobility.ready then return false end
+    if read(C_Commentator and C_Commentator.IsSpectating) then return false end
+    local inside,kind=F:Read(IsInInstance)
+    return inside==false or inside==true and (kind=="party" or kind=="raid" or kind=="scenario")
+end
+local function taxiLobby(r)
+    F:Title("Call")
+    local art="Interface\\AddOns\\iPeel\\Apps\\Art\\"
+    F:Image(8,52,360,90,art.."routes.tga")
+    F:Image(133,99,110,110,art.."soulber.tga")
+    F:Text(16,225,344,48,"Taxi",32,F.fg,"CENTER",true)
+    F:Text(16,275,344,48,"Find a summon or offer one.",19,F.dim,"CENTER")
+    F:RouteButton(r,26,351,324,65,"Call a taxi",function()
+        if canHail() then F:Open("soulber") else F:RoutesChanged(true) end
+    end,"ffcc36","151b25",23)
+    F:Text(18,494,340,62,"Team calls appear in battlegrounds.",16,F.dim,"CENTER")
+end
 function F:DialView()
     if route and changed(route) then self:ResetRoutes() end
     if not route then
@@ -646,6 +664,16 @@ function F:DialView()
     r.page={}
     r.budget=nil
     local map=r.app=="map" and not r.source
+    if r.app=="call" and not r.map and canHail() then return taxiLobby(r) end
+    -- Entry during lockdown can delay the first protected deck. The next
+    -- PLAYER_REGEN_ENABLED attaches it to the open Call screen automatically.
+    if r.app=="call" and r.map and not self.fieldDeck and UIParent.SetAttribute
+        and SecureHandlerSetFrameRef and self.BuildFieldDeck and InCombatLockdown() then
+        self:Title(P.mapNames[r.map])
+        self:Icon("Radio",137,122,102)
+        self:Text(15,258,346,70,"Calls will refresh after combat.",19,self.fg,"CENTER")
+        return
+    end
     if not r.map or r.phase==0 or r.phase>=4 then
         self:Title(map and "Map" or "Team calls")
         if map then self:MapGlyph(151,118,74,13,F.accent)

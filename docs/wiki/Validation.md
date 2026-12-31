@@ -2,7 +2,12 @@
 
 ## Apps preview
 
-Check four tiles in Apps and verify both new apps stay in one phone. Disable standalone Soulber first. With a partner, compare an expired listing with a fresh one, cancel before sending, then complete one ride and one mixed food and water order. Verify the rank, fee, destination and actual trade before rating. Test both travel modes, a loading screen with an open confirmation, a combat interruption and a changed payee. Use [the controls](Controls.md) and [the app guide](Media.md#apps).
+Start with [the offline exercises](https://github.com/LML-Studio/iPeel/blob/main/docs/PLAYTEST.md#offline-checks). Label every in-game result with the Forever build, full source revision, scenario and observation. Keep names, private media, saves and logs out of reports.
+
+1. **On your own**, compare Home wallpapers and open [Apps](Media.md#apps). Check the four icons, tap outside the folder, open **Call** in town and look for **Call a taxi**. Stop before opening either service for a private test.
+2. **With consenting players**, disable standalone Soulber and review [service privacy](Taxi-and-DoughDash.md#what-you-share). Compare the two entrances to Taxi. Change the price or location during confirmation. Test missing helpers, a cancelled listing, an expired quote and a published offer as seen by a second player. Verify the invitation, summon and trade separately. Include a combat interruption, a loading screen and a changed payee.
+3. **With a mage**, compare a local kitchen and one offering travel. Check food and water ranks, one fee for the whole order, stock, position sharing and the actual trade before rating. Test collisions with old commands and clients separately.
+4. **On each faction**, compare [EQuestFax](EQuestFax.md) with WoW. Inspect a partial list, medals, debt collectors, the score and a change of standing. Check **Battlegrounds**, the tablet and return to the phone. Mark anything you cannot observe as blocked.
 
 [Run the native phone checklist](https://github.com/LML-Studio/iPeel/blob/main/docs/PLAYTEST.md) · Separate solo checks, native queue observations, consenting team tests and unresolved implementation work.
 
@@ -14,7 +19,7 @@ Check four tiles in Apps and verify both new apps stay in one phone. Disable sta
 
 Start with the [candidate checks](https://github.com/LML-Studio/iPeel/blob/main/docs/PLAYTEST.md#candidate-checks). Compare old and custom scales, muted and motionless startup, idle calls, all 20 shorts, partner replies and Fan club photos after a death. Test 10 with zero deaths, 11 with zero, 11 with a death and 11 with missing deaths separately. Check a cancelled photo, a saved file and an imported thumbnail as three distinct events.
 
-Check **Apps → SpotiFight** with playback off, then with a queue and the phone docked. With Mix with WoW off, check zone music gives way to one mix at a time. Compare Open World and Dungeon, enter combat for Boss, then check a single Fanfare and a return to the right mix. Verify Stop and a fresh login with music disabled. Cancel a proposed shared volume change. Apply only with permission and restore the original. Follow [private music recovery](SpotiFight.md#bring-your-own-tracks) separately. In KekTok, watch the right-side controls without hovering. Check actual movement in clip 8.
+Check **Apps → SpotiFight** with playback off, then with a queue and the phone docked. With Mix with WoW off, check zone music gives way to one mix at a time. Compare Open World and Dungeon, enter combat for Boss, then check a single Fanfare and a return to the right mix. With **Automatic music** On, press the square. Check for silence from both the band and the zone across combat until Play. Check the switch stays On. Test both the top switch and the right-hand power icon. Switch Off to release the soundtrack. Compare the [silence warning and recovery icons](SpotiFight.md#if-music-keeps-playing) if an error occurs. Check WoW settings and a fresh login. Cancel a proposed shared volume change. Apply only with permission and restore the original. Follow [private music recovery](SpotiFight.md#bring-your-own-tracks) separately. In KekTok, watch the right-side controls without hovering. Check actual movement in clip 8.
 
 Check [interface and call languages](Controls.md#language-and-call-wording) after a manual reload. Record both codes, font fallback and any clipping. User-entered names, chat and music tags must retain their original text.
 

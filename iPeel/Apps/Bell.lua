@@ -64,7 +64,7 @@ local function display()
             self:Hide()
         end)
     end
-    banner.text:SetText("Soulber • "..countText().."\n"..clean(alerts[1],48))
+    banner.text:SetText("Taxi • "..countText().."\n"..clean(alerts[1],48))
     banner:Show()
 end
 function B.Status()
@@ -308,7 +308,7 @@ local function invitation(ui,v)
     end
     ui:Text(v.name..(v.raid and " • Raid invitation" or " • Crew invitation"))
     ui:Pair("Join as helper",function()
-        S.Confirm("Tell "..v.name.." you will help click portals? You stay in control of Soulber.",function() answer(true) end)
+        S.Confirm("Tell "..v.name.." you will help click portals? You stay in control of Taxi.",function() answer(true) end)
     end,"Decline",function() answer(false) end)
 end
 S.Page("bellDesk",function(ui)

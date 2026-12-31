@@ -7,10 +7,14 @@
 | Phone missing or compact panel shown | Try `/ipeel phone`. Check **Esc → Options → AddOns → iPeel** for recovery and launcher visibility. |
 | Placement or scale makes controls unreachable | Try **Settings → More settings → Reset size and position** for just the phone and dock. If unreachable, `/ipeel reset` or **Recover panel positions** also resets panel layout, opacity and lock. |
 | Command already owned | Try `/ipeelui`, native Options or **Toggle iPeel** in Key Bindings. |
-| Call says **No signal** | Check that you are inside a supported field with a known, active phase. Outside it, the crossed bars are normal. Use the [private exercise](First-Call.md) to rehearse. |
+| In town, Call offers a taxi | This is expected. Use **Call a taxi** to open [Taxi](Taxi-and-DoughDash.md). Use a supported live field for battlefield keys or the [private exercise](First-Call.md) to rehearse. |
 | Missing in-phone keys | Open **Call** on the phone in a supported battleground. If you entered in combat, the game can delay button setup until combat ends. The layout lock does not control sending. |
 | No line in team chat | Left-click one useful location in **Call**. Right-click asks for a raid warning and needs the appropriate role. Check the battleground chat tab with a teammate. No automatic retry. |
-| Soulber or DoughDash unavailable | Disable the standalone Soulber preview and restart Forever. Open **Apps** on the phone. Check [installation](Installation.md) if the folder still says Media. |
+| Taxi or DoughDash unavailable | Disable the standalone Soulber preview and restart Forever. Check **Apps** for the yellow cab and red D. If another add-on owns `/taxi`, try `/ipeel taxi` or `/ipeelui taxi`. [Installation](Installation.md) |
+| No destinations or kitchens | Check **More → Network**, clear filters and try **Find drivers**. For food, check **Listen for food orders and listings**, then **Find mages**. A quiet board is possible. |
+| Go live unavailable | Check the reason below the button, the detected location, warlock, Soul Shards and nearby crew. Finish an active search or ride. Leave combat and instances. [Driver guide](Taxi-and-DoughDash.md#offer-a-ride) |
+| Ticket or receipt looks wrong | Check the partner, items, wallet and earlier trades directly in WoW before trying again. A receipt can be incomplete. |
+| Faction missing from EQuestFax | Check the native reputation list and expand relevant groups yourself. Reopen [the report](EQuestFax.md). Unreadable standings stay out of the score. |
 | Teammate missed an alert | Verify ordinary chat and the optional relay separately. Check Team alerts and the instance roster. Some clients restrict logged messages. |
 | Carrier report asks again | Recheck possession. A drop or return blocks the report. [Field notes](Battlegrounds.md) |
 | No nearby meter | Only the [compact fallback](Nearby-Pressure.md) samples it. |
@@ -21,8 +25,10 @@
 | Shortcut missing or blocked | Check that its owner is loaded. Use the original control when the phone cannot offer a supported action. |
 | Phone shakes or seems smaller | Set **Reduce motion** and adjust **Phone audio** separately. [Unlock and resize](Arcade-and-Layout.md#phone-layout) the phone and dock independently. |
 | KekTok looks frozen | If the footer says **Still frame** or **Paused**, tap the scene above the caption. Use the wheel over the scene if the side arrows disappear. If new images are blank, restart Forever once. Record the clip number and whether the bar moves. [Browse clips](Media.md#kektok). |
-| Music continues after docking | Use `/ipeel music`, then **Stop** for this session or **Turn off** to disable it. [Shared volume](SpotiFight.md#shared-volume) stays at its last applied value. |
-| SpotiFight is quiet | Check **Turn on**, active mixes and WoW sound settings. [Test a bundled track](SpotiFight.md#if-the-room-goes-quiet). |
+| Music continues after docking | Use `/ipeel music`. **Stop** keeps both soundtracks quiet this session. Switch **Automatic music** to **Off** to return control to WoW. [Shared volume and recovery](SpotiFight.md#shared-volume) |
+| Stop leaves the zone audible | Check for **WoW music may still play**. Review other players and the WoW Music setting. [What the warning means](SpotiFight.md#if-music-keeps-playing) |
+| Off leaves an error in the player | Hover over the icon on the right. **Retry** asks SpotiFight to finish stopping or restoring Music settings. Verify the result in WoW. [Recovery](SpotiFight.md#if-music-keeps-playing) |
+| SpotiFight is quiet | Check **Automatic music**, then **Play** (triangle). Check the current mix, WoW Music channel and any other player. [Test a bundled track](SpotiFight.md#if-the-room-goes-quiet). |
 | Imported songs missing | Restart Forever after the [closed-client import](SpotiFight.md#bring-your-own-tracks). Look under Tracks. Keep your personal files private. |
 | Labels or calls in an unexpected language | Run `/reload` after saving drafts. Compare [Current language and Chat templates](Controls.md#language-and-call-wording). Missing labels or unsupported fonts can fall back to English. |
 | Partner won't reply | Open the current **Sweetheart** thread with partner texts enabled and finish the portrait choice. Fan club threads are read-only. [Message guide](Messages.md). |

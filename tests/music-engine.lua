@@ -2,6 +2,7 @@
 assert(_VERSION=="Lua 5.1")
 local secret,hidden={},{}
 local media="Interface\\AddOns\\iPeel\\Media\\"
+local silence=media.."Silence.ogg"
 local function boot(options)
     local o=options or {}
     local env=setmetatable({},{__index=_G})
@@ -37,14 +38,16 @@ local function boot(options)
         table.insert(s.stops,handle)
         if s.echo then env.fire("SOUNDKIT_FINISHED",handle) end
     end
-    if o.native then
+    -- Even the explicit mix-with-WoW path uses PlayMusic for temporary Stop.
+    do
         s.nativeStarts,s.nativeStops={},0
         function env.PlayMusic(path)
-            if s.refuse then return false end
+            s.attempts=(s.attempts or 0)+1
+            if s.refuse or (s.rejectSong and path~=silence) then return false end
             if s.stream then s.overlap=true end
             s.stream=path
             table.insert(s.nativeStarts,path)
-            return true
+            if not o.nilResult then return true end
         end
         function env.StopMusic()
             if s.denyStop then return false end
@@ -63,9 +66,11 @@ local function boot(options)
         s.zone=o.zone or "none"
         env.IsInInstance=function() return s.zone~="none",s.zone end
     end
-    s.vars={Sound_MusicVolume="0.37",Sound_EnableMusic="1",Sound_MasterVolume="1",Sound_EnableAllSound="1"}
+    s.vars={Sound_MusicVolume="0.37",Sound_EnableMusic="1",Sound_MasterVolume="1",Sound_EnableAllSound="1",
+        Sound_EnableSFX="1",Sound_SFXVolume="0.27"}
     function env.GetCVar(key) return s.vars[key] end
     function env.SetCVar(key,value)
+        assert(key=="Sound_MusicVolume" or key=="Sound_EnableMusic","unexpected shared audio write")
         s.writes[#s.writes+1]={key,value}
         s.vars[key]=value
         env.fire("CVAR_UPDATE",key)
@@ -86,6 +91,269 @@ local function boot(options)
     end
     return s,s.m,env.fire,env.advance
 end
+
+-- A silent native loop, including a void PlayMusic result, carries Stop.
+-- No timer, mix switch, combat, pending queue or repeated signal can wake it.
+for _,native in ipairs({true,false}) do
+    local s,m,fire,advance=boot({native=native,nilResult=true,prefs={enabled=true}})
+    assert(m:State().enabled and m:Enqueue(3) and m:Stop() and m:Stop())
+    assert(s.stream==silence and m:Prefs().enabled and m:State().enabled)
+    assert(not m:UpNext() and not m:Previous() and not m:Next() and #m:Queue()==1)
+    assert(m:SetEnabled(true) and m:SetMixWithWoW(native) and m:SetMixWithWoW(not native))
+    local starts,timers=#s.nativeStarts,#s.timers
+    for i=1,30 do
+        fire("PLAYER_REGEN_DISABLED")
+        s.zone=i%2==0 and "party" or "none"
+        fire("ZONE_CHANGED_NEW_AREA")
+        fire("PLAYER_REGEN_ENABLED")
+        fire("PLAYER_ENTERING_WORLD")
+        fire("CVAR_UPDATE","Sound_MusicVolume")
+        s.p.Phone.tick()
+        advance(6)
+    end
+    s:check(nil,"stopped")
+    assert(s.stream==silence and #s.nativeStarts==starts and #s.timers==timers and #s.writes==0)
+    fire("PLAYER_LEAVING_WORLD")
+    assert(not s.stream)
+    fire("PLAYER_ENTERING_WORLD")
+    assert(s.stream==silence and #s.nativeStarts==starts+1)
+    fire("PLAYER_REGEN_DISABLED")
+    assert(m:Auto() and #m:Queue()==1)
+    s:check(2,"auto")
+    assert(m:Stop() and s.stream==silence and m:PlayQueue() and #m:Queue()==0)
+    s:check(3,"manual")
+    assert(m:Stop() and m:SetEnabled(false) and not s.stream)
+    assert(not m:State().enabled and not s.overlap and not s.strayStop and #s.writes==0)
+end
+
+-- Only the Music controls explicitly borrowed by this login are restored.
+-- A loading screen is not a logout. The user's On switch survives logout.
+for _,reason in ipairs({"off","logout","compact","hud","inactive"}) do
+    local s,m,fire=boot({native=true,noLogin=true,prefs={enabled=true}})
+    s.vars.Sound_EnableMusic="0"
+    s.vars.Sound_MusicVolume="0.376529"
+    fire("PLAYER_LOGIN")
+    fire("PLAYER_ENTERING_WORLD")
+    assert(not s.stream and #s.writes==0 and m:EnableChannel(true))
+    assert(m:SetVolume(23,true) and m:SetVolume(78,true) and m:SetVolume(78,true))
+    assert(#s.writes==3 and s.stream and m:Stop() and s.stream==silence)
+    fire("PLAYER_LEAVING_WORLD")
+    assert(not s.stream and #s.writes==3 and s.vars.Sound_EnableMusic=="1")
+    fire("PLAYER_ENTERING_WORLD")
+    fire("CVAR_UPDATE","SOUND_ENABLEMUSIC")
+    fire("CVAR_UPDATE","SOUND_MUSICVOLUME")
+    assert(s.stream==silence and m:Volume()==78)
+    if reason=="off" then assert(m:SetEnabled(false))
+    elseif reason=="logout" then fire("PLAYER_LOGOUT")
+    elseif reason=="compact" then s.p.db.phone.compact=true
+    elseif reason=="inactive" then s.p.Phone.active=false
+    else s.p.db.hudEnabled=false end
+    for i=1,15 do s.p.Phone.tick() end
+    assert(not s.stream and #s.writes==5 and s.vars.Sound_EnableMusic=="0")
+    assert(s.vars.Sound_MusicVolume=="0.376529" and s.vars.Sound_SFXVolume=="0.27")
+    assert(s.vars.Sound_MasterVolume=="1" and s.vars.Sound_EnableSFX=="1")
+    assert(m:Prefs().enabled==(reason~="off") and m:ChannelOff() and m:IsMuted())
+    fire("PLAYER_LOGOUT")
+    assert(#s.writes==5 and #s.nativeStarts==s.nativeStops and not s.overlap and not s.strayStop)
+end
+
+-- Relinquish each setting independently. The latest external value wins,
+-- even if a later edit returns to our value or no CVar event arrives.
+do
+    local s,m,fire=boot({native=true,prefs={enabled=true}})
+    s.vars.Sound_EnableMusic="0"
+    fire("CVAR_UPDATE","Sound_EnableMusic")
+    assert(m:EnableChannel(true) and m:SetVolume(60,true))
+    s.vars.Sound_EnableMusic="0"
+    fire("CVAR_UPDATE","SOUND_ENABLEMUSIC")
+    s.vars.Sound_EnableMusic="1"
+    fire("CVAR_UPDATE","Sound_EnableMusic")
+    s.vars.Sound_MusicVolume="0.52"
+    assert(m:SetEnabled(false) and #s.writes==2)
+    assert(s.vars.Sound_EnableMusic=="1" and s.vars.Sound_MusicVolume=="0.52")
+    assert(m:SetEnabled(true) and m:SetVolume(61,true))
+    s.vars.Sound_MusicVolume="0.46"
+    fire("CVAR_UPDATE","Sound_MusicVolume")
+    assert(m:SetVolume(70,true) and m:SetEnabled(false) and m:Volume()==46)
+    assert(#s.writes==5)
+end
+
+-- A failed override is reported. Do not mask a failure by muting the game
+-- or keep retrying when unrelated sound settings change.
+do
+    local s,m,fire=boot({native=true,prefs={enabled=true}})
+    s.refuse=true
+    assert(not m:Stop())
+    s:check(nil,"stopped","Playback unavailable")
+    for i=1,6 do
+        fire("CVAR_UPDATE","Sound_MasterVolume")
+        fire("PLAYER_REGEN_DISABLED")
+        fire("PLAYER_REGEN_ENABLED")
+        s.p.Phone.tick()
+    end
+    assert(s.attempts==2 and #s.writes==0 and not s.stream)
+    s.refuse=false
+    assert(m:Stop() and s.stream==silence)
+    s.denyStop=true
+    assert(not m:Auto() and s.stream==silence)
+    s:check(nil,"stopped","Cannot stop track")
+    s.denyStop=false
+    assert(m:Auto() and m:Stop() and s.stream==silence)
+    s.env.PlayMusic("external")
+    s:check(nil,"stopped","Playback unavailable")
+    local stops=s.nativeStops
+    assert(m:Stop() and m:SetEnabled(false))
+    fire("PLAYER_LOGOUT")
+    assert(s.stream=="external" and s.nativeStops==stops and #s.writes==0)
+end
+
+-- A mixed handle never owns an unrelated native music stream. This holds
+-- even when the other addon starts before our first Play or during combat.
+for _,first in ipairs({true,false}) do
+    local s,m,fire,advance=boot()
+    if first then s.env.PlayMusic("foreign") end
+    assert(m:SetEnabled(true) and m:Prefs().mixWithWoW)
+    if not first then s.env.PlayMusic("foreign") end
+    s:check(1,"auto")
+    fire("PLAYER_REGEN_DISABLED")
+    assert(m:Stop() and #s.stops==2 and s.stream=="foreign")
+    fire("PLAYER_REGEN_ENABLED")
+    advance(60)
+    assert(m:SetEnabled(false))
+    assert(s.stream=="foreign" and #s.nativeStarts==1 and s.nativeStops==0 and not s.overlap)
+    assert(m:SetMixWithWoW(false) and not m:SetEnabled(true))
+    assert(s.stream=="foreign" and s.nativeStops==0)
+    s.env.StopMusic()
+    assert(m:Auto() and m:Stop() and s.stream==silence and m:SetEnabled(false))
+    assert(not s.stream and not s.strayStop)
+end
+
+-- Temporary Stop remains armed if another owner takes the native stream.
+-- Exercise both operation orders and both successful and refused handoffs.
+for _,native in ipairs({false,true}) do
+    for _,denied in ipairs({false,true}) do
+        local s,m,fire,advance=boot({native=native,prefs={enabled=true}})
+        if native then
+            assert(m:Stop() and s.stream==silence)
+            s.env.PlayMusic("external")
+        else
+            s.env.PlayMusic("external")
+            assert(m:Stop())
+        end
+        assert(m:Enqueue(1) and m:Clear())
+        s:check(nil,"stopped","Playback unavailable")
+        assert(not m:State().silenced and s.stream=="external")
+        local count=s.attempts
+        advance(80)
+        assert(s.stream=="external" and s.attempts==count)
+        s.env.StopMusic()
+        assert(m:Clear())
+        s:check(nil,"stopped","Playback unavailable")
+        s.refuse=denied
+        fire("PLAYER_REGEN_DISABLED")
+        advance(80)
+        fire("PLAYER_REGEN_ENABLED")
+        advance(80)
+        assert(s.attempts==count+1 and #s.writes==0 and m:Volume()==37)
+        assert(m:State().silenced==not denied)
+        if denied then
+            assert(not s.stream and m:Enqueue(1) and m:Clear())
+            s:check(nil,"stopped","Playback unavailable")
+            s.refuse=false
+            assert(m:Stop() and s.stream==silence)
+        end
+        s:check(nil,"stopped")
+        assert(s.stream==silence and m:SetEnabled(false) and not s.stream)
+    end
+end
+
+-- A seamless third-party track change, Play or power off wins over a
+-- pending handoff. No late callback may seize or restart playback.
+for _,action in ipairs({"replace","play","off","logout","compact"}) do
+    local s,m,fire,advance=boot({native=true,prefs={enabled=true}})
+    assert(m:Stop())
+    s.env.PlayMusic("first")
+    s.env.StopMusic()
+    if action=="replace" then s.env.PlayMusic("next")
+    elseif action=="play" then assert(m:Auto())
+    elseif action=="off" then assert(m:SetEnabled(false))
+    elseif action=="compact" then s.p.db.phone.compact=true
+    else fire("PLAYER_LOGOUT") end
+    local count,stream=s.attempts,s.stream
+    advance(.4)
+    assert(s.attempts==count and s.stream==stream and #s.writes==0)
+    if action=="replace" then
+        s.env.StopMusic()
+        advance(.21)
+        assert(s.stream==silence and m:State().silenced)
+    end
+end
+
+-- SMBHUD's own player uses different channels and emits no StopMusic hook.
+do
+    local s,m=boot({native=true,prefs={enabled=true}})
+    assert(m:Stop())
+    local busy=true
+    s.env.SMBHUD={modules={Music={Instance={IsPlaying=function() return busy end}}}}
+    s.p.Phone.tick()
+    assert(m:Clear() and not s.stream)
+    s:check(nil,"stopped","SMBHUD is playing")
+    busy=false
+    s.p.Phone.tick()
+    s:check(nil,"stopped")
+    assert(s.stream==silence and m:State().silenced and #s.writes==0)
+end
+print("PASS SpotiFight external handoff, 160 s combat cycle, refusal and stale callback guards")
+
+-- A rejected queue item remains queued. Restore the temporary silent
+-- override once. If that also fails, edits cannot hide the failure.
+for _,native in ipairs({true,false}) do
+    for _,rejectSilence in ipairs({true,false}) do
+        local s,m,fire,advance=boot({native=native,prefs={enabled=true}})
+        local play=s.env.PlaySoundFile
+        assert(m:Stop() and s.stream==silence and m:Enqueue(1))
+        s.refuse,s.rejectSong=rejectSilence,true
+        s.env.PlaySoundFile=function() return false end
+        assert(not m:PlayQueue() and #m:Queue()==1)
+        assert((s.stream==silence)==not rejectSilence)
+        local attempts=s.attempts
+        assert(m:Clear() and m:Enqueue(2) and m:Remove(1))
+        fire("PLAYER_REGEN_DISABLED")
+        fire("PLAYER_REGEN_ENABLED")
+        fire("CVAR_UPDATE","Sound_MasterVolume")
+        advance(90)
+        s:check(nil,"stopped",rejectSilence and "Playback unavailable" or "Track unavailable")
+        assert(s.attempts==attempts and #s.writes==0 and not s.overlap)
+        s.refuse,s.rejectSong=false,false
+        s.env.PlaySoundFile=play
+        assert(m:Auto())
+        s:check(1,"auto")
+        assert(m:SetEnabled(false) and not s.stream and not s.strayStop)
+    end
+end
+
+-- An unsuccessful power-off keeps its own recovery state until a retry.
+-- Ordinary queue and category edits must not dismiss either failure.
+do
+    local s,m,fire=boot({native=true,prefs={enabled=true}})
+    assert(m:SetVolume(51,true) and m:Stop() and s.stream==silence)
+    local set=s.env.SetCVar
+    s.denyStop=true
+    s.env.SetCVar=function() return false end
+    assert(not m:SetEnabled(false) and m:Enqueue(1))
+    s:check(nil,"off","Cannot stop track")
+    assert(m:State().retryRelease and s.stream==silence and m:Volume()==51)
+    s.denyStop=false
+    assert(not m:Stop() and m:Clear() and m:SetCategory("Boss",false))
+    s:check(nil,"off","Volume unavailable")
+    assert(m:State().retryRelease and not s.stream)
+    s.env.SetCVar=set
+    assert(m:SetEnabled(false) and m:Volume()==37 and not m:State().retryRelease)
+    s:check(nil,"off")
+    fire("PLAYER_LOGOUT")
+    assert(#s.writes==2 and not s.strayStop)
+end
+print("PASS SpotiFight mixed ownership, quiet queue refusal and persistent power-off recovery")
 
 -- The Music checkbox is separate from its volume. Only the player's explicit
 -- confirmation enables it. Preserve Stop and respect other shared mute flags.
@@ -389,7 +657,8 @@ do
     s.vars.Sound_MusicVolume=".71"
     fire("CVAR_UPDATE","SOUND_MUSICVOLUME")
     assert(m:Volume()==71 and #s.writes==1 and #s.plays==1)
-    e.C_CVar={GetCVar=e.GetCVar,SetCVar=e.SetCVar}
+    local get,set=e.GetCVar,e.SetCVar
+    e.C_CVar={GetCVar=get,SetCVar=set}
     e.GetCVar,e.SetCVar=nil,nil
     assert(m:SetVolume(0,true))
     s:check(nil,"auto","Music is muted")
@@ -405,7 +674,10 @@ do
     e.C_CVar.GetCVar=function() return hidden end
     assert(m:Volume()==nil and not m:SetVolume(70,true))
     e.C_CVar=nil
-    assert(m:SetEnabled(false) and #s.writes==3 and #s.stops==2)
+    assert(not m:SetEnabled(false) and #s.writes==3 and #s.stops==2)
+    s:check(nil,"off","Volume unavailable")
+    e.GetCVar,e.SetCVar=get,set
+    assert(m:SetEnabled(false) and #s.writes==4 and m:Volume()==71)
 end
 do
     local s,m,fire,advance=boot()
@@ -565,10 +837,10 @@ do
     s.zone="scenario"
     fire("PLAYER_ENTERING_WORLD")
     s:check(5,"auto")
-    assert(m:Stop() and not s.stream)
+    assert(m:Stop() and s.stream==silence)
     fire("PLAYER_REGEN_DISABLED")
     fire("PLAYER_REGEN_ENABLED")
-    assert(not s.stream and m:Auto() and m:SetEnabled(false))
+    assert(s.stream==silence and m:Auto() and m:SetEnabled(false))
     assert(not s.stream and not s.overlap and not s.strayStop and #s.nativeStarts==s.nativeStops)
     assert(#s.writes==0 and #s.plays==0 and #s.stops==0)
 end
@@ -639,10 +911,10 @@ do
     assert(not m:Next() and #s.nativeStarts==1)
     s:check(1,"auto","Cannot stop track")
     s.denyStop=false
-    assert(m:Stop() and not s.stream and m:Auto())
+    assert(m:Stop() and s.stream==silence and m:Auto())
     s.vars.Sound_EnableMusic="0"
     fire("CVAR_UPDATE","Sound_EnableMusic")
-    assert(not s.stream and m:IsMuted() and s.nativeStops==2 and #s.writes==0)
+    assert(not s.stream and m:IsMuted() and s.nativeStops==3 and #s.writes==0)
     s.vars.Sound_EnableMusic="1"
     assert(m:Play(2) and m:SetMixWithWoW(true))
     assert(#s.plays==1 and not s.stream and m:Prefs().mixWithWoW)

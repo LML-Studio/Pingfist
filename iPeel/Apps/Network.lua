@@ -113,8 +113,13 @@ local function look(source,now)
     local name = laneName(source)
     if not name then return end
     if l.name ~= name then release(l) l.name=name end
+    if l.restricted or l.leftUntil and now<l.leftUntil then return end
     local was = l.number
     l.number=channelNumber(name)
+    if was and was~=l.number and offer then
+        if offer.sentBy then offer.sentBy[source]=nil end
+        S.Refresh()
+    end
     if l.number then
         l.attempt=0
         if not was then
@@ -175,12 +180,19 @@ end
 local function drop(m,reason)
     counts.dropped=counts.dropped+1
     outError=reason
+    if m.listing and m.listing==offer then
+        offer.sentBy[m.source]=nil
+        offer.failed=true
+        S.Refresh()
+    end
     if onDrop then onDrop(m,reason) end
 end
 local function trySend(m,now)
     local target=m.addr
     if m.route=="CHANNEL" then
-        target=channelNumber(lanes[m.source].name)
+        local lane=lanes[m.source]
+        if lane.restricted or lane.leftUntil and now<lane.leftUntil then return "failed" end
+        target=channelNumber(lane.name)
         if not target then return "skip" end
     end
     local ci = C_ChatInfo
@@ -191,6 +203,11 @@ local function trySend(m,now)
     if ok and (res==nil or res==true or res==0) then
         counts.submitted=counts.submitted+1
         lanes[m.source].sent=now
+        if m.listing and m.listing==offer then
+            offer.sentBy[m.source]={at=now,channel=target,accepted=res~=nil}
+            offer.failed=nil
+            S.Refresh()
+        end
         if m.route=="WHISPER" then
             local p=peers[S.Key(m.addr)]
             if p then p.sent=now end
@@ -219,6 +236,7 @@ local function flush()
         local m=queue[i]
         if now>=m.untilAt or not transport(m.source) or not relay.eligible(m) then
             table.remove(queue,i)
+            m.failed=true
             drop(m,"Message expired")
         elseif tokens<1 or retryAt>now then break
         else
@@ -245,12 +263,16 @@ local function send(source,kind,target,route,prio,...)
     local now=S.Now()
     local ad=kind=="D" or kind=="X"
     local item={source=source,kind=kind,addr=target,route=route,text=text,priority=prio,tries=0,
+        listing=kind=="D" and route=="CHANNEL" and offer or nil,
         generation=relay.generation(),directory=kind=="Q" and (select("#",...)>7 or select(5,...)=="l"),
         untilAt=now+(route=="CHANNEL" and 18 or 12)}
     for i=#queue,1,-1 do
         local old=queue[i]
         if old.source==source and old.addr==target and old.route==route then
-            if old.text==text and now<old.untilAt then return true end
+            if old.text==text and now<old.untilAt then
+                old.listing=item.listing
+                return true
+            end
             if ad and (old.kind=="D" or old.kind=="X") then table.remove(queue,i) end
         end
     end
@@ -391,7 +413,18 @@ function N.Offer(d)
     for _,field in ipairs({"dest","price","state","queue","seats","map","service","note","danger","team","showPass","onCall"}) do
         if old and old[field]~=offer[field] then changed=true break end
     end
-    if not changed then return true end
+    if not changed then
+        offer.sentBy,offer.failed=old.sentBy,old.failed
+        for _,m in ipairs(queue) do if m.listing==old then m.listing=offer end end
+        return true
+    end
+    offer.sentBy,offer.failed={},nil
+    -- A queued announcement for a previous fare must not leave during cooldown.
+    if old then
+        for i=#queue,1,-1 do
+            if queue[i].kind=="D" then table.remove(queue,i) end
+        end
+    end
     if lastAd and S.Now()<lastAd+5 then advertiseAt=lastAd+5 return true end
     if broadcast() then return true end
     offer,advertiseAt=nil,nil
@@ -429,37 +462,40 @@ local function current(d)
 end
 local function recordDriver(source,name,key,fields,route,closed)
     local currentRow=N.drivers[key]
-    if source==OTHER and currentRow and currentRow.source==HOME and current(currentRow) then return end
     local seq=integer(fields[26],1,999999999)
     local identity=source..":"..key
+    local old=versions[identity]
+    -- A Taxi seller numbers both channels together. A standalone Wuber
+    -- seller owns a different sequence. Older X frames carry no app tag.
+    local shared=source==HOME or fields[11]==HOME or closed and old and old.shared
+    local other=versions[(source==HOME and OTHER or HOME)..":"..key]
+    local withdrawn=closed or fields[7]=="paused" or fields[7]=="closed"
     if seq then
-        local old=versions[identity]
-        if old and S.Now()-old.at<300 and (seq<old.n or (seq==old.n and (old.closed or not closed))) then return end
+        local function stale(v)
+            return v and S.Now()-v.at<300 and (seq<v.n or seq==v.n and (v.closed or not withdrawn))
+        end
+        if stale(old) or shared and other and other.shared and stale(other) then return end
     end
-    if closed then
+    if withdrawn then
         relay.closed(key,source)
-        if seq then versions[identity]={n=seq,at=S.Now(),closed=true} cap(versions,600) end
-        remove(key,source)
+        if seq then versions[identity]={n=seq,at=S.Now(),closed=true,shared=shared} cap(versions,600) end
+        if shared and seq and other and other.shared then remove(key)
+        else remove(key,source) end
         return
     end
+    if source==OTHER and currentRow and currentRow.source==HOME and current(currentRow) and (not shared or not seq) then return end
     local faction=side()
     if faction~="" and (fields[10]=="A" or fields[10]=="H") and fields[10]~=faction then remove(key,source) return end
     local world=fields[29]
     if (not world or world=="") and fields[15] then world=realmCode(fields[15]) end
     if not ownWorld(world) then remove(key,source) return end
     local raw=fields[7]
-    if raw=="paused" or raw=="closed" then
-        if seq then versions[identity]={n=seq,at=S.Now(),closed=true} cap(versions,600) end
-        relay.closed(key,source)
-        remove(key,source)
-        return
-    end
     if raw~="open" and raw~="busy" then return end
     local price=integer(fields[5],source==OTHER and 5000 or 0,99999999)
     local dest=clean(fields[1],60)
     if not price or dest=="" or dest~=fields[1] then return end
     local now=S.Now()
-    if seq then versions[identity]={n=seq,at=now} cap(versions,600) end
+    if seq then versions[identity]={n=seq,at=now,shared=shared} cap(versions,600) end
     local risk,elapsed=(fields[18] or ""):match("^([12]):(%d+)$")
     local d={name=name,dest=dest,price=price,source=source,seen=now,via=route,key=key,
         map=integer(fields[2],1,999999),x=readPoint(fields[3]),y=readPoint(fields[4]),
@@ -470,7 +506,10 @@ local function recordDriver(source,name,key,fields,route,closed)
         avgSummon=integer(fields[21],20,900),onCall=fields[24]=="1",guildHouse=fields[31]=="1",
         share=fields[16]=="1",world=world,ahead=integer(fields[28],1,2),hour=fields[33]=="1"}
     if d.x==nil or d.y==nil then d.x,d.y=nil,nil end
-    if currentRow and (not d.share or d.state~="open" or d.price~=currentRow.price or d.dest~=currentRow.dest) then
+    -- A newer compatible advertisement refreshes the route and expiry even
+    -- when the fare is unchanged. Only the rider notification is deduplicated.
+    if currentRow and (not d.share or d.state~="open" or d.source~=currentRow.source
+        or d.price~=currentRow.price or d.dest~=currentRow.dest) then
         relay.invalidate(currentRow)
     end
     N.drivers[key]=d
@@ -707,8 +746,8 @@ local function sameGroup(name)
     end
     return false
 end
-local function check(d)
-    if not active or N.ride then return nil,"Finish your current ride first" end
+local function check(d,pending)
+    if not active or N.ride and N.ride~=pending then return nil,"Finish your current ride first" end
     if S.Busy() or oldBusy() or offer or (S.Driver and S.Driver.Active and S.Driver.Active()) then
         return nil,"Check your combat and service status"
     end
@@ -1149,9 +1188,10 @@ S.On("CHAT_MSG_CHANNEL_NOTICE",function(kind,_,__,fullName,_,__,___,id,baseName)
     for source,l in pairs(lanes) do
         if l.name and channel:lower()==l.name:lower() and allowed(source) then
             l.number,l.own=nil,nil
-            if kind~="YOU_LEFT" then l.restricted=true end
+            if kind~="YOU_LEFT" then l.restricted=true else l.leftUntil=S.Now()+300 end
+            if offer then offer.sentBy[source]=nil end
             l.pause=S.Now()+300
-            outError="Check channel access for "..l.name
+            outError="Check channel access for "..S.SourceName(l.name)
             S.Refresh()
         end
     end
@@ -1301,21 +1341,45 @@ local function statusLine(source)
         if source==OTHER and legacy() then return "Managed by Wuber" end
         return "Off"
     end
-    if not l.registered then return "Messages unavailable" end
+    if not l.registered then return P.L("Messages unavailable") end
     if l.restricted then return "Access declined by WoW" end
-    if not l.number then return "Waiting for channel" end
+    if not l.number then return P.L("Waiting for channel") end
     if l.channelAt then return "Last channel signal "..math.floor(S.Now()-l.channelAt).."s ago" end
     if l.echo then return "Connected, no other activity yet" end
     return "Joined, awaiting a signal"
 end
+-- Only a channel submission for the current listing counts. It is not a receipt.
+function N.Listing()
+    if not offer then return "Not listed" end
+    local available,unconfirmed
+    for source,lane in pairs(lanes) do
+        if transport(source) and not lane.restricted and not (lane.leftUntil and S.Now()<lane.leftUntil)
+            and (source==HOME or offer.price>=5000) then
+            local currentID=channelNumber(lane.name)
+            local submitted=offer.sentBy[source]
+            if currentID then
+                available=true
+                if submitted and currentID==submitted.channel and S.Now()-submitted.at<150 then
+                    if submitted.accepted then return "Live" end
+                    unconfirmed=true
+                end
+            end
+        end
+    end
+    if not available then return "Waiting for channel" end
+    if unconfirmed then return "Send unconfirmed" end
+    if offer.failed then return "Retry pending" end
+    return "Sending"
+end
 function N.Status()
-    if not active then return "Connecting" end
-    if not transport(HOME) then return "Messages unavailable" end
+    if not active then return P.L("Connecting") end
+    if not transport(HOME) then return P.L("Messages unavailable") end
     local n=0
     for _,d in pairs(N.drivers) do if current(d) then n=n+1 end end
     local channels=lanes[HOME].number or (transport(OTHER) and lanes[OTHER].number)
-    if not channels then return n==0 and "Waiting for channel" or n.." by whisper" end
-    return (n==1 and "1 driver" or n.." drivers").." • "..(offer and "On duty" or "Listening")
+    local status=offer and N.Listing() or S.Driver.Active() and S.Driver.Status()
+    if not channels and not status then return n==0 and P.L("Waiting for channel") or P.L("%d by whisper"):format(n) end
+    return (n==1 and P.L("1 driver") or P.L("%d drivers"):format(n)).." • "..S.ShiftLabel(status or "Listening")
 end
 local function swap()
     if N.ride or offer or later then S.Note("Finish your ride or shift first.") return false end
@@ -1350,10 +1414,11 @@ local function rotate(delta)
 end
 S.Page("network",function(ui)
     ui:Title("Connections")
+    if offer or S.Driver.Active() then ui:Text(P.L("Taxi listing").."   /   "..S.ShiftLabel(offer and N.Listing() or S.Driver.Status())) end
     for _,source in ipairs({HOME,OTHER}) do
         local lane=lanes[source]
         local channel=lane.name or laneName(source) or source
-        ui:Row(channel,statusLine(source),nil,lane.number and "#"..lane.number or nil,S.Icon("bolt"))
+        ui:Row(S.SourceName(channel),statusLine(source),nil,lane.number and "#"..lane.number or nil,S.Icon("bolt"))
     end
     ui:Pair("Search now",function()
         local ok,msg=N.Find()
@@ -1379,7 +1444,7 @@ S.Page("network",function(ui)
     ui:Text("Only the driver's own reply can add a listing. A search can send private addon messages to remembered contacts.")
     ui:Title("Wuber compatibility")
     if legacy() then
-        ui:Text("Wuber is running. Soulber leaves its channels alone.")
+        ui:Text("Wuber is running. Taxi leaves its channels alone.")
     else
         toggle(ui,"compat","Use Wuber messages")
         if cfg.compat then
@@ -1478,7 +1543,7 @@ local function memberHints()
             end
         end
     end
-    S.Note(n>0 and (n.." warlock contacts. Check availability individually.") or "No online warlocks found in your Soulber or Wuber communities.")
+    S.Note(n>0 and (n.." warlock contacts. Check availability individually.") or "No online warlocks found in compatible communities.")
 end
 
 local function categories()
@@ -1572,7 +1637,7 @@ S.Page("signalDetails",function(ui)
     ui:Text(row.detail)
     local d=N.drivers[row.key]
     if d and current(d) then
-        ui:Row(d.dest,"Confirmed offer in Travel",function() S.Go("ride") end,S.Gold(d.price),"ticket")
+        ui:Row(d.dest,"Confirmed offer in Rides",function() S.Go("stops") end,S.Gold(d.price),"ticket")
     else
         ui:Text("No current quote. A lead does not confirm availability or price.")
         ui:Action("Check for an addon offer",function() askLead(row,false) end,"primary")
@@ -1626,7 +1691,7 @@ S.Page("signals",function(ui)
     end
     if offer then
         ui:Text("You can list your service manually in Group Finder. Suggested note")
-        ui:Text("Soulber summons to "..offer.dest.." for "..S.Gold(offer.price))
+        ui:Text("Taxi summons to "..offer.dest.." for "..S.Gold(offer.price))
     end
 end)
 S.On("SECOND",function(t)
@@ -1844,6 +1909,17 @@ local function sharedList(to,token)
     return (#data>4 or data[4]~="") and send(HOME,"RX",to,nil,4,unpack(data))
 end
 function relay.eligible(m)
+    if m.kind=="D" then
+        if not offer or m.listing and m.listing~=offer or not S.Driver.CanAdvertise(offer) then return false end
+    elseif m.kind=="R" then
+        -- A delayed whisper is still a booking. Recheck the current quote
+        -- after a throttle, a withdrawal, or a change of service.
+        local r=N.ride
+        local _,f=decode(m.text)
+        if not f or r and (r.id~=f[1] or r.state~="requesting" or S.Now()>=r.expires) then return false end
+        local d={name=m.addr,dest=f[2],price=integer(f[3],0,99999999),source=m.source}
+        return check(d,r)~=nil
+    end
     if m.directory and not cfg.follow then return false end
     if m.kind=="Q" and m.addr and blocked(S.Key(m.addr),m.addr) then return false end
     if m.route=="GUILD" and not cfg.guild then return false end
@@ -2004,7 +2080,7 @@ S.Page("relays",function(ui)
     ui:Text("Find drivers through an existing contact, party or guild. Only a driver can confirm an offer. A shared name is a lead, never a fare.")
     toggle(ui,"follow","Check shared directories")
     toggle(ui,"share","Share public drivers and channel status")
-    ui:Text("Shares only drivers who allow listing. When checking directories, Soulber can ask a name mentioned by a known driver or by two independent senders.")
+    ui:Text("Shares only drivers who allow listing. When checking directories, Taxi can ask a name mentioned by a known driver or by two independent senders.")
     if cfg.follow then
         ui:Action("Check the network",function()
             local ok,why=N.Find()
@@ -2027,7 +2103,7 @@ S.Page("relays",function(ui)
         if #rows==0 then ui:Text("No pending leads.") end
         for _,entry in ipairs(rows) do
             local row=entry
-            ui:Row(row.name,row.source.." • "..tally(row).." reports",function()
+            ui:Row(row.name,S.SourceName(row.source).." • "..tally(row).." reports",function()
                 S.Note(askLead(row,true) and "Checking availability." or "No fresh check available.")
             end,row.checked and "Asked" or "Check","search")
         end

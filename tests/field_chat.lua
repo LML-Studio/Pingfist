@@ -415,7 +415,7 @@ for _,inCombat in ipairs({false,true}) do
     ui.press(control("Apps"))
     assert(F.app=="media" and nav.shield:IsVisible() and nav.shield.mouse)
     assert(nav.shield:GetFrameLevel()>nav.launch:GetFrameLevel())
-    for _,app in ipairs({{"Soulber","soulber","ride"},{"DoughDash","doughdash","eats"}}) do
+    for _,app in ipairs({{"Taxi","soulber","ride"},{"DoughDash","doughdash","eats"}}) do
         ui.press(control(app[1]))
         assert(F.app==app[2] and P.Mobility.Current()==app[3] and not deck:IsVisible(),app[1])
         assert(nav.shield:IsVisible() and F.body:GetFrameLevel()>nav.shield:GetFrameLevel())
@@ -435,7 +435,7 @@ navigate(deck.pages.inc.numbers[3])
 macro(deck.pages.count.keys[2],"2-3 spotted at Camp")
 navigate(nav.home)
 assert(P:SetMessage("inc",P.defaultMessages.inc))
-print("PASS All TOC modules, physical Call, Back, Home, power, Soulber and DoughDash in and out of combat")
+print("PASS All TOC modules, physical Call, Back, Home, power, Taxi and DoughDash in and out of combat")
 
 -- The old field can expire before protected changes are allowed again.
 combat=true
@@ -453,3 +453,86 @@ fire("PLAYER_REGEN_ENABLED")
 assert(not F.fieldDeck and not nav:IsVisible() and not nav.shield:IsVisible())
 assert(#violations==0 and #calls==initial and #ui.sends==0 and drafts==0)
 print("PASS Field exit masks stale keys in combat and detaches navigation when combat ends")
+
+-- Follow real launcher targets once back in town, including the Light case
+-- which uses Lake on Home. Folder dismissal must never count as a Call.
+for _,theme in ipairs({"Lake","Light","Dusk","Lagoon"}) do
+    F.db.theme=theme
+    F:Home()
+    local wallpaper=assert(F.case.file)
+    ui.press(control("Apps"))
+    assert(F.app=="media" and F.case.file==wallpaper and not F.bar:IsShown(),theme)
+    assert(control("Taxi") and control("DoughDash") and control("KekTok") and control("SpotiFight"))
+    F:Key("PREV")
+    assert(F.current==4,"Wallpaper entered the keyboard order")
+    F:Blur()
+    local areas=0
+    for i=1,F.pool.Button.used do
+        if F.pool.Button[i].folderDismiss then areas=areas+1 end
+    end
+    assert(areas==4)
+    ui.press(F.pool.Button[5])
+    assert(F.app=="home" and F.case.file==wallpaper)
+    ui.press(control("Call"))
+    assert(F.app=="call" and not F.fieldDeck)
+    ui.press(control("Call a taxi"))
+    assert(F.app=="soulber" and P.Mobility.Current()=="ride" and F.taxiFromCall)
+    ui.press(F.backKey)
+    assert(F.app=="call" and control("Call a taxi"))
+    ui.press(F.backKey)
+    assert(F.app=="home" and not F.taxiFromCall)
+end
+ui.press(control("EQuestFax"))
+assert(F.app=="reputation")
+for _,cmd in ipairs({"factions","equestfax"}) do
+    F:Home()
+    SlashCmdList.IPEEL(cmd)
+    assert(F.app=="reputation")
+end
+for _,cmd in ipairs({"soulber","taxi"}) do
+    F:Home()
+    SlashCmdList.IPEEL(cmd)
+    assert(P.Mobility.Current()=="ride")
+    F:Home()
+    SlashCmdList["IPEEL_"..cmd:upper()]("")
+    assert(P.Mobility.Current()=="ride")
+    ui.press(F.backKey)
+    assert(F.app=="media")
+end
+assert(#violations==0 and #calls==initial and #ui.sends==0 and drafts==0)
+print("PASS Four Home wallpapers, silent Call to Taxi and back, EQuestFax and compatibility commands")
+
+-- Only an out-of-field location offers a taxi. A click held across a zone
+-- boundary must neither hail a cab nor send the first macro of the new field.
+local inInstance=IsInInstance
+for _,kind in ipairs({"pvp","arena","party","raid","scenario"}) do
+    IsInInstance=function() return true,kind end
+    F:Open("call")
+    assert(pcall(control,"Call a taxi")==(kind~="pvp" and kind~="arena"),kind)
+end
+IsInInstance=inInstance
+C_Commentator={IsSpectating=function() return true end}
+F:Open("call")
+assert(not pcall(control,"Call a taxi"))
+C_Commentator=nil
+F:Open("call")
+local held=control("Call a taxi")
+held:run("OnMouseDown","LeftButton")
+fire("PLAYER_LEAVING_WORLD")
+combat=true
+fire("PLAYER_REGEN_DISABLED")
+live=true
+fire("PLAYER_ENTERING_WORLD")
+held:run("OnMouseUp","LeftButton")
+held:run("OnClick","LeftButton")
+assert(F.app~="soulber" and not F.fieldDeck)
+F:Home()
+ui.press(control("Call"))
+assert(F.app=="call" and F.pool.Button.used==0)
+assert(not pcall(control,"Call a taxi") and not pcall(control,"INC"))
+combat=false
+fire("PLAYER_REGEN_ENABLED")
+assert(F.fieldDeck and F.fieldDeck:IsVisible() and F.fieldMap=="DS")
+macro(F.fieldDeck.pages.inc.keys[3],"Incoming Camp")
+assert(#calls==initial and #ui.sends==0 and drafts==0)
+print("PASS No held hail or stale send across combat entry. The protected Call deck attaches automatically")

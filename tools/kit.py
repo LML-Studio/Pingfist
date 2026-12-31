@@ -18,6 +18,8 @@ FONT_DIGEST = "e476562ec9c1e16cf16475895b511f08c804f438cc9a9f80a44ea50a0eeb5b65"
 MUSIC_ICON_DIGEST = "47ec189355cf6ef1c72f26cbb631e941dff5efaf6389b442f6934232de4f90d5"
 # Never accept a personal recording just because it has a bundled filename.
 MUSIC = {
+    # A silent stream owns the music channel while the transport is stopped.
+    "Silence.ogg": "5f7ecbdb8abe2b204edc969648ef124e6c4106e948f4c79ca5d73998e01d69e2",
     "Music/Chill.ogg": "676b48a93d38876c54c34ea9bba590618bceb6df9904619e221884e1f01689e1",
     "Music/Battle.ogg": "7a07c163a8aa3b55df8426916b0d866adf49c04bdde01d1dedf162cd49801615",
     "Music/Fanfare.ogg": "9aecbc6d663742de670cf53b910d1f9428844a62f934712dcd2043b75d404127",
@@ -65,17 +67,18 @@ def require(condition, message):
 
 def textures():
     sizes = {
-        (64, 64): "Logo Phone/Dot Phone/Key Phone/Peel64 Phone/Spark Phone/Chevron Phone/Locked Phone/Unlocked",
+        (64, 64): "Logo Phone/Dot Phone/Key Phone/Peel64 Phone/Spark Phone/Chevron Phone/Locked Phone/Unlocked "
+                  "Phone/sfPrevious Phone/sfPlay Phone/sfStop Phone/sfNext Phone/sfPower",
         (128, 64): "Phone/Pill",
-        (128, 128): "ABA ABH AVA AVH DSA DSH WSGA WSGH Phone/App",
+        (128, 128): "ABA ABH AVA AVH DSA DSH WSGA WSGH Phone/App EQuestFax/Mark EQuestFax/Laurel EQuestFax/Wanted",
         (256, 64): "DashSelected DashTab Plate Phone/Row",
         (256, 128): "Alive Hot Key Sky Phone/Card",
         (256, 256): "DashGlyphs DashRing Keys Moves Sites Phone/Peel256",
         (512, 16): "DashGauge Phone/Rail",
         (512, 128): "Call DashFlash Portrait",
-        (512, 256): "KO0 KO1 KO2 Atlas/Glyphs",
+        (512, 256): "KO0 KO1 KO2 Atlas/Glyphs EQuestFax/Note",
         (512, 512): "AB AV DashPane DS Edge Heat WSG Phone/DialFace",
-        (512, 1024): "Speech Phone/Back Phone/Boot Phone/Dusk Phone/Lagoon Phone/Lake Phone/Light Phone/Lock Phone/Night",
+        (512, 1024): "Speech EQuestFax/Files Phone/Back Phone/Boot Phone/Dusk Phone/Lagoon Phone/Lake Phone/Light Phone/Lock Phone/Night",
         (1024, 512): "DashHeroes",
         (1024, 1024): "DashFrame DashSlices",
     }
@@ -119,7 +122,7 @@ def inventory():
     files.update(MEDIA + name for name in [*TGA, *ALBUM, *SOUNDS, *MUSIC, "BarlowCondensed-Bold.ttf", "BarlowCondensed-OFL.txt"])
     files.update(PREFIX + "Apps/Art/" + name for name in APP_ART)
     files.update(PREFIX + "Apps/" + name for name in ("LICENSE", "NOTICE.txt"))
-    require(len(files) == len({name.casefold() for name in files}) == 727, "Review file inventory")
+    require(len(files) == len({name.casefold() for name in files}) == 738, "Review file inventory")
     return files
 
 
@@ -229,7 +232,7 @@ def public_kit(sources):
     for slot, original in REPLACEMENTS.items():
         for suffix in (".ogg", "Soft.ogg"):
             contents[MEDIA + slot + suffix] = sources[MEDIA + original + suffix]
-    require(len(contents) == len({name.casefold() for name in contents}) == 740, "Review public kit")
+    require(len(contents) == len({name.casefold() for name in contents}) == 751, "Review public kit")
     require(sum(map(len,contents.values())) < 1_000_000_000, "Runtime exceeds the 1 GB budget")
     return version, contents
 
@@ -257,7 +260,7 @@ def build():
     # Keep a comparable per-build record without inspecting private installations.
     import json
     sizes = {group: sum(len(data) for name,data in contents.items() if name.startswith(MEDIA+group+"/"))
-             for group in ("Album", "Match", "WarTalk", "KekTok", "Music", "Phone", "MatchUI", "Tablet", "Atlas")}
+             for group in ("Album", "Match", "WarTalk", "KekTok", "Music", "Phone", "EQuestFax", "MatchUI", "Tablet", "Atlas")}
     report = dict(revision=sha, version=version, runtimeBytes=sum(map(len,contents.values())),
                   archiveBytes=dest.stat().st_size, limitBytes=1_000_000_000, mediaGroups=sizes)
     dest.with_suffix(".sizes.json").write_text(json.dumps(report, indent=2)+"\n", encoding="utf8")

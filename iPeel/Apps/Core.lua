@@ -75,17 +75,35 @@ function S.Gold(n)
     if n%100>0 then a[#a+1]=(n%100).."c" end
     return table.concat(a," ")
 end
-function S.Location()
+local function position(p)
+    if p.GetXY then return p:GetXY() end
+end
+function S.Location(allowFields)
     local zone=S.Clean(S.Read(GetRealZoneText) or S.Read(GetZoneText),90)
     local map=C_Map and S.Num(S.Read(C_Map.GetBestMapForUnit,"player"))
     local p=map and S.Read(C_Map.GetPlayerMapPosition,map,"player")
     local x,y
-    if p then x,y = S.Read(p.GetXY,p) end
+    if p then
+        if allowFields and type(p)=="table" then
+            x,y=S.Num(rawget(p,"x")),S.Num(rawget(p,"y"))
+        end
+        if not x or not y then x,y=S.Read(position,p) end
+    end
     x,y=S.Num(x),S.Num(y)
     if not x or not y or x<0 or x>1 or y<0 or y>1 or (x==0 and y==0) then x,y=nil,nil end
     return zone,map,x,y
 end
 function S.Icon(key) return "Interface\\AddOns\\"..addon.."\\Apps\\Art\\"..key..".tga" end
+-- The wire name also identifies existing tickets, channels and integrations.
+function S.SourceName(source) return source=="Soulber" and "Taxi" or source end
+-- Keep state comparisons and the wire protocol in English. "Live" elsewhere
+-- in the phone is a recording indicator, not a confirmed taxi listing.
+function S.ShiftLabel(status)
+    if status=="Live" and P.uiLocale and P.uiLocale~="enUS" and P.uiLocale~="enGB" then
+        return P.L("Listing live")
+    end
+    return P.L(status)
+end
 function S.Loaded(name)
     local a,b=S.Read((C_AddOns and C_AddOns.IsAddOnLoaded) or IsAddOnLoaded,name)
     return b==true or b==nil and a==true
@@ -134,7 +152,7 @@ function S.Refresh()
     end)
 end
 function S.Page(key,render)
-    assert(not pages[key],"Duplicate Soulber page "..key)
+    assert(not pages[key],"Duplicate iPeel page "..key)
     pages[key]=render
 end
 function S.Renderer(key) return pages[key] end
@@ -148,7 +166,7 @@ function P:StartApps()
     PingfistWelcomeDB=tableOrEmpty(PingfistWelcomeDB)
     local d,a=tableOrEmpty(self.db.mobility),tableOrEmpty(PingfistWelcomeDB.mobility)
     if (S.Num(d.schema) or 0)>1 or (S.Num(a.schema) or 0)>1 then
-        S.Note("Newer saved data detected. Update Soulber before opening it.")
+        S.Note("Newer saved data detected. Update iPeel before opening Taxi.")
         return
     end
     d.schema,a.schema=1,1

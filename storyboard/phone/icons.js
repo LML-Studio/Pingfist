@@ -1,14 +1,13 @@
 'use strict';
 function symbol(name,size=24){
+ if(Object.hasOwn(appArt,name))return '<img width="'+size+'" height="'+size+'" alt="" src="'+appArt[name]+'">';
  const icons={
   wartalk:'<path fill="currentColor" stroke="none" d="M5 3h5v7l6-7h6l-8 9 8 9h-7l-5-7v7H5Z"/>',
-  media:'<rect width="10" height="10" x="1" y="1" rx="2" fill="#171228" stroke="none"/><path stroke-width="1.2" d="M4 3v6m4-6L5 6l3 3"/><image x="13" y="1" width="10" height="10" href="'+musicIcon+'"/>',
   call:'<path d="M6 3c-2-1-4 1-4 4 1 7 9 15 16 15 3 0 5-3 3-5l-4-3q-1-1-2 0l-2 2q-4-2-6-6l2-2q1-1 0-2Z" fill="currentColor" stroke="none"/>',
   messages:'<path d="M21 11c0 4.6-4 8.4-9.1 8.4q-1.5 0-3-.4L4 21l1-4.1C.8 13 2 4 11.8 3 17 3 21 6.3 21 11Z" fill="currentColor" stroke="none"/>',
   map:'<path d="M0 0h24v24H0Z" fill="#6dd481" stroke="none"/><path d="M0 8 24 23V24H0Z" fill="#67bafa" stroke="none"/><path d="M-2 6 26 22M2 23 24 3" stroke="white" stroke-width="3.6"/><path d="M6 -1 14 24" stroke="#ffc641" stroke-width="2.6"/><path d="M14 17q-8-8-4-12a5.6 5.6 0 0 1 8 8Z" fill="#fc4160" stroke-width=".8" stroke="white"/><circle cx="14" cy="8.8" r="1.4" fill="white" stroke="white"/>',
   camera:'<path fill="currentColor" d="M2 8q0-2 2-2h3l2-2h6l2 2h3q2 0 2 2v10q0 2-2 2H4q-2 0-2-2Z" stroke="none"/><circle cx="12" cy="13" r="4.4" stroke="#e3e5eb"/><circle cx="19" cy="8.5" r="1" stroke="none" fill="#ffcb41"/>',
   stats:'<path d="M5 19v-6m7 6V8m7 11V4" stroke-width="4"/>',
-  reputation:'<path d="M12 2 3 5v6q1 7 9 11 8-4 9-11V5Z" fill="currentColor" stroke="none"/><path d="m12 6 1.6 3.4 3.8.5-2.8 2.6.7 3.6-3.3-1.7L8.7 16l.7-3.5-2.8-2.6 3.8-.5Z" fill="#ed7927" stroke="none"/>',
   contacts:'<path stroke-width="3" stroke="#ffd472" d="M21 4v4"/><path stroke-width="3" stroke="#72ddb6" d="M21 10v4"/><path stroke-width="3" stroke="#61acff" d="M21 16v4"/><circle cx="10" cy="8" r="4" fill="currentColor" stroke="none"/><path d="M2 20q0-6 8-6t8 6Z" fill="currentColor" stroke="none"/>',
   match:'<path fill="white" stroke="none" d="M12 21C9.4 18.7 2 14.1 2 8.3 2 2.8 8 1.2 12 6 16 1.2 22 2.8 22 8.3 22 14.1 14.7 18.7 12 21Z"/><path d="M1 21 19.5 4" stroke="#e31476" stroke-width="2.8"/><path d="M.6 21.5 21 2.7M16 3.1 22 1.8 20.7 7.8M3.4 19.1 3 16M4 19.2 7.3 19.5" stroke="#ffe278" stroke-width="1.7" fill="none"/>',
   clock:'<circle r="11.2" cx="12" cy="12" fill="#fff" stroke="none"/>'+
@@ -37,7 +36,7 @@ function symbol(name,size=24){
  };
  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[name]+'</svg>';
 }
-const appLabels={contacts:'Contacts',match:'Match',stats:'PvP Stats',reputation:'Factions',photos:'Photos',settings:'Settings',media:'Media',wartalk:'KekTok',music:'SpotiFight',clock:'Clock',map:'Map',call:'Call',camera:'Camera',messages:'Messages'};
+const appLabels={contacts:'Contacts',match:'Match',stats:'PvP Stats',reputation:'EQuestFax',photos:'Photos',settings:'Settings',media:'Apps',wartalk:'KekTok',music:'SpotiFight',taxi:'Taxi',doughdash:'DoughDash',clock:'Clock',map:'Map',call:'Call',camera:'Camera',messages:'Messages'};
 function tile(key){
  return '<button type="button" class="application" data-app="'+key+'"><i class="icon icon-'+key+'">'+symbol(key,key==='map'?59:key==='clock'?54:42)+'</i><span>'+appLabels[key]+'</span></button>';
 }

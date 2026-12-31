@@ -123,6 +123,7 @@ async function exercise(browser,url){
   assert.equal(await at('[data-field="2"]').getAttribute('aria-pressed'),'true');
   await click('#done');
   await click('.application[data-app="reputation"]');
+  await click('[data-st="pvp"]');
   await click('[data-st="tablet"]');
   assert.equal(await pt('tab','rep').getAttribute('aria-pressed'),'true');
   await press('return');
@@ -151,7 +152,7 @@ async function main(){
   await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
   for(const url of [pathToFileURL(join(dir,'offline')).href+'/','http://127.0.0.1:'+server.address().port+'/']){
    await exercise(browser,url);
-   console.log('PASS PvP handset and tablet, 5 pages, sort, forecasts, Factions and return · '+(url.startsWith('http')?'web':'offline'));
+   console.log('PASS PvP handset and tablet, 5 pages, sort, forecasts, EQuestFax and return · '+(url.startsWith('http')?'web':'offline'));
   }
  }finally{server.close();await browser.close()}
 }

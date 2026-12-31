@@ -1,5 +1,10 @@
 const phone=el('handset'),glass=el('glass');
-const mediaRoutes={media:'#media',wartalk:'#kektok',music:'#spotifight'};
+// Keep the original media key, bookmarks and slash aliases for the Apps folder.
+const appRoutes={media:'#apps',wartalk:'#kektok',music:'#spotifight',taxi:'#taxi',doughdash:'#doughdash',reputation:'#equestfax'};
+function linkedApp(hash){
+ const route=hash.toLowerCase();
+ return route==='#media'?'media':Object.keys(appRoutes).find(key=>appRoutes[key]===route);
+}
 const button=(id,icon,label)=>'<button id="'+id+'">'+symbol(icon,19)+label+'</button>';
 const choice=(id,label,labels,values,idx)=>'<label>'+label+'<select id="'+id+'">'+labels.map((n,i)=>'<option value="'+(values?values[i]:i)+'" '+(idx===i?'selected':'')+'>'+n+'</option>').join('')+'</select></label>';
 const duo=(a,b)=>'<div class="pair">'+a+b+'</div>';
@@ -178,7 +183,7 @@ function setup(){
  const stopMusic=el('stopMusic');
  stopMusic.onclick=()=>musicPlayer.stop();
  musicPlayer.subscribe(s=>{
-  const active=s.playing||s.loading||s.paused||(s.auto&&!s.suspended);
+  const active=s.playing||s.loading||s.paused||s.waiting;
   if(stopMusic.hidden===active)stopMusic.hidden=!active;
  });
  el('back').innerHTML=symbol('back');
@@ -203,10 +208,10 @@ function setup(){
   e.preventDefault();const input=e.target.querySelector('input');
   const match=input.value.trim().toLowerCase().match(/^\/(?:ipeel|pingfist)(?:ui)?(?:\s+(\w+))?$/);
   const command=match?.[1];
-  const media=Object.keys(mediaRoutes).find(key=>key===command||mediaRoutes[key]==='#'+command);
-  if(!match||(command&&command!=='phone'&&!media)){input.select();return}
+  const shortcut=Object.hasOwn(appRoutes,command)?command:linkedApp('#'+command);
+  if(!match||(command&&command!=='phone'&&!shortcut)){input.select();return}
   input.value='';
-  if(media){change('open');openApp(media)}
+  if(shortcut){change('open');openApp(shortcut)}
   else powerOn();
  };
  const power=el('power');
@@ -268,7 +273,7 @@ function syncSignal(){
  el('noSignal').disabled=ended;
  el('callHint').hidden=!signal;
  el('signalHint').hidden=signal;
- el('signalHint').textContent=ended?'Choose New game to restore service.':'Turn off Preview no signal to make calls again.';
+ el('signalHint').textContent=ended?'Try Call a taxi, or choose New game to restore team calls.':'Try Call a taxi. Turn off Preview no signal to make team calls again.';
 }
 function syncMatch(){
  syncSignal();
@@ -359,16 +364,16 @@ function route(){
  document.querySelectorAll('#mast nav a').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+tab?'page':'false'));
  const context=el('context'),guide=el('guide'),lab=el('lab');
  const intro=location.hash==='#ipeel';
- const media=Object.keys(mediaRoutes).find(key=>mediaRoutes[key]===location.hash.toLowerCase());
- if(tab==='build'||intro||media||!location.hash||location.hash==='#home')nameIndex=peelIndex;
+ const shortcut=linkedApp(location.hash);
+ if(tab==='build'||intro||shortcut||!location.hash||location.hash==='#home')nameIndex=peelIndex;
  el('launcher').innerHTML=nameCard(nameIndex);
  paintStudioMark();
  el('studio').dataset.tab=tab;
  if(tab==='home'){
   panel();
-  if(media){
+  if(shortcut){
    if(mode!=='open')change('open');
-   openApp(media);
+   openApp(shortcut);
    if(matchMedia('(max-width:700px)').matches)el('stage').scrollIntoView({block:'center',behavior:'instant'});
   }else if(intro){
    history.replaceState(null,'','#home');
@@ -390,7 +395,7 @@ function route(){
   guide.innerHTML=archive?['01 · Controls / 1 to 30','02 · Shapes / 31 to 80','03 · Devices / 81 to 100','04 · Realism / 101 to 120','05 · Widgets / 121 to 140'].map((name,i)=>'<a href="../playbook/index.html#'+[1,31,81,101,125][i]+'">'+name+symbol('next',17)+'</a>').join(''):
    '<h3>Kept</h3><p>Personal pickup timers from study 125. Heal and Dispel on the left edge. A home screen built for recent calls.</p><h3>Retired here</h3><p>Nearby pressure, the portrait, Focus, heading, automatic invites and the extra send step.</p>';
   lab.innerHTML=archive?heading('01','Earlier field guide')+'<p>The original canvas, maps and queue dashboard are preserved for comparison.</p><a href="../index.html#AB" class="jump">Original storyboard '+symbol('next',18)+'</a>':
-   heading('01','Playable here')+'<p>Compare Call and Map in Messages. Start a new game for a clean score. Try eleven K.O.s without a death, then end the match to see a private reply. Swipe left on Home for add-ons.</p><a href="#media" class="jump">'+symbol('media',24)+'Media · KekTok and SpotiFight</a>'+heading('02','Requires Forever')+'<p>Real chat, invitations, screenshots, add-on actions and combat events need the game. The browser only plays bundled tracks. Your imports and WoW volume stay private.</p>';
+   heading('01','Playable here')+'<p>Compare Call and Map in Messages. Start a new game for a clean score. Try eleven K.O.s without a death, then end the match to see a private reply. Swipe left on Home for add-ons.</p><a href="#apps" class="jump">'+symbol('media',24)+'Open Apps</a>'+heading('02','Requires Forever')+'<p>Real chat, invitations, screenshots, add-on actions and combat events need the game. The browser only plays bundled tracks. Your imports and WoW volume stay private.</p>';
   if(!archive)guide.innerHTML+='<h3>Tel&#39;Abim Mobile</h3><p>The gold case carries a Tel&#39;Abim banana with a single curved cut in its peel. Choose a portrait and personality in Settings to meet a fictional partner by private text.</p><a href="#ipeel">Replay startup '+symbol('next',17)+'</a><a href="#build">Explore the build plan '+symbol('next',17)+'</a><a href="#names-world">Revisit the names '+symbol('next',17)+'</a>';
   lab.innerHTML+='<a class="jump" href="https://github.com/LML-Studio/iPeel/blob/main/docs/PHONE.md">Read the project review '+symbol('next',17)+'</a>';
   if(!archive)lab.innerHTML+='<a class="jump" href="https://github.com/LML-Studio/iPeel/blob/main/docs/HANDOFF.md">Project handoff '+symbol('next',17)+'</a>';

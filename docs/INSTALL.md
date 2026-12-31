@@ -1,6 +1,6 @@
 # Install iPeel for WoW Forever
 
-The Apps test build includes Soulber and DoughDash. Disable standalone Soulber to avoid running two copies. Leave Wuber disabled for the first test. Existing iPeel saves stay in place. Standalone Soulber and Wuber data stay separate. Restart Forever fully so it discovers the new modules and textures.
+**Updating from the first Apps preview?** The yellow **Taxi** tile replaces Soulber inside iPeel. Disable the standalone Soulber add-on before login. Running it prevents both Taxi and DoughDash from starting. Leave Wuber disabled for the first test. Its saves and standalone Soulber saves stay separate. Preserve your iPeel saves. Restart Forever fully so it discovers the new modules and textures.
 
 **1.0.0-apps.1** is a test candidate for Forever 1.60.1.71619, Interface 16001. One add-on folder, **iPeel**. Pingfist and iPeel share variable names and binding IDs. Never load both together.
 
@@ -20,7 +20,7 @@ git rev-parse HEAD
 python tools/kit.py
 ```
 
-The [builder](../tools/kit.py) reads committed HEAD. Look in `dist/` for `iPeel-1.0.0-apps.1-<short-commit>-test.zip`. Read the matching `.sizes.json` for this build. Verify one `iPeel` directory, both empty local indexes, the three built-in SpotiFight tracks and 13 studio sound replacements. Keep the separate SpotiFight Studio tool outside AddOns. Record the printed SHA-256 and compare it with the one supplied for that exact kit. A count alone cannot identify the build. [Package history](RC1.md#package-history)
+The [builder](../tools/kit.py) reads committed HEAD. Look in `dist/` for `iPeel-1.0.0-apps.1-<short-commit>-test.zip`. Read the matching `.sizes.json` for this build. This update needs **751 public files**, including **56 Lua modules** and the five EQuestFax textures. If the build rejects a file or the count differs, stop and check the revision. Verify one `iPeel` directory, both empty local indexes, the three built-in SpotiFight tracks and 13 studio sound replacements. Keep the separate SpotiFight Studio tool outside AddOns. Record the printed SHA-256 and compare it with the one supplied for that exact kit. Use the commit and digest to tell apart kits with the same version. [Package history](RC1.md#package-history)
 
 ## Keep your local files
 
@@ -42,7 +42,7 @@ Close **all WoW clients** before copying. Keep the old folder and saves together
 
 ## Private music library
 
-**New player?** The kit includes three original tracks and an empty private index. Open **Apps → SpotiFight** or use `/ipeel music` in phone mode. Music starts off. Boss, Open World, Dungeon and Fanfare each have a switch. Dungeon uses Open World until you add tracks to that folder. [Learn the player and shared volume controls](wiki/SpotiFight.md).
+**New player?** The kit includes three original tracks and an empty private index. Open **Apps → SpotiFight** or use `/ipeel music` in phone mode. Switch **Automatic music** on in Library to start. **Stop** keeps the setting on while silencing the player and the zone. **Off** restores the shared settings SpotiFight still controls. Boss, Open World, Dungeon and Fanfare each have a switch. Dungeon uses Open World until you add tracks to that folder. [Learn the player and shared volume controls](wiki/SpotiFight.md).
 
 **Upgrading?** Close WoW and preserve the previous folder. Restore only your own compatible `LocalMusic.lua` with the matching `Media/LocalMusic/` tree. Leave the bundled `Media/Music/` directory from the new kit intact. A Lua index can run code. Never install one from another player. If unsure, keep the clean index and import from your own originals.
 

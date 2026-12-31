@@ -2,15 +2,16 @@
 
 ## Apps
 
-The native [Apps folder](../media/apps/apps.png) contains **KekTok**, **SpotiFight**, **Soulber** and **DoughDash**. The browser demo and older screenshots show the earlier folder. Disable the standalone Soulber add-on for this build. Each app uses the phone's own back arrow. Use the home grip to leave.
+Open [Apps](../media/dispatch/apps.png) on Home or use `/ipeel apps`. Your wallpaper stays visible behind four icons. The old `/ipeel media` shortcut still opens this folder. Tap the wallpaper outside the folder to return Home. [Dusk wallpaper](../media/dispatch/apps-dusk.png) · Offline examples
 
-**Soulber** groups listings by destination. Compare driver, fare and queue, select one, then confirm your request. A search for multiple drivers contacts up to three, one at a time. Dispatch manages the warlock's price, crew and queue. Only the game can complete a summon or trade. Verify the payment contact and amount in the trade window.
+| Icon | Where it leads |
+| --- | --- |
+| Yellow cab | [Taxi](Taxi-and-DoughDash.md). Compare summon fares or offer a ride from your location. In town, **Call → Call a taxi** also gets you there. |
+| Red D | [DoughDash](Taxi-and-DoughDash.md#doughdash). Order water and food or run a mage kitchen. |
+| Green waves | [SpotiFight](SpotiFight.md). Choose a mix, build a queue or import your own tracks. |
+| Bright K | [KekTok](Media.md#kektok). Watch a cat dispute a portal toll. |
 
-**DoughDash** shows each mage's current zone and service fee. Choose a kitchen, select a usable rank, then add stacks of food and water. One order uses one rank per type, up to six stacks of 20 items in total. The fee covers the whole order. Review the cart before confirming. A mage can use **Kitchen** to set a price in silver and choose **Travel anywhere at no extra cost**. Otherwise the offer is local. Accept an order to begin a manual handoff. Check the items and money on both sides.
-
-Opening either new app starts discovery through game channels. A pending ride can reconnect on login. The menu shows the mage's zone and an order shares its delivery zone. Sharing precise positions is off by default. Older Wuber clients have limited rank and travel information. Verify their terms by whisper. A zero-price kitchen is visible to other iPeel clients only. [Test checklist](Validation.md)
-
-[Music library](../media/apps/open-world.png) · [SpotiFight player and private music](SpotiFight.md) · [Camera](Media.md#camera)
+Taxi and DoughDash use real add-on channels. Disable standalone Soulber before using them. Check [what you share](Taxi-and-DoughDash.md#what-you-share) and verify all trades in WoW. For a private rehearsal use the [browser demo](Storyboard.md).
 
 ## KekTok
 

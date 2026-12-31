@@ -97,8 +97,9 @@ async function check(browser,build){
   assert.match(await find('#context').textContent(),/phone by default/);
   assert.equal(await find('#buildDetail a[href*="github.com"]').getAttribute('href'),'https://github.com/LML-Studio/iPeel/issues/53');
   const items=await find('#buildSelect option').evaluateAll(rows=>rows.map(row=>row.value));
-  assert.equal(new Set(items).size,12);
+  assert.equal(new Set(items).size,13);
   assert.ok(items.includes('media'));
+  assert.ok(items.includes('dispatch'));
   let tests=0;
   for(const id of items){
    if(compact)await page.selectOption('#buildSelect',id);
@@ -130,7 +131,7 @@ async function check(browser,build){
    assert.equal(await find('#title').textContent(),label);
    assert.ok(await find('#stopMusic').isHidden());
    await page.keyboard.press('Escape');
-   assert.equal(await find('#title').textContent(),'Media');
+   assert.equal(await find('#title').textContent(),'Apps');
    assert.equal(await find('.wtFolder [data-app="'+key+'"]').evaluate(b=>document.activeElement===b),true);
    await click('#back');
    assert.ok(await find('#home').isVisible());
@@ -181,7 +182,8 @@ async function check(browser,build){
    await front();
    assert.ok(await find('#home').isVisible());
   }
-  for(const [command,selector] of [['/ipeel spotifight','.sfMusic'],['/ipeelui music','.sfMusic'],['/pingfistui KeKToK','.wtFeed'],['/pingfist media','.wtFolder']]){
+  for(const [command,selector] of [['/ipeel spotifight','.sfMusic'],['/ipeelui music','.sfMusic'],['/pingfistui KeKToK','.wtFeed'],['/pingfist media','.wtFolder'],
+   ['/ipeel apps','.wtFolder'],['/ipeel taxi','[data-dx=rides]'],['/ipeel doughdash','.dxReceipt'],['/ipeel equestfax','.standing']]){
    await closePhone();
    await find('#off input').fill('/ipeel invalid');
    await page.keyboard.press('Enter');

@@ -152,8 +152,7 @@ const warTalkView=(()=>{
    }
    sheet.hidden=!open;
    controls.inert=open;
-   el('back').innerHTML=symbol('back')+(open?'KekTok':'Media');
-   el('back').setAttribute('aria-label',open?'Back to KekTok':'Back to Media');
+   appBack(open?'KekTok':'Apps');
    get('reply').setAttribute('aria-expanded',String(open));
    get(open?'close':'reply').focus({preventScroll:true});
    playback();
@@ -209,12 +208,9 @@ const warTalkView=(()=>{
   };
   select(index);
  }
- return key=>{
+ return ()=>{
   const root=document.createElement('section');
-  if(key==='media'){
-   root.className='wtFolder';
-   root.innerHTML='<div><strong>Media</strong>'+tile('wartalk')+tile('music')+'</div><p>One more clip. Then we queue.</p>';
-  }else feed(root);
+  feed(root);
   return root;
  };
 })();

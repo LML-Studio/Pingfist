@@ -4,7 +4,7 @@ local F,S=P.Phone,P.Mobility
 local food={eats=true,pantry=true,menu=true,cart=true,delivery=true,feedback=true,conjure=true,
     foodranks=true,foodstock=true,foodhistory=true}
 local roots={soulber="ride",doughdash="eats"}
-local names={soulber="Soulber",doughdash="DoughDash"}
+local names={soulber="Taxi",doughdash="DoughDash"}
 local page,part,stack,dialog,wanted,editing=nil,1,{}
 local drafts={}
 local function owner(id) return food[id] and "doughdash" or "soulber" end
@@ -21,6 +21,7 @@ function F:RouteApps(name)
     drafts={}
     self.resumeCast=nil
     page,part,stack,dialog,editing=wanted or roots[name],1,{},nil,nil
+    if name=="soulber" and page~="ride" then stack[1]={key="ride",part=1} end
     wanted=nil
 end
 function F:SuspendApps()
@@ -43,8 +44,21 @@ function S.Close() if S.Visible() then F:Open("media") end end
 local function visit(id,reset)
     if not S.Renderer(id) then S.Note("This screen is unavailable.") return end
     if not S.Visible() or owner(id)~=F.app then S.Open(id) return end
-    if reset then stack={}
+    if F.app=="soulber" and (reset or id=="ride") then
+        stack=id=="ride" and {} or {{key="ride",part=1}}
+    elseif reset then stack={}
     elseif id~=page then
+        if F.app=="soulber" then
+            for i=#stack,1,-1 do
+                if stack[i].key==id then
+                    for j=#stack,i,-1 do stack[j]=nil end
+                    drafts={}
+                    page,part,dialog,editing=id,1,nil,nil
+                    F:Refresh()
+                    return
+                end
+            end
+        end
         if #stack>=16 then table.remove(stack,2) end
         stack[#stack+1]={key=page,part=part}
     end
@@ -56,7 +70,7 @@ function S.Go(id) visit(id,false) end
 function S.Back()
     if dialog then dialog=nil F:Refresh() return end
     local previous=table.remove(stack)
-    if not previous then F:Open("media") return end
+    if not previous then F:Open(F.taxiFromCall and "call" or "media") return end
     drafts={}
     page,part,editing=previous.key,previous.part,nil
     F:Refresh()
@@ -125,12 +139,12 @@ local lastSound=0
 S.On("RIDE",function(r)
     if not r then return end
     if not S.Visible() or F.app~="soulber" then
-        S.Note("Summon to "..r.dest.."  /  "..r.state.."  /  /ipeel soulber track")
+        S.Note("Summon to "..r.dest.."  /  "..r.state.."  /  /ipeel taxi track")
     end
     if S.prefs.sound and S.Now()-lastSound>3 then lastSound=S.Now() F:Sound("recv") end
 end)
 local palettes={
-    {"Skyline","1b52c9","ffe076","9cc7ff","172d51","233f70"},
+    {"Taxi yellow","734309","ffcf36","ffe082","292a2f","3d3e44"},
     {"Deep sea","01655d","98ffe5","91e6df","123337","195158"},
     {"Sunset","934112","ffd889","ffbead","382331","5f3642"},
     {"Orchid","6842a8","f6d5ff","ccb6ff","30254a","49356b"},
@@ -138,11 +152,13 @@ local palettes={
 }
 function S.Palette(ui)
     local n=palettes[S.prefs.palette] and S.prefs.palette or 1
-    ui:Row("Soulber colours",palettes[n][1],function()
+    ui:Row("Taxi colours",palettes[n][1],function()
         S.prefs.palette=n%#palettes+1
     end,"Change","compass")
 end
 S.Page("more",function(ui)
+    ui:Title("Travel")
+    ui:Pair(P.L("Travel tools"),function() S.Go("services") end,P.L("Trip log"),function() S.Go("history") end)
     ui:Pair("Quick setup",function() S.Go("guide") end,"Passport",function() S.Go("passport") end)
     ui:Title("Connections")
     ui:Row("Network",S.Net.Status(),function() S.Go("network") end,"View","bolt")
@@ -168,7 +184,7 @@ end)
 
 -- Keep protected casts off the movable phone hierarchy. Recheck identity, page
 -- and geometry at the actual click, including a user-assigned ritual binding.
-_G["BINDING_NAME_CLICK iPeelRitualButton:LeftButton"]="Soulber - Cast the visible summoning ritual"
+_G["BINDING_NAME_CLICK iPeelRitualButton:LeftButton"]="Taxi - Cast the visible summoning ritual"
 local gate,ritual,meal,cast
 local function samePlace(c)
     if not c or not S.Visible() or dialog or F.dragging or F.generation~=c.generation or page~=c.page then return false end
@@ -285,7 +301,16 @@ function ui:Banner(t,s,art)
 end
 function ui:Hero(t,s,art) self:Banner(t,s,art=="dispatch" and "routes" or art or "routes") end
 function ui:Ticket(from,to,sub,price) add("ticket",124,to,sub,nil,price).from=from end
-function ui:Stop(t,s,price,fn,tag) add("stop",65,t,s,fn,price).tag=tag end
+function ui:Stop(t,s,price,fn,tag) add("stop",74,t,s,fn,price).tag=tag end
+function ui:TaxiChoices(rider,ride,driver,drive)
+    local r=add("choices",520,rider,driver,ride)
+    r.drive=drive
+end
+function ui:Station(zone,status,price) add("station",134,zone,status,nil,price) end
+function ui:Meter(value,save,offer,blocker)
+    local r=add("meter",blocker and 204 or 154,"Your fare",value,save)
+    r.offer,r.blocker=offer,blocker
+end
 function ui:Merchant(name,location,details,price,fn,free)
     local r=add("merchant",94,name,location,fn,price)
     r.details,r.free=details,free
@@ -295,20 +320,28 @@ function ui:Product(icon,t,s,n,minus,plus,rank)
     r.minus,r.plus=minus,plus
 end
 
-local ink,dim,card,secondary,primary,accent,tint,subtle,good,bad
+local asphalt,yellow="191a1d","ffcf36"
+local ink,dim,card,secondary,primary,accent,tint,subtle,good,bad,onPrimary
 local function colours()
+    onPrimary="ffffff"
     if F.app=="doughdash" then
         if F.db.theme=="Light" then
             ink,dim,card,secondary,primary,accent,tint,subtle,good,bad="3f1525","6a4542","ffebd9","ffd2b7","b31f35","aa263f","882b21","fde4ce","00604b","992033"
         else
             ink,dim,card,secondary,primary,accent,tint,subtle,good,bad="fff6e8","f0cfc4","392030","592933","bc243a","ffca79","ffa88e","2f1d2c","8ff1c7","ff958f"
         end
-    elseif F.db.theme=="Light" then
-        local p=palettes[S.prefs.palette] or palettes[1]
-        ink,dim,card,secondary,primary,accent,tint,subtle,good,bad="112a49","38526e","e1ebfd","c8defc",p[2],p[2],"144b9d","d4e6fa","086247","a4213e"
     else
         local p=palettes[S.prefs.palette] or palettes[1]
-        ink,dim,card,secondary,primary,accent,tint,subtle,good,bad="f3f8ff","c2d4ec",p[5],p[6],p[2],p[3],p[4],"122340","8ef4cc","ffa1a6"
+        primary,onPrimary=yellow,asphalt
+        if F.db.theme=="Light" then
+            ink,dim,card,secondary,accent,tint,subtle,good,bad=asphalt,"565148","fff8e8","ece4cf","734309","65431f","f6f0df","006447","a4213e"
+        else
+            ink,dim,card,secondary,accent,tint,subtle,good,bad="fffaf0","d5d1c8","292a2f","3d3e44",yellow,"ffe082",asphalt,"91edbe","ff9898"
+        end
+        if S.prefs.palette and S.prefs.palette~=1 then
+            if F.db.theme=="Light" then accent,tint=p[2],p[2]
+            else card,secondary,accent,tint=p[5],p[6],p[3],p[4] end
+        end
     end
 end
 local function text(x,y,w,h,v,size,colour,align)
@@ -362,7 +395,69 @@ local function button(x,y,w,h,label,fn,bg,fg,size,editor)
 end
 local function action(x,y,w,h,title,fn,style)
     local main=style=="primary"
-    button(x,y,w,h,title,fn,main and primary or secondary,main and "ffffff" or style=="danger" and bad or ink)
+    button(x,y,w,h,title,fn,main and primary or secondary,main and onPrimary or style=="danger" and bad or ink)
+end
+local function checks(x,y,c,n)
+    for i=0,n-1 do
+        local square=F:Box(x+i*9,y+i%2*9,9,9,c)
+        square:SetTexCoord(.25,.75,.25,.75)
+    end
+end
+local function taxiChoice(y,driver,title,detail,fn)
+    local bg,fg=driver and asphalt or yellow,driver and yellow or asphalt
+    F:Box(12,y,352,302,bg)
+    checks(46,y+46,fg,6)
+    checks(276,y+46,fg,6)
+    local path=driver and S.Icon("soulber") or F.path.."map.tga"
+    F:Image(117,y+40,142,142,path)
+    text(38,y+193,300,42,title,32,fg,"CENTER")
+    text(38,y+236,300,38,detail,17,driver and "ffefcd" or "483500","CENTER")
+    local b=button(12,y,352,302,"",fn,false)
+    b.shine:SetTexture(F.path.."App.tga")
+end
+local function meter(r,y)
+    local gen=F.generation
+    local function save(v,delta)
+        if gen~=F.generation or not S.Visible() then return end
+        editing=nil
+        if S.Guard(r.fn,v,delta) then drafts[r.t]=nil end
+        if gen==F.generation then F:Refresh() end
+    end
+    text(16,y,124,25,P.L("Your fare"),18,ink)
+    text(140,y,220,25,P.L("Type gold or coins"),15,dim,"RIGHT")
+    local e=F:Input(102,y+30,172,54,drafts[r.t] or r.s,18,save,"2g 50s")
+    e.fill:SetVertexColor(P.rgb(card))
+    e:SetTextColor(P.rgb(ink))
+    e:SetFont(P.PhoneFont or STANDARD_TEXT_FONT or P.font,18,"")
+    e:SetJustifyH("CENTER")
+    local changed=e:GetScript("OnTextChanged")
+    e:SetScript("OnTextChanged",function(self,user)
+        if user then editing=self drafts[r.t]=self:GetText() end
+        changed(self,user)
+    end)
+    e:SetScript("OnEscapePressed",function(self)
+        drafts[r.t],editing=nil,nil
+        self:ClearFocus()
+        F:Refresh()
+    end)
+    e:SetScript("OnHide",function(self)
+        self:SetJustifyH("LEFT")
+        self:SetScript("OnHide",nil)
+    end)
+    if drafts[r.t] then editing=e end
+    button(12,y+30,82,54,"- 50s",function() save(e:GetText(),-5000) end,secondary,ink,18,e)
+    button(282,y+30,82,54,"+ 50s",function() save(e:GetText(),5000) end,secondary,ink,18,e)
+    if r.blocker then
+        F:Box(12,y+95,352,53,secondary)
+        text(16,y+95,344,53,P.L("Go live"),21,dim,"CENTER")
+        text(16,y+152,344,44,P.L(r.blocker),16,ink,"CENTER")
+    else
+        button(12,y+95,352,53,P.L("Go live"),function()
+            local value=e:GetText()
+            e:ClearFocus()
+            r.offer(value)
+        end,primary,onPrimary,21,e)
+    end
 end
 function F:FocusAppField()
     local fields=self.pool.EditBox
@@ -375,22 +470,38 @@ function F:FocusAppField()
 end
 local function showRow(r,y)
     local k,h=r.kind,r.h-6
-    if k=="title" then
+    if k=="choices" then
+        taxiChoice(10,false,P.L("Need a ride?"),r.t,r.fn)
+        taxiChoice(326,true,P.L("Offer a ride"),r.s,r.drive)
+    elseif k=="meter" then
+        meter(r,y)
+    elseif k=="station" then
+        F:Box(12,y,352,h,asphalt)
+        image("cab",26,y+23,82)
+        text(122,y+12,224,25,r.edge and P.L("SUMMON TO") or P.L("YOUR LOCATION"),14,"ffe393")
+        text(122,y+39,226,47,r.t,23,"ffffff")
+        text(122,y+88,226,27,S.ShiftLabel(r.s)..(r.edge and "  /  "..r.edge or ""),18,r.s=="Live" and "95edb6" or yellow)
+    elseif k=="title" then
         text(16,y,344,25,r.t,18,accent)
     elseif k=="text" then
         text(16,y,344,h,r.t,15,dim)
+    elseif k=="banner" and F.app=="soulber" then
+        F:Box(12,y,352,h,asphalt)
+        F:Image(28,y+15,66,66,r.icon=="map" and F.path.."map.tga" or S.Icon("soulber"))
+        text(110,y+10,239,32,r.t,24,yellow)
+        text(110,y+43,240,40,r.s,16,"fffaf0")
     elseif k=="banner" then
         F:Image(12,y,352,96,S.Icon(r.icon))
         text(26,y+12,179,35,r.t,23,"ffffff")
         text(26,y+47,180,39,r.s,15,"fff4d8")
     elseif k=="ticket" then
-        F:Box(12,y,352,h,"153568")
-        F:Box(252,y+8,102,h-16,"ffda78")
-        text(23,y+7,217,25,r.from,15,"d7e7ff")
+        F:Box(12,y,352,h,asphalt)
+        F:Box(248,y+8,108,h-16,yellow)
+        text(23,y+7,217,25,P.L("From %s"):format(r.from),15,"ffe393")
         text(23,y+31,217,50,r.t,23,"ffffff")
-        text(23,y+82,217,29,r.s,14,"e0eaff")
-        text(256,y+21,94,22,"FARE",13,"47321b","CENTER")
-        text(256,y+44,94,49,r.edge,19,"1b2950","CENTER")
+        text(23,y+82,217,29,r.s,14,"f5ede0")
+        text(252,y+21,100,22,P.L("FARE"),14,"47321b","CENTER")
+        text(252,y+44,100,49,r.edge,22,asphalt,"CENTER")
     elseif k=="edit" then
         text(16,y,344,21,r.t,14,tint)
         local generation=F.generation
@@ -415,25 +526,29 @@ local function showRow(r,y)
             self:ClearFocus()
             F:Refresh()
         end)
-        button(293,y+23,71,39,page=="ride" and "Search" or "Apply",function()
+        if F.app=="soulber" then
+            e.fill:SetVertexColor(P.rgb(card))
+            e:SetTextColor(P.rgb(ink))
+        end
+        button(293,y+23,71,39,page=="riderTools" and P.L("Search") or "Apply",function()
             local v=e:GetText()
             e:ClearFocus()
             submit(v)
-        end,primary,"ffffff",15,e)
+        end,primary,onPrimary,15,e)
     elseif k=="action" then
         action(12,y,352,h,r.t,r.fn,r.style)
     elseif k=="pair" then
         action(12,y,173,h,r.t,r.fn,r.style)
-        action(191,y,173,h,r.other,r.second)
+        action(191,y,173,h,r.other,r.second,r.style=="stop" and "danger" or nil)
     elseif k=="toggle" then
         F:Box(12,y,352,h,card)
         text(23,y,275,h,r.t,15)
-        text(302,y,54,h,r.edge,15,r.edge=="On" and good or dim,"CENTER")
+        text(302,y,54,h,F.app=="soulber" and P.L(r.edge) or r.edge,15,r.edge=="On" and good or dim,"CENTER")
         button(12,y,352,h,"",r.fn,false)
     elseif k=="secure" then
         local enabled=arm(r,y,h)
         F:Box(12,y,352,h,enabled and primary or secondary)
-        text(20,y,336,h,enabled and r.t or "Cast from your spellbook",16,enabled and "ffffff" or ink,"CENTER")
+        text(20,y,336,h,enabled and r.t or "Cast from your spellbook",16,enabled and onPrimary or ink,"CENTER")
     elseif k=="merchant" then
         F:Box(12,y,352,h,card)
         image("meal",19,y+7,42)
@@ -457,11 +572,13 @@ local function showRow(r,y)
         button(318,y+18,38,44,"+",r.plus,primary,"ffffff",22)
     elseif k=="stop" then
         F:Box(12,y,352,h,card)
-        image("tram",22,y+13,31,accent)
-        text(64,y+4,183,25,r.t,17)
-        text(64,y+28,r.tag and 175 or 282,26,r.s,14,dim)
-        text(246,y+4,108,25,r.edge,15,accent,"RIGHT")
-        if r.tag then text(242,y+28,112,24,r.tag,13,tint,"RIGHT") end
+        local place=S.Atlas[r.t]
+        local mark=place and place.kind=="dungeon" and "portal" or "pin"
+        F:Image(22,y+17,34,34,S.Icon(mark)):SetVertexColor(P.rgb(accent))
+        text(64,y+3,183,35,r.t,19)
+        text(64,y+38,r.tag and 184 or 284,25,r.s,15,dim)
+        text(250,y+4,102,r.tag and 31 or 58,r.edge,20,accent,"RIGHT")
+        if r.tag then text(252,y+36,100,26,r.tag,14,tint,"RIGHT") end
         button(12,y,352,h,"",r.fn,false)
     else
         F:Box(12,y,352,h,card)
@@ -475,11 +592,10 @@ local function showRow(r,y)
         button(12,y,352,h,"",r.fn,false)
     end
 end
-local travel={{"ride","Explore","compass"},{"drive","Dispatch","tram"},{"services","Tools","map"},
-    {"history","Log","receipt"},{"more","More","more"}}
-local groups={track="ride",places="ride",saved="ride",queue="drive",ledger="drive",crew="drive",stations="drive",
-    network="more",guide="more",passport="history",flights="services",bounty="services",portal="services",
-    clickers="services",stow="services",foodstock="pantry",conjure="pantry",menu="eats",feedback="foodhistory"}
+local travel={{"stops","Rides","pin"},{"drive","Drive","soulber"},{"more","More","more"}}
+local groups={track="stops",places="stops",saved="stops",details="stops",place="stops",queue="drive",ledger="drive",
+    crew="drive",stations="drive",ticket="drive",driverTools="drive",service="drive",riderTools="stops",driverInfo="stops",network="more",guide="more",
+    history="more",passport="more",services="more",foodstock="pantry",conjure="pantry",menu="eats",feedback="foodhistory"}
 local function footer()
     local tabs=travel
     if F.app=="doughdash" then
@@ -487,7 +603,8 @@ local function footer()
         tabs={{"eats","Menus","cloche"},{to,n>0 and ("Cart ("..n..")") or status,"bag"},{"foodhistory","Orders","receipt"}}
         if S.Extra.Class()=="MAGE" then tabs[4]={"pantry","Kitchen","bread"} end
     end
-    local root=stack[1] and stack[1].key or page
+    local first=F.app=="soulber" and 2 or 1
+    local root=stack[first] and stack[first].key or page
     local main=groups[page] or groups[root] or root
     for _,tab in ipairs(tabs) do if tab[1]==page then main=page end end
     local w=math.floor(370/#tabs)
@@ -496,11 +613,13 @@ local function footer()
         local x,id=3+(i-1)*w,tab[1]
         local on=main==id and (id~="eats" or i==1)
         if on then F:Box(x+1,578,w-2,58,secondary) end
-        image(tab[3],x+math.floor((w-26)/2),582,26,on and accent or dim)
-        local title=tab[2]
-        if id=="drive" and S.Driver.Count()>0 then title="Line "..S.Driver.Count() end
+        local icon=image(tab[3],x+math.floor((w-26)/2),582,26,on and accent or dim)
+        if F.app=="soulber" and id~="drive" then icon:SetVertexColor(P.rgb(on and accent or dim)) end
+        local title=F.app=="soulber" and P.L(tab[2]) or tab[2]
+        local waiting=id=="drive" and S.Driver.Count()>0
+        if waiting then title=P.L("Queue (%d)"):format(S.Driver.Count()) end
         text(x+2,608,w-4,24,title,14,on and accent or dim,"CENTER")
-        button(x+1,578,w-2,58,"",function() visit(id,true) end,false)
+        button(x+1,578,w-2,58,"",function() visit(waiting and "queue" or id,true) end,false)
     end
 end
 local function render()
@@ -517,12 +636,13 @@ local function render()
         F:Box(12,90,352,392,card)
         image(F.app,155,112,66)
         text(27,185,322,190,current.text,17,ink,"CENTER")
-        button(26,402,156,50,"Cancel",S.Back,secondary,ink)
-        button(194,402,156,50,"Confirm",function()
+        button(26,402,156,50,F.app=="soulber" and P.L("Cancel") or "Cancel",S.Back,secondary,ink)
+        button(194,402,156,50,F.app=="soulber" and P.L("Confirm") or "Confirm",function()
             if dialog~=current or S.Busy() then return end
             dialog=nil
+            if page=="drive" then drafts={} end
             S.Guard(current.accept)
-        end,primary,"ffffff")
+        end,primary,onPrimary)
         return
     end
     if not page or owner(page)~=F.app then page,part,stack=roots[F.app],1,{} end
@@ -548,7 +668,7 @@ local function render()
         text(129,530,118,38,part.." / "..total,15,dim,"CENTER")
         if part<total then button(250,530,114,38,"Next",function() turn(1) end,card,tint,15) end
     end
-    footer()
+    if page~="ride" then footer() end
 end
 F:Register("soulber",render)
 F:Register("doughdash",render)

@@ -1,6 +1,6 @@
 # Battleground atlas
 
-Open **Call** for live keys. The **Map** tab inside Call sends directly from a pin. The separate **Map** app lets you explore the terrain or start from a place. During preparation, **Opening** announces your plan if the team is known.
+In town, **Call** offers [a taxi](Taxi-and-DoughDash.md). In a supported battleground, open **Call** for live keys. The **Map** tab inside Call sends directly from a pin. The separate **Map** app lets you explore the terrain or start from a place. During preparation, **Opening** announces your plan if the team is known.
 
 Drag the map to pan, scroll or use the zoom controls and tap the percentage to reset. **Places** gives a named alternative to the pins. **Simple** reduces terrain detail. **Explore** shows illustrated landmarks. These pictures do not locate players. Blue denotes Alliance, red Horde, purple contested, and a question mark marks uncertainty.
 

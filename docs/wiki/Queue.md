@@ -6,11 +6,11 @@ Use the four phone tabs. Tap the Results ring to switch between wins and losses.
 
 **The tablet opens on request.** With no active field or invitation, choose **PvP Stats → Results → Open full PvP report**. A fresh report opens on Overview with your field filter. The first phone source is Session if it has games, then Forever if it has readable results, otherwise iPeel. The Overview pictured below uses Forever and All BGs. Select iPeel for local results.
 
-Opening **Factions → Open full PvP report** from the field list opens a fresh tablet on Reputations. An existing minimized report keeps its view. Use the fingerprint or **Return to phone** to go back. A private suggestion while queuing never opens the tablet by itself.
+To start on Reputations, open **EQuestFax → Battlegrounds → Open full PvP report** from the field list. An existing minimized report keeps its view. Use the fingerprint or **Return to phone** to go back. A private suggestion while queuing never opens the tablet by itself.
 
-[Four illustrated fields](../media/native/factions.png) · [Measured pace](../media/native/faction-forecast.png) · [Inspect recent gains](../media/native/faction-history.png)
+[Field list](../media/dispatch/equestfax-pvp.png) · [Progress](../media/dispatch/faction-progress.png) · [Measured pace](../media/dispatch/faction-forecast.png) · [Recent gains](../media/dispatch/faction-history.png)
 
-In Factions, choose next standing or Exalted. Select a field and compare Progress, Forecast and History. An observed zero counts. Gaps and different factions cannot substitute for a measured gain. Estimates use reputation for the selected field, independently of rank and honor.
+[EQuestFax](EQuestFax.md) groups readable standings for your character. Its score is a local joke. The **Battlegrounds** tab keeps the measured estimates. Choose the next standing or Exalted. Select a field and compare Progress, Forecast and History. An observed zero counts. Gaps and different factions cannot substitute for a measured gain. Estimates use reputation for the selected field, independently of rank and honor.
 
 Open `/ipeel stats` or choose **PvP Stats**. Review the full report outside an active battleground or invitation. To rehearse the earlier demo, first enter `/ipeel compact`, then use `/ipeel stats demo`. Return with `/ipeel phone`.
 

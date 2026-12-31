@@ -1,8 +1,8 @@
 # Install iPeel on WoW Forever
 
-The Apps test build includes Soulber and DoughDash. Disable standalone Soulber to avoid running two copies. Leave Wuber disabled for the first test. Existing iPeel saves stay in place. Standalone Soulber and Wuber data stay separate. Restart Forever fully so it discovers the new modules and textures.
+**Updating from the first Apps preview?** The yellow **Taxi** tile replaces Soulber inside iPeel. Disable the standalone Soulber add-on before login. Running it prevents both Taxi and DoughDash from starting. Leave Wuber disabled for the first test. Its saves and standalone Soulber saves stay separate. Preserve your iPeel saves. Restart Forever fully so it discovers the new modules and textures.
 
-Target **1.60.1.71619 · Interface 16001**. Use a verified **1.0.0-apps.1** test kit or build a reviewed commit. Check the manifest before installation. A source ZIP lacks the substitute sounds. For a private preview without WoW, open the [browser storyboard](Storyboard.md).
+Target **1.60.1.71619 · Interface 16001**. Use a verified **1.0.0-apps.1** test kit or build a reviewed commit. Check the exact commit as well as the manifest. Earlier previews can have the same version. A source ZIP lacks the substitute sounds. For a private preview without WoW, open the [browser storyboard](Storyboard.md).
 
 ## Moving from Pingfist
 
@@ -32,7 +32,7 @@ git rev-parse HEAD
 python tools/kit.py
 ```
 
-The [kit builder](https://github.com/LML-Studio/iPeel/blob/main/tools/kit.py) reads committed files. Compare the test ZIP in `dist/` with the matching revision, SHA-256 and `.sizes.json` report. Check one `iPeel` folder, three bundled songs, 13 studio sound replacements and two empty local indexes. The desktop converter belongs outside AddOns. Personal recordings stay outside the public archive. See [media scope](Release-and-Credits.md).
+The [kit builder](https://github.com/LML-Studio/iPeel/blob/main/tools/kit.py) reads committed files. Compare the test ZIP in `dist/` with the matching revision, SHA-256 and `.sizes.json` report. For this update, check 751 public files in one `iPeel` folder, including 56 Lua modules, three bundled songs, 13 studio sound replacements and two empty local indexes. The desktop converter belongs outside AddOns. Personal recordings stay outside the public archive. See [media scope](Release-and-Credits.md).
 
 ## Recovery
 

@@ -95,14 +95,52 @@ end
 local function validId(s,n)
     return type(s)=="string" and #s==n and s:match("^%w+$")~=nil
 end
+local function placeLabel(v)
+    local name=clean(v,52)
+    if name==UNKNOWN or name==UNKNOWNOBJECT or name:lower()=="unknown" then return "" end
+    return name
+end
+-- Use a precise stop only for a matching place name or a close atlas point.
+-- Never infer coordinates from the centre of a zone.
+local stopsByMap
+local function nearbyStop(map,x,y)
+    if not map or not x or not y or not S.Atlas then return end
+    if not stopsByMap then
+        stopsByMap={}
+        for name,a in pairs(S.Atlas) do
+            if a.kind=="town" or a.kind=="dungeon" then
+                local places=stopsByMap[a.map] or {}
+                places[name]=a
+                stopsByMap[a.map]=places
+            end
+        end
+    end
+    local best,limit=nil,.0125^2
+    local places=stopsByMap[map]
+    if places then
+        for name,a in pairs(places) do
+            local d=(x-a.x)^2+(y-a.y)^2
+            if d<limit then best,limit=name,d end
+        end
+    end
+    return best
+end
 local function spot()
-    local loc,map,x,y=S.Location()
-    if type(loc)~="string" or loc=="" then return "",map end
-    local sub=clean(S.Read(GetSubZoneText) or "",52)
+    local loc,map,x,y=S.Location(true)
+    if map and (map<=0 or map~=floor(map)) then map,x,y=nil,nil,nil end
+    loc=placeLabel(loc)
+    if loc=="" then loc=placeLabel(S.Read(GetZoneText)) end
+    local sub=placeLabel(S.Read(GetSubZoneText))
     local a=S.Atlas and S.Atlas[sub]
-    if a and a.map==map and x and y and (a.kind=="dungeon" or a.kind=="town") and
-        math.abs(a.x-x)+math.abs(a.y-y)<.055 then loc=sub end
-    return clean(loc,52),map,x,y
+    if a and (a.kind=="town" or a.kind=="dungeon") and (not map or a.map==map)
+        and (not x or math.abs(a.x-x)+math.abs(a.y-y)<.055) then return sub,map,x,y end
+    local close=nearbyStop(map,x,y)
+    if close then return close,map,x,y end
+    if loc=="" and map then
+        local info=S.Read(C_Map and C_Map.GetMapInfo,map)
+        if type(info)=="table" then loc=placeLabel(rawget(info,"name")) end
+    end
+    return loc,map,x,y
 end
 local function forSale()
     return shift and not shift.raid and not shift.unlisted and not shift.paused and not shift.drain
@@ -189,13 +227,14 @@ local function breakReason()
         return "Choose two nearby crew members or allow an on-call crew."
     end
 end
-local function fare()
+local function fare(proposed)
     if shift and shift.raid then return 0 end
+    local amount=proposed or db.price
     if db.halfHour then
         local h,m=call(GetGameTime)
-        if num(h) and num(m) and h*60+m>=980 and h*60+m<1040 then return min(db.price,6700) end
+        if num(h) and num(m) and h*60+m>=980 and h*60+m<1040 then return min(amount,6700) end
     end
-    return db.price
+    return amount
 end
 local function publish()
     local reason=shift and breakReason()
@@ -228,6 +267,16 @@ local function publish()
     shift.failed=nil
     published,lastOffer=true,tag
     quotes[price]=now()+150
+end
+function D.CanAdvertise(d)
+    -- Provider beacons have a separate owner and no local shift.
+    return not shift or forSale() and d.dest==shift.zone and d.price==fare() and not breakReason()
+end
+for _,event in ipairs({"ZONE_CHANGED","ZONE_CHANGED_NEW_AREA","ZONE_CHANGED_INDOORS","PLAYER_ENTERING_WORLD"}) do
+    S.On(event,function()
+        if shift then publish() end
+        if S.Current()=="drive" or S.Current()=="stops" then refresh() end
+    end)
 end
 local function tell(r,status,detail)
     if not r.remote or r.cancelled then return true end
@@ -967,12 +1016,16 @@ S.On("GROUP_ROSTER_UPDATE",function()
     if db then gather() if shift then publish() end refresh() end
 end)
 S.On("BAG_UPDATE_DELAYED",function()
-    if not shift then return end
+    if not shift then
+        if S.Current()=="drive" then refresh() end
+        return
+    end
     local n=shards()
     if n and n<=db.low and n~=(shift.shards or -1) and class("player")=="WARLOCK" then
         notify("Soul Shards remaining • "..n)
     end
     shift.shards=n
+    publish()
     refresh()
 end)
 -- Credits are offers in a local ledger. No item, trade or mail is sent here.
@@ -1146,7 +1199,7 @@ S.On("WIRE",function(kind,from,f,private)
 end)
 local recovery
 local function start(raid,unlisted)
-    if shift or S.Busy() or (S.OldBusy and S.OldBusy()) or N.ride or (S.ProviderActive and S.ProviderActive()) then
+    if shift or S.Busy() or (S.OldBusy and S.OldBusy()) or N.ride or N.Searching() or (S.ProviderActive and S.ProviderActive()) then
         return notify("Finish your current ride first.")
     end
     gather()
@@ -1448,7 +1501,13 @@ S.On("SECOND",function(t)
         gather()
         for k,v in pairs(db.team) do if friend(k) then pulse(v.name) end end
     end
-    if not shift then return end
+    if not shift then
+        if floor(t)%4==0 and S.Current()=="drive" then
+            gather()
+            refresh()
+        end
+        return
+    end
     if shift.dangerUntil and t>shift.dangerUntil then shift.dangerUntil,shift.threat=nil,nil refresh() end
     for price,untilAt in pairs(quotes) do if untilAt<t then quotes[price]=nil end end
     for i=#leads,1,-1 do if t-leads[i].at>240 then table.remove(leads,i) refresh() end end
@@ -1543,7 +1602,7 @@ local function report(ui,shares)
 end
 local function stateLine(r)
     local state=r.cancelled and "Cancelled" or r.left and "Left" or r.state
-    return state.." • "..r.dest.." • "..(r.paid>0 and gold(due(r)).." due" or r.source)
+    return state.." • "..r.dest.." • "..(r.paid>0 and gold(due(r)).." due" or S.SourceName(r.source))
 end
 local function jobRows(ui)
     for _,job in pairs(Hub.jobs) do
@@ -1563,46 +1622,84 @@ local function jobRows(ui)
 end
 function D.Count() return #q end
 function D.Status()
+    if S.ProviderActive() then return "External service" end
     if not shift then return "Off duty" end
     if shift.drain then return "Finishing up" end
     if shift.paused then return "Paused" end
     if shift.reason then return "On hold" end
     if shift.raid then return "Raid duty" end
     if shift.unlisted then return "Private shift" end
-    return published and "On duty" or "Not listed"
+    return published and N.Listing() or "Not listed"
+end
+local function changeFare(v,delta)
+    local price=parseMoney(v)
+    if not price or price<LOW or price>HIGH then
+        notify("Enter a fare from 50s to "..gold(HIGH)..".")
+        return
+    end
+    return min(HIGH,max(LOW,price+(delta or 0)))
+end
+local function unavailable()
+    if N.ride or N.Searching() then return "Finish your ride or search first." end
+    if S.ProviderActive() then return "Stop your external service first." end
+    if spot()=="" then return "Waiting for your location." end
+    return breakReason()
+end
+local function offerFare(ui,zone,map)
+    local blocker=unavailable()
+    local original=db.price
+    ui:Meter(gold(original),function(v,delta)
+        if shift then return end
+        local price=changeFare(v,delta)
+        if price then db.price=price return true end
+    end,function(v)
+        if shift then return end
+        local price=changeFare(v)
+        if not price then return end
+        local function check()
+            local here,id=spot()
+            if shift or zone~=here or map~=id or db.price~=original then
+                notify("Offer changed. Check the location and fare.")
+                return
+            end
+            local reason=unavailable()
+            if reason then notify(reason) return end
+            return true
+        end
+        if not check() then return end
+        local quote=fare(price)
+        local terms=(db.guild and " Guild rides are free." or "")..(db.auto and " Auto-accept is on." or "")
+        S.Confirm("Offer summons to "..zone.." for "..gold(quote).."? Taxi shares your location and fare, including map coordinates when available."..terms,function()
+            if not check() then return end
+            if fare(price)~=quote then return notify("Fare changed. Check your offer.") end
+            db.price=price
+            start(false)
+        end)
+    end,blocker)
+    if fare()~=original then ui:Text("Scheduled fare cap applies. Riders see up to 67s.") end
 end
 S.Page("drive",function(ui)
-    local zone=spot()
+    local zone,map=spot()
     local x=shift
-    local n=shards()
-    ui:Hero(D.Status(),x and (x.zone.." • "..gold(x.copper).." earned") or
-        ((zone~="" and zone or "Waiting for location").." • "..gold(fare())),"dispatch")
-    jobRows(ui)
+    local status=D.Status()
     if not x then
+        local n=shards()
+        ui:Station(zone~="" and zone or P.L("Locating you"),status)
+        offerFare(ui,zone,map)
         if recovery then
             ui:Row("Recover previous shift",recovery.zone.." • "..#recovery.rows.." tickets",restore,"Paused",icon("clock"))
         end
-        local blocker=breakReason()
-        if blocker then ui:Text(blocker) end
-        ui:Row((n and (n.." shards") or "Shards unknown").." • "..assistants().." crew",
-             "Manage your casters and helpers",jump("crew"),"Crew",icon("crew"))
-        setNumber(ui,"Fare in gold or coins, e.g. 2g 50s","price",true)
-        ui:Action("Start accepting requests",function()
-            if shift then return end
-            local dest,price=spot(),fare()
-            S.Confirm("List "..dest.." for "..gold(price).." on the network?",function()
-                if spot()~=dest or fare()~=price then return notify("Offer changed. Check it again.") end
-                start(false)
-            end)
-        end,"primary")
-        ui:Pair("Free raid mode",function()
-            if start(true) then go("queue") end
-        end,"Preferences",jump("service"))
-        ui:Action("Work from whispers only",function()
-            if start(false,true) then go("queue") end
-        end)
+        ui:Row((n and (n.." shards") or "Shards unknown").." • "..assistants().." helpers",
+            P.L("Manage casters and helpers"),jump("crew"),P.L("Crew"),icon("crew"))
+        flag(ui,P.L("Require two nearby crew members"),"requireCrew")
     else
-        if x.reason then ui:Text(x.reason) end
+        ui:Station(x.zone,status,gold(fare()))
+        if status=="Live" then
+            ui:Text(P.L(#q>0 and "Listing sent. Check the queue for requests." or "Listing sent. Waiting for riders."))
+        elseif (published and not x.reason) or x.failed then
+            route(ui,P.L("Check connection"),N.Status(),"network","bolt",P.L("Network"))
+        end
+        if x.reason then ui:Text(P.L(x.reason)) end
         if x.zone~=zone and #q==0 and zone~="" then
             ui:Action("Move station to "..zone,function()
                 if shift==x and #q==0 and zone==spot() then x.zone=zone publish() refresh() end
@@ -1612,24 +1709,40 @@ S.Page("drive",function(ui)
         if r then
             ui:Row(r.name,stateLine(r),function() requestDetail(r) end,"Next",icon("ticket"))
         end
-        ui:Action("Open dispatch queue ("..#q..")",jump("queue"),"primary")
-        ui:Pair(x.paused and "Resume" or "Pause",function()
-            if shift~=x then return end
-            x.paused=not x.paused
-            publish()
-            refresh()
-        end,#q>0 and "Last ride" or "End shift",function()
-            if shift==x then D.Stop() end
-        end)
-        if x.drain then ui:Text("New bookings are closed. End the remaining rides to finish the shift.") end
+        ui:Action(P.L("Open queue (%d)"):format(#q),jump("queue"),"primary")
+        if x.drain then
+            ui:Text("New bookings are closed. End the remaining rides to finish the shift.")
+        else
+            ui:Pair(x.paused and P.L("Resume") or P.L("Pause"),function()
+                if shift~=x then return end
+                x.paused=not x.paused
+                publish()
+                refresh()
+            end,#q>0 and P.L("Stop new rides") or P.L("End shift"),function()
+                if shift==x then D.Stop() end
+            end,"stop")
+        end
         if (x.dangerUntil or 0)>now() then ui:Text("PvP warning • An enemy player was seen near this station.") end
         if not x.raid then
             ui:Row(gold(x.copper).." of "..gold(db.target),x.rides.." rides • "..x.streak.." tips • "..gold(x.tips),
                 jump("ledger"),"Ledger",icon("coin"))
-            ui:Pair("Leads ("..#leads..")",jump("leads"),"Advertise",jump("dispatchChat"))
         end
-        ui:Pair("Crew ("..assistants()..")",jump("crew"),"Preferences",jump("service"))
     end
+    ui:Pair(P.L("Preferences"),jump("service"),P.L("Driver tools"),jump("driverTools"))
+    jobRows(ui)
+end)
+S.Page("driverTools",function(ui)
+    ui:Title("Driver tools")
+    if not shift then
+        ui:Pair("Free raid mode",function()
+            if start(true) then go("queue") end
+        end,"Whispers only",function()
+            if start(false,true) then go("queue") end
+        end)
+    elseif not shift.raid then
+        ui:Pair("Leads ("..#leads..")",jump("leads"),"Advertise",jump("dispatchChat"))
+    end
+    ui:Pair("Crew ("..assistants()..")",jump("crew"),"Preferences",jump("service"))
     ui:Pair("Customer book",jump("customers"),"Earnings",jump("ledger"))
     ui:Pair("Travel credits",jump("credits"),"Scroll hops",jump("scrolls"))
     route(ui,"Stations","See open stops and shared queues","stations","map")
@@ -1948,7 +2061,7 @@ local function stationLink(k)
 end
 S.Page("stations",function(ui)
     ui:Title("My station")
-    ui:Row(shift and shift.zone or spot(),D.Status().." • "..#q.." on the board",jump("drive"),gold(fare()),icon("pin"))
+    ui:Row(shift and shift.zone or spot(),S.ShiftLabel(D.Status()).." • "..#q.." on the board",jump("drive"),gold(fare()),icon("pin"))
     ui:Text("Each location publishes its own offer. A referral shares one rider's name after confirmation. The receiving crew reviews it before booking.")
     local last
     for _,c in ipairs(Hub.stations()) do
@@ -2031,7 +2144,7 @@ S.Page("crew",function(ui)
     ui:Pair("I cast first",function() db.caster=me refresh() end,"Any caster",function() db.caster="" refresh() end)
     flag(ui,"Rotate by Soul Shards","rotate")
     ui:Title("Second window")
-    ui:Text("Link a trusted character on both clients. Soulber alerts share the queue count. Choose Wuber alerts and team permissions below.")
+    ui:Text("Link a trusted character on both clients. Taxi alerts share the queue count. Choose Wuber alerts and team permissions below.")
     ui:Input("Alert character",db.alert,function(v)
         if v=="" then db.alert="" db.monitor=false
         elseif validName(v) and key(v)~=me then db.alert=validName(v)
@@ -2135,7 +2248,7 @@ S.Page("balances",function(ui)
             function() showPerson(e.name) end,gold(e.due),icon("coin"))
         ui:Pair("Ask by mail",function()
             if db.debts[k]==e then
-                whisper(e,"Please mail "..gold(e.due).." to "..S.Name().." with the subject Soulber for your ride.")
+                whisper(e,"Please mail "..gold(e.due).." to "..S.Name().." with the subject Taxi for your ride.")
             end
         end,"Settle",function()
             S.Confirm("Record receipt of "..gold(e.due).." from "..e.name.." by hand?",function()

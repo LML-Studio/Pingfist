@@ -153,7 +153,7 @@ local function explain(self)
     local p,t=self.choice,GameTooltip
     if not p or not t then return end
     t:SetOwner(self,"ANCHOR_BOTTOM")
-    t:SetText("Soulber  /  "..p.d.dest,.47,.98,.79)
+    t:SetText("Taxi  /  "..p.d.dest,1,.8,.22)
     t:AddDoubleLine("Flight stop",p.q.stop or p.d.dest,1,1,1,.8,.75,1)
     t:AddDoubleLine(p.q.estimate and "Estimated fare" or "Flight master fare",S.Gold(p.q.cost),1,1,1,1,.82,.5)
     t:AddDoubleLine("Summon price",S.Gold(p.d.price),1,1,1,1,.82,.5)

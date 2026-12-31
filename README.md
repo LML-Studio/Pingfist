@@ -1,15 +1,85 @@
-[![iPeel from Tel'Abim Mobile. Call for backup. Stay for dinner. The map, Home and a dinner invitation on three gold phones.](docs/media/one/hero.png)](https://lml-studio.github.io/iPeel/phone/#home)
-
+[![iPeel from Tel'Abim Mobile. Call for backup. Stay for dinner. The map, Home and a dinner invitation on three gold phones.](docs/media/dispatch/hero.png)](https://lml-studio.github.io/iPeel/phone/#home)
 
 # iPeel for WoW Forever
 
 Somewhere on Tel'Abim, a gnome taught a banana to ring. We gave it to the only person defending Blacksmith. **He's been on KekTok for six minutes.**
 
-iPeel puts a phone in your WoW interface. Call for backup from the map, keep an eye on your queues, find a teammate and put a soundtrack to the fight. After the match, pull up the tablet and see how close you are to your next rank.
+iPeel puts a phone in your WoW interface. Warn your team with one click, book a warlock summon, order fresh water or check who wants you dead. The last one is a reputation report.
 
-**[Pick up the phone](https://lml-studio.github.io/iPeel/phone/#home)** · **[Watch KekTok](https://lml-studio.github.io/iPeel/phone/#kektok)** · **[Play SpotiFight](https://lml-studio.github.io/iPeel/phone/#spotifight)** · [Install or upgrade](docs/INSTALL.md) · [Player wiki](https://github.com/LML-Studio/iPeel/wiki)
+**[Pick up the browser phone](https://lml-studio.github.io/iPeel/phone/#home)** · **[Install or upgrade](docs/INSTALL.md)** · [Player guide](docs/wiki/Home.md) · [GitHub wiki](https://github.com/LML-Studio/iPeel/wiki)
 
-*Free community add-on for Forever. The [Apps test build](docs/INSTALL.md) extends [RC1](docs/RC1.md). The browser and illustrated examples use fictional data. The web demo uses the earlier call menu and previews the four music mixes.*
+**WoW Forever · Apps test build.** The gallery uses the add-on's Lua screens with fictional data. The [browser demo](docs/wiki/Storyboard.md) is a simulation and may lag behind this revision. In Forever, team calls can send immediately and service requests reach real players. [What still needs a field test](docs/PLAYTEST.md)
+
+**First minute in town.** Type `/ipeel phone` and open **Call**. For a private check, stop here. Tapping **Call a taxi** can join add-on channels. It shows two big choices before you book or offer anything.
+
+[Taxi and DoughDash](#taxi-and-doughdash) · [SpotiFight](#spotifight) · [KekTok](#kektok) · [Call and Map](#call-and-map) · [EQuestFax](#equestfax) · [Setup](#get-connected)
+
+## Taxi and DoughDash
+
+[![Taxi and DoughDash. One summon. Fries with that? The mage brought bread instead.](docs/media/dispatch/taxi-cover.png)](docs/wiki/Taxi-and-DoughDash.md)
+
+**The raid leader said “be here at eight.” It's 7:59. You're on the wrong continent.**
+
+In town or in the open world, choose **Call → Call a taxi**. The yellow cab also lives in **Apps** over your Home wallpaper. In phone mode, `/ipeel taxi` opens it directly. So does `/taxi` when the command is free.
+
+<p align="center">
+  <a href="docs/media/dispatch/call.png"><img src="docs/media/dispatch/call.png" width="252" alt="Call offers a taxi in town."></a>
+  <a href="docs/media/dispatch/taxi.png"><img src="docs/media/dispatch/taxi.png" width="252" alt="Choose Need a ride? or Offer a ride."></a>
+  <a href="docs/media/dispatch/fares.png"><img src="docs/media/dispatch/fares.png" width="252" alt="A rider in Ironforge can compare Stormwind City at 2g with Stranglethorn Vale at 2g 50s."></a>
+</p>
+
+- **Need a ride?** Pick a destination, compare the driver, queue and fare, then [check the quote](docs/media/dispatch/quote.png) before confirming. A gryphon may cost less. It also makes you look at every tree along the way.
+- **Offer a ride** from the spot where you want riders to arrive. Check the detected location, set a fare and tap **Go live**. Confirm to share the listing, including your location. Bring a warlock, a Soul Shard and two friends who know what “click the portal” means.
+- **More** keeps [the flight planner, trip log and network settings](docs/wiki/Taxi-and-DoughDash.md#more-than-a-meter) out of the way until you want them.
+
+<p align="center">
+  <a href="docs/media/dispatch/price.png"><img src="docs/media/dispatch/price.png" width="252" alt="Set a fare of 2g at the detected station in Stormwind City."></a>
+  <a href="docs/media/dispatch/confirm.png"><img src="docs/media/dispatch/confirm.png" width="252" alt="Review the destination, fare and location sharing before confirming."></a>
+  <a href="docs/media/dispatch/live.png"><img src="docs/media/dispatch/live.png" width="252" alt="The listing has been sent. Open the queue, pause or end the shift."></a>
+</p>
+
+**Dinner is served.** Open **Apps → DoughDash**. The red D is for delivery. The other D is for the druid who just ordered 120 waters.
+
+<p align="center">
+  <a href="docs/media/dispatch/apps.png"><img src="docs/media/dispatch/apps.png" width="252" alt="The Apps folder over the Home wallpaper with KekTok, SpotiFight, Taxi and DoughDash."></a>
+  <a href="docs/media/dispatch/order.png"><img src="docs/media/dispatch/order.png" width="252" alt="Choose ranks and quantities for conjured food and water."></a>
+  <a href="docs/media/dispatch/cart.png"><img src="docs/media/dispatch/cart.png" width="252" alt="Two stacks, one service fee. Check the delivery zone and total before ordering."></a>
+</p>
+
+Pick a kitchen and choose your ranks. One fee covers up to six stacks. Mages can [open a kitchen](docs/wiki/Taxi-and-DoughDash.md#doughdash), set the fee in silver and decide how far they'll travel. Tipping in Arcane Intellect is between you and the courier.
+
+**Check the trade in WoW** before handing over items or gold. Opening either service can join add-on channels. Disable the standalone Soulber preview before using the embedded apps.
+
+[What you share](docs/wiki/Taxi-and-DoughDash.md#what-you-share) · [Try Taxi in the browser](https://lml-studio.github.io/iPeel/phone/#taxi) · [See a sample menu](https://lml-studio.github.io/iPeel/phone/#doughdash) · [See Taxi in light mode](docs/media/dispatch/fares-light.png)
+
+## SpotiFight
+
+[![SpotiFight. You wiped. The band didn't. The four mixes and Now playing on two gold phones.](docs/media/dispatch/band.png)](https://lml-studio.github.io/iPeel/phone/#spotifight)
+
+**Yes, you get the fanfare for running away.** The Innkeepers can tell when combat ends. Nobody gave them the scoreboard.
+
+Open **Apps → SpotiFight** or type `/ipeel music`. The player fills the phone. Switch **Automatic music** to **On** near the top of Library, or tap the **power icon** on the right of the player. Stick the phone back in your pocket. The drummer knows when you pull.
+
+<p align="center">
+  <a href="docs/media/dispatch/music-off.png"><img src="docs/media/dispatch/music-off.png" width="252" alt="Automatic music starts Off. The power icon sits on the right of the player."></a>
+  <a href="docs/media/dispatch/boss.png"><img src="docs/media/dispatch/boss.png" width="252" alt="The Boss mix starts in combat. The player shows Previous, Stop, Next and Power."></a>
+  <a href="docs/media/dispatch/stopped.png"><img src="docs/media/dispatch/stopped.png" width="252" alt="Stop leaves Automatic music On. Press the triangle to play again."></a>
+</p>
+
+| You | The band |
+| --- | --- |
+| Pick flowers in peace | [Open World](docs/media/dispatch/open-world.png) plays outside instances. |
+| Step through a portal | [Dungeon](docs/media/dispatch/dungeon.png) takes over between fights in an instance. Bring your own playlist or use Open World here too. |
+| Body-pull the room | **Boss** starts on *any* combat. The level 3 boar appreciates the promotion. |
+| Survive, flee or become a ghost | One [Fanfare](docs/media/dispatch/fanfare.png), then back to the right mix for your location. A new fight cuts straight to Boss. |
+
+**Want a quiet pull?** Tap the **square** to silence both the band and the zone music. Automatic music stays **On**. The **triangle** resumes the current mix. To give the soundtrack back to WoW, switch **Off** or tap the player's **power icon**. SpotiFight restores the Music settings it changed unless you changed them elsewhere. If you still hear music, [check the warning and recovery icons](docs/wiki/SpotiFight.md#if-music-keeps-playing).
+
+Tap the title for [Now playing](docs/media/dispatch/now-playing.png), the artist, album or [queue](docs/media/dispatch/queue.png). Pick individual mixes in [Settings](docs/media/dispatch/settings.png). [Mix with WoW](docs/media/dispatch/audio.png) starts off. [Volume changes](docs/media/dispatch/volume.png) affect the shared Music channel and ask for confirmation.
+
+**Bring your own music.** The [question mark](docs/media/dispatch/import.png) in Library explains how. The public kit includes three original tracks from *One More Pull*. Use [SpotiFight Studio for Windows](tools/SpotiFight/README.md) with WoW closed to import WAV, MP3, Ogg Vorbis or MIDI files into Chill, Battle, Dungeon or Fanfare. Your library stays on your installation.
+
+[Listen in the browser](https://lml-studio.github.io/iPeel/phone/#spotifight) · [Control playback](docs/wiki/SpotiFight.md) · [Recover your Music settings](docs/wiki/SpotiFight.md#shared-volume)
 
 ## KekTok
 
@@ -29,47 +99,7 @@ Find **PortalPaws** at number eight. The mage charges by the portal. The cat has
 
 [Watch the feed](https://lml-studio.github.io/iPeel/phone/#kektok) · [Still frame of the cat](docs/media/one/portals.png) · [Pause, reduced motion and session favorites](docs/wiki/Media.md#kektok)
 
-## SpotiFight
-
-[![SpotiFight. You wiped. The band didn't. Four automatic mixes and a full player on two gold phones.](docs/media/apps/band.png)](https://lml-studio.github.io/iPeel/phone/#spotifight)
-
-**Yes, you get the fanfare for running away.** The Innkeepers can tell when combat ends. Nobody gave them the scoreboard.
-
-Open **Apps → SpotiFight** or type `/ipeel music`. Tap **Turn on**. The band takes over from the zone music while it plays. Stick the phone back in your pocket. The drummer knows when you pull.
-
-<p align="center">
-  <a href="docs/media/apps/apps.png"><img src="docs/media/apps/apps.png" width="252" alt="Apps grouped together on the phone, with the green wave icon for SpotiFight."></a>
-  <a href="docs/media/apps/boss.png"><img src="docs/media/apps/boss.png" width="252" alt="Boss takes over the moment the player enters combat."></a>
-  <a href="docs/media/apps/now-playing.png"><img src="docs/media/apps/now-playing.png" width="252" alt="Now playing with Artist, Album and Up next shortcuts."></a>
-</p>
-
-| You | The band |
-| --- | --- |
-| Pick flowers in peace | [Open World](docs/media/apps/open-world.png) plays outside instances. |
-| Step through a portal | [Dungeon](docs/media/apps/dungeon.png) takes over between fights in an instance. Bring your own playlist or use Open World here too. |
-| Body-pull the room | **Boss** starts on *any* combat. The level 3 boar appreciates the promotion. |
-| Survive, flee or become a ghost | One [Fanfare](docs/media/apps/fanfare.png), then back to the right mix for your location. A new fight cuts straight to Boss. |
-
-Tap the playing title to visit the artist, album or [queue](docs/media/apps/queue.png). Switch individual mixes in [Settings](docs/media/apps/settings.png). **Stop** gives the band the rest of the session off. **Turn off** keeps it that way after login.
-
-**Bring your own music.** The [question mark](docs/media/apps/import.png) in Library explains how. The public kit includes three original tracks from *One More Pull*. Use [SpotiFight Studio for Windows](tools/SpotiFight/README.md) with WoW closed to import WAV, MP3, Ogg Vorbis or MIDI files into Chill, Battle, Dungeon or Fanfare. Your library stays on your installation.
-
-[Listen in the browser](https://lml-studio.github.io/iPeel/phone/#spotifight) · [Control playback](docs/wiki/SpotiFight.md) · [Audio](docs/media/apps/audio.png) keeps **Mix with WoW** off by default. The [Music volume](docs/media/apps/volume.png) is shared with WoW.
-
-## Soulber & DoughDash
-
-**The mage is out of water. The warlock is out of friends. You have two new apps.**
-
-[![The Apps folder, Soulber destinations, a ride and a DoughDash menu on the iPeel phone](design/apps/preview.png)](docs/wiki/Media.md#apps)
-
-| Need a lift? | Need a snack? |
-| --- | --- |
-| [![Soulber travel tickets and dispatch](design/apps/journey.png)](design/apps/journey.png) | [![DoughDash kitchen and delivery](design/apps/delivery.png)](design/apps/delivery.png) |
-| **Apps → Soulber**. Compare fares and queues, book a summon and keep your ticket. Warlocks can run dispatch. Bring two friends who can click a portal. | **Apps → DoughDash**. Pick a mage, check the rank and order food and water. Mages set one fee per order. Tipping in Arcane Intellect is between you and the courier. |
-
-[Open the guide](docs/wiki/Media.md#apps) · [Try the light theme](design/apps/light.png) · [Install the native build](docs/INSTALL.md). Use one Soulber at a time. Disable the standalone preview before starting iPeel. Both players check the actual trade in WoW.
-
-## Call & Map
+## Call and Map
 
 [![Two incoming. Make that three. Arathi Basin locations and the new grouped speed dial.](docs/media/apps/incoming.png)](docs/wiki/First-Call.md)
 
@@ -91,7 +121,7 @@ The bridge is full of riders. Your healer is trying to work out whether “bs in
 
 **Practice in the browser.** [Open the browser phone](https://lml-studio.github.io/iPeel/phone/#home), choose **Phone → Battlefield → Arathi Basin** and turn off **Preview no signal**. The demo still uses **INC** for the numbered route. It cannot send to WoW.
 
-**48 locations across four battlegrounds.** Protect a carrier in Warsong Gulch, call a base in Arathi Basin, time a capture on Darkspear Islands or explain which of the two Dun Baldar bunkers you meant in Alterac Valley. Pan, zoom or use **Places** when the pins get crowded. In town, [No signal](docs/media/one/call.png) is a feature.
+**48 locations across four battlegrounds.** Protect a carrier in Warsong Gulch, call a base in Arathi Basin, time a capture on Darkspear Islands or explain which of the two Dun Baldar bunkers you meant in Alterac Valley. Pan, zoom or use **Places** when the pins get crowded. Back in town, [Call a taxi](docs/media/dispatch/call.png) takes over.
 
 **Hands full?** The side buttons can ask for a heal or dispel in local Say, even when the phone is docked. Home can also [time your own Regen and Berserking pickups](docs/wiki/Battlegrounds.md#personal-pickups). The timers are estimates. Another player may have eaten your lunch.
 
@@ -100,9 +130,9 @@ The bridge is full of riders. Your healer is trying to work out whether “bs in
 ## One unread message. Zero plausible deniability.
 
 <p align="center">
-  <a href="docs/media/showcase/home.png"><img src="docs/media/showcase/home.png" width="252" alt="An unread greeting from Selene puts a red badge on Messages."></a>
-  <a href="docs/media/showcase/docked-tight.png"><img src="docs/media/showcase/docked-tight.png" width="252" alt="Docking the phone moves the unread count next to the clock."></a>
-  <a href="docs/media/showcase/read.png"><img src="docs/media/showcase/read.png" width="252" alt="Reading the message clears the badge while keeping the preview on Home."></a>
+  <a href="docs/media/dispatch/home.png"><img src="docs/media/dispatch/home.png" width="252" alt="An unread greeting from Selene puts a red badge on Messages."></a>
+  <a href="docs/media/dispatch/docked.png"><img src="docs/media/dispatch/docked.png" width="252" alt="Docking the phone moves the unread count next to the clock."></a>
+  <a href="docs/media/dispatch/read.png"><img src="docs/media/dispatch/read.png" width="252" alt="Reading the message clears the badge while keeping the preview on Home."></a>
 </p>
 
 Tap the right power button to tuck the phone away. The little red number follows you. Read the message and the badge disappears. Dismiss its preview and the conversation stays in your inbox.
@@ -146,7 +176,7 @@ Prefer [Drog](docs/media/native/welcome.png)? He can lift a kodo. He would like 
 ## Your fifth K.O. has a fan club
 
 <p align="center">
-  <a href="docs/media/showcase/heat.png"><img src="docs/media/showcase/heat.png" width="252" alt="Home shows fourteen personal K.O.s, ten this life, a blazing meter and two alerts."></a>
+  <a href="docs/media/dispatch/heat.png"><img src="docs/media/dispatch/heat.png" width="252" alt="Home shows fourteen personal K.O.s, ten this life, a blazing meter and two alerts."></a>
   <a href="docs/media/native/performance.png"><img src="docs/media/native/performance.png" width="252" alt="PvP Stats shows wins, losses, personal totals and the next rank."></a>
   <a href="docs/media/native/trends.png"><img src="docs/media/native/trends.png" width="252" alt="The Trends chart compares personal K.O.s across recent games."></a>
 </p>
@@ -157,6 +187,22 @@ Heat follows your current life. Five fills the bar, ten gets the warranty depart
 
 The album has **160 new square pictures**. The sender's portrait stays with each message, even if your taste in people changes. [How the Fan club keeps score](docs/wiki/Messages.md#did-dying-at-four-ruin-my-photo)
 
+## EQuestFax
+
+**Eight years of helping strangers. One misunderstanding with a goblin.** Time to see what's in your file.
+
+Look for the red **EQ** on Home or type `/ipeel equestfax`. Your **Faction Credit Report** groups readable factions by standing. Tap the score for the math. See your medals at **Exalted** and visit **Debt collectors** for a list of factions you owe an apology. At **Hated**, you get a wanted poster. The bounties are jokes. No one has put a price on your head. At least, nobody at Tel'Abim Mobile.
+
+<p align="center">
+  <a href="docs/media/dispatch/equestfax-full.png"><img src="docs/media/dispatch/equestfax-full.png" width="252" alt="The EQuestFax report summarizes readable faction standings."></a>
+  <a href="docs/media/dispatch/equestfax-medal.png"><img src="docs/media/dispatch/equestfax-medal.png" width="252" alt="An Exalted faction earns a distinction on your phone."></a>
+  <a href="docs/media/dispatch/equestfax-wanted.png"><img src="docs/media/dispatch/equestfax-wanted.png" width="252" alt="A Hated faction makes the wanted list. The bounty is fictional."></a>
+</p>
+
+**How many more trips to Blacksmith before Exalted?** Open **EQuestFax → Battlegrounds → Arathi Basin → Forecast**. Switch between wins, losses and your own pace. A missing result stays unknown. A measured zero stays zero.
+
+[Read your report](docs/wiki/EQuestFax.md) · [Compare forecasts](docs/media/dispatch/faction-forecast.png) · [Try a fictional record](https://lml-studio.github.io/iPeel/phone/#equestfax)
+
 ## “We always win here.” Open the tablet.
 
 [![The PvP report tablet compares field records, objectives, win rate and reputation.](docs/media/native/tablet-overview.png)](docs/media/native/tablet-overview.png)
@@ -164,14 +210,6 @@ The album has **160 new square pictures**. The sender's portrait stays with each
 Select Warsong Gulch. Give your friend a moment.
 
 Track up to four queues, inspect a particular game, compare sessions and see how close you are to your next rank. Outside an active battleground or invitation, choose **PvP Stats → Results → Open full PvP report**. Tap the fingerprint to return to the phone. Invitations still go through WoW.
-
-**How many more trips to Blacksmith before Exalted?** Open **Factions → Arathi Basin → Forecast**. Switch between wins, losses and your own pace. A missing result stays unknown. A measured zero stays zero.
-
-<p align="center">
-  <a href="docs/media/native/factions.png"><img src="docs/media/native/factions.png" width="252" alt="Factions lists battleground standings and projected games until the next level."></a>
-  <a href="docs/media/native/faction-forecast.png"><img src="docs/media/native/faction-forecast.png" width="252" alt="Compare all wins, measured pace and all losses on the Arathi Basin forecast."></a>
-  <a href="docs/media/native/faction-history.png"><img src="docs/media/native/faction-history.png" width="252" alt="The history chart shows individual reputation gains and the result of each game."></a>
-</p>
 
 <details>
 <summary><strong>Open the rest of the report</strong> · Session, records, reputation and rank</summary>
@@ -206,7 +244,7 @@ Photos remembers the shot. To see the actual picture in your phone, [import your
 <p align="center">
   <a href="docs/media/one/clock.png"><img src="docs/media/one/clock.png" width="252" alt="A five-minute countdown ready to start, with stopwatch and alarm tabs."></a>
   <a href="docs/media/one/language-en.png"><img src="docs/media/one/language-en.png" width="252" alt="Choose Automatic or one of twelve interface locales."></a>
-  <a href="docs/media/apps/fr-music.png"><img src="docs/media/apps/fr-music.png" width="252" alt="The SpotiFight library in French with four automatic mixes and artist navigation."></a>
+  <a href="docs/media/dispatch/fr-music.png"><img src="docs/media/dispatch/fr-music.png" width="252" alt="The SpotiFight library in French with four automatic mixes and artist navigation."></a>
 </p>
 
 - **Clock.** “Five more minutes” is finally measurable. Try **Clock → Timer → 00:05 → Start**. Dock the phone and dismiss the alert five seconds later. The stopwatch and daily alarms work while the game is running.
@@ -220,7 +258,7 @@ Photos remembers the shot. To see the actual picture in your phone, [import your
 
 This candidate targets **WoW Forever 1.60.1.71619**. Follow the guide to build a test kit or use a verified kit for this revision. GitHub's source ZIP lacks the replacement sound effects. Back up your settings and personal media before upgrading.
 
-Enable **iPeel** under **Esc → AddOns**, then type `/ipeel phone`. Look for the gold banana on the minimap. With SMBHUD active, use its drawer or the command. You can bind **Toggle iPeel** in Key Bindings. A quick `/ipeel` docks or wakes the phone.
+Enable **iPeel** under **Esc → AddOns**, then type `/ipeel phone`. Look for the gold banana on the minimap. With SMBHUD active, check its drawer or use the command. **Esc → Options → AddOns → iPeel** also opens the phone and offers position recovery. You can bind **Toggle iPeel** in Key Bindings. A quick `/ipeel` docks or wakes the phone.
 
 ## From a map pin to a phone
 
@@ -230,6 +268,6 @@ We're still building apps. [Try the interactive storyboard](https://lml-studio.g
 
 **Thank you for choosing Tel'Abim Mobile. Please remember to pick up a vase.**
 
-[What's new](CHANGELOG.md) · [Known limits](docs/roadmap.md) · [Contributing](CONTRIBUTING.md) · [Source and tests](docs/PARITY.md) · [Credits](NOTICE.md) · [Private reports](SECURITY.md)
+[What's new](CHANGELOG.md) · [Known limits](docs/roadmap.md) · [Contributing](CONTRIBUTING.md) · [Source and tests](docs/PARITY.md) · [Release criteria](docs/wiki/Release-and-Credits.md) · [Credits](NOTICE.md) · [Private reports](SECURITY.md)
 
 Made by **LML Studio** for the WoW Forever community.

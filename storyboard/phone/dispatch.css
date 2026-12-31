@@ -1,0 +1,118 @@
+/* Apps opens over the existing Home canvas and keeps its live wallpaper filters. */
+.icon img{display:block;width:100%;height:100%}
+#glass[data-current=media] :is(#opened,.osnav){background:transparent;box-shadow:none;color:white}
+#glass[data-current=media] .osnav button{color:white;text-shadow:0 1px 5px #020617}
+#glass[data-current=media] #title{
+ position:absolute;top:160px;left:0;right:0;text-align:center;pointer-events:none;
+ font-size:30px;font-weight:700;letter-spacing:-.8px;text-shadow:0 2px 6px #08081e;color:white;
+}
+#glass[data-current=media] #done{grid-column:3}
+#glass[data-current=media] #page{display:grid;place-items:center}
+.wtFolder{
+ width:320px;display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;padding:29px 36px;
+ background:var(--frost);box-shadow:inset 0 0 0 1px var(--frame),0 12px 38px #0509294a;
+ backdrop-filter:blur(22px) saturate(1.25);border-radius:42px;
+}
+.wtFolder .icon{width:76px;height:76px;border-radius:19px}
+.wtFolder .icon-wartalk svg{width:62px;height:62px}
+.wtFolder .application span{font-size:16px;line-height:23px}
+.wtFolder .application{border-radius:16px;gap:8px;padding-block:6px}
+.wtFolder .application:hover{background:#ffffff14}
+
+/* The two role panels use the same cab, map, checker stripes and fare units as the phone. */
+#glass:is([data-current=taxi],[data-current=doughdash]){
+ --dxPaper:#101929;--dxCard:#292a2f;--dxInk:#fffaf0;--dxDim:#d5d1c8;
+ --dxAccent:#ffcf36;--dxButton:#ffcf36;--dxOn:#191a1d;--dxDark:#191a1d;
+}
+#glass[data-current=doughdash]{
+ --dxCard:#392030;--dxInk:#fff6e8;--dxDim:#f0cfc4;--dxButton:#bc243a;
+ --dxOn:white;--dxAccent:#ffca79;--dxDark:#541b31;
+}
+#glass:is([data-current=taxi],[data-current=doughdash]) #wall:after{background:var(--dxPaper)}
+#glass:is([data-current=taxi],[data-current=doughdash]) #wall{filter:none}
+#glass:is([data-current=taxi],[data-current=doughdash]) :is(#opened,.osnav){
+ background:var(--dxPaper);box-shadow:none;color:var(--dxInk);
+}
+#glass:is([data-current=taxi],[data-current=doughdash]) .osnav button{
+ color:var(--dxAccent);display:flex;gap:3px;align-items:center;
+}
+#glass:is([data-current=taxi],[data-current=doughdash]) #done{justify-content:end}
+.dispatch{
+ height:100%;padding:10px 18px 16px;display:flex;flex-direction:column;gap:13px;
+ color:var(--dxInk);font-size:17px;line-height:1.32;letter-spacing:-.15px;font-variant-numeric:tabular-nums;
+}
+.dispatch :is(h2,h3,p){margin:0;letter-spacing:-.25px}
+.dispatch h2{font-size:25px;line-height:1.16;letter-spacing:-.65px}
+.dispatch h3{font-size:19px;color:var(--dxAccent);margin:7px 4px 0}
+.dispatch button{
+ min-height:56px;border-radius:16px;background:var(--dxCard);font-weight:650;font-size:18px;
+}
+.dispatch button:hover{filter:brightness(1.12)}
+.dispatch button:active{filter:brightness(.87)}
+#page .dispatch button:focus-visible{outline:3px solid #86d9ff;outline-offset:2px}
+.dispatch .dxPrimary{background:var(--dxButton);color:var(--dxOn);font-size:21px}
+.dispatch .dxSample{color:var(--dxDim);padding:6px 9px;line-height:1.45;text-wrap:pretty}
+.dispatch .dxRole{
+ display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+ position:relative;border-radius:39px;background:var(--dxDark);color:var(--dxAccent);
+ box-shadow:inset 0 0 0 1px #ffffff1a;
+}
+.dxRole:before,.dxRole:after{
+ content:"";position:absolute;top:33px;left:26px;width:54px;height:18px;
+ background:conic-gradient(currentColor 25%,transparent 25% 50%,currentColor 50% 75%,transparent 75%) 0 0 / 18px 18px;
+}
+.dxRole:after{left:auto;right:26px}
+.dxRole strong{font-size:32px;letter-spacing:-1px;margin-top:8px}
+.dxRole span{font-size:17px;color:#ffefcd;font-weight:550}
+.dxRole:first-child{background:var(--dxButton);color:var(--dxOn)}
+.dxRole:first-child span{color:#493600}
+.dxRole svg,.dispatch header svg{border-radius:25%}
+.dispatch header{
+ display:flex;align-items:center;padding:19px 17px;gap:17px;background:var(--dxDark);
+ color:white;border-radius:22px;min-height:118px;
+}
+.dispatch header h2{color:var(--dxAccent);margin-bottom:7px}
+.dispatch header span{font-size:16px}
+.dispatch .dxRow{
+ display:flex;align-items:center;gap:7px;justify-content:space-between;padding:14px 12px 14px 17px;
+ text-align:left;min-height:81px;font-size:16px;
+}
+.dxRow span,.dxReceipt span,.dxTicket span{display:block;font-weight:500;color:var(--dxDim)}
+.dxRow strong,.dxReceipt strong,.dxTicket strong{
+ display:block;color:var(--dxInk);font-size:20px;margin-bottom:5px;letter-spacing:-.4px;
+}
+.dxRow b{color:var(--dxAccent);margin-left:auto;font-size:17px;white-space:nowrap}
+.dxRow svg{color:var(--dxDim)}
+.dxTicket{
+ display:grid;grid-template-columns:1fr 105px;gap:9px;background:var(--dxDark);padding:10px 10px 10px 18px;
+ border-radius:22px;font-size:16px;align-items:center;min-height:132px;
+}
+.dxTicket strong{font-size:23px;margin:5px 0}
+.dxTicket b{display:grid;place-items:center;background:var(--dxAccent);color:var(--dxOn);height:100%;border-radius:14px;font-size:21px}
+.dispatch:is([data-view=quote],[data-view=confirm]){justify-content:center;padding-bottom:76px}
+.dispatch nav{
+ margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr);border-radius:22px;padding:3px;background:var(--dxDark);
+}
+.dispatch nav button{
+ display:grid;justify-items:center;align-content:center;gap:3px;background:none;color:var(--dxDim);
+ font-size:15px;min-height:64px;border-radius:19px;
+}
+.dispatch nav button[aria-pressed=true]{background:#3d3e44;color:var(--dxAccent)}
+.dispatch nav svg{border-radius:25%}
+.dispatch nav button:hover{background:#ffffff14}
+.dispatch[data-view=info]{gap:8px}
+.dxLabel{display:flex;align-items:baseline;justify-content:space-between;margin:11px 4px 0;color:var(--dxDim);font-size:15px}
+.dxLabel label{font-size:19px;color:var(--dxInk);font-weight:650}
+.dxMeter{display:grid;grid-template-columns:82px 1fr 82px;gap:8px}
+.dxMeter input{
+ width:100%;min-width:0;text-align:center;border:1px solid #ffffff4a;border-radius:15px;
+ color:var(--dxInk);background:var(--dxCard);font-size:20px;font-weight:650;
+}
+#dxHelp{color:var(--dxDim);font-size:16px;text-align:center;min-height:25px}
+.dxMeter:has([aria-invalid])+#dxHelp{color:#ffa2ac}
+#glass[data-current=doughdash] .dispatch header{background-size:100% 100%;min-height:100px;border-radius:15px}
+.dxReceipt{background:var(--dxCard);border-radius:22px;padding:22px}
+.dxReceipt hr{border:0;border-bottom:1px dashed #ffffff5c;margin:20px 0}
+.dxReceipt p{display:flex;align-items:center;gap:8px;padding-block:5px}
+.dxReceipt b{color:var(--dxAccent);margin-left:auto}
+.dxReceipt span{font-size:16px;margin-top:8px}

@@ -1,9 +1,23 @@
-/* Matte charcoal, mint controls and the amber spark from the Tel'Abim note. */
+/* Share the phone surface all the way from the signal strip to the grip. */
+#glass[data-current=music]{
+ --sfBase:var(--paper);--sfPanel:var(--panel);--sfText:var(--ink);--sfSoft:var(--muted);
+ --sfMint:#006137;--sfTint:#b9ebd2;--sfAmber:#805000;--sfLift:#dae6f3;
+ --sfBattle:#a33225;--sfDungeon:#6034a3;--sfButton:#36e27b;--sfRail:#9cb0c7;
+ color:var(--sfText);background:var(--sfBase)
+}
+#glass[data-current=music][data-theme=Dusk]{
+ --sfMint:#42f084;--sfTint:#174339;--sfAmber:#ffda78;--sfLift:#304461;
+ --sfBattle:#ff998d;--sfDungeon:#cbb0ff;--sfRail:#617b95
+}
+#glass[data-current=music] #wall{visibility:hidden}
+#glass[data-current=music] :is(#opened,.osnav){background:var(--sfBase);color:var(--sfText);border-radius:0;box-shadow:none}
+#glass[data-current=music] .osnav button{color:var(--sfMint)}
+#glass[data-current=music] #title{font-weight:800;letter-spacing:-.6px;font-size:21px}
+#glass[data-current=music] #clock{color:white}
+#glass[data-current=music] #gesture span{background:var(--sfText)}
 .sfMusic{
- --sfBase:#121212;--sfPanel:#262626;--sfLift:#353535;--sfText:#fafafa;--sfSoft:#c2c2c2;
- --sfMint:#4df790;--sfTint:#18362a;--sfAmber:#ffdf58;
  height:100%;display:flex;flex-direction:column;gap:12px;padding:12px 16px 16px;
- color-scheme:dark;color:var(--sfText);background:var(--sfBase);font-size:16px;
+ color:var(--sfText);background:var(--sfBase);font-size:16px;
  font-variant-numeric:tabular-nums;line-height:1.28;container-type:size
 }
 .sfMusic :is(header,nav,footer,.sfRow,.sfQueueHead,.sfTransport,.sfTimes,button){
@@ -60,8 +74,8 @@
  display:grid;flex:none;place-items:center;width:46px;height:46px;
  color:var(--sfMint);background:var(--sfTint);border-radius:12px;font-style:normal
 }
-.sfMusic [data-kind=Battle]{--sfMix:#ff938a}
-.sfMusic [data-kind=Dungeon]{--sfMix:#bfa6ff}
+.sfMusic [data-kind=Battle]{--sfMix:var(--sfBattle)}
+.sfMusic [data-kind=Dungeon]{--sfMix:var(--sfDungeon)}
 .sfMusic [data-kind=Fanfare]{--sfMix:var(--sfAmber)}
 .sfGlyph[data-kind]{color:var(--sfMix,var(--sfMint));background:color-mix(in srgb,currentColor 14%,var(--sfBase))}
 .sfCurrent b{color:var(--sfMint)}
@@ -82,22 +96,23 @@
 .sfMixGrid .sfTracks{position:absolute;right:12px;top:14px;font-size:14px}
 .sfMusic[data-view=category] p{margin:8px 8px 16px}
 .sfMusic[data-view=category] [data-sf=mixes]{width:100%;margin-top:20px}
-.sfMusic footer{
- position:relative;background:var(--sfLift);border-radius:12px;padding:8px;min-height:76px
-}
-.sfMusic footer button:hover{background:var(--sfBase)}
-.sfMusic [data-sf=player]{justify-content:flex-start;flex:auto;min-width:0;padding-left:4px;min-height:56px}
-.sfMusic footer :is(b,small){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sfMusic footer b{font-weight:700;letter-spacing:-.3px;font-size:16px}
-.sfMusic footer small{font-size:14px;margin-top:2px}
-.sfMusic [data-sf=play]{color:var(--sfBase);background:var(--sfMint);border-radius:50%}
-.sfMusic [data-sf=play]:hover{background:var(--sfText)}
-.sfMusic button:is([data-sf=play],[aria-pressed=true]):focus-visible{outline-color:var(--sfAmber);outline-offset:-2px}
+.sfMusic footer{flex-direction:column;background:var(--sfLift);border-radius:18px;padding:0 14px 6px}
+.sfMusic [data-sf=player]{justify-content:flex-start;width:100%;min-height:44px}
+.sfMusic footer :is(b,small){display:block;white-space:nowrap}
+.sfMusic footer b{font-weight:700;letter-spacing:-.3px;font-size:17px}
+.sfMusic footer small{font-size:14px;margin-left:auto;color:var(--sfText)}
+.sfMusic .sfTransport button{border-radius:50%}
+.sfMusic .sfTransport button:disabled{opacity:.45}
+.sfMusic [data-sf=play]{color:#10192b;background:var(--sfButton)}
+.sfMusic [data-sf=play]:enabled:hover{background:#61f99c}
+.sfMusic [data-sf=power][aria-pressed=true]{color:var(--sfMint)}
+.sfMusic button:is([data-sf=play],[aria-pressed=true]):focus-visible{outline:3px solid var(--sfText);outline-offset:-2px}
+.sfMusic nav [aria-pressed=true]:focus-visible{outline-color:var(--sfBase)}
 .sfMusic progress{
- position:absolute;bottom:4px;left:4%;width:92%;height:3px;border:none;appearance:none;
- overflow:hidden;border-radius:4px;background:var(--sfBase);accent-color:var(--sfMint)
+ width:100%;height:4px;border:none;appearance:none;margin-bottom:6px;
+ overflow:hidden;border-radius:4px;background:var(--sfRail);accent-color:var(--sfMint)
 }
-.sfMusic progress::-webkit-progress-bar{background:var(--sfBase)}
+.sfMusic progress::-webkit-progress-bar{background:var(--sfRail)}
 .sfMusic progress::-webkit-progress-value{background:var(--sfMint)}
 .sfBars{display:flex;align-items:center;gap:2px;color:var(--sfMint);height:24px}
 .sfBars i{width:3px;background:currentColor;height:36%;border-radius:8px;transform-origin:center}
@@ -134,23 +149,34 @@
 }
 .sfArtist button:hover{color:var(--sfText)}
 .sfTimes{width:100%;justify-content:space-between}
-.sfTransport{margin:16px 0 32px;gap:12px}
+.sfTransport{width:100%;justify-content:space-evenly}
+.sfFull .sfTransport{margin:16px 0 32px}
 .sfTransport button{width:56px;height:56px}
-.sfTransport [data-sf=play]{width:72px;height:72px}
-.sfTransport button svg{width:32px;height:32px}
+.sfFull [data-sf=play]{width:72px;height:72px}
+.sfTransport button svg{width:28px;height:28px}
+.sfFull .sfTransport button svg{width:32px;height:32px}
 .sfMusic[data-view=settings] .sfBody,.sfMusic[data-view=help] .sfBody{padding:4px 8px}
 .sfLevel{display:grid;grid-template-columns:1fr auto;font-size:19px;font-weight:700;align-items:center}
 .sfLevel b{color:var(--sfMint);font-size:17px}
 .sfLevel input{grid-column:1/-1}
 .sfMusic :is([data-sf=auto],[data-sf=combat],[data-sf=dungeon],[data-sf=mix]){width:100%;justify-content:flex-start;min-height:52px}
-.sfMusic [data-sf=auto]{margin-top:8px;font-size:19px}
+.sfMusic [data-sf=auto]{min-height:44px;font-size:19px;padding:0 6px;letter-spacing:-.35px}
+.sfMusic [data-sf=auto] span{margin-left:auto;font-size:16px}
+.sfMusic [data-sf=auto][aria-pressed=true] span{color:var(--sfMint)}
+.sfMusic [data-sf=auto]:after{
+ content:"";width:48px;height:26px;border-radius:18px;
+ background:radial-gradient(circle at 13px center,var(--sfBase) 10px,transparent 11px) var(--sfSoft)
+}
+.sfMusic [data-sf=auto][aria-pressed=true]:after{
+ background:radial-gradient(circle at 35px center,var(--sfBase) 10px,transparent 11px) var(--sfMint)
+}
 .sfScene{display:flex;gap:6px;margin-top:6px}
 .sfMusic .sfScene button{gap:4px;flex:1;background:var(--sfPanel);padding:0 8px;font-size:14px}
 .sfMusic .sfScene button:hover{background:var(--sfLift)}
 .sfMusic [data-sf=mix] svg{color:var(--sfMix,var(--sfMint))}
 .sfMusic [data-sf=mix] small{margin-left:4px;font-size:14px}
-.sfMusic[data-view=settings] .sfBody button span{margin-left:auto;font-size:15px;border-radius:18px;padding:6px 0;width:54px;text-align:center;background:var(--sfLift)}
-.sfMusic[data-view=settings] .sfBody button[aria-pressed=true] span{background:var(--sfMint);color:var(--sfBase)}
+.sfMusic[data-view=settings] .sfBody button:not([data-sf=auto]) span{margin-left:auto;font-size:15px;border-radius:18px;padding:6px 0;width:54px;text-align:center;background:var(--sfLift)}
+.sfMusic[data-view=settings] .sfBody button:not([data-sf=auto])[aria-pressed=true] span{background:var(--sfMint);color:var(--sfBase)}
 .sfMusic[data-view=help] h3{font-size:21px;margin:16px 0 8px;letter-spacing:-.5px}
 .sfMusic[data-view=help] h3:first-child{margin-top:0}
 .sfMusic[data-view=help] p{font-size:16px}
@@ -158,26 +184,26 @@
  .sfMusic .sfCollection{min-height:68px;padding-block:6px}
  .sfMusic .sfRow,.sfMusic .sfRow button:first-child{min-height:60px}
  .sfMusic [data-sf=mixes]{min-height:48px}
- .sfMusic footer{min-height:64px}
  .sfFull .sfBars{height:56px;margin-bottom:12px}
 }
 /* Keep the four context choices and every public song on the narrow phone. */
 .sfMusic:is([data-view=home],[data-view=settings]){gap:8px;padding-block:8px 12px}
-.sfMusic[data-view=home] :is(header button,nav button,[data-sf=mixes]){min-height:40px}
+.sfMusic[data-view=home] :is(header button,nav button){min-height:40px}
+.sfMusic[data-view=home] [data-sf-category]{min-height:80px;padding:5px 12px;gap:1px}
+.sfMusic[data-view=home] .sfTracks{top:10px}
 .sfMusic[data-view=home] .sfCollection{padding:0 6px;min-height:46px}
 .sfMusic[data-view=home] .sfCollection span{display:flex;align-items:baseline;gap:10px}
 .sfMusic[data-view=home] .sfCollection b{font-size:18px;letter-spacing:-.45px}
 .sfMusic[data-view=home] .sfCollection small{margin:0;font-size:14px}
-.sfMusic[data-view=home] :is(.sfRow,.sfRow button){min-height:54px;padding-block:0}
+.sfMusic[data-view=home] :is(.sfRow,.sfRow button){min-height:48px;padding-block:0}
 .sfMusic[data-view=home] .sfRow span{display:flex;gap:8px;align-items:baseline}
 .sfMusic[data-view=home] .sfRow b{font-size:17px}
 .sfMusic[data-view=home] .sfRow small{font-size:14px;margin:0}
 .sfMusic[data-view=home] .sfGlyph{width:40px;height:40px;border-radius:10px}
 .sfMusic[data-view=home] .sfGlyph svg{width:20px;height:20px}
-.sfMusic[data-view=settings] .sfBody button{min-height:48px}
-.sfMusic[data-view=settings] h3{font-size:19px;letter-spacing:-.3px;margin:14px 0 6px}
-.sfMusic[data-view=settings] .sfScene button span{width:40px;flex-shrink:0}
+.sfMusic[data-view=settings] .sfBody button{min-height:44px}
+.sfMusic[data-view=settings] h3{font-size:19px;letter-spacing:-.3px;margin:8px 0 4px}
+.sfMusic[data-view=settings] .sfScene button:not([data-sf=auto]) span{width:40px;flex-shrink:0}
 .sfMusic[data-view=settings] p{font-size:14px;line-height:1.25}
 .sfMusic[data-view=settings] .sfAutoHint{margin-bottom:4px}
 .sfMusic[data-view=settings] input[type=range]{height:34px}
-.sfMusic footer small{font-size:13px}

@@ -3,7 +3,7 @@ local _,P=...
 local F=P.Phone
 P.RegisterLanguagePage(F)
 local apps={"stats","reputation","match","contacts","photos","clock","media","settings","call","messages","map","camera"}
-local names={"PvP Stats","Factions","Match","Contacts","Photos","Clock","Apps","Settings","Call","Messages","Map","Camera"}
+local names={"PvP Stats","EQuestFax","Match","Contacts","Photos","Clock","Apps","Settings","Call","Messages","Map","Camera"}
 local function switch(dx,dy)
     if F.mode=="awake" and dx < -50 and math.abs(dx)>math.abs(dy) then F:Open("launchers") end
 end

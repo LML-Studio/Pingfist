@@ -3,12 +3,17 @@ local _,P=...
 local F,M=P.Phone,P.music
 -- Keep the imported folder names literal, even in a translated client.
 for key,row in pairs({
+    ["Retry"]={"Réessayer","Reintentar","Повторить","Erneut versuchen","重试","다시 시도","Riprova","Tentar novamente","重試"},
+    ["WoW music may still play."]={"La musique de WoW peut rester audible.","La música de WoW puede seguir sonando.","Музыка WoW может продолжать играть.","WoW-Musik kann weiterlaufen.","游戏音乐可能仍在播放。","WoW 음악이 계속 재생될 수 있습니다.","La musica di WoW potrebbe continuare.","A música do WoW pode continuar tocando.","遊戲音樂可能仍在播放。"},
+    ["Try again to restore WoW music settings."]={"Réessaie pour rétablir la musique de WoW.","Vuelve a intentar restaurar la música de WoW.","Попробуйте снова вернуть настройки музыки WoW.","Versuche erneut, die WoW-Musik wiederherzustellen.","重试以恢复游戏音乐设置。","WoW 음악 설정을 다시 복원해 보세요.","Riprova a ripristinare la musica di WoW.","Tente restaurar a música do WoW novamente.","重試以還原遊戲音樂設定。"},
     ["Boss"]={"Boss","Jefe","Босс","Boss","首领","우두머리","Boss","Chefe","首領"},
     ["Dungeon"]={"Donjon","Mazmorra","Подземелье","Dungeon","地下城","던전","Spedizione","Masmorra","地城"},
     ["Open World"]={"Monde ouvert","Mundo abierto","Открытый мир","Offene Welt","野外","야외","Mondo aperto","Mundo aberto","野外"},
     ["In an instance"]={"En instance","En instancia","В инстансе","In Instanzen","副本中","인스턴스 안","In istanza","Em instâncias","副本內"},
     ["Mix with WoW"]={"Mixer avec WoW","Mezclar con WoW","Смешивать с WoW","Mit WoW mischen","混合魔兽音乐","WoW와 함께 재생","Combina con WoW","Misturar com WoW","與魔獸音樂混音"},
     ["WoW music is off"]={"Musique WoW coupée","Música de WoW apagada","Музыка WoW выкл.","WoW-Musik ist aus","WoW 音乐已关闭","WoW 음악 꺼짐","Musica WoW spenta","Música do WoW desligada","WoW 音樂已關閉"},
+    ["Playback stopped"]={"Lecture arrêtée","Reproducción detenida","Воспроизведение остановлено","Wiedergabe gestoppt","播放已停止","재생 중지됨","Riproduzione interrotta","Reprodução interrompida","播放已停止"},
+    ["Turn off SpotiFight to restore WoW music settings."]={"Désactive SpotiFight pour rétablir les réglages de musique de WoW.","Desactiva SpotiFight para restaurar los ajustes de música de WoW.","Отключите SpotiFight, чтобы вернуть настройки музыки WoW.","Schalte SpotiFight aus, um die Musikeinstellungen von WoW wiederherzustellen.","关闭 SpotiFight 可恢复游戏音乐设置。","SpotiFight를 끄면 WoW 음악 설정이 복원됩니다.","Disattiva SpotiFight per ripristinare le impostazioni musicali di WoW.","Desative o SpotiFight para restaurar os ajustes de música do WoW.","關閉 SpotiFight 可還原遊戲音樂設定。"},
     ["Enable WoW Music"]={"Activer la musique de WoW","Activar la música de WoW","Включить музыку WoW","WoW-Musik aktivieren","开启 WoW 音乐","WoW 음악 켜기","Attiva la musica di WoW","Ativar música do WoW","開啟 WoW 音樂"},
     ["This turns on music for WoW and all addons. Your volume stays the same."]={"La musique sera activée pour WoW et tous les addons. Le volume restera inchangé.","Se activará la música de WoW y de todos los addons. El volumen no cambiará.","Музыка включится для WoW и всех аддонов. Громкость не изменится.","Aktiviert die Musik für WoW und alle Addons. Die Lautstärke bleibt gleich.","这会为游戏和所有插件开启音乐，音量保持不变。","WoW와 모든 애드온의 음악을 켭니다. 음량은 바뀌지 않습니다.","La musica si attiverà per WoW e tutti gli addon. Il volume non cambierà.","A música será ativada para o WoW e todos os addons. O volume não mudará.","這會為遊戲和所有插件開啟音樂，音量保持不變。"},
     ["SMBHUD is playing"]={"SMBHUD joue déjà","SMBHUD está sonando","Уже играет SMBHUD","SMBHUD spielt bereits","SMBHUD 正在播放","SMBHUD 재생 중","SMBHUD in riproduzione","SMBHUD está tocando","SMBHUD 正在播放"},
@@ -23,13 +28,27 @@ for key,row in pairs({
 end
 local aliases={Help="Music help",OpenWorld="Open World",Chill="Open World",Battle="Boss"}
 local function L(key) return P.L(aliases[key] or key) end
-local ink,card,raised,white,dim="121212","262626","414141","FAFAFA","C5C5C5"
-local mint,sun="36E27B","FFDA78"
+-- The case is the canvas. Use the same surface and type colours as the
+-- status strip, app bar and home grip, including when the case is light.
+local ink,card,raised,fg,dim,mint,sun,selectedCard,rail,divider,colors
+local night={Boss="FF998D",Dungeon="CBB0FF",OpenWorld="42F084",Fanfare="FFDA78"}
+local day={Boss="A33225",Dungeon="6034A3",OpenWorld="006137",Fanfare="805000"}
+local function theme()
+    local light=F.db.theme=="Light"
+    fg,dim,card=F.fg,F.dim,F.card
+    colors=light and day or night
+    mint,sun=colors.OpenWorld,colors.Fanfare
+    ink=light and "FFFFFF" or "10192B"
+    selectedCard=light and "B9EBD2" or "174339"
+    raised=light and "C9DFF4" or "263A54"
+    rail=light and "93AECB" or "617B95"
+    divider=light and "C0D2E7" or "2A3C54"
+end
 local mixes={
-    {key="Boss",folder="Battle",caption="In combat",color="FF938A",bars={9,22,14,27,9,21,15,10,16}},
-    {key="Dungeon",folder="Dungeon",caption="In an instance",color="BFA6FF",bars={6,11,19,12,7,15,23,19,9}},
-    {key="OpenWorld",folder="Chill",caption="Out of combat",color=mint,bars={6,12,20,25,18,10,6,12,7}},
-    {key="Fanfare",folder="Fanfare",caption="After combat",color=sun,bars={5,8,12,17,23,28,19,13,7}},
+    {key="Boss",folder="Battle",caption="In combat",bars={9,22,14,27,9,21,15,10,16}},
+    {key="Dungeon",folder="Dungeon",caption="In an instance",bars={6,11,19,12,7,15,23,19,9}},
+    {key="OpenWorld",folder="Chill",caption="Out of combat",bars={6,12,20,25,18,10,6,12,7}},
+    {key="Fanfare",folder="Fanfare",caption="After combat",bars={5,8,12,17,23,28,19,13,7}},
 }
 local catalog,tab,stack,draft,meter,dirty,expanded,audioParent
 local keys={}
@@ -67,11 +86,11 @@ local function fit(f,s,w,size)
     prefix(lo)
 end
 local function metadata(x,y,w,h,s,size,color)
-    local f=F:Text(x,y,w,h,"",size,color or white,nil,true)
+    local f=F:Text(x,y,w,h,"",size,color or fg,nil,true)
     fit(f,s,w,size)
 end
 local function text(x,y,w,h,s,size,color,align)
-    local f=F:Text(x,y,w,h,"",size,color or white,align,true)
+    local f=F:Text(x,y,w,h,"",size,color or fg,align,true)
     P.FitPhone(f,s,size,true,P.font)
     return f
 end
@@ -81,7 +100,7 @@ end
 local function button(x,y,w,h,label,fn,bg,color,size,identity)
     local b=F:Button(x,y,w,h,"",function()
         if dirty then F:Refresh() else fn() end
-    end,bg,color or white,nil,true)
+    end,bg,color or fg,nil,true)
     if label then P.FitPhone(b.caption,L(label),size or 19,true,P.font) end
     -- Preserve only an unchanged keyboard action across a playback refresh.
     -- Queue rows may move even when the next entry is the very same song.
@@ -178,7 +197,7 @@ local function library(prefs,state,channelOff)
     for i,key in ipairs({"Tracks","Artists","Albums"}) do
         local x=12+(i-1)*120
         F:Box(x,68,112,48,card)
-        local f=text(x+5,68,102,48,L(key).."  "..#catalog[key],19,white,"CENTER")
+        local f=text(x+5,68,102,48,L(key).."  "..#catalog[key],19,fg,"CENTER")
         -- Long words need their own line before the count in some locales.
         if f.GetUnboundedStringWidth and f:GetUnboundedStringWidth()>102 then
             P.at(f,x+3,70,106,22)
@@ -187,28 +206,36 @@ local function library(prefs,state,channelOff)
         end
         button(x,68,112,48,nil,function() browse(L(key),catalog[key]) end,false)
     end
-    text(15,126,253,44,L("Automatic music"),25)
-    text(270,126,88,44,L(state.mode=="auto" and "On" or "Off"),19,state.mode=="auto" and mint or dim,"RIGHT")
-    tip(button(12,126,352,44,nil,function() navigate("Settings") end,false),L("Settings"))
+    -- Enabling the app and starting a track are independent choices.
+    local enabled=prefs.enabled
+    text(15,126,204,44,L("Automatic music"),25)
+    text(223,126,73,44,L(enabled and "On" or "Off"),19,enabled and mint or dim,"RIGHT")
+    local track=F:Image(305,134,56,28,F.path.."Pill.tga")
+    track:SetVertexColor(P.rgb(enabled and mint or rail))
+    local thumb=F:Image(enabled and 336 or 308,137,22,22,F.path.."Dot.tga","ARTWORK",1)
+    thumb:SetVertexColor(P.rgb(enabled and ink or "FFFFFF"))
+    local toggle=button(12,126,352,44,nil,function() M:SetEnabled(not enabled) end,false,nil,nil,enabled and "off" or "on")
+    tip(toggle,L("Automatic music").."  /  "..L(enabled and "Turn off" or "Turn on")
+        ..(enabled and "\n"..L("Turn off SpotiFight to restore WoW music settings.") or ""))
     for i,mix in ipairs(mixes) do
         local x,y=12+(i-1)%2*180,177+math.floor((i-1)/2)*102
         local tracks=catalog[mix.key]
         local active=state.mode=="auto" and state.track and state.kind==mix.key
-        F:Box(x,y,172,94,active and "173C27" or card)
+        F:Box(x,y,172,94,active and selectedCard or card)
         for j,h in ipairs(mix.bars) do
-            accent(x+9+j*6,y+22-h/2,4,h,mix.color)
+            accent(x+9+j*6,y+22-h/2,4,h,colors[mix.key])
         end
         text(x+78,y+8,80,28,tostring(#tracks),18,dim,"RIGHT")
-        text(x+14,y+37,144,28,L(mix.key),24,active and mint or white)
+        text(x+14,y+37,144,28,L(mix.key),24,active and mint or fg)
         text(x+14,y+65,144,23,L(mix.caption),17,dim)
         local b=button(x,y,172,94,nil,function() browse(L(mix.key),tracks,mix.key) end,false)
         tip(b,L(mix.key).."  /  "..L("Tracks").."  "..#tracks.."\n"..L("Automatic music").."  /  "..L(prefs[mix.key] and "On" or "Off"))
     end
     button(12,386,channelOff and 352 or 172,46,"Import music",function() navigate("Help") end,card,mint,19)
-    if not channelOff then button(192,386,172,46,"Audio",function() navigate("Audio") end,card,white,19) end
+    if not channelOff then button(192,386,172,46,"Audio",function() navigate("Audio") end,card,fg,19) end
     local dot=F:Icon("Dot",321,11,40)
     dot:SetVertexColor(P.rgb(card))
-    text(321,10,40,40,"?",27,white,"CENTER")
+    text(321,10,40,40,"?",27,fg,"CENTER")
     tip(button(317,7,48,48,nil,function() navigate("Help") end,false),L("Import music"))
 end
 
@@ -222,7 +249,7 @@ local function list(view,state)
     local rows=queue and M:Queue() or view.rows
     header(view.title)
     if #rows==0 then
-        text(12,178,352,40,L(queue and "Queue is empty" or "No tracks"),25,white,"CENTER")
+        text(12,178,352,40,L(queue and "Queue is empty" or "No tracks"),25,fg,"CENTER")
         if queue then text(12,218,352,43,L("Tap Add beside any track."),18,dim,"CENTER") end
         return
     end
@@ -245,7 +272,7 @@ local function list(view,state)
     for i=first,math.min(#rows,first+count-1) do
         local y=63+65*(i-first)
         local t=queue and catalog.Tracks[rows[i]] or rows[i]
-        F:Box(18,y+61,340,1,"313131")
+        F:Box(18,y+61,340,1,divider)
         if t.tracks then
             metadata(26,y+3,235,t.artist and 29 or 54,t.title,21)
             if t.artist then metadata(26,y+31,235,24,t.artist,17,dim) end
@@ -256,7 +283,7 @@ local function list(view,state)
         else
             local current=state.track==t
             if current then accent(12,y+8,4,44,mint) end
-            metadata(23,y+3,198,29,t.title,22,current and mint or white)
+            metadata(23,y+3,198,29,t.title,22,current and mint or fg)
             metadata(23,y+31,241,24,t.artist.."  /  "..L(view.kind or t.kind),17,dim)
             text(222,y+3,45,29,duration(t.duration,true),16,dim,"RIGHT")
             local stable=not queue and t.id
@@ -271,7 +298,7 @@ local function list(view,state)
     end
     if pages>1 then
         local function pageKey(x,d)
-            button(x,394,d>0 and 61 or 93,40,d>0 and "Next" or "Previous",function() move(d) end,card,white,17)
+            button(x,394,d>0 and 61 or 93,40,d>0 and "Next" or "Previous",function() move(d) end,card,fg,17)
         end
         if page>1 then pageKey(12,-1) end
         text(85,394,206,40,page.." / "..pages,18,dim,"CENTER")
@@ -290,7 +317,7 @@ end
 -- Artist and album selections stay pinned while the live song changes.
 local function nowPlaying(t,kind)
     header(L("Now playing"))
-    F:Box(12,65,352,83,"173C27")
+    F:Box(12,65,352,83,selectedCard)
     metadata(26,71,233,40,t.title,28)
     text(26,111,233,28,L(kind).."  /  "..duration(t.duration,true),18,mint)
     local add=button(265,82,87,49,"Add",function()
@@ -337,13 +364,13 @@ local function help()
     for i,mix in ipairs({mixes[1],mixes[3]}) do
         local x=12+(i-1)*180
         F:Box(x,232,172,44,card)
-        text(x+8,232,92,44,L(mix.key),17,white)
-        text(x+103,232,61,44,mix.folder,17,mix.color,"RIGHT")
+        text(x+8,232,92,44,L(mix.key),17,fg)
+        text(x+103,232,61,44,mix.folder,17,colors[mix.key],"RIGHT")
     end
     copy(281,49,"Dungeon uses Open World until you import tracks.")
     text(22,333,332,28,L("Play"),22,mint)
     copy(361,42,"Tap a track to play it. Add puts it in the queue.")
-    copy(403,32,"Stop suspends automatic playback.")
+    copy(403,36,"Stop keeps music silent until you press Play.")
 end
 
 -- A draft never owns the shared Music channel. Re-read the actual volume at
@@ -370,11 +397,11 @@ local function volume(enabled)
         draft=n~=value and {base=value,target=n,gesture=F.gesture} or nil
         F:Refresh()
     end
-    button(12,320,79,48,"-",function() adjust(-5) end,card,white,24)
-    text(98,320,180,48,draft and (value.."%  /  "..target.."%") or value.."%",25,draft and sun or white,"CENTER")
-    F:Box(18,372,340,4,"494949")
+    button(12,320,79,48,"-",function() adjust(-5) end,card,fg,24)
+    text(98,320,180,48,draft and (value.."%  /  "..target.."%") or value.."%",25,draft and sun or fg,"CENTER")
+    F:Box(18,372,340,4,rail)
     if target>0 then accent(18,372,340*target/100,4,draft and sun or mint) end
-    button(285,320,79,48,"+",function() adjust(5) end,card,white,24)
+    button(285,320,79,48,"+",function() adjust(5) end,card,fg,24)
     if draft then
         button(12,382,170,48,"Cancel",function() draft=nil F:Refresh() end,card)
         button(194,382,170,48,"Apply",function()
@@ -391,7 +418,7 @@ local function volume(enabled)
 end
 local function settings(prefs,state)
     header(L("Settings"),false,true)
-    button(270,11,94,40,"Audio",function() navigate("Audio") end,card,white,18)
+    button(270,11,94,40,"Audio",function() navigate("Audio") end,card,fg,18)
     text(18,57,243,37,L("Automatic music"),23)
     if prefs.enabled and state.mode~="auto" then
         button(266,56,98,39,"Automatic",function() M:Auto() end,raised,mint,17)
@@ -399,9 +426,9 @@ local function settings(prefs,state)
     for i,mix in ipairs(mixes) do
         local y=99+(i-1)*42
         local on=prefs[mix.key]
-        text(19,y,104,40,L(mix.key),20,white)
+        text(19,y,104,40,L(mix.key),20,fg)
         text(126,y,145,40,L(mix.caption),17,dim)
-        F:Box(277,y+3,82,34,on and "173C27" or card)
+        F:Box(277,y+3,82,34,on and selectedCard or card)
         text(280,y,76,40,L(on and "On" or "Off"),18,on and mint or dim,"CENTER")
         button(12,y,352,40,nil,function() M:SetCategory(mix.key,not on) end,false)
     end
@@ -409,11 +436,11 @@ local function settings(prefs,state)
 end
 local function reviewChannel(value)
     text(22,80,332,51,L("Enable WoW Music"),26,mint)
-    copy(133,98,"This turns on music for WoW and all addons. Your volume stays the same.",white)
+    copy(133,98,"This turns on music for WoW and all addons. Your volume stays the same.",fg)
     F:Box(12,246,352,84,card)
     text(24,252,328,32,L("WoW music volume"),21,dim)
-    text(24,284,328,40,value and value.."%" or L("Volume unavailable"),24,value and white or sun)
-    button(12,359,170,52,"Cancel",function() draft=nil F:Refresh() end,card,white,19,false)
+    text(24,284,328,40,value and value.."%" or L("Volume unavailable"),24,value and fg or sun)
+    button(12,359,170,52,"Cancel",function() draft=nil F:Refresh() end,card,fg,19,false)
     button(194,359,170,52,"Apply",function()
         local valid=validDraft(M:Volume(),true) and M:Prefs().enabled and M:ChannelOff()
         draft=nil
@@ -476,16 +503,33 @@ F:Tick(function(self)
     local state=M:State()
     if state.track==meter.track then progress(state) end
 end)
+-- Square targets keep all five silhouettes undistorted. The shell still owns
+-- presses, keyboard focus, release guards and every texture's next use.
+local function transport(x,glyph,label,fn,disabled,y)
+    local primary=glyph=="Play" or glyph=="Stop"
+    local b=button(x,y or 518,60,60,nil,fn,primary and "FFFFFF" or fg,nil,nil,not disabled and glyph..label)
+    b.face:SetTexture(F.path.."sf"..glyph..".tga")
+    b.shine:SetTexture(F.path.."Dot.tga")
+    b.shine:SetAlpha(.19)
+    if disabled then b:Disable() b:SetAlpha(.45) end
+    local hint=label=="Turn on" and "Once enabled, music continues when the phone closes."
+        or label=="Retry" and "Try again to restore WoW music settings."
+        or glyph=="Power" and "Turn off SpotiFight to restore WoW music settings."
+        or glyph=="Stop" and "Stop keeps music silent until you press Play."
+    tip(b,L(label)..(hint and "\n"..L(hint) or ""))
+end
 local function player(prefs,state,channelOff)
     local t=state.track
-    F:Box(10,448,356,131,"2D2D2D")
+    F:Box(10,444,356,138,raised)
     if not prefs.enabled then
-        local retry=t or state.error=="Cannot stop track"
-        text(25,459,174,45,L(retry and "Cannot stop track" or state.error or "Music off"),25,state.error and sun or white)
-        button(204,458,148,47,retry and "Stop" or "Turn on",function()
-            if retry then M:Stop() else M:SetEnabled(true) end
-        end,mint,ink,21)
-        copy(510,60,"Once enabled, music continues when the phone closes.")
+        local retry=state.retryRelease or t or state.error=="Cannot stop track"
+        local glyph=retry and state.error=="Cannot stop track" and "Stop" or "Power"
+        text(25,459,246,45,L(state.error or "Music off"),25,state.error and sun or fg)
+        transport(284,glyph,retry and "Retry" or "Turn on",function()
+            M:SetEnabled(not retry)
+        end,false,451)
+        copy(514,60,retry and "Try again to restore WoW music settings."
+            or "Once enabled, music continues when the phone closes.")
         return
     end
     local waiting=false
@@ -500,10 +544,10 @@ local function player(prefs,state,channelOff)
         if jump then button(254,460,99,48,"Audio",function() navigate("Audio") end,mint,ink) end
     elseif t then
         metadata(24,452,207,29,t.title,22)
-        meter={generation=F.generation,track=t,time=text(235,452,115,29,"",17,white,"RIGHT")}
+        meter={generation=F.generation,track=t,time=text(235,452,115,29,"",17,fg,"RIGHT")}
         if state.error then text(24,481,326,24,L(state.error),17,sun)
         else metadata(24,481,326,24,t.artist.."  /  "..L(state.kind),18,dim) end
-        F:Box(26,510,324,4,"616161")
+        F:Box(26,510,324,4,rail)
         meter.fill=accent(26,510,1,4,mint)
         progress(state)
         local close=expanded and not expanded.child
@@ -525,24 +569,26 @@ local function player(prefs,state,channelOff)
         if issue=="Music is muted" then
             hint=M:Volume()==0 and L("Settings").."  /  "..L("WoW music volume")
                 or "WoW  /  "..L("Settings").."  /  "..L("Game sounds")
-        elseif issue=="Playback unavailable" and not prefs.mixWithWoW then hint=L("Audio").."  /  "..L("Mix with WoW")
         elseif issue=="SMBHUD is playing" then hint=L("Stop the SMBHUD player first.")
+        elseif state.mode=="stopped" and not state.silenced then hint=L("WoW music may still play.")
+        elseif issue=="Playback unavailable" and not prefs.mixWithWoW then hint=L("Audio").."  /  "..L("Mix with WoW")
         elseif issue=="Track unavailable" then hint=L("Help").."  /  "..L("Import music")
-        elseif state.mode=="stopped" then hint=L("Stop suspends automatic playback.")
+        elseif state.mode=="stopped" then hint=L("Stop keeps music silent until you press Play.")
         elseif #active==0 then hint=L("Enable one or more mixes to follow combat.")
         else hint=table.concat(active,"  /  ") end
-        text(24,453,326,33,L(issue or waiting and "Automatic music" or "Choose a track"),22,issue and sun or white)
+        local title=issue or waiting and "Automatic music" or state.mode=="stopped" and "Playback stopped" or "Choose a track"
+        text(24,453,326,33,L(title),22,issue and sun or fg)
         text(24,486,326,30,hint,17,dim)
     end
-    button(20,523,83,45,"Previous",function() M:Previous() end,raised)
-    local action=t and "Stop" or #M:Queue()>0 and "Play queue" or waiting and "Stop" or "Play"
-    button(109,523,73,45,action,function()
-        if action=="Stop" then M:Stop()
-        elseif #M:Queue()>0 then M:PlayQueue()
-        else M:Auto() end
-    end,mint,ink,action=="Play queue" and 16 or 19)
-    button(188,523,67,45,"Next",function() M:Next() end,raised)
-    button(261,523,95,45,"Turn off",function() M:SetEnabled(false) end,raised)
+    local stopped=state.mode=="stopped"
+    transport(32,"Previous","Previous",function() M:Previous() end,stopped)
+    if t or waiting then
+        transport(116,"Stop","Stop",function() M:Stop() end)
+    else
+        transport(116,"Play","Play",function() M:Auto() end)
+    end
+    transport(200,"Next","Next",function() M:Next() end,stopped)
+    transport(284,"Power","Turn off",function() M:SetEnabled(false) end)
 end
 
 local queue
@@ -550,9 +596,7 @@ F:Register("music",function(self)
     if not tab then self:EnterMusic() end
     if not catalog then indexTracks() end
     self:Title("SpotiFight",back,true)
-    local base=self:Image(0,0,376,640,self.path.."App.tga","BACKGROUND",-2)
-    base:SetVertexColor(P.rgb(ink))
-    base:SetTexCoord(.2,.8,.2,.8)
+    theme()
     local state,prefs=M:State(),M:Prefs()
     local channelOff=prefs.enabled and M:ChannelOff()
     meter,dirty,keys=nil,nil,{}
@@ -572,7 +616,8 @@ F:Register("music",function(self)
             or expanded and expanded.child and expanded.child.queue and key=="Queue"
         local label=L(key)
         if key=="Queue" and #M:Queue()>0 then label=label.." "..#M:Queue() end
-        text(x+2,586,90,45,label,19,selected and mint or white,"CENTER")
+        -- Keep long tab names on a single baseline without shrinking the hit target.
+        text(x+2,597,90,23,label,19,selected and mint or fg,"CENTER")
         if selected then accent(x+26,632,42,3,mint) end
         button(x,584,94,54,nil,function()
             if key=="Queue" then queue=queuePage() end

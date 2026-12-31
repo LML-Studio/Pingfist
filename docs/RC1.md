@@ -1,6 +1,8 @@
 # iPeel 1.0.0-rc.1 · Love in a low-signal area
 
-**WoW Forever 1.60.1.71619 · Interface 16001 · Test candidate.** [Install or upgrade](INSTALL.md) · [Player guide](wiki/Home.md) · [Try a five-second timer](PLAYTEST.md#first-minute)
+**Historical RC1 tour · WoW Forever 1.60.1.71619 · Interface 16001.** These screens and controls belong to RC1. For the Apps update, use the [current phone guide](wiki/Home.md).
+
+[Install or upgrade](INSTALL.md) · [Player guide](wiki/Home.md) · [Try a five-second timer](PLAYTEST.md#first-minute)
 
 ## The Innkeepers are taking requests
 
@@ -72,7 +74,9 @@ The table measures one local test ZIP per beta. Byte counts exclude your own aud
 
 **Earlier KekTok update** · The earlier [RC1 build](https://github.com/LML-Studio/iPeel/tree/6015c02576de12c3655f573da21bf231c2d7d90f) held 642 public files and 160,948,257 expanded bytes. The next update had 681 files including 36 Lua modules. Four six-second films added 36 texture sheets (150,995,592 bytes) plus three interface textures.
 
-**SpotiFight and language update** · The current target is 688 public files including 40 Lua modules. The four added modules handle the music index, player, its screens and new translations. The three additional audio files are original songs. The private photo and music indexes start empty. Desktop tools, user libraries and illustrations for the documentation stay outside the add-on ZIP. Use the exact commit, digest and size report to distinguish builds carrying the same version.
+**SpotiFight and language update** · The RC1 target was 688 public files including 40 Lua modules. The four added modules handle the music index, player, its screens and new translations. The three additional audio files are original songs. The private photo and music indexes start empty. Desktop tools, user libraries and illustrations for the documentation stay outside the add-on ZIP. Use the exact commit, digest and size report to distinguish builds carrying the same version.
+
+**Apps update** · The [current kit](INSTALL.md#before-you-extract) requires 751 public files including 56 Lua modules. It adds Taxi and DoughDash, EQuestFax artwork including `Media/EQuestFax/Files.tga`, SpotiFight transport icons and a silent loop for Stop. Compare the approved inventory and commit before installing.
 
 For a reproducible record, build the reviewed commit using [the installation steps](INSTALL.md#before-you-extract). Keep the printed version, commit, file count and SHA-256. The matching `.sizes.json` lists the archive and installed sizes. To test the archive, replace `KIT.zip` with its path.
 

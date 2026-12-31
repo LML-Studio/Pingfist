@@ -158,7 +158,7 @@ local function setupButton(b,x,y,w,h,text,fn,bg,fg,size,raw)
     at(b.caption,3,0,w-6,h)
     label(b.caption,text,size or 16,fg,"CENTER",raw)
     b.fn,b.swipe,b.phoneMove,b.phoneDown,b.arm=fn,nil,nil,nil,nil
-    b.phoneKey,b.phoneRight,b.panDistance=nil,nil,nil
+    b.phoneKey,b.phoneRight,b.panDistance,b.folderDismiss=nil,nil,nil,nil
     b:Enable()
     b:EnableMouseWheel(false)
     b:RegisterForClicks("LeftButtonUp")
@@ -539,14 +539,16 @@ end
 local function draw()
     clear()
     local home=F:IsDesktop()
+    -- A folder borrows the wallpaper only. Keep the field launcher shielded.
+    local wallpaper=home or F.app=="media"
     local light=F.db.theme=="Light"
     F.fg,F.dim,F.card,F.accent="f8faff","b9cce2","273957","8cdcff"
-    if light and not home then F.fg,F.dim,F.card,F.accent="152745","495a70","d4e4f6","105bab" end
-    F.case:SetTexture(path..(home and (light and "Lake" or F.db.theme) or light and "Light" or "Night")..".tga")
-    F.bar:SetShown(not home)
+    if light and not wallpaper then F.fg,F.dim,F.card,F.accent="152745","495a70","d4e4f6","105bab" end
+    F.case:SetTexture(path..(wallpaper and (light and "Lake" or F.db.theme) or light and "Light" or "Night")..".tga")
+    F.bar:SetShown(not wallpaper)
     F.backGlyph:SetVertexColor(rgb(F.accent))
     F.lockGlyph:SetTexture(path..(P.db.locked and "Locked" or "Unlocked")..".tga")
-    F.lockGlyph:SetVertexColor(rgb(not P.db.locked and (light and not home and "965016" or "ffcf5c") or F.fg))
+    F.lockGlyph:SetVertexColor(rgb(not P.db.locked and (light and not wallpaper and "965016" or "ffcf5c") or F.fg))
     F.grip:SetShown(F.mode~="dock")
     F.grip.mark:SetVertexColor(rgb(F.fg))
     if not F:FieldLocked() then F.root:EnableMouseWheel(not P.db.locked) end
@@ -603,6 +605,7 @@ function F:Open(name)
     end
     if self.app=="camera" and name~="camera" then self:CancelCamera() end
     local last=self.app
+    self.taxiFromCall=name=="soulber" and (last=="call" or last=="soulber" and self.taxiFromCall) or nil
     if self.RouteApps then self:RouteApps(name) end
     if name=="wartalk" then self:EnterKekTok() end
     if name=="music" and self.EnterMusic then self:EnterMusic() end
@@ -627,7 +630,9 @@ function F:Open(name)
     self.body:SetAlpha(P.db.reduce and 1 or .48)
     self:Animate()
     self.fade=not P.db.reduce and GetTime() or nil
-    if self.fade then self.slide=(last=="launchers" or name=="home") and -1 or 1 end
+    if name=="media" or last=="media" and name=="home" then
+        self.slide=nil
+    elseif self.fade then self.slide=(last=="launchers" or name=="home") and -1 or 1 end
 end
 function F:Dock()
     if not self.active then return end
@@ -749,7 +754,7 @@ function F:Key(key)
         self.current=((self.current or (d==1 and 0 or 1))+d-1)%p.used+1
         local b=p[self.current]
         local canReveal=b.messageReveal and not b.messageHidden and b:GetParent():IsVisible()
-        if (b:IsVisible() or canReveal) and b:IsEnabled() and b.fn then
+        if not b.folderDismiss and (b:IsVisible() or canReveal) and b:IsEnabled() and b.fn then
             self.selectedAt=GetTime()
             if b.messageReveal then b.messageReveal() end
             self.focusRing:ClearAllPoints()

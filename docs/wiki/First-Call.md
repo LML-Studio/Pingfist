@@ -16,7 +16,7 @@
 
 *The picture shows the phone controls rendered offline. A teammate can confirm what reached the channel.*
 
-Outside a battleground, type `/ipeel phone`, open **Call** and look for **No signal**. [See the idle screen](../media/one/call.png). Switch to **Map**. No sample field should appear. Open **Settings → Call wording** to inspect the templates. Editing text alone cannot request chat.
+In town, type `/ipeel phone` and open **Call**. Look for [Call a taxi](../media/dispatch/call.png). There are no live battlefield keys here. Leave the shortcut alone for a private check. [Taxi](Taxi-and-DoughDash.md) can join real add-on channels. **Map** should show no sample field. Open **Settings → Call wording** to inspect the templates. Editing text alone cannot request chat.
 
 During a live Arathi match, check the field, faction, phase, location and count. Use **one** route when the warning is useful to consenting teammates. **The last tap can send immediately.**
 

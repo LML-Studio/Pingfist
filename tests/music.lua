@@ -65,14 +65,24 @@ local function session(saved, imports, native)
         log.stops[#log.stops+1]=handle
         active=nil
     end
-    if native then
+    -- A completely silent loop temporarily owns the WoW stream on Stop,
+    -- regardless of which channel carries the actual tracks.
+    local silence=P.media.."Silence.ogg"
+    do
         env.PlayMusic=function(path)
-            if active then log.unsafe=true end
+            if active or log.quiet then log.unsafe=true end
+            if path==silence then
+                log.quiet=true
+                log.holds=(log.holds or 0)+1
+                return
+            end
+            if not native then log.unsafe=true return false end
             log.starts[#log.starts+1]=path
             active=path
             return true
         end
         env.StopMusic=function()
+            if log.quiet then log.quiet=false return end
             if not active then log.unsafe=true return end
             log.stops[#log.stops+1]=active
             active=nil
@@ -88,7 +98,7 @@ local function session(saved, imports, native)
     local function playing(kind)
         check()
         local now=M:State()
-        assert(now.track and now.track.kind==kind and active,"expected "..kind)
+        assert(now.track and now.track.kind==kind and active and not log.quiet,"expected "..kind)
     end
     local function silent()
         check()
@@ -154,13 +164,13 @@ battle(true)
 e.advance(6)
 playing("Battle")
 assert(#log.starts==7,"interrupted fanfare restarted music")
-M:Stop()
+assert(M:Stop() and log.quiet and M:Prefs().enabled)
 battle(false)
 e.fire("PLAYER_LEAVING_WORLD")
 e.fire("PLAYER_ENTERING_WORLD")
 e.advance(30)
 silent()
-assert(#log.starts==7,"a stale event undid Stop")
+assert(#log.starts==7 and log.quiet and log.holds==2,"a stale event undid Stop")
 
 -- Compact mode and turning the entire HUD off remove access to the
 -- transport. Music must go quiet. A normally closed phone still has access.
@@ -225,7 +235,7 @@ for i=1,30 do
     short.Pingfist_FieldKey("NEXT")
     short.advance(.27)
     local focus=shell.current and shell.pool.Button[shell.current]
-    if focus and focus.caption:GetText()=="Turn off" then
+    if focus and focus.point[4]==284 and -focus.point[5]==518 then
         reached=true
         short.Pingfist_FieldKey("USE")
         break

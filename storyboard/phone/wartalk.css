@@ -1,19 +1,7 @@
-.icon-media{background:linear-gradient(145deg,#e1e9ffed,#8ba3d8ed)}
 .icon-wartalk{color:white;background:linear-gradient(#292442,#080816)}
 .icon-wartalk svg{filter:drop-shadow(1.3px 1.5px #00e5dd) drop-shadow(-1.5px -1px #ff2362)}
-.wtFolder,.wtFeed{position:relative;isolation:isolate;width:100%;height:100%;overflow:hidden}
-.wtFolder{display:flex;flex-direction:column;align-items:center;justify-content:center}
-.wtFolder div{width:324px;display:grid;grid-template-columns:1fr 1fr;gap:22px;padding:28px 36px 36px;background:linear-gradient(145deg,#596d94,#26385c);color:white;border-radius:34px;box-shadow:inset 0 1px 0 #ffffff3a,0 9px 38px #05092921}
-.wtFolder strong{grid-column:1/-1;text-align:center;font-size:21px}
-.wtFolder .icon{width:68px;height:68px;border-radius:18px}
-.wtFolder .application span{font-size:16px;line-height:24px}
-.wtFolder .application{border-radius:16px;gap:8px}
-.wtFolder .application:hover{background:#ffffff10}
-#glass[data-current=music] :is(#opened,.osnav){background:#121212;color:white;box-shadow:none}
-#glass[data-current=music] .osnav button{color:#49ef96}
-#glass[data-current=music] #title{font-weight:800;letter-spacing:-.6px;font-size:21px}
+.wtFeed{position:relative;isolation:isolate;width:100%;height:100%;overflow:hidden}
 #glass:is([data-current=music],[data-current=wartalk]) #back{display:flex;align-items:center;gap:2px}
-.wtFolder p{text-align:center;font-size:15px;margin:21px 0}
 #glass[data-current=wartalk] :is(#opened,.osnav){background:#090911;color:white;box-shadow:none}
 #glass[data-current=wartalk] .osnav button{color:white}
 #glass[data-current=wartalk] #title{font-weight:850;letter-spacing:-.7px;font-size:21px;text-shadow:-1px 0 #ff3869,1px 1px #43f2df}

@@ -1,4 +1,4 @@
-> **Interactive browser guide** · Use only fictional data here. This page preserves earlier browser studies. Use the [candidate handoff](HANDOFF.md) for current behavior.
+> **Interactive browser guide** · Use only fictional data here. This page preserves earlier browser studies. See the [current Apps demo](wiki/Storyboard.md#try-the-apps-update) and [Forever handoff](HANDOFF.md).
 
 Start with [the beta 3 phone, tablet and fictional guide](BETA3.md). Older studies below show the path to iPeel.
 
@@ -14,7 +14,7 @@ Unlock with the padlock beside the region. Try separate sizes when open and dock
 
 [Start the phone](https://lml-studio.github.io/iPeel/phone/#ipeel) to see the logo and loading bar. Swipe up, tap or press Enter to reveal the home screen. Use **Power on** to replay it or **View back** to see the gold shell. See the [device specification](../design/ipeel/README.md) for the gesture and animation timings.
 
-**[Build plan](https://lml-studio.github.io/iPeel/phone/#build)** pairs 11 feature descriptions with 22 live previews and 33 checks to run in Forever. Choose **Calls & maps**, then compare the same report through each button. The [migration guide](IPEEL-MIGRATION.md) maps the reference to Lua and explains how to keep the current panel available during the transition.
+**[Build plan](https://lml-studio.github.io/iPeel/phone/#build)** pairs feature descriptions with interactive previews and checks to run in Forever. Choose **Calls & maps**, then compare the same report through each button. The [migration guide](IPEEL-MIGRATION.md) maps the reference to Lua and explains how to keep the current panel available during the transition.
 
 [![Compare Call and Map in the migration guide](media/phone/tour-build.jpg)](https://lml-studio.github.io/iPeel/phone/#build)
 

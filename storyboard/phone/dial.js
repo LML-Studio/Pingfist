@@ -10,9 +10,12 @@ function dialView({map,names,short,owners,team,hasFlag,spot,send,close,signal,ov
  screen.field=field;
  const hangUp=`<button class="dcHang" data-cancel><span>${symbol('call',34)}</span>Cancel</button>`;
  if(!signal){
-  screen.field='Team calls';
+  screen.field='Call';
   screen.classList.add('dcLine','dcOffline');
-  screen.innerHTML=`<div class="dcRadio" aria-hidden="true">
+  screen.innerHTML=`<div class="dcCab" style="background-image:url('${appArt.routes}')">${symbol('taxi',110)}</div>
+  <strong>Taxi</strong><p>Find a summon or offer one.</p>
+  <button class="dcTaxi" data-app="taxi">Call a taxi${symbol('next',22)}</button>
+  <div class="dcRadio" aria-hidden="true">
    <svg width="104" height="104" viewBox="0 0 104 104" fill="currentColor">
     <rect x="10" y="68" width="13" height="21" rx="5"/><rect x="33" y="50" width="13" height="39" rx="5"/>
     <rect x="56" y="32" width="13" height="57" rx="5"/><rect x="79" y="14" width="13" height="75" rx="5"/>
@@ -22,8 +25,7 @@ function dialView({map,names,short,owners,team,hasFlag,spot,send,close,signal,ov
   </div>
   <div class="dcIntro" role="status"><h2>No signal</h2>
    <div>${over?'Match over. Choose New game to call again.':'Join a battleground to make team calls.'}</div></div>
-  <p>Our towers refuse to leave the field.</p>
-  <ul>${maps.map(name=>`<li>${name}</li>`).join('')}</ul>${hangUp}`;
+  ${hangUp}`;
   screen.querySelector('[data-cancel]').onclick=()=>close(false);
   screen.goBack=()=>close(true);
   return screen;

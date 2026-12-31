@@ -339,11 +339,12 @@ end
 
 local folderApps={
     {"wartalk","KekTok"}, {"music","SpotiFight"},
-    {"soulber","Soulber"}, {"doughdash","DoughDash"},
+    {"soulber","Taxi"}, {"doughdash","DoughDash"},
 }
 F:Register("media",function(self)
     self:Title("Apps",nil,true)
-    self:Box(28,139,320,387,self.card,.94)
+    self:Box(28,142,320,387,"060e1a",.38)
+    self:Box(28,139,320,387,"1a2d48",.89)
     self:Text(54,158,268,42,"Apps",29,self.fg,"CENTER",true)
     for i,tile in ipairs(folderApps) do
         local name,label=tile[1],tile[2]
@@ -353,6 +354,17 @@ F:Register("media",function(self)
         self:Text(x,y+83,114,30,label,16,self.fg,"CENTER",true)
         self:Button(x,y,114,116,"",function() self:Open(name) end,false)
     end
+    -- Only the exposed wallpaper dismisses the folder, including in a match.
+    local function close() self:Home() end
+    local function outside(x,y,w,h)
+        local b=self:Button(x,y,w,h,"",close,false)
+        b.folderDismiss=true
+        b.shine:SetAlpha(0)
+    end
+    outside(0,-40,376,179)
+    outside(0,526,376,185)
+    outside(0,139,28,387)
+    outside(348,139,28,387)
 end)
 
 local function choose(index,direction)

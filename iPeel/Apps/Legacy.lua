@@ -56,7 +56,7 @@ function S.OldFind() if S.prefs.bridge~=false then call("Ping") end end
 function S.OldShow(where)
     local w=S.Legacy()
     if S.Busy() or not w or not w.UI or not w.UI.Show then return S.Note("The original view is unavailable.") end
-    if S.Net.ride or S.Driver.Active() then return S.Note("Finish your Soulber session before switching.") end
+    if S.Net.ride or S.Driver.Active() then return S.Note("Finish your Taxi session before switching.") end
     local ok,res=pcall(w.UI.Show,where)
     if not ok or res==false then return S.Note("That Wuber view is unavailable in this mode.") end
     S.Close()
@@ -64,11 +64,11 @@ end
 S.Page("legacy",function(ui)
     ui:Title("Wuber compatibility")
     if not S.Legacy() then
-        ui:Text("Soulber runs on its own. Choose a compatible channel under Network for riders and drivers using Wuber.")
+        ui:Text("Taxi runs on its own. Choose a compatible channel under Network for riders and drivers using Wuber.")
         ui:Action("Network",function() S.Go("network") end)
         return
     end
-    ui:Text("Wuber is running. It handles its own channel and may contact the original directory. Soulber runs a separate channel.")
+    ui:Text("Wuber is running. It handles its own channel and may contact the original directory. Taxi runs a separate channel.")
     ui:Toggle("Include Wuber offers",S.prefs.bridge~=false,function(v) S.prefs.bridge=v end)
     ui:Text("These shortcuts open the separate original add-on. Its own settings and data apply.")
     for _,p in ipairs({{"Ride","Ride"},{"Drive","Drive"},{"Clickers","Clickers"},{"Settings","settings"}}) do
@@ -80,7 +80,8 @@ S.On("READY",function()
     local w=S.Legacy()
     if not w or type(w.Listen)~="function" then return end
     local function redraw()
-        if S.Current()=="ride" or S.Current()=="details" or S.Current()=="track" then S.Refresh() end
+        local page=S.Current()
+        if page=="ride" or page=="stops" or page=="details" or page=="driverInfo" or page=="track" then S.Refresh() end
     end
     S.Read(w.Listen,"DRIVERS",redraw)
     S.Read(w.Listen,"RIDE",redraw)

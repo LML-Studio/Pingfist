@@ -69,7 +69,9 @@ function contrast(badges){
   return .2126*r+.7152*g+.0722*b;
  }
  return badges.map(node=>{
-  const style=getComputedStyle(node),a=luminance(style.color),b=luminance(style.backgroundColor);
+  let parent=node;
+  while(getComputedStyle(parent).backgroundColor==='rgba(0, 0, 0, 0)')parent=parent.parentElement;
+  const a=luminance(getComputedStyle(node).color),b=luminance(getComputedStyle(parent).backgroundColor);
   return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
  });
 }
@@ -111,7 +113,29 @@ async function run(browser,build){
   },index);
   assert.ok(Math.abs((await state()).duration-seconds[index])<.1,'Unexpected '+kinds[index]+' duration');
   assert.equal(await find('.sfTitle').textContent(),tracks[index]);
-  assert.equal(await find(sf('play')).getAttribute('aria-label'),'Pause');
+  assert.equal(await find(sf('play')).getAttribute('aria-label'),'Stop');
+  assert.equal((await state()).auto,true,'Manual tracks and automatic mixes both keep power on');
+ };
+ const surface=async()=>{
+  const palette=await find('#glass').evaluate(glass=>{
+   const css=selector=>getComputedStyle(glass.querySelector(selector));
+   return {base:getComputedStyle(glass).backgroundColor,wall:css('#wall').visibility,
+    radius:css('#opened').borderTopLeftRadius,colors:['#opened','.osnav','.sfMusic'].map(s=>css(s).backgroundColor)};
+  });
+  assert.equal(palette.radius,'0px');
+  assert.equal(palette.wall,'hidden');
+  assert.deepEqual(palette.colors,Array(3).fill(palette.base),'The app and the status and grip areas share one surface');
+ };
+ const transport=async()=>{
+  const controls=await find('.sfTransport button').evaluateAll(buttons=>buttons.map(b=>({
+   id:b.dataset.sf,text:b.innerText,icon:!!b.querySelector('svg[aria-hidden=true]'),title:b.title,label:b.getAttribute('aria-label')
+  })));
+  assert.deepEqual(controls.map(b=>b.id),['previous','play','next','power']);
+  assert(controls.every(b=>b.icon&&!b.text&&b.label&&b.label===b.title));
+  assert(await find(sf('play')).evaluate(b=>{
+   const style=getComputedStyle(b),rgb=style.backgroundColor.match(/\d+/g).map(Number);
+   return style.borderRadius==='50%'&&b.offsetWidth===b.offsetHeight&&rgb[1]>rgb[0]&&rgb[1]>rgb[2];
+  }),'A round green Play / Stop control');
  };
  page.setDefaultTimeout(15000);
  page.setDefaultNavigationTimeout(45000);
@@ -120,17 +144,22 @@ async function run(browser,build){
   await page.goto(url+'#home');
   await snap('home');
   await activate('#apps [data-app=media]');
-  await snap('media');
+  await snap('apps');
   const launcher='.wtFolder [data-app=music]';
   assert.equal((await find(launcher).innerText()).trim(),'SpotiFight');
   await activate(launcher);
-  await snap('music');await view('home');
+  await snap('music');await view('home');await surface();await transport();
   assert.equal(await find('#title').textContent(),'SpotiFight');
-  assert.equal(await find('#back').getAttribute('aria-label'),'Back to Media');
+  assert.equal(await find('#back').getAttribute('aria-label'),'Back to Apps');
   assert.equal(await find('[data-sf-track]').count(),3);
   for(const [i,title] of tracks.entries())assert.ok((await find('[data-sf-track="'+i+'"]').innerText()).includes(title));
   assert.equal((await state()).auto,false);
   assert.equal((await state()).playing,false);
+  assert.equal(await find(sf('auto')).getAttribute('aria-pressed'),'false');
+  assert(await find(sf('play')).isDisabled());
+  await activate('[data-sf-track="0"]');
+  assert.match(await find('#banner').textContent(),/Turn on music/);
+  await find('#banner').waitFor({state:'hidden'});
   assert.equal(requests.size,0,'Do not fetch music on entry');
 
   // Four independent switches, three public files. Browsing is always silent.
@@ -148,6 +177,18 @@ async function run(browser,build){
    assert.ok(await find(tile).evaluate(b=>b===document.activeElement));
   }
   assert.equal(requests.size,0,'Opening mixes must not fetch music');
+
+  // Leaving music restores the active wallpaper. Both other themes cover the entire phone.
+  for(const theme of ['Lagoon','Dusk']){
+   await activate('#done');
+   assert.equal(await find('#wall').evaluate(node=>getComputedStyle(node).visibility),'visible');
+   await activate('#apps [data-app=settings]');
+   await activate('button[data-theme="'+theme+'"]');
+   await activate('#done');
+   await activate('#apps [data-app=media]');await activate(launcher);
+   assert.equal(await find('#glass').getAttribute('data-theme'),theme);
+   await surface();await view('home');await snap(theme);
+  }
 
   // Library navigation, distinct Back gestures and a keyboard round trip.
   await find(sf('artists')).press('Enter');await view('artists');
@@ -177,6 +218,36 @@ async function run(browser,build){
   assert.equal((await state()).playing,false);
   assert.equal(requests.size,0);
   await activate('.sfBody [data-sf=home]');
+  await find(sf('auto')).press('Space');await playing(0);
+  assert.equal(await find(sf('auto')).getAttribute('aria-pressed'),'true');
+  await transport();await snap('playing');
+  await add(1);
+  await press('play');
+  assert((await state()).suspended&&!(await state()).playing);
+  assert.equal(await find(sf('auto')).getAttribute('aria-pressed'),'true');
+  assert.equal(await find(sf('play')).getAttribute('aria-label'),'Play');
+  assert(await find(sf('previous')).isDisabled()&&await find(sf('next')).isDisabled());
+  await find('#banner').waitFor({state:'hidden'});
+  await snap('stopped');
+  await press('play');await playing(0);
+  assert(!(await state()).manual);
+  assert.deepEqual((await state()).queue,[1],'Play must resume Open World and keep Pull First queued');
+  await press('next');await playing(1);
+  assert.deepEqual((await state()).queue,[]);
+  await press('power');
+  assert(!(await state()).auto&&!(await state()).playing);
+  assert.equal(await find(sf('auto')).getAttribute('aria-pressed'),'false');
+  await press('power');await playing(0);
+  await press('settings');
+  for(const mix of ['Boss','Fanfare','Dungeon','OpenWorld'])await activate('[data-mix="'+mix+'"]');
+  assert((await state()).auto&&!(await state()).playing);
+  assert(await find(sf('play')).isDisabled());
+  await press('back');
+  await activate('[data-sf-track="0"]');await playing(0);
+  assert((await state()).manual);
+  await press('settings');
+  for(const mix of ['Boss','Fanfare','Dungeon','OpenWorld'])await activate('[data-mix="'+mix+'"]');
+  await press('back');
   await add(0);await add(1);await press('queue');
   await press('play-queue');await playing(0);
   assert.deepEqual((await state()).queue,[1]);
@@ -184,7 +255,7 @@ async function run(browser,build){
   await press('next');await playing(1);
   assert.deepEqual((await state()).queue,[]);
   await press('previous');await playing(0);
-  await press('player');await view('player');
+  await press('player');await view('player');await transport();
   await find('#banner').waitFor({state:'hidden'});
   await snap('player');
   const artistLink='.sfArtist button[data-sf-artist="0"]',albumLink='.sfArtist button[data-sf-album="0"]';
@@ -200,16 +271,19 @@ async function run(browser,build){
   await press('back');await returnFocus(albumLink);
   await playing(0);
   await find(sf('play')).press('Space');
-  assert.ok((await state()).paused);
+  assert.ok((await state()).suspended);
+  assert.equal((await state()).elapsed,0);
+  assert(await find(sf('seek')).isDisabled());
   // The player opened from this very album must still own the return trip.
   await activate('#back');await activate(launcher);
   await activate('[data-sf-album="0"]');await press('player');
   await activate(albumLink);await view('album');
   await press('back');await returnFocus(albumLink);
-  assert.ok((await state()).paused);
-  await find(sf('seek')).press('Home');await find(sf('seek')).press('ArrowRight');
-  assert.ok(Math.abs((await state()).elapsed-.1)<.05);
+  assert.ok((await state()).suspended);
   await press('play');await playing(0);
+  await find(sf('seek')).press('Home');await find(sf('seek')).press('ArrowRight');
+  const seekTime=(await state()).elapsed;
+  assert.ok(seekTime>=.09&&seekTime<2);
   await press('settings');await view('settings');
   assert.match(await find('.sfBody').innerText(),/WoW/);
   await find(sf('volume')).press('Home');
@@ -218,7 +292,7 @@ async function run(browser,build){
   assert.equal((await state()).volume,5);
 
   // The real Fanfare clip finishes before the latest zone returns without a tap.
-  await press('auto');await playing(0);
+  await playing(0);
   assert.equal((await state()).kind,'OpenWorld');
   assert.equal(await find(sf('auto')).getAttribute('aria-pressed'),'true');
   await press('dungeon');await playing(0);
@@ -248,16 +322,24 @@ async function run(browser,build){
   await activate('[data-sf=mix][data-kind=Battle]');
   await press('combat');assert.equal((await state()).playing,false);
   await press('combat');await playing(2);
-  await press('stop');await press('combat');
+  await press('play');await press('combat');
   assert.ok((await state()).suspended&&!(await state()).playing);
+  assert.equal(await find(sf('auto')).getAttribute('aria-pressed'),'true');
   await press('auto');await activate('#back');await activate(launcher);
+  assert(!(await state()).auto);
+  await press('auto');
+  assert.equal((await state()).mixes.Boss,false);
+  assert((await state()).waiting);
   await activate('[data-sf-track="0"]');await playing(0);
+  assert((await state()).manual);
+  assert.equal(await find(sf('auto')).getAttribute('aria-pressed'),'true');
   await activate('#sleep');
   assert.equal(await find('#stage').getAttribute('data-mode'),'dock');
   const last=(await state()).elapsed;
   await page.waitForFunction(t=>musicPlayer.state().elapsed>t,last);
   await activate('#stopMusic');
   assert.equal((await state()).playing,false);
+  assert.equal((await state()).auto,true);
   if(web)assert.deepEqual([...requests].sort(),kinds.map(k=>k+'.ogg').sort());
   await page.reload();
   assert.equal((await state()).playing,false);
@@ -267,13 +349,15 @@ async function run(browser,build){
    await add(0);
    const pattern='**/phone/music/Chill.ogg';
    await page.route(pattern,route=>route.abort());
-   await press('play');await find('.sfError').waitFor();
+   await press('auto');await find('.sfError').waitFor();
    assert.ok((await state()).suspended);
    assert.deepEqual((await state()).queue,[0]);
    await page.unroute(pattern);await press('play');await playing(0);
+   assert.deepEqual((await state()).queue,[0],'Retrying the mix must preserve even a duplicate queue entry');
+   await press('next');await playing(0);
    assert.deepEqual((await state()).queue,[]);
    assert.equal(await find('.sfError').innerText(),'');
-   await press('stop');
+   await press('play');
   }
   assert.deepEqual(errors,[]);
   if(proof)fs.writeFileSync(path.resolve(proof,'after-'+build+'.json'),JSON.stringify({browser:browser.version(),viewport,measurements,errors},null,2));

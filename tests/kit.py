@@ -11,7 +11,12 @@ from tools import kit
 class PublicKitTests(unittest.TestCase):
     def test_reviewed_inventory(self):
         files = kit.inventory()
-        self.assertEqual(len(files), 727)
+        self.assertEqual(len(files), 738)
+        self.assertIn("iPeel/Media/Silence.ogg", files)
+        for name in ("Previous", "Play", "Stop", "Next", "Power"):
+            self.assertIn(f"iPeel/Media/Phone/sf{name}.tga", files)
+        for name in ("Mark", "Laurel", "Wanted", "Note", "Files"):
+            self.assertIn(f"iPeel/Media/EQuestFax/{name}.tga", files)
         self.assertEqual(len(kit.MODULES), 56)
         self.assertEqual(sum(name.startswith("iPeel/Media/KekTok/") for name in files), 39)
         self.assertEqual({name for name in files if name.startswith("iPeel/Media/Music/")},

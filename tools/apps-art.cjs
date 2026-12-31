@@ -5,12 +5,12 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const assert = require('node:assert/strict')
-const sharp = require('sharp')
+const sharp = require.main === module ? require('sharp') : null
 
 const appDir = path.resolve(__dirname, '../iPeel/Apps/Art')
 const proofDir = path.resolve(__dirname, '../design/apps')
 const check = process.argv[2] === '--check'
-assert(process.argv.length === (check ? 3 : 2), 'Usage: node tools/apps-art.cjs [--check]')
+if (require.main === module) assert(process.argv.length === (check ? 3 : 2), 'Usage: node tools/apps-art.cjs [--check]')
 
 const rect = (x, y, w, h, r, fill, extra = '') =>
   `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" ${extra}/>`
@@ -52,34 +52,56 @@ const defs = [
   '<mask id="banner" maskUnits="userSpaceOnUse" x="0" y="0" width="352" height="96"><rect width="352" height="96" rx="12" fill="white"/></mask>',
 ].join('')
 
-// A brass compass in flight. Its rim sweeps back into three tapered feathers.
-const soulber =
-  rect(.6,.6,98.8,98.8,24.4,ink('cobalt'),stroke('#68a6ff',1.2)) +
-  shape(ivory,'M7 19C27 27 44 21 63 23L60 30Q43 30 37 44Q32 56 39 66L35 72Q26 67 20 55H31L32 51Q17 51 11 37Q21 40 35 40L38 36Q14 36 7 19Z') +
-  line(ivory,6,'M83 40.6A27 27 0 0 1 55 79.7') +
-  group('rotate(31 59 53)',
-    shape('#ffbd26','M59 8L72 53L59 94L46 53Z') +
-    shape('#fff6cf','M59 8V53H46ZM59 53H72L59 94Z') +
-    dot(59,53,7,'#0d3cb2') + dot(59,53,3.1,ivory))
+// A checker roof light, twin round headlamps and the bonnet of a tiny yellow cab.
+// Keep the filename for existing installations and older directory clients.
+const night = '#101728'
+const taxi =
+  rect(.6,.6,98.8,98.8,24.4,night,stroke('#34415a',1.2)) +
+  rect(36,11,28,16,5,ink('honey')) +
+  repeat(4,i=>rect(40+5*i,14+(i%2)*5,5,5,night)) +
+  rect(15,69,15,17,5,'#475368') + rect(70,69,15,17,5,'#475368') +
+  rect(6,40,14,9,4,gold) + rect(80,40,14,9,4,gold) +
+  shape(ink('honey'),'M10 68V59Q10 54 16 48L24 28Q26 23 33 23H67Q74 23 76 28L84 48Q90 54 90 59V68Q90 77 82 77H18Q10 77 10 68Z') +
+  shape('#19334a','M23 47L30 32Q31 29 36 29H64Q69 29 70 32L77 47Z') +
+  shape('#74cbe7','M26 44L32 32H68L73 44Z') +
+  shape('#d8f9fc','M27 44L33 32H46L37 44ZM42 44L51 32H55L46 44Z') +
+  line('#ffe88d',2.8,'M20 51H80') +
+  repeat(2,i=>dot(25+50*i,62,8,'#ed8c19')+dot(25+50*i,62,6.1,'#fffdf0')) +
+  rect(37,57,26,10,4,night) +
+  repeat(3,i=>rect(41+7*i,60,4,4,1,'#50617a')) +
+  rect(33,71,34,9,4,night) + rect(41,73,18,4,1,ivory)
+const soulber = taxi
 
-// The leading edge of the dome is scored like a loaf.
-const doughdash =
-  rect(.6,.6,98.8,98.8,24.4,ink('paprika'),stroke('#ff9f76',1.2)) +
-  group('rotate(-10 50 50)',
-    line('#ffcd56',5,'M14 41H28M7 52H20M12 63H22') +
-    rect(52,26,8,13,3,ivory) + rect(47,23,18,8,4,ivory) +
-    shape(ivory,'M26 64Q26 35 56 35Q85 35 87 64Z') +
-    shape('#ff6a35','M36 57Q40 41 56 42Q45 47 43 57Z') +
-    rect(14,68,78,7.7,3.8,ivory) +
-    shape(ink('honey'),'M25 79H81L75 85H31Z')) +
-  spark(74,18,12,'#a0ffff') + dot(88,24,2.5,ivory)
+// Letter the delivery bag explicitly so the game and browser use identical contours.
+const tomato='#ff3008'
+const letters={
+  D:'M0 0H4C11 0 11 11 4 11H0ZM2.6 2.4V8.6H4C7.7 8.6 7.7 2.4 4 2.4Z',
+  O:'M4.8 0C11.2 0 11.2 11 4.8 11C-1.6 11-1.6 0 4.8 0ZM4.8 2.4C1.8 2.4 1.8 8.6 4.8 8.6C7.8 8.6 7.8 2.4 4.8 2.4Z',
+  U:'M0 0H2.6V6.3C2.6 9.4 6.4 9.4 6.4 6.3V0H9V6.4C9 12.6 0 12.6 0 6.4Z',
+  G:'M9.4 1.9L7.6 3.6C5 1 2.4 2.9 2.4 5.6Q2.4 9.5 7 8.2V6.8H5V4.7H9.5V9.6C5.5 12.5 0 11 0 5.6C0 .3 5.6-1.8 9.4 1.9Z',
+  H:'M0 0H2.6V4.3H6.4V0H9V11H6.4V6.7H2.6V11H0Z',
+  A:'M0 11L3.9 0H6.4L10.4 11H7.7L7 9H3.3L2.6 11ZM4 6.7H6.3L5.1 3.1Z',
+  S:'M8.5 1.6L7 3.4Q5.8 2 3.8 2.3Q1 3.5 5.5 4.5C12 6 8 14 0 9.6L1.4 7.6Q5 10 6.2 8Q6.4 7.1 3 6.5C-3 4.6 .7-3 8.5 1.6Z'
+}
+const wordmark=at(8.6,72,.82,[...'DOUGHDASH'].map((letter,i)=>
+  at(i*11.4,0,1,shape(tomato,letters[letter],'fill-rule="evenodd"'))).join(''))
+const dashMark=shape(tomato,
+  'M11 20Q8 17 12 17H65A24 24 0 0 1 65 65H51Q49 65 47 63L35 51Q33 48 37 48H65A7 7 0 0 0 65 34H28Q25 34 23 32Z') +
+  line('#fffdf8',2.6,'M58 18L54 23M67 18L63 23')
+const doughdash=rect(.6,.6,98.8,98.8,24.4,'#fffdf8',stroke('#ffeae4',1.2)) + dashMark + wordmark
 
-const folder =
-  rect(.6,.6,98.8,98.8,24.4,ink('frost'),stroke('#dbe7ff',1.2)) +
-  at(11,11,.36,soulber) + at(53,11,.36,doughdash) +
-  rect(11,53,36,36,9,'#6745cc') + rect(53,53,36,36,9,'#22615e') +
-  spark(29,71,13,'#fce0ff') + dot(38,63,2,'#d7abff') +
-  shape('#86f9b9','M59 72Q61 58 83 60Q83 84 67 80L75 69L64 79L61 82L59 80L63 76Z')
+// The four miniatures match the position of each app when the folder opens.
+const kek=rect(0,0,100,100,24,'#071126') +
+  ['#02f4ee','#fb2661','#fff'].map((color,i)=>at([3,-3,0][i],[-2,3,0][i],1,
+    shape(color,'M22 21H39V42L59 21H80L54 48L81 79H60L39 55V79H22Z'))).join('')
+const waves=rect(0,0,100,100,24,'#121212')+dot(50,50,39.5,'#1ed760')+
+  line('#121212',8.2,'M27 37Q50 31 75 44')+line('#121212',7,'M29 50Q50 44 70 56')+line('#121212',5.5,'M31 62Q50 58 66 68')
+const folder=rect(.6,.6,98.8,98.8,24.4,ink('frost'),stroke('#dbe7ff',1.2))+
+  at(11,11,.36,kek)+at(53,11,.36,waves)+at(11,53,.36,taxi)+at(53,53,.36,doughdash)
+
+// Loading this module from the storyboard requires no native rendering dependency.
+const svgIcon=body=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="128" height="128" stroke-linecap="round" stroke-linejoin="round"><defs>${defs}</defs>${body}</svg>`
+module.exports={icons:{taxi:svgIcon(taxi),doughdash:svgIcon(doughdash),folder:svgIcon(folder)}}
 
 // Monochrome masks share the weight and round ends of the flight icons.
 const controls = {
@@ -370,4 +392,4 @@ async function main() {
   console.log(`Verified ${assets.length} iPeel Apps textures and design/apps/art.png`)
 }
 
-main().catch(error=>{ console.error(error); process.exitCode = 1 })
+if (require.main === module) main().catch(error=>{ console.error(error); process.exitCode = 1 })

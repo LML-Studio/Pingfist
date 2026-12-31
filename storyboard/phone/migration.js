@@ -42,9 +42,9 @@ function buildReview(context,guide,lab){
     'Verify one result per completed match, three photos per range without immediate repeats, and the same sender after reload.',
     'After 21 results keep the last 20 per character. Test mute and confirmed clearing. Never whisper or invite.']
   },{
-   id:'stats',title:'Stats & factions',icon:'stats',
-   tryIt:'In PvP Stats, tap the result ring to see losses. Pick a field and compare Rank with Trends. All values here are examples.',
-   actions:[['stats','PvP Stats'],['reputation','Factions']],
+   id:'stats',title:'Stats & EQuestFax',icon:'stats',
+   tryIt:'In PvP Stats, tap the result ring to see losses. Open EQuestFax to explore the sample reputation charts. Try Exalted, Debt collectors and Battlegrounds for PvP estimates.',
+   actions:[['stats','PvP Stats'],['reputation','EQuestFax']],
    gap:'Open the tablet explicitly. Queuing can bring a private tip. Compare the phone with the report and the game, separating character totals, local games, session results and reputation.',
    checks:['Compare all four native counts before and after a game. Losses equal played minus wins, including draws.',
     'Reload after a match. Keep one local result and report unreadable values as unavailable.',
@@ -59,12 +59,20 @@ function buildReview(context,guide,lab){
     'Stop a ringing alarm while docked. Check one sound per gesture, visual alerts while muted and no changes to global volume.']
   },{
    id:'media',title:'KekTok & SpotiFight',icon:'music',
-   tryIt:'Swipe through 20 shorts in KekTok. Double-tap to like one. In SpotiFight, queue a track with + or play it now. In Settings, turn on Automatic music, try In a dungeon, then switch Simulate combat on and off.',
+   tryIt:'Swipe through 20 shorts in KekTok. Double-tap to like one. In SpotiFight, turn on Automatic music, play a track and stop it. The switch stays on. Press Play and try Simulate combat in Settings, then turn off Automatic music.',
    actions:[['wartalk','KekTok'],['music','SpotiFight']],
    gap:'The demo plays three bundled tracks. Dungeon shares the Open World track until you import your own in Forever. SpotiFight replaces the game score by default. Its volume control shares the Music channel with WoW and other add-ons.',
    checks:['Open KekTok, check the side controls before touching them and watch the cat move between portals in clip 8.',
     'Enable all four mixes. Check that Boss interrupts Open World or Dungeon, then one Fanfare plays before the zone mix returns. Try a new fight during Fanfare with the phone docked.',
     'Cancel a shared volume change and verify the original setting. Stop SpotiFight and check that other audio keeps playing.']
+  },{
+   id:'dispatch',title:'Taxi & DoughDash',icon:'taxi',
+   tryIt:'In Taxi, choose Need a ride? to compare fares and book a mock ride. Cancel it and try Offer a ride. On the Phone tab, Preview no signal also opens the taxi shortcut in Call.',
+   actions:[['taxi','Taxi'],['doughdash','DoughDash']],
+   gap:'All locations, fares and menus here are examples. Nothing leaves this page. In Forever, use consenting players for requests and offers.',
+   checks:['Compare destinations and fares. Recheck a changed quote before booking.',
+    'Verify your location and price before confirming Go live. Check visibility with another player and end the shift.',
+    'Compare a DoughDash menu with the mage’s available stock and fee.']
   },{
    id:'match',title:'Match & contacts',icon:'contacts',
    tryIt:'Opt into Match. Browse three pictures, then like a sample profile, send a quick opener and check Contacts. Invite separately. Try a full party or another realm on the Phone tab.',
@@ -100,7 +108,7 @@ function buildReview(context,guide,lab){
   }
  ];
  context.innerHTML='<div class="eyebrow">iPeel · Tel&#39;Abim Mobile</div><h1>Build plan</h1>'+
-  '<p>iPeel '+esc(nativeVersion)+' opens the phone by default in Forever. This demo uses sample data and the earlier dial. Find Soulber and DoughDash in Apps in the game.</p>';
+  '<p>iPeel '+esc(nativeVersion)+' opens the phone by default in Forever. This demo uses sample data and the earlier battleground dial. Find Taxi and DoughDash in Apps.</p>';
  guide.innerHTML='<label class="buildPicker">Choose a feature<select id="buildSelect"></select></label>'+
   '<div class="buildList" role="group" aria-label="Choose a feature"></div>';
  const list=guide.querySelector('.buildList'),select=guide.querySelector('#buildSelect');

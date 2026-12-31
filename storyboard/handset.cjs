@@ -1,6 +1,33 @@
 'use strict';
 // The old map and 140 studies keep their own routes. Phone is also a portable single file.
 const fs=require('node:fs'),path=require('node:path');
+const {deflateSync,crc32}=require('node:zlib');
+// The phone textures are uncompressed bottom-up BGRA. Package the exact pixels
+// in PNG rows so both demos can use the game's art without a graphics dependency.
+function phoneImage(file,width=128,height=128){
+ const source=fs.readFileSync(path.join(__dirname,'../iPeel',file+'.tga'));
+ if(source.length!==18+width*height*4||source.readUInt32LE(0)!==0x20000||
+    source.readUInt16LE(12)!==width||source.readUInt16LE(14)!==height||
+    source[16]!==32||source[17]!==8)throw Error('Unexpected phone texture '+file);
+ const scan=Buffer.alloc((width*4+1)*height);
+ for(let y=0;y<height;y++){
+  let p=18+(height-y-1)*width*4,q=y*(width*4+1)+1;
+  for(let x=0;x<width;x++,p+=4,q+=4){
+   scan[q]=source[p+2];scan[q+1]=source[p+1];scan[q+2]=source[p];scan[q+3]=source[p+3];
+  }
+ }
+ const header=Buffer.alloc(13);
+ header.writeUInt32BE(width);header.writeUInt32BE(height,4);header[8]=8;header[9]=6;
+ function chunk(type,data){
+  const bytes=Buffer.alloc(12+data.length);
+  bytes.writeUInt32BE(data.length);bytes.write(type,4);data.copy(bytes,8);
+  bytes.writeUInt32BE(crc32(bytes.subarray(4,-4)),bytes.length-4);
+  return bytes;
+ }
+ const png=Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),chunk('IHDR',header),
+  chunk('IDAT',deflateSync(scan)),chunk('IEND',Buffer.alloc(0))]);
+ return 'data:image/png;base64,'+png.toString('base64');
+}
 // Bundled demos only. Never scan the library or read a player's LocalMusic.lua.
 function musicPreviews(dir,web){
  const target=path.join(dir,'music');
@@ -82,15 +109,27 @@ module.exports=function(dist,web,include){
   if(web)fs.writeFileSync(path.join(artDir,name),bytes);
   profiles.push(web?'../art/match/'+name:'data:image/webp;base64,'+bytes.toString('base64'));
  }
- const musicIcon='data:image/svg+xml;base64,'+Buffer.from(require('../tools/music-icon.cjs').svg).toString('base64');
- const css=['screen','dial','atlas','social','launchers','identity','partner-art','feedback','timepiece','cheers','romance','album','device','migration','review','standing','tablet','wartalk','music','pocket'].map(name=>file(name+'.css')).join('\n');
+ const svgURI=svg=>'data:image/svg+xml;base64,'+Buffer.from(svg).toString('base64');
+ const musicIcon=svgURI(require('../tools/music-icon.cjs').svg);
+ const {icons}=require('../tools/apps-art.cjs');
+ const appArt={
+  media:svgURI(icons.folder),taxi:svgURI(icons.taxi),doughdash:svgURI(icons.doughdash),
+  routes:phoneImage('Apps/Art/routes',512,128),kitchen:phoneImage('Apps/Art/kitchen',512,128),
+  water:phoneImage('Apps/Art/water',64,64),
+  bread:phoneImage('Apps/Art/bread',64,64),reputation:phoneImage('Media/Phone/reputation'),
+  mark:phoneImage('Media/EQuestFax/Mark'),laurel:phoneImage('Media/EQuestFax/Laurel'),
+  wanted:phoneImage('Media/EQuestFax/Wanted'),note:phoneImage('Media/EQuestFax/Note',512,256),
+  files:phoneImage('Media/EQuestFax/Files',512,1024)
+ };
+ const css=['screen','dial','atlas','social','launchers','identity','partner-art','feedback','timepiece','cheers','romance','album','device','migration','review','standing','tablet','wartalk','dispatch','music','pocket'].map(name=>file(name+'.css')).join('\n');
  const manifest=fs.readFileSync(path.join(__dirname,'../iPeel/iPeel.toc'),'utf8');
  const version=manifest.match(/^## Version:[ \t]*([a-zA-Z0-9.+-]+)[ \t]*\r?$/m);
  if(!version)throw Error('Missing or invalid iPeel manifest version');
  const js='const nativeVersion='+JSON.stringify(version[1])+';\n'+
   'const peelPaths='+JSON.stringify(peelPaths)+';\nconst matchArt='+JSON.stringify(profiles)+';\nconst partnerAssets='+JSON.stringify(album)+';\n'+
   'const musicIcon='+JSON.stringify(musicIcon)+';\nconst musicAssets='+JSON.stringify(musicPreviews(dir,web))+';\n'+
-  ['icons','wall','dial','scenic','atlas','social','proposals','world','identity','cheers','album','romance','model','launchers','desktop','feedback','timepiece','wartalk-art','kektok-scenes','wartalk','music-player','music','apps','migration','review','standing','tablet','pocket','shell'].map(name=>name==='pocket'?file('pocket.js').replace('/* voice bank */{}',()=>JSON.stringify(partnerVoices()).replaceAll('<','\\u003c')):file(name+'.js')).join('\n;\n');
+  'const appArt='+JSON.stringify(appArt)+';\n'+
+  ['icons','wall','dial','scenic','atlas','social','proposals','world','identity','cheers','album','romance','model','launchers','desktop','feedback','timepiece','wartalk-art','kektok-scenes','wartalk','dispatch','music-player','music','apps','migration','review','standing','tablet','pocket','shell'].map(name=>name==='pocket'?file('pocket.js').replace('/* voice bank */{}',()=>JSON.stringify(partnerVoices()).replaceAll('<','\\u003c')):file(name+'.js')).join('\n;\n');
  const html=file('index.html').replace('/* style */',()=>art(css)).replace('/* run */',()=>js);
  fs.writeFileSync(path.join(dir,'index.html'),html);
 };
