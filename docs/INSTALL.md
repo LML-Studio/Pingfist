@@ -1,6 +1,8 @@
 # Install iPeel for WoW Forever
 
-**1.0.0-rc.1** is a test candidate for Forever 1.60.1.71619, Interface 16001. One add-on folder, **iPeel**. Pingfist and iPeel share variable names and binding IDs. Never load both together.
+This local Apps preview includes Soulber and DoughDash. Disable the standalone Soulber add-on, and leave Wuber disabled for the first test. Existing iPeel saves stay in place. Standalone Soulber and Wuber data are separate. The public repository may not yet contain this preview. Use the supplied kit or the local preview checkout.
+
+**1.0.0-apps.1** is a test candidate for Forever 1.60.1.71619, Interface 16001. One add-on folder, **iPeel**. Pingfist and iPeel share variable names and binding IDs. Never load both together.
 
 [Fresh install](#install-or-upgrade) · [Existing phone](#keep-your-local-files) · [Old Pingfist profile](#carry-over-a-pingfist-profile) · [Import music](#private-music-library) · [Import photos](#private-camera-roll) · [Rollback](#recovery-and-first-checks)
 
@@ -18,7 +20,7 @@ git rev-parse HEAD
 python tools/kit.py
 ```
 
-The [builder](../tools/kit.py) reads committed HEAD. Look in `dist/` for `iPeel-1.0.0-rc.1-<short-commit>-test.zip`. Read the matching `.sizes.json` for this build. Verify one `iPeel` directory, both empty local indexes, the three built-in SpotiFight tracks and 13 studio sound replacements. Keep the separate SpotiFight Studio tool outside AddOns. Record the printed SHA-256 and compare it with the one supplied for that exact kit. A count alone cannot identify the build. [Package history](RC1.md#package-history)
+The [builder](../tools/kit.py) reads committed HEAD. Look in `dist/` for `iPeel-1.0.0-apps.1-<short-commit>-test.zip`. Read the matching `.sizes.json` for this build. Verify one `iPeel` directory, both empty local indexes, the three built-in SpotiFight tracks and 13 studio sound replacements. Keep the separate SpotiFight Studio tool outside AddOns. Record the printed SHA-256 and compare it with the one supplied for that exact kit. A count alone cannot identify the build. [Package history](RC1.md#package-history)
 
 ## Keep your local files
 
@@ -40,7 +42,7 @@ Close **all WoW clients** before copying. Keep the old folder and saves together
 
 ## Private music library
 
-**New player?** The kit includes three original tracks and an empty private index. Open **Media → SpotiFight** or use `/ipeel music` in phone mode. Music starts off. [Learn the player and shared volume controls](wiki/SpotiFight.md).
+**New player?** The kit includes three original tracks and an empty private index. Open **Apps → SpotiFight** or use `/ipeel music` in phone mode. Music starts off. [Learn the player and shared volume controls](wiki/SpotiFight.md).
 
 **Upgrading?** Close WoW and preserve the previous folder. Restore only your own compatible `LocalMusic.lua` with the matching `Media/LocalMusic/` tree. Leave the bundled `Media/Music/` directory from the new kit intact. A Lua index can run code. Never install one from another player. If unsure, keep the clean index and import from your own originals.
 
@@ -52,7 +54,7 @@ Close **all WoW clients** before copying. Keep the old folder and saves together
 
 WoW saves the original under `_forever_/Screenshots`. Photos can show a confirmation before it has a thumbnail. **Reloading the UI cannot import a screenshot.** The phone never scans your files or uploads them. All characters using this installation can see the imported roll. Like the music index, `LocalPhotos.lua` can run code. Only restore your own copy or generate a new one with the importer.
 
-1. Use the matching **1.0.0-rc.1** source tools on Windows with Python 3.10+, Tk, FFmpeg and ffprobe on PATH. Start with the candidate installed and WoW closed. A new phone can use its supplied empty index.
+1. Use the matching **1.0.0-apps.1** source tools on Windows with Python 3.10+, Tk, FFmpeg and ffprobe on PATH. Start with the candidate installed and WoW closed. A new phone can use its supplied empty index.
 2. Double-click [Camera Roll.pyw](../tools/Camera%20Roll.pyw). Select 1 to 20 original `WoWScrnShot_` files from the same Forever Screenshots folder. Review the names before confirming. Cancel to leave the roll as it was.
 3. The picker saves the previous index under `%USERPROFILE%/iPeel Camera Rolls`. Wait for confirmation. Restart Forever and open **Photos**. The newest 20 distinct imports are visible. Older textures and originals remain on disk.
 4. To return to a previous selection, close WoW, preserve the current roll, then restore its earlier index with the corresponding textures. Keep them out of public reports and source control.

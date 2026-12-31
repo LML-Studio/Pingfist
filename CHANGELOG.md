@@ -1,5 +1,12 @@
 # iPeel changelog
 
+## 1.0.0-apps.1 · Native Apps preview
+
+- Renamed the phone folder to Apps, preserving the Media shortcut and existing player routes.
+- Added native Soulber destinations, tickets, dispatch, route comparisons and trip history. Added a separate DoughDash kitchen, menu, rank selector, cart, delivery status, receipt and review flow.
+- Kept personal imports outside the distribution. Existing saved variable names and phone controls are unchanged. A standalone Soulber conflict is reported in the phone.
+- [Offline travel views](design/apps/journey.png) · [Offline delivery views](design/apps/delivery.png) · [Field checklist](docs/PLAYTEST.md#native-apps-preview).
+
 ## 1.0.0-rc.1 · Love in a low-signal area
 
 **Forever test candidate.** [Tour and kit changes](docs/RC1.md) · [Keep your music, photos and settings](docs/INSTALL.md) · [In-game checks still needed](docs/PLAYTEST.md)

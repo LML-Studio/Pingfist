@@ -48,7 +48,7 @@ The practice branch belongs to compact mode. Match uses a separate peer protocol
 | [Courtship](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Courtship.lua) | Private first steps, voice preferences and timed invitations to explore apps |
 | [Heart](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Heart.lua) | Partner prompts, personality and reply choices |
 | [Home](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Home.lua) | App grid, recent notifications, heat, totals and personal pickup timers |
-| [WarTalk](https://github.com/LML-Studio/iPeel/blob/main/iPeel/WarTalk.lua) | Media folder, KekTok playback and explicit layer ordering for the four films and sixteen sprite scenes |
+| [WarTalk](https://github.com/LML-Studio/iPeel/blob/main/iPeel/WarTalk.lua) | Apps folder for KekTok, SpotiFight, Soulber and DoughDash, plus KekTok playback and layer ordering for the four films and sixteen sprite scenes |
 | [LocalMusic](https://github.com/LML-Studio/iPeel/blob/main/iPeel/LocalMusic.lua) | Empty public index. The optional desktop converter writes a private library on the player's installation |
 | [Music](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Music.lua) | Track validation, session queue, owned handles, combat transitions and confirmed shared Music volume changes |
 | [MusicUI](https://github.com/LML-Studio/iPeel/blob/main/iPeel/MusicUI.lua) | SpotiFight library, browsing history, Now playing, artist and album links, queue controls, mini player, settings and help |
@@ -65,11 +65,35 @@ The practice branch belongs to compact mode. Match uses a separate peer protocol
 | [Launchers](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Launchers.lua) | Paged grids of 12, capability checks and handoff to other add-ons |
 | [Device](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Device.lua) | View switching, fallback, recovery and phone integration |
 | [FieldCheck](https://github.com/LML-Studio/iPeel/blob/main/iPeel/FieldCheck.lua) | One optional character-local match receipt, capped at 180 samples |
+| [Apps/Core](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/Core.lua) | Shared pages, events, saved data and startup checks for a running standalone Soulber |
+| [Apps/Network](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/Network.lua) | Travel offers, bookings, channel selection, relays and send status |
+| [Apps/Driver](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/Driver.lua) | Soulber dispatch, shift controls, queue, crew assignments and receipts |
+| [Apps/Bell](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/Bell.lua) | Optional Wuber crew messages and roster checks |
+| [Apps/ExtrasRoutes](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/ExtrasRoutes.lua) | Flight nodes, transfers, fares and connections |
+| [Apps/Extras](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/Extras.lua) | Shared service controls, observed flight data and route comparison |
+| [Apps/ExtrasMeals](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/ExtrasMeals.lua) | DoughDash kitchens, stock, orders, handoffs, trade checks and reviews |
+| [Apps/ExtrasField](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/ExtrasField.lua) | Destination requests, helper listings, meeting codes and passenger collection |
+| [Apps/Rider](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/Rider.lua) | Destination search, offer filters, bookings, tracking and trip history |
+| [Apps/World](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/World.lua) | World map and flight map markers and destination choices |
+| [Apps/Journey](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/Journey.lua) | Separate checks for invitations, summon prompts, arrival and payment |
+| [Apps/Legacy](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/Legacy.lua) | Optional handoff to an already running Wuber for its offers and rides |
+| [Apps/Provider](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/Provider.lua) | Driver registration, queue events and status through the Soulber provider API |
+| [Apps/TravelTools](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/TravelTools.lua) | Flight timer, fare comparisons and optional supply markers in Baganator |
+| [Apps/Passport](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/Passport.lua) | Trip and meal totals, weekly recap and preference guide |
+| [Apps/Native](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/Native.lua) | Soulber and DoughDash screens, navigation, confirmation dialogs and protected spell buttons |
 | [Main](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Main.lua) | Initialization and synchronization between surfaces |
 
 **Persistent scope** · `PingfistWelcomeDB` stores account-wide guide state. `PingfistDB` stores character preferences, anchors, aggregate results and the last 64 detailed results for each supported map. Session checkpoints retain up to 256 rows for a confirmed UI reload. A new login starts a fresh session. Forever counters are read separately and never imported into the ledger. [Data coverage](Queue.md). The nested phone preferences include display and clock settings and up to 20 partner results plus four separate guide cards. Each explicitly remembered mutual match stores only character name, realm ID and region. Saved team history includes iPeel call text and submitted team lines without sender labels. The Messages list is capped at 20 conversations with 20 entries each. Real direct conversations stay in memory. BattleTags, peer bios and pending invitations are excluded. Optional field diagnostics store up to 180 samples on one character. Imported photo textures are local to the installation. Temporary queues, cooldowns and recent-victim deduplication stay in memory. Inputs from restricted APIs can be absent. Use the [pressure interpretation guide](Nearby-Pressure.md).
 
 **On-device threads** · [Messages](Messages.md) shows preset exchanges by partner and recent cheers by local character. A saved preset records the prompt, identity, personality and optional picture as identifiers. Typed partner messages and their replies last for the session. Each group of five personal match K.O.s can earn a fan picture. The special partner picture needs a verified final total above ten and zero deaths. [Media](Media.md) keeps KekTok likes, follows and saves in memory.
+
+## Native travel and food apps
+
+The Apps folder keeps the existing `media` route. Soulber and DoughDash use the phone's navigation and controls. Both share `P.Mobility`. At startup, a running standalone Soulber disables the embedded services to avoid two clients handling the same requests.
+
+`PingfistDB.mobility` holds the character's preferences, rider and driver records, food settings, passport totals and up to 300 activity entries. `PingfistWelcomeDB.mobility` shares flight observations, the passenger collection and a list of the player's character names used by DoughDash.
+
+The optional [ritual binding](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Bindings.xml) targets `iPeelRitualButton`. The button checks the visible ticket, phone position, scale and spell conditions on the player's click. DoughDash uses a separate button for conjuring. The combat visibility rule hides both controls in combat.
 
 ## Social protocol
 

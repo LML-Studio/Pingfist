@@ -1,5 +1,7 @@
 [![iPeel from Tel'Abim Mobile. Call for backup. Stay for dinner. The map, Home and a dinner invitation on three gold phones.](docs/media/one/hero.png)](https://lml-studio.github.io/iPeel/phone/#home)
 
+**Local phone preview 1.0.0-apps.1** adds Soulber and DoughDash alongside KekTok and SpotiFight. Open **Apps** in the native phone. Disable standalone Soulber before testing. [New screens](design/apps/preview.png) · [How it works](docs/wiki/Media.md#apps) · [Install safely](docs/INSTALL.md). The browser demo and the older candidate below remain separate.
+
 # iPeel for WoW Forever
 
 Somewhere on Tel'Abim, a gnome taught a banana to ring. We gave it to the only person defending Blacksmith. **He's been on KekTok for six minutes.**
@@ -22,7 +24,7 @@ iPeel puts a phone in your WoW interface. Call for backup from the map, keep an 
   <a href="docs/media/showcase/chase.png"><img src="docs/media/showcase/chase.png" width="252" alt="The city watch chases a chicken and a cart full of stolen melons through Bellgate."></a>
 </p>
 
-Open **Media → KekTok** or type `/ipeel kektok`. Swipe up, turn the wheel or tap the arrows. Double-tap to like a clip. Tap the creator to follow them, the ribbon to save it or the speech bubble to [read the pancake inquiry](docs/media/one/comments.png).
+Open **Apps → KekTok** or type `/ipeel kektok`. Swipe up, turn the wheel or tap the arrows. Double-tap to like a clip. Tap the creator to follow them, the ribbon to save it or the speech bubble to [read the pancake inquiry](docs/media/one/comments.png).
 
 Find **PortalPaws** at number eight. The mage charges by the portal. The cat has discovered a billing error.
 
@@ -34,7 +36,7 @@ Find **PortalPaws** at number eight. The mage charges by the portal. The cat has
 
 **Yes, you get the fanfare for running away.** The Innkeepers can tell when combat ends. Nobody gave them the scoreboard.
 
-Open **Media → SpotiFight** or type `/ipeel music`. Music starts off. To hire the band, choose **Turn on**. Three original tracks make up their debut album, *One More Pull*.
+Open **Apps → SpotiFight** or type `/ipeel music`. Music starts off. To hire the band, choose **Turn on**. Three original tracks make up their debut album, *One More Pull*.
 
 | On the road | In combat | When combat ends |
 | --- | --- | --- |

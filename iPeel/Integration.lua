@@ -231,6 +231,8 @@ local function command(text)
     elseif cmd=="phone" then phone:Switch(true)
     elseif cmd=="compact" then phone:Switch(false)
     elseif phone.active and cmd=="factions" then phone:Open("reputation")
+    elseif phone.active and cmd=="apps" then phone:Open("media")
+    elseif P.AppCommand and (cmd=="soulber" or cmd=="doughdash") then P:AppCommand(cmd,extra)
     elseif phone.active and cmd=="kektok" then phone:Open("wartalk")
     elseif phone.active and cmd=="spotifight" then phone:Open("music")
     elseif phone.active and phone.apps[cmd] then phone:Open(cmd)
@@ -269,7 +271,7 @@ local function command(text)
     elseif cmd == "test" and (extra == "" or extra == "ab" or extra == "wsg" or extra == "ds" or extra == "av") then
         P:Preview(extra == "" and "AB" or extra:upper())
     elseif phone.active then
-        P:Print(slash .. "  phone | compact | messages | call | map | stats | match | camera | clock | kektok | spotifight | settings")
+        P:Print(slash .. "  phone | compact | messages | call | map | stats | match | camera | clock | apps | kektok | spotifight | soulber | doughdash | settings")
     else
         P:Print(slash .. "  phone | compact | config | alert | messages | stats [demo] | index | pickups | opening | mix | guide | news | range | coverage | lock | unlock | reset | icon | ko | test [AB, WSG, DS, AV]")
     end
@@ -339,6 +341,15 @@ function P:InitIntegration()
     self:FieldBindings()
     title=title:gsub("Battlegrounds",P.L("Battlegrounds"))
     installSlash()
+    if P.AppCommand and P.Mobility.ready then
+        for _,app in ipairs({"soulber","doughdash"}) do
+            local id,alias="IPEEL_"..app:upper(),"/"..app
+            if not slashTaken(id,alias) then
+                _G["SLASH_"..id.."1"]=alias
+                SlashCmdList[id]=function(msg) P:AppCommand(app,msg) end
+            end
+        end
+    end
     installLauncher()
     installPage()
     local events = CreateFrame("Frame")

@@ -176,6 +176,7 @@ function F:Swipe(b,fn) b.swipe=fn return b end
 function F:Input(x,y,w,h,text,max,fn,hint)
     local e=at(acquire("EditBox"),x,y,w,h)
     e:SetAutoFocus(false)
+    e:SetScript("OnTabPressed",nil)
     e:SetFont(P.PhoneFont or STANDARD_TEXT_FONT or P.font,16,"")
     e:SetTextColor(rgb(self.fg))
     e:SetTextInsets(12,12,0,0)
@@ -213,6 +214,7 @@ function F:Blur()
     if self.focusRing then self.focusRing:Hide() end
 end
 local function clear()
+    if F.DisarmApps then F:DisarmApps() end
     F.powerStart=nil
     if F.power then F.power.arm=nil end
     if F.hold then F.hold:Hide() end
@@ -397,6 +399,7 @@ function F:Open(name)
     if not P.db.hudEnabled then P:Config() return end
     if self.app=="camera" and name~="camera" then self:CancelCamera() end
     local last=self.app
+    if self.RouteApps then self:RouteApps(name) end
     if name=="wartalk" then self:EnterKekTok() end
     if name=="music" and self.EnterMusic then self:EnterMusic() end
     if self.ResetRoutes then self:ResetRoutes() end
@@ -430,6 +433,7 @@ function F:Dock()
     self:Refresh()
 end
 function F:Off()
+    if self.RouteApps then self:RouteApps() end
     self:EndBuzz()
     if self.social and self.social.visible then self.social.Hide() end
     if self.app=="camera" then self:CancelCamera() end
@@ -443,6 +447,7 @@ function F:Off()
     if self.hold then self.hold:Hide() end
 end
 function F:Interrupt()
+    if self.DisarmApps then self:DisarmApps(true) end
     self:EndBuzz()
     if self.app=="wartalk" then self:InterruptKekTap() end
     self:Blur()
@@ -504,6 +509,7 @@ function F:Key(key)
     if key=="REPORT" then self:Open("stats") return end
     if self.mode=="dock" then self:Home() return end
     if key=="FOCUS" then
+        if self.FocusAppField and self:FocusAppField() then return end
         local inputs=self.pool.EditBox
         for i=1,inputs and inputs.used or 0 do
             local e=inputs[i]
@@ -617,6 +623,10 @@ local function initControls(r)
             end
         end
         F:Place()
+        if F.RouteApps and (F.app=="soulber" or F.app=="doughdash") then F:Refresh() end
+    end)
+    r:SetScript("OnShow",function()
+        if F.resumeCast then F.resumeCast=nil P.Mobility.Refresh() end
     end)
     r:SetScript("OnHide",function()
         if F.dragging then r:StopMovingOrSizing() F.dragging=nil end
@@ -739,7 +749,9 @@ local function animate(r)
     F.hold:SetShown(F.powerStart~=nil)
     if F.powerStart then F.hold:SetSize(3,math.min(98,1+32*(now-F.powerStart))) end
     if F.powerStart and now-F.powerStart>=3 then F.power.arm=nil F:Off() return end
-    if F.toast:IsShown() and now>=F.toast.ends then F.toast:Hide() end
+    if F.toast:IsShown() and now>=F.toast.ends then
+        if F.toast.IsMouseOver and F.toast:IsMouseOver() then F.toast.ends=now+1 else F.toast:Hide() end
+    end
     if F.homeData and F.flame and not P.db.reduce and not F.cover:IsShown() and F.mode=="awake" then F:AnimateHeat(now) end
     if F.arrival then F:AnimateSignal(now) end
     if not (F.arrival or F.fade or F.powerStart or F.toast:IsShown() or F.flame and not P.db.reduce and F.mode=="awake" and not F.cover:IsShown()) then r:SetScript("OnUpdate",nil) end

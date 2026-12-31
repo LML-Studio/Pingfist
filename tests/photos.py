@@ -12,7 +12,8 @@ empty = (ROOT / 'iPeel/LocalPhotos.lua').read_bytes()
 manifest = (ROOT / "iPeel/iPeel.toc").read_bytes()
 matches = api["matching_manifest"]
 assert matches(manifest)
-for wrong in (manifest + b"\n## Version: other", manifest.replace(b"rc.1", b"rc.10"),
+version = next(line for line in manifest.splitlines() if line.startswith(b"## Version:"))
+for wrong in (manifest + b"\n## Version: other", manifest.replace(version, version + b"0"),
               manifest.replace(b"## Version:", b"-- ## Version:")):
     assert not matches(wrong)
 assert read(empty) == [] and read(empty.replace(b'\r\n', b'\n')) == []

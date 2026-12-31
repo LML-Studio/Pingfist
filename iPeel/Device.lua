@@ -86,10 +86,11 @@ F:Init(function(self)
             F:Deliver()
             -- Leaving the world invalidated the playback callback even when
             -- the same screen survived the loading screen. Rebind it once.
-            if F.app=="wartalk" and F.mode=="awake" and F.root:IsShown() and not F.cover:IsShown() then
+            if (F.app=="wartalk" or F.app=="soulber" or F.app=="doughdash") and F.mode=="awake" and F.root:IsShown() and not F.cover:IsShown() then
                 F:Refresh()
             end
         else
+            if F.SuspendApps then F:SuspendApps() end
             if F.app=="wartalk" then F:InterruptKekTap() end
             F:ResetRoutes()
             F.generation=F.generation+1
