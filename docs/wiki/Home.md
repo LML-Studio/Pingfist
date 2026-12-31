@@ -2,11 +2,11 @@
 
 Welcome to Tel'Abim Mobile. Our five gnomes are on standby. Please stop asking if that counts as 5G.
 
-**1.0.0-rc.1 · WoW Forever test candidate** · [Install or upgrade](Installation.md) · [Recover your phone](Troubleshooting.md) · [Private browser rehearsal](https://lml-studio.github.io/iPeel/phone/#home)
+**1.0.0-apps.1 · WoW Forever test candidate** · [Install or upgrade](Installation.md) · [Recover your phone](Troubleshooting.md) · [Private browser rehearsal](https://lml-studio.github.io/iPeel/phone/#home)
 
 Type `/ipeel phone`. Open **Clock → Timer**, enter `00:05` and press **Start**. Dock your phone with a short press of the power button. Look for a dismissible alert five seconds later. This won't contact anyone.
 
-**Call** starts with an order. **Map** starts with a place. Both use live battleground data. **The last required tap can send real chat.** In town, **No signal** means team calls are off duty.
+**Call** opens on live locations. Left-click a site to alert the battleground. Right-click for a raid warning if authorized. In town, **No signal** means team calls are off duty. **Apps** holds [Soulber and DoughDash](Media.md#apps) alongside KekTok and SpotiFight.
 
 [![Home with a private greeting, an empty K.O. bar and the Media folder in an offline sample](../media/one/home.png)](Arcade-and-Layout.md)
 
@@ -21,6 +21,7 @@ Type `/ipeel phone`. Open **Clock → Timer**, enter `00:05` and press **Start**
 | Reply to a fictional partner, revisit a cheer or find a bonus photo | [Messages and the Fan club](Messages.md) |
 | Play music, build a queue or import a playlist | [SpotiFight](SpotiFight.md) |
 | Pick an interface language and check outgoing chat | [Language and call wording](Controls.md#language-and-call-wording) |
+| Book a summon, run dispatch, order a meal or open a kitchen | [Soulber and DoughDash](Media.md#apps) |
 | Watch KekTok or bring a screenshot into Photos | [Media and Camera](Media.md) |
 | Meet players, exchange whispers or invite a contact | [Match and Contacts](Controls.md#match-and-contacts) |
 | Understand heat, personal timers and fictional messages | [Home and K.O.s](Arcade-and-Layout.md) · [Personal pickups](Battlegrounds.md) |

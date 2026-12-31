@@ -18,7 +18,10 @@
 | `/ipeel messages` | Open the phone inbox. In compact mode this opens the template editor. |
 | `/ipeel match` or `/ipeel contacts` | Browse the corresponding phone app |
 | `/ipeel partner` | Choose a portrait and [reply to a fictional partner](Messages.md) |
-| `/ipeel media` or `/ipeel kektok` | Open Media or go straight to [KekTok](Media.md). The old `/ipeel wartalk` command still works |
+| `/ipeel apps` | Open the Apps folder in phone mode |
+| `/ipeel soulber` or `/ipeel soulber drive` | Find a destination or manage a shift |
+| `/ipeel doughdash` or `/ipeel doughdash kitchen` | Order provisions or open a mage kitchen |
+| `/ipeel media` or `/ipeel kektok` | Open Apps or go straight to [KekTok](Media.md). The old `/ipeel wartalk` command still works |
 | `/ipeel music` | Open [SpotiFight](SpotiFight.md). The alias `/ipeel spotifight` works too. Music stays off until you turn it on. |
 | `/ipeel clock` | Open the [timer, stopwatch and alarms](Arcade-and-Layout.md#local-tools) |
 | `/ipeel camera` or `/ipeel photos` | Open [Camera or Photos](Media.md#camera). Opening Camera takes no shot. |
@@ -37,18 +40,18 @@ For keyboard review, bind **Next phone control**, **Previous phone control**, **
 
 | Live action | Intended route |
 | --- | --- |
-| Top row, left click | A native battleground macro, such as `/bg Incoming Farm` |
-| Top row, right click | The same call via `/rw`. WoW checks raid warning permissions. |
-| INC from Call or Map | Immediate request to instance chat |
-| INC # | Pick an enemy count to use the configured message. An eligible single-raid leader or assistant requests a raid warning. Other members use the instance, or a confirmed home raid or party if there is no instance group. |
-| Other objective or carrier calls | Eligible instance group chat |
-| Help or opening | Leader warning only with verified instance leadership, an instance raid and no home group. Otherwise the eligible instance channel applies. |
+| Call, left click on a site | A native battleground macro, such as `/bg Incoming Farm` |
+| Call, right click on a site | The same call via `/rw`. WoW checks raid warning permissions. |
+| Call → Map | Click a pin for the same immediate warning or carrier report. |
+| Call → # beside a site | Pick a count to send the configured message. The number is the final click. |
+| Call → Help, Clear, Attack or Defend | Choose one site. Left requests battleground chat, right requests a raid warning. |
+| Map app, outside Call | Use the illustrated chart to explore or pick a location first. Its tactical menu uses the original group routing. |
 | Heal or Dispel | Local Say. Speech bubbles depend on recipient settings. |
 | Open an app, dismiss an alert, change a template or trigger a K.O. effect | Private interface |
 
-**During combat, use the buttons near the top center of your screen.** These are native macro buttons set up on battleground entry. They stay usable while the phone is docked or unlocked. Joining during combat can delay setup until combat ends. In Warsong the buttons report an enemy carrier position or ask for protection instead. The buttons send only on a physical click. They never create a draft or a second message.
+**During combat, open Call from the phone dock.** The native keys are prepared on battleground entry. The layout lock does not gate a call. Joining during combat can delay setup until combat ends. In Warsong, report an enemy carrier position or open Protect for team orders. Back, Home and the side power key take the keys off screen. Reopening Call starts on locations again.
 
-**INC** ends at the location in Call, or at the order in Map. Use **INC #** instead to add a number. Numbered calls, other tactical phone orders and team text share two attempts per rolling five seconds. The instant buttons have no iPeel cooldown. WoW still controls chat access and throttling. A blocked request is never replayed.
+**Call → Farm** sends immediately. To include a number, tap **#** beside Farm instead. The separate Map app keeps its own **INC #** order. Native macro keys have no iPeel cooldown. WoW controls chat permissions and throttling. A blocked request is never replayed.
 
 The native keys send chat only. The phone’s team alerts use the optional `Pingfist1` logged add-on relay. Both players need an eligible group, phase, interface state and compatible settings. The relay can include custom wording. Check ordinary chat and the recipient's alert separately. Practice, Heal and Dispel stay outside this relay.
 

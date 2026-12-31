@@ -29,8 +29,18 @@ MODULES = [name + ".lua" for name in (
     "Language Locales ReportLocales PhoneLocales Core Calls Messages Ledger Signals Readings Effects "
     "Field Board Dashboard Panels Integration Alerts Phone Texts Courtship Heart Home WarTalk "
     "LocalMusic Music MusicUI Factions Insights Inbox Dial Atlas "
-    "Social Contacts Clock LocalPhotos Camera Launchers Device FieldCheck Main"
+    "Social Contacts Clock LocalPhotos Camera Launchers Device FieldCheck "
+    "Apps/Core Apps/Network Apps/Driver Apps/Bell Apps/ExtrasRoutes Apps/Extras Apps/ExtrasMeals "
+    "Apps/ExtrasField Apps/Rider Apps/World Apps/Journey Apps/Legacy Apps/Provider Apps/TravelTools "
+    "Apps/Passport Apps/Native Main"
 ).split()]
+APP_ART = {f"{name}.tga": (64, 64) for name in (
+    "bag bell bolt box bread cloche clock close coin compass crew dot flight map meal more "
+    "pin portal receipt rune search shield star ticket tram water"
+).split()}
+APP_ART.update({f"{name}.tga": (128, 128) for name in ("doughdash", "folder", "soulber", "tile")})
+APP_ART.update({f"{name}.tga": (512, 128) for name in ("routes", "kitchen", "counter")})
+APP_ART["button.tga"] = (256, 64)
 SOUNDS = [name + suffix + ".ogg"
           for name in "Blocked Call Cleanse Mend Shield TapA TapB TapC Focus Double Surge Buzz".split()
           for suffix in ("", "Soft")] + ["KOSoft.ogg"]
@@ -107,7 +117,9 @@ TGA = textures()
 def inventory():
     files = {PREFIX + name for name in ["iPeel.toc", "Bindings.xml", *MODULES]}
     files.update(MEDIA + name for name in [*TGA, *ALBUM, *SOUNDS, *MUSIC, "BarlowCondensed-Bold.ttf", "BarlowCondensed-OFL.txt"])
-    require(len(files) == len({name.casefold() for name in files}) == 675, "Review file inventory")
+    files.update(PREFIX + "Apps/Art/" + name for name in APP_ART)
+    files.update(PREFIX + "Apps/" + name for name in ("LICENSE", "NOTICE.txt"))
+    require(len(files) == len({name.casefold() for name in files}) == 727, "Review file inventory")
     return files
 
 
@@ -158,7 +170,7 @@ def validate(contents):
     require(all(contents.values()), "Empty file")
     validate_music(contents)
     toc = contents[PREFIX + "iPeel.toc"].decode("utf-8-sig").splitlines()
-    require([line for line in toc if line and not line.startswith("#")] == MODULES, "Review module order")
+    require([line.replace("\\", "/") for line in toc if line and not line.startswith("#")] == MODULES, "Review module order")
     for key, value in {
         "Interface": "16001",
         "AllowLoadGameType": "camelot",
@@ -178,10 +190,13 @@ def validate(contents):
     ], "Private camera index is not distributable")
     bindings = ET.fromstring(contents[PREFIX + "Bindings.xml"])
     ids = "TOGGLE INDEX NEXT PREV FOCUS USE BACK REPORT".split()
-    require([node.get("name") for node in bindings] == ["PINGFIST_" + key for key in ids], "Review binding IDs")
+    require([node.get("name") for node in bindings] == ["PINGFIST_" + key for key in ids] +
+            ["CLICK iPeelRitualButton:LeftButton"], "Review binding IDs")
 
-    for name, (width, height) in TGA.items():
-        data = contents[MEDIA + name]
+    textures = {MEDIA + name: size for name, size in TGA.items()}
+    textures.update({PREFIX + "Apps/Art/" + name: size for name, size in APP_ART.items()})
+    for name, (width, height) in textures.items():
+        data = contents[name]
         require(len(data) == 18 + width * height * 4, name)
         require(struct.unpack_from("<BBB9xHHBB", data) == (0, 0, 2, width, height, 32, 8), name)
         require(any(data[21::4]), f"Empty alpha channel in {name}")
@@ -214,7 +229,7 @@ def public_kit(sources):
     for slot, original in REPLACEMENTS.items():
         for suffix in (".ogg", "Soft.ogg"):
             contents[MEDIA + slot + suffix] = sources[MEDIA + original + suffix]
-    require(len(contents) == len({name.casefold() for name in contents}) == 688, "Review public kit")
+    require(len(contents) == len({name.casefold() for name in contents}) == 740, "Review public kit")
     require(sum(map(len,contents.values())) < 1_000_000_000, "Runtime exceeds the 1 GB budget")
     return version, contents
 

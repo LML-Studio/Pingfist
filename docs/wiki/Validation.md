@@ -1,8 +1,12 @@
 # Review checklist
 
+## Apps preview
+
+Check four tiles in Apps and verify both new apps stay in one phone. Disable standalone Soulber first. With a partner, compare an expired listing with a fresh one, cancel before sending, then complete one ride and one mixed food and water order. Verify the rank, fee, destination and actual trade before rating. Test both travel modes, a loading screen with an open confirmation, a combat interruption and a changed payee. Use [the controls](Controls.md) and [the app guide](Media.md#apps).
+
 [Run the native phone checklist](https://github.com/LML-Studio/iPeel/blob/main/docs/PLAYTEST.md) · Separate solo checks, native queue observations, consenting team tests and unresolved implementation work.
 
-**Forever 1.0.0-rc.1 test candidate** · Begin with [the private exercise](First-Call.md). Keep earlier [regression checks](https://github.com/LML-Studio/iPeel/blob/main/docs/qa.md) separate from phone acceptance. A live call, direct profile offer, whisper or invitation can reach other players. Arrange a consenting group and use a test guild for discovery.
+**Forever 1.0.0-apps.1 test candidate** · Begin with [the private exercise](First-Call.md). Keep earlier [regression checks](https://github.com/LML-Studio/iPeel/blob/main/docs/qa.md) separate from phone acceptance. A live call, direct profile offer, whisper or invitation can reach other players. Arrange a consenting group and use a test guild for discovery.
 
 [Native review #53](https://github.com/LML-Studio/iPeel/issues/53) was opened for an earlier build. Label fresh evidence with the actual revision and client. A reproduced failure deserves its own report. Global issue count and field evidence remain separate requirements.
 
@@ -10,7 +14,7 @@
 
 Start with the [candidate checks](https://github.com/LML-Studio/iPeel/blob/main/docs/PLAYTEST.md#candidate-checks). Compare old and custom scales, muted and motionless startup, idle calls, all 20 shorts, partner replies and Fan club photos after a death. Test 10 with zero deaths, 11 with zero, 11 with a death and 11 with missing deaths separately. Check a cancelled photo, a saved file and an imported thumbnail as three distinct events.
 
-Check **Media → SpotiFight** with playback off, then with a queue and the phone docked. Check combat entry, the single fanfare, Stop and a fresh login with music disabled. Cancel a proposed shared volume change. Apply only with permission and restore the original. Follow [private music recovery](SpotiFight.md#bring-your-own-tracks) separately. In KekTok, watch the right-side controls without hovering. Check actual movement in clip 8.
+Check **Apps → SpotiFight** with playback off, then with a queue and the phone docked. Check combat entry, the single fanfare, Stop and a fresh login with music disabled. Cancel a proposed shared volume change. Apply only with permission and restore the original. Follow [private music recovery](SpotiFight.md#bring-your-own-tracks) separately. In KekTok, watch the right-side controls without hovering. Check actual movement in clip 8.
 
 Check [interface and call languages](Controls.md#language-and-call-wording) after a manual reload. Record both codes, font fallback and any clipping. User-entered names, chat and music tags must retain their original text.
 
@@ -23,7 +27,7 @@ Use the [pocket studio tour](https://github.com/LML-Studio/iPeel/blob/main/docs/
 For a single live field, start with [this short checklist](https://github.com/LML-Studio/iPeel/blob/main/docs/BETA2.md#one-match-in-forever). A fresh recording is optional and off by default. Record previous alarm and stopwatch observations as beta 1 evidence only.
 
 1. Verify the clean install and a separate migrated profile. Recover through the launcher, Settings, slash command and optional binding. Check dock, wake, power off, reduced motion, compact fallback and return to phone.
-2. In eligible live fields, compare Call and Map in separate appropriate situations. Verify receipt with a consenting player. Try cancellation, a phase transition, an objective change and a blocked request. A roster change must never redirect a send.
+2. Enter a supported field. Open **Call** from the phone, check for no separate toolbar and left-click a relevant site in combat. Verify one matching battleground line with a teammate. Check **#**, the in-app Map tab and an authorized right-click warning separately. Verify that Back, Home, docking and leaving the field never send. Test the separate Map app with a phase transition, an objective change and a blocked request.
 3. Compare personal K.O.s with the scoreboard. Check death, late credit, two consecutive games on the same field and an early departure. Verify that fictional reactions stay private and previously earned credit never becomes a new reaction.
 4. With two opt-in clients check a unilateral like, mutual interest, four openers, a draft, a separate Invite, a full group, a confirmed join and a disconnected target. Check that hiding stops discovery, a fresh login starts hidden and **Forget match** removes an explicitly saved name.
 5. Test timer dismissal, interrupted screenshots, unsupported owner shortcuts, saved layout and an incoming queue invitation. Compare each failure with the original game UI.

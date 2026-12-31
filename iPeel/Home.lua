@@ -3,7 +3,7 @@ local _,P=...
 local F=P.Phone
 P.RegisterLanguagePage(F)
 local apps={"stats","reputation","match","contacts","photos","clock","media","settings","call","messages","map","camera"}
-local names={"PvP Stats","Factions","Match","Contacts","Photos","Clock","Media","Settings","Call","Messages","Map","Camera"}
+local names={"PvP Stats","Factions","Match","Contacts","Photos","Clock","Apps","Settings","Call","Messages","Map","Camera"}
 local function switch(dx,dy)
     if F.mode=="awake" and dx < -50 and math.abs(dx)>math.abs(dy) then F:Open("launchers") end
 end
@@ -21,7 +21,10 @@ function F:DesktopDock(page,count,swipe,go)
         self:Icon(apps[i],x,614,59)
         self:Text(x-16,674,91,24,names[i],14,"ffffff","CENTER")
         local y=i==10 and 605 or 613
-        tap(x-13,y,85,700-y,function() F:Open(apps[i]) end,swipe)
+        -- In a live field the case owns the one real Call button here.
+        if apps[i]~="call" or not self.fieldDeck then
+            tap(x-13,y,85,700-y,function() F:Open(apps[i]) end,swipe)
+        end
     end
     local badge=self:Image(149,605,30,30,self.path.."Dot.tga")
     badge:SetVertexColor(P.rgb("ed163d"))
@@ -373,7 +376,8 @@ F:Register("home",function(self)
     tap(6,347,364,45,function() F:Toast("Estimates from your own pickups only.") end)
     for i=1,8 do
         local x,y=20+((i-1)%4)*92,406+math.floor((i-1)/4)*93
-        self:Icon(apps[i],x,y,59)
+        if apps[i]=="media" then self:Image(x,y,59,59,"Interface\\AddOns\\iPeel\\Apps\\Art\\folder.tga")
+        else self:Icon(apps[i],x,y,59) end
         self:Text(x-16,y+60,91,24,names[i],14,"ffffff","CENTER")
         tap(x-13,y-1,85,87,function() F:Open(apps[i]) end)
     end

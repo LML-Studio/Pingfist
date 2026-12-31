@@ -1,6 +1,13 @@
 # iPeel field checklist
 
-**1.0.0-rc.1 candidate for WoW Forever 1.60.1.71619** · [Install or upgrade](INSTALL.md) · [Earlier native review #53](https://github.com/LML-Studio/iPeel/issues/53)
+## Native Apps preview
+
+- [ ] Disable standalone Soulber and Wuber. Use phone mode, open Apps from Home and by `/ipeel apps`. Confirm the four icons in both themes. Enter and leave each app with the mouse and bindings. Expect one phone. Check compact mode, scale, keyboard focus, Escape, paging and a press followed by a drag.
+- [ ] Compare a solo search to a consenting partner listing in Dispatch. Verify the source, destination and fare. Compare a flight. Test cancellation, an expired quote, a transfer to another payee, a gift, partial payment, a different trade partner and a rejected trade. Check casts under combat, after hiding the interface and on a new target. Verify the queue, resumption after a reload, arrival and feedback.
+- [ ] Set a mage's kitchen price and publish locally. Enter another zone with the buyer. Compare the local listing with travel included. Mix usable water and food ranks, change quantities, then try stale stock, a different fee during confirmation, refusal, a free order and an exact manual trade. Only matched money and items should credit the order. Test no position sharing and explicit sharing. Recheck across layers and with one older Wuber client.
+- [ ] Leave the other phone apps working while receiving updates. Check alerts, command collisions, original-client conflicts, all private libraries and saved preferences. Report native results separately from generated previews.
+
+**1.0.0-apps.1 candidate for WoW Forever 1.60.1.71619** · [Install or upgrade](INSTALL.md) · [Earlier native review #53](https://github.com/LML-Studio/iPeel/issues/53)
 
 These are expected results to verify in game. Mark each case **pass**, **fail** or **blocked** in your own notes. Keep Match hidden and start outside a battleground. No chat, invitations or real screenshots are needed for the first minute.
 
@@ -40,7 +47,6 @@ Use [the illustrated guide](RC1.md) as a visual reference. These cases need fres
 - [ ] Inspect all five tablet pages, sort by two columns and compare a record with its source game. Try the lock, grip, minimized clock, resuming and returning to the phone. Repeat from a field in Factions. Compare the standings, forecasts and gaps with the ledger.
 - [ ] Compare a tap in **Full** and **Soft**. Confirm silence in **Off**. Take a picture. Check **Photos > Import help**. Use the [closed-game picker](INSTALL.md#private-camera-roll) between sessions, then open the imported image.
 
-
 - [ ] **In town.** Tap the padlock on both sizes. Move and resize each independently, lock and reload. Hover the entire notification and test the top strip against the clock. Scroll Settings from wallpaper to the last option. Check the home grip on add-on pages and the back arrow inside apps.
 - [ ] **Address book.** Check native friend and guild sources separately while discovery is hidden. Missing discovery information should name the unavailable capability. Open Messages from a contact. Return without sending and check the draft stays with the right person.
 - [ ] **Before the queue.** If collecting one local check, follow the [one-match procedure](BETA2.md#one-match-in-forever). Keep the phone in phone mode. Never post a character save.
@@ -54,20 +60,20 @@ Use [the illustrated guide](RC1.md) as a visual reference. These cases need fres
 
 ## Live battlegrounds
 
-**The final choice can send immediately.** Use only valid calls with willing teammates. For a rehearsal without recipients use compact practice or the [offline dial test](../tests/dial.lua). Keep the layout locked for live calls. A local request or Team entry cannot prove delivery. Ask a teammate to confirm the exact channel, text and number of lines.
+**The final choice can send immediately.** Ask a teammate to confirm the exact channel, text and number of lines for useful calls. For a private rehearsal use compact practice or the [offline dial test](../tests/dial.lua).
 
 | Field | Check |
 | --- | --- |
-| Arathi Basin, 5 sites | Check **INC Farm** during combat. The phone also offers **Call > INC > Farm** or **Map > Farm > INC**. For counts, choose **INC #** instead. |
-| Warsong Gulch, 17 sites | Use Explore to browse. EFC positions and Protect should act on one click. Verify one useful sighting even if flag data is unknown. |
-| Darkspear Islands, 5 sites | Verify the five incoming keys, including Midfield, regardless of control data. Hold and Cap still require friendly possession. |
+| Arathi Basin, 5 sites | Open **Call** on the phone. Click **Farm** once during combat. Try **#** beside Farm on a separate occasion. Check **Call > Map** and the independent Map app. |
+| Warsong Gulch, 17 sites | Check a carrier sighting, the Protect menu and the independent Explore view. |
+| Darkspear Islands, 5 sites | Check all keys, including Midfield, with unknown control. Check the flag orders under Take mid. |
 | Alterac Valley, 21 sites | Use **Places** to distinguish Stonehearth Graveyard and Bunker. Find both generals. Check the count selector reaches 40. Inspect the smallest layout for overlapping pins. |
 
 - [ ] Pan, zoom, change the map detail and browse illustrated landmarks. None of those gestures should send. Compare actual terrain, faction colors and unknown markers. Treat **Call here** and **Report EFC here** as tactical controls.
-- [ ] **INC routing.** On one useful occasion verify that a left click on the native row produces one battleground message. Right click requests a raid warning instead, subject to permissions. The keys stay available while fighting, docked or unlocked. Verify cleanup after exit.
+- [ ] **INC routing.** Check the phone with the layout locked and unlocked. One left click on Farm should produce one battleground line, `Incoming Farm`. Right click requests a raid warning only. No keys should appear above the phone or remain clickable after Back, Home, docking, opening Apps or leaving the field. Reopen Call after choosing a count and check the location list.
 - [ ] Check for no draft, confirmation, second line or automatic retry. [Inspect the offline macro checks](../tests/field_chat.lua).
-- [ ] During confirmed preparation, check **Opening**. Unknown phase and a finished match must block sending. Other objective and carrier calls use instance chat. Only an eligible instance raid leader without a home group can issue Help or Opening as a raid warning. Heal and Dispel request SAY, including while docked. Check the optional **Team alerts** relay separately.
-- [ ] **Messages > current field** sends plain text with Send or Enter. Numbered calls, other tactical phone orders and team text share two attempts per five seconds. The direct INC path and native keys are independent. Check rate limits offline.
+- [ ] During preparation, check **Opening**. Confirm that leaving the field clears all old sites. Heal and Dispel request SAY, including while docked. Check the optional **Team alerts** relay separately from native chat.
+- [ ] **Messages > current field** sends plain text with Send or Enter. Team text and ordinary tactical routes share two attempts per five seconds. Native keys are independent. Check rate limits offline.
 - [ ] Compare actual queue waits, invitations, personal Regen and Berserking estimates, K.O.s, reputation and end scores with WoW. Leave the queue decision to the player. After leaving the field, open **PvP Stats > Results > Open full PvP report**. Verify one row per completed match, even across reloads and consecutive games on the same map.
 
 ## Private messages and Match

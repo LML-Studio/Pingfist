@@ -3,6 +3,7 @@ local _,P=...
 local F=P.Phone
 local open,close,toggle,reset,lock,preview,flow=P.Open,P.Close,P.Toggle,P.Reset,P.SetLocked,P.Preview,P.Reflow
 function F:Switch(phone)
+    if self.FieldLocked and self:FieldLocked() then self:Toast("Switch views after combat.") return end
     if not self.db or type(self.db.version)=="number" and self.db.version>1 then
         P:Print("Newer phone data found. Update iPeel to use this profile.")
         return
@@ -18,6 +19,7 @@ function F:Switch(phone)
         self.db.off=nil
         self.db.compact=true
         self.active=false
+        if self.SyncFieldDeck then self:SyncFieldDeck(nil) end
         P:EditKO()
         if P.mapCode and not P.completed then open(P)
         else P:Config() P:Print("Compact mode. Use /ipeel phone to return.") end
@@ -32,6 +34,7 @@ function F:Switch(phone)
         P.db.hudEnabled=true
         if not self.root then self:Start() end
         self.active=true
+        if self.SyncFieldDeck then self:SyncFieldDeck(P:LiveMap()) end
         P:EditKO()
         self:Home()
     end
@@ -86,10 +89,11 @@ F:Init(function(self)
             F:Deliver()
             -- Leaving the world invalidated the playback callback even when
             -- the same screen survived the loading screen. Rebind it once.
-            if F.app=="wartalk" and F.mode=="awake" and F.root:IsShown() and not F.cover:IsShown() then
+            if (F.app=="wartalk" or F.app=="soulber" or F.app=="doughdash") and F.mode=="awake" and F.root:IsShown() and not F.cover:IsShown() then
                 F:Refresh()
             end
         else
+            if F.SuspendApps then F:SuspendApps() end
             if F.app=="wartalk" then F:InterruptKekTap() end
             F:ResetRoutes()
             F.generation=F.generation+1

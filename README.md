@@ -1,5 +1,6 @@
 [![iPeel from Tel'Abim Mobile. Call for backup. Stay for dinner. The map, Home and a dinner invitation on three gold phones.](docs/media/one/hero.png)](https://lml-studio.github.io/iPeel/phone/#home)
 
+
 # iPeel for WoW Forever
 
 Somewhere on Tel'Abim, a gnome taught a banana to ring. We gave it to the only person defending Blacksmith. **He's been on KekTok for six minutes.**
@@ -8,7 +9,7 @@ iPeel puts a phone in your WoW interface. Call for backup from the map, keep an 
 
 **[Pick up the phone](https://lml-studio.github.io/iPeel/phone/#home)** · **[Watch KekTok](https://lml-studio.github.io/iPeel/phone/#kektok)** · **[Play SpotiFight](https://lml-studio.github.io/iPeel/phone/#spotifight)** · [Install or upgrade](docs/INSTALL.md) · [Player wiki](https://github.com/LML-Studio/iPeel/wiki)
 
-*Free community add-on for Forever. [1.0.0-rc.1](docs/RC1.md) is a test build. The browser phone and the previews below use fictional data. Try the buttons there without messaging anyone.*
+*Free community add-on for Forever. The [Apps test build](docs/INSTALL.md) extends [RC1](docs/RC1.md). The browser and illustrated examples use fictional data. The browser still shows the earlier phone.*
 
 ## KekTok
 
@@ -22,7 +23,7 @@ iPeel puts a phone in your WoW interface. Call for backup from the map, keep an 
   <a href="docs/media/showcase/chase.png"><img src="docs/media/showcase/chase.png" width="252" alt="The city watch chases a chicken and a cart full of stolen melons through Bellgate."></a>
 </p>
 
-Open **Media → KekTok** or type `/ipeel kektok`. Swipe up, turn the wheel or tap the arrows. Double-tap to like a clip. Tap the creator to follow them, the ribbon to save it or the speech bubble to [read the pancake inquiry](docs/media/one/comments.png).
+Open **Apps → KekTok** or type `/ipeel kektok`. Swipe up, turn the wheel or tap the arrows. Double-tap to like a clip. Tap the creator to follow them, the ribbon to save it or the speech bubble to [read the pancake inquiry](docs/media/one/comments.png).
 
 Find **PortalPaws** at number eight. The mage charges by the portal. The cat has discovered a billing error.
 
@@ -34,7 +35,7 @@ Find **PortalPaws** at number eight. The mage charges by the portal. The cat has
 
 **Yes, you get the fanfare for running away.** The Innkeepers can tell when combat ends. Nobody gave them the scoreboard.
 
-Open **Media → SpotiFight** or type `/ipeel music`. Music starts off. To hire the band, choose **Turn on**. Three original tracks make up their debut album, *One More Pull*.
+Open **Apps → SpotiFight** or type `/ipeel music`. Music starts off. To hire the band, choose **Turn on**. Three original tracks make up their debut album, *One More Pull*.
 
 | On the road | In combat | When combat ends |
 | --- | --- | --- |
@@ -52,13 +53,28 @@ Tap the playing title to [open the artist, album or next track](docs/media/one/n
 
 [Listen in the browser](https://lml-studio.github.io/iPeel/phone/#spotifight) · [Control playback and volume](docs/wiki/SpotiFight.md) · **Apply** changes WoW's shared Music volume for everything on that channel.
 
+## Soulber & DoughDash
+
+**The mage is out of water. The warlock is out of friends. You have two new apps.**
+
+[![The Apps folder, Soulber destinations, a ride and a DoughDash menu on the iPeel phone](design/apps/preview.png)](docs/wiki/Media.md#apps)
+
+| Need a lift? | Need a snack? |
+| --- | --- |
+| [![Soulber travel tickets and dispatch](design/apps/journey.png)](design/apps/journey.png) | [![DoughDash kitchen and delivery](design/apps/delivery.png)](design/apps/delivery.png) |
+| **Apps → Soulber**. Compare fares and queues, book a summon and keep your ticket. Warlocks can run dispatch. Bring two friends who can click a portal. | **Apps → DoughDash**. Pick a mage, check the rank and order food and water. Mages set one fee per order. Tipping in Arcane Intellect is between you and the courier. |
+
+[Open the guide](docs/wiki/Media.md#apps) · [Try the light theme](design/apps/light.png) · [Install the native build](docs/INSTALL.md). Use one Soulber at a time. Disable the standalone preview before starting iPeel. Both players check the actual trade in WoW.
+
 ## Call & Map
 
 [![Call and Map. To whom it may concern, INC. Arathi Basin and the team call buttons.](docs/media/showcase/field.png)](https://lml-studio.github.io/iPeel/phone/#home)
 
 The bridge is full of riders. Your healer is trying to work out whether “bs inc 333333wwww” is a call for help or a cry for a new keyboard.
 
-**One click.** In Forever, left-click **INC Farm** near the top of the screen to call backup. Right-click for a raid warning if you have permission. The Farm has enough problems without a confirmation dialog.
+**Open Call on iPeel. Click Farm.** That's the whole emergency meeting. A left click runs `/bg Incoming Farm`. Right-click the same key for a raid warning if you have permission. No extra toolbar, draft or confirmation.
+
+*The earlier walkthrough below shows the order, location and count screens. The live phone opens directly on locations.*
 
 <p align="center">
   <a href="docs/media/one/dial.png"><img src="docs/media/one/dial.png" width="252" alt="Choose INC, Help, Clear or Attack on the Arathi Basin call screen."></a>
@@ -66,11 +82,11 @@ The bridge is full of riders. Your healer is trying to work out whether “bs in
   <a href="docs/media/one/count.png"><img src="docs/media/one/count.png" width="252" alt="Tap 3 on the speed dial to finish the incoming warning."></a>
 </p>
 
-- **Call → INC → Blacksmith** requests the warning immediately.
-- **Map → Blacksmith → INC** starts from the [pin on the bridge](docs/media/one/basin.png).
-- Want to include a count? Choose **INC #** and tap **3** for [Blacksmith - 3 incoming!](docs/media/one/result.png)
+- **Call → Blacksmith** sends the warning immediately.
+- **Call → Map → Blacksmith** sends it from a pin. The separate [Map app](docs/media/one/basin.png) keeps its zoom and illustrated places.
+- Want to include a count? Choose **#** beside Blacksmith and tap **3** for [Blacksmith - 3 incoming!](docs/media/one/result.png)
 
-**[The battlefield keys](docs/wiki/Controls.md#who-hears-a-call)** stay up during combat, even with the phone docked. All five Darkspear locations work without an ownership reading.
+**[The battlefield keys](docs/wiki/Controls.md#who-hears-a-call)** live inside Call. They work independently of the layout lock. All five Darkspear locations are available even without an ownership reading.
 
 **Practice in the browser.** [Open the browser phone](https://lml-studio.github.io/iPeel/phone/#home), choose **Phone → Battlefield → Arathi Basin** and turn off **Preview no signal**. The demo still uses **INC** for the numbered route. It cannot send to WoW.
 

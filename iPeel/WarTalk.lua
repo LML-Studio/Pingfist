@@ -337,17 +337,22 @@ function F:EnterKekTok()
     self:ResetKekMotion()
 end
 
+local folderApps={
+    {"wartalk","KekTok"}, {"music","SpotiFight"},
+    {"soulber","Soulber"}, {"doughdash","DoughDash"},
+}
 F:Register("media",function(self)
-    self:Title("Media")
-    self:Box(22,162,332,220,self.card,.96)
-    self:Text(32,197,312,30,"Media",21,self.fg,"CENTER")
-    self:Icon("wartalk",83,246,76)
-    self:Icon("music",217,246,76)
-    self:Button(64,236,114,116,"",function() self:Open("wartalk") end,false)
-    self:Button(198,236,114,116,"",function() self:Open("music") end,false)
-    self:Text(64,322,114,30,"KekTok",16,self.fg,"CENTER")
-    self:Text(198,322,114,30,"SpotiFight",16,self.fg,"CENTER")
-    self:Text(12,400,352,40,"One more clip. Then we queue.",15,self.dim,"CENTER")
+    self:Title("Apps",nil,true)
+    self:Box(28,139,320,387,self.card,.94)
+    self:Text(54,158,268,42,"Apps",29,self.fg,"CENTER",true)
+    for i,tile in ipairs(folderApps) do
+        local name,label=tile[1],tile[2]
+        local x,y=64+((i-1)%2)*134,236+math.floor((i-1)/2)*134
+        if i<=2 then self:Icon(name,x+19,y+6,76)
+        else self:Image(x+19,y+6,76,76,"Interface\\AddOns\\iPeel\\Apps\\Art\\"..name..".tga") end
+        self:Text(x,y+83,114,30,label,16,self.fg,"CENTER",true)
+        self:Button(x,y,114,116,"",function() self:Open(name) end,false)
+    end
 end)
 
 local function choose(index,direction)

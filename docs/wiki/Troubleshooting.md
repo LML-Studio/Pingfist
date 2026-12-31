@@ -8,7 +8,9 @@
 | Placement or scale makes controls unreachable | Try **Settings → More settings → Reset size and position** for just the phone and dock. If unreachable, `/ipeel reset` or **Recover panel positions** also resets panel layout, opacity and lock. |
 | Command already owned | Try `/ipeelui`, native Options or **Toggle iPeel** in Key Bindings. |
 | Call says **No signal** | Check that you are inside a supported field with a known, active phase. Outside it, the crossed bars are normal. Use the [private exercise](First-Call.md) to rehearse. |
-| Call blocked | Verify HUD, layout lock, current phase, faction, available charges, action eligibility and group. No automatic retry. |
+| Missing in-phone keys | Open **Call** on the phone in a supported battleground. If you entered in combat, the game can delay button setup until combat ends. The layout lock does not control sending. |
+| No line in team chat | Left-click one useful location in **Call**. Right-click asks for a raid warning and needs the appropriate role. Check the battleground chat tab with a teammate. No automatic retry. |
+| Soulber or DoughDash unavailable | Disable the standalone Soulber preview and restart Forever. Open **Apps** on the phone. Check [installation](Installation.md) if the folder still says Media. |
 | Teammate missed an alert | Verify ordinary chat and the optional relay separately. Check Team alerts and the instance roster. Some clients restrict logged messages. |
 | Carrier report asks again | Recheck possession. A drop or return blocks the report. [Field notes](Battlegrounds.md) |
 | No nearby meter | Only the [compact fallback](Nearby-Pressure.md) samples it. |

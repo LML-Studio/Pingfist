@@ -212,6 +212,8 @@ function P:SetMessage(id, text)
     if type(db.messages[locale])~="table" then db.messages[locale]={} end
     if text==defaults[locale][id] then text=nil end
     db.messages[locale][id] = text
+    self.fieldMessageRevision=(self.fieldMessageRevision or 0)+1
+    if self.Phone and self.Phone.fieldDeck then self.Phone:SyncFieldDeck(self.mapCode) end
     self:CancelConfirm()
     self:CancelCount()
     return true

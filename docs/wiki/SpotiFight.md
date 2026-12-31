@@ -1,6 +1,6 @@
 # SpotiFight
 
-Open **[Media](../media/one/media.png) → SpotiFight**. In phone mode, `/ipeel music` and `/ipeel spotifight` go straight there. Start with the [library](../media/one/music.png). Music is **off** on a new character. You can browse before you listen.
+Open **Apps → SpotiFight**. In phone mode, `/ipeel music` and `/ipeel spotifight` go straight there. Start with the [library](../media/one/music.png). Music is **off** on a new character. You can browse before you listen.
 
 ## Your first track
 
@@ -26,7 +26,7 @@ Choosing a track by hand can play a category you switched off. A change in comba
 
 - Tap the mini player title for [Now playing](../media/one/now-playing.png). Try **Artist → The Innkeepers** or **Album → One More Pull**. Each opens a song list. Tap **Up next** to open the queue. Use **Back** to return to the current song, then again to resume browsing. **Up next** shows what is due when this track ends. A combat transition can change that choice.
 - Open **Artists** or **Albums** to narrow the list. Hover for full names. Use the arrows, wheel or a vertical swipe on a long list.
-- Tap **Back** to retrace your route. At the top of Library, the phone arrow returns to Media. Tap **Library** again while browsing it to jump to the top.
+- Tap **Back** to retrace your route. At the top of Library, the phone arrow returns to Apps. Tap **Library** again while browsing it to jump to the top.
 - **Next** takes a waiting track first. With no queue, **Previous** and **Next** move through your current mix or, during manual playback, through the library.
 - Tap **Remove** for one waiting entry or **Clear queue** for the whole list. The queue holds up to 100 entries for this session. Removing a waiting entry leaves the current song playing.
 - Tap **?** in Library to open [import help](../media/one/music-help.png). The **Help** tab also lists playback tips. Leaving the app or turning off the phone can leave music running. Switching to the compact panel stops the player.

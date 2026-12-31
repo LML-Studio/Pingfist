@@ -83,6 +83,233 @@ function F:MapGlyph(x,y,size,id,tint)
     return icon
 end
 
+-- Live calls are part of the phone. Each visible key owns its click and
+-- artwork. The renderer's recycled buttons never sit over these actions.
+local function fieldLabel(parent,x,y,w,h,text,size,tint,align)
+    local label=P.at(parent:CreateFontString(nil,"OVERLAY","GameFontNormal"),x,y,w,h)
+    label:SetJustifyH(align or "CENTER")
+    label:SetJustifyV("MIDDLE")
+    label:SetTextColor(P.rgb(tint or "f8faff"))
+    P.FitPhone(label,text,size,true)
+    return label
+end
+local function fieldKey(parent,x,y,w,h,caption,color,size,nav,glyph)
+    local template=nav and "SecureHandlerClickTemplate" or "SecureActionButtonTemplate"
+    local b=P.at(CreateFrame("Button",nil,parent,template),x,y,w,h)
+    local tile=F.path..(w<h*1.55 and "App" or w<h*3 and "Card" or "Row")..".tga"
+    local bg=b:CreateTexture(nil,"BACKGROUND")
+    bg:SetAllPoints()
+    bg:SetTexture(tile)
+    bg:SetVertexColor(P.rgb(color))
+    local hover=b:CreateTexture(nil,"HIGHLIGHT")
+    hover:SetAllPoints()
+    hover:SetTexture(tile)
+    hover:SetAlpha(.16)
+    local left=4
+    if glyph then
+        local s=math.min(40,h-12)
+        local icon=P.at(b:CreateTexture(nil,"ARTWORK"),12,(h-s)/2,s,s)
+        icon:SetTexture(P.media.."Atlas\\Glyphs.tga")
+        local u,v=glyph%8/8,math.floor(glyph/8)/4
+        icon:SetTexCoord(u,u+1/8,v,v+1/4)
+        icon:SetVertexColor(P.rgb("c0e4ff"))
+        left=s+24
+    end
+    b.caption=fieldLabel(b,left,2,w-left-4,h-4,caption,size,nil,glyph and "LEFT")
+    if nav then
+        b:RegisterForClicks("LeftButtonUp")
+    else
+        b:RegisterForClicks("LeftButtonUp","RightButtonUp")
+        b:SetAttribute("useOnKeyDown",false)
+        b:SetAttribute("type1","macro")
+        b:SetAttribute("type2","macro")
+    end
+    return b
+end
+local function fieldAction(b,text)
+    b:SetAttribute("macrotext1",P.FieldChatLine("INSTANCE_CHAT",text))
+    b:SetAttribute("macrotext2",P.FieldChatLine("RAID_WARNING",text))
+    return b
+end
+local switchFieldPage=[[
+    local deck=self:GetFrameRef("deck")
+    for i=1,deck:GetAttribute("total") do
+        deck:GetFrameRef("page"..i):Hide()
+    end
+    self:GetFrameRef("page"):Show()
+]]
+-- The count selector chooses only from precomputed, single-line commands.
+-- Selecting a site, opening a page and putting the phone away never send.
+local chooseFieldSite=[[
+    local count=self:GetFrameRef("count")
+    local site=self:GetAttribute("site")
+    for i=1,count:GetAttribute("sites") do
+        local title=count:GetFrameRef("site"..i)
+        if i==site then title:Show() else title:Hide() end
+    end
+    for n=1,count:GetAttribute("limit") do
+        local key=count:GetFrameRef("key"..n)
+        key:SetAttribute("macrotext1",key:GetAttribute("bg"..site))
+        key:SetAttribute("macrotext2",key:GetAttribute("rw"..site))
+    end
+    self:GetFrameRef("inc"):Hide()
+    count:Show()
+]]
+local function fieldCounts(deck,map,nodes)
+    local count=deck.pages.count
+    local limit=map=="AV" and 40 or 15
+    local step=limit==40 and 60 or 88
+    count:SetAttribute("limit",limit)
+    count:SetAttribute("sites",#nodes)
+    for i in ipairs(nodes) do
+        local title=P.at(CreateFrame("Frame",nil,count,"SecureHandlerBaseTemplate"),0,0,376,40)
+        fieldLabel(title,5,0,366,40,P.L("INC").."  /  "..F:SiteLabel(map,i),20,"ffd895")
+        title:Hide()
+        SecureHandlerSetFrameRef(count,"site"..i,title)
+    end
+    for n=1,limit do
+        local x,y=(n-1)%5,math.floor((n-1)/5)
+        local key=fieldKey(count,5+x*74,46+y*step,69,step-6,tostring(n),"344f82",23)
+        count.keys[n]=key
+        SecureHandlerSetFrameRef(count,"key"..n,key)
+    end
+end
+function F:BuildFieldDeck(map,parent)
+    local nodes,chart=P.nodes[map],self.fieldSites[map]
+    local warsong=map=="WSG"
+    local order=warsong and {"efc","map","guard"} or {"inc","map","help","clear","attack",map=="DS" and "mid" or "defend","count"}
+    local tabs=warsong and 3 or 6
+    local deck=CreateFrame("Frame",nil,parent,"SecureHandlerBaseTemplate")
+    deck:Hide()
+    deck:SetSize(376,640)
+    local backdrop=deck:CreateTexture(nil,"BACKGROUND")
+    backdrop:SetAllPoints()
+    backdrop:SetColorTexture(.058,.098,.18,1)
+    deck.map,deck.pages,deck.tabs=map,{},{}
+    deck:SetAttribute("total",#order)
+    for pos,id in ipairs(order) do
+        local page=P.at(CreateFrame("Frame",nil,deck,"SecureHandlerBaseTemplate"),0,51,376,535)
+        page.keys,page.numbers={},{}
+        deck.pages[id]=page
+        SecureHandlerSetFrameRef(deck,"page"..pos,page)
+        if id~="count" then
+            local width=372/tabs
+            local tab=fieldKey(deck,4+(pos-1)*width,1,width-4,44,P.L(id=="map" and "Map" or info[id][1]),"334464",15,true)
+            deck.tabs[id]=tab
+            SecureHandlerSetFrameRef(tab,"deck",deck)
+            SecureHandlerSetFrameRef(tab,"page",page)
+            tab:SetAttribute("_onclick",switchFieldPage)
+            local selected=page:CreateTexture(nil,"ARTWORK")
+            P.at(selected,9+(pos-1)*width,-7,width-14,3)
+            selected:SetColorTexture(P.rgb("a4ddff"))
+            local action=id=="map" and order[1] or id
+            fieldLabel(page,5,0,366,36,P.L(info[action][2]),18,"b6deff")
+        end
+    end
+    if not warsong then fieldCounts(deck,map,nodes) end
+    local atlas=deck.pages.map
+    local art=P.at(atlas:CreateTexture(nil,"BACKGROUND"),5,39,366,488)
+    art:SetTexture(P.media.."Atlas\\"..map..".tga")
+    local dense=map=="AV" or warsong
+    local pinW,pinH=dense and 72 or 122,dense and 31 or 50
+    for i,node in ipairs(nodes) do
+        local spot=chart[i]
+        local text=warsong and "EFC "..P:CallLocation(map,i,nil) or "Incoming "..node.name
+        local x=5+366*spot[1]/400-pinW/2
+        local y=39+488*spot[2]/470-pinH/2
+        local pin=fieldKey(atlas,x,y,pinW,pinH,P.L(spot[4]),"193856",dense and 13 or 16)
+        atlas.keys[i]=fieldAction(pin,text)
+    end
+    local cols=map=="AV" and 3 or warsong and 2 or 1
+    local step=map=="AV" and 70 or warsong and 54 or 98
+    local cell=372/cols
+    for _,id in ipairs(order) do
+        local page=deck.pages[id]
+        if id=="guard" or id=="mid" then
+            page.orders=id=="guard" and {"guard","push","intercept","offense"} or {"mid","hold","cap"}
+            for i in ipairs(page.orders) do
+                page.keys[i]=fieldKey(page,6,39+(i-1)*110,364,102,"","324975",18)
+            end
+        elseif id~="map" and id~="count" then
+            for i,node in ipairs(nodes) do
+                local x=5+(i-1)%cols*cell
+                local y=39+math.floor((i-1)/cols)*step
+                local extra=id=="inc" and (dense and 38 or 78) or 0
+                local w=cell-6-extra
+                local caption=dense and P.L(chart[i][4]) or self:SiteLabel(map,i)
+                local b=fieldKey(page,x,y,w,step-7,caption,i%2==0 and "29476b" or "314f77",
+                    dense and (warsong and 17 or 14) or 22,false,not dense and chart[i][3])
+                local text
+                if id=="inc" then
+                    text="Incoming "..node.name
+                    local pick=fieldKey(page,x+w+4,y,extra-4,step-7,"#","5e4b95",21,true)
+                    SecureHandlerSetFrameRef(pick,"count",deck.pages.count)
+                    SecureHandlerSetFrameRef(pick,"inc",page)
+                    pick:SetAttribute("site",i)
+                    pick:SetAttribute("_onclick",chooseFieldSite)
+                    page.numbers[i]=pick
+                elseif id=="efc" then
+                    text="EFC "..P:CallLocation(map,i,nil)
+                end
+                page.keys[i]=text and fieldAction(b,text) or b
+            end
+        end
+    end
+    local footer=fieldLabel(deck,4,590,368,42,"L  /bg        R  /rw",17,"c6d7ef")
+    local opener=fieldKey(deck,225,590,145,42,P.L("Opening"),"354c7b",16)
+    opener:Hide()
+    function deck:UpdateOpening()
+        local line=P.preparing and P.mapCode==map and P:Describe("opening")
+        if line and P.FieldChatLine("INSTANCE_CHAT",line) then
+            fieldAction(opener,line)
+            footer:SetSize(215,42)
+            opener:Show()
+        else
+            footer:SetSize(368,42)
+            opener:Hide()
+        end
+    end
+    function deck:UpdateMessages()
+        -- No player text is executed. The channel is fixed and every
+        -- expansion must fit one plain, validated chat line.
+        local function expand(id,i,n)
+            local location=i and P:CallLocation(map,i)
+            local text=P:FormatMessage(P:MessageTemplate(id),location,n)
+            if P.FieldChatLine("INSTANCE_CHAT",text) and P.FieldChatLine("RAID_WARNING",text) then return text end
+            return P:FormatMessage(P.defaultMessages[id],i and nodes[i].name,n)
+        end
+        for id,page in pairs(self.pages) do
+            if page.orders then
+                for i,key in ipairs(page.orders) do
+                    local text=expand(key)
+                    fieldAction(page.keys[i],text)
+                    P.FitPhone(page.keys[i].caption,text,18,true)
+                end
+            elseif id=="count" then
+                for n,key in ipairs(page.keys) do
+                    for i in ipairs(nodes) do
+                        local text=expand("inc",i,n)
+                        key:SetAttribute("bg"..i,P.FieldChatLine("INSTANCE_CHAT",text))
+                        key:SetAttribute("rw"..i,P.FieldChatLine("RAID_WARNING",text))
+                    end
+                end
+            elseif id~="inc" and id~="efc" and id~="map" then
+                for i,b in ipairs(page.keys) do fieldAction(b,expand(id,i)) end
+            end
+        end
+        self.messageRevision=P.fieldMessageRevision
+    end
+    function deck:Reset(initial)
+        if not self.tabs[initial] then initial=order[1] end
+        for id,page in pairs(self.pages) do
+            if id==initial then page:Show() else page:Hide() end
+        end
+    end
+    deck:UpdateMessages()
+    deck:Reset()
+    return deck
+end
+
 local function state()
     local map=activeField()
     return map,map and P:CallPhase() or 0

@@ -20,9 +20,9 @@ Outside a battleground, type `/ipeel phone`, open **Call** and look for **No sig
 
 During a live Arathi match, check the field, faction, phase, location and count. Use **one** route when the warning is useful to consenting teammates. **The last tap can send immediately.**
 
-**For a quick live warning, left-click INC Blacksmith near the top of the screen.** WoW runs the [battleground macro](Controls.md#who-hears-a-call). Right-click only if you intend to issue a raid warning and have permission.
+**Open Call and left-click Blacksmith inside the phone.** WoW runs the [battleground macro](Controls.md#who-hears-a-call). Right-click only for a raid warning when authorized.
 
-From the phone, **Call → INC → Blacksmith** and **Map → Blacksmith → INC** request the warning immediately. Choose **INC #** for the numbered version pictured above. No draft or confirmation is required. Ask a teammate to confirm the channel and that they saw exactly one line.
+To include a count, click **#** beside Blacksmith instead, then **3**. For a one-click pin, use **Call → Map → Blacksmith**. No draft or confirmation is required. Ask a teammate to confirm the channel and that they saw exactly one line.
 
 ## Optional compact exercise
 

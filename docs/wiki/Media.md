@@ -1,10 +1,20 @@
 # Media and Camera
 
-[Media folder](../media/one/media.png) · [SpotiFight player and private music](SpotiFight.md) · [Camera](Media.md#camera)
+## Apps
+
+The native Apps folder contains **KekTok**, **SpotiFight**, **Soulber** and **DoughDash**. The browser demo and older screenshots show the earlier folder. Disable the standalone Soulber add-on for this build. Each app uses the phone's own back arrow. Use the home grip to leave.
+
+**Soulber** groups listings by destination. Compare driver, fare and queue, select one, then confirm your request. A search for multiple drivers contacts up to three, one at a time. Dispatch manages the warlock's price, crew and queue. Only the game can complete a summon or trade. Verify the payment contact and amount in the trade window.
+
+**DoughDash** shows each mage's current zone and service fee. Choose a kitchen, select a usable rank, then add stacks of food and water. One order uses one rank per type, up to six stacks of 20 items in total. The fee covers the whole order. Review the cart before confirming. A mage can use **Kitchen** to set a price in silver and choose **Travel anywhere at no extra cost**. Otherwise the offer is local. Accept an order to begin a manual handoff. Check the items and money on both sides.
+
+Opening either new app starts discovery through game channels. A pending ride can reconnect on login. The menu shows the mage's zone and an order shares its delivery zone. Sharing precise positions is off by default. Older Wuber clients have limited rank and travel information. Verify their terms by whisper. A zero-price kitchen is visible to other iPeel clients only. [Test checklist](Validation.md)
+
+[Previous Media folder](../media/one/media.png) · [SpotiFight player and private music](SpotiFight.md) · [Camera](Media.md#camera)
 
 ## KekTok
 
-Open **Media → KekTok** or type `/ipeel kektok` in phone mode. The old `/ipeel wartalk` shortcut still works. The first chef has a frying pan, a pancake and an alarming amount of faith in his hat.
+Open **Apps → KekTok** or type `/ipeel kektok` in phone mode. The old `/ipeel wartalk` shortcut still works. The first chef has a frying pan, a pancake and an alarming amount of faith in his hat.
 
 - **For You** has 20 local shorts. Swipe vertically, use the wheel or tap the arrows. Watch a pancake land, inspect a goblin roadster, ask an alchemist about invisibility and catch a runaway cart.
 - **Tap the scene** to pause or play. **Double-tap** to like without leaving the clip. The heart also toggles your like.

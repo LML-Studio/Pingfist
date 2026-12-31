@@ -1,0 +1,16 @@
+iPeel Apps / Soulber and DoughDash
+Native phone adaptation of Soulber 0.1.0-preview.1 by LML Studio.
+Source and graphics for Soulber by LML Studio. Distributed under GPL-3.0-only.
+The full license accompanies this add-on in LICENSE.
+
+Functional reference and route data source
+Wuber 2.9.28, Anita Lift, GPL-3.0-only, from the archive supplied by the user.
+Soulber reorganizes map coordinates, taxi nodes, route costs, lengths and
+crossings into its own travel data. Compatibility messages use game identifiers,
+protocol names, required field ordering and values for interoperability.
+Lua implementations, layout, vector drawings and interaction text were created
+for Soulber and iPeel. No Wuber artwork, fonts, recorded sound or executable is bundled.
+
+Wuber, Baganator and OpenMap are separate projects. This is an
+independent preview. No affiliation or endorsement by the author of Wuber
+or the game publisher is implied. No warranty. Verify all trades in the game.

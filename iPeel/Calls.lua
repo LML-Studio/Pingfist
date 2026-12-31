@@ -662,6 +662,8 @@ local function chatLine(channel,text)
     if #line<=255 then return line end
 end
 
+P.FieldChatLine=chatLine
+
 function P:IncomingMode()
     local canChat=C_SocialRestrictions and C_SocialRestrictions.CanSendChat
     if canChat and read(canChat)~=true then return end
@@ -755,80 +757,6 @@ function P:Call(action, index, count, reinforcements, owner, phone)
     if not ok then return false,blocked end
     remember(action,index)
     return true, text, channel
-end
-
--- These are ordinary, visible macro buttons. Prepare them at zone entry,
--- independently of the phone's screens, lock, group role and objective data.
--- No Lua click handler, draft, permission guess, timer or chat API call.
-local function fieldKey(parent)
-    local b=CreateFrame("Button",nil,parent,"SecureActionButtonTemplate")
-    b:RegisterForClicks("LeftButtonUp","RightButtonUp")
-    b:SetAttribute("useOnKeyDown",false)
-    b:SetAttribute("type1","macro")
-    b:SetAttribute("type2","macro")
-    local bg=b:CreateTexture(nil,"BACKGROUND")
-    bg:SetAllPoints()
-    bg:SetColorTexture(.055,.08,.14,.96)
-    local edge=b:CreateTexture(nil,"ARTWORK")
-    edge:SetPoint("TOPLEFT",b,"TOPLEFT",0,0)
-    edge:SetSize(3,28)
-    edge:SetColorTexture(1,.48,.1,1)
-    local glow=b:CreateTexture(nil,"HIGHLIGHT")
-    glow:SetAllPoints()
-    glow:SetColorTexture(1,.5,.12,.35)
-    b.label=b:CreateFontString(nil,"OVERLAY","GameFontNormal")
-    b.label:SetPoint("CENTER",b,"CENTER",1,0)
-    b.label:SetSize(116,26)
-    b.label:SetTextColor(1,1,1)
-    return b
-end
-function P:SyncInstantCalls()
-    if not UIParent or not UIParent.SetAttribute or not InCombatLockdown or InCombatLockdown() then return end
-    local map=not self.completed and not self.demo and self:LiveMap()
-    local sites=map and self.nodes[map]
-    local bar=self.instantBar
-    if not sites then
-        if bar then bar:Hide() bar.map=nil end
-        return
-    end
-    if bar and bar.map==map and bar:IsShown() then return end
-    if not bar then
-        bar=CreateFrame("Frame",nil,UIParent)
-        self.instantBar=bar
-        bar.keys={}
-        bar:SetFrameStrata("HIGH")
-        bar:SetPoint("TOP",UIParent,"TOP",0,-96)
-    end
-    bar:Hide()
-    local flag=map=="WSG"
-    local cols=flag and 6 or map=="AV" and 7 or 5
-    local n=#sites+(flag and 1 or 0)
-    bar:SetSize(cols*124-3,math.ceil(n/cols)*31-3)
-    bar:SetScale(math.min(1,(UIParent:GetWidth()-20)/bar:GetWidth()))
-    for i=1,n do
-        local b=bar.keys[i] or fieldKey(bar)
-        bar.keys[i]=b
-        local site=sites[i]
-        local caption,text
-        if not site then
-            caption,text="Protect FC","Protect our flag carrier!"
-        elseif flag then
-            local side=site.north==nil and "" or site.north and "N " or "S "
-            caption="EFC "..side..site.short
-            text="EFC "..self:CallLocation(map,i,nil)
-        else
-            caption="INC "..(map=="AV" and site.short or site.name)
-            text="Incoming "..site.name
-        end
-        P.at(b,((i-1)%cols)*124,math.floor((i-1)/cols)*31,121,28)
-        P.FitPhone(b.label,caption,14,true)
-        b:SetAttribute("macrotext1",chatLine("INSTANCE_CHAT",text))
-        b:SetAttribute("macrotext2",chatLine("RAID_WARNING",text))
-        b:Show()
-    end
-    for i=n+1,#bar.keys do bar.keys[i]:Hide() end
-    bar.map=map
-    bar:Show()
 end
 
 function P:InitCalls()
