@@ -1,76 +1,216 @@
-[![iPeel by Tel'Abim Mobile. Call for backup. Stay for dinner. The Arathi map, Home and Selene on three gold phones.](docs/media/one/hero.png)](https://lml-studio.github.io/iPeel/phone/#home)
+[![iPeel from Tel'Abim Mobile. Call for backup. Stay for dinner. The map, Home and a dinner invitation on three gold phones.](docs/media/one/hero.png)](https://lml-studio.github.io/iPeel/phone/#home)
 
 # iPeel for WoW Forever
 
-Three riders just crossed the bridge. Tap **Blacksmith → INC → 3** on your in-game phone to warn your team. After the fight, ask Selene about dinner. Bring a vase.
+Somewhere on Tel'Abim, a gnome taught a banana to ring. We gave it to the only person defending Blacksmith. **He's been on KekTok for six minutes.**
 
-**[Try a call in your browser](https://lml-studio.github.io/iPeel/phone/#home)** · [Install or upgrade](docs/INSTALL.md) · [Pocket guide](docs/wiki/Home.md) · [What's new](docs/RC1.md)
+iPeel puts a phone in your WoW interface. Call for backup from the map, keep an eye on your queues, find a teammate and put a soundtrack to the fight. After the match, pull up the tablet and see how close you are to your next rank.
 
-**1.0.0-rc.1** is a test candidate for **Forever 1.60.1.71619**. No public kit yet. The browser simulates calls and may show an earlier version. **In Forever, the last tap can send real chat.** The screens below are offline previews with sample data. Tap one to enlarge it.
+**[Pick up the phone](https://lml-studio.github.io/iPeel/phone/#home)** · **[Watch KekTok](https://lml-studio.github.io/iPeel/phone/#kektok)** · **[Play SpotiFight](https://lml-studio.github.io/iPeel/phone/#spotifight)** · [Install or upgrade](docs/INSTALL.md) · [Player wiki](https://github.com/LML-Studio/iPeel/wiki)
 
-## Get help at Blacksmith
+*Free community add-on for Forever. [1.0.0-rc.1](docs/RC1.md) is a test build. The browser phone and the previews below use fictional data. Try the buttons there without messaging anyone.*
 
-1. In the browser, choose **Phone → Battlefield → Arathi Basin**. Turn off **Preview no signal** if selected. After a final result, choose **New game**.
-2. Open **Map**, tap **Blacksmith**, then **INC → 3**.
-3. Open **Messages**. Look for **INC Blacksmith ×3!** with the default browser wording.
+## KekTok
 
-<p align="center">
-  <a href="docs/media/one/basin.png"><img src="docs/media/one/basin.png" width="336" alt="Map shows Blacksmith on the island between the two bridges."></a>
-  <a href="docs/media/one/dial.png"><img src="docs/media/one/dial.png" width="336" alt="Call offers INC, Help, Clear and Attack for the sample field."></a>
-</p>
+[![KekTok. Flag stolen. Pancake saved. FlipWhisk cooks at the inn while a cat jumps through a portal.](docs/media/showcase/kektok.png)](https://lml-studio.github.io/iPeel/phone/#kektok)
 
-**Map starts with a place. Call starts with an order.** Try **Call → INC**, choose [Blacksmith from the list](docs/media/one/location.png), then [tap 3](docs/media/one/count.png). Both routes use the same template. The default English line in Forever reads [Blacksmith - 3 incoming!](docs/media/one/result.png) A teammate can confirm receipt.
-
-Cancel before choosing the count. [No signal in town](docs/media/one/call.png) is normal. [Rehearse privately](docs/wiki/First-Call.md) or [explore 48 locations across four battlegrounds](docs/wiki/Battlegrounds.md).
-
-## One more song before the gates open
-
-Open **Media → SpotiFight**. The Innkeepers packed three tracks. Turn music on for **Rested XP** between fights, **Pull First** in combat and a single **Loot Window** on the way out. Tap the playing title to visit the artist or album, queue a track, then dock the phone. The music keeps playing.
+**Our recommendation algorithm is a gnome with a clipboard.** He picked 20 shorts. We regret giving him access to the traffic cameras.
 
 <p align="center">
-  <a href="docs/media/one/now-playing.png"><img src="docs/media/one/now-playing.png" width="336" alt="Now playing links Rested XP to The Innkeepers, One More Pull and the two tracks waiting in Queue."></a>
-  <a href="docs/media/one/kektok.png"><img src="docs/media/one/kektok.png" width="336" alt="FlipWhisk tosses a pancake at the Butterbell Inn in the first KekTok short."></a>
+  <a href="docs/media/showcase/roadster.png"><img src="docs/media/showcase/roadster.png" width="252" alt="TorqueTink takes a red goblin roadster along the coast at Copper Reef."></a>
+  <a href="docs/media/showcase/portal-paws.gif"><img src="docs/media/showcase/portal-paws.gif" width="252" alt="PortalPaws jumps between two violet portals over the Mage Quarter in a looping clip."></a>
+  <a href="docs/media/showcase/chase.png"><img src="docs/media/showcase/chase.png" width="252" alt="The city watch chases a chicken and a cart full of stolen melons through Bellgate."></a>
 </p>
 
-Music starts **off**. The **?** in Library opens import help. **Apply** in music settings changes WoW's shared Music volume. [Choose a mix, stop playback or import your own tracks](docs/wiki/SpotiFight.md).
+Open **Media → KekTok** or type `/ipeel kektok`. Swipe up, turn the wheel or tap the arrows. Double-tap to like a clip. Tap the creator to follow them, the ribbon to save it or the speech bubble to [read the pancake inquiry](docs/media/one/comments.png).
 
-**Media → KekTok** has 20 local shorts. Double-tap the chef's pancake flip, then open the comments to see who thinks the hat counts as a plate. [Follow a creator or save a clip](docs/wiki/Media.md#kektok).
+Find **PortalPaws** at number eight. The mage charges by the portal. The cat has discovered a billing error.
 
-## A table for two. A party for five.
+[Watch the feed](https://lml-studio.github.io/iPeel/phone/#kektok) · [Still frame of the cat](docs/media/one/portals.png) · [Pause, reduced motion and session favorites](docs/wiki/Media.md#kektok)
 
-**Sweetheart is fiction.** Choose a portrait in Messages. Tap **+**, then **Next** to reach **Date night**. Pick **Dinner tonight?** and open the reply. There are 72 prompts, two writing styles and 16 illustrated partners. Type your own line if you like. The exchange stays on your phone.
+## SpotiFight
+
+[![SpotiFight. You wiped. The band didn't. Browse the library and the current song by The Innkeepers.](docs/media/showcase/spotifight.png)](https://lml-studio.github.io/iPeel/phone/#spotifight)
+
+**Yes, you get the fanfare for running away.** The Innkeepers can tell when combat ends. Nobody gave them the scoreboard.
+
+Open **Media → SpotiFight** or type `/ipeel music`. Music starts off. To hire the band, choose **Turn on**. Three original tracks make up their debut album, *One More Pull*.
+
+| On the road | In combat | When combat ends |
+| --- | --- | --- |
+| **Rested XP** plays while you travel. | **Pull First** starts when the trouble does. | **Loot Window** plays once, then it's back to Chill. |
 
 <p align="center">
-  <a href="docs/media/one/dinner.png"><img src="docs/media/one/dinner.png" width="336" alt="Selene replies to Dinner tonight? with a photo and asks you to bring a vase."></a>
-  <a href="docs/media/one/hidden.png"><img src="docs/media/one/hidden.png" width="336" alt="Match starts hidden and describes what your guild and group see if you turn it on."></a>
+  <a href="docs/media/one/player.png"><img src="docs/media/one/player.png" width="252" alt="Choose a track by The Innkeepers or add it to the queue above the mini player."></a>
+  <a href="docs/media/one/queue.png"><img src="docs/media/one/queue.png" width="252" alt="Pull First and Loot Window are waiting in the play queue."></a>
+  <a href="docs/media/one/volume.png"><img src="docs/media/one/volume.png" width="252" alt="The shared Music volume prompt shows the old and new levels with Cancel and Apply."></a>
 </p>
 
-**Match is for real players.** Turning it on shares your profile in logged messages with your guild and current group. Swipe the photo to browse. Swipe the bio right to like or left to pass. Mutual likes unlock whispers. **Invite** is separate. Docking can leave sharing on. Use **Sharing · Manage → Hide my profile** to stop. [Check who sees what](docs/wiki/Controls.md#match-and-contacts).
+Tap the playing title to [open the artist, album or next track](docs/media/one/now-playing.png). Build a queue, skip ahead or dock the phone and keep listening. Want a little peace on the road? Enable **Battle** alone. **Stop** gives the band the rest of the session off. **Turn off** keeps it that way after login.
 
-## That fifth K.O. still counts
+**Bring your own music.** The [round question mark](docs/media/one/music-help.png) in Library explains how. With WoW closed, use [SpotiFight Studio for Windows](tools/SpotiFight/README.md) to import your own WAV, MP3, Ogg Vorbis or MIDI files into Chill, Battle or Fanfare. The library stays on your installation.
 
-Four personal K.O.s, one death, then one more kill. Your heat bar says **one**. With cheers on, the Fan club sends a picture for **five**. Finish with 11 or more and a confirmed zero deaths for a special photo on exit with partner texts enabled. [Find your photos](docs/wiki/Messages.md#did-dying-at-four-ruin-my-photo).
+[Listen in the browser](https://lml-studio.github.io/iPeel/phone/#spotifight) · [Control playback and volume](docs/wiki/SpotiFight.md) · **Apply** changes WoW's shared Music volume for everything on that channel.
 
-[![Offline tablet sample showing the win rate, objectives and reputation across four battlegrounds.](docs/media/native/tablet-overview.png)](docs/media/native/tablet-overview.png)
+## Call & Map
 
-Outside a battleground, with no invitation pending, open **PvP Stats → Results → Open full PvP report**. Tap the fingerprint to return. For your next reputation milestone, try **Factions → Arathi Basin → Forecast**. [Read your report](docs/wiki/Queue.md).
+[![Call and Map. To whom it may concern, INC. Arathi Basin and the team call buttons.](docs/media/showcase/field.png)](https://lml-studio.github.io/iPeel/phone/#home)
 
-## Keep it within reach
+The bridge is full of riders. Your healer is trying to work out whether “bs inc 333333wwww” is a call for help or a cry for a new keyboard.
 
-| In Forever | Try this |
-| --- | --- |
-| First visit | Enable iPeel under **Esc → AddOns**. Type `/ipeel phone` or click the gold banana on the minimap. With SMBHUD active, check its drawer or use the command. |
-| Five seconds, no audience | [Clock → Timer](docs/media/one/clock.png), enter `00:05`, tap **Start** and briefly press the right button. Dismiss the alert while docked. |
-| Use a key | Assign **Toggle iPeel** in Key Bindings. `/ipeel` docks or wakes it. |
-| Make room | `/ipeel unlock`, drag the status bar or scroll to resize, then `/ipeel lock`. Swipe across Home for add-on shortcuts. |
-| Find a lost phone | **Esc → Options → AddOns → iPeel** offers recovery. [Check what resets](docs/wiki/Troubleshooting.md). |
-| Change language | **Settings → More settings → Language**, choose one of [12 locales](docs/media/one/language-en.png) and run `/reload`. [Check which language your team will read](docs/wiki/Controls.md#language-and-call-wording). |
-| Bring home a selfie | [Camera → Flip](docs/media/one/camera.png) where supported. WoW saves the full screen. [Import photos between sessions](docs/INSTALL.md#private-camera-roll). |
+**Tell the team in four taps.** Start with the order or the place.
 
-[All controls](docs/wiki/Controls.md) · [Moving from Pingfist](docs/INSTALL.md#carry-over-a-pingfist-profile) · [Report a problem](https://github.com/LML-Studio/iPeel/issues/new/choose) · [Private reports](SECURITY.md)
+<p align="center">
+  <a href="docs/media/one/dial.png"><img src="docs/media/one/dial.png" width="252" alt="Choose INC, Help, Clear or Attack on the Arathi Basin call screen."></a>
+  <a href="docs/media/one/location.png"><img src="docs/media/one/location.png" width="252" alt="Pick Blacksmith from the five Arathi Basin sites."></a>
+  <a href="docs/media/one/count.png"><img src="docs/media/one/count.png" width="252" alt="Tap 3 on the speed dial to finish the incoming warning."></a>
+</p>
 
----
+- **Call → INC → Blacksmith → 3** keeps the map closed.
+- **Map → Blacksmith → INC → 3** starts from the [pin on the bridge](docs/media/one/basin.png).
+- Both can send [the same line](docs/media/one/result.png). The default English call in Forever is **Blacksmith - 3 incoming!**
 
-Free community add-on by **LML Studio**. [Credits and permissions](NOTICE.md) · [Change log](CHANGELOG.md)
+**The last required tap can send real chat.** To practice first, [open the browser phone](https://lml-studio.github.io/iPeel/phone/#home), choose **Phone → Battlefield → Arathi Basin**, turn off **Preview no signal** and try both routes. Check Messages for the two lines.
 
-[Contribute](CONTRIBUTING.md) · [Source and tests](docs/PARITY.md) · [Open in-game checks](docs/PLAYTEST.md) · [Release criteria](docs/roadmap.md#release-decision)
+**48 locations across four battlegrounds.** Protect a carrier in Warsong Gulch, call a base in Arathi Basin, time a capture on Darkspear Islands or explain which of the two Dun Baldar bunkers you meant in Alterac Valley. Pan, zoom or use **Places** when the pins get crowded. In town, [No signal](docs/media/one/call.png) is a feature.
+
+**Hands full?** The side buttons can ask for a heal or dispel in local Say, even when the phone is docked. Home can also [time your own Regen and Berserking pickups](docs/wiki/Battlegrounds.md#personal-pickups). The timers are estimates. Another player may have eaten your lunch.
+
+[Learn the maps](docs/wiki/Battlegrounds.md) · [See who hears each call](docs/wiki/Controls.md#who-hears-a-call) · [Write your own call text](docs/wiki/Controls.md#customize-tactical-text)
+
+## One unread message. Zero plausible deniability.
+
+<p align="center">
+  <a href="docs/media/showcase/home.png"><img src="docs/media/showcase/home.png" width="252" alt="An unread greeting from Selene puts a red badge on Messages."></a>
+  <a href="docs/media/showcase/docked-tight.png"><img src="docs/media/showcase/docked-tight.png" width="252" alt="Docking the phone moves the unread count next to the clock."></a>
+  <a href="docs/media/showcase/read.png"><img src="docs/media/showcase/read.png" width="252" alt="Reading the message clears the badge while keeping the preview on Home."></a>
+</p>
+
+Tap the right power button to tuck the phone away. The little red number follows you. Read the message and the badge disappears. Dismiss its preview and the conversation stays in your inbox.
+
+**Two quick buzzes** can greet you at login. Set phone sounds to Full, Soft or Off. **Reduce motion** quiets the shake. Your raid leader can finally stop asking whose desk is vibrating.
+
+## Messages · A rare drop. Someone who replies.
+
+Choose from [16 illustrated partners](docs/media/native/selector.png), pick one of two writing styles and try a line from the **72 conversation starters**. Type your own if you're feeling confident. Our local reply system has a better grasp of dinner plans than it does of poetry.
+
+<p align="center">
+  <a href="docs/media/one/drawer.png"><img src="docs/media/one/drawer.png" width="252" alt="The Date night drawer offers Dinner tonight, Plan our date and other prompts."></a>
+  <a href="docs/media/one/dinner.png"><img src="docs/media/one/dinner.png" width="252" alt="Selene replies with a photo, an admission about the roses and a request for a vase."></a>
+  <a href="docs/media/one/dinnerphoto.png"><img src="docs/media/one/dinnerphoto.png" width="252" alt="Open the full dinner photo of Selene with candles and a table covered in roses."></a>
+</p>
+
+For the cover story, choose **Selene** and the **Feminine** voice. Tap **+ → Next** until **Date night**, then **Dinner tonight?** Open the photo. You'll need a vase.
+
+Prefer [Drog](docs/media/native/welcome.png)? He can lift a kodo. He would like you to know that before the first date.
+
+**Sweetheart and Fan club are private fiction.** Your lines stay on the phone. Switch partner texts off if you'd rather concentrate on the flag. [Find old photos, change personalities or ask for a selfie](docs/wiki/Messages.md).
+
+## Match · Someone who will actually defend Farm
+
+<p align="center">
+  <a href="docs/media/one/hidden.png"><img src="docs/media/one/hidden.png" width="252" alt="On the first visit, Match shows what sharing means and leaves the profile hidden."></a>
+  <a href="docs/media/heart/browse.png"><img src="docs/media/heart/browse.png" width="252" alt="Astra is browsing Arathi Basin. Swipe the portrait to browse or the bio to vote."></a>
+  <a href="docs/media/heart/album.png"><img src="docs/media/heart/album.png" width="252" alt="Astra offers three pictures, a healing arrangement involving baked goods and a moving company sponsor."></a>
+</p>
+
+**These are real players.** Match starts hidden each login. Turn it on to share your character profile and short PvP note through logged add-on messages with your guild and current group, including battleground allies. Leave personal details out. Docking can leave sharing on. Use **Sharing · Manage → Hide my profile** to stop.
+
+- **Swipe the photo** to browse three illustrations from a collection of 500 scenes. Your camera roll stays private.
+- **Swipe the bio** right to like or left to pass. Two likes unlock a real whisper. **Invite** is separate. “You have nice eyes” and “we need a tank” are different conversations.
+- **Open Contacts** to find [friends and guildmates](docs/media/native/contacts.png), star a name or [send a whisper](docs/media/native/whisper.png) even while discovery is hidden.
+
+*Sponsored by Blink & Sons Moving Co. We lose sight of your boxes.*
+
+[Check profile visibility, expiry and consent](docs/wiki/Controls.md#match-and-contacts)
+
+## Your fifth K.O. has a fan club
+
+<p align="center">
+  <a href="docs/media/showcase/heat.png"><img src="docs/media/showcase/heat.png" width="252" alt="Home shows fourteen personal K.O.s, ten this life, a blazing meter and two alerts."></a>
+  <a href="docs/media/native/performance.png"><img src="docs/media/native/performance.png" width="252" alt="PvP Stats shows wins, losses, personal totals and the next rank."></a>
+  <a href="docs/media/native/trends.png"><img src="docs/media/native/trends.png" width="252" alt="The Trends chart compares personal K.O.s across recent games."></a>
+</p>
+
+Four personal K.O.s. One death. One more K.O. **The meter says one. Your fans counted five.** Both are right.
+
+Heat follows your current life. Five fills the bar, ten gets the warranty department involved. Your match total survives death. With cheers enabled, each fifth personal K.O. earns a picture. Finish with **11 or more and a verified zero deaths** for a special partner photo when partner texts are on.
+
+The album has **160 new square pictures**. The sender's portrait stays with each message, even if your taste in people changes. [How the Fan club keeps score](docs/wiki/Messages.md#did-dying-at-four-ruin-my-photo)
+
+## “We always win here.” Open the tablet.
+
+[![The PvP report tablet compares field records, objectives, win rate and reputation.](docs/media/native/tablet-overview.png)](docs/media/native/tablet-overview.png)
+
+Select Warsong Gulch. Give your friend a moment.
+
+Track up to four queues, inspect a particular game, compare sessions and see how close you are to your next rank. Outside an active battleground or invitation, choose **PvP Stats → Results → Open full PvP report**. Tap the fingerprint to return to the phone. Invitations still go through WoW.
+
+**How many more trips to Blacksmith before Exalted?** Open **Factions → Arathi Basin → Forecast**. Switch between wins, losses and your own pace. A missing result stays unknown. A measured zero stays zero.
+
+<p align="center">
+  <a href="docs/media/native/factions.png"><img src="docs/media/native/factions.png" width="252" alt="Factions lists battleground standings and projected games until the next level."></a>
+  <a href="docs/media/native/faction-forecast.png"><img src="docs/media/native/faction-forecast.png" width="252" alt="Compare all wins, measured pace and all losses on the Arathi Basin forecast."></a>
+  <a href="docs/media/native/faction-history.png"><img src="docs/media/native/faction-history.png" width="252" alt="The history chart shows individual reputation gains and the result of each game."></a>
+</p>
+
+<details>
+<summary><strong>Open the rest of the report</strong> · Session, records, reputation and rank</summary>
+
+<p align="center">
+  <a href="docs/media/native/tablet-session.png"><img src="docs/media/native/tablet-session.png" width="374" alt="Session report with game-by-game totals."></a>
+  <a href="docs/media/native/tablet-best.png"><img src="docs/media/native/tablet-best.png" width="374" alt="Personal records and highlighted performances."></a>
+</p>
+
+<p align="center">
+  <a href="docs/media/native/tablet-rep.png"><img src="docs/media/native/tablet-rep.png" width="374" alt="Reputation progress across the four battlegrounds."></a>
+  <a href="docs/media/native/tablet-rank.png"><img src="docs/media/native/tablet-rank.png" width="374" alt="The rank report compares estimates and current progress."></a>
+</p>
+
+[Phone rank preview](docs/media/native/rank.png) · [Compare rank scenarios](docs/media/native/scenarios.png) · [See where the numbers come from](docs/wiki/Queue.md)
+
+</details>
+
+## Camera & Photos · Proof you were at the objective
+
+<p align="center">
+  <a href="docs/media/one/camera.png"><img src="docs/media/one/camera.png" width="316" alt="Scenery mode with the shutter, photo library, timer and Flip control."></a>
+  <a href="docs/media/heart/selfie.png"><img src="docs/media/heart/selfie.png" width="316" alt="The selfie framing guide has a banana modelling its best sunglasses."></a>
+</p>
+
+Line up a landscape or choose **Flip** for a selfie where supported. Tap the shutter and hold still through the three-second countdown. The HUD ducks out of the way. WoW saves the **full screen**.
+
+Photos remembers the shot. To see the actual picture in your phone, [import your favorites between sessions](docs/INSTALL.md#private-camera-roll). Check the corners before you post one. Somebody is always doing something strange by the mailbox.
+
+## The pocket stuff
+
+<p align="center">
+  <a href="docs/media/one/clock.png"><img src="docs/media/one/clock.png" width="252" alt="A five-minute countdown ready to start, with stopwatch and alarm tabs."></a>
+  <a href="docs/media/one/language-en.png"><img src="docs/media/one/language-en.png" width="252" alt="Choose Automatic or one of twelve interface locales."></a>
+  <a href="docs/media/one/fr-music.png"><img src="docs/media/one/fr-music.png" width="252" alt="The SpotiFight library in French with the three categories and artist navigation."></a>
+</p>
+
+- **Clock.** “Five more minutes” is finally measurable. Try **Clock → Timer → 00:05 → Start**. Dock the phone and dismiss the alert five seconds later. The stopwatch and daily alarms work while the game is running.
+- **Shortcuts.** Swipe sideways on Home for twelve add-on shortcuts per page. Unlock the padlock, drag the status bar and scroll to resize. The open phone and dock remember separate sizes.
+- **Languages.** Type `/ipeel language`, choose a language and run `/reload`. The interface supports 12 locales. Check the [outgoing call language](docs/wiki/Controls.md#language-and-call-wording) separately before sending.
+- **One thumb too many?** Use `/ipeel compact` for the original tactical panel, then `/ipeel phone` to come back. [Layout and controls](docs/wiki/Arcade-and-Layout.md)
+
+## Get connected
+
+**[Install or upgrade iPeel](docs/INSTALL.md)** · [Moving from Pingfist](docs/INSTALL.md#carry-over-a-pingfist-profile) · [Recover a lost phone](docs/wiki/Troubleshooting.md)
+
+This candidate targets **WoW Forever 1.60.1.71619**. Follow the guide to build a test kit or use a verified kit for this revision. GitHub's source ZIP lacks the replacement sound effects. Back up your settings and personal media before upgrading.
+
+Enable **iPeel** under **Esc → AddOns**, then type `/ipeel phone`. Look for the gold banana on the minimap. With SMBHUD active, use its drawer or the command. You can bind **Toggle iPeel** in Key Bindings. A quick `/ipeel` docks or wakes the phone.
+
+## From a map pin to a phone
+
+iPeel began as **Pingfist**. We wanted to call a location before the fight moved on. Somewhere between [140 design studies](https://lml-studio.github.io/iPeel/phone/#archive) and [a very long discussion about bananas](https://lml-studio.github.io/iPeel/phone/#names-world), that map grew a lock screen, a camera and a house band.
+
+We're still building apps. [Try the interactive storyboard](https://lml-studio.github.io/iPeel/phone/#build), [test one battleground](docs/PLAYTEST.md) or [send us the next idea](https://github.com/LML-Studio/iPeel/issues/new/choose). A better translation, a missed call or a spectacularly bad opening line is welcome. Keep character names, chat and personal media out of public reports.
+
+**Thank you for choosing Tel'Abim Mobile. Please remember to pick up a vase.**
+
+[What's new](CHANGELOG.md) · [Known limits](docs/roadmap.md) · [Contributing](CONTRIBUTING.md) · [Source and tests](docs/PARITY.md) · [Credits](NOTICE.md) · [Private reports](SECURITY.md)
+
+Made by **LML Studio** for the WoW Forever community.
