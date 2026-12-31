@@ -88,6 +88,7 @@ local function boot(options)
     if not o.noLogin then
         env.fire("PLAYER_LOGIN")
         env.fire("PLAYER_ENTERING_WORLD")
+        if s.m:State().pending then env.advance(2) end
     end
     return s,s.m,env.fire,env.advance
 end
@@ -721,6 +722,22 @@ do
 end
 
 -- Never overlap a clip that outlives its metadata. Never stop a retired handle.
+for _,playing in ipairs({true,false,secret}) do
+    local s,m,fire,advance=boot({noLogin=true,prefs={enabled=true}})
+    local checks=0
+    s.env.C_Sound={IsPlaying=function(handle)
+        assert(handle==101)
+        checks=checks+1
+        return playing
+    end}
+    fire("PLAYER_LOGIN")
+    fire("PLAYER_ENTERING_WORLD",true,false)
+    fire("LOADING_SCREEN_DISABLED")
+    for i=1,16 do advance(.25) s.p.Phone.tick() end
+    assert(checks==1 and #s.plays==1 and #s.stops==0)
+    if playing==false then s:check(nil,"stopped","Playback unavailable")
+    else s:check(1,"auto") end
+end
 do
     local s,m,fire,advance=boot({prefs={enabled=true}})
     local e=s.env
@@ -836,6 +853,8 @@ do
     assert(not s.stream)
     s.zone="scenario"
     fire("PLAYER_ENTERING_WORLD")
+    assert(m:State().pending and not m:State().track)
+    advance(2)
     s:check(5,"auto")
     assert(m:Stop() and s.stream==silence)
     fire("PLAYER_REGEN_DISABLED")
@@ -924,13 +943,30 @@ do
     assert(m:SetMixWithWoW(true) and #s.plays==1 and not m:SetMixWithWoW(secret))
 end
 
+-- Native results outside the documented boolean or older void return
+-- must never install a fake track, even if immediate cleanup also fails.
+for _,value in ipairs({hidden,secret,0,""}) do
+    local s,m,_,advance=boot({native=true})
+    local play=s.env.PlayMusic
+    function s.env.PlayMusic(path) play(path) return value end
+    s.denyStop=true
+    assert(not m:SetEnabled(true) and not m:State().silenced)
+    s:check(nil,"auto","Cannot stop track")
+    assert(m:Clear() and not m:SetEnabled(false) and m:State().retryRelease)
+    s.denyStop=false
+    assert(m:SetEnabled(false) and not s.stream and #s.writes==0)
+    s:check(nil,"off")
+    advance(50)
+    assert(#s.nativeStarts==1 and s.nativeStops==1)
+end
 -- A later PlayMusic belongs to its caller. Stop, stale timers and logout
 -- must leave it alone. Never compete for the SMBHUD audio lease.
 do
     local s,m,fire,advance=boot({native=true,prefs={enabled=true}})
+    local trackTimer=s.timers[#s.timers]
     s.env.PlayMusic("external")
     s:check(nil,"stopped","Playback unavailable")
-    assert(s.timers[1].off)
+    assert(trackTimer.off)
     advance(50)
     assert(m:Stop())
     fire("PLAYER_LOGOUT")

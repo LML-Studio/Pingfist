@@ -17,10 +17,10 @@ function syncTeam(){
  if(el('inbox'))thread();
  const reply=el('reply');
  if(!reply)return;
- reply.firstChild.readOnly=ended;
- reply.firstChild.placeholder=ended?'Match over':'Message your team';
- reply.lastChild.disabled=ended;
- el('teamLabel').textContent=maps[map]+(ended?' · Final':' · Team');
+ reply.firstChild.readOnly=ended||town;
+ reply.firstChild.placeholder=town?'Join a battleground':ended?'Match over':'Message your team';
+ reply.lastChild.disabled=ended||town;
+ el('teamLabel').textContent=maps[map]+(town?' · Last team':ended?' · Final':' · Team');
  messageBadges();
 }
 function thread(){
@@ -30,7 +30,7 @@ function thread(){
  const crest=i=>'<i class="field'+i+'">'+symbol('flag',27)+'</i>';
  const preview=m=>m.from+' · '+m.text;
  const old=el('inbox')?page.scrollTop:0,focus=page.contains(document.activeElement)?document.activeElement.id:'';
- const rows=[{id:'openTeam',avatar:crest(map),name:maps[map],stamp:ended?'Final':'Live',body:preview(last),
+ const rows=[{id:'openTeam',avatar:crest(map),name:maps[map],stamp:town?'Last team':ended?'Final':'Live',body:preview(last),
   style:'current',kind:'team',open:()=>openTeam()}];
  const stories=romance.recent().map(m=>{
   const active=m.cell===romance.sender().cell;
@@ -88,7 +88,7 @@ function openTeam(record,index){
  syncTeam();
  paintThread();
  el('reply').onsubmit=e=>{
-  e.preventDefault();if(ended||!e.target.isConnected||e.target!==el('reply'))return;
+  e.preventDefault();if(town||ended||!e.target.isConnected||e.target!==el('reply'))return;
   const input=e.target.firstChild;
   const text=clean(input.value);
   if(!/[\p{L}\p{N}\p{S}]/u.test(text))return;
@@ -240,7 +240,7 @@ function photos(i=0){
   page.querySelector('[data-shot][aria-pressed=true]').focus({preventScroll:true});
  });
 }
-const folderApps=['wartalk','music','taxi','doughdash'];
+const folderApps=['wartalk','music','taxi','doughdash','craft','bank','news'];
 function appBack(label){
  el('back').innerHTML=symbol('back')+(label||'');
  el('back').setAttribute('aria-label',label?'Back to '+label:'Back');
@@ -254,36 +254,43 @@ function openApp(key,spot=null,moveFocus=true){
  const previous=app,callSpot=objective;
  app=key;objective=spot;
  // A bookmarked demo follows its app back to Apps or Home. Keep other studio tabs intact.
- if(linkedApp(location.hash)===previous&&key!==previous){
-  history.replaceState(null,'',appRoutes[key]||'#home');
+ if((linkedApp(location.hash)===previous||location.hash==='#pickups')&&key!==previous){
+  history.replaceState(null,'',key==='map'&&town?'#world':appRoutes[key]||'#home');
  }
  el('glass').dataset.current=key;
  if(isLibrary())showDesktop(false);
- el('desktops').hidden=!!key;el('opened').hidden=!key;
+ // Keep the actual wallpaper and widgets underneath the frosted Apps folder.
+ // The covered Home keys are inert for pointer, touch and keyboard alike.
+ el('desktops').hidden=!!key&&key!=='media';
+ el('desktops').inert=el('dock').inert=key==='media';
+ el('opened').hidden=!key;
+ el('pickupTip').hidden=true;
  el('banner').hidden=true;
  el('title').textContent=appLabels[key]||'';
  appBack(folderApps.includes(key)?'Apps':'');
- page.querySelector('.wtFeed,.sfMusic')?.dispose();
+ page.querySelector('.wtFeed,.sfMusic,.cityShop,.streets,.dispatch')?.dispose?.();
  page.replaceChildren();page.scrollTop=0;
  updateHome();
  if(key==='media'){
   page.innerHTML='<nav class="wtFolder" aria-label="Apps">'+folderApps.map(tile).join('')+'</nav>';
  }
  if(key==='wartalk')page.append(warTalkView());
+ if(['craft','bank','news'].includes(key))page.append(shopsView(key));
  if(key==='taxi'||key==='doughdash'){
   const returnToCall=previous==='call'?()=>openApp('call',hasSignal()?null:callSpot):null;
-  page.append(dispatchView(key,team,returnToCall));
+  page.append(dispatchView(key,team,returnToCall,previous==='map'?spot:null));
  }
  if(key==='music')page.append(musicView());
  if(key==='match'||key==='contacts')page.append(socialView({app,region,realm,group,capacity:5,conversationId:spot}));
  if(key==='call'){
-  const menu=dialView({...field(),spot,signal:hasSignal(),over:ended,
+  const menu=dialView({...field(),spot,signal:hasSignal(),over:ended,town,
    send:(...args)=>{if(menu.isConnected)send(...args)},
    close:home=>{if(menu.isConnected)openApp(home||spot===null?'':'map')}});
   el('title').textContent=menu.field;
   page.append(menu);
  }
- if(key==='map'){
+ if(key==='map'&&town)page.append(streetView(team,spot));
+ else if(key==='map'){
   const atlas=atlasView({...field(),pick:i=>{
    if(!atlas.isConnected)return;
    if(map===0&&hasSignal())send('efc',i);else openApp('call',i);
@@ -298,15 +305,15 @@ function openApp(key,spot=null,moveFocus=true){
  if(key==='clock')page.append(timepieceView());
  if(moveFocus&&key){
   const tile=key==='media'&&page.querySelector('[data-app="'+(folderApps.includes(previous)?previous:'wartalk')+'"]');
-  const first=page.querySelector('[data-action],.dcOffline .dcTaxi,.atlasViewport,.social [data-social=enable],.wtStage,[data-sf=home],.dispatch button,.standing button,#openTeam,#reply input');
+  const first=page.querySelector('[data-action],.dcOffline .dcTaxi,.atlasViewport,.streetViewport,.cityShop button,.social [data-social=enable],.wtStage,[data-sf=home],.dispatch button,.standing button,#openTeam,#reply input');
   (tile||first||el('done')).focus({preventScroll:true});
  }
- if(!key&&moveFocus)el('gesture').focus({preventScroll:true});
+ if(!key&&moveFocus)(previous==='media'?el('apps').querySelector('[data-app=media]'):el('gesture')).focus({preventScroll:true});
 }
 function back(event){
  if(app==='music'&&event?.key==='Escape'&&el('page').querySelector('.sfMusic')?.back())return;
  if(app==='wartalk'&&el('page').querySelector('.wtComments:not([hidden])')){el('page').querySelector('[data-wt=close]').click();return}
- if(el('page').querySelector('.dispatch')?.goBack())return;
+ if(el('page').querySelector('.dispatch,.cityShop,.streets')?.goBack?.())return;
  if(folderApps.includes(app)){openApp('media');return}
  if(partnerAlbum.close())return;
  if(el('cancelPartner')){el('cancelPartner').click();return}

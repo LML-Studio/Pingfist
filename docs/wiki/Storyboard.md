@@ -4,6 +4,10 @@
 
 For the Forever candidate, follow [Media and Camera](Media.md), [local conversations](Messages.md) and [Match](Controls.md#match-and-contacts). The published storyboard may still show an earlier revision. The sample rosters, scores and pictures below are for practice.
 
+## Between queues
+
+These bookmarks describe a matching build. A published phone may predate the changes. With that build, try [the street map](https://lml-studio.github.io/iPeel/phone/#world), [BonkBay](https://lml-studio.github.io/iPeel/phone/#craft), [ClamCents](https://lml-studio.github.io/iPeel/phone/#bank), [Daily Crit](https://lml-studio.github.io/iPeel/phone/#news) and [pickup reminders](https://lml-studio.github.io/iPeel/phone/#pickups). The sample driver, recipe, group, wallet and pickup clocks are fictional. No trade or chat reaches the game. [How the in-game versions differ](https://github.com/LML-Studio/iPeel/blob/main/docs/CITY.md)
+
 ## Try the Apps update
 
 1. Open [Apps](https://lml-studio.github.io/iPeel/phone/#apps) or the older `#media` bookmark. For the shortcut, turn on **Preview no signal** and choose **Call → Call a taxi**. Turn the preview off again to practice team calls.
@@ -47,7 +51,7 @@ Choose **Map → Explore** for an illustrated view from a landmark. Follow a nei
 
 ## Test the phone
 
-- Check two notifications above the counter. Drag one left. Its message stays in the thread. The left side buttons request a heal or dispel.
+- Check the stacked preview and music row above the counter. Dismiss the front card. Its message stays in the thread. The left side buttons request a heal or dispel.
 - Use **K.O. +1** to fill the bar at five this life. The flames grow until ten. Try **Death**. The match total stays while heat starts over. Trigger Regen and Berserking to see personal estimates. Tap power to dock. Hold it for three seconds to close.
 - Turn on **Match** and like Vesper. Choose a short opener or type your own. Only **Invite** requests a group. Open **Contacts** to return to a conversation or browse the four sample lists. Change the party size and realm to test eligibility.
 - Try a theme in Settings. Take a practice selfie from bundled art. Photos last until reload. Wuber is simulated. Open **Apps** for **KekTok** and **SpotiFight**. Start playback yourself. It uses only the included tracks, simulated events and browser volume. Try an instance, enter combat, then exit combat to hear the transition from Boss through Fanfare to Dungeon. Shared Music volume and local imports belong to [the Forever player](SpotiFight.md).

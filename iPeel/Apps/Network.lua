@@ -13,6 +13,8 @@ local cfg, active, readyAt, nextJoin, scanAt = {}, false, 0, 0, 0
 local queue, tokens, refilled, retryAt = {}, 4, 0, 0
 local counts = {received=0, submitted=0, blocked=0, dropped=0, retried=0}
 local outError, onDrop, offer, lastAd, advertiseAt
+local scan
+local scanSeconds=15
 local function oldBusy()
     return S.OldBusy and S.OldBusy()
 end
@@ -22,6 +24,26 @@ local function call(fn,...)
         local ok, x = pcall(fn,...)
         if ok then return S.Plain(x) end
     end
+end
+-- Search belongs to one visible app. A repaint, resumed connection or timer
+-- never starts a new round. Check again at the wire, including after throttle.
+local function foreground(owner)
+    local f=P.Phone
+    return (owner=="soulber" or owner=="map") and S.ready and f and f.app==owner
+        and f.active and f.entered~=false and f.mode=="awake" and P.db.hudEnabled
+        and f.root and call(f.root.IsVisible,f.root)==true
+        and f.cover and call(f.cover.IsShown,f.cover)==false
+        and call(S.IsTownMap)==true and (owner~="map" or call(IsInInstance)==false)
+end
+local function available()
+    local locked=C_ChatInfo and C_ChatInfo.InChatMessagingLockdown
+    return not S.Busy() and (not locked or call(locked)==false)
+        and not offer and not N.ride and not N.Searching() and not oldBusy()
+        and not (S.Driver and S.Driver.Active())
+end
+local function discovering()
+    return scan and not scan.done and S.Now()<scan.untilAt
+        and foreground(scan.owner) and available()
 end
 local function integer(n,lo,hi)
     if type(n) == "string" and (#n > 12 or not n:match("^%d+$")) then return nil end
@@ -38,7 +60,7 @@ end
 local function clean(v,limit)
     v = S.Plain(v)
     if v == nil then return "" end
-    return (S.Clean(tostring(v),limit):gsub("[~|%c]"," "))
+    return (S.Clean(tostring(v),limit):gsub("[~|%z\001-\031\127]"," "))
 end
 local function stamp()
     return integer(call(GetServerTime),0,9999999999) or S.Time()
@@ -123,13 +145,15 @@ local function look(source,now)
     if l.number then
         l.attempt=0
         if not was then
-            if offer then advertiseAt = now end
+            -- Reconnecting one route must not repeat a just-sent listing
+            -- on the other or bypass the existing five-second cooldown.
+            if offer then advertiseAt=last(now,(lastAd or 0)+5) end
             S.Refresh()
         end
     elseif not l.restricted and now >= nextJoin and now >= (l.pause or readyAt) and not S.Busy() then
         -- A second channel is never held for probing. Do not rotate while serving or
         -- after a moderation notice, and never touch a channel we did not join.
-        if source==OTHER and cfg.fallback and (l.attempt or 0)>=2
+        if source==OTHER and cfg.fallback and discovering() and (l.attempt or 0)>=2
             and fallbackCount<3 and not offer and not N.ride and cfg.channel>0 then
             fallbackCount=fallbackCount+1
             release(l)
@@ -160,14 +184,14 @@ local function encode(kind,...)
         elseif type(value) == "boolean" then value=value and "1" or "0"
         elseif type(value) == "number" and S.Num(value) then value=tostring(value)
         elseif type(value) ~= "string" then return end
-        if #value > 100 or value:find("[~|%c]") then return end
+        if #value > 100 or value:find("[~|%z\001-\031\127]") then return end
         fields[#fields+1]=value
     end
     local text=table.concat(fields,"~")
     if #text<=250 then return text end
 end
 local function decode(text)
-    if type(text)~="string" or #text>255 or text:find("[|%c]") then return end
+    if type(text)~="string" or #text>255 or text:find("[|%z\001-\031\127]") then return end
     local kind,tail=text:match("^([A-Z][A-Z0-9]*)~1(.*)$")
     if not kind or #kind>8 or (tail~="" and tail:sub(1,1)~="~") then return end
     local args={}
@@ -202,6 +226,7 @@ local function trySend(m,now)
     if S.Plain(b)~=nil then res=S.Plain(b) end
     if ok and (res==nil or res==true or res==0) then
         counts.submitted=counts.submitted+1
+        if m.scan and m.kind=="Q" then m.scan.submitted=true end
         lanes[m.source].sent=now
         if m.listing and m.listing==offer then
             offer.sentBy[m.source]={at=now,channel=target,accepted=res~=nil}
@@ -262,8 +287,12 @@ local function send(source,kind,target,route,prio,...)
     route=route or (target and "WHISPER" or "CHANNEL")
     local now=S.Now()
     local ad=kind=="D" or kind=="X"
+    -- A throttled directory response may outlive the screen that allowed it.
+    -- Driver shifts have their own permission and continue independently.
+    local searchReply=not offer and (kind=="K" or kind=="RX" or kind=="M")
     local item={source=source,kind=kind,addr=target,route=route,text=text,priority=prio,tries=0,
         listing=kind=="D" and route=="CHANNEL" and offer or nil,
+        scan=(kind=="Q" or searchReply) and scan or nil,
         generation=relay.generation(),directory=kind=="Q" and (select("#",...)>7 or select(5,...)=="l"),
         untilAt=now+(route=="CHANNEL" and 18 or 12)}
     for i=#queue,1,-1 do
@@ -457,8 +486,13 @@ local function remove(key,source)
         S.Refresh()
     end
 end
+function N.OfferExpiry(d)
+    if type(d)~="table" or type(d.seen)~="number" then return end
+    return d.seen+(d.via=="WHISPER" and 660 or 150)
+end
 local function current(d)
-    return S.Now()-d.seen < (d.via=="WHISPER" and 660 or 150)
+    local expiry=N.OfferExpiry(d)
+    return expiry and S.Now()<expiry
 end
 local function recordDriver(source,name,key,fields,route,closed)
     local currentRow=N.drivers[key]
@@ -528,8 +562,83 @@ end
 
 -- Discovery traffic is bounded independently from ride control. No public chat messages.
 local findAt,followUntil,questions,windowStart,rotation = -1000,0,0,-1000,0
+local function fresh(d)
+    return validOffer(d) and d.state~="paused" and d.seats~=0 and type(d.seen)=="number"
+        and d.seen<=S.Now() and current(d)
+end
+function N.ActiveOffer(d)
+    if not fresh(d) or not address(d.name) or S.IsBlocked and S.IsBlocked(d.name) then return false end
+    if d.bridge then return d.source==OTHER and S.prefs.bridge~=false and not not S.Legacy() end
+    return transport(d.source)==true
+end
+function N.ActiveOffers()
+    -- Direct rows have already passed address, self, world and wire checks
+    -- at ingress. Reuse their canonical keys for this read-only snapshot.
+    local out={}
+    local home,other,me=transport(HOME),transport(OTHER),S.Key(S.Name())
+    for key,d in pairs(N.drivers) do
+        if key~=me and (d.source==HOME and home or d.source==OTHER and other) and d.key==key
+            and fresh(d) and not (S.IsBlocked and S.IsBlocked(d.name,key)) then out[key]=d end
+    end
+    if S.ready and S.Legacy() and S.prefs.bridge~=false then
+        S.ImportListings(out)
+        for key,d in pairs(out) do
+            -- Rider keeps the primary row until removal. A bridge must
+            -- never substitute for a full or expiring quote under that key.
+            if d.bridge and (N.drivers[key] or not N.ActiveOffer(d)) then out[key]=nil end
+        end
+    end
+    return out
+end
+local function finish(reason)
+    if not scan or scan.done then return end
+    scan.done=true
+    scan.reason=reason or not scan.submitted and "unavailable" or nil
+    -- Leave the shared transport, driver advertisements and every ticket
+    -- untouched. A stale query must not escape on a subsequent app open.
+    for i=#queue,1,-1 do
+        if queue[i].scan==scan then table.remove(queue,i) end
+    end
+    relay.stop()
+end
+function S.DiscoveryClose()
+    finish()
+    scan=nil
+end
+local function updateScan()
+    if not scan then return end
+    if not foreground(scan.owner) then S.DiscoveryClose()
+    elseif not scan.done then
+        if S.Now()>=scan.untilAt then finish()
+        elseif not available() then finish("busy") end
+    end
+end
+S.On("PLAYER_LEAVING_WORLD",S.DiscoveryClose)
+S.On("PLAYER_REGEN_DISABLED",function() finish("busy") end)
+function S.DiscoveryStatus()
+    updateScan()
+    if not scan then return nil,0,false end
+    -- A remembered contact or directory hint never counts.
+    local n=0
+    for _ in pairs(N.ActiveOffers()) do n=n+1 end
+    -- GetTime is fractional. Crossing a floating-point boundary while adding
+    -- the deadline must not show a spurious sixteenth second on first paint.
+    local remaining=first(scanSeconds,last(0,math.ceil(scan.untilAt-S.Now())))
+    local reason=scan.reason
+    if reason=="cooldown" and remaining==0 then reason="ready" end
+    return scan.done and 0 or remaining,n,scan.done,reason,reason=="cooldown" and remaining or nil
+end
+local function beginScan(owner)
+    S.DiscoveryClose()
+    scan={owner=owner,untilAt=S.Now()+scanSeconds,done=false}
+end
+local function directCheck()
+    if not foreground("soulber") or not available() then return false end
+    if not discovering() or scan.owner~="soulber" then beginScan("soulber") end
+    return true
+end
 local function ask(source,target,route,round)
-    if not transport(source) then return false end
+    if not transport(source) or not discovering() then return false end
     local now=S.Now()
     if now-windowStart>=60 then windowStart,questions=now,0 end
     if target then
@@ -554,6 +663,7 @@ local function ask(source,target,route,round)
 end
 function N.Ask(target)
     if not address(target) or (S.IsBlocked and S.IsBlocked(target)) then return false,"Choose a different character" end
+    if not directCheck() then return false,P.L("Messages unavailable") end
     local round=relay.start(target)
     local a=ask(HOME,target,nil,round)
     local b=ask(OTHER,target,nil,round)
@@ -595,7 +705,7 @@ local function requests(source,name,who,route,fields)
 end
 local function referrals(source,who,fields,origin)
     local now=S.Now()
-    if not cfg.follow or now>followUntil or now<(who.tips or -1000)+60 then return end
+    if not cfg.follow or now>=followUntil or not discovering() or now<(who.tips or -1000)+60 then return end
     who.tips=now
     for i=1,first(6,#fields) do
         local name=fields[i]:gsub(":%d+$","")
@@ -636,12 +746,25 @@ local function helperLane()
         if name and name:lower()==entry.live:lower() then return slot,name end
     end
 end
-function N.Find()
+local function find(owner,manual)
+    if not foreground(owner) then return false,P.L("Messages unavailable") end
     local now=S.Now()
-    if now-findAt<15 then return false,"Search again in "..math.ceil(15-now+findAt).."s" end
-    if not transport(HOME) then return false,"Addon messages unavailable" end
-    findAt,followUntil=now,now+35
-    local round=relay.start()
+    if now-findAt<scanSeconds then
+        if not scan or scan.owner~=owner then
+            beginScan(owner)
+            scan.untilAt=findAt+scanSeconds
+            finish("cooldown")
+        end
+        return false,S.WorldL("Retry in %ds"):format(math.ceil(scanSeconds-now+findAt))
+    end
+    beginScan(owner)
+    if not available() then finish("busy") return false,P.L("Messages unavailable") end
+    N.Connect()
+    register(HOME)
+    register(OTHER)
+    -- Opening an app asks the enabled channels once. Only the deliberate
+    -- Find action also reaches remembered people, helpers or directories.
+    local round=manual and relay.start() or nil
     local sent=false
     for _,p in ipairs({HOME,OTHER}) do
         if transport(p) then
@@ -650,7 +773,7 @@ function N.Find()
             if cfg.guild and call(IsInGuild) and ask(p,nil,"GUILD",round) then sent=true end
         end
     end
-    if cfg.remember then
+    if manual and cfg.remember then
         local list={}
         for key,e in pairs(cfg.contacts) do
             if not (S.IsBlocked and S.IsBlocked(e.name)) and not N.drivers[key] and ownWorld(e.world) then list[#list+1]=e end
@@ -662,10 +785,23 @@ function N.Find()
         end
         rotation=rotation+5
     end
-    relay.reach(round)
-    helperLeads()
+    if manual then
+        -- The standalone Wuber Ping can schedule its own whisper round,
+        -- which iPeel cannot cancel. Its bridge contributes read-only rows.
+        relay.reach(round)
+        helperLeads()
+    end
+    if not sent then finish("unavailable") return false,P.L("Messages unavailable") end
+    findAt=now
     return sent
 end
+function S.DiscoveryOpen(owner)
+    return find(owner,false)
+end
+function N.Find()
+    return find(P.Phone.app,true)
+end
+S.DiscoveryRetry=N.Find
 
 -- Rides. Bind every reply to both the sender and a fresh ticket.
 local function validID(id)
@@ -746,7 +882,7 @@ local function sameGroup(name)
     end
     return false
 end
-local function check(d,pending)
+local function check(d,pending,snapshot)
     if not active or N.ride and N.ride~=pending then return nil,"Finish your current ride first" end
     if S.Busy() or oldBusy() or offer or (S.Driver and S.Driver.Active and S.Driver.Active()) then
         return nil,"Check your combat and service status"
@@ -758,6 +894,10 @@ local function check(d,pending)
     if not validOffer(row) or d.price~=row.price or d.dest~=row.dest or d.source~=row.source then
         return nil,"The offer changed. Review the listing."
     end
+    local point=snapshot or pending and pending.mapQuote
+    if point and (call(S.IsTownMap)~=true or not S.SameWorldOffer(row,point)) then
+        return nil,S.WorldL("Offer changed. Check again.")
+    end
     if row.seats==0 or row.state=="paused" then return nil,"No seats available" end
     local money=S.Num(call(GetMoney))
     if money and money<row.price then return nil,"Insufficient funds" end
@@ -766,13 +906,19 @@ local function check(d,pending)
     if not sameGroup(row.name) then return nil,"You are already in another group" end
     return row
 end
-local function begin(d,booking)
-    local row,why=check(d)
+local function begin(d,booking,snapshot)
+    local row,why=check(d,nil,snapshot)
     if not row then return false,why end
     local now=S.Now()
     local r={id=newID(),name=row.name,dest=row.dest,price=row.price,source=row.source,at=now,
         fare=row.price,summoner=row.summoner,changed=now,state="requesting",stage="requesting",
         bid=integer(d.bid,0,row.price),expires=now+(booking and 20 or 40)}
+    if snapshot then
+        -- In memory only. Keep the reviewed pin stable through throttles and
+        -- the single request retry without extending the ticket or save format.
+        r.mapQuote={name=row.name,key=row.key,source=row.source,dest=row.dest,price=row.price,
+            state=row.state,map=row.map,x=row.x,y=row.y}
+    end
     if S.Driver and S.Driver.Voucher then
         local id,cover=S.Guard(S.Driver.Voucher,row.name)
         if type(id)=="string" and #id==8 and id:match("^%w+$") then
@@ -785,9 +931,9 @@ local function begin(d,booking)
     update(r)
     return true
 end
-function N.Request(d)
+function N.Request(d,snapshot)
     if later and cancelNext then return false,"Cancel the pending search first" end
-    return begin(d)
+    return begin(d,false,snapshot)
 end
 local function stepBooking()
     cancelNext=nil
@@ -1276,8 +1422,6 @@ local function prune(now)
     for key,d in pairs(N.drivers) do
         if not current(d) or not transport(d.source) or blocked(key,d.name) then
             remove(key)
-        elseif d.via=="WHISPER" and now-d.seen>570 and cfg.remember and not d.asked then
-            d.asked=ask(d.source,d.name)
         end
     end
     for k,p in pairs(peers) do if now-p.at>900 then peers[k]=nil end end
@@ -1288,9 +1432,11 @@ local function prune(now)
 end
 local checkAt=0
 S.On("SECOND",function(now)
+    updateScan()
     if not active then return end
     now=S.Num(now) or S.Now()
-    if now>=scanAt then
+    if now>=scanAt and (scan and not scan.done or offer or N.ride or #queue>0
+        or S.Visible() and (P.Phone.app=="doughdash" or S.Current()=="network")) then
         look(HOME,now)
         look(OTHER,now)
         scanAt=now+5
@@ -1499,7 +1645,7 @@ local function addLead(name,source,detail,why)
     return true
 end
 local function watch(text,sender,where,guid)
-    if not cfg.readAds then return end
+    if not cfg.readAds or not (discovering() or S.Current()=="signals") then return end
     text,guid=S.Plain(text),S.Plain(guid)
     if type(guid)~="string" or not guid:match("^Player%-") or type(text)~="string" or #text>420 then return end
     local line=text:lower()
@@ -1748,7 +1894,9 @@ local function askLead(row,manual)
         or not transport(row.source) or N.drivers[row.key] or blocked(row.key,row.name) then return false end
     local n,knownCount=tally(row)
     if n<1 or (not manual and knownCount<1 and n<2) then return false end
-    if not manual and (now>=followUntil or now-lastLookup<2 or #queue>=10 or N.ride or S.Busy()) then return false end
+    if manual then
+        if not directCheck() then return false end
+    elseif now>=followUntil or now-lastLookup<2 or #queue>=10 or not discovering() then return false end
     if ask(row.source,row.name) then
         row.checked=now
         local p=peers[row.key]
@@ -1763,7 +1911,7 @@ function relay.suggest(origin,source,name)
     local k=address(name)
     local sender=peers[origin]
     if sender and sender.probeAt and S.Now()-sender.probeAt<=45 then return end
-    if not cfg.follow or S.Now()>followUntil or not k or not transport(source) or muted(origin)
+    if not cfg.follow or S.Now()>=followUntil or not discovering() or not k or not transport(source) or muted(origin)
         or k==origin or N.drivers[k] or blocked(k,name) or (peers[k] and S.Now()<(peers[k].away or 0)) then return end
     local id=leadID(source,k)
     if withdrawn[id] and S.Now()-withdrawn[id]<120 then return end
@@ -1776,11 +1924,15 @@ function relay.suggest(origin,source,name)
     hintsByName[id]=row
     cap(hintsByName,64)
 end
-function relay.clear()
-    generation=generation+1
-    rounds,hintsByName,votes={},{},{}
+function relay.stop()
+    rounds,hintsByName={},{}
     followUntil=0
     for _,p in pairs(peers) do p.listAt=nil end
+end
+function relay.clear()
+    generation=generation+1
+    votes={}
+    relay.stop()
 end
 function relay.invalidate(d)
     if d.share and d.state=="open" then generation=generation+1 end
@@ -1803,11 +1955,11 @@ function relay.offline(k)
     end
 end
 function relay.start(target)
-    if not cfg.follow or side()=="" then return end
+    if not cfg.follow or side()=="" or not discovering() then return end
     local now=S.Now()
     local token=newID()
     rounds[token]={at=now,to=target and S.Key(target),seen={},count=0}
-    followUntil=now+35
+    followUntil=scan.untilAt
     cap(rounds,4)
     return token
 end
@@ -1909,7 +2061,9 @@ local function sharedList(to,token)
     return (#data>4 or data[4]~="") and send(HOME,"RX",to,nil,4,unpack(data))
 end
 function relay.eligible(m)
-    if m.kind=="D" then
+    if m.kind=="Q" then
+        if m.scan~=scan or not discovering() then return false end
+    elseif m.kind=="D" then
         if not offer or m.listing and m.listing~=offer or not S.Driver.CanAdvertise(offer) then return false end
     elseif m.kind=="R" then
         -- A delayed whisper is still a booking. Recheck the current quote
@@ -1925,7 +2079,7 @@ function relay.eligible(m)
     if m.route=="GUILD" and not cfg.guild then return false end
     if (m.route=="PARTY" or m.route=="RAID") and not cfg.group then return false end
     if m.kind=="K" or m.kind=="RX" or m.kind=="M" then
-        if not cfg.share or blocked(S.Key(m.addr),m.addr) or m.generation~=generation then return false end
+        if not cfg.share or not (offer or discovering()) or blocked(S.Key(m.addr),m.addr) or m.generation~=generation then return false end
         if m.kind=="M" and (not offer or offer.state~="open" or offer.price<5000) then return false end
         for key,d in pairs(N.drivers) do
             if blocked(key,d.name) and m.text:find(d.name,1,true) then return false end
@@ -1935,6 +2089,7 @@ function relay.eligible(m)
 end
 function relay.generation() return generation end
 function relay.answer(source,name,p,route,fields)
+    if not cfg.share or not (offer or discovering()) then return end
     local soul=source==HOME
     local token=fields[8]
     if soul then
@@ -1942,7 +2097,7 @@ function relay.answer(source,name,p,route,fields)
         if not validID(token) or fields[9]~=side() or fields[9]=="" or not ownWorld(fields[10]) then return true end
     elseif route=="CHANNEL" then return end
     local t=S.Now()
-    if not cfg.share or #queue>8 or (p.shareAt and t-p.shareAt<45) or S.Busy() or N.ride or oldBusy() then return true end
+    if #queue>8 or (p.shareAt and t-p.shareAt<45) or S.Busy() or N.ride or oldBusy() then return true end
     if t-quotaAt>=60 then quotaAt,quota=t,0 end
     if quota>=6 then return true end
     local k=S.Key(name)
@@ -1966,7 +2121,7 @@ function relay.answer(source,name,p,route,fields)
 end
 function relay.read(k,p,f)
     local round=rounds[f[1]]
-    if not cfg.follow or not round or round.count>=20 or S.Now()-round.at>=35 or round.seen[k] or muted(k)
+    if not cfg.follow or not round or not discovering() or round.count>=20 or S.Now()-round.at>=35 or round.seen[k] or muted(k)
         or (round.to and k~=round.to) or f[2]~=side() or f[2]=="" or not ownWorld(f[3]) then return end
     round.seen[k]=true
     round.count=round.count+1
@@ -2014,7 +2169,7 @@ local function packedName(bytes,previous)
     return nil,price
 end
 function relay.wuber(key,p,kind,f)
-    if not cfg.follow or S.Now()>followUntil or not p.listAt or S.Now()-p.listAt>35 or muted(key) then return end
+    if not cfg.follow or S.Now()>=followUntil or not discovering() or not p.listAt or S.Now()-p.listAt>35 or muted(key) then return end
     if not p.packetAt or p.packetAt~=p.listAt then p.packetAt,p.packets=p.listAt,0 end
     if p.packets>=3 then return end
     p.packets=p.packets+1
@@ -2048,7 +2203,7 @@ function relay.confirmed(d,f)
         end
         hintsByName[id]=nil
     end
-    if not cfg.follow or d.source~=OTHER then return end
+    if not cfg.follow or d.source~=OTHER or not discovering() then return end
     local slot=integer(f[27],1,#words*3)
     if slot then vote(k,slot,true) end
     if f[35] and S.Now()<followUntil then

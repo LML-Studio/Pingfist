@@ -464,14 +464,14 @@ for _,theme in ipairs({"Lake","Light","Dusk","Lagoon"}) do
     assert(F.app=="media" and F.case.file==wallpaper and not F.bar:IsShown(),theme)
     assert(control("Taxi") and control("DoughDash") and control("KekTok") and control("SpotiFight"))
     F:Key("PREV")
-    assert(F.current==4,"Wallpaper entered the keyboard order")
+    assert(F.current==7,"Wallpaper entered the keyboard order")
     F:Blur()
     local areas=0
     for i=1,F.pool.Button.used do
         if F.pool.Button[i].folderDismiss then areas=areas+1 end
     end
     assert(areas==4)
-    ui.press(F.pool.Button[5])
+    ui.press(F.pool.Button[8])
     assert(F.app=="home" and F.case.file==wallpaper)
     ui.press(control("Call"))
     assert(F.app=="call" and not F.fieldDeck)

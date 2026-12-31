@@ -12,6 +12,13 @@
 | [Apps preview](wiki/Media.md#apps) | Riders need a price before they ask. Drivers need to know what other players will see. | Show the cab outside battlegrounds. Split finding a ride from listing a station. Review the detected destination and fare before publishing. |
 | [EQuestFax](wiki/EQuestFax.md) | The four PvP estimates covered only part of a character's reputation. | Show readable factions together. Keep the old estimates under Battlegrounds. Give unreadable ranks no weight. |
 | [SpotiFight controls](wiki/SpotiFight.md) | A player asking for silence could hear the zone music come back. | Separate temporary Stop from the saved switch. Keep the switch on during silence. Switching the player off releases the soundtrack and restores the Music settings it changed. |
+| [Street atlas](wiki/Street-Map.md) | Players need a useful Map outside a field. | Keep the four battlegrounds and their call paths. Use a separate atlas elsewhere. Search briefly for drivers on entry. Distinguish reported spots, approximate areas and unplaced offers. |
+| [BonkBay](wiki/BonkBay.md) | A price means little until somebody agrees to bring the materials. | Choose services individually. Quote separately for both sources. Default to a group and ask before joining a wider market. Leave trades in WoW. |
+| [ClamCents](wiki/ClamCents.md) | A posted auction can disappear without making you richer. | Count each observed wallet change once. Use separate evidence to explain it. Label other characters with their last observation. |
+| [Daily Crit](wiki/Daily-Crit.md) | A joke about loot could look like a patch note. | Separate the dated desks. Bundle the edition and keep sources in the editorial tree. |
+| [Home](CITY.md#home) | The second notification occupied the player controls. The icon could cover its own count. | Stack previews, raise the unread badge and share the music engine with Home. Give PvP Stats its own crossed-blade mark. |
+| [Pickups](wiki/Battlegrounds.md#personal-pickups) | An expiring buff estimate is easy to miss while docked. | Show both effects, send local partner reminders near ten and zero seconds, and reserve a single buzz for the latter. |
+| [Playback](wiki/Media.md#kektok) | A song could be requested before the world loaded. A fresh sheet could take longer to appear than the current frame lasted. | Recheck the saved music choice at world entry. Hold a valid film image during loading. Verify audible music and continuous motion in Forever. |
 
 ### Why these limits?
 

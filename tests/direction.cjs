@@ -50,6 +50,10 @@ async function exercise(browser,root){
     if(document.body.scrollWidth>innerWidth)issues.push('horizontal scroll');
     for(const b of document.querySelectorAll('#handset button:not(#opened *):not([hidden])')){
      const r=b.getBoundingClientRect();
+     if(b.closest('#alerts .alert[hidden]')){
+      if(r.width||r.height)issues.push('Inactive preview captures input');
+      continue;
+     }
      if(!r.width||r.top<0||r.bottom>innerHeight+1||!b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)))issues.push(b.id||b.textContent);
     }
     return issues;
@@ -116,6 +120,14 @@ async function exercise(browser,root){
    for(let i=1;i<=9;i++)await touch('touchMove',finger(i));
    await touch('touchEnd',[]);
   };
+  const activeCard='#alerts [data-message]:visible';
+  const prior=await find(activeCard).getAttribute('data-message'),unread=await read('#messageBadge');
+  await slide(activeCard,1);
+  assert.notEqual(await find(activeCard).getAttribute('data-message'),prior);
+  assert.equal(await read('#messageBadge'),unread);
+  await slide(activeCard,1);
+  assert.equal(await find(activeCard).getAttribute('data-message'),prior);
+  assert.equal(await read('#messageBadge'),unread);
   await slide('#apps [data-app=match]',-1);
   assert.equal(await find('#library').isVisible(),true);
   await slide('#library [data-launcher=dbm]',1);
@@ -136,7 +148,11 @@ async function exercise(browser,root){
   await click('#power');
   assert.equal(await find('#home').isVisible(),true);
   await click('#regen');await click('#berserk');
-  assert.match(await read('#picks'),/Regen~0:\d\dBerserking~[12]:/);
+  assert.match(await read('#picks'),/Restoration~1:[23]\dBerserking~1:[23]\d/,'Arathi random pickups share a 90s estimate');
+  await page.selectOption('#field','2');
+  await click('#regen');await click('#berserk');
+  assert.match(await read('#picks'),/Restoration~0:\d\dBerserking~[12]:/);
+  await page.selectOption('#field','1');
   await click('#ally');
   const text=await first();
   const b=await find('[data-message]').first().boundingBox();

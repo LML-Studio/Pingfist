@@ -10,10 +10,10 @@ local runtime = "iPeel/"
 local modules, version = {}
 for line in io.lines(runtime .. "iPeel.toc") do
     version = version or line:match("^## Version:%s*(%S+)")
-    local file = line:match("^([%w_]+%.lua)%s*$")
+    local file = line:gsub("\\","/"):match("^([%w_/]+%.lua)%s*$")
     if file then modules[#modules+1] = file end
 end
-assert(version and #modules > 0, "Missing version or Lua modules in the add-on manifest")
+assert(version and #modules==69 and modules[#modules]=="Main.lua", "Incomplete iPeel manifest")
 
 -- A fresh set of globals keeps timers, API overrides, saved variables and
 -- closures private to each test. The real modules share their test's globals.

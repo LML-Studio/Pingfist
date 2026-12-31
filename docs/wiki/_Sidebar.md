@@ -2,6 +2,10 @@
 
 **Forever candidate**
 - [Installation and migration](Installation.md)
+- [Street map and taxis](Street-Map.md)
+- [BonkBay](BonkBay.md)
+- [ClamCents](ClamCents.md)
+- [The Daily Crit](Daily-Crit.md)
 - [Taxi and DoughDash](Taxi-and-DoughDash.md)
 - [EQuestFax](EQuestFax.md)
 - [First call](First-Call.md)
@@ -21,5 +25,6 @@
 - [Walkthrough](Storyboard.md)
 - [Earlier studies](https://lml-studio.github.io/iPeel/phone/#archive)
 - [Validation](Validation.md)
+- [Source history](https://github.com/LML-Studio/iPeel/blob/main/docs/HISTORY.md)
 - [Architecture](Architecture.md)
 - [Release and credits](Release-and-Credits.md)

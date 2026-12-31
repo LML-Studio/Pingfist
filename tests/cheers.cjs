@@ -73,7 +73,10 @@ async function run(browser,build){
  assert.ok(award.photo>=12&&award.photo<=16);
  assert.equal(next.photo,undefined);
  // Choose the older of the two cards, leaving the newest one unread.
- await page.locator('#alerts [data-kind=cheer] [data-message]').nth(1).tap();
+ const cheer=page.locator('#alerts [data-kind=cheer] [data-message]:visible');
+ assert.equal(await cheer.count(),1);
+ await cheer.press('ArrowRight');
+ await cheer.tap();
  assert.deepEqual(await shown(),[5]);
  const photo=page.locator('#koThread .partnerSelfie');
  const id=await page.evaluate(cell=>romance.profiles[cell].name.toLowerCase(),award.cell)+'-'+award.photo;

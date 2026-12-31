@@ -1,8 +1,11 @@
 -- SpotiFight borrows the phone's controls. Music.lua owns all playback.
 local _,P=...
 local F,M=P.Phone,P.music
+if not F or not M then return end
 -- Keep the imported folder names literal, even in a translated client.
 for key,row in pairs({
+    ["Playback requested"]={"Lecture demandée","Reproducción solicitada","Запрос отправлен","Wiedergabe angefordert","已请求播放","재생 요청됨","Riproduzione richiesta","Reprodução solicitada","已要求播放"},
+    ["Play starts a new track in the current mix."]={"Lire démarre un nouveau titre du mix actuel.","Reproducir inicia otra canción de la mezcla actual.","Кнопка «Слушать» запустит новый трек текущей подборки.","Abspielen startet einen neuen Titel aus dem aktuellen Mix.","播放会从当前歌单开始一首新曲目。","재생을 누르면 현재 목록에서 새 곡을 시작합니다.","Avvia fa partire un nuovo brano del mix attuale.","Tocar inicia outra faixa da seleção atual.","播放會從目前的歌單開始一首新曲目。"},
     ["Retry"]={"Réessayer","Reintentar","Повторить","Erneut versuchen","重试","다시 시도","Riprova","Tentar novamente","重試"},
     ["WoW music may still play."]={"La musique de WoW peut rester audible.","La música de WoW puede seguir sonando.","Музыка WoW может продолжать играть.","WoW-Musik kann weiterlaufen.","游戏音乐可能仍在播放。","WoW 음악이 계속 재생될 수 있습니다.","La musica di WoW potrebbe continuare.","A música do WoW pode continuar tocando.","遊戲音樂可能仍在播放。"},
     ["Try again to restore WoW music settings."]={"Réessaie pour rétablir la musique de WoW.","Vuelve a intentar restaurar la música de WoW.","Попробуйте снова вернуть настройки музыки WoW.","Versuche erneut, die WoW-Musik wiederherzustellen.","重试以恢复游戏音乐设置。","WoW 음악 설정을 다시 복원해 보세요.","Riprova a ripristinare la musica di WoW.","Tente restaurar a música do WoW novamente.","重試以還原遊戲音樂設定。"},
@@ -50,7 +53,7 @@ local mixes={
     {key="OpenWorld",folder="Chill",caption="Out of combat",bars={6,12,20,25,18,10,6,12,7}},
     {key="Fanfare",folder="Fanfare",caption="After combat",bars={5,8,12,17,23,28,19,13,7}},
 }
-local catalog,tab,stack,draft,meter,dirty,expanded,audioParent
+local catalog,tab,stack,draft,meter,dirty,expanded,audioParent,fromHome
 local keys={}
 
 -- Keep the equalizer and progress accents above the pooled card surfaces.
@@ -65,13 +68,19 @@ end
 local function fit(f,s,w,size)
     local font=P.PhoneTextFont(s,P.font)
     f:SetWordWrap(false)
-    if not f:SetFont(font,size,"") then font=P.PhoneFont or P.font f:SetFont(font,size,"") end
+    if not F:Read(f.SetFont,f,font,size,"") then
+        font=P.PhoneFont or STANDARD_TEXT_FONT or P.font
+        if not F:Read(f.SetFont,f,font,size,"") then
+            font=STANDARD_TEXT_FONT
+            F:Read(f.SetFont,f,font,size,"")
+        end
+    end
     f:SetText(s)
     if not f.GetUnboundedStringWidth then return end
     local width=f:GetUnboundedStringWidth()
     if not width or width<=w then return end
     local n=math.max(15,math.floor(size*w/width))
-    f:SetFont(font,n,"")
+    F:Read(f.SetFont,f,font,n,"")
     if f:GetUnboundedStringWidth()<=w then return end
     local lo,hi=0,#s
     local function prefix(i)
@@ -163,6 +172,7 @@ end
 -- on Library jumps to its root. Only the outermost Back returns to Apps.
 function F:EnterMusic()
     tab,stack,draft,meter,expanded,audioParent="Library",{},nil,nil,nil,nil
+    fromHome=false
 end
 local function navigate(name)
     if name=="Audio" then audioParent=tab end
@@ -181,7 +191,7 @@ local function back()
     elseif tab=="Audio" then navigate(audioParent or "Settings")
     elseif tab~="Library" then navigate("Library")
     elseif #stack>0 then table.remove(stack) F:Refresh()
-    else F:Open("media") end
+    else F:Open(fromHome and "home" or "media") end
 end
 local function header(name,root,reserve)
     if root then
@@ -315,8 +325,8 @@ local function queuePage()
 end
 -- Keep the source tab and its exact library page under the expanded player.
 -- Artist and album selections stay pinned while the live song changes.
-local function nowPlaying(t,kind)
-    header(L("Now playing"))
+local function nowPlaying(t,kind,unconfirmed)
+    header(L(unconfirmed and "Playback requested" or "Now playing"))
     F:Box(12,65,352,83,selectedCard)
     metadata(26,71,233,40,t.title,28)
     text(26,111,233,28,L(kind).."  /  "..duration(t.duration,true),18,mint)
@@ -471,6 +481,130 @@ local function audio(prefs,channelOff)
     volume(prefs.enabled)
 end
 
+-- Home owns this small slice of the shared pool. Never redraw the phone
+-- on a track change or lend a widget callback to the next screen.
+local function liveWidget(view)
+    return view and F.active and F.app=="home" and F.mode=="awake"
+        and F.homeData and F.homeData.music==view and F.generation==view.generation
+        and F.body:IsVisible() and not F.cover:IsShown()
+end
+local function openPlayer()
+    F:Open("music")
+    if F.app=="music" then fromHome=true end
+end
+local function swipe(dx,dy)
+    if F.PageSwipe then F:PageSwipe(dx,dy) end
+end
+local function control(b,enabled,tint)
+    -- A press on a previous song cannot affect its replacement.
+    b.arm=nil
+    b:SetEnabled(enabled)
+    b:SetAlpha(1)
+    -- The shell resets button opacity on mouse-up, including stale presses.
+    -- Tint the pooled face so a disabled action stays visibly disabled.
+    b.face:SetVertexColor(P.rgb(enabled and (tint or F.fg) or tint=="36E27B" and "34765d" or "8394aa"))
+    if not enabled and GameTooltip and GameTooltip:IsOwned(b) then hideTip(b) end
+    if not enabled and F.current and F.pool.Button[F.current]==b then F:Blur() end
+end
+local function widgetTip(b,hint)
+    tip(b,hint)
+    if GameTooltip and GameTooltip:IsShown() and GameTooltip:IsOwned(b) then b:GetScript("OnEnter")(b) end
+end
+local function updateWidget(view)
+    if not liveWidget(view) then view.dirty=true return end
+    view.dirty=nil
+    local state=M:State()
+    local track,issue=state.track,state.error
+    local muted=state.enabled and M:IsMuted()
+    local prefs=M:Prefs()
+    local mix=prefs[state.kind]
+    local follows=prefs.OpenWorld or prefs.Dungeon or prefs.Boss or prefs.Fanfare
+    local status,color
+    if issue then status,color=L(issue),night.Fanfare
+    elseif not state.enabled then status=L("Music off")
+    elseif muted then status,color=L("Music is muted"),night.Fanfare
+    elseif state.pending then status=L("Waiting for WoW")
+    elseif state.mode=="stopped" then status=L("Paused")
+    elseif track then
+        status=L(state.unconfirmed and "Playback requested" or "Now playing").."  /  "..L(state.kind)
+        color=night[state.kind]
+    elseif not mix then status=L(state.kind).."  /  "..L("Off")
+    else status=L("Choose a track") end
+    fit(view.title,track and track.title or "SpotiFight",view.width,21)
+    fit(view.status,status,view.width,16)
+    view.status:SetTextColor(P.rgb(color or F.dim))
+    local hint="SpotiFight\n"..status
+    if track then hint=hint.."\n"..track.title.."\n"..track.artist end
+    widgetTip(view.open,hint)
+
+    local available=state.enabled and not state.pending and not muted and issue~="Cannot stop track"
+    local skip=available and state.mode~="stopped" and (track~=nil or mix)
+    control(view.Previous,skip)
+    control(view.Next,skip or available and state.mode~="stopped" and #M:Queue()>0)
+    control(view.Pause,state.enabled and state.mode~="stopped" and not muted
+        and (track~=nil or state.pending or not issue and not mix and follows),"36E27B")
+    -- Turning on automatic playback remains an explicit choice in the player.
+    -- A muted or disabled player never writes a shared setting from Home.
+    view.openOnPlay=not state.enabled or muted or not track and not mix and (state.mode~="stopped" or not follows)
+    view.retry=state.unconfirmed
+    control(view.Play,not state.pending and (view.openOnPlay or available and (not track or state.unconfirmed)),"FFFFFF")
+    widgetTip(view.Play,L("Play")..(not state.enabled and "\n"..L("Turn on music to play a track.")
+        or view.openOnPlay and "\n"..status or view.retry and "\n"..L("Retry") or ""))
+end
+local function widgetAction(view,name)
+    if not liveWidget(view) or view.dirty or not view[name]:IsEnabled() then return end
+    if name=="open" then openPlayer()
+    elseif name=="Previous" then M:Previous()
+    elseif name=="Next" then M:Next()
+    elseif name=="Pause" then M:Stop()
+    elseif view.openOnPlay then openPlayer()
+    elseif view.retry then M:RetryTrack()
+    else M:Auto() end
+end
+function F:DrawMusicWidget(x,y,w,h)
+    if self.app~="home" or self.mode~="awake" or not self.homeData or not self.apps.music
+        or w<352 or h<88 then return false end
+    local view={generation=self.generation,width=w-96}
+    self.homeData.music=view
+    self:Box(x,y,w,h,"101e38",.97)
+    self:Icon("music",x+12,y+4,36)
+    view.title=self:Text(x+56,y+1,view.width,24,"",21,self.fg,nil,true)
+    view.status=self:Text(x+56,y+24,view.width,19,"",16,self.dim,nil,true)
+    local arrow=self:Icon("Chevron",x+w-32,y+13,18)
+    arrow:SetTexCoord(1,0,0,1)
+    arrow:SetVertexColor(P.rgb(self.dim))
+    local function target(name,left,top,width,height)
+        local b=self:Button(left,top,width,height,"",function() widgetAction(view,name) end,false)
+        view[name]=self:Swipe(b,swipe)
+        return b
+    end
+    target("open",x+6,y+2,w-12,40)
+    for i,name in ipairs({"Previous","Play","Pause","Next"}) do
+        local b=target(name,x+w/2-22+(i-2.5)*80,y+h-46,44,44)
+        b.face:Show()
+        b.shine:SetTexture(self.path.."Dot.tga")
+        b.shine:SetAlpha(.2)
+        if name=="Pause" then
+            b.face:SetTexture(self.path.."Dot.tga")
+            b.face:SetVertexColor(P.rgb("36E27B"))
+            -- Parent the bars to the press surface. The shared Image pool
+            -- restores their parent and layer when a different app draws.
+            for _,left in ipairs({15,24}) do
+                local bar=accent(0,0,5,16,"10192B")
+                bar:SetParent(b)
+                P.at(bar,left,14,5,16)
+            end
+            tip(b,L("Pause").."\n"..L("Play starts a new track in the current mix."))
+        else
+            b.face:SetTexture(self.path.."sf"..name..".tga")
+            b.face:SetVertexColor(P.rgb(name=="Play" and "FFFFFF" or self.fg))
+            tip(b,L(name))
+        end
+    end
+    updateWidget(view)
+    return true
+end
+
 -- Time updates stay local to the meter. Browsing, focus and pending clicks
 -- are unaffected. The phone's existing clock sleeps this view when hidden.
 local function progress(state)
@@ -496,6 +630,8 @@ local function repaint()
     end
 end
 F:Tick(function(self)
+    local view=self.homeData and self.homeData.music
+    if view and view.dirty and liveWidget(view) then updateWidget(view) end
     if not self.active or self.app~="music" or self.mode~="awake"
         or not self.body:IsVisible() or self.cover:IsShown() then return end
     if dirty then repaint() return end
@@ -507,7 +643,8 @@ end)
 -- presses, keyboard focus, release guards and every texture's next use.
 local function transport(x,glyph,label,fn,disabled,y)
     local primary=glyph=="Play" or glyph=="Stop"
-    local b=button(x,y or 518,60,60,nil,fn,primary and "FFFFFF" or fg,nil,nil,not disabled and glyph..label)
+    local b=button(x,y or 518,60,60,nil,function() if not disabled then fn() end end,
+        primary and "FFFFFF" or fg,nil,nil,not disabled and glyph..label)
     b.face:SetTexture(F.path.."sf"..glyph..".tga")
     b.shine:SetTexture(F.path.."Dot.tga")
     b.shine:SetAlpha(.19)
@@ -538,25 +675,37 @@ local function player(prefs,state,channelOff)
         local value=M:Volume()
         local issue=state.error and state.error~="Music is muted" and state.error
         local hint=issue and L(issue) or value and L("WoW music volume").."  "..value.."%" or L("Volume unavailable")
-        waiting=state.mode=="auto"
         text(24,453,jump and 222 or 326,33,L("WoW music is off"),22,sun)
         text(24,486,jump and 222 or 326,30,hint,17,dim)
         if jump then button(254,460,99,48,"Audio",function() navigate("Audio") end,mint,ink) end
+    elseif state.pending then
+        text(24,453,326,33,L("Waiting for WoW"),22,fg)
+        text(24,486,326,30,L("Automatic music").."  /  "..L(state.kind),17,dim)
     elseif t then
-        metadata(24,452,207,29,t.title,22)
-        meter={generation=F.generation,track=t,time=text(235,452,115,29,"",17,fg,"RIGHT")}
-        if state.error then text(24,481,326,24,L(state.error),17,sun)
-        else metadata(24,481,326,24,t.artist.."  /  "..L(state.kind),18,dim) end
-        F:Box(26,510,324,4,rail)
-        meter.fill=accent(26,510,1,4,mint)
-        progress(state)
+        local retry=state.unconfirmed and state.error~="Cannot stop track" and state.mode~="stopped"
+        metadata(24,452,retry and 230 or 207,29,t.title,22)
+        if retry then
+            -- A duration timer cannot verify that a void request was heard.
+            -- Give the player a direct retry beside the title, without a
+            -- running counter or a forced Stop followed by Play.
+            text(24,481,230,24,L(state.error or "Playback requested"),17,state.error and sun or dim)
+            button(265,456,88,50,"Retry",function() M:RetryTrack() end,mint,ink,18,false)
+        else
+            meter={generation=F.generation,track=t,time=text(235,452,115,29,"",17,fg,"RIGHT")}
+            if state.error then text(24,481,326,24,L(state.error),17,sun)
+            else metadata(24,481,326,24,t.artist.."  /  "..L(state.kind),18,dim) end
+            F:Box(26,510,324,4,rail)
+            meter.fill=accent(26,510,1,4,mint)
+            progress(state)
+        end
         local close=expanded and not expanded.child
-        local b=button(16,449,344,69,nil,function()
+        local b=button(16,449,retry and 244 or 344,69,nil,function()
             draft=nil
             if close then expanded=nil else expanded={} end
             F:Refresh()
         end,false)
-        tip(b,L(close and "Back" or "Now playing").."\n"..t.title.."\n"..t.artist.."\n"..t.album)
+        tip(b,L(close and "Back" or state.unconfirmed and "Playback requested" or "Now playing")
+            .."\n"..t.title.."\n"..t.artist.."\n"..t.album)
     else
         local active={}
         for _,mix in ipairs(mixes) do
@@ -580,12 +729,12 @@ local function player(prefs,state,channelOff)
         text(24,453,326,33,L(title),22,issue and sun or fg)
         text(24,486,326,30,hint,17,dim)
     end
-    local stopped=state.mode=="stopped"
+    local stopped=state.mode=="stopped" or state.pending or channelOff
     transport(32,"Previous","Previous",function() M:Previous() end,stopped)
     if t or waiting then
         transport(116,"Stop","Stop",function() M:Stop() end)
     else
-        transport(116,"Play","Play",function() M:Auto() end)
+        transport(116,"Play","Play",function() M:Auto() end,state.pending or channelOff)
     end
     transport(200,"Next","Next",function() M:Next() end,stopped)
     transport(284,"Power","Turn off",function() M:SetEnabled(false) end)
@@ -602,7 +751,7 @@ F:Register("music",function(self)
     meter,dirty,keys=nil,nil,{}
     if not prefs.enabled or not state.track then expanded=nil end
     if expanded and expanded.child then list(expanded.child,state)
-    elseif expanded then nowPlaying(state.track,state.kind)
+    elseif expanded then nowPlaying(state.track,state.kind,state.unconfirmed)
     elseif tab=="Settings" then settings(prefs,state)
     elseif tab=="Audio" then audio(prefs,channelOff)
     elseif tab=="Help" then help()
@@ -626,14 +775,22 @@ F:Register("music",function(self)
     end
 end)
 M.onChange=function()
-    if F.active and F.app=="music" and F.mode=="awake" then
+    if F.homeData and F.homeData.music then updateWidget(F.homeData.music)
+    elseif F.active and F.app=="music" and F.mode=="awake" then
         if F.body:IsVisible() and not F.cover:IsShown() then repaint()
         else dirty=true end
     end
 end
 local loading=CreateFrame("Frame")
 loading:RegisterEvent("PLAYER_LEAVING_WORLD")
-loading:SetScript("OnEvent",function()
+loading:RegisterEvent("PLAYER_ENTERING_WORLD")
+loading:SetScript("OnEvent",function(_,event)
+    if event=="PLAYER_ENTERING_WORLD" then
+        -- Device invalidates gestures on departure even if Home survives.
+        local view=F.homeData and F.homeData.music
+        if view then view.generation=F.generation updateWidget(view) end
+        return
+    end
     if not draft then return end
     draft=nil
     M.onChange()

@@ -5,7 +5,9 @@ const {deflateSync,crc32}=require('node:zlib');
 // The phone textures are uncompressed bottom-up BGRA. Package the exact pixels
 // in PNG rows so both demos can use the game's art without a graphics dependency.
 function phoneImage(file,width=128,height=128){
- const source=fs.readFileSync(path.join(__dirname,'../iPeel',file+'.tga'));
+ const input=path.join(__dirname,'../iPeel',file+'.tga');
+ if(!fs.lstatSync(input).isFile())throw Error('Expected bundled texture '+file);
+ const source=fs.readFileSync(input);
  if(source.length!==18+width*height*4||source.readUInt32LE(0)!==0x20000||
     source.readUInt16LE(12)!==width||source.readUInt16LE(14)!==height||
     source[16]!==32||source[17]!==8)throw Error('Unexpected phone texture '+file);
@@ -27,6 +29,47 @@ function phoneImage(file,width=128,height=128){
  const png=Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),chunk('IHDR',header),
   chunk('IDAT',deflateSync(scan)),chunk('IEND',Buffer.alloc(0))]);
  return 'data:image/png;base64,'+png.toString('base64');
+}
+// Keep this list explicit. Neither a personal media folder nor a local paper
+// edition should ever be enumerated or published by the web build.
+function cityImages(dist,web){
+ const art={},folder=path.join(dist,'art');
+ if(web)fs.mkdirSync(folder,{recursive:true});
+ function add(group,names,width=128,height=width){
+  for(const name of names.split(' ')){
+   const id=group+'/'+name,src=phoneImage('Media/'+id,width,height);
+   if(web){
+    const file='city-'+group+'-'+name+'.png';
+    fs.writeFileSync(path.join(folder,file),Buffer.from(src.split(',')[1],'base64'));
+    art[id]='../art/'+file;
+   }else art[id]=src;
+  }
+ }
+ add('Phone','stats');
+ add('Craft','BonkBay Enchant Smith Find Stall');
+ add('Craft','Clink Deal Nap',256);
+ add('Craft','Backdrop',512,256);
+ add('News','Icon');
+ add('News','Mast',512,128);
+ add('News','gate forge harbor fish chest sheep press',512,256);
+ add('Bank','Icon');
+ add('Bank','Reef',512,256);
+ add('Bank','Activity Crew Wallet Sale Vendor Quest Mob Trade Coin',64);
+ add('WorldMap','Day Night',2048);
+ add('WorldMap','Cab');
+ return art;
+}
+function cityEdition(){
+ return ['news','satire'].flatMap(kind=>{
+  const file=path.join(__dirname,'../tools/news/edition',kind+'.json');
+  if(!fs.lstatSync(file).isFile())throw Error('Missing official edition '+kind);
+  return JSON.parse(fs.readFileSync(file,'utf8')).map(({id,date,kind:desk,art,title,body,source})=>{
+   if(desk!==kind||!['gate','forge','harbor','fish','chest','sheep','press'].includes(art)||
+    typeof title!=='string'||!Array.isArray(body)||!body.every(line=>typeof line==='string'))throw Error('Invalid edition '+kind);
+   const credit=source?.startsWith('https://news.blizzard.com/')?'Blizzard':source?.startsWith('https://www.wowhead.com/')?'Wowhead':'';
+   return {id,date,kind,art,title,body,credit};
+  });
+ });
 }
 // Bundled demos only. Never scan the library or read a player's LocalMusic.lua.
 function musicPreviews(dir,web){
@@ -113,6 +156,7 @@ module.exports=function(dist,web,include){
  const musicIcon=svgURI(require('../tools/music-icon.cjs').svg);
  const {icons}=require('../tools/apps-art.cjs');
  const appArt={
+  moves:phoneImage('Media/Moves',256,256),
   media:svgURI(icons.folder),taxi:svgURI(icons.taxi),doughdash:svgURI(icons.doughdash),
   routes:phoneImage('Apps/Art/routes',512,128),kitchen:phoneImage('Apps/Art/kitchen',512,128),
   water:phoneImage('Apps/Art/water',64,64),
@@ -121,7 +165,7 @@ module.exports=function(dist,web,include){
   wanted:phoneImage('Media/EQuestFax/Wanted'),note:phoneImage('Media/EQuestFax/Note',512,256),
   files:phoneImage('Media/EQuestFax/Files',512,1024)
  };
- const css=['screen','dial','atlas','social','launchers','identity','partner-art','feedback','timepiece','cheers','romance','album','device','migration','review','standing','tablet','wartalk','dispatch','music','pocket'].map(name=>file(name+'.css')).join('\n');
+ const css=['screen','dial','atlas','social','launchers','identity','partner-art','feedback','timepiece','cheers','romance','album','device','migration','review','standing','tablet','wartalk','dispatch','music','pocket','city','streets','shops'].map(name=>file(name+'.css')).join('\n');
  const manifest=fs.readFileSync(path.join(__dirname,'../iPeel/iPeel.toc'),'utf8');
  const version=manifest.match(/^## Version:[ \t]*([a-zA-Z0-9.+-]+)[ \t]*\r?$/m);
  if(!version)throw Error('Missing or invalid iPeel manifest version');
@@ -129,7 +173,8 @@ module.exports=function(dist,web,include){
   'const peelPaths='+JSON.stringify(peelPaths)+';\nconst matchArt='+JSON.stringify(profiles)+';\nconst partnerAssets='+JSON.stringify(album)+';\n'+
   'const musicIcon='+JSON.stringify(musicIcon)+';\nconst musicAssets='+JSON.stringify(musicPreviews(dir,web))+';\n'+
   'const appArt='+JSON.stringify(appArt)+';\n'+
-  ['icons','wall','dial','scenic','atlas','social','proposals','world','identity','cheers','album','romance','model','launchers','desktop','feedback','timepiece','wartalk-art','kektok-scenes','wartalk','dispatch','music-player','music','apps','migration','review','standing','tablet','pocket','shell'].map(name=>name==='pocket'?file('pocket.js').replace('/* voice bank */{}',()=>JSON.stringify(partnerVoices()).replaceAll('<','\\u003c')):file(name+'.js')).join('\n;\n');
+  'const cityImages='+JSON.stringify(cityImages(dist,web))+';\nconst cityNews='+JSON.stringify(cityEdition()).replaceAll('<','\\u003c')+';\n'+
+  ['icons','wall','dial','scenic','atlas','social','proposals','world','identity','cheers','album','romance','model','launchers','desktop','feedback','timepiece','wartalk-art','kektok-scenes','wartalk','dispatch','music-player','music','city','streets','shops','apps','migration','review','standing','tablet','pocket','shell'].map(name=>name==='pocket'?file('pocket.js').replace('/* voice bank */{}',()=>JSON.stringify(partnerVoices()).replaceAll('<','\\u003c')):file(name+'.js')).join('\n;\n');
  const html=file('index.html').replace('/* style */',()=>art(css)).replace('/* run */',()=>js);
  fs.writeFileSync(path.join(dir,'index.html'),html);
 };

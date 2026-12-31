@@ -14,11 +14,14 @@
 | --- | --- |
 | `/ipeel` | Dock or wake the phone |
 | `/ipeel phone` or `/ipeel compact` | Select the default phone or the earlier panel |
-| `/ipeel call` or `/ipeel map` | Open a [tactical route](Battlegrounds.md) in a supported field. In town **Call** offers **Call a taxi**. |
+| `/ipeel call` or `/ipeel map` | Open a [tactical route](Battlegrounds.md) in a supported field. In town **Call** offers **Call a taxi**. **Map** can start a [driver search](Street-Map.md) outside instances. |
 | `/ipeel messages` | Open the phone inbox. In compact mode this opens the template editor. |
 | `/ipeel match` or `/ipeel contacts` | Browse the corresponding phone app |
 | `/ipeel partner` | Choose a portrait and [reply to a fictional partner](Messages.md) |
-| `/ipeel apps` | Open the Apps folder in phone mode |
+| `/ipeel apps` | Open the seven-tile folder for [BonkBay](BonkBay.md), [ClamCents](ClamCents.md), [Daily Crit](Daily-Crit.md) and [four other apps](Media.md#apps) in phone mode |
+| `/ipeel bonkbay` or `/ipeel craft` | Find a crafter or manage your [BonkBay stall](BonkBay.md) |
+| `/ipeel clamcents` or `/ipeel bank` | Check your [ClamCents wallet](ClamCents.md) |
+| `/ipeel dailycrit` or `/ipeel news` | Read [The Daily Crit](Daily-Crit.md) in phone mode. Compact mode keeps its earlier `news` command. |
 | `/ipeel taxi` or `/taxi` | Choose [Need a ride? or Offer a ride](Taxi-and-DoughDash.md). The older `/ipeel soulber` and `/soulber` aliases remain available where free. |
 | `/ipeel taxi drive` or `/ipeel taxi track` | Check your station or follow a booking. Use `/ipeel taxi network` to check the connection. |
 | `/ipeel doughdash` or `/ipeel doughdash kitchen` | [Order provisions or open a mage kitchen](Taxi-and-DoughDash.md#doughdash) |
@@ -32,11 +35,11 @@
 | `/ipeel coverage` | Inspect personal K.O. counters privately |
 | `/ipeel settings` or `/ipeel config` | Open the phone Settings app or the advanced configuration panel |
 | `/ipeel unlock` or `/ipeel lock` | Move the interface or restore tactical input |
-| `/ipeel reset` or `/ipeel icon` | Reset phone and panel placement, sizes, opacity and lock, or toggle launcher visibility |
+| `/ipeel reset` or `/ipeel icon` | Reset panel placement, sizes, opacity and lock, or toggle launcher visibility. To reset the phone too, switch to `/ipeel phone` outside combat first. |
 | `/ipeel test AB` | Compact practice only. WSG, DS and AV select other fields. |
 | `/ipeel stats demo` | Compact report rehearsal only |
 
-For keyboard review, bind **Next phone control**, **Previous phone control**, **Activate selected control** and **Back or dock**. The highlight expires after eight seconds. **PvP Stats or next report tab** opens the summary from the dock or moves through all five tablet tabs. The map shortcut wakes directly to Map. Keyboard navigation stops during combat or text entry.
+For keyboard review, bind **Next phone control**, **Previous phone control**, **Activate selected control** and **Back or dock**. The highlight expires after eight seconds. **PvP Stats or next report tab** opens the summary from the dock or moves through all five tablet tabs. In phone mode, **Open Map** and the older `/ipeel index` command go straight to Map. Outside instances this can start a [real search for drivers](Street-Map.md). Keyboard navigation stops during combat or text entry.
 
 ## Who hears a call?
 
@@ -47,9 +50,12 @@ For keyboard review, bind **Next phone control**, **Previous phone control**, **
 | Call → Map | Click a pin for the same immediate warning or carrier report. |
 | Call → # beside a site | Pick a count to send the configured message. The number is the final click. |
 | Call → Help, Clear, Attack or Defend | Choose one site. Left requests battleground chat, right requests a raid warning. |
-| Map app, outside Call | Use the illustrated chart to explore or pick a location first. Its tactical menu uses the original group routing. |
+| Battleground Map app, outside Call | Use the illustrated chart to explore or pick a location first. Its tactical menu uses the original group routing. |
 | Heal or Dispel | Local Say. Speech bubbles depend on recipient settings. |
-| Open Taxi or DoughDash | Can join add-on channels. Read [what you share](Taxi-and-DoughDash.md#what-you-share) before searching, ordering or listing a service. |
+| Check ClamCents or read Daily Crit | Local. Coin history can identify characters on this account. Keep it private. |
+| Join the BonkBay market | Members of the temporary `iPeelBonkBay` channel can see your character name and discovery requests. [Leave market](BonkBay.md#choose-who-hears-you) stops local activity. |
+| Ask a group or open a stall in BonkBay | By default, eligible party or raid members with compatible phones can exchange offers. Orders and replies go to the selected peer. [What leaves the phone](BonkBay.md) |
+| Open Taxi, outdoor Map or DoughDash | Can join add-on channels. Taxi and outdoor Map can look for drivers as soon as they open. Read [what you share](Taxi-and-DoughDash.md#what-you-share) before searching, ordering or listing a service. |
 | Read EQuestFax, dismiss an alert, change a template or trigger a K.O. effect | Private interface |
 
 **During combat, open Call from the phone dock.** The native keys are prepared on battleground entry. The layout lock does not gate a call. Joining during combat can delay setup until combat ends. In Warsong, report an enemy carrier position or open Protect for team orders. Back, Home and the side power key take the keys off screen. Reopening Call starts on locations again.

@@ -76,7 +76,9 @@ The table measures one local test ZIP per beta. Byte counts exclude your own aud
 
 **SpotiFight and language update** · The RC1 target was 688 public files including 40 Lua modules. The four added modules handle the music index, player, its screens and new translations. The three additional audio files are original songs. The private photo and music indexes start empty. Desktop tools, user libraries and illustrations for the documentation stay outside the add-on ZIP. Use the exact commit, digest and size report to distinguish builds carrying the same version.
 
-**Apps update** · The [current kit](INSTALL.md#before-you-extract) requires 751 public files including 56 Lua modules. It adds Taxi and DoughDash, EQuestFax artwork including `Media/EQuestFax/Files.tga`, SpotiFight transport icons and a silent loop for Stop. Compare the approved inventory and commit before installing.
+**First Apps follow-up** · The [apps.1 test build](https://github.com/LML-Studio/iPeel/tree/0ac2fcb3c39fe065a261da23d22913827b12f379) had 751 public files including 56 Lua modules. It adds Taxi and DoughDash, EQuestFax artwork including `Media/EQuestFax/Files.tga`, SpotiFight transport icons and a silent loop for Stop. Compare the approved inventory and commit before installing.
+
+**[Apps 2](CITY.md)** · The 1.0.0-apps.2 target is 804 public files, including 69 Lua modules. The additional 13 modules cover pickups, the atlas, BonkBay, ClamCents and The Daily Crit. The kit adds 40 textures across the four new media directories. The PvP Stats icon replaces its earlier file. Use the measured size report from the reviewed commit for the current byte counts.
 
 For a reproducible record, build the reviewed commit using [the installation steps](INSTALL.md#before-you-extract). Keep the printed version, commit, file count and SHA-256. The matching `.sizes.json` lists the archive and installed sizes. To test the archive, replace `KIT.zip` with its path.
 

@@ -28,7 +28,7 @@ end
 step(3)
 step(2)
 local function first() return F.homeData.rows[1] end
-local function second() return F.homeData.rows[2] end
+local function under() return first().under end
 local function count(n)
     assert(F:Unread()==n)
     local compact=F.mode=="dock"
@@ -40,7 +40,10 @@ end
 assert(F.homeData and F.statusTime:IsVisible())
 assert(first().note and first().note.guide.tip=="hello")
 local hello=first().note
-assert(first().dot:IsVisible() and not second().open:IsVisible() and first().action:IsShown())
+assert(first().dot:IsVisible() and #F.homeData.rows==1 and not first().action:IsShown())
+assert(not under() and not first().stack[1]:IsVisible())
+assert(F.desktopBadge.layer:GetFrameLevel()>F.body:GetFrameLevel()+1)
+assert(F.desktopBadge.disc:GetParent()==F.desktopBadge.layer and not F.desktopBadge.layer.mouse)
 count(1)
 -- The whole red badge, including its top edge, is inside the Messages hit area.
 local disc=F.desktopBadge.disc
@@ -56,6 +59,7 @@ assert(covered)
 shot("hello")
 F:Dock()
 count(1)
+assert(not disc:IsVisible() and first().action:IsShown())
 shot("dock")
 ui.press(first().open)
 assert(F.app=="messages" and F:Unread()==0)
@@ -65,7 +69,8 @@ count(0)
 assert(first().note==hello and not first().dot:IsVisible())
 shot("read")
 F:Team("Captain","Cover the tunnel. I brought snacks.")
-assert(F.arrival and first().dot:IsVisible() and second().note==hello and not second().dot:IsShown())
+assert(F.arrival and first().dot:IsVisible() and under()==hello and not under().unread)
+assert(first().stack[1]:IsVisible() and first().stack[2]:IsVisible() and #F.homeData.rows==1)
 count(1)
 step(2)
 assert(not F.arrival)
@@ -84,9 +89,9 @@ ui.press(first().open)
 assert(F.thread=="team")
 F:Home()
 count(0)
-assert(first().note and not first().note.unread and second().note and not second().note.unread)
+assert(first().note and not first().note.unread and under() and not under().unread)
 first().open.swipe(-75,0)
-assert(second().note==hello)
+assert(under()==hello)
 P.db.reduce=true
 F:Team("Rook","INC Blacksmith. Three at the bridge!")
 count(1)

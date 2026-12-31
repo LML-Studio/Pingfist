@@ -87,9 +87,12 @@ F:Init(function(self)
         if not F.active then return end
         if event=="PLAYER_ENTERING_WORLD" then
             F:Deliver()
-            -- Leaving the world invalidated the playback callback even when
-            -- the same screen survived the loading screen. Rebind it once.
-            if (F.app=="wartalk" or F.app=="soulber" or F.app=="doughdash") and F.mode=="awake" and F.root:IsShown() and not F.cover:IsShown() then
+            -- A loading screen invalidates timers and touch handlers. Redraw
+            -- the visible page without requesting another Taxi search.
+            local redraw=F.app=="wartalk" or F.app=="soulber" or F.app=="doughdash"
+                or F.app=="home" or F.app=="map" or F.app=="music"
+                or F.app=="bank" or F.app=="news" or F.app=="craft"
+            if redraw and F.mode=="awake" and F.root:IsShown() and not F.cover:IsShown() then
                 F:Refresh()
             end
         else

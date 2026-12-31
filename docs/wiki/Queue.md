@@ -27,7 +27,7 @@ The Lua screenshots were rendered offline. The linked design reference comes fro
 1. Open the padlock beside the queue count. Only the report unlocks. The tactical map, K.O. and chat controls keep their own state.
 2. Drag the left heading. Scroll over that same area to scale the panel. The first downward step starts at the size actually on screen.
 3. Pull the striped corner diagonally to resize around the top-left corner. The report fits inside the viewport. Lock again to prevent accidental movement. The map lock does not move it.
-4. Minimize to the clock and restore. On the next login your character retains position, scale and lock. `/ipeel reset` restores all layout defaults, including the report.
+4. Minimize to the clock and restore. On the next login your character retains position, scale and lock. Use `/ipeel reset` for panel and report placement. To include the phone, switch to `/ipeel phone` outside combat before resetting.
 
 ## One to four waits
 

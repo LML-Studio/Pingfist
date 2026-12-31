@@ -797,7 +797,8 @@ do
             start=now
         end
         if not start or slot.start and start<=slot.start+.5 then return end
-        slot.instance,slot.start,slot.ends=instance,start,start+spans[k]
+        -- Arathi rotates the pickup at each base. Only the timer is estimated.
+        slot.instance,slot.start,slot.ends=instance,start,start+(f.code=="AB" and 90 or spans[k])
         return true
     end
     local function readSpell(f,id)

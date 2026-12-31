@@ -2,13 +2,15 @@
 
 Your raid is at the entrance. You're in Ironforge. The good news is that the mage has water. The bad news is that the mage is standing next to you.
 
-**In town, open Call → Call a taxi.** Or open **Apps → Taxi** on Home. Pick the yellow cab for a summon and the red **D** for **DoughDash**. The [Apps folder](../media/dispatch/apps.png) opens over your wallpaper.
+**Before you open Taxi or the outdoor Map**, both can start a short search for real drivers. Opening DoughDash can join channels too. Check [what you share](Taxi-and-DoughDash.md#what-you-share) first. For a private rehearsal use [the storyboard](Storyboard.md).
 
-**These services connect real players.** Opening either service can join add-on channels. Searches, listings and requests can reach other people. Check [what you share](Taxi-and-DoughDash.md#what-you-share) first. All pictures here use fictional listings rendered offline.
+**In town, open Call → Call a taxi.** Or open **Apps → Taxi** on Home. Pick the yellow cab for a summon and the red **D** for **DoughDash**. The [Apps folder](../media/city/apps.png) opens over your wallpaper.
+
+The [street map](Street-Map.md) lets you start with a place. A driver can have an offer on the board without enough location data for a pin. All pictures here use fictional listings rendered offline.
 
 ## Need a ride?
 
-1. Choose **Need a ride?** to see [destinations and fares](../media/dispatch/fares.png). If [the board is empty](../media/dispatch/no-rides.png), choose **Find drivers**. A watched stop or a flight estimate can appear without an available driver.
+1. Choose **Need a ride?** to see [destinations and fares](../media/city/fares.png). If the search finishes with no offers, choose **Find drivers**. A watched stop or a flight estimate can appear without an available driver. [Search states and cancellation](Street-Map.md#what-the-clock-means)
 2. Tap a destination. One offer opens its quote directly. With several, compare availability, queue and fare, then choose a driver. Check the destination, seller and any PvP warning. **From** shows the lowest open fare. If only busy drivers can take your booking, it shows their lowest fare. Check your own quote before you commit.
 3. Tap **Request summon** with the quoted price and read [the confirmation](../media/dispatch/confirm-ride.png). **Cancel** backs out. **Confirm** sends the request. Watch [your ticket](../media/dispatch/accepted.png) for a reply. Check the names on the group invitation and summon prompt before you accept either.
 4. On arrival, check **Review fare**. Confirm the **Payment contact**, any earlier trades and the outstanding amount. Target the right character, open the trade and enter the amount yourself. Verify the recipient and gold in WoW. **Finish ride** closes a ticket. It never pays anyone.
@@ -50,7 +52,7 @@ Open **Apps → DoughDash** or `/ipeel doughdash`. Tap **Find mages**. Compare [
 
 ## What you share
 
-- **Discovery.** Closing the screen can leave the connection open. **Network** controls group and guild searches. Group searches start on, guild searches off. Searches can contact remembered drivers privately. By default iPeel remembers public drivers for up to 14 days and lets other drivers share your listing. **Share observed fares on request** controls flight price sharing separately.
+- **Discovery.** Leaving a search ends its active probes. Closing the screen can leave the connection open. Existing tickets and driver shifts have their own controls. **Network** controls group and guild searches. Group searches start on, guild searches off. Searches can contact remembered drivers privately. By default iPeel remembers public drivers for up to 14 days and lets other drivers share your listing. **Share observed fares on request** controls flight price sharing separately.
 - **Taxi.** An offer can include your zone, available coordinates, fare, waiting count, service text and assigned caster. Keep personal details out of the listing. **Hide names in ride listings** changes your display only. Review crew permissions before sharing ticket details.
 - **DoughDash.** A kitchen publishes its area and fee. An order includes items, delivery area, character level and resting status. **Share position after acceptance** starts off and controls coordinate updates. Delivery status can still change with sharing off. WoW can still show group members on the map. The delivery switch has no effect on Taxi listings.
 - **History.** The last 300 activity entries can include names and amounts. **Clear trip history** leaves food orders and the shift ledger intact. Keep saves, receipts and chat private.

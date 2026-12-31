@@ -316,4 +316,13 @@ function F:DrawAtlas(r)
     elseif r.view then places(r)
     else pins(r) end
 end
-F:Register("map",function(self) self:DialView() end)
+F:Register("map",function(self)
+    local S=P.Mobility
+    if self.DrawWorldMap and S and S.IsTownMap() then
+        P:CancelConfirm()
+        P.heading=false
+        return self:DrawWorldMap()
+    end
+    if self.StopTaxiDiscovery then self:StopTaxiDiscovery() end
+    self:DialView()
+end)

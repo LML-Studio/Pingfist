@@ -16,6 +16,52 @@ CUE_DIGEST = "13c1d986864a48755568692c3388329dd7eaba4177cf4b4fc10aa5ba0b8c78d9"
 SOUNDS_DIGEST = "0afa1b51411ca803e199c929aebe13c3d5d4056250270ab3561a19104b4a8988"
 FONT_DIGEST = "e476562ec9c1e16cf16475895b511f08c804f438cc9a9f80a44ea50a0eeb5b65"
 MUSIC_ICON_DIGEST = "47ec189355cf6ef1c72f26cbb631e941dff5efaf6389b442f6934232de4f90d5"
+# Only the approved public edition may ship. Player editions stay local.
+NEWS_DIGEST = "f5280cb3ee93e19ef2aa2a5d08ff94c58ca7c7876b2b77043f47bda2ba6fb7a5"
+# Reviewed public art. A matching filename and geometry alone cannot establish provenance.
+CITY_ART = {
+    "Bank/Activity.tga": (64, 64, "8749c487ebfaa411a09b597188a9df2a299f806b36bf908ebf50d28969213a3d"),
+    "Bank/Coin.tga": (64, 64, "f92d25413052f9a641d581624cd936c4846879ce418c5f611444fe94693cf73c"),
+    "Bank/Crew.tga": (64, 64, "4c1a3c314c3786729391542a61a547be8316e8778eaf9b8ee90b52217b7d9ff5"),
+    "Bank/Dot.tga": (32, 32, "68de1c0a4088232555461142c7920ffb27232098b9e25e553d416f88fac35ba3"),
+    "Bank/Icon.tga": (128, 128, "7f3d627394f435bb2a242742126d019917371db25bdf0276f89535177e7cb5a0"),
+    "Bank/In.tga": (64, 64, "8323fa918ca2d5387e5027371d1541345fd0228b6de76f8bfc4b4711e2411884"),
+    "Bank/Loot.tga": (64, 64, "4b42dcf6fc9825ecd36ec8e0faed9978546b83fbe30c07d4e893a3773d65688b"),
+    "Bank/Mail.tga": (64, 64, "3281482c8b8e9624924cdf63e445012b8c59e9b0e5580487d61296da41e75671"),
+    "Bank/Mob.tga": (64, 64, "a32fb2aee3fd29263df5e9240af9e668a62751a1070701ef056c4a6e4d64fcf6"),
+    "Bank/Next.tga": (64, 64, "77d321975d145336c16344a0e14386a4128606a7986a73780d9ffdd2d2535653"),
+    "Bank/Out.tga": (64, 64, "63a2a0572a361a6102c45de5b8c6774a0cbfa8f16e6f73495a0e33391285cb55"),
+    "Bank/Quest.tga": (64, 64, "3dc42a165373695773893ad0beb91af37ab0b25abe576014382f7a3884b8964e"),
+    "Bank/Reef.tga": (512, 256, "e4ed2d224d8bcca8aab4f30c0efc47260655a4b495624de492b1ca6a2c0e8c86"),
+    "Bank/Sale.tga": (64, 64, "9c94e59a46a6ac4955b5b7cecc33d002389f1550577f4ebbee02b5d97af76b08"),
+    "Bank/Sigh.tga": (512, 256, "b3604404142a29bfbd1efc6ecf9b7fd3c4475924179025200ca72dad1fd6c6d0"),
+    "Bank/Trade.tga": (64, 64, "a41212f673d0f031e6c49c9fc0eee4fa1e315800ed22f634d008ab7f4f853763"),
+    "Bank/Vendor.tga": (64, 64, "a051490fb3d99cf56af39c80b37ec59c0eafac044e3f3cd956f4abeeb88fbdbc"),
+    "Bank/Wallet.tga": (64, 64, "a80bd7375e887d937200e8f1293f395ce4bdd0e42306b46f2de44d4899dd92e3"),
+    "Craft/Backdrop.tga": (512, 256, "6319eea656b9e6674b3d778fec25c385c962f453e0fecf99f0b7c9b9207ebdbc"),
+    "Craft/BonkBay.tga": (128, 128, "5eecb04488eba122991cab127e116328a4297a609cd14fb0ee7dc4344aed4490"),
+    "Craft/Clink.tga": (256, 256, "644d499b44ef25a96da9dd5993568cbaa5e7d6d8ed4799444aaa56805e6e6ad2"),
+    "Craft/Deal.tga": (256, 256, "a9f80db8095993322ccac74518e8cab37dac7b310dd6170d5c11debc255e0652"),
+    "Craft/Enchant.tga": (128, 128, "689cc9a61d5ee49dcd59853db3f77bd7bab480e5ba7611253b6ae75c7767d79f"),
+    "Craft/Find.tga": (128, 128, "7e53f3890b31c62f01c67526c5cdff3ce030226862d0cda72ef0f014413d2fd9"),
+    "Craft/Nap.tga": (256, 256, "0028284ce0886a0f389c0fd316790891da16622ad2524d45416baff91be6a5aa"),
+    "Craft/Smith.tga": (128, 128, "77b4e86b0c22f87cb7a39f758e301a9ebcb2a48245d4166e620da1ade31aaebe"),
+    "Craft/Stall.tga": (128, 128, "1e373d50d12033cb6b09824c4c97001fcb814f54b12688ef851b3f56ed237b6d"),
+    "News/Icon.tga": (128, 128, "43b85c9c39890aaf6ad4cdb28736648f2f05c2ace9f4505ca5bb6966015482af"),
+    "News/Mast.tga": (512, 128, "41659a58c0b3b57e58f7105722d8073d98a0afcdfc1b5a0d96167931d9021737"),
+    "News/Paper.tga": (128, 256, "d40190031439957bf6f5a6bf5a37a4a2b7c43f7498a002ba3bfcaa0b60998204"),
+    "News/chest.tga": (512, 256, "3c19c6014987bfee5263e42b6657a58b49436b753560201634f599f79f447a4d"),
+    "News/fish.tga": (512, 256, "5571d979d16679a568efce197eaea963ac441816adb2bf7bf3ef9da8691d8381"),
+    "News/forge.tga": (512, 256, "f27977db2aec054173ccf0de1b156dbac7a5fb498a173d75a8b1bbdf2647d282"),
+    "News/gate.tga": (512, 256, "d81db0c4d3bb1e2c3f3aa4a41a82973b9865bdf00c0205f7dbd48bf346e2538b"),
+    "News/harbor.tga": (512, 256, "84f24b3a37ecc528ba166824ed262af5cc60de3a6521b0aaec6578bcc92c13db"),
+    "News/press.tga": (512, 256, "66cb8b2c0c2865edcfe6d856e47e458377caf9b5692622febaadbaa318a77ba0"),
+    "News/sheep.tga": (512, 256, "f3f3664bed96fdebd39d48ab4f273b32d4d3e599a8c72ed5f17c11d489c1f9fd"),
+    "Phone/stats.tga": (128, 128, "70eacf0f842161bfd19cdea8e1e032c69acc6922bc81e9e75174e8d96dd1926f"),
+    "WorldMap/Cab.tga": (128, 128, "191c6fea74e186434fa7735ba9c3aa65ee0a1453af63c725cc7b3f18fef29f20"),
+    "WorldMap/Day.tga": (2048, 2048, "c759456dbbe210e2d6afe60927253379e4334291e9cf796989ede29585ac16d4"),
+    "WorldMap/Night.tga": (2048, 2048, "a6ccd378c15aadb4d3ec0c3b5b106c9ddeaf9386fea4d69e66036ef37d18d90d"),
+}
 # Never accept a personal recording just because it has a bundled filename.
 MUSIC = {
     # A silent stream owns the music channel while the transport is stopped.
@@ -29,12 +75,14 @@ MUSIC = {
 # renamed asset or extra file in the committed add-on requires explicit review.
 MODULES = [name + ".lua" for name in (
     "Language Locales ReportLocales PhoneLocales Core Calls Messages Ledger Signals Readings Effects "
-    "Field Board Dashboard Panels Integration Alerts Phone Texts Courtship Heart Home WarTalk "
+    "Field Board Dashboard Panels Integration Alerts Phone Texts Courtship Heart Pickups Home WarTalk "
     "LocalMusic Music MusicUI Factions Insights Inbox Dial Atlas "
     "Social Contacts Clock LocalPhotos Camera Launchers Device FieldCheck "
     "Apps/Core Apps/Network Apps/Driver Apps/Bell Apps/ExtrasRoutes Apps/Extras Apps/ExtrasMeals "
     "Apps/ExtrasField Apps/Rider Apps/World Apps/Journey Apps/Legacy Apps/Provider Apps/TravelTools "
-    "Apps/Passport Apps/Native Main"
+    "Apps/Passport Apps/WorldMapData Apps/WorldMapLocales Apps/WorldMap Apps/Native "
+    "Apps/BankLedger Apps/BankLocales Apps/Bank Apps/CraftLocales Apps/CraftScan Apps/CraftWire "
+    "Apps/Craft Apps/NewsEdition Apps/News Main"
 ).split()]
 APP_ART = {f"{name}.tga": (64, 64) for name in (
     "bag bell bolt box bread cloche clock close coin compass crew dot flight map meal more "
@@ -83,8 +131,9 @@ def textures():
         (1024, 1024): "DashFrame DashSlices",
     }
     result = {f"{name}.tga": size for size, names in sizes.items() for name in names.split()}
-    for name in "call camera clock contacts map match messages music photos reputation settings stats media wartalk".split():
+    for name in "call camera clock contacts map match messages music photos reputation settings media wartalk".split():
         result[f"Phone/{name}.tga"] = (128, 128)
+    result.update({name: (width, height) for name, (width, height, _) in CITY_ART.items()})
     for index in range(1, 11):
         result[f"Social/Face{index}.tga"] = (256, 256)
     for field, count in {"AB": 5, "AV": 21, "DS": 5, "WSG": 17}.items():
@@ -122,7 +171,7 @@ def inventory():
     files.update(MEDIA + name for name in [*TGA, *ALBUM, *SOUNDS, *MUSIC, "BarlowCondensed-Bold.ttf", "BarlowCondensed-OFL.txt"])
     files.update(PREFIX + "Apps/Art/" + name for name in APP_ART)
     files.update(PREFIX + "Apps/" + name for name in ("LICENSE", "NOTICE.txt"))
-    require(len(files) == len({name.casefold() for name in files}) == 738, "Review file inventory")
+    require(len(files) == len({name.casefold() for name in files}) == 791, "Review file inventory")
     return files
 
 
@@ -167,23 +216,40 @@ def validate_music(contents):
         require(hashlib.sha256(data).hexdigest() == digest, f"Unexpected public track bytes in {name}")
 
 
+def validate_manifest(data):
+    toc = data.decode("utf-8-sig").splitlines()
+    require([line.replace("\\", "/") for line in toc if line and not line.startswith("#")] == MODULES, "Review module order")
+    for key, value in {
+        "Interface": "16001",
+        "AllowLoadGameType": "camelot",
+        "SavedVariables": "PingfistWelcomeDB, iPeelBankDB",
+        "SavedVariablesPerCharacter": "PingfistDB",
+        "IconTexture": r"Interface\AddOns\iPeel\Media\Phone\Key.tga",
+    }.items():
+        fields = [line for line in toc if re.match(rf"##\s*{key}\s*:", line, re.I)]
+        require(fields == [f"## {key}: {value}"], key)
+    versions = [line for line in toc if re.match(r"##\s*Version\s*:", line, re.I)]
+    require(len(versions) == 1 and re.fullmatch(r"## Version: \d+\.\d+\.\d+(?:-[\w.]+)?", versions[0]), "Version")
+    return versions[0][12:]
+
+
+def validate_edition(data):
+    require(hashlib.sha256(data).hexdigest() == NEWS_DIGEST, "Review public news edition")
+
+
+def validate_art(name, data):
+    require(hashlib.sha256(data).hexdigest() == CITY_ART[name][2], f"Review public art: {name}")
+
+
 def validate(contents):
     expected = inventory() | {PUBLIC_CUE}
     require(set(contents) == expected, f"Review kit sources: {sorted(set(contents) ^ expected)}")
     require(all(contents.values()), "Empty file")
     validate_music(contents)
-    toc = contents[PREFIX + "iPeel.toc"].decode("utf-8-sig").splitlines()
-    require([line.replace("\\", "/") for line in toc if line and not line.startswith("#")] == MODULES, "Review module order")
-    for key, value in {
-        "Interface": "16001",
-        "AllowLoadGameType": "camelot",
-        "SavedVariables": "PingfistWelcomeDB",
-        "SavedVariablesPerCharacter": "PingfistDB",
-        "IconTexture": r"Interface\AddOns\iPeel\Media\Phone\Key.tga",
-    }.items():
-        require([line for line in toc if line.startswith(f"## {key}:")] == [f"## {key}: {value}"], key)
-    versions = [line[12:] for line in toc if line.startswith("## Version: ")]
-    require(len(versions) == 1 and re.fullmatch(r"\d+\.\d+\.\d+(?:-[\w.]+)?", versions[0]), "Version")
+    version = validate_manifest(contents[PREFIX + "iPeel.toc"])
+    validate_edition(contents[PREFIX + "Apps/NewsEdition.lua"])
+    for name in CITY_ART:
+        validate_art(name, contents[MEDIA + name])
     for name in MODULES:
         body = contents[PREFIX + name].decode("utf-8-sig")
         require(body.strip() and "\x00" not in body and chr(8212) not in body, name)
@@ -222,7 +288,7 @@ def validate(contents):
         cues.update(name.encode() + b"\0" + data)
     require(cues.hexdigest() == SOUNDS_DIGEST, "Unexpected public cue bytes")
     require(hashlib.sha256(contents[PUBLIC_CUE]).hexdigest() == CUE_DIGEST, "Unexpected knockout effect")
-    return versions[0]
+    return version
 
 
 def public_kit(sources):
@@ -232,7 +298,7 @@ def public_kit(sources):
     for slot, original in REPLACEMENTS.items():
         for suffix in (".ogg", "Soft.ogg"):
             contents[MEDIA + slot + suffix] = sources[MEDIA + original + suffix]
-    require(len(contents) == len({name.casefold() for name in contents}) == 751, "Review public kit")
+    require(len(contents) == len({name.casefold() for name in contents}) == 804, "Review public kit")
     require(sum(map(len,contents.values())) < 1_000_000_000, "Runtime exceeds the 1 GB budget")
     return version, contents
 
@@ -260,7 +326,8 @@ def build():
     # Keep a comparable per-build record without inspecting private installations.
     import json
     sizes = {group: sum(len(data) for name,data in contents.items() if name.startswith(MEDIA+group+"/"))
-             for group in ("Album", "Match", "WarTalk", "KekTok", "Music", "Phone", "EQuestFax", "MatchUI", "Tablet", "Atlas")}
+             for group in ("Album", "Match", "WarTalk", "KekTok", "Music", "Phone", "EQuestFax", "MatchUI",
+                           "Tablet", "Atlas", "Bank", "Craft", "News", "WorldMap")}
     report = dict(revision=sha, version=version, runtimeBytes=sum(map(len,contents.values())),
                   archiveBytes=dest.stat().st_size, limitBytes=1_000_000_000, mediaGroups=sizes)
     dest.with_suffix(".sizes.json").write_text(json.dumps(report, indent=2)+"\n", encoding="utf8")

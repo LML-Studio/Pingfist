@@ -1,12 +1,12 @@
 ## Interface: 16001
 ## AllowLoadGameType: camelot
 ## Title: |cffffda55iPeel|r  |cff82cfffTel'Abim Mobile|r
-## Notes: Your in-game phone for PvP calls, maps, messages, contacts, timers and stats. /ipeel
-## Notes-frFR: Téléphone, appels PvP, cartes, contacts, messages et statistiques. /ipeel
+## Notes: Your phone for PvP calls, maps, taxis, trades, gold, news, music and messages. /ipeel
+## Notes-frFR: Téléphone, appels PvP, cartes, taxis, métiers, or, actualités, musique et messages. /ipeel
 ## Author: LML Studio
-## Version: 1.0.0-apps.1
+## Version: 1.0.0-apps.2
 ## IconTexture: Interface\AddOns\iPeel\Media\Phone\Key.tga
-## SavedVariables: PingfistWelcomeDB
+## SavedVariables: PingfistWelcomeDB, iPeelBankDB
 ## SavedVariablesPerCharacter: PingfistDB
 
 Language.lua
@@ -30,6 +30,7 @@ Phone.lua
 Texts.lua
 Courtship.lua
 Heart.lua
+Pickups.lua
 Home.lua
 WarTalk.lua
 LocalMusic.lua
@@ -63,5 +64,17 @@ Apps\Legacy.lua
 Apps\Provider.lua
 Apps\TravelTools.lua
 Apps\Passport.lua
+Apps\WorldMapData.lua
+Apps\WorldMapLocales.lua
+Apps\WorldMap.lua
 Apps\Native.lua
+Apps\BankLedger.lua
+Apps\BankLocales.lua
+Apps\Bank.lua
+Apps\CraftLocales.lua
+Apps\CraftScan.lua
+Apps\CraftWire.lua
+Apps\Craft.lua
+Apps\NewsEdition.lua
+Apps\News.lua
 Main.lua

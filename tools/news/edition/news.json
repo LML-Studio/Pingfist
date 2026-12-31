@@ -1,0 +1,233 @@
+[
+  {
+    "id": "banked-embers",
+    "date": "2026-12-18",
+    "kind": "news",
+    "art": "forge",
+    "title": "Camp buffs get a second wind",
+    "body": [
+      "A similar buff now puts a camping bonus on hold. When the other buff ends, the camp bonus kicks back in.",
+      "Even a weaker Blessing of Wisdom pauses Mana Well. Watch for the return of your mana trickle."
+    ],
+    "source": "https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-18-2026",
+    "translations": {
+      "frFR": {
+        "title": "Second souffle au camp",
+        "body": [
+          "Un effet similaire suspend désormais le bonus de camp. Ce dernier reprend dès que l’effet cesse.",
+          "Même une Bénédiction de sagesse plus faible suspend Mana Well. Guettez le retour du gain de mana."
+        ]
+      },
+      "esES": {
+        "title": "Los beneficios del campamento vuelven",
+        "body": [
+          "Un beneficio similar pausa el del campamento. En cuanto termina, el del campamento vuelve a funcionar.",
+          "Hasta una Bendición de sabiduría más débil pausa Mana Well. Fíjate en cuándo vuelves a recuperar maná."
+        ]
+      },
+      "deDE": {
+        "title": "Lagerboni kehren zurück",
+        "body": [
+          "Ein ähnlicher Stärkungseffekt pausiert jetzt den Lagerbonus. Sobald er endet, wirkt der Bonus wieder.",
+          "Auch ein schwächerer Segen der Weisheit pausiert Mana Well. Achte darauf, wann wieder Mana fließt."
+        ]
+      },
+      "ptBR": {
+        "title": "Bônus de acampamento voltam à ativa",
+        "body": [
+          "Um efeito semelhante agora pausa o bônus de acampamento. Quando o efeito acaba, o bônus volta a valer.",
+          "Até uma Bênção de Sabedoria mais fraca pausa Mana Well. Fique de olho na volta da regeneração de mana."
+        ]
+      },
+      "itIT": {
+        "title": "I bonus del campo tornano in azione",
+        "body": [
+          "Un effetto simile ora sospende il bonus del campo. Appena termina, il bonus torna attivo.",
+          "Anche una Benedizione della Saggezza più debole sospende Mana Well. Nota quando il mana torna a salire."
+        ]
+      },
+      "ruRU": {
+        "title": "Второе дыхание лагерных бонусов",
+        "body": [
+          "Похожий эффект теперь приостанавливает бонус лагеря. Как только эффект спадает, бонус возвращается.",
+          "Даже более слабое Благословение мудрости прерывает Mana Well. Следите, когда мана вновь начнёт поступать."
+        ]
+      },
+      "zhCN": {
+        "title": "露营增益重焕生机",
+        "body": [
+          "现在，类似的增益会使露营加成暂时失效。等该增益结束，露营加成就会恢复。",
+          "即使智慧祝福的效果更弱，也会暂停 Mana Well。留意法力值何时重新开始缓慢恢复。"
+        ]
+      },
+      "zhTW": {
+        "title": "露營增益再度生效",
+        "body": [
+          "現在，類似的增益效果會暫停露營加成。等該效果結束，露營加成就會恢復。",
+          "即使智慧祝福的效果較弱，也會暫停 Mana Well。留意法力何時再次緩慢恢復。"
+        ]
+      },
+      "koKR": {
+        "title": "다시 힘을 내는 야영 효과",
+        "body": [
+          "이제 비슷한 강화 효과가 적용되면 야영 효과가 잠시 멈췄다가, 그 효과가 끝나면 되살아납니다.",
+          "더 약한 지혜의 축복도 Mana Well을 멈춥니다. 마나가 다시 조금씩 차는지 살펴보세요."
+        ]
+      }
+    }
+  },
+  {
+    "id": "ghost-pass",
+    "date": "2026-12-17",
+    "kind": "news",
+    "art": "gate",
+    "title": "A shortcut for fallen raiders",
+    "body": [
+      "Died inside Barrow Deeps? Look for the Fallen Warden by the Winterspring entrance while in ghost form.",
+      "Talk to the warden to teleport your ghost to the Mount Hyjal entrance."
+    ],
+    "source": "https://www.wowhead.com/forever/news/more-mana-potions-and-herbalism-changes-wow-forever-hotfixes-for-december-17th-384290",
+    "translations": {
+      "frFR": {
+        "title": "Un raccourci pour les raideurs défunts",
+        "body": [
+          "Mort dans Barrow Deeps ? En fantôme, cherchez le Fallen Warden à l’entrée côté Berceau-de-l’Hiver.",
+          "Parlez-lui pour téléporter votre fantôme à l’entrée du mont Hyjal."
+        ]
+      },
+      "esES": {
+        "title": "Un atajo para los caídos en banda",
+        "body": [
+          "¿Moriste en Barrow Deeps? Como fantasma, busca al Fallen Warden junto a la entrada de Cuna del Invierno.",
+          "Habla con él para teletransportar a tu fantasma a la entrada del Monte Hyjal."
+        ]
+      },
+      "deDE": {
+        "title": "Abkürzung für gefallene Schlachtzügler",
+        "body": [
+          "In Barrow Deeps gestorben? Suche als Geist den Fallen Warden beim Eingang in Winterquell.",
+          "Sprich mit ihm, um deinen Geist zum Eingang am Hyjal zu teleportieren."
+        ]
+      },
+      "ptBR": {
+        "title": "Um atalho para quem caiu na raide",
+        "body": [
+          "Morreu em Barrow Deeps? Como fantasma, procure o Fallen Warden junto à entrada em Hibérnia.",
+          "Fale com ele para teleportar seu fantasma até a entrada no Monte Hyjal."
+        ]
+      },
+      "itIT": {
+        "title": "Scorciatoia per i caduti in incursione",
+        "body": [
+          "Sei morto a Barrow Deeps? In forma di fantasma, cerca il Fallen Warden all’ingresso di Fontefredda.",
+          "Parlagli per teletrasportare il tuo fantasma all’ingresso sul Monte Hyjal."
+        ]
+      },
+      "ruRU": {
+        "title": "Короткий путь для павших в рейде",
+        "body": [
+          "Погибли в Barrow Deeps? В облике призрака найдите Fallen Warden у входа со стороны Зимних Ключей.",
+          "Поговорите с ним, чтобы перенести своего призрака ко входу на горе Хиджал."
+        ]
+      },
+      "zhCN": {
+        "title": "阵亡的团员有了近路",
+        "body": [
+          "在 Barrow Deeps 阵亡了？以灵魂形态前往冬泉谷的入口附近，寻找 Fallen Warden。",
+          "与其交谈，即可把你的灵魂传送到海加尔山的入口。"
+        ]
+      },
+      "zhTW": {
+        "title": "陣亡的團員有了捷徑",
+        "body": [
+          "在 Barrow Deeps 陣亡了嗎？以鬼魂形態前往冬泉谷入口附近，尋找 Fallen Warden。",
+          "與他交談，就能將你的鬼魂傳送到海加爾山的入口。"
+        ]
+      },
+      "koKR": {
+        "title": "쓰러진 공격대원을 위한 지름길",
+        "body": [
+          "Barrow Deeps에서 사망? 유령으로 여명의 설원 입구의 Fallen Warden을 찾으세요.",
+          "말을 걸면 유령 상태로 하이잘 산 입구까지 순간이동할 수 있습니다."
+        ]
+      }
+    }
+  },
+  {
+    "id": "winter-port",
+    "date": "2026-12-18",
+    "kind": "news",
+    "art": "harbor",
+    "title": "Winter helpers return to port",
+    "body": [
+      "The goblins at Powderfuse Port fixed their Winter Wonderform in the December 18 hotfixes.",
+      "Visitors can turn into winter helpers again. Look for the machine on your next trip to the port."
+    ],
+    "source": "https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-18-2026",
+    "translations": {
+      "frFR": {
+        "title": "Les petits assistants reviennent au port",
+        "body": [
+          "Avec les correctifs du 18 décembre, les gobelins de Powderfuse Port ont réparé leur Winter Wonderform.",
+          "On peut à nouveau se changer en petit assistant de l’hiver. Repérez la machine à votre prochaine escale."
+        ]
+      },
+      "esES": {
+        "title": "Ayudantes de invierno de nuevo en puerto",
+        "body": [
+          "Con las correcciones del 18 de diciembre, los goblins de Powderfuse Port repararon su Winter Wonderform.",
+          "Ya puedes volver a ser ayudante de invierno. Busca la máquina en tu próxima visita al puerto."
+        ]
+      },
+      "deDE": {
+        "title": "Winterhelfer wieder im Hafen",
+        "body": [
+          "Mit den Hotfixes vom 18. Dezember haben die Goblins von Powderfuse Port ihre Winter Wonderform repariert.",
+          "Du kannst dich wieder in einen Winterhelfer verwandeln. Suche beim nächsten Hafenbesuch die Maschine."
+        ]
+      },
+      "ptBR": {
+        "title": "Ajudantes de inverno de volta ao porto",
+        "body": [
+          "Com as correções de 18 de dezembro, os goblins de Powderfuse Port consertaram sua Winter Wonderform.",
+          "Já dá para virar ajudante de inverno de novo. Procure a máquina na próxima visita ao porto."
+        ]
+      },
+      "itIT": {
+        "title": "Gli aiutanti invernali tornano al porto",
+        "body": [
+          "Con le correzioni del 18 dicembre, i goblin di Powderfuse Port hanno riparato la Winter Wonderform.",
+          "Puoi tornare a trasformarti in un aiutante invernale. Cerca la macchina quando torni al porto."
+        ]
+      },
+      "ruRU": {
+        "title": "Зимние помощники вернулись в порт",
+        "body": [
+          "С выходом исправлений 18 декабря гоблины из Powderfuse Port починили свою Winter Wonderform.",
+          "Снова можно превратиться в зимнего помощника. В следующий раз в порту поищите эту машину."
+        ]
+      },
+      "zhCN": {
+        "title": "冬季小助手重返港口",
+        "body": [
+          "12月18日在线修正后，Powderfuse Port 的地精修好了 Winter Wonderform。",
+          "访客又能变身为冬季小助手了。下次到港时，记得找找这台机器。"
+        ]
+      },
+      "zhTW": {
+        "title": "冬季小幫手重返港口",
+        "body": [
+          "12月18日即時修正後，Powderfuse Port 的哥布林修好了 Winter Wonderform。",
+          "訪客又能變身為冬季小幫手了。下次到港時，別忘了找找這台機器。"
+        ]
+      },
+      "koKR": {
+        "title": "항구로 돌아온 겨울 도우미",
+        "body": [
+          "12월 18일, Powderfuse Port 고블린이 Winter Wonderform을 고쳤습니다.",
+          "긴급 수정으로 다시 겨울 도우미로 변신할 수 있습니다. 다음에 항구에 들를 때 기계를 찾아보세요."
+        ]
+      }
+    }
+  }
+]

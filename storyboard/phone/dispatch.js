@@ -1,18 +1,72 @@
-// Local samples only. Nothing here can join chat, contact a driver or read a location.
-function dispatchView(key,team,returnToCall){
+// Local samples only. Map and Taxi share destinations, integer copper fares and
+// a 15-second search window. No chat, network, geolocation or saved data.
+const taxiDemo=(()=>{
+ let retryAt=0;
+ const duration=15000;
+ function catalogue(team,empty=false){
+  const horde=team==='H';
+  return {origin:horde?'Orgrimmar':'Ironforge',stops:empty?[]:[
+   {name:horde?'Undercity':'Stormwind City',offers:[['Theron',20000],['Nessa',25000]]},
+   {name:'Booty Bay',offers:[['Fenn',15000]]},
+   {name:'Blackrock Mountain',offers:[['Vexa',30000],['Corvin',35000]]}
+  ]};
+ }
+ function coins(n){
+  return [Math.floor(n/10000),Math.floor(n/100)%100,n%100].map((v,i)=>v?v+'gsc'[i]:'').filter(Boolean).join(' ');
+ }
+ function discover(root,paint,restore){
+  let timer,disposed=false,state=restore==='done'?'done':'stopped';
+  const remaining=()=>Math.max(0,Math.ceil((retryAt-Date.now())/1000));
+  const obscured=()=>document.hidden||el('devicePreview')||document.querySelector('dialog[open]');
+  function update(){
+   clearTimeout(timer);
+   const left=remaining();
+   if(state==='active'&&(obscured()||disposed))state='stopped';
+   if(state==='active'&&!left)state='done';
+   root.dataset.scan=state;
+   if(disposed)return;
+   paint(state,left);
+   if(left&&!obscured())timer=setTimeout(update,Math.min(1000,retryAt-Date.now()));
+  }
+  function start(){
+   if(!disposed&&!remaining()&&!obscured()){
+    retryAt=Date.now()+duration;
+    state='active';
+   }
+   update();
+  }
+  function stop(){if(state==='active')state='stopped';update()}
+  const cover=new MutationObserver(update);
+  cover.observe(glass,{childList:true});
+  cover.observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
+  document.addEventListener('visibilitychange',update);
+  window.addEventListener('pagehide',stop);
+  root.dispose=()=>{
+   disposed=true;
+   cover.disconnect();
+   document.removeEventListener('visibilitychange',update);
+   window.removeEventListener('pagehide',stop);
+   stop();
+  };
+  if(restore)update();else start();
+  return {toggle:()=>state==='active'?stop():start(),stop,update};
+ }
+ return {catalogue,coins,discover};
+})();
+
+function dispatchView(key,team,returnToCall,fromMap){
  const root=document.createElement('section');
  root.className='dispatch';
  root.setAttribute('aria-label',appLabels[key]+' demo');
- const horde=team==='H';
- const origin=horde?'Orgrimmar':'Ironforge';
- const capital=horde?'Undercity':'Stormwind City';
- const backTo=returnToCall?'Call':'Apps';
+ const {origin,stops}=taxiDemo.catalogue(team,key==='taxi'&&emptyTaxi),{coins}=taxiDemo;
+ const backTo=fromMap?'Map':returnToCall?'Call':'Apps';
  const header=(icon,title,line)=>`<header>${symbol(icon,68)}<div><h2>${title}</h2><span>${line}</span></div></header>`;
  const action=(name,label,kind='')=>`<button type="button" data-dx="${name}" class="${kind}">${label}</button>`;
  const sample=text=>`<p class="dxSample">${text}</p>`;
  const get=name=>root.querySelector(`[data-dx="${name}"]`);
  const focus=name=>get(name)?.focus({preventScroll:true});
  if(key==='doughdash'){
+  const capital=stops[0].name;
   root.innerHTML=`<header style="background-image:url('${appArt.kitchen}')"><div><h2>DoughDash</h2>${origin} · Level 60</div></header>`+
    '<h3>Open kitchens</h3><div class="dxReceipt"><strong>Elowen’s kitchen</strong>'+
    `<span>${capital} · No travel fee</span><hr>`+
@@ -23,16 +77,7 @@ function dispatchView(key,team,returnToCall){
   return root;
  }
 
- // Each destination groups all matching offers. Amounts are integer copper.
- const stops=[
-  {name:capital,offers:[['Theron',20000],['Nessa',25000]]},
-  {name:'Booty Bay',offers:[['Fenn',15000]]},
-  {name:'Blackrock Mountain',offers:[['Vexa',30000],['Corvin',35000]]}
- ];
  const min=5000,max=99999999;
- function coins(n){
-  return [Math.floor(n/10000),Math.floor(n/100)%100,n%100].map((v,i)=>v?v+'gsc'[i]:'').filter(Boolean).join(' ');
- }
  function parseFare(value){
   const s=value.toLowerCase().replace(/\s/g,'').replace(',','.');
   if(/^\d+(?:\.\d{1,4})?$/.test(s))return Math.round(Number(s)*10000);
@@ -44,7 +89,10 @@ function dispatchView(key,team,returnToCall){
   }
   return (amount.g||0)*10000+(amount.s||0)*100+(amount.c||0);
  }
- let view='roles',stop,offer,price=20000,quote,booked=false,live=false,paused=false;
+ let view='roles',stop,offer,price=20000,quote,booked=false,live=false,paused=false,discovery;
+ const start=!fromMap||fromMap.destination==='roles'?'roles':stops[fromMap.destination]?'offers':'rides';
+ const mapExit=()=>fromMap&&(view==='roles'||start!=='roles'&&view==='rides'||view==='offers'&&start==='offers'&&stop===stops[fromMap.destination]);
+ const scanLabel=()=>town?'<span class="dxSearch"></span>':'';
  const listing=()=>live?(paused?'Paused':'Live in demo')+' · '+coins(price):'Detected location · Off duty';
  const ticket=()=>`<div class="dxTicket"><div><span>From ${origin}</span><strong>${stop.name}</strong>Summon with ${offer[0]}</div><b>${coins(offer[1])}</b></div>`;
  const station=()=>header('taxi',origin,listing());
@@ -58,14 +106,14 @@ function dispatchView(key,team,returnToCall){
   return '<nav aria-label="Taxi">'+tab('rides',symbol('map',26),'Rides')+tab('drive',symbol('taxi',26),'Drive')+tab('info',more,'More')+'</nav>';
  }
  const pages={
-  roles:()=>role('rides','map','Need a ride?',booked?'Track · '+stop.name:'Browse destinations and fares')+
+  roles:()=>role('rides','map','Need a ride?',booked?'Track · '+stop.name:scanLabel()||'Browse destinations and fares')+
    role('drive','taxi','Offer a ride',live?listing():'Set a fare for your location'),
-  rides:()=>header('map','Where to?','From '+origin)+'<h3>Available destinations</h3>'+
+  rides:()=>header('map','Where to?',scanLabel()||'From '+origin)+'<h3>Available destinations</h3>'+
    stops.map(({name,offers},i)=>{
     const many=offers.length>1;
     return row('stop'+i,name,many?offers.length+' drivers · All open':'Open · '+offers[0][0],
      (many?'From ':'')+coins(Math.min(...offers.map(([,fare])=>fare))));
-   }).join('')+sample('Sample offers. Choose a destination to compare fares.'),
+   }).join('')+sample(stops.length?'Sample offers. Choose a destination to compare fares.':'No drivers in this sample. Return Home to change the scenario.'),
   offers:()=>header('map',stop.name,'From '+origin)+'<h3>Choose a driver</h3>'+
    stop.offers.map(([driver,fare],i)=>row('offer'+i,driver,'Open · No queue',coins(fare))).join('')+
    sample('Select a sample driver to review the fare.'),
@@ -94,11 +142,19 @@ function dispatchView(key,team,returnToCall){
  function draw(next,selected){
   view=next;
   root.dataset.view=view;
-  appBack(view==='roles'?backTo:'');
+  appBack(view==='roles'||mapExit()?backTo:'');
   root.innerHTML=pages[view]()+tabs();
+  if(discovery){
+   if(booked||live)discovery.stop();
+   else discovery.update();
+  }
   if(root.isConnected)(get(selected)||root.querySelector('button'))?.focus({preventScroll:true});
  }
  root.goBack=()=>{
+  if(mapExit()){
+   openApp('map',fromMap);
+   return true;
+  }
   if(view==='roles'){
    returnToCall?.();
    return !!returnToCall;
@@ -157,6 +213,14 @@ function dispatchView(key,team,returnToCall){
   else if(id==='pause'){paused=!paused;draw('live','pause')}
   else if(id==='endShift'){live=false;draw('drive','publish')}
  };
- draw('roles');
+ if(start==='offers')stop=stops[fromMap.destination];
+ draw(start);
+ if(town){
+  const count=stops.reduce((n,s)=>n+s.offers.length,0);
+  discovery=taxiDemo.discover(root,(state,left)=>{
+   const label=root.querySelector('.dxSearch');
+   if(label)label.textContent=(state==='active'?'Searching · '+left+'s':state==='done'?'Complete':origin)+' · '+count+' drivers';
+  },fromMap?.scan);
+ }
  return root;
 }

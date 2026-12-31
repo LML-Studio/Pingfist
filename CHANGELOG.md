@@ -1,6 +1,23 @@
 # iPeel changelog
 
+## 1.0.0-apps.2 · Between queues
+
+**Forever test build in review.** [See the phone](docs/CITY.md) · [Install or upgrade](docs/INSTALL.md) · [Check it in Forever](docs/PLAYTEST.md#city-checks)
+
+- Open [Map](docs/wiki/Street-Map.md) in town for a street atlas of Kalimdor, Teldrassil and the Eastern Kingdoms. Outdoor Map and Taxi can start a real 15-second driver search. Check the offer count, compare clustered fares and review a quote before requesting a ride. The four battleground maps keep their own controls. Full bars in town do not enable a battlefield call.
+- Find three new neighbors in **Apps**. [BonkBay](docs/wiki/BonkBay.md) pairs enchanters and blacksmiths with willing party or raid members. You can also opt into a temporary market. Other channel members can see your character name and discovery requests. Set individual prices or tips and agree on materials. Do the work and any trade yourself in WoW.
+- Check **Wallet**, **Activity** and **Crew** in [ClamCents](docs/wiki/ClamCents.md). Compare observed changes and last-seen balances. The account save now includes `iPeelBankDB`. Back up both levels of saves and your private libraries before upgrading.
+- Read a dated, bundled edition of [The Daily Crit](docs/wiki/Daily-Crit.md). Pick larger type, switch to Satire or prepare a separate local edition.
+- [SpotiFight](docs/wiki/SpotiFight.md#on-home) checks the saved Automatic music choice at world entry. Home has Previous, Play, Pause and Next. A new character still starts with Automatic music off.
+- Swipe right between [stacked message previews](docs/wiki/Messages.md#one-card-many-texts). The unread badge sits above Messages. Hover over **Restoration** and **Berserking** for pickup details. Partner texts can remind you near ten seconds and at estimated return, with one buzz at zero. A clock cannot guarantee a spawn.
+- Look for crossed blades on PvP Stats. [KekTok](docs/wiki/Media.md#kektok) keeps the last picture while the next sheet loads. Check actual transitions and sound on your client.
+- Try the [matching storyboard](docs/wiki/Storyboard.md#between-queues) with sample players and events. A deployed demo can lag behind the source.
+
+[Targeted retests](docs/PLAYTEST.md#targeted-retests) · [Login music #89](https://github.com/LML-Studio/iPeel/issues/89) · [KekTok #90](https://github.com/LML-Studio/iPeel/issues/90) · [Unread badge #91](https://github.com/LML-Studio/iPeel/issues/91) · [Full visit #53](https://github.com/LML-Studio/iPeel/issues/53)
+
 ## Apps update · Taxi, EQuestFax and a quieter ride
+
+**31 December 2026 · 1.0.0-apps.1 follow-up** · [`c62912c`](https://github.com/LML-Studio/iPeel/commit/c62912cd163b437e5dd4f7cf214571836bd6561e). The same version label covers several builds. [Trace the changes by date, pull request and commit](docs/HISTORY.md). Dates below use UTC and describe source history. For current controls, use the [field guide](docs/wiki/Home.md).
 
 **Forever test build.** Check the [manifest](iPeel/iPeel.toc) and commit before updating. [Installation and backup](docs/INSTALL.md) · [Field checks](docs/PLAYTEST.md) · [Release criteria](docs/wiki/Release-and-Credits.md)
 
@@ -10,8 +27,11 @@
 - Open **[EQuestFax](docs/wiki/EQuestFax.md)** for your Faction Credit Report. Review detected standings, distinctions, collections and PvP forecasts. Try `/ipeel equestfax` or the existing `/ipeel factions`.
 - [SpotiFight](docs/wiki/SpotiFight.md) fills the phone. **Stop** silences the player and zone music while **Automatic music** stays on. **Play** resumes the current mix. The power icon on the right can also turn the player on. A warning tells you when WoW music may still play. Hover to identify **Retry** after a failed shutdown. **Off** gives the soundtrack back to WoW and restores temporary settings that SpotiFight still controls.
 - Try the [browser demos](docs/wiki/Storyboard.md) with fictional data. Check live calls, prices, trades, reputation readings and actual sound in Forever separately.
+- Later that day the browser kept Back in reach on long DoughDash receipts ([`0ac2fcb`](https://github.com/LML-Studio/iPeel/commit/0ac2fcb3c39fe065a261da23d22913827b12f379)) and made room for wide text in EQuestFax and stopped SpotiFight controls ([`0dc4cf1`](https://github.com/LML-Studio/iPeel/commit/0dc4cf164c8e6d8ff4307deb22928ca4ab67d346)).
 
 ## 1.0.0-apps.1 · First native Apps preview
+
+**31 December 2026** · [#88](https://github.com/LML-Studio/iPeel/pull/88) brought the macros and two services into the phone. Both browser builds began using the manifest version at [`d58ac97`](https://github.com/LML-Studio/iPeel/commit/d58ac97e6836f6a4ad8ec11ae0b98f829363dfed). The fourth mix and grouped counts followed at [`a718983`](https://github.com/LML-Studio/iPeel/commit/a718983c97aa6af182b3bd1929388a352246769c).
 
 - Gave [SpotiFight](docs/wiki/SpotiFight.md) four automatic mixes, a green wave icon and a new library. Boss takes over in combat. One fanfare leads into Dungeon or Open World. Zone music gives way during playback unless you choose Mix with WoW.
 - Added a fourth folder to [Studio](tools/SpotiFight/README.md). A private Dungeon playlist can replace the Open World fallback in instances.
@@ -23,6 +43,10 @@
 - [Earlier offline travel views](design/apps/journey.png) · [Earlier offline delivery views](design/apps/delivery.png) · [Field checklist](docs/PLAYTEST.md#native-apps-preview).
 
 ## 1.0.0-rc.1 · Love in a low-signal area
+
+**31 December 2026** · [#85](https://github.com/LML-Studio/iPeel/pull/85) reached main through [`aff3381`](https://github.com/LML-Studio/iPeel/commit/aff33818658ef5d3c1d5e17fc8f7ca238f22fcd4). The [illustrated tour](docs/RC1.md) compares the different kits under the same RC1 label. The front page gained a looping preview at [`6cabd5d`](https://github.com/LML-Studio/iPeel/commit/6cabd5d995d2928458152c4751a4a0152006129c).
+
+**Why did the buttons move?** [#86](https://github.com/LML-Studio/iPeel/pull/86) changed Incoming routing, but a Darkspear test still failed. [#87](https://github.com/LML-Studio/iPeel/pull/87) put separate macro keys above the phone. The player confirmed that those buttons sent messages. The next Apps build moved them into Call. Delivery from the integrated controls requires a separate test.
 
 **Forever test candidate.** [Tour and kit changes](docs/RC1.md) · [Keep your music, photos and settings](docs/INSTALL.md) · [In-game checks still needed](docs/PLAYTEST.md)
 
@@ -41,6 +65,8 @@
 
 ## 0.9.0-beta.4 · First impressions
 
+**29 December 2026** · [#82](https://github.com/LML-Studio/iPeel/pull/82) made the welcome easier to spot. On **31 December**, [#83](https://github.com/LML-Studio/iPeel/pull/83) put the chosen crescent on the phone without changing the version number.
+
 - Find iPeel by its new [banana crescent](design/ipeel/README.md) on the launcher, in the AddOns list, at startup and on the back of the phone.
 - See the first fictional text, read it and find it again on Home. Track incoming texts on Messages and beside the clock while docked. [Welcome defect](https://github.com/LML-Studio/iPeel/issues/81).
 - Follow a new five-segment heat display, with the full match score separate from this life.
@@ -48,12 +74,16 @@
 
 ## 0.9.0-beta.3 · Pocket studio
 
+**29 December 2026** · [#80](https://github.com/LML-Studio/iPeel/pull/80). In the preceding town check, Contacts filled in and Selfie appeared to work. Bringing a new picture into Photos still required an offline import.
+
 - Choose a fictional guide, edit their personality and read separate messages and photos. Get a stats suggestion while queuing. Open the tablet on demand.
 - Compare field reputation with measured gains and estimates. Inspect five detailed tablet views, sortable history and individual records.
 - Browse three local illustrations per Match profile. An offer no longer automatically shares a profile in return. Skip disconnected peers. Hear a stronger phone tap.
 - Find import help in Photos. Use the optional Windows picker between sessions. [Tour and upgrade details](docs/BETA3.md).
 
 ## 0.9.0-beta.2
+
+**28 December 2026** · [#73](https://github.com/LML-Studio/iPeel/pull/73). The first walk around town turned up missing contacts and an abrupt camera turn. Alarms and stopwatch laps worked in that earlier test.
 
 - Resize the phone and its dock separately. Browse twelve add-on shortcuts at a time. Use one back arrow inside apps.
 - Follow individual conversations, past battleground calls and named fictional senders. Use available rosters even if Match is still checking your identity.
@@ -63,13 +93,19 @@
 
 ## 0.9.0-beta.1
 
+**28 December 2026** · [#66](https://github.com/LML-Studio/iPeel/pull/66). The browser phone became a working Forever add-on. The final tap on a live call could reach other players.
+
 The phone is the default interface. The new folder uses the existing save keys and optional compact controls. See the [native guide](docs/HANDOFF.md), [installation](docs/INSTALL.md) and [qualification checklist](docs/PLAYTEST.md).
 
 ## Development history
 
+The original entries below keep the names and instructions of each experiment. For current installation and recovery, follow [the upgrade guide](docs/INSTALL.md). [Full pull request archive](docs/HISTORY.md)
+
 # Pingfist history
 
 ## iPeel by Tel'Abim Mobile · Browser and migration planning
+
+**28 December 2026** · [#60](https://github.com/LML-Studio/iPeel/pull/60)
 
 - Start the device, flip the gold case and peel the lock screen up to reveal Home. Short gestures cancel. Tap, keyboard and reduced motion are supported.
 - Review 11 features, 22 previews and 33 Forever checks in [Build plan](https://lml-studio.github.io/iPeel/phone/#build). Compare all 48 sites and 12 call template formats to the alpha before porting the UI.
@@ -77,11 +113,15 @@ The phone is the default interface. The new folder uses the existing save keys a
 
 ## Partner albums · Browser only
 
+**28 December 2026** · [#59](https://github.com/LML-Studio/iPeel/pull/59)
+
 - Each of 16 fictional partners has 12 illustrated photos. End a match for one photo from a shuffled set of three. The final set unlocks at ten K.O.s.
 - Browse the [album preview](docs/PHONE.md#preview-the-photos) in Settings. Tap an attachment to open the full phone viewer and swipe between saved photos. Earlier messages keep their original portraits.
 - Web photos load on demand. The offline phone includes all 192 photos.
 
 ## End-of-match texts and 50 new names · Browser only
+
+**28 December 2026** · [#57](https://github.com/LML-Studio/iPeel/pull/57) introduced the reactions and naming round. [#58](https://github.com/LML-Studio/iPeel/pull/58) kept the thread and its selfies between matches.
 
 - Scroll back through the last 20 partner texts in the same browser, enlarge a selfie or confirm clearing the history. Each score range now has 20 reactions.
 - Choose a fictional partner in Settings. End a match for one private reaction based on your match total, even after a death. Compare 16 illustrated selfies, automatic choices and independent overrides.
@@ -90,12 +130,16 @@ The phone is the default interface. The new folder uses the existing save keys a
 
 ## Clock, K.O. texts and names · Browser only
 
+**28 December 2026** · [#56](https://github.com/LML-Studio/iPeel/pull/56)
+
 - Open Clock on page one for presets, custom countdowns, laps and daily alarms. Adjust interaction sounds in Settings.
 - Swipe to page two for the Wuber practice handoff. Explore the embedded add-on samples without touching a real installation.
 - Read private simulated cheers after each new K.O. The phone draws from 60 different lines and excludes the player.
 - Compare twenty new names, two starting ideas and six earlier options. The [handoff](docs/HANDOFF.md) keeps the review separate from the installed alpha.
 
 ## Phone maps and minimap shortcuts · Browser only
+
+**28 December 2026** · [#55](https://github.com/LML-Studio/iPeel/pull/55)
 
 - Redraw the four battlegrounds with roads, terrain, building outlines and a simpler layer. Explore original eye-level scenes at all 48 stops.
 - Fill the heat bar at five K.O.s this life. Grow the flames up to ten. Keep the total after death.
@@ -104,13 +148,25 @@ The phone is the default interface. The new folder uses the existing save keys a
 
 ## Phone studio · Browser only
 
+**28 December 2026** · [#54](https://github.com/LML-Studio/iPeel/pull/54)
+
 - Open [the new phone](docs/PHONE.md) by default. Preserve the original map links and all 140 studies under Archive.
 - Start with an action in Call or a place in Map. Search, zoom or visit an illustrated scene. The last choice posts to the practice thread.
 - Dismiss notifications with a swipe. Track K.O.s across lives and personal pickup estimates separately.
 - Explore Match and Contacts with fictional players, four short replies and a separate invitation. Try themes, camera practice and six possible names.
 - Keep Forever alpha.12, its settings, distribution and repository name intact.
 
+## Playbook Volumes III to V · Browser only
+
+**28 December 2026** · Three rounds of twenty designs brought the [Playbook](docs/PLAYBOOK.md) to 140. These practice phones never sent a real invitation or a battleground call.
+
+- **Volume V** · [#52](https://github.com/LML-Studio/iPeel/pull/52) tried a per-life streak, Duo matches and a camera. Green Valley put a timer on each personal pickup.
+- **Volume IV** · [#51](https://github.com/LML-Studio/iPeel/pull/51) moved Heal and Dispel to the left edge so they stayed in reach when docked.
+- **Volume III** · [#50](https://github.com/LML-Studio/iPeel/pull/50) let players protect a friendly carrier in one tap or choose a landmark for the enemy.
+
 ## Playbook Volume II · Browser only
+
+**27 December 2026** · [#49](https://github.com/LML-Studio/iPeel/pull/49)
 
 - Add fifty complete heads-up displays. Compare all eighty studies on four simulated battlegrounds and cycle saved choices at game size.
 - Test nearby pressure and visibility. Rework the portrait, support targets, K.O. count and objectives together in each new study.
@@ -120,12 +176,16 @@ The phone is the default interface. The new folder uses the existing save keys a
 
 ### 0.1.0-alpha.12 · Darkspear field feedback
 
+**27 December 2026** · [#48](https://github.com/LML-Studio/iPeel/pull/48) also introduced Playbook Volume I in the browser.
+
 - Keep the index closed at the gate. Left-click the opening to request it and right-click to edit it. Allow nearby readings in preparation when the client exposes them.
 - Follow an unambiguous Darkspear objective, keep deliberate pins, cancel stale gestures and reset between matches. Color owned sites by faction. The center can call Take Mid. Reserve Hold and Cap Now for confirmed friendly possession.
 - Estimate personal Berserking and Regen spawns from recognized gains. Retain manual notes behind the index. Reconcile live K.O. observations with personal scores and expose aggregate coverage locally.
 - Overlap the win-rate ring sectors and inset the texture coordinates. Compare [30 interactive alternatives](docs/PLAYBOOK.md) without changing your installed layout.
 
 ### 0.1.0-alpha.11 · Character stats and PvP rank
+
+**27 December 2026** · [#47](https://github.com/LML-Studio/iPeel/pull/47)
 
 - Compare **Forever** wins, losses and objectives across four battlegrounds with the local log. Draws count as losses. Missing data stays unknown. The two sources never count the same battle twice.
 - Open [PvP Rank](docs/wiki/Queue.md) to check progress, the weekly cap when available and matches to the next rank. Estimates identify measured and provisional gains. Alterac Valley requires observed gains.
@@ -134,6 +194,18 @@ The phone is the default interface. The new folder uses the existing save keys a
 - Upgrade from alpha.10 with `/reload` outside combat. Verify native readings against your character with the [field checklist](docs/PLAYTEST.md).
 
 ### Previous builds
+
+**26 December 2026** · All ten early alphas reached the repository on the same day. The [source history](docs/HISTORY.md#the-original-pvp-board) separates each change.
+
+| Build | Source |
+| --- | --- |
+| Alpha.10 | [#45](https://github.com/LML-Studio/iPeel/pull/45) for the field controls, [#46](https://github.com/LML-Studio/iPeel/pull/46) for the handle |
+| Alpha.9 and alpha.8 | [`3f08357`](https://github.com/LML-Studio/iPeel/commit/3f08357bcfde236b158168c7fca789e73990d68f) for the two cues, [`178fa22`](https://github.com/LML-Studio/iPeel/commit/178fa2268d44c0c4f0f71ab132657aabd98eb0e7) for speech and match totals |
+| Alpha.7 | [`caede0f`](https://github.com/LML-Studio/iPeel/commit/caede0f0422c56f197250787c9ab4fc04e748a65) plus a softer public K.O. peak ([`62468bc`](https://github.com/LML-Studio/iPeel/commit/62468bcd3280096e7f7826c8d02ad4fd8f689aaf)) and more precise audio duration checks ([`499f2af`](https://github.com/LML-Studio/iPeel/commit/499f2af9171585926e5a36070eb32307f6bd1b5b)) |
+| Alpha.6 | [#44](https://github.com/LML-Studio/iPeel/pull/44) |
+| Alpha.5 and alpha.4 | [`a181c40`](https://github.com/LML-Studio/iPeel/commit/a181c403ef83e97072dcfc0b41dac046922b8140) for reports, [`0a1b0a8`](https://github.com/LML-Studio/iPeel/commit/0a1b0a854d3ea2a94e8c203c086d38deaaa228c8) for match regressions |
+| Alpha.3 follow-up | [#22](https://github.com/LML-Studio/iPeel/pull/22) shortened callouts while keeping enemy counts separate from requests for help. It also integrated five publishing and test updates ([#7](https://github.com/LML-Studio/iPeel/pull/7), [#8](https://github.com/LML-Studio/iPeel/pull/8), [#9](https://github.com/LML-Studio/iPeel/pull/9), [#10](https://github.com/LML-Studio/iPeel/pull/10), [#11](https://github.com/LML-Studio/iPeel/pull/11)). |
+| Alphas 1 to 3 | [#20](https://github.com/LML-Studio/iPeel/pull/20) included the three iterations and the first native test kit. |
 
 - **0.1.0-alpha.10 · Handle revision** · The open map now matches the [folded tab](docs/media/alpha/Rails.png). Both point left on the right side of the screen and right on the left. The fold destination, click area and saved positions stay the same.
 
@@ -168,6 +240,8 @@ The phone is the default interface. The new folder uses the existing save keys a
 These milestones describe development builds. The first client release awaits [field validation](docs/validation.md).
 
 ## Browser storyboard
+
+**26 December 2026** · The [first repository snapshot](https://github.com/LML-Studio/iPeel/commit/78b76ca8a61a5c1366972ac48524bff9ff2dc075) recorded iterations 1 to 13 together. Iteration 14 joined the first native pull request.
 
 | Iteration | What changed |
 | --- | --- |

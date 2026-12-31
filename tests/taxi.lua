@@ -91,6 +91,13 @@ local function listings(messages)
     for _,m in ipairs(messages) do if m[2]:sub(1,4)=="D~1~" then n=n+1 end end
     return n
 end
+local function onlyDiscovery()
+    for _,m in ipairs(sent) do
+        assert((m[1]=="SOULBER" or m[1]=="WUBER") and m[2]:sub(1,4)=="Q~1~" and m[3]=="CHANNEL",
+            "opening Taxi must not book, advertise, whisper or post to chat")
+    end
+    return true
+end
 local function back() F:Back() wait() end
 local function open(id) S.Open(id) wait() assert(S.Current()==id) end
 fire("PLAYER_LOGIN")
@@ -115,7 +122,7 @@ P:InitLanguage()
 for _,theme in ipairs({"Lake","Light"}) do
     F.db.theme=theme
     open("ride")
-    assert(F.bar.title.text=="Taxi" and F.pool.Button.used==2 and #sent==0)
+    assert(F.bar.title.text=="Taxi" and F.pool.Button.used==2 and onlyDiscovery())
     assert(find("Need a ride?").height>=280 and find("Offer a ride").height>=280)
     tap("Need a ride?")
     assert(S.Current()=="stops" and text("No rides listed yet"))
@@ -142,13 +149,13 @@ choice:run("OnMouseDown","LeftButton")
 ui.cursor(245,300)
 choice:run("OnMouseUp","LeftButton")
 choice:run("OnClick","LeftButton")
-assert(S.Current()=="ride" and #sent==0)
+assert(S.Current()=="ride" and onlyDiscovery())
 F:Key("NEXT")
 F:Key("USE")
 wait()
 assert(S.Current()=="stops")
 back()
-assert(#sent==0 and #ui.sends==0)
+assert(onlyDiscovery() and #ui.sends==0)
 tap("Offer a ride")
 tap("Require two nearby crew members")
 assert(find("Go live"))
@@ -172,7 +179,7 @@ S.ProviderActive=provider
 shards=nil
 F:Refresh()
 assert(not find("Go live") and text("Soul Shard count unavailable. Check your bags."))
-assert(#sent==0)
+assert(onlyDiscovery())
 shards=0
 fire("BAG_UPDATE_DELAYED")
 wait()

@@ -6,13 +6,31 @@ local food={eats=true,pantry=true,menu=true,cart=true,delivery=true,feedback=tru
 local roots={soulber="ride",doughdash="eats"}
 local names={soulber="Taxi",doughdash="DoughDash"}
 local page,part,stack,dialog,wanted,editing=nil,1,{}
+local pendingSearch,openingQuote,returnToMap,resumeMap
 local drafts={}
 local function owner(id) return food[id] and "doughdash" or "soulber" end
 function S.Visible()
     return S.ready and F.active and F.entered~=false and F.mode=="awake" and roots[F.app] and F.root:IsVisible() and not F.cover:IsShown()
 end
 function S.Current() if S.Visible() then return page end end
+-- Consume one explicit open only after the phone accepted the navigation.
+-- Layout, redraw, wake and loading-screen callbacks have no search intent.
+function F:StopTaxiDiscovery()
+    pendingSearch=nil
+    if S.DiscoveryClose and S.ready then S.DiscoveryClose() end
+end
+function F:StartTaxiDiscovery()
+    local requested=pendingSearch
+    pendingSearch=nil
+    if requested and requested==self.app and S.ready and S.DiscoveryOpen then
+        S.Guard(S.DiscoveryOpen,requested)
+    end
+end
 function F:RouteApps(name)
+    self:StopTaxiDiscovery()
+    if name=="map" and not resumeMap and self.ResetWorldMap then self:ResetWorldMap() end
+    if (name=="soulber" or name=="map") and not openingQuote and not resumeMap then pendingSearch=name end
+    returnToMap=openingQuote and name=="soulber"
     if not roots[name] and not roots[self.app] then return end
     if roots[name] and S.ready then
         if name=="soulber" then S.travelOpened=true end
@@ -21,10 +39,11 @@ function F:RouteApps(name)
     drafts={}
     self.resumeCast=nil
     page,part,stack,dialog,editing=wanted or roots[name],1,{},nil,nil
-    if name=="soulber" and page~="ride" then stack[1]={key="ride",part=1} end
+    if name=="soulber" and page~="ride" and not returnToMap then stack[1]={key="ride",part=1} end
     wanted=nil
 end
 function F:SuspendApps()
+    self:StopTaxiDiscovery()
     if not roots[self.app] then return end
     drafts={}
     dialog,editing=nil,nil
@@ -32,19 +51,21 @@ function F:SuspendApps()
     local fields=self.pool.EditBox
     for i=1,fields and fields.used or 0 do fields[i]:ClearFocus() end
 end
-function S.Open(id)
+function S.Open(id,fromMap)
     id=id or "ride"
     if not F.active then P:Print("Choose phone mode with /ipeel phone.") return end
     if not S.Renderer(id) then return end
     wanted=id
+    openingQuote=fromMap and F.app=="map" and id=="details"
     F:Open(owner(id))
-    wanted=nil
+    wanted,openingQuote=nil,nil
 end
 function S.Close() if S.Visible() then F:Open("media") end end
 local function visit(id,reset)
     if not S.Renderer(id) then S.Note("This screen is unavailable.") return end
     if not S.Visible() or owner(id)~=F.app then S.Open(id) return end
     if F.app=="soulber" and (reset or id=="ride") then
+        returnToMap=nil
         stack=id=="ride" and {} or {{key="ride",part=1}}
     elseif reset then stack={}
     elseif id~=page then
@@ -70,6 +91,12 @@ function S.Go(id) visit(id,false) end
 function S.Back()
     if dialog then dialog=nil F:Refresh() return end
     local previous=table.remove(stack)
+    if not previous and returnToMap then
+        resumeMap=true
+        F:Open("map")
+        resumeMap=nil
+        return
+    end
     if not previous then F:Open(F.taxiFromCall and "call" or "media") return end
     drafts={}
     page,part,editing=previous.key,previous.part,nil
@@ -405,14 +432,14 @@ local function checks(x,y,c,n)
 end
 local function taxiChoice(y,driver,title,detail,fn)
     local bg,fg=driver and asphalt or yellow,driver and yellow or asphalt
-    F:Box(12,y,352,302,bg)
+    F:Box(12,y,352,282,bg)
     checks(46,y+46,fg,6)
     checks(276,y+46,fg,6)
     local path=driver and S.Icon("soulber") or F.path.."map.tga"
-    F:Image(117,y+40,142,142,path)
-    text(38,y+193,300,42,title,32,fg,"CENTER")
-    text(38,y+236,300,38,detail,17,driver and "ffefcd" or "483500","CENTER")
-    local b=button(12,y,352,302,"",fn,false)
+    F:Image(117,y+28,142,142,path)
+    text(38,y+177,300,42,title,32,fg,"CENTER")
+    text(38,y+220,300,38,detail,17,driver and "ffefcd" or "483500","CENTER")
+    local b=button(12,y,352,282,"",fn,false)
     b.shine:SetTexture(F.path.."App.tga")
 end
 local function meter(r,y)
@@ -471,8 +498,8 @@ end
 local function showRow(r,y)
     local k,h=r.kind,r.h-6
     if k=="choices" then
-        taxiChoice(10,false,P.L("Need a ride?"),r.t,r.fn)
-        taxiChoice(326,true,P.L("Offer a ride"),r.s,r.drive)
+        taxiChoice(52,false,P.L("Need a ride?"),r.t,r.fn)
+        taxiChoice(346,true,P.L("Offer a ride"),r.s,r.drive)
     elseif k=="meter" then
         meter(r,y)
     elseif k=="station" then
@@ -631,6 +658,7 @@ local function render()
         return
     end
     colours()
+    if F.app=="soulber" then F:StartTaxiDiscovery() end
     if dialog then
         local current=dialog
         F:Box(12,90,352,392,card)
@@ -646,6 +674,12 @@ local function render()
         return
     end
     if not page or owner(page)~=F.app then page,part,stack=roots[F.app],1,{} end
+    local offset=0
+    if F.app=="soulber" and F.TaxiProgress and (page=="ride" or page=="stops" or page=="network"
+        or page=="relays" or page=="riderTools" or page=="place" or page=="saved") then
+        F:TaxiProgress(12,3,352,page=="ride" and 41 or 29,ink)
+        if page~="ride" then offset=32 end
+    end
     rows={}
     S.Guard(S.Renderer(page),ui)
     if #rows==0 then ui:Text("No entries yet.") end
@@ -653,12 +687,12 @@ local function render()
     for i,r in ipairs(rows) do
         local need=r.h
         if r.kind=="title" and rows[i+1] then need=need+rows[i+1].h end
-        if used+need>520 then starts[#starts+1]=i used=0 end
+        if used+need>520-offset then starts[#starts+1]=i used=0 end
         used=used+r.h
     end
     total=#starts
     part=math.min(part,total)
-    local y=6
+    local y=6+offset
     for i=starts[part],(starts[part+1] or (#rows+1))-1 do
         showRow(rows[i],y)
         y=y+rows[i].h

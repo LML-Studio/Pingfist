@@ -1,18 +1,88 @@
-[![iPeel from Tel'Abim Mobile. Call for backup. Stay for dinner. The map, Home and a dinner invitation on three gold phones.](docs/media/dispatch/hero.png)](https://lml-studio.github.io/iPeel/phone/#home)
+[![iPeel by Tel'Abim Mobile. Wrong continent? We know a guy. Three gold handsets under the harbor lights.](docs/media/city/hero.png)](docs/CITY.md)
 
 # iPeel for WoW Forever
 
 Somewhere on Tel'Abim, a gnome taught a banana to ring. We gave it to the only person defending Blacksmith. **He's been on KekTok for six minutes.**
 
-iPeel puts a phone in your WoW interface. Warn your team with one click, book a warlock summon, order fresh water or check who wants you dead. The last one is a reputation report.
+Open **Call** in a battleground to warn your team in one click. Open it back in town to hail a warlock. While you wait, find an enchanter, check your gold or read how a sheep passed the raid's ready check.
 
-**[Pick up the browser phone](https://lml-studio.github.io/iPeel/phone/#home)** · **[Install or upgrade](docs/INSTALL.md)** · [Player guide](docs/wiki/Home.md) · [GitHub wiki](https://github.com/LML-Studio/iPeel/wiki)
+**[Take the illustrated tour](docs/CITY.md)** · **[Install or upgrade](docs/INSTALL.md)** · [Try the browser phone](https://lml-studio.github.io/iPeel/phone/#home) · [Player guide](docs/wiki/Home.md) · [GitHub wiki](https://github.com/LML-Studio/iPeel/wiki)
 
-**WoW Forever · Apps test build.** The gallery uses the add-on's Lua screens with fictional data. The [browser demo](docs/wiki/Storyboard.md) is a simulation and may lag behind this revision. In Forever, team calls can send immediately and service requests reach real players. [What still needs a field test](docs/PLAYTEST.md)
+**1.0.0-apps.2 · Forever test build.** In game, field calls can send immediately. Opening **Map** outdoors or **Taxi** can start a real driver search. Check [what leaves your phone](docs/wiki/Controls.md#who-hears-a-call) before trying a service. [Native verification is still open](docs/PLAYTEST.md#city-checks).
 
-**First minute in town.** Type `/ipeel phone` and open **Call**. For a private check, stop here. Tapping **Call a taxi** can join add-on channels. It shows two big choices before you book or offer anything.
+*The phone pictures show Lua layouts rendered offline with fictional examples. Tap a gallery screen to enlarge it. Earlier tours and clips can show older controls. The [browser demo](docs/wiki/Storyboard.md) simulates play and may show an earlier build.*
 
-[Taxi and DoughDash](#taxi-and-doughdash) · [SpotiFight](#spotifight) · [KekTok](#kektok) · [Call and Map](#call-and-map) · [EQuestFax](#equestfax) · [Setup](#get-connected)
+[Street map](#street-map) · [BonkBay](#bonkbay) · [ClamCents](#clamcents) · [Daily Crit](#the-daily-crit) · [Taxi and food](#taxi-and-doughdash) · [SpotiFight](#spotifight) · [KekTok](#kektok) · [Call and Map](#call-and-map) · [Messages](#messages) · [EQuestFax](#equestfax) · [Setup](#get-connected)
+
+**Five seconds to spare?** Type `/ipeel phone`. If **Clock → Timer** is idle, enter `00:05` and tap **Start**. Leave any running or paused timer alone and try this later. Dock with the right button and look for [one alert you can dismiss](docs/media/city/alert.png). No driver, guildmate or sheep will hear it. [See the steps](docs/CITY.md#five-seconds)
+
+## Street map
+
+**“I'm outside.”** Until now, nobody had thought to ask which continent.
+
+Open **Map** outdoors. Drag across Kalimdor and the Eastern Kingdoms, zoom in on Teldrassil or look for a yellow cab. A search runs for up to 15 seconds. The count tells you how many current offers your phone knows about. You can have a fare without a pin.
+
+<p align="center">
+  <a href="docs/media/city/world.png"><img src="docs/media/city/world.png" width="252" alt="Street atlas with cab markers for located offers."></a>
+  <a href="docs/media/city/world-light.png"><img src="docs/media/city/world-light.png" width="252" alt="The outdoor map in the light theme."></a>
+  <a href="docs/media/city/fares.png"><img src="docs/media/city/fares.png" width="252" alt="Compare destinations and prices in the Taxi rider list."></a>
+</p>
+
+Pick a cab and check the quote. Look in **All offers** for drivers you can't place on the map. If nobody replies, the gryphon is still accepting walk-ins.
+
+That same **Map** button takes you back to [the battlefield](docs/media/city/battleground.png) in a supported match. Full signal bars in town are a little bit of Tel'Abim optimism. Check the search status for a cab and the field controls for a call.
+
+[Read a pin](docs/wiki/Street-Map.md) · [Follow a booking](docs/wiki/Taxi-and-DoughDash.md#need-a-ride) · [See the seven apps](docs/media/city/apps.png)
+
+## BonkBay
+
+**The hammer has a name. It's Clink.** Clink is deeply offended by the phrase “just a little enchant.”
+
+Choose **Apps → BonkBay → Find a crafter**. With a willing party or raid on your realm, ask who can help. Search the replies and check who brings the materials. Here, Flint takes tips for **Enchant Bracer - Minor Health** if you bring the supplies. With Flint's materials the quote is **2,500 copper**, or **25 silver**.
+
+<p align="center">
+  <a href="docs/media/city/craft.png"><img src="docs/media/city/craft.png" width="252" alt="BonkBay opens with Find a crafter, My stall and Requests."></a>
+  <a href="docs/media/city/craft-quote.png"><img src="docs/media/city/craft-quote.png" width="252" alt="Flint offers an enchant for tips or 2500 copper with materials."></a>
+  <a href="docs/media/city/craft-deal.png"><img src="docs/media/city/craft-deal.png" width="252" alt="The customer sees an accepted request at the agreed price."></a>
+</p>
+
+**Flying solo?** Read the [market notice](docs/media/city/craft-market.png) before you join. The temporary **iPeelBonkBay** channel can reveal your character name and requests for offers to other members. If that suits you, confirm **Join market**, then choose **Find a crafter → Ask market**. Use **Leave market** when you're done. Closing a stall alone keeps you in the market. Check WoW Chat if the phone cannot confirm departure.
+
+**Selling your skills?** Open your profession window, choose **My stall** and enable each service you want to offer. Set [both prices](docs/media/city/craft-price.png), check [what the group can see](docs/media/city/craft-review.png) and choose when to open. Enchanters can offer supported learned enchants. Blacksmiths can fit shield spikes and mithril spurs.
+
+A [request](docs/media/city/craft-request.png) gives the crafter a choice. Even after **Accept**, you still meet up, check the item and complete the work and payment in WoW. Clink's pockets are decorative.
+
+[Run a stall or order an enchant](docs/wiki/BonkBay.md) · [Group and market visibility](docs/wiki/Controls.md#who-hears-a-call)
+
+## ClamCents
+
+**“Where did all my gold go?”** A clam has agreed to give evidence.
+
+Open **Apps → ClamCents**. In this example Mira brought in **9g 94s 50c** and spent **1g 53s 50c**. That's **8g 41s up**. The **200g 44s 54c** at the top is what's in her bags now. The clam would like credit for all of it.
+
+<p align="center">
+  <a href="docs/media/city/bank.png"><img src="docs/media/city/bank.png" width="252" alt="Mira has 200g 44s 54c and gained a net 8g 41s this session."></a>
+  <a href="docs/media/city/bank-activity.png"><img src="docs/media/city/bank-activity.png" width="252" alt="Activity separates observed quest income and vendor expenses."></a>
+  <a href="docs/media/city/bank-crew.png"><img src="docs/media/city/bank-crew.png" width="252" alt="Crew lists four fictional characters and the time of each last observation."></a>
+</p>
+
+Check **Activity** for the changes behind that number. Switch between this session, seven days and thirty days. **Crew** adds the last balances seen on your characters. The phone can't count an alt it has never met.
+
+The opening balance stays out of income. An auction listing alone earns nothing here. The phone needs a matching change when you collect the proceeds. Where the source is uncertain, check the wallet first. [How ClamCents counts](docs/wiki/ClamCents.md)
+
+## The Daily Crit
+
+**“Sheep passes ready check.”** The raid leader would like to hear from the other thirty-nine.
+
+Open **Apps → Daily Crit**. Choose **WoW Forever** for dated stories with a source, or **Satire** for fiction. Open a headline and try **Larger text**. The campfire gives up its seat so the words can stretch out.
+
+<p align="center">
+  <a href="docs/media/city/news.png"><img src="docs/media/city/news.png" width="252" alt="The Daily Crit shows three dated headlines and the source of each story."></a>
+  <a href="docs/media/city/news-story.png"><img src="docs/media/city/news-story.png" width="252" alt="A campfire story with an illustrated header and a Larger text control."></a>
+  <a href="docs/media/city/satire.png"><img src="docs/media/city/satire.png" width="252" alt="Satire desk with a fictional sheep, a fishing reversal and a very needy chest."></a>
+</p>
+
+The edition travels with the add-on. Your phone can read it underground, underwater and during an unusually long explanation of loot rules. It never fetches a live feed. [Read the paper or prepare a local edition](docs/wiki/Daily-Crit.md)
 
 ## Taxi and DoughDash
 
@@ -20,15 +90,15 @@ iPeel puts a phone in your WoW interface. Warn your team with one click, book a 
 
 **The raid leader said “be here at eight.” It's 7:59. You're on the wrong continent.**
 
-In town or in the open world, choose **Call → Call a taxi**. The yellow cab also lives in **Apps** over your Home wallpaper. In phone mode, `/ipeel taxi` opens it directly. So does `/taxi` when the command is free.
+In town or in the open world, choose **Call → Call a taxi**. The yellow cab also lives in **Apps** over your Home wallpaper. Opening either Taxi route can start the same short search as the street map. In phone mode, `/ipeel taxi` opens it directly. So does `/taxi` when the command is free.
 
 <p align="center">
-  <a href="docs/media/dispatch/call.png"><img src="docs/media/dispatch/call.png" width="252" alt="Call offers a taxi in town."></a>
-  <a href="docs/media/dispatch/taxi.png"><img src="docs/media/dispatch/taxi.png" width="252" alt="Choose Need a ride? or Offer a ride."></a>
-  <a href="docs/media/dispatch/fares.png"><img src="docs/media/dispatch/fares.png" width="252" alt="A rider in Ironforge can compare Stormwind City at 2g with Stranglethorn Vale at 2g 50s."></a>
+  <a href="docs/media/city/call.png"><img src="docs/media/city/call.png" width="252" alt="Call offers a taxi in town."></a>
+  <a href="docs/media/city/taxi.png"><img src="docs/media/city/taxi.png" width="252" alt="Choose Need a ride? or Offer a ride."></a>
+  <a href="docs/media/city/fares.png"><img src="docs/media/city/fares.png" width="252" alt="A rider in Ironforge can compare Stormwind City at 2g with Stranglethorn Vale at 2g 50s."></a>
 </p>
 
-- **Need a ride?** Pick a destination, compare the driver, queue and fare, then [check the quote](docs/media/dispatch/quote.png) before confirming. A gryphon may cost less. It also makes you look at every tree along the way.
+- **Need a ride?** Pick a destination, compare the driver, queue and fare, then [check the quote](docs/media/city/quote.png) before confirming. A gryphon may cost less. It also makes you look at every tree along the way.
 - **Offer a ride** from the spot where you want riders to arrive. Check the detected location, set a fare and tap **Go live**. Confirm to share the listing, including your location. Bring a warlock, a Soul Shard and two friends who know what “click the portal” means.
 - **More** keeps [the flight planner, trip log and network settings](docs/wiki/Taxi-and-DoughDash.md#more-than-a-meter) out of the way until you want them.
 
@@ -41,16 +111,16 @@ In town or in the open world, choose **Call → Call a taxi**. The yellow cab al
 **Dinner is served.** Open **Apps → DoughDash**. The red D is for delivery. The other D is for the druid who just ordered 120 waters.
 
 <p align="center">
-  <a href="docs/media/dispatch/apps.png"><img src="docs/media/dispatch/apps.png" width="252" alt="The Apps folder over the Home wallpaper with KekTok, SpotiFight, Taxi and DoughDash."></a>
-  <a href="docs/media/dispatch/order.png"><img src="docs/media/dispatch/order.png" width="252" alt="Choose ranks and quantities for conjured food and water."></a>
-  <a href="docs/media/dispatch/cart.png"><img src="docs/media/dispatch/cart.png" width="252" alt="Two stacks, one service fee. Check the delivery zone and total before ordering."></a>
+  <a href="docs/media/city/apps.png"><img src="docs/media/city/apps.png" width="252" alt="The seven-tile folder includes Taxi, DoughDash, BonkBay, ClamCents and Daily Crit."></a>
+  <a href="docs/media/city/order.png"><img src="docs/media/city/order.png" width="252" alt="Choose ranks and quantities for conjured food and water."></a>
+  <a href="docs/media/city/cart.png"><img src="docs/media/city/cart.png" width="252" alt="Two stacks, one service fee. Check the delivery zone and total before ordering."></a>
 </p>
 
 Pick a kitchen and choose your ranks. One fee covers up to six stacks. Mages can [open a kitchen](docs/wiki/Taxi-and-DoughDash.md#doughdash), set the fee in silver and decide how far they'll travel. Tipping in Arcane Intellect is between you and the courier.
 
-**Check the trade in WoW** before handing over items or gold. Opening either service can join add-on channels. Disable the standalone Soulber preview before using the embedded apps.
+**Check the trade in WoW** before handing over items or gold. Opening either service can join add-on channels. A manual search can also contact remembered drivers. Disable the standalone Soulber preview before using the embedded apps.
 
-[What you share](docs/wiki/Taxi-and-DoughDash.md#what-you-share) · [Try Taxi in the browser](https://lml-studio.github.io/iPeel/phone/#taxi) · [See a sample menu](https://lml-studio.github.io/iPeel/phone/#doughdash) · [See Taxi in light mode](docs/media/dispatch/fares-light.png)
+[What you share](docs/wiki/Taxi-and-DoughDash.md#what-you-share) · [Try Taxi in the browser](https://lml-studio.github.io/iPeel/phone/#taxi) · [See a sample menu](https://lml-studio.github.io/iPeel/phone/#doughdash) · [See Taxi in light mode](docs/media/city/fares-light.png)
 
 ## SpotiFight
 
@@ -61,7 +131,7 @@ Pick a kitchen and choose your ranks. One fee covers up to six stacks. Mages can
 Open **Apps → SpotiFight** or type `/ipeel music`. The player fills the phone. Switch **Automatic music** to **On** near the top of Library, or tap the **power icon** on the right of the player. Stick the phone back in your pocket. The drummer knows when you pull.
 
 <p align="center">
-  <a href="docs/media/dispatch/music-off.png"><img src="docs/media/dispatch/music-off.png" width="252" alt="Automatic music starts Off. The power icon sits on the right of the player."></a>
+  <a href="docs/media/city/music-off.png"><img src="docs/media/city/music-off.png" width="252" alt="Automatic music starts Off. The power icon sits on the right of the player."></a>
   <a href="docs/media/dispatch/boss.png"><img src="docs/media/dispatch/boss.png" width="252" alt="The Boss mix starts in combat. The player shows Previous, Stop, Next and Power."></a>
   <a href="docs/media/dispatch/stopped.png"><img src="docs/media/dispatch/stopped.png" width="252" alt="Stop leaves Automatic music On. Press the triangle to play again."></a>
 </p>
@@ -72,6 +142,8 @@ Open **Apps → SpotiFight** or type `/ipeel music`. The player fills the phone.
 | Step through a portal | [Dungeon](docs/media/dispatch/dungeon.png) takes over between fights in an instance. Bring your own playlist or use Open World here too. |
 | Body-pull the room | **Boss** starts on *any* combat. The level 3 boar appreciates the promotion. |
 | Survive, flee or become a ghost | One [Fanfare](docs/media/dispatch/fanfare.png), then back to the right mix for your location. A new fight cuts straight to Boss. |
+
+**Leave the band on for your next login.** With Automatic music enabled, the player can start when you enter the world. The [Home controls](docs/media/city/home.png) sit under the newest message. Use Previous, Play, Pause or Next, or open [the player](docs/media/city/music.png). Pause works like Stop. Play starts the mix again without seeking to the old position.
 
 **Want a quiet pull?** Tap the **square** to silence both the band and the zone music. Automatic music stays **On**. The **triangle** resumes the current mix. To give the soundtrack back to WoW, switch **Off** or tap the player's **power icon**. SpotiFight restores the Music settings it changed unless you changed them elsewhere. If you still hear music, [check the warning and recovery icons](docs/wiki/SpotiFight.md#if-music-keeps-playing).
 
@@ -89,15 +161,15 @@ Tap the title for [Now playing](docs/media/dispatch/now-playing.png), the artist
 
 <p align="center">
   <a href="docs/media/showcase/roadster.png"><img src="docs/media/showcase/roadster.png" width="252" alt="TorqueTink takes a red goblin roadster along the coast at Copper Reef."></a>
-  <a href="docs/media/showcase/portal-paws.gif"><img src="docs/media/showcase/portal-paws.gif" width="252" alt="PortalPaws jumps between two violet portals over the Mage Quarter in a looping clip."></a>
+  <a href="docs/media/city/kektok-eight.png"><img src="docs/media/city/kektok-eight.png" width="252" alt="PortalPaws in the Mage Quarter on the eighth KekTok clip."></a>
   <a href="docs/media/showcase/chase.png"><img src="docs/media/showcase/chase.png" width="252" alt="The city watch chases a chicken and a cart full of stolen melons through Bellgate."></a>
 </p>
 
-Open **Apps → KekTok** or type `/ipeel kektok`. Swipe up, turn the wheel or tap the arrows. Double-tap to like a clip. Tap the creator to follow them, the ribbon to save it or the speech bubble to [read the pancake inquiry](docs/media/one/comments.png).
+Open **Apps → KekTok** or type `/ipeel kektok`. Swipe up, turn the wheel or tap the arrows. Double-tap to like a clip. Tap the creator to follow them, the ribbon to save it or the speech bubble to [read the pancake inquiry](docs/media/city/comments.png).
 
-Find **PortalPaws** at number eight. The mage charges by the portal. The cat has discovered a billing error.
+The updated player holds the last picture while the next one loads. [See the first clip](docs/media/city/kektok.png), then [test a full loop in Forever](docs/PLAYTEST.md#targeted-retests) and look for any flash between frames. Find **PortalPaws** at number eight. The mage charges by the portal. The cat has discovered a billing error.
 
-[Watch the feed](https://lml-studio.github.io/iPeel/phone/#kektok) · [Still frame of the cat](docs/media/one/portals.png) · [Pause, reduced motion and session favorites](docs/wiki/Media.md#kektok)
+[Watch the feed](https://lml-studio.github.io/iPeel/phone/#kektok) · [Watch the cat jump (looping GIF)](docs/media/showcase/portal-paws.gif) · [Pause, reduced motion and session favorites](docs/wiki/Media.md#kektok)
 
 ## Call and Map
 
@@ -121,25 +193,27 @@ The bridge is full of riders. Your healer is trying to work out whether “bs in
 
 **Practice in the browser.** [Open the browser phone](https://lml-studio.github.io/iPeel/phone/#home), choose **Phone → Battlefield → Arathi Basin** and turn off **Preview no signal**. The demo still uses **INC** for the numbered route. It cannot send to WoW.
 
-**48 locations across four battlegrounds.** Protect a carrier in Warsong Gulch, call a base in Arathi Basin, time a capture on Darkspear Islands or explain which of the two Dun Baldar bunkers you meant in Alterac Valley. Pan, zoom or use **Places** when the pins get crowded. Back in town, [Call a taxi](docs/media/dispatch/call.png) takes over.
+**48 locations across four battlegrounds.** Protect a carrier in Warsong Gulch, call a base in Arathi Basin, time a capture on Darkspear Islands or explain which of the two Dun Baldar bunkers you meant in Alterac Valley. Pan, zoom or use **Places** when the pins get crowded. Back in town, [Call a taxi](docs/media/city/call.png) takes over.
 
-**Hands full?** The side buttons can ask for a heal or dispel in local Say, even when the phone is docked. Home can also [time your own Regen and Berserking pickups](docs/wiki/Battlegrounds.md#personal-pickups). The timers are estimates. Another player may have eaten your lunch.
+**Hands full?** The side buttons can ask for a heal or dispel in local Say, even when the phone is docked. Hover over the [two pickup icons](docs/media/city/pickups.png) on Home to check **Restoration** and **Berserking**. With partner texts on, a fictional sweetheart can remind you about ten seconds before the [estimated return](docs/wiki/Battlegrounds.md#personal-pickups) and buzz at zero. Another player may have eaten your lunch.
 
 [Learn the maps](docs/wiki/Battlegrounds.md) · [See who hears each call](docs/wiki/Controls.md#who-hears-a-call) · [Write your own call text](docs/wiki/Controls.md#customize-tactical-text)
 
-## One unread message. Zero plausible deniability.
+## Messages
+
+**One card on top. Several witnesses underneath.** Swipe right on a stack to switch between the two latest previews. Tap one to read it. Swipe left or tap **×** to dismiss that preview. The conversation stays in your inbox.
 
 <p align="center">
-  <a href="docs/media/dispatch/home.png"><img src="docs/media/dispatch/home.png" width="252" alt="An unread greeting from Selene puts a red badge on Messages."></a>
-  <a href="docs/media/dispatch/docked.png"><img src="docs/media/dispatch/docked.png" width="252" alt="Docking the phone moves the unread count next to the clock."></a>
-  <a href="docs/media/dispatch/read.png"><img src="docs/media/dispatch/read.png" width="252" alt="Reading the message clears the badge while keeping the preview on Home."></a>
+  <a href="docs/media/city/home.png"><img src="docs/media/city/home.png" width="252" alt="The top preview, music controls and red unread count on Home."></a>
+  <a href="docs/media/city/stack.png"><img src="docs/media/city/stack.png" width="252" alt="Four unread team messages, one preview in front and a stack behind it."></a>
+  <a href="docs/media/city/docked.png"><img src="docs/media/city/docked.png" width="252" alt="The unread count follows the clock while the phone is docked."></a>
 </p>
 
-Tap the right power button to tuck the phone away. The little red number follows you. Read the message and the badge disappears. Dismiss its preview and the conversation stays in your inbox.
+The badge above **Messages** counts unread texts, even when a different card sits on top. Tap the right power button to tuck the phone away. The little red number follows you. [How reading differs from dismissal](docs/wiki/Messages.md#one-card-many-texts)
 
 **Two quick buzzes** can greet you at login. Set phone sounds to Full, Soft or Off. **Reduce motion** quiets the shake. Your raid leader can finally stop asking whose desk is vibrating.
 
-## Messages · A rare drop. Someone who replies.
+### A rare drop. Someone who replies.
 
 Choose from [16 illustrated partners](docs/media/native/selector.png), pick one of two writing styles and try a line from the **72 conversation starters**. Type your own if you're feeling confident. Our local reply system has a better grasp of dinner plans than it does of poetry.
 
@@ -149,7 +223,7 @@ Choose from [16 illustrated partners](docs/media/native/selector.png), pick one 
   <a href="docs/media/one/dinnerphoto.png"><img src="docs/media/one/dinnerphoto.png" width="252" alt="Open the full dinner photo of Selene with candles and a table covered in roses."></a>
 </p>
 
-For the cover story, choose **Selene** and the **Feminine** voice. Tap **+ → Next** until **Date night**, then **Dinner tonight?** Open the photo. You'll need a vase.
+To recreate [our dinner invitation](docs/media/dispatch/hero.png), choose **Selene** and the **Feminine** voice. Tap **+ → Next** until **Date night**, then **Dinner tonight?** Open the photo. You'll need a vase.
 
 Prefer [Drog](docs/media/native/welcome.png)? He can lift a kodo. He would like you to know that before the first date.
 
@@ -163,7 +237,7 @@ Prefer [Drog](docs/media/native/welcome.png)? He can lift a kodo. He would like 
   <a href="docs/media/heart/album.png"><img src="docs/media/heart/album.png" width="252" alt="Astra offers three pictures, a healing arrangement involving baked goods and a moving company sponsor."></a>
 </p>
 
-**These are real players.** Match starts hidden each login. Turn it on to share your character profile and short PvP note through logged add-on messages with your guild and current group, including battleground allies. Leave personal details out. Docking can leave sharing on. Use **Sharing · Manage → Hide my profile** to stop.
+**In game, Match connects you with real players.** The profiles pictured here are fictional. Match starts hidden each login. Turn it on to share your character profile and short PvP note through logged add-on messages with your guild and current group, including battleground allies. Leave personal details out. Docking can leave sharing on. Use **Sharing · Manage → Hide my profile** to stop.
 
 - **Swipe the photo** to browse three illustrations from a collection of 500 scenes. Your camera roll stays private.
 - **Swipe the bio** right to like or left to pass. Two likes unlock a real whisper. **Invite** is separate. “You have nice eyes” and “we need a tank” are different conversations.
@@ -176,16 +250,18 @@ Prefer [Drog](docs/media/native/welcome.png)? He can lift a kodo. He would like 
 ## Your fifth K.O. has a fan club
 
 <p align="center">
-  <a href="docs/media/dispatch/heat.png"><img src="docs/media/dispatch/heat.png" width="252" alt="Home shows fourteen personal K.O.s, ten this life, a blazing meter and two alerts."></a>
-  <a href="docs/media/native/performance.png"><img src="docs/media/native/performance.png" width="252" alt="PvP Stats shows wins, losses, personal totals and the next rank."></a>
-  <a href="docs/media/native/trends.png"><img src="docs/media/native/trends.png" width="252" alt="The Trends chart compares personal K.O.s across recent games."></a>
+  <a href="docs/media/city/stack-previous.png"><img src="docs/media/city/stack-previous.png" width="252" alt="Fourteen personal K.O.s, ten this life and a blazing meter."></a>
+  <a href="docs/media/city/pvp.png"><img src="docs/media/city/pvp.png" width="252" alt="PvP Stats shows eight wins, three losses and unavailable rank data."></a>
+  <a href="docs/media/city/trends.png"><img src="docs/media/city/trends.png" width="252" alt="The Trends chart compares personal K.O.s across recent games."></a>
 </p>
+
+Look for the new **PvP Stats** icon beside the red EQ. Try a bit of arithmetic.
 
 Four personal K.O.s. One death. One more K.O. **The meter says one. Your fans counted five.** Both are right.
 
 Heat follows your current life. Five fills the bar, ten gets the warranty department involved. Your match total survives death. With cheers enabled, each fifth personal K.O. earns a picture. Finish with **11 or more and a verified zero deaths** for a special partner photo when partner texts are on.
 
-The album has **160 new square pictures**. The sender's portrait stays with each message, even if your taste in people changes. [How the Fan club keeps score](docs/wiki/Messages.md#did-dying-at-four-ruin-my-photo)
+The album includes **160 square pictures**. The sender's portrait stays with each message, even if your taste in people changes. [How the Fan club keeps score](docs/wiki/Messages.md#did-dying-at-four-ruin-my-photo)
 
 ## EQuestFax
 
@@ -260,6 +336,8 @@ This candidate targets **WoW Forever 1.60.1.71619**. Follow the guide to build a
 
 Enable **iPeel** under **Esc → AddOns**, then type `/ipeel phone`. Look for the gold banana on the minimap. With SMBHUD active, check its drawer or use the command. **Esc → Options → AddOns → iPeel** also opens the phone and offers position recovery. You can bind **Toggle iPeel** in Key Bindings. A quick `/ipeel` docks or wakes the phone.
 
+**Returning players.** Keep your account and character saves together with a backup of both private libraries. Close all clients and restart after updating. [Clock, launcher and upgrade checks](docs/PLAYTEST.md#first-minute) · [Before you try a service](docs/CITY.md#who-can-hear-me)
+
 ## From a map pin to a phone
 
 iPeel began as **Pingfist**. We wanted to call a location before the fight moved on. Somewhere between [140 design studies](https://lml-studio.github.io/iPeel/phone/#archive) and [a very long discussion about bananas](https://lml-studio.github.io/iPeel/phone/#names-world), that map grew a lock screen, a camera and a house band.
@@ -268,6 +346,6 @@ We're still building apps. [Try the interactive storyboard](https://lml-studio.g
 
 **Thank you for choosing Tel'Abim Mobile. Please remember to pick up a vase.**
 
-[What's new](CHANGELOG.md) · [Known limits](docs/roadmap.md) · [Contributing](CONTRIBUTING.md) · [Source and tests](docs/PARITY.md) · [Release criteria](docs/wiki/Release-and-Credits.md) · [Credits](NOTICE.md) · [Private reports](SECURITY.md)
+[What's new](CHANGELOG.md) · [Every pull request through Apps 1](docs/HISTORY.md) · [Known limits](docs/roadmap.md) · [Contributing](CONTRIBUTING.md) · [Source and tests](docs/PARITY.md) · [Release criteria](docs/wiki/Release-and-Credits.md) · [Credits](NOTICE.md) · [Private reports](SECURITY.md)
 
 Made by **LML Studio** for the WoW Forever community.

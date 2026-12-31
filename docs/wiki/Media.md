@@ -2,7 +2,7 @@
 
 ## Apps
 
-Open [Apps](../media/dispatch/apps.png) on Home or use `/ipeel apps`. Your wallpaper stays visible behind four icons. The old `/ipeel media` shortcut still opens this folder. Tap the wallpaper outside the folder to return Home. [Dusk wallpaper](../media/dispatch/apps-dusk.png) · Offline examples
+Open [Apps](../media/city/apps.png) on Home or use `/ipeel apps`. Your wallpaper stays visible behind seven icons. The old `/ipeel media` shortcut still opens this folder. Tap the wallpaper outside the folder to return Home. [Light theme](../media/city/apps-light.png) · [Earlier four-icon folder](../media/dispatch/apps-dusk.png) · Offline examples
 
 | Icon | Where it leads |
 | --- | --- |
@@ -10,10 +10,15 @@ Open [Apps](../media/dispatch/apps.png) on Home or use `/ipeel apps`. Your wallp
 | Red D | [DoughDash](Taxi-and-DoughDash.md#doughdash). Order water and food or run a mage kitchen. |
 | Green waves | [SpotiFight](SpotiFight.md). Choose a mix, build a queue or import your own tracks. |
 | Bright K | [KekTok](Media.md#kektok). Watch a cat dispute a portal toll. |
+| Hammer | [BonkBay](BonkBay.md). Compare offers or offer your services to your group or the optional market. |
+| Clam | [ClamCents](ClamCents.md). Check your wallet and last recorded character balances. |
+| Newspaper | [Daily Crit](Daily-Crit.md). Read the bundled edition or turn to Satire. |
 
-Taxi and DoughDash use real add-on channels. Disable standalone Soulber before using them. Check [what you share](Taxi-and-DoughDash.md#what-you-share) and verify all trades in WoW. For a private rehearsal use the [browser demo](Storyboard.md).
+Taxi and DoughDash can use real add-on channels. The outdoor [street map](Street-Map.md) can also search for drivers. Disable standalone Soulber before using them. Check [what you share](Taxi-and-DoughDash.md#what-you-share) and verify all trades in WoW. For a private rehearsal use the [browser demo](Storyboard.md).
 
 ## KekTok
+
+[Watch for the controls](../media/city/kektok.png) during a loop. The player tries to keep a picture on screen while the next sheet loads. [KekTok playback report](https://github.com/LML-Studio/iPeel/issues/90) If a flash or freeze survives, record the clip, whether it was the first loop, the action just before it and whether the progress bar kept moving. [What to check in Forever](https://github.com/LML-Studio/iPeel/blob/main/docs/PLAYTEST.md#city-checks)
 
 Open **Apps → KekTok** or type `/ipeel kektok` in phone mode. The old `/ipeel wartalk` shortcut still works. The first chef has a frying pan, a pancake and an alarming amount of faith in his hat.
 

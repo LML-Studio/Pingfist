@@ -1,6 +1,6 @@
 # Battleground atlas
 
-In town, **Call** offers [a taxi](Taxi-and-DoughDash.md). In a supported battleground, open **Call** for live keys. The **Map** tab inside Call sends directly from a pin. The separate **Map** app lets you explore the terrain or start from a place. During preparation, **Opening** announces your plan if the team is known.
+In town, **Call** offers [a taxi](Taxi-and-DoughDash.md). Opening the separate [street map](Street-Map.md) there can search for drivers. In a supported battleground, open **Call** for live keys. The **Map** tab inside Call sends directly from a pin. The separate **Map** app lets you explore the terrain or start from a place. During preparation, **Opening** announces your plan if the team is known.
 
 Drag the map to pan, scroll or use the zoom controls and tap the percentage to reset. **Places** gives a named alternative to the pins. **Simple** reduces terrain detail. **Explore** shows illustrated landmarks. These pictures do not locate players. Blue denotes Alliance, red Horde, purple contested, and a question mark marks uncertainty.
 
@@ -26,7 +26,9 @@ Choose by name if the markers are close. Check Stonehearth Graveyard versus Ston
 
 ## Personal pickups
 
-A readable new personal buff during active play can start a local estimate. Expect about 30 seconds for Regen and 120 for Berserking. An expired clock cannot prove a respawn. Missing auras leave a gap. Earlier compact pickup notes are independent of the phone estimates.
+A readable new personal buff during active play can start a local estimate. On Home, hover over **Restoration** on the left or **Berserking** on the right for the effect and timing. Expect about 30 seconds for Restoration (Regen) and 120 for Berserking. An expired clock cannot prove a respawn. Missing auras leave a gap. Earlier compact pickup notes are independent of the phone estimates.
+
+With a fictional partner and partner texts enabled, watch for [two reminders](Messages.md#one-card-many-texts) on an uninterrupted countdown. One comes about ten seconds before the estimate, the other at zero with a short buzz subject to your settings. Check the spot before you run for it. Someone else may already have picked it up.
 
 ## Earlier compact layouts
 

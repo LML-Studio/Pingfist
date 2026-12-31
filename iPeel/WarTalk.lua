@@ -339,20 +339,24 @@ end
 
 local folderApps={
     {"wartalk","KekTok"}, {"music","SpotiFight"},
-    {"soulber","Taxi"}, {"doughdash","DoughDash"},
+    {"soulber","Taxi","Interface\\AddOns\\iPeel\\Apps\\Art\\soulber.tga"},
+    {"doughdash","DoughDash","Interface\\AddOns\\iPeel\\Apps\\Art\\doughdash.tga"},
+    {"craft","BonkBay",P.media.."Craft\\BonkBay.tga"},
+    {"bank","ClamCents",P.media.."Bank\\Icon.tga"},
+    {"news","Daily Crit",P.media.."News\\Icon.tga"},
 }
 F:Register("media",function(self)
     self:Title("Apps",nil,true)
-    self:Box(28,142,320,387,"060e1a",.38)
-    self:Box(28,139,320,387,"1a2d48",.89)
-    self:Text(54,158,268,42,"Apps",29,self.fg,"CENTER",true)
+    self:Box(16,112,344,439,"060e1a",.38)
+    self:Box(16,109,344,439,"1a2d48",.90)
+    self:Text(54,126,268,42,"Apps",29,self.fg,"CENTER",true)
     for i,tile in ipairs(folderApps) do
-        local name,label=tile[1],tile[2]
-        local x,y=64+((i-1)%2)*134,236+math.floor((i-1)/2)*134
-        if i<=2 then self:Icon(name,x+19,y+6,76)
-        else self:Image(x+19,y+6,76,76,"Interface\\AddOns\\iPeel\\Apps\\Art\\"..name..".tga") end
-        self:Text(x,y+83,114,30,label,16,self.fg,"CENTER",true)
-        self:Button(x,y,114,116,"",function() self:Open(name) end,false)
+        local name,label,file=tile[1],tile[2],tile[3]
+        local x,y=27+((i-1)%3)*108,180+math.floor((i-1)/3)*115
+        if file then self:Image(x+18,y+5,70,70,file)
+        else self:Icon(name,x+18,y+5,70) end
+        self:Text(x,y+77,106,26,label,16,self.fg,"CENTER",true)
+        self:Button(x,y,106,106,"",function() self:Open(name) end,false)
     end
     -- Only the exposed wallpaper dismisses the folder, including in a match.
     local function close() self:Home() end
@@ -361,10 +365,10 @@ F:Register("media",function(self)
         b.folderDismiss=true
         b.shine:SetAlpha(0)
     end
-    outside(0,-40,376,179)
-    outside(0,526,376,185)
-    outside(0,139,28,387)
-    outside(348,139,28,387)
+    outside(0,-40,376,149)
+    outside(0,548,376,163)
+    outside(0,109,16,439)
+    outside(360,109,16,439)
 end)
 
 local function choose(index,direction)
@@ -537,6 +541,60 @@ local function action(y,id,label,selected,color,fn)
     tap(306,y,69,66,fn)
 end
 
+-- Phone.clear hides every pool, but unbinds ordinary Images on every redraw.
+-- Keep two background regions bound through reactions, pauses and comments.
+-- Only the current clip owns them. Both are children of the same body as the veil.
+local front,spare,loader
+local slideTime=.19
+local function releasePages()
+    for _,pic in ipairs({front,spare}) do
+        pic:SetAlpha(0)
+        pic:SetTexture(nil)
+        pic.kekFile=nil
+    end
+end
+local function screen()
+    local pool=F.pool.KekTok
+    if not pool then
+        loader=P.at(CreateFrame("Frame",nil,F.body),0,0,1,1)
+        local matte=P.art(F.body,nil,0,0,376,640,"BACKGROUND")
+        matte:SetDrawLayer("BACKGROUND",-2)
+        matte:SetColorTexture(P.rgb("252034"))
+        front=P.art(F.body,nil,0,0,376,640,"BACKGROUND")
+        spare=P.art(F.body,nil,0,0,376,640,"BACKGROUND")
+        -- This unparented frame has no art, input or update script. Its Hide
+        -- still fires when the shell clears a screen under a hidden UIParent.
+        local lifetime=CreateFrame("Frame")
+        pool={lifetime,loader,matte,front,spare}
+        F.pool.KekTok=pool
+        lifetime:SetScript("OnHide",function()
+            loader:SetScript("OnUpdate",nil)
+            if F.app~="wartalk" or F.mode~="awake" then releasePages() end
+        end)
+    end
+    if pool.clip~=here then
+        releasePages()
+        pool.clip=here
+    end
+    pool.used=#pool
+    for i=1,pool.used do pool[i]:Show() end
+end
+local function prepare(file)
+    if spare.kekFile==file then return end
+    spare.kekFile=file
+    spare.kekSince=GetTime()
+    local ok,result=pcall(spare.SetTexture,spare,file)
+    spare.kekFailed=not ok or (issecretvalue and issecretvalue(result)) or
+        (canaccessvalue and not canaccessvalue(result)) or result==false
+end
+local function ready()
+    if spare.kekFailed then return false end
+    -- SetTexture success is not a load signal. Check the exact incoming region.
+    if spare.IsObjectLoaded then return F:Read(spare.IsObjectLoaded,spare)==true end
+    -- With no probe, allow at least the entry slide to load a cold request.
+    return GetTime()-spare.kekSince>=slideTime
+end
+
 F:Register("wartalk",function(self)
     loadClips()
     local clip=clips[here]
@@ -545,11 +603,14 @@ F:Register("wartalk",function(self)
     local film=here<=4
     -- Texture page changes and sprite Show calls can reorder equal-layer regions.
     -- Keep the scenery below the cast, the veil at zero and all controls above.
-    local base=self:Image(0,0,376,640,film and filmPage(here,1) or path..string.format("%02d",here)..".tga","BACKGROUND",0)
+    screen()
+    local playing=not (paused or still or comments or self.entered==false)
+    local scenery=not film and path..string.format("%02d.tga",here)
     local actors={}
     if not film then
         for i,keys in ipairs(clip.tracks) do
             actors[i]=self:Image(0,0,1,1,keys[1]<16 and cast or props,"ARTWORK",math.min(-1,i-9))
+            actors[i]:Hide()
         end
     end
     self:Image(0,0,376,640,art.."Veil.tga","ARTWORK",0)
@@ -597,36 +658,58 @@ F:Register("wartalk",function(self)
         end
     end
 
-    local current=1
-    local function paint(offset)
-        local t=still and clip.poster or seconds/clip.seconds*100
-        if offset~=0 then P.at(base,0,math.max(0,offset),376,640-math.abs(offset)) end
-        if film then
-            local frame=math.min(71,math.floor(t*72/100))
-            local page=math.floor(frame/8)+1
-            if current~=page then
-                base:SetTexture(filmPage(here,page))
-                current=page
+    local current,previousOffset,cover
+    local function paint(time,offset)
+        local t=still and clip.poster or time/clip.seconds*100
+        local frame=film and math.min(71,math.floor(t*72/100))
+        local page=film and math.floor(frame/8)+1 or 0
+        if current~=page then
+            local file=scenery or filmPage(here,page)
+            if front.kekFile~=file then
+                prepare(file)
+                if not ready() then return false end
+                front,spare=spare,front
             end
+        end
+        if previousOffset~=offset or current~=page then
+            P.at(front,0,math.max(0,offset),376,640-math.abs(offset))
+            if not film then front:SetTexCoord(0,1,math.max(-offset/640,0),math.min(1,1-offset/640)) end
+            previousOffset=offset
+        end
+        if film then
             local x,y=frame%4*256+10,math.floor(frame%8/4)*512+56
             local top,bottom=math.max(-offset/640,0),math.min(1,1-offset/640)
-            base:SetTexCoord(x/1024,(x+235)/1024,(y+400*top)/1024,(y+400*bottom)/1024)
+            front:SetTexCoord(x/1024,(x+235)/1024,(y+400*top)/1024,(y+400*bottom)/1024)
         else
-            if offset~=0 then base:SetTexCoord(0,1,math.max(-offset/640,0),math.min(1,1-offset/640)) end
             for i,keys in ipairs(clip.tracks) do pose(actors[i],keys,t,offset) end
         end
+        if current~=page then
+            current=page
+            front:SetAlpha(1)
+            spare:SetAlpha(0)
+            if cover then cover:Hide() cover=nil end
+            if playing and film then prepare(filmPage(here,page%9+1)) end
+        end
         if progress then progress:SetWidth(math.max(1,t*3.48)) end
+        seconds=time
+        return true
     end
     local direction=slide
     burst=false
-    paint(56*direction)
     slide=0
-    if paused or still or comments or self.entered==false then return end
+    local pending,wait=nil,0
+    if not paint(seconds,56*direction) then
+        pending=seconds
+        if not front.kekFile then
+            cover=self:Image(151,106,74,74,self.path.."wartalk.tga","BACKGROUND",-1)
+        end
+    end
+    if self.entered==false or (not playing and not pending) then return end
     local elapsed,transition,generation,beat=0,0,self.generation,0
-    stage:SetScript("OnUpdate",function(button,dt)
+    local function update(button,dt)
         if generation~=self.generation or self.app~="wartalk" or not self.active or
-            self.mode~="awake" or self.cover:IsShown() or self.entered==false or (P.db.reduce and not override) then
-            button:SetScript("OnUpdate",nil)
+            self.mode~="awake" or self.cover:IsShown() or self.entered==false or (playing and P.db.reduce and not override) then
+            if button:GetScript("OnUpdate")==update then button:SetScript("OnUpdate",nil) end
             return
         end
         elapsed=elapsed+dt
@@ -638,18 +721,29 @@ F:Register("wartalk",function(self)
             heart:SetAlpha(math.min(1,(1-beat)*2))
             if beat==1 then heart:Hide() heart=nil end
         end
-        seconds=(seconds+elapsed)%clip.seconds
         local offset=0
         if direction~=0 then
-            transition=math.min(1,transition+elapsed/.19)
+            transition=math.min(1,transition+elapsed/slideTime)
             offset=direction*56*(1-transition)^3
-            if transition==1 then
-                direction=0
-                P.at(base,0,0,376,640)
-                if not film then base:SetTexCoord(0,1,0,1) end
+            if transition==1 then direction=0 end
+        end
+        -- A late page holds the last complete frame, including the progress bar.
+        -- Give static posters a bounded load callback without starting playback.
+        local target=pending or (seconds+elapsed)%clip.seconds
+        if paint(target,offset) then
+            pending,wait=nil,0
+            if not playing then button:SetScript("OnUpdate",nil) end
+        else
+            wait=wait+(pending and elapsed or 0)
+            pending=target
+            if wait>=3 then
+                button:SetScript("OnUpdate",nil)
+                spare.kekFile=nil
+                if playing then paused=true self:Refresh() end
             end
         end
         elapsed=0
-        paint(offset)
-    end)
+    end
+    local driver=playing and stage or loader
+    driver:SetScript("OnUpdate",update)
 end)

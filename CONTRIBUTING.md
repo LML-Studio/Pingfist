@@ -1,8 +1,8 @@
 # Contributing to iPeel
 
-Start with the [phone review](docs/PHONE.md) for the prototype or the [first call](docs/wiki/First-Call.md) for the native candidate. A useful observation names the map, faction, selected objective, gesture, expected text and actual result. For a new proposal, describe the decision it helps a player make during combat.
+Start with the [phone review](docs/PHONE.md) for the prototype or the [first call](docs/wiki/First-Call.md) for the native candidate. A useful observation names the map, faction, selected objective, gesture, expected text and actual result. For a new proposal, describe the decision it helps a player make in a match or between queues. For a service, include who receives the request, what the player must confirm and how to cancel.
 
-Start with the [project handoff](docs/HANDOFF.md) for the current storyboard, the Forever candidate and open validation work.
+Use the [source history](docs/HISTORY.md) and [project handoff](docs/HANDOFF.md) for the current storyboard, the Forever candidate and open validation work.
 
 ## Where feedback belongs
 
@@ -43,6 +43,28 @@ lua5.1 tests/unread.lua
 lua5.1 tests/glance.lua
 lua5.1 tests/inbox.lua
 lua5.1 tests/utilities.lua
+lua5.1 tests/bank-ui.lua
+lua5.1 tests/bank.lua
+lua5.1 tests/city.lua
+lua5.1 tests/craft.lua
+lua5.1 tests/craft_scan.lua
+lua5.1 tests/craft_wire.lua
+lua5.1 tests/discovery.lua
+lua5.1 tests/discovery_phone.lua
+lua5.1 tests/dispatch_locales.lua
+lua5.1 tests/equestfax.lua
+lua5.1 tests/field_chat.lua
+lua5.1 tests/flicker.lua
+lua5.1 tests/music_login.lua
+lua5.1 tests/news.lua
+lua5.1 tests/pickups.lua
+lua5.1 tests/pvpmark.lua
+lua5.1 tests/taxi.lua
+lua5.1 tests/widget-music.lua
+lua5.1 tests/worldmap.lua
+lua5.1 tests/worldmap_data.lua
+python -B tools/news/build.py --check --public
+python -B tests/news_build.py
 python tests/migrate-profile.py
 python tests/photos.py
 python tests/read-field-check.py
@@ -50,6 +72,8 @@ python -B tests/kit.py
 python -B -m unittest discover -s tests -p "import_music*.py"
 python tools/kit.py
 ```
+
+Run each top-level file in `tests/*.lua` in its own Lua process, including any later additions to the list. The [field matrix](docs/PLAYTEST.md#city-checks) covers the new routes. After building a clean kit, extract it into a fresh directory outside the game. Copy only the matching `tests` directory alongside the extracted `iPeel` folder. From there, run `lua5.1 tests/alpha/run.lua`, then `lua5.1 tests/alpha/run.lua --regressions`, then repeat every top-level Lua check in a separate process. Keep that test directory outside the distributable archive.
 
 Both audit and regression modes enforce [the thirteen cases](docs/qa.md). Audit prints issue numbers for triage. The Lua checks cover the working tree. The kit records ZIP and installed sizes beside the archive in a .sizes.json file and checks the 1 GB limit. The kit reads committed HEAD from Git and verifies each archive entry, including the public fallback effect. Record the file count and SHA-256 printed by the builder with your test revision. It ignores uncommitted changes and local audio. Keep developer ZIPs outside the client until you explicitly choose to test.
 
@@ -63,6 +87,7 @@ Use Node.js 22 or newer and a current Chrome or Edge installation. The test depe
 
 ```sh
 npm ci --ignore-scripts
+node tools/music-controls.cjs --check
 npm run build
 npm run check
 npm test
@@ -70,6 +95,8 @@ node storyboard/build.cjs --web
 node tests/storyboard.cjs --web
 node tests/phone-routes.cjs
 node tests/dialweb.cjs
+node tests/dispatch.cjs
+node tests/city.cjs
 node tests/phone-social.cjs
 node tests/direction.cjs
 node tests/identities.cjs
@@ -97,6 +124,14 @@ node tests/quiet.cjs
 ```
 
 The first two tests cover the original map. The handset checks cover both builds and shared dialogue data, including iPeel startup and unlock, the migration plan, the 128 name studies, the studio, the two call routes, Match, launchers, Clock, sound feedback, private K.O. texts, end-of-match messages, the partner albums, editable voices, Factions, KekTok, SpotiFight, camera recovery, the signal indicator and the tablet. The final four protect the archived studies. The first test opens a file. The second uses a short-lived loopback server. The builds stay separate under `dist/offline` and `dist/web`. Generated files under `storyboard/dist` stay out of Git. The [workflow](.github/workflows/storyboard.yml) runs both modes before publishing the web output on the default branch.
+
+## Source and guide review
+
+- When checking the PvP Stats renderer, make Sharp 0.35.5 available on `NODE_PATH` and run `node tools/pvp-mark.cjs --check`. The [Lua tile check](tests/pvpmark.lua) exercises the phone route separately. Keep generated and private files out of the kit.
+- The [wiki load order](docs/wiki/Architecture.md#load-order) must match the manifest exactly. Keep local translations in their owning modules. Check all twelve locale selections, the outgoing call language, two themes, reduced motion and keyboard focus. Leave imported text, player names and media tags alone.
+- Run the [edition checks](tools/news/build.py) with the approved input only. Review attribution and dates against primary sources before changing the paper. A format check cannot verify an article. Keep local articles and both personal libraries outside the shared build.
+- For screenshots, run the actual frame code under synthetic inputs. Record the source revision, example, language, theme and fallback assets. Caption the result as offline. Point to a full-size still for any animation. Verify small and desktop widths and follow enlarged images. Review sibling links and wiki media against [the wiki publisher](tools/README.md). Publication is separate.
+- [Release review](docs/wiki/Release-and-Credits.md) covers the 804-file, 69-module test target. The packager reads committed HEAD. Never use a ZIP built from an older commit to qualify local changes.
 
 ## Review expectations
 

@@ -37,7 +37,7 @@ async function test(browser,build){
   const url=pathToFileURL(path.join(root,'storyboard/dist',build,'phone/index.html')).href;
   await page.goto(url+'#home');
   await click('#apps [data-app=media]');
-  assert.deepEqual(await find('.wtFolder [data-app] span').allTextContents(),['KekTok','SpotiFight','Taxi','DoughDash']);
+  assert.deepEqual(await find('.wtFolder [data-app] span').allTextContents(),['KekTok','SpotiFight','Taxi','DoughDash','BonkBay','ClamCents','Daily Crit']);
   await snap('folder');
   await click('.wtFolder [data-app=music]');
   assert.equal(await find('#title').textContent(),'SpotiFight');

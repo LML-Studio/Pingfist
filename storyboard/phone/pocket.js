@@ -100,6 +100,7 @@ const pocket=(()=>{
   else if(state.tips&&state.due&&Date.now()>=state.due)record('match');
  }
  function changes(id){
+  if(!prefs.enabled||['partnerRace','partnerGender','playerRace','playerGender'].includes(id))romance.retirePickups();
   if(!prefs.enabled||id==='partnerRace'||id==='partnerGender'){
    state.known=true;
    state.rows=state.rows.filter(r=>r.kind!=='hello');
@@ -132,6 +133,7 @@ const pocket=(()=>{
   cancel.onclick=()=>fromSettings?romance.showSettings():romance.open(null,cell);
   confirm.onclick=()=>{
    const m=profiles[chosen];
+   romance.retirePickups();
    prefs.partnerRace=m.race;
    prefs.partnerGender=m.gender;
    prefs.enabled=true;

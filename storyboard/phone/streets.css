@@ -1,0 +1,86 @@
+/* Street atlas. Keep road signs and tap targets independent of the map scale. */
+.streets{
+ --harbor:#163551;--shore:#fafcff;--beacon:#0069de;--meter:#ffcf36;--cabInk:#181b22;
+ height:100%;background:var(--panel);font-variant-numeric:tabular-nums;
+}
+#glass[data-theme=Dusk] .streets{--harbor:#f4faff;--shore:#0b2237;--beacon:#77bfff}
+#glass[data-current=map]:has(.streets) #done{visibility:visible}
+.streets nav{
+ display:grid;grid-template-columns:1fr 1fr 1.75fr;gap:4px;
+ padding:5px 8px;background:var(--paper);
+}
+.streetViewport{
+ width:400px;height:400px;position:relative;overflow:clip;isolation:isolate;
+ background:var(--paper);user-select:none;touch-action:none;cursor:grab;
+}
+.streetViewport.atlasDrag,.streetViewport.atlasDrag button{cursor:grabbing}
+.streetViewport:focus-visible{outline:3px solid var(--beacon);outline-offset:-3px}
+.streetViewport :where(.streetSheet,.streetPlace,.streetLabels span,.streetPins button){
+ position:absolute;left:0;top:0;pointer-events:none;
+}
+.streetSheet{width:100%;height:100%;transform-origin:0 0}
+.streetPlace{
+ width:18px;height:18px;margin:-9px;border-radius:50%;background:var(--beacon);
+ border:3px solid var(--shore);box-shadow:0 0 0 8px color-mix(in srgb,var(--beacon) 21%,transparent);
+}
+.streetLabels{color:var(--harbor);font-size:14px;line-height:20px;font-weight:650;letter-spacing:-.2px}
+.streetLabels span{
+ white-space:nowrap;max-width:none;padding:0 5px;border-radius:5px;
+ background:color-mix(in srgb,var(--shore) 88%,transparent);
+}
+.streetLabels .here{color:var(--beacon);font-weight:800}
+.streetLabels .continent{font-size:15px;letter-spacing:.45px;font-weight:750;color:var(--shore);background:var(--harbor)}
+.streetLabels .stop{font-weight:750}
+.streetPins button{
+ width:48px;height:48px;pointer-events:auto;touch-action:none;
+ border-radius:50%;background:transparent;
+}
+.streetPins button img{display:block;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 2px 3px #0b223750)}
+.streetPins b{
+ position:absolute;top:0;right:0;width:21px;height:21px;pointer-events:none;
+ font-size:13px;line-height:21px;border-radius:50%;background:var(--cabInk);color:var(--meter);
+ box-shadow:0 0 0 2px var(--meter);
+}
+.streetPins button:is(:focus-visible,:hover) img{transform:translateY(-3px)}
+#page .streetPins button:focus-visible{outline:3px solid var(--beacon);outline-offset:2px;background:var(--shore)}
+.streetTip{
+ position:absolute;bottom:12px;left:12px;right:12px;padding:10px;
+ background:var(--cabInk);color:white;text-align:center;font-size:15px;font-weight:550;
+ border-radius:16px;pointer-events:none;box-shadow:0 4px 14px #0b223745;
+}
+.streetTip.above{top:12px;bottom:auto}
+.streetTip strong{display:block;font-size:18px;color:var(--meter)}
+.streetInfo,.streetTools,.streetActions{display:flex;align-items:center;padding-inline:12px;gap:8px}
+.streetInfo{height:58px;line-height:1.25;background:var(--paper)}
+.streetInfo span{flex:1;font-size:15px;font-weight:665;letter-spacing:-.2px}
+.streetTools{height:62px;gap:0}
+.streets p{height:24px;font-size:14px;text-align:center;color:var(--muted);margin:0}
+.streetActions{height:60px;padding-bottom:10px;background:var(--paper)}
+.streets [data-street]{
+ height:48px;min-width:48px;border-radius:14px;color:var(--accent);background:var(--paper);
+ font-size:17px;font-weight:675;line-height:1.2;
+}
+.streets [data-street]:enabled:hover{background:color-mix(in srgb,var(--accent) 14%,var(--paper))}
+.streets [data-street]:disabled{color:var(--muted)}
+.streets nav [data-street]{height:44px;font-size:15px;letter-spacing:-.35px}
+.streets nav [data-street][aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 4px #0b223724}
+.streets [data-street=search]{width:78px;font-size:15px}
+.streets [data-street=minus]{font-size:25px;border-radius:14px 0 0 14px}
+.streets [data-street=fit]{width:68px;border-radius:0;font-size:16px}
+.streets [data-street=plus]{font-size:25px;border-radius:0 14px 14px 0}
+.streets :is([data-street=locate],[data-street=taxi],[data-street=offers]){
+ flex:1;
+ display:flex;gap:8px;align-items:center;justify-content:center;
+}
+.streets [data-street=locate]{margin-left:12px}
+.streets [data-street=taxi]{background:var(--panel)}
+.streets [data-street=offers]{color:var(--cabInk);background:var(--meter)}
+.streets [data-street=offers]:enabled:hover{background:color-mix(in srgb,var(--meter) 80%,white)}
+#page .streets [data-street]:focus-visible{outline:3px solid var(--accent)}
+#page .streets [data-street=offers]:focus-visible{outline-color:var(--cabInk)}
+@media(prefers-reduced-motion:no-preference){
+ .streetPins button img{transition:transform 140ms cubic-bezier(.23,1,.32,1)}
+}
+@media(prefers-reduced-motion:reduce){
+ .streetPins button:is(:focus-visible,:hover) img{transform:none}
+}

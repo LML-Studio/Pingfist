@@ -1,8 +1,10 @@
 # Install iPeel on WoW Forever
 
-**Updating from the first Apps preview?** The yellow **Taxi** tile replaces Soulber inside iPeel. Disable the standalone Soulber add-on before login. Running it prevents both Taxi and DoughDash from starting. Leave Wuber disabled for the first test. Its saves and standalone Soulber saves stay separate. Preserve your iPeel saves. Restart Forever fully so it discovers the new modules and textures.
+**Updating an existing phone?** Back up the add-on, both levels of saves and any private imports with all clients closed. ClamCents adds `iPeelBankDB` to the account save. It can contain names and balances. BonkBay keeps service choices in the character save. Keep these files private. No currency, order or transaction needs to be imported. Opening outdoor Map or Taxi can search for real drivers. Start with Clock for a private test.
 
-Target **1.60.1.71619 · Interface 16001**. Use a verified **1.0.0-apps.1** test kit or build a reviewed commit. Check the exact commit as well as the manifest. Earlier previews can have the same version. A source ZIP lacks the substitute sounds. For a private preview without WoW, open the [browser storyboard](Storyboard.md).
+**Still using the first Apps preview?** The yellow **Taxi** tile replaces Soulber inside iPeel. Disable the standalone Soulber add-on before login. Running it prevents both Taxi and DoughDash from starting. Leave Wuber disabled for the first test. Its saves and standalone Soulber saves stay separate. Preserve your iPeel saves. Restart Forever fully so it discovers the new modules and textures.
+
+Target **1.60.1.71619 · Interface 16001**. Use a verified **1.0.0-apps.2** test kit or build a reviewed commit. Check the exact commit as well as the manifest. Earlier previews can have the same version. A source ZIP lacks the substitute sounds. For a private preview without WoW, open the [browser storyboard](Storyboard.md).
 
 ## Moving from Pingfist
 
@@ -22,7 +24,7 @@ Already using iPeel? Skip the Pingfist helper. Close WoW, preserve the old folde
 
 ## Build from source
 
-Use Git and Python 3.10 or newer. For a source copy, replace `REVIEWED_COMMIT` with the full reviewed commit ID from the build provider. For a published page, verify that the revision below targets 1.0.0-apps.1. Stop if it belongs to an earlier build. Record the full revision, file count and archive digest.
+Use Git and Python 3.10 or newer. For a source copy, replace `REVIEWED_COMMIT` with the full reviewed commit ID from the build provider. For a published page, verify that the revision below targets 1.0.0-apps.2. Stop if it belongs to an earlier build. Record the full revision, file count and archive digest.
 
 ```sh
 git clone https://github.com/LML-Studio/iPeel.git
@@ -32,7 +34,7 @@ git rev-parse HEAD
 python tools/kit.py
 ```
 
-The [kit builder](https://github.com/LML-Studio/iPeel/blob/main/tools/kit.py) reads committed files. Compare the test ZIP in `dist/` with the matching revision, SHA-256 and `.sizes.json` report. For this update, check 751 public files in one `iPeel` folder, including 56 Lua modules, three bundled songs, 13 studio sound replacements and two empty local indexes. The desktop converter belongs outside AddOns. Personal recordings stay outside the public archive. See [media scope](Release-and-Credits.md).
+The [kit builder](https://github.com/LML-Studio/iPeel/blob/main/tools/kit.py) reads committed files. Compare the test ZIP in `dist/` with the matching revision, SHA-256 and `.sizes.json` report. For this update, check 804 public files in one `iPeel` folder, including 69 Lua modules, three bundled songs, 13 studio sound replacements and two empty local indexes. The desktop converter belongs outside AddOns. Personal recordings stay outside the public archive. See [media scope](Release-and-Credits.md).
 
 ## Recovery
 

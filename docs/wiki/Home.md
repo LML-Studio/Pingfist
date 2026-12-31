@@ -2,13 +2,13 @@
 
 Welcome to Tel'Abim Mobile. Our five gnomes are on standby. Please stop asking if that counts as 5G.
 
-**1.0.0-apps.1 · WoW Forever test candidate** · [Install or upgrade](Installation.md) · [Recover your phone](Troubleshooting.md) · [Private browser rehearsal](https://lml-studio.github.io/iPeel/phone/#home)
+**1.0.0-apps.2 · WoW Forever test candidate** · [Install or upgrade](Installation.md) · [Recover your phone](Troubleshooting.md) · [Private browser rehearsal](https://lml-studio.github.io/iPeel/phone/#home)
 
-Type `/ipeel phone`. Open **Clock → Timer**, enter `00:05` and press **Start**. Dock your phone with a short press of the power button. Look for a dismissible alert five seconds later. This won't contact anyone.
+Type `/ipeel phone`. Open **Clock → Timer**. If a timer is running or paused, save this exercise for later. Otherwise, enter `00:05` and press **Start**. Dock your phone with a short press of the power button. Look for a dismissible alert five seconds later. This won't contact anyone.
 
-**Opening Taxi or DoughDash can join real add-on channels.** Check [what you share](Taxi-and-DoughDash.md#what-you-share) before you try **Call → Call a taxi** in town. In a supported battleground, **Call** shows the live location keys. A left click can send immediately. A right click requests a raid warning if authorized.
+**Opening Map in the open world or Taxi can start a real driver search. DoughDash can join add-on channels too.** Check [BonkBay](BonkBay.md) before sharing work or requesting an offer. Check [what you share](Taxi-and-DoughDash.md#what-you-share) before you try **Call → Call a taxi** in town. In a supported battleground, **Call** shows the live location keys. A left click can send immediately. A right click requests a raid warning if authorized.
 
-[![Home with a fictional greeting, the red EQ icon for EQuestFax and the Apps folder.](../media/dispatch/home.png)](Arcade-and-Layout.md)
+[![Three phones under the lanterns of Tel'Abim. Wrong continent? We know a guy.](../media/city/hero.png)](https://github.com/LML-Studio/iPeel/blob/main/docs/CITY.md)
 
 *Offline Lua example. The browser simulates play. The in-game phone can connect to real people.*
 
@@ -16,6 +16,10 @@ Type `/ipeel phone`. Open **Clock → Timer**, enter `00:05` and press **Start**
 
 | Task | Guide |
 | --- | --- |
+| Explore Kalimdor, Teldrassil and the Eastern Kingdoms, then check a fare | [Street map](Street-Map.md) |
+| Find an enchant or offer to fit spurs | [BonkBay](BonkBay.md) |
+| Check where your last gold piece went | [ClamCents](ClamCents.md) |
+| Read a dated story or catch the satire desk | [The Daily Crit](Daily-Crit.md) |
 | Rehearse a grouped warning at Blacksmith without contacting a player | [First call](First-Call.md) |
 | Check the next action, channel or count limit | [Controls and channels](Controls.md) · [48 locations](Battlegrounds.md) |
 | Reply to a fictional partner, revisit a cheer or find a bonus photo | [Messages and the Fan club](Messages.md) |
@@ -32,7 +36,7 @@ Type `/ipeel phone`. Open **Clock → Timer**, enter `00:05` and press **Start**
 
 **Upgrading from Pingfist?** Keep a copy of your previous installation and saves. Follow [profile migration](Installation.md#moving-from-pingfist) before enabling iPeel. Use `/ipeel compact` to enter the fallback and `/ipeel phone` to return.
 
-[Tour the changes](https://github.com/LML-Studio/iPeel/blob/main/CHANGELOG.md) · [Contributor checks](https://github.com/LML-Studio/iPeel/blob/main/CONTRIBUTING.md) · [Release and credits](Release-and-Credits.md)
+[Illustrated tour](https://github.com/LML-Studio/iPeel/blob/main/docs/CITY.md) · [Tour the changes](https://github.com/LML-Studio/iPeel/blob/main/CHANGELOG.md) · [Contributor checks](https://github.com/LML-Studio/iPeel/blob/main/CONTRIBUTING.md) · [Release and credits](Release-and-Credits.md)
 
 The browser uses fictional players. Native controls, chat, group requests and screenshots depend on Forever. While reading a development branch, open source files from that same branch. Links to `main` can point to an older version until the reviewed guide is published.
 

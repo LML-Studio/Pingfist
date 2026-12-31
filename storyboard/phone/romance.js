@@ -178,9 +178,10 @@ const romance=(()=>{
  function persist(){
   save(historyKey,history.map(({race,gender,ko,field,time,text,photo,used,deaths})=>({race,gender,ko,field,time,text,photo,used,deaths})));
  }
+ let pickupRows=[];
  function rows(cell){
   restore();
-  return [...history,...pocket.rows(),...turns[cell]].filter(m=>m.cell===cell).sort((a,b)=>a.time-b.time).slice(-limit);
+  return [...history,...pocket.rows(),...turns[cell],...pickupRows].filter(m=>m.cell===cell).sort((a,b)=>a.time-b.time).slice(-limit);
  }
  function recent(){
   const result=[];
@@ -222,18 +223,40 @@ const romance=(()=>{
   const visible=here&&storyChat.atBottom(el('partnerThread'))&&!el('loveDrawer');
   prune(m.cell);
   addNotice('partner',m,visible);
-  if(mode!=='off')phoneSounds.notify();
+  if(mode!=='off'&&!m.pickup)phoneSounds.notify();
   if(here)storyChat.paint('partner',rows(m.cell));
   if(el('inbox'))thread();
   notifications();
   if(!here&&mode==='open'&&(app||isLibrary())&&!el('partnerViewer')){
    hide();
    const peek=document.createElement('button');
+   peek.entry=m;
    peek.id='partnerPeek';peek.setAttribute('aria-live','polite');
    peek.innerHTML=portrait(m)+'<span><b>'+m.name+' ♥ <small>'+clock(m.time)+'</small></b><span>'+esc(m.text)+'</span></span>';
    peek.onclick=()=>open(m);el('glass').append(peek);
    peekTimer=setTimeout(hidePeek,6000);
   }
+ }
+ function reminder(pickup,remaining,text){
+  // These estimates belong only to this tab. Do not persist or count them
+  // as matches, dialogue choices or reward photos.
+  if(!prefs.enabled)return;
+  const row={...sender(),pickup,remaining,text,time:Date.now()};
+  pickupRows.push(row);
+  deliver(row);
+ }
+ function retirePickups(key,noticesOnly=false){
+  const expired=new Set(pickupRows.filter(m=>!key||m.pickup===key));
+  if(!expired.size)return;
+  notices=notices.filter(n=>!expired.has(n.entry));
+  if(!noticesOnly){
+   pickupRows=pickupRows.filter(m=>!expired.has(m));
+   const feed=el('partnerThread');
+   if(feed)storyChat.paint('partner',rows(Number(feed.dataset.cell)));
+   if(el('inbox'))thread();
+  }
+  if(expired.has(el('partnerPeek')?.entry))hidePeek();
+  notifications();
  }
  function finish(ko,field,deaths){
   if(!prefs.enabled||!Number.isInteger(ko)||ko<0||ko>9999||!maps.includes(field))return;
@@ -424,6 +447,7 @@ const romance=(()=>{
    el('partnerCancel').onclick=()=>{controls(panel);el('partnerClear').focus()};
    el('partnerConfirm').onclick=()=>{
     cancelReply();drafts.clear();turns.forEach(list=>list.length=0);
+    retirePickups();
     history.length=0;pocket.clear();hide();persist();save(turnKey,[]);
     controls(panel);
     el('editPortrait').focus();
@@ -486,7 +510,7 @@ const romance=(()=>{
   const entry=history.at(-1)||sender();
   return {...entry,image:portrait(entry)};
  }
- return {start:hide,finish,hide,open,settings,summary,showSettings,sender,prefs,profiles,portrait,savePreferences,
+ return {start:hide,finish,reminder,retirePickups,hide,open,settings,summary,showSettings,sender,prefs,profiles,portrait,savePreferences,
   composer,recent,prune,reward:photo=>heart.rewards[photo-12]};
 })();
 
@@ -516,6 +540,7 @@ const storyChat=(()=>{
    const node=document.createElement(row.kind?'section':'article');
    node.entry=row;
    if(row.kind)node.dataset.tip=row.kind;
+   if(m.pickup){node.dataset.pickup=m.pickup;node.dataset.remaining=m.remaining}
    node.dataset.time=m.time;
    if(m.ko!==undefined)node.dataset.ko=m.ko;
    if(m.tier)node.dataset.tier=m.tier;

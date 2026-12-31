@@ -803,6 +803,7 @@ local function finishMatch()
     local prev = P.scores
     if not P.completed or prev and not fitsMatch(prev.alliance,prev.horde,prev.goal) then P.scores = nil end
     P.phase, P.completed, P.preparing, P.pressure = 5, true, false, nil
+    if P.Phone and P.Phone.ResetPickups then P.Phone:ResetPickups() end
     gateEnd,countdown,eventStart,pace=nil,nil,nil,nil
     if P.CancelConfirm then P:CancelConfirm() end
     if P.CancelCount then P:CancelCount() end
@@ -852,6 +853,7 @@ local function enterField(code,raw)
         and start and kills.start and math.abs(start-kills.start)<=2
     if P.Phone and P.Phone.TraceField then P.Phone:TraceField(code,same) end
     if not same then
+        if P.Phone and P.Phone.ResetPickups then P.Phone:ResetPickups(code) end
         resetKills()
         kills.start=start
         finalTeam, result, observed = nil, nil, false
@@ -951,6 +953,7 @@ local function dispatch(_, event, first, second)
         loading = true
         eventStart,gateEnd,pace=nil,nil,nil
         P.phase,P.preparing,P.pressure=0,false,nil
+        if P.Phone and P.Phone.ResetPickups then P.Phone:ResetPickups() end
         if timer then timer:Cancel(); timer = nil end
         return
     elseif event == "PLAYER_ENTERING_WORLD" then

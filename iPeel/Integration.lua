@@ -236,8 +236,11 @@ local function command(text)
         P:AppCommand(cmd=="taxi" and "soulber" or cmd,extra)
     elseif phone.active and cmd=="kektok" then phone:Open("wartalk")
     elseif phone.active and cmd=="spotifight" then phone:Open("music")
+    elseif phone.active and cmd=="bonkbay" then phone:Open("craft")
+    elseif phone.active and cmd=="clamcents" then phone:Open("bank")
+    elseif phone.active and cmd=="dailycrit" then phone:Open("news")
     elseif phone.active and phone.apps[cmd] then phone:Open(cmd)
-    elseif phone.active and (cmd=="test" or cmd=="alert" or cmd=="ko" or cmd=="guide" or cmd=="news" or cmd=="pickups" or cmd=="index" or cmd=="opening" or cmd=="range") then
+    elseif phone.active and (cmd=="test" or cmd=="alert" or cmd=="ko" or cmd=="guide" or cmd=="pickups" or cmd=="index" or cmd=="opening" or cmd=="range") then
         if cmd=="index" or cmd=="opening" then phone:Open(cmd=="index" and "map" or "call")
         else P:Print("Phone mode uses live data. Use /ipeel compact for legacy tools.") end
     elseif cmd == "alert" and P.TestAlert then
@@ -272,7 +275,7 @@ local function command(text)
     elseif cmd == "test" and (extra == "" or extra == "ab" or extra == "wsg" or extra == "ds" or extra == "av") then
         P:Preview(extra == "" and "AB" or extra:upper())
     elseif phone.active then
-        P:Print(slash .. "  phone | compact | messages | call | map | stats | match | camera | clock | apps | kektok | spotifight | taxi | doughdash | equestfax | settings")
+        P:Print(slash .. "  phone | compact | messages | call | map | stats | match | camera | clock | apps | kektok | spotifight | taxi | doughdash | bonkbay | clamcents | dailycrit | equestfax | settings")
     else
         P:Print(slash .. "  phone | compact | config | alert | messages | stats [demo] | index | pickups | opening | mix | guide | news | range | coverage | lock | unlock | reset | icon | ko | test [AB, WSG, DS, AV]")
     end

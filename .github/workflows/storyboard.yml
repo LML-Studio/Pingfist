@@ -20,41 +20,34 @@ jobs:
           persist-credentials: false
       - run: sudo apt-get update -qq && sudo apt-get install -y lua5.1 ffmpeg python3-tk
       - run: lua5.1 tests/alpha/run.lua
-      - run: lua5.1 tests/phone.lua
-      - run: lua5.1 tests/wake.lua
-      - run: lua5.1 tests/heart.lua
-      - run: lua5.1 tests/heart-rewards.lua
-      - run: lua5.1 tests/wartalk.lua
-      - run: lua5.1 tests/music-engine.lua
-      - run: lua5.1 tests/music-ui.lua
-      - run: lua5.1 tests/music.lua
-      - run: lua5.1 tests/localization.lua
-      - run: lua5.1 tests/issue53_town.lua
-      - run: lua5.1 tests/issue53_field.lua
-      - run: lua5.1 tests/field_chat.lua
-      - run: lua5.1 tests/taxi.lua
-      - run: lua5.1 tests/equestfax.lua
-      - run: lua5.1 tests/dispatch_locales.lua
-      - run: lua5.1 tests/issue53_consent.lua
-      - run: lua5.1 tests/issue53_results.lua
-      - run: lua5.1 tests/camera.lua
-      - run: lua5.1 tests/comedy.lua
-      - run: lua5.1 tests/dial.lua
-      - run: lua5.1 tests/social.lua
-      - run: lua5.1 tests/insights.lua
-      - run: lua5.1 tests/tablet.lua
-      - run: lua5.1 tests/factions.lua
-      - run: lua5.1 tests/letters.lua
-      - run: lua5.1 tests/unread.lua
-      - run: lua5.1 tests/glance.lua
-      - run: lua5.1 tests/inbox.lua
-      - run: lua5.1 tests/utilities.lua
+      - name: Run every phone and module test in a separate Lua state
+        run: |
+          set -eu
+          for suite in tests/*.lua; do
+            echo "Running $suite"
+            lua5.1 "$suite"
+          done
+      - run: python3 -B tools/news/build.py --check --public
+      - run: python3 -B tests/news_build.py
       - run: python3 tests/migrate-profile.py
       - run: python3 tests/read-field-check.py
       - run: python3 tests/photos.py
       - run: python3 -B tests/kit.py
       - run: python3 -B -m unittest discover -s tests -p 'import_music*.py'
       - run: python3 tools/kit.py
+      - name: Repeat phone tests on the extracted player kit
+        run: |
+          set -eu
+          target="$(mktemp -d)"
+          unzip -q dist/iPeel-*-test.zip -d "$target"
+          cp -R tests "$target/"
+          cd "$target"
+          lua5.1 tests/alpha/run.lua
+          lua5.1 tests/alpha/run.lua --regressions
+          for suite in tests/*.lua; do
+            echo "Installed $suite"
+            lua5.1 "$suite"
+          done
       - name: Enforce all thirteen alpha regressions
         run: |
           set -o pipefail
@@ -79,6 +72,7 @@ jobs:
       - run: node tests/phone-routes.cjs
       - run: node tests/dialweb.cjs
       - run: node tests/dispatch.cjs
+      - run: node tests/city.cjs
       - run: node tests/phone-social.cjs
       - run: node tests/direction.cjs
       - run: node tests/identities.cjs

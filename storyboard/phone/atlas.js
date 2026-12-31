@@ -261,7 +261,10 @@ function atlasView({map,names,short,owners,team,pick}){
     b.addEventListener('click',fn);parent.append(b);
     return b;
   };
-  let scale=1,x=0,y=0,drag=null,suppress=false;
+  let scale=1,x=0,y=0;
+  const navigation=atlasNavigation(port,470,3,()=>({scale,x,y}), (z,u,v)=>{
+    scale=z;x=u;y=v;draw();
+  });
   const marks=pins.map(([px,py,k,title],i)=>{
     const own=map===0?(i===5?'N':i<=4||i>=11&&i<=13?'H':'A'):owners?.[i]||'N';
     const control={A:'Alliance',H:'Horde',C:'Contested',N:'Neutral'}[own];
@@ -274,7 +277,7 @@ function atlasView({map,names,short,owners,team,pick}){
     mark.dataset.spot=i;mark.dataset.owner=own;
     mark.style.left=px+'px';mark.style.top=py+'px';
     mark.onfocus=()=>{
-      if(!mark.matches(':focus-visible')||drag)return;
+      if(!mark.matches(':focus-visible')||navigation.dragging())return;
       const mx=px*scale+x,my=py*scale+y;
       if(mx<mark.offsetWidth/2+3||mx>397-mark.offsetWidth/2||my<22||my>448){
         x=200-px*scale;y=235-py*scale;draw();
@@ -376,9 +379,9 @@ function atlasView({map,names,short,owners,team,pick}){
     layers.title=quiet?'Show terrain details':'Reduce map detail';layers.setAttribute('aria-label',layers.title);
   },icon('layers'));
   layers.setAttribute('aria-pressed','false');
-  const minus=mk(tools,'Minus','Zoom out',()=>zoom(.66666667),icon('minus'));
+  const minus=mk(tools,'Minus','Zoom out',()=>navigation.zoom(.66666667),icon('minus'));
   const fit=mk(tools,'Fit','Reset map view',()=>{x=y=0;scale=1;draw()},'');
-  const plus=mk(tools,'Plus','Zoom in',()=>zoom(1.5),icon('plus'));
+  const plus=mk(tools,'Plus','Zoom in',()=>navigation.zoom(1.5),icon('plus'));
   const level=document.createElement('span');level.className='atlasLevel';fit.append(level);
   function draw(){
     x=Math.min(0,Math.max(x,400*(1-scale)));
@@ -394,22 +397,32 @@ function atlasView({map,names,short,owners,team,pick}){
     level.textContent=Math.round(scale*100)+'%';
     plus.disabled=scale===3;minus.disabled=scale===1;
   }
-  function zoom(by,cx=200,cy=235){
-    const next=Math.min(3,Math.max(1,Math.round(scale*by*100)/100));
-    x=cx-(cx-x)*next/scale;y=cy-(cy-y)*next/scale;
-    scale=next;draw();
+  draw();
+  return root;
+}
+
+// Both map modes have a 400-unit viewport. Use its rendered size for input,
+// since the studio can scale the handset independently of the browser.
+function atlasNavigation(port,height,maximum,read,paint){
+  let drag=null,suppress=false;
+  const clamp=value=>Math.min(maximum,Math.max(1,value));
+  function zoom(by,cx=200,cy=height/2){
+    const {scale,x,y}=read();
+    const next=clamp(Math.round(scale*by*100)/100);
+    paint(next,cx-(cx-x)*next/scale,cy-(cy-y)*next/scale);
   }
   port.addEventListener('wheel',event=>{
     if(event.ctrlKey||event.deltaY===0)return;
     event.preventDefault();event.stopPropagation();
-    if(surface.contains(document.activeElement))port.focus({preventScroll:true});
-    const rect=port.getBoundingClientRect();
-    zoom(event.deltaY<0?1.25:.8,(event.clientX-rect.left)*400/rect.width,(event.clientY-rect.top)*470/rect.height);
+    if(port.contains(document.activeElement))port.focus({preventScroll:true});
+    const {x,y}=location(event);
+    zoom(event.deltaY<0?1.25:.8,x,y);
   },{passive:false});
   port.addEventListener('keydown',e=>{
     const dx=(e.key==='ArrowLeft')-(e.key==='ArrowRight');
     const dy=(e.key==='ArrowUp')-(e.key==='ArrowDown');
-    if(dx||dy){x+=dx*58;y+=dy*58;draw()}
+    const {scale,x,y}=read();
+    if(dx||dy)paint(scale,x+dx*58,y+dy*58);
     else if(e.key==='+'||e.key==='=')zoom(1.5);
     else if(e.key==='-')zoom(.66666667);
     else return;
@@ -424,13 +437,13 @@ function atlasView({map,names,short,owners,team,pick}){
   }
   function location(e){
     const r=port.getBoundingClientRect();
-    return {x:(e.clientX-r.left)*400/r.width,y:(e.clientY-r.top)*470/r.height};
+    return {x:(e.clientX-r.left)*400/r.width,y:(e.clientY-r.top)*height/r.height};
   }
   port.addEventListener('pointerdown',e=>{
     if(e.button)return;
     pointers.set(e.pointerId,location(e));
     suppress=pointers.size>1;
-    drag={...midpoint(),scale,x,y};
+    drag={...midpoint(),...read()};
     const target=e.target.closest('button')||port;
     target.setPointerCapture(e.pointerId);
   });
@@ -441,20 +454,17 @@ function atlasView({map,names,short,owners,team,pick}){
     if(!suppress&&Math.hypot(cx-drag.cx,cy-drag.cy)<6)return;
     if(!suppress)port.focus({preventScroll:true});
     suppress=true;port.classList.add('atlasDrag');
-    scale=Math.min(3,Math.max(1,drag.scale*distance/drag.distance));
-    x=cx-(drag.cx-drag.x)*scale/drag.scale;
-    y=cy-(drag.cy-drag.y)*scale/drag.scale;
-    draw();
+    const scale=clamp(drag.scale*distance/drag.distance);
+    paint(scale,cx-(drag.cx-drag.x)*scale/drag.scale,cy-(drag.cy-drag.y)*scale/drag.scale);
   });
   function finish(e){
     if(!pointers.delete(e.pointerId))return;
-    if(pointers.size){drag={...midpoint(),scale,x,y};return}
+    if(pointers.size){drag={...midpoint(),...read()};return}
     drag=null;port.classList.remove('atlasDrag');
   }
   for(const type of ['pointerup','pointercancel','lostpointercapture'])port.addEventListener(type,finish);
   port.addEventListener('click',e=>{
     if(suppress&&e.detail){e.preventDefault();e.stopImmediatePropagation()}
   },true);
-  draw();
-  return root;
+  return {zoom,dragging:()=>!!drag};
 }

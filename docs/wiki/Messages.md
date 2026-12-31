@@ -9,6 +9,12 @@
 | Battleground | The current field can send live team text. A previous field is a record. |
 | A player from Match or Contacts | Quick phrases and **Send** request real WoW whispers. **Invite** is separate. [Profile sharing and contacts](Controls.md#match-and-contacts) |
 
+## One card, many texts
+
+Look at [the stack on Home](../media/city/stack.png). The front card previews a message. Swipe right to switch between the two latest previews without reading them. Swipe left to dismiss the visible one. The red number over **Messages** counts unread items, including ones behind that card. Dock the phone to find the count beside the clock. Open the message to read it. Dismissing a preview removes that notification from the count and leaves the thread available. [The badge report](https://github.com/LML-Studio/iPeel/issues/91) covers the number hiding behind the icon. The second row on Home now belongs to [SpotiFight](SpotiFight.md#on-home).
+
+**“Ten seconds” is an estimate.** Your fictional partner can remind you about a personal [Restoration or Berserking pickup](Battlegrounds.md#personal-pickups) shortly before the estimate expires and again at zero. Both hints are temporary. In Arathi the next buff at the spot can be different. Only the second reminder calls for a buzz. Phone audio and motion preferences still apply. This stays on your phone. A teammate gets no warning, and the game might have given that pickup to somebody else.
+
 ## Send a terrible opening line
 
 1. Open the private greeting on Home and choose a portrait. Missed it? Open **Settings → Partner texts**, pick a portrait and use **View thread**. Only the current partner can reply.

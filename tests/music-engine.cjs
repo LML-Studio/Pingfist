@@ -253,6 +253,35 @@ async function interruptions(){
  assert.equal(missing.players.length,0);
 }
 
-transport().then(automatic).then(resumeWithQueue).then(power).then(interruptions).then(()=>{
- console.log('PASS · SpotiFight transport, queue, automatic mixes, stale events, teardown and failures');
+async function simulatedLogin(){
+ const {player:p,players,latest,expectPlaying}=setup();
+ p.login();
+ assert.equal(players.length,0,'Opening a session must respect opt-in');
+ p.setDungeon(true);
+ p.setAuto(true);
+ p.enqueue(2);
+ p.playQueued(0);
+ const pending=latest();
+ p.login();
+ assert(pending.unloaded&&pending.paused);
+ pending.pending.resolve();
+ await expectPlaying('Chill');
+ assert.equal(p.state().kind,'Dungeon');
+ assert.deepEqual([...p.state().queue],[2],'A superseded request cannot consume a queued track');
+ p.stop();
+ p.setCombat(true);
+ p.login();
+ await expectPlaying('Battle');
+ assert(!p.state().manual);
+ p.login();
+ const stale=latest();
+ p.setAuto(false);
+ stale.pending.reject({name:'NotAllowedError'});
+ await Promise.resolve();
+ assert(!p.state().playing&&!p.state().loading&&!p.state().error);
+ assert(players.every(a=>a.paused&&a.unloaded));
+}
+
+transport().then(automatic).then(resumeWithQueue).then(power).then(interruptions).then(simulatedLogin).then(()=>{
+ console.log('PASS · SpotiFight transport, queue, automatic mixes, simulated login, stale events, teardown and failures');
 }).catch(error=>{console.error(error);process.exitCode=1});

@@ -1,6 +1,38 @@
-> **Design archive** · This record describes the earlier design or compact alpha. Use the [iPeel beta handoff](HANDOFF.md) for current behavior.
+# iPeel regression checks
 
-# Pingfist regression checks
+Start with the [contributor commands](../CONTRIBUTING.md) and [delivery map](PARITY.md) for the revision under test. The [field checklist](PLAYTEST.md) and [evidence guide](validation.md) cover what a player must still verify. A clean run in a mock client leaves [Forever review #53](https://github.com/LML-Studio/iPeel/issues/53) open.
+
+## Which check answers my question?
+
+| Risk | Reproduce offline | Check in Forever |
+| --- | --- | --- |
+| A press follows you out of a field | Exercise [in-phone macro keys](../tests/field_chat.lua), [ordinary routes](../tests/issue53_field.lua) and [town recovery](../tests/issue53_town.lua) separately. | Leave the field. No old key should intercept Map, Taxi, Home or Back. Confirm delivery of a useful call with a willing teammate. |
+| The wrong person receives an action | Compare a [stale profile](../tests/issue53_consent.lua) and a [changed taxi fare](../tests/taxi.lua). | Recheck identity, price and permissions with consenting peers. Never retry an uncertain trade on the strength of a phone receipt. |
+| One score pays out twice | Compare [missing, zero and amended results](../tests/issue53_results.lua) with [photo eligibility](../tests/heart-rewards.lua). | Compare the scoreboard, ledger and private response after a death, loading screen and new game on the same map. |
+| [#91 · The badge falls behind the icon](https://github.com/LML-Studio/iPeel/issues/91) | Compare [read status](../tests/unread.lua), [Home and dock](../tests/glance.lua) and [thread history](../tests/inbox.lua). | With sound off, hover the Messages icon. Read one of two arrivals. Check which opens, how the count changes and what dismissal leaves in Messages. |
+| A search lingers after the phone closes | Compare [discovery timing](../tests/discovery.lua), [phone visibility](../tests/discovery_phone.lua) and [map data](../tests/worldmap_data.lua). | Check a located fare, an empty search and a lost connection. Dock mid-search and check that wake alone never starts another. |
+| An offer outlives its terms | Exercise [learned recipes](../tests/craft_scan.lua), [service exchange](../tests/craft_wire.lua) and [two simulated BonkBay phones](../tests/craft.lua). | Check a changed fee, stock and group. Test Market consent, expiry and leaving separately. The customer and artisan must agree on the same terms before any manual trade. |
+| The first balance looks like income | Compare [ClamCents receipts](../tests/bank.lua) with the [read-only phone views](../tests/bank-ui.lua). | Reopen after a coin pickup and after collecting seller mail. Compare against the wallet. Do not publish personal figures. |
+| Satire looks like a report | Check [edition inputs](../tests/news_build.py) and [reading and return paths](../tests/news.lua). | Read the fiction label in both themes. Compare a dated story, a joke and a local entry if available. |
+| A reminder repeats after a field change | Exercise [pickup clocks](../tests/pickups.lua) with personal aura data. | Compare the ten-second notice, estimated return and one buzz. A second player taking the buff must not start your timer. |
+| [#89 · SpotiFight starts silently](https://github.com/LML-Studio/iPeel/issues/89) | Compare [login timing](../tests/music_login.lua), the [Home controls](../tests/widget-music.lua), [engine](../tests/music-engine.lua) and [player](../tests/music-ui.lua). | Listen after login, zone and combat transitions. Check the saved switch, mute and any competing source. |
+| [#90 · KekTok flashes between pages](https://github.com/LML-Studio/iPeel/issues/90) | Compare [immediate playback](../tests/wartalk.lua) with [delayed texture loads](../tests/flicker.lua). | Watch the actual art through a loop with the pointer away. A moving progress bar alone cannot verify the picture. |
+
+For a public Daily Crit edition, run `python -B tools/news/build.py --check --public` and `python -B tests/news_build.py` from the repository root. A private local article must never pass the public edition check.
+
+When testing Apps, include a fixture that follows subdirectories in [the manifest](../iPeel/iPeel.toc), such as [field_chat.lua](../tests/field_chat.lua). A loader that matches only filenames at the root skips the nested Apps modules. Record the list of checks run and any failures on the same revision.
+
+## How older tickets carry forward
+
+The [original 35 reports](V1-REVIEW.md) include thirteen compact regressions. The active field plan in [#53](https://github.com/LML-Studio/iPeel/issues/53) combines the applicable scopes of #1 through #5, #40 and #43. [Individual carrier targeting](https://github.com/LML-Studio/iPeel/issues/30) was dropped. Keep carrier reporting separate from targeting.
+
+- **Phone migration.** Replay [#61 through #65 and #67](PLAYTEST.md#regressions-to-replay) across field changes, interrupted input, death, docking and compact recovery.
+- **Town reviews.** Follow [beta 2](BETA2.md), [beta 3](BETA3.md) and [beta 4](BETA4.md) for #68 through #72, #74 through #79 and [#81](https://github.com/LML-Studio/iPeel/issues/81). Recheck the greeting with current Home controls. The earlier two-card layout belongs to that build.
+- **Browser only.** [#84](https://github.com/LML-Studio/iPeel/issues/84) closed after [the fixture correction](https://github.com/LML-Studio/iPeel/commit/9ff4a0e717dce21a26418e2b1c2b553bf1c0f916). In both builds, read the welcome before checking the newest result in [romance.cjs](../tests/romance.cjs). An unread greeting can legitimately take focus. Keep the separate unread-position check.
+
+## Pingfist regression checks
+
+> **Design archive** · The prototype and compact alpha below document earlier names, layouts, checks and kit contents. Follow the [current handoff](HANDOFF.md) for iPeel. Use the [current kit instructions](INSTALL.md) for packaging.
 
 ## Phone prototype
 
@@ -45,7 +77,7 @@ The [140 archived studies](PLAYBOOK.md) have their own suites below. Their contr
 
 ## Native baseline · 0.1.0-alpha.12
 
-**Thirteen cases fixed in the Lua simulation. Native verification is pending.** The [initial alpha](https://github.com/LML-Studio/iPeel/tree/1711592f4d5fa42cbe26b14f5218bd061cc1ae22) exposed the first eight cases below. The [review register](V1-REVIEW.md) assigns outstanding field checks to an open review. Never record a simulated send as proof a teammate received anything.
+**Thirteen cases fixed in the Lua simulation. Native verification is pending.** The [initial alpha](https://github.com/LML-Studio/iPeel/tree/1711592f4d5fa42cbe26b14f5218bd061cc1ae22) exposed the first eight cases below. The [review register](V1-REVIEW.md) preserves the original field assignments. Never record a simulated send as proof a teammate received anything.
 
 The [storyboard audit](PARITY.md) also names five cases outside those eight checks. The [RC check](roadmap.md) stays separate from normal build checks.
 
@@ -92,13 +124,13 @@ Offline illustrations use the Lua frame tree, game textures, sample data and loc
 
 | Layer | What the check establishes | What it cannot establish |
 | --- | --- | --- |
-| [Lua smoke suite](../tests/alpha/run.lua) | The TOC loads in order against synthetic frames. Four maps, channel selection, separate budgets, layout recovery, queue samples, range guards and personal effects run through their ordinary paths. | Whether a live client exposes a particular unit, callback or channel. |
+| [Lua smoke suite](../tests/alpha/run.lua) | The compact fixtures use synthetic frames. Four maps, channel selection, separate budgets, layout recovery, queue samples, range guards and personal effects run through their ordinary paths. | Whether a live client exposes a particular unit, callback or channel. |
 | [Queue interactions](../tests/alpha/dashboard.lua) | Four independent tickets, five views, empty and partial data, minimized clock, editable demo, reset confirmation, invitation recovery and no queue or chat requests. | [Actual pacing, art, input and scale on Forever](https://github.com/LML-Studio/iPeel/issues/39). |
 | [Character stats](../tests/alpha/character.lua) | Four map pairs, objectives, missing and restricted counters, partial totals and draws. | [Compare with the character's Statistics panel](https://github.com/LML-Studio/iPeel/issues/5). |
 | [PvP rank](../tests/alpha/rank.lua) | Thresholds, weekly ceiling, rank changes, missing rewards, event weeks and forecasts. | [Verify the actual rank, bonus and reward at match end](https://github.com/LML-Studio/iPeel/issues/5). |
 | [Local history](../tests/alpha/ledger.lua) | Migration, bounded storage, corrections, forecasts and demo isolation. | [Actual coverage, units and timing of native readings](https://github.com/LML-Studio/iPeel/issues/5). |
 | [Original map checks](../tests/storyboard.cjs) | File and HTTP builds, simulated gestures and rendering of the map storyboard. | Native combat behavior or timing. |
-| [Developer kit](../tools/kit.py) | One root with the reviewed runtime inventory and non-vocal studio substitutes for all five private audio slots. The builder compares every entry with its source and prints the final count and SHA-256. | Audio routing on a player's system or distribution approval. |
+| [Developer kit](../tools/kit.py) | The compact kit had five private audio slots with non-vocal studio substitutes. For the current inventory check the [installation guide](INSTALL.md). The builder compares every entry with its source and prints the final count and SHA-256. | Audio routing on a player's system or distribution approval. |
 | [Field validation](validation.md) | A repeatable protocol with an actual build, faction and scenario. | Pending until someone reports a real run. |
 
 ## What changed and what to check in Forever
@@ -113,6 +145,11 @@ Offline illustrations use the Lua frame tree, game textures, sample data and loc
 | [#17 · Interrupted guide](https://github.com/LML-Studio/iPeel/issues/17) | A pending guide waits until combat and competing panels finish. Dismissal and version preferences still apply. | Keep settings open until combat ends. Close settings and look for one guide. |
 | [#18 · Layout mode](https://github.com/LML-Studio/iPeel/issues/18) | Choosing a practice map locks the layout. Practice actions stay private. | Try the four maps with layout unlocked. Check that saved positions survive. |
 | [#19 · K.O. sound](https://github.com/LML-Studio/iPeel/issues/19) | A failed audio request shows N/A and preserves the effect, bubble and player preference. A manual test can retry. | Compare missing media, the public effect and a local voice on the SFX channel. |
+| [#23 · Missing phase](https://github.com/LML-Studio/iPeel/issues/23) | Entry and a finished timer alone cannot authorize a call. A confirmed end blocks further calls. | Check late entry, missing phase data and the transition to results. |
+| [#24 · Held count](https://github.com/LML-Studio/iPeel/issues/24) | A new action discards the old Farm count. An unavailable shortcut cannot reopen it. | In private practice, change action before releasing the first press. |
+| [#25 · Stale flag](https://github.com/LML-Studio/iPeel/issues/25) | A prompt expires after three seconds. Returning the flag retires its previous sighting. | Compare the two sides after a real return and immediate pickup. |
+| [#26 · Charge recovery](https://github.com/LML-Studio/iPeel/issues/26) | The refusal clears when one slot returns. No request is replayed. | Spend the compact practice budget and wait. Native Call macros have separate rules. |
+| [#27 · Interrupted chain](https://github.com/LML-Studio/iPeel/issues/27) | A tactical action can interrupt the effect without breaking a short chain. A test K.O. adds no real credit. | Compare consecutive personal kills with the native score. |
 
 ## Repeat the pass
 
@@ -126,13 +163,13 @@ lua5.1 tests/alpha/run.lua --audit
 
 The first command runs the smoke suite. Both regression modes fail the run on any broken case. The audit adds issue numbers to each result. The [workflow](../.github/workflows/storyboard.yml) requires the strict suite before publishing the browser preview.
 
-[Match and queue tests](../tests/alpha/regressions.lua) · [Field controls](../tests/alpha/field.lua) · [Guide and audio](../tests/alpha/surfaces.lua)
+[Match and queue tests](../tests/alpha/regressions.lua) · [Field controls](../tests/alpha/field.lua) · [Guide and audio](../tests/alpha/surfaces.lua) · [Five recovery cases](../tests/alpha/recovery.lua)
 
 ## Check the public sound bank
 
 [Tactical sound tests](../tests/alpha/rally9.lua) route calls on all four maps by action, even with custom text. They check both orders at 4.999 and 5 seconds, the message budget, muted and Soft playback, declined and protected results, carrier confirmation, flag returns and no delayed audio. Playback is simulated. Compare the cues on the client with [these drills](PLAYTEST.md).
 
-With FFmpeg on the path, run `python tools/check-audio.py` from a committed revision. The check reads all 12 distinct studio pairs from Git, using the studio effect for the public K.O. It checks decoded samples for silence and clipping, compares the two durations and measures the quieter copy against the full cue. It never opens an installed recording or plays sound.
+With FFmpeg on the path, run `python tools/check-audio.py` from a committed revision. The [audio check](../tools/check-audio.py) reads the studio pairs from Git, using the studio effect for the public K.O. The original 12 pairs now have a thirteenth, Buzz. The check looks for silence and clipping, compares the two durations and measures the quieter copy against the full cue. It never opens an installed recording or plays sound.
 
 The original full K.O. conversion produced 13 samples over full scale on a float decode. Limiting the transient before encoding the public replacement kept all 28,005 samples and left about 0.9 dB of sample headroom. This check cannot establish native mix priority, game volume or perceived loudness.
 

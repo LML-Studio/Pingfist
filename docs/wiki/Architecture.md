@@ -8,7 +8,7 @@ In town, **Call → Call a taxi** opens the ride chooser. The town shortcut has 
 
 In a supported match, **Call** owns a set of protected buttons for the current battleground. The phone prepares them outside combat. Opening Call shows sites or enemy carrier positions. The **Map** tab inside Call uses the same commands on fixed pins. An optional **#** key selects a site and reveals counts without sending a line. A final left release requests battleground chat and a right release requests a raid warning. The game checks permissions and delivery. These native buttons bypass the add-on relay, charge budget and message history.
 
-The separate **Map** app keeps its explorable atlas. The diagram below covers its tactical menu and the compact panel.
+Outside battlegrounds the separate **Map** app can open the [street atlas](Street-Map.md). A search there uses travel messages. The diagram below covers the explorable **battleground** atlas and compact panel only.
 
 ```mermaid
 flowchart TD
@@ -53,11 +53,12 @@ The practice branch belongs to compact mode. Match uses a separate peer protocol
 | [Texts](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Texts.lua) | Local text and reaction catalogs |
 | [Courtship](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Courtship.lua) | Private first steps, voice preferences and timed invitations to explore apps |
 | [Heart](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Heart.lua) | Partner prompts, personality and reply choices |
-| [Home](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Home.lua) | App grid, recent notifications, heat, totals and personal pickup timers |
-| [WarTalk](https://github.com/LML-Studio/iPeel/blob/main/iPeel/WarTalk.lua) | Apps folder for KekTok, SpotiFight, Taxi and DoughDash, plus KekTok playback and layer ordering for the four films and sixteen sprite scenes |
+| [Pickups](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Pickups.lua) | Home buff icons, tooltips, countdowns and local partner reminders based on personal observations |
+| [Home](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Home.lua) | App grid, stack gestures, unread badge, SpotiFight row, heat, totals and personal pickup slots |
+| [WarTalk](https://github.com/LML-Studio/iPeel/blob/main/iPeel/WarTalk.lua) | Seven-tile Apps folder, KekTok playback with retained frames, layer ordering for four films and sixteen sprite scenes |
 | [LocalMusic](https://github.com/LML-Studio/iPeel/blob/main/iPeel/LocalMusic.lua) | Empty public index. The optional desktop converter writes a private library on the player's installation |
-| [Music](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Music.lua) | Track validation, session queue, soundtrack control, silence after Stop, combat transitions and confirmed shared Music changes |
-| [MusicUI](https://github.com/LML-Studio/iPeel/blob/main/iPeel/MusicUI.lua) | SpotiFight library, browsing history, Now playing, artist and album links, queue controls, mini player, settings and help |
+| [Music](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Music.lua) | Login playback, track validation, session queue, soundtrack control, silence after Stop, combat transitions and confirmed shared Music changes |
+| [MusicUI](https://github.com/LML-Studio/iPeel/blob/main/iPeel/MusicUI.lua) | SpotiFight Home widget, library, browsing history, Now playing, artist and album links, queue controls, mini player, settings and help |
 | [Factions](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Factions.lua) | EQuestFax standings, private score, faction details and measured PvP estimates |
 | [Insights](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Insights.lua) | Four linked views covering results, rank scenarios, trends and maps |
 | [Inbox](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Inbox.lua) | Team conversations, fan threads, partner composer, albums and full-screen viewer |
@@ -72,7 +73,7 @@ The practice branch belongs to compact mode. Match uses a separate peer protocol
 | [Device](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Device.lua) | View switching, fallback, recovery and phone integration |
 | [FieldCheck](https://github.com/LML-Studio/iPeel/blob/main/iPeel/FieldCheck.lua) | One optional character-local match receipt, capped at 180 samples |
 | [Apps/Core](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/Core.lua) | Shared pages, events, saved data and startup checks for a running standalone Soulber |
-| [Apps/Network](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/Network.lua) | Travel offers, bookings, channel selection, relays and send status |
+| [Apps/Network](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/Network.lua) | Bounded driver search, travel offers, bookings, channel selection, relays and send status |
 | [Apps/Driver](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/Driver.lua) | Taxi dispatch, shift controls, queue, crew assignments and receipts |
 | [Apps/Bell](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/Bell.lua) | Optional Wuber crew messages and roster checks |
 | [Apps/ExtrasRoutes](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/ExtrasRoutes.lua) | Flight nodes, transfers, fares and connections |
@@ -86,8 +87,22 @@ The practice branch belongs to compact mode. Match uses a separate peer protocol
 | [Apps/Provider](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/Provider.lua) | Driver registration, queue events and status through the Soulber provider API |
 | [Apps/TravelTools](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/TravelTools.lua) | Flight timer, fare comparisons and optional supply markers in Baganator |
 | [Apps/Passport](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/Passport.lua) | Trip and meal totals, weekly recap and preference guide |
+| [Apps/WorldMapData](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/WorldMapData.lua) | Street atlas coordinates and place data |
+| [Apps/WorldMapLocales](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/WorldMapLocales.lua) | Street atlas names and search status in the selected language |
+| [Apps/WorldMap](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/WorldMap.lua) | Street atlas viewport, cab pins, offer selection and search status |
 | [Apps/Native](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/Native.lua) | Taxi and DoughDash screens, navigation, confirmation dialogs and protected spell buttons |
+| [Apps/BankLedger](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/BankLedger.lua) | Observed wallet changes, evidence matching and last recorded balances across characters |
+| [Apps/BankLocales](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/BankLocales.lua) | ClamCents labels and units |
+| [Apps/Bank](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/Bank.lua) | Wallet, activity, periods and crew views |
+| [Apps/CraftLocales](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/CraftLocales.lua) | BonkBay labels and order copy |
+| [Apps/CraftScan](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/CraftScan.lua) | Learned services, supported items and available materials |
+| [Apps/CraftWire](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/CraftWire.lua) | Group and opt-in channel queries, stall offers, requests, expiry and replies |
+| [Apps/Craft](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/Craft.lua) | Customer search, provider prices, stall controls and order review |
+| [Apps/NewsEdition](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/NewsEdition.lua) | Generated offline issue with dated stories, translations and satire labels |
+| [Apps/News](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/News.lua) | Section and story navigation for The Daily Crit |
 | [Main](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Main.lua) | Initialization and synchronization between surfaces |
+
+**Character and account data** · `iPeelBankDB` stores private account-level records for [ClamCents](ClamCents.md). The opening balance establishes a baseline. Only a change observed on the current character counts as a flow. Last-seen balances on other characters can be stale. `PingfistDB.craft` stores character-specific BonkBay choices. Market consent, orders and searches are transient. The bundled newspaper has no player feed or web connection.
 
 **Persistent scope** · `PingfistWelcomeDB` stores account-wide guide state. `PingfistDB` stores character preferences, anchors, aggregate results and the last 64 detailed results for each supported map. Session checkpoints retain up to 256 rows for a confirmed UI reload. A new login starts a fresh session. Forever counters are read separately and never imported into the ledger. [Data coverage](Queue.md). The nested phone preferences include display and clock settings and up to 20 partner results plus four separate guide cards. Each explicitly remembered mutual match stores only character name, realm ID and region. Saved team history includes iPeel call text and submitted team lines without sender labels. The Messages list is capped at 20 conversations with 20 entries each. Real direct conversations stay in memory. BattleTags, peer bios and pending invitations are excluded. Optional field diagnostics store up to 180 samples on one character. Imported photo textures are local to the installation. Temporary queues, cooldowns and recent-victim deduplication stay in memory. Inputs from restricted APIs can be absent. Use the [pressure interpretation guide](Nearby-Pressure.md).
 
@@ -97,11 +112,19 @@ The practice branch belongs to compact mode. Match uses a separate peer protocol
 
 The Apps folder keeps the existing `media` route. Only the exposed wallpaper dismisses it on a background click. Taxi keeps the internal `soulber` route, `SOULBER` protocol prefix and compatibility with `SoulberAPI`. Taxi and DoughDash share `P.Mobility`. At startup, a running standalone Soulber disables the embedded services to avoid two clients handling the same requests.
 
-Opening either service can join add-on channels. Searches can contact known drivers. The driver reviews the detected location and fare before publishing. Confirmation rechecks those terms. A local send result cannot prove receipt by another client. The trade window remains authoritative for names, amounts and items. [Sharing and recovery](Taxi-and-DoughDash.md#what-you-share).
+Opening either service can join add-on channels. An explicit visit to Taxi or the outdoor street map can start a 15-second search. Opening queries enabled channels. An explicit **Find drivers** can also contact remembered drivers. A view refresh cannot extend that window. Leaving the view ends discovery separately from the lifetime of the transport, offers and active bookings. The driver reviews the detected location and fare before publishing. Confirmation rechecks those terms. A local send result cannot prove receipt by another client. The trade window remains authoritative for names, amounts and items. [Sharing and recovery](Taxi-and-DoughDash.md#what-you-share).
 
 `PingfistDB.mobility` holds the character's preferences, rider and driver records, food settings, passport totals and up to 300 activity entries. `PingfistWelcomeDB.mobility` shares flight observations, the passenger collection and a list of the player's character names used by DoughDash.
 
 The optional [ritual binding](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Bindings.xml) targets `iPeelRitualButton`. The button checks the visible ticket, phone position, scale and spell conditions on the player's click. DoughDash uses a separate button for conjuring. The combat visibility rule hides both controls in combat.
+
+## New Apps and Home
+
+[BonkBay](BonkBay.md) checks the group or an explicitly joined market before sharing and again before acting on a response. Market members can see discovery requests. Quotes and decisions go to the selected player. A stall owner chooses services and fees. A buyer chooses a materials option. The quote and reply do not move items or gold. [ClamCents](ClamCents.md) reads wallet data independently. A quoted price cannot create a ledger event.
+
+[Daily Crit](Daily-Crit.md) reads the edition built from [editorial sources](https://github.com/LML-Studio/iPeel/tree/main/tools/news/edition). Source URLs belong with the editorial records. The client displays packaged copy and art. Back returns through the selected section to Apps.
+
+The top Home preview uses the two most recent cards. A right swipe switches cards without changing read status. The Messages badge counts unread messages across the notification list. These quantities can differ. The music controls share one playback state with Library. Pickup countdowns depend on readable personal aura events. Reaching zero cannot prove a world object has appeared.
 
 ## Faction coverage
 

@@ -212,6 +212,7 @@ end
 function F:Blur()
     self.current,self.selectedAt=nil,nil
     if self.focusRing then self.focusRing:Hide() end
+    if self.focusBase then self.focusBase:Hide() end
 end
 local function clear()
     if F.DisarmApps then F:DisarmApps() end
@@ -225,6 +226,7 @@ local function clear()
     F.slide=nil
     F.focusRing:Hide()
     F.homeData,F.flame,F.desktopBadge,F.arrival=nil,nil,nil,nil
+    if F.unreadLayer then F.unreadLayer.layer:Hide() end
     if F.compactBadge then F.compactBadge:Hide() F.compactNumber:Hide() end
     for kind,p in pairs(F.pool) do
         for i=1,p.used do
@@ -555,7 +557,6 @@ local function draw()
     F.dragger:EnableMouseWheel(not P.db.locked)
     F.status:SetTextColor(rgb(F.fg))
     F.statusTime:SetTextColor(1,1,1) -- Permanent black camera island in every case.
-    if F.RefreshSignal then F:RefreshSignal() end
     F.back=nil
     F.bar.title:SetTextColor(rgb(F.fg))
     at(F.body,47,home and 60 or 100,376,home and 751 or 640)
@@ -653,6 +654,10 @@ function F:Off()
     end
     if self.fieldDeck then self.fieldDeck:Hide() end
     if self.RouteApps then self:RouteApps() end
+    -- An immediate wake must not preserve a stall or a pending market join.
+    -- Docking keeps the session. Switching to compact passes through Off.
+    local wire=P.Craft and P.Craft.Wire
+    if wire and wire.active then wire.Stop() end
     self:EndBuzz()
     if self.social and self.social.visible then self.social.Hide() end
     if self.app=="camera" then self:CancelCamera() end
@@ -760,6 +765,10 @@ function F:Key(key)
             self.focusRing:ClearAllPoints()
             self.focusRing:SetPoint("BOTTOMLEFT",b,"BOTTOMLEFT",2,0)
             self.focusRing:SetSize(b:GetWidth()-4,3)
+            self.focusBase:ClearAllPoints()
+            self.focusBase:SetPoint("BOTTOMLEFT",b,"BOTTOMLEFT",0,0)
+            self.focusBase:SetSize(b:GetWidth(),5)
+            self.focusBase:Show()
             self.focusRing:Show()
             break
         end
@@ -775,6 +784,10 @@ local function initControls(r)
     focus:SetAllPoints()
     focus:SetFrameLevel(r:GetFrameLevel()+20)
     focus:EnableMouse(false)
+    -- The ink edge keeps the gold keyboard mark legible on pale controls.
+    F.focusBase=focus:CreateTexture(nil,"ARTWORK")
+    F.focusBase:Hide()
+    F.focusBase:SetColorTexture(.025,.045,.085)
     F.focusRing=focus:CreateTexture(nil,"OVERLAY")
     F.focusRing:Hide()
     F.focusRing:SetColorTexture(.98,.8,.25)
@@ -788,8 +801,7 @@ local function initControls(r)
     F.toast:SetFrameLevel(r:GetFrameLevel()+28)
     F.status=P.label(r,"",78,23,97,28,14,"ffffff")
     F.statusTime=P.label(r,date("%H:%M"),184,22,78,30,18,"ffffff")
-    F.radio=P.art(r,"Phone\\Radio",323,23,26,26,"OVERLAY")
-    F.radio:Hide()
+    -- The case already carries four signal bars. Battleground state belongs in Call.
     F.compactBadge=P.art(r,"Phone\\Dot",295,24,25,25,"OVERLAY")
     F.compactBadge:SetVertexColor(rgb("ed163d"))
     F.compactNumber=P.label(r,"",295,23,25,26,15,"ffffff")
@@ -845,6 +857,7 @@ local function initControls(r)
         if F.resumeCast then F.resumeCast=nil P.Mobility.Refresh() end
     end)
     r:SetScript("OnHide",function()
+        if F.StopTaxiDiscovery then F:StopTaxiDiscovery() end
         if F.dragging and not F:FieldLocked() then r:StopMovingOrSizing() F.dragging=nil end
         if F.fieldDeck and not F:FieldLocked() and not r:IsShown() then F.fieldDeck:Hide() end
         F:Interrupt()
@@ -942,6 +955,9 @@ end
 local function initCover(r)
     local c=button(r,0,0,470,820,"",nil,false)
     F.cover=c
+    c:SetScript("OnShow",function()
+        if F.StopTaxiDiscovery then F:StopTaxiDiscovery() end
+    end)
     c:SetFrameLevel(r:GetFrameLevel()+30)
     c.shine:SetAlpha(0)
     c.bg=P.art(c,"Phone\\Boot",0,0,470,820,"BACKGROUND")

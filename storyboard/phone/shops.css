@@ -1,0 +1,230 @@
+/* The shared navigation borrows the inks of the app below it. */
+#glass:is([data-current=craft],[data-current=bank],[data-current=news]) :is(#opened,.osnav){
+ color:var(--shopInk);background:var(--shopPaper);box-shadow:none;
+}
+#glass:is([data-current=craft],[data-current=bank],[data-current=news]) .osnav button{color:var(--shopAccent)}
+.cityShop{
+ display:flex;flex-direction:column;gap:10px;min-height:100%;padding:8px 16px 16px;
+ font:inherit;font-size:16px;line-height:1.25;letter-spacing:-.16px;font-variant-numeric:tabular-nums;
+}
+.cityShop :is(p,h2,h3){margin:0}
+.cityShop h2{font-size:23px;line-height:1.13;letter-spacing:-.55px}
+.cityShop h3{font-size:17px}
+.cityShop small{font-size:14px;color:var(--shopDim)}
+.cityShop img{display:block;flex:none;object-fit:contain}
+.cityShop :is(nav,footer,header){display:flex;align-items:center;gap:8px}
+.cityShop footer{margin-top:auto;justify-content:space-between}
+.cityShop button{
+ min-height:44px;padding:8px;border-radius:14px;background:var(--shopCard);font-weight:650;
+}
+.cityShop button:disabled{opacity:.78}
+.cityShop button:enabled:hover{box-shadow:inset 0 0 0 2px var(--shopAccent)}
+.cityShop :is(nav,footer) button{flex:1}
+.cityShop button[aria-pressed=true]{background:var(--shopActive);color:white}
+#page .cityShop :is(button,input):focus-visible{
+ outline:3px solid var(--shopAccent);outline-offset:1px;
+}
+#page .cityShop [aria-pressed=true]:focus-visible{outline-offset:-5px;outline-color:white}
+
+/* Clink, matching the native blackberry forge, lilac enchants and apricot metal. */
+#glass[data-current=craft]{
+ --shopInk:#211835;--shopPaper:#faf7ff;--shopCard:#ebe5fa;--shopDim:#584568;--shopActive:#6330ad;
+ --shopAccent:#6229a8;--bonkMetal:#873b0b;--bonkSoft:#fbecda;--bonkWarn:#981733;--bonkGold:#ffbd60;
+}
+#glass[data-current=craft][data-theme=Dusk]{
+ --shopInk:#fffaff;--shopPaper:#20182f;--shopCard:#382b50;--shopDim:#d4c6e8;--shopAccent:#dfbbff;
+ --bonkMetal:#ffcb87;--bonkSoft:#493142;--bonkWarn:#ffacb6;
+}
+.cityShop[data-shop=craft]{text-align:center;gap:12px}
+.cityShop[data-shop=craft] footer button{min-height:52px}
+.cityShop[data-shop=craft] :is(h3,#bonkNote){color:var(--shopAccent)}
+.bonkForge{
+ position:relative;isolation:isolate;display:flex;align-items:center;
+ height:184px;padding-left:22px;color:#fffaf0;text-align:left;
+}
+.bonkForge img{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.bonkForge img:first-child{object-fit:fill}
+.bonkForge img+img{left:auto;width:47%}
+.bonkForge small{color:var(--bonkGold);font-weight:750}
+.cityShop .bonkForge h2{font-size:25px;width:166px;text-wrap:balance;margin-top:5px}
+.cityShop .bonkDoor{
+ display:flex;align-items:center;gap:10px;padding:8px 12px;min-height:116px;text-align:left;
+ font-size:16px;font-weight:500;border-radius:20px;
+}
+.bonkDoor img{width:78px}
+.bonkDoor strong{display:block;font-size:21px;letter-spacing:-.4px;color:var(--shopAccent);margin-bottom:4px}
+.bonkDoor svg{margin-left:auto}
+.cityShop .bonkDoor+.bonkDoor{background:var(--bonkSoft)}
+.bonkDoor+.bonkDoor strong,.bonkRow strong{color:var(--bonkMetal)}
+.cityShop .bonkHint{color:var(--shopDim);font-size:15px;text-wrap:pretty}
+.bonkScope{
+ display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;text-align:left;
+ margin-block:auto;padding:10px 0;border-top:1px solid color-mix(in srgb,var(--shopAccent) 25%,transparent);
+}
+.bonkScope span{color:var(--shopDim);font-size:15px;padding-left:10px}
+.bonkScope b{display:block;color:var(--shopInk);font-size:17px;margin-bottom:3px}
+.bonkScope button{min-height:52px}
+.bonkConsent{display:grid;gap:12px;justify-items:center;margin-block:auto}
+.bonkConsent img{width:94px}
+.bonkConsent p{text-align:left;line-height:1.36;text-wrap:pretty}
+.bonkConsent p b{color:var(--shopAccent)}
+.cityShop[data-view=requests]>button:last-child{margin-top:auto}
+.cityShop .bonkViolet{background:var(--shopActive);color:white}
+.cityShop .bonkGold{background:var(--bonkGold);color:#301732}
+.cityShop .bonkDanger{color:var(--bonkWarn)}
+.cityShop[data-shop=craft] header{border-radius:18px;background:var(--shopCard);text-align:left;padding:12px;gap:14px}
+.cityShop[data-shop=craft] header img{width:68px}
+.cityShop[data-shop=craft] header small{display:block;color:var(--shopAccent);font-weight:650;margin-bottom:5px}
+.cityShop[data-shop=craft] .bonkTop{background:none;justify-content:space-between;padding:0}
+.bonkTop>*{flex:1;text-align:center;font-size:15px}
+.cityShop[data-shop=craft] nav{gap:6px}
+.cityShop[data-shop=craft] nav button{flex:auto;font-size:15px}
+.cityShop[data-shop=craft] input{
+ width:100%;height:44px;border:1px solid color-mix(in srgb,var(--shopAccent) 50%,transparent);border-radius:12px;
+ background:var(--shopCard);color:var(--shopInk);padding:0 12px;min-width:0;
+}
+.cityShop[data-shop=craft] input::placeholder{color:var(--shopDim)}
+.cityShop[data-shop=craft] input[aria-invalid]{border-color:var(--bonkWarn)}
+.cityShop[data-shop=craft] label{display:grid;grid-template-columns:1fr 1fr;align-items:center;text-align:left}
+.cityShop[data-shop=craft] label input{text-align:right;font-weight:700}
+.cityShop[data-shop=craft] label.bonkLimit{
+ display:flex;align-items:center;gap:10px;min-height:44px;padding-inline:12px;font-size:15px;
+ color:var(--shopDim);cursor:pointer;
+}
+.cityShop[data-shop=craft] .bonkLimit input{margin:0;width:20px;height:20px;accent-color:var(--shopActive)}
+#bonkResults,.bonkEmpty{display:flex;flex-direction:column;gap:6px;flex:1}
+.bonkEmpty{align-items:center;justify-content:center;gap:12px}
+.bonkEmpty img{width:118px}
+.bonkEmpty b{color:var(--shopAccent);font-size:19px}
+.cityShop .bonkRow{
+ display:flex;align-items:center;gap:8px;text-align:left;padding:8px 12px;min-height:70px;
+}
+.bonkRow img{width:46px}
+.bonkRow span{flex:1}
+.bonkRow small,.cityShop .bonkReceipt{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bonkRow small{margin-top:3px}
+.bonkRow strong,.bonkReceipt b{white-space:nowrap}
+.cityShop[data-shop=craft]:is([data-view=quote],[data-view=edit]){gap:14px;padding-top:16px}
+.cityShop[data-shop=craft]:is([data-view=quote],[data-view=edit]) button{min-height:48px}
+.cityShop[data-shop=craft]:is([data-view=quote],[data-view=edit]) button:nth-last-child(2){margin-top:auto}
+.cityShop .bonkReceipt{background:var(--shopCard);border-radius:10px;padding:10px;text-align:left;font-size:15px}
+.bonkOrder{border-radius:18px;background:var(--shopCard);padding:8px 12px 12px}
+.cityShop .bonkOrder header{padding:0 0 8px}
+.bonkOrder h2{font-size:19px}
+.bonkOrder p{color:var(--bonkMetal);font-weight:650}
+.bonkOrder footer,.bonkDeal{margin-top:12px}
+.bonkDeal{display:flex;align-items:center;justify-content:center;gap:8px}
+.bonkDeal img{width:54px}
+
+/* An illustrated broadsheet. Keep satire and reporting on separate desks. */
+#glass[data-current=news]{
+ --shopInk:#131e33;--shopPaper:#fffaec;--shopCard:#f4e9cf;--shopDim:#595545;
+ --shopActive:#155961;--shopAccent:#ac242e;--critRule:#18233a46;
+}
+#glass[data-current=news][data-theme=Dusk]{
+ --shopInk:#fff8e2;--shopPaper:#172035;--shopCard:#27364f;--shopDim:#d5dbe4;
+ --shopActive:#196f70;--shopAccent:#ff9f90;--critRule:#fff3db59;
+}
+.cityShop[data-shop=news]{gap:0}
+.cityShop[data-shop=news] header{justify-content:center;background:#172538;border-radius:12px;padding:4px 10px}
+.cityShop[data-shop=news] header>img{width:48px}
+.cityShop[data-shop=news] h2 img{width:262px;height:40px;object-fit:fill}
+.cityShop[data-shop=news] nav{margin:10px 0}
+.cityShop[data-shop=news] nav button{border-radius:8px;letter-spacing:.5px}
+.cityShop .critStory{
+ display:flex;align-items:center;gap:12px;flex:1;padding:12px 0;border-top:1px solid var(--critRule);
+ text-align:left;background:none;border-radius:0;
+}
+.critStory span{flex:1}
+.critStory small,.cityShop article small{display:block;font-weight:650;color:var(--shopAccent);margin-bottom:5px}
+.critStory strong,.cityShop article h2{font:700 20px/1.1 Georgia,serif;letter-spacing:-.4px;text-wrap:pretty}
+.critStory svg{color:var(--shopDim)}
+.cityShop .critStory:enabled:hover{box-shadow:none;background:var(--shopCard)}
+.cityShop .critStory:enabled:hover strong{text-decoration:underline;text-underline-offset:3px}
+.critStory .critPhoto{width:128px;border-radius:7px}
+.cityShop article{display:flex;flex-direction:column;flex:1;gap:12px}
+.cityShop article:focus{outline:0}
+.cityShop article h2{font-size:26px}
+.cityShop article small{margin:0}
+.cityShop article .critPhoto{width:100%;border-radius:10px}
+.cityShop article p{font-size:17px;line-height:1.4}
+.cityShop article button{margin-top:auto}
+.cityShop[data-shop=news] footer{gap:20px}
+
+/* Front-page lead and pocket-size jump rows. */
+.cityShop[data-shop=news] nav+.critStory{
+ display:grid;grid-template-columns:1fr 20px;gap:4px 8px;border:0;flex:none;padding:0 0 10px;
+}
+.cityShop[data-shop=news] nav+.critStory img{grid-column:1/-1;width:100%;height:178px;object-fit:cover}
+.cityShop[data-shop=news] nav+.critStory strong{font-size:24px}
+.cityShop[data-shop=news] .critStory+.critStory{padding:8px 0;gap:9px}
+.cityShop[data-shop=news] .critStory+.critStory img{width:108px;height:74px;object-fit:cover}
+.cityShop[data-shop=news] .critStory+.critStory strong{font-size:18px}
+.cityShop[data-shop=news] .critNote{font-size:14px;color:var(--shopDim);text-align:center;padding-top:8px;border-top:2px solid var(--critRule)}
+.cityShop[data-shop=news] article footer{gap:6px;font-size:15px}
+.cityShop[data-shop=news] article button{padding:4px 6px}
+.cityShop[data-shop=news] article button:last-child{background:var(--shopActive);color:white}
+.cityShop[data-shop=news] article.critLarge h2{font-size:30px}
+.cityShop[data-shop=news] article.critLarge p{font-size:22px}
+
+/* ClamCents. Positive and negative flows have signs as well as independent tints. */
+#glass[data-current=bank]{
+ --shopInk:#102d3c;--shopPaper:#f6fbff;--shopCard:#dcebf2;--shopDim:#37556a;--shopActive:#006558;
+ --shopAccent:#006558;--clamOut:#a12f27;--clamGold:#85510c;--clamLine:#94b8c5;--clamBar:#418680;
+}
+#glass[data-current=bank][data-theme=Dusk]{
+ --shopInk:#f2fbff;--shopPaper:#0c2030;--shopCard:#20384c;--shopDim:#b3cce0;--shopAccent:#86f8cb;
+ --clamOut:#ffa893;--clamGold:#ffda78;--clamLine:#426079;--clamBar:#57bba8;
+}
+.cityShop[data-shop=bank]{gap:6px;padding:6px 16px 12px}
+.cityShop[data-shop=bank] .clamTabs{margin-top:auto}
+.cityShop[data-shop=bank] .clamTabs button{display:grid;justify-items:center;gap:3px;font-size:15px;padding:6px}
+.cityShop[data-shop=bank] header{justify-content:space-between;gap:12px}
+.cityShop[data-shop=bank] header>img{width:50px}
+.cityShop[data-shop=bank] header>div{flex:1}
+.cityShop .clamIcon{width:24px}
+#glass:not([data-theme=Dusk]) .cityShop :is(p,div,button:not([aria-pressed=true]))>.clamIcon{
+ filter:brightness(0) saturate(100%) invert(28%) sepia(40%) saturate(820%) hue-rotate(125deg);
+}
+.cityShop[data-shop=bank] .clamHelp{width:44px;color:var(--shopAccent);font-size:20px}
+.cityShop[data-shop=bank] .clamReef{
+ height:142px;position:relative;isolation:isolate;align-items:flex-start;
+ border-radius:16px;overflow:hidden;background:#0a414b;
+}
+.cityShop[data-shop=bank] .clamReef img{position:absolute;inset:0;width:100%;height:100%;z-index:-1;object-fit:fill}
+.clamReef span{align-self:center;color:white;font-size:15px;margin-left:16px;width:59%}
+.clamReef strong{display:block;font-size:28px;line-height:1.2;font-weight:760;color:#fff3be;letter-spacing:-.6px;margin:6px 0}
+.cityShop[data-shop=bank] .clamReef button{background:radial-gradient(circle,#083c44 48%,transparent 50%);color:white}
+.cityShop .clamChart{display:flex;flex-direction:column;padding:10px 12px;gap:6px;font-size:15px}
+.clamChart>span,.clamChart>small,.clamFlow,.clamFlow small,.cityShop .clamRecent,.clamPerson,.clamItem,.clamList p{
+ display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.clamChart>span>span{margin-left:auto}
+.clamChart>small span{margin-right:auto;padding-left:12px}
+.clamChart small{font-weight:500;font-size:14px}
+.clamGraph small{text-align:right;line-height:31px}
+.clamGraph>span{
+ display:flex;flex:1;align-items:flex-end;justify-content:space-evenly;gap:2px;
+ height:62px;border-bottom:1px solid var(--clamLine);
+}
+.clamGraph i{flex:1;max-width:26px;background:var(--clamBar);border-radius:3px 3px 0 0}
+.clamGraph i:last-child{background:var(--clamGold)}
+.clamGraph i.clamGap{background:var(--clamLine);height:3px;max-width:6px}
+.clamFlow button{flex:1;min-height:64px;padding:7px 12px;text-align:left}
+.clamFlow b{display:block;margin-top:4px;font-size:18px}
+.clamIn{color:var(--shopAccent)}
+.clamOut{color:var(--clamOut)}
+.cityShop .clamRecent{background:none;padding:4px;color:var(--shopAccent)}
+.clamItem,.cityShop .clamPerson{width:100%;padding:6px 12px;text-align:left;font-weight:650}
+.clamItem b,.clamPerson b{margin-left:auto}
+.clamItem small,.clamPerson small{display:block;font-weight:500;margin-top:2px}
+.clamList{display:grid;gap:4px}
+.clamList p{min-height:46px;padding:6px 12px}
+.clamList :is(div,p):nth-child(odd){background:var(--shopCard);border-radius:12px}
+.cityShop[data-shop=bank] footer{gap:16px}
+.cityShop[data-shop=bank][data-view=characters]{gap:14px}
+.cityShop[data-shop=bank][data-view=characters] .clamPerson{min-height:63px}
+.cityShop[data-shop=bank][data-view=help]{gap:22px;padding-top:12px}
+.cityShop[data-shop=bank][data-view=help] p{display:flex;gap:14px;align-items:center;line-height:1.4}
+.cityShop[data-shop=bank][data-view=help] img{width:32px}
+.cityShop[data-shop=bank][data-view=help] button{margin-top:auto}

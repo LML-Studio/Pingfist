@@ -125,7 +125,8 @@ const phoneSounds=(()=>{
    voice.onended=()=>{active.delete(voice);voice.disconnect()};
    if(kind==='alarm')ringSource=voice;
    if(kind==='buzz')buzzSource=voice;
-   voice.start();
+   if(kind==='buzz'&&device===document.getElementById('handset'))voice.start(0,0,.18);
+   else voice.start();
   }catch{
    unavailable=true;stopRing();update();
   }
@@ -242,5 +243,6 @@ const phoneSounds=(()=>{
   });
  }
  return {init,settings,ring,stopRing,notify:()=>cue('message'),shutter:()=>cue('shutter'),
-  buzz(device){buzzDevice=device;cue('buzz')},stopBuzz};
+  buzz(device){buzzDevice=device;cue('buzz')},
+  pickup(device){buzzDevice=device;play('buzz',device)},stopBuzz};
 })();

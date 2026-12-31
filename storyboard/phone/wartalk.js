@@ -110,7 +110,10 @@ const warTalkView=(()=>{
    paused=motion.matches;
    elapsed=paused?item.poster*item.seconds*10:0;
    reactions();draw();playback();
-   if(direction&&!motion.matches)canvas.animate([{transform:'translateY('+direction*8+'%)',opacity:.6},{transform:'none',opacity:1}],{duration:185,easing:'ease-out'});
+   // The canvas already holds the next complete scene. Keep its edges
+   // opaque and covered even across rapid swipes. Move just the caption.
+   for(const effect of info.getAnimations())effect.cancel();
+   if(direction&&!motion.matches)info.animate([{transform:'translateY('+direction*12+'px)'},{transform:'none'}],{duration:175,easing:'ease-out'});
   }
   function step(direction){
    for(let n=1;n<=clips.length;n++){

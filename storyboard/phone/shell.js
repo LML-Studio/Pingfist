@@ -1,9 +1,10 @@
 const phone=el('handset'),glass=el('glass');
 // Keep the original media key, bookmarks and slash aliases for the Apps folder.
-const appRoutes={media:'#apps',wartalk:'#kektok',music:'#spotifight',taxi:'#taxi',doughdash:'#doughdash',reputation:'#equestfax'};
+const appRoutes={media:'#apps',wartalk:'#kektok',music:'#spotifight',taxi:'#taxi',doughdash:'#doughdash',reputation:'#equestfax',
+ craft:'#craft',bank:'#bank',news:'#news',map:'#map'};
 function linkedApp(hash){
  const route=hash.toLowerCase();
- return route==='#media'?'media':Object.keys(appRoutes).find(key=>appRoutes[key]===route);
+ return route==='#world'?'map':route==='#media'?'media':Object.keys(appRoutes).find(key=>appRoutes[key]===route);
 }
 const button=(id,icon,label)=>'<button id="'+id+'">'+symbol(icon,19)+label+'</button>';
 const choice=(id,label,labels,values,idx)=>'<label>'+label+'<select id="'+id+'">'+labels.map((n,i)=>'<option value="'+(values?values[i]:i)+'" '+(idx===i?'selected':'')+'>'+n+'</option>').join('')+'</select></label>';
@@ -28,15 +29,12 @@ function clockTick(){
    face.querySelector('[data-clock-'+unit+']').setAttribute('transform','rotate('+degree+' 12 12)');
   }
  }
- el('picks').innerHTML=['regen','berserk'].map(k=>{
-  const t=Math.max(0,Math.ceil(((deadlines[k]||0)-Date.now())/1000));
-  return '<span class="'+k+(t?'':' idle')+'">'+symbol(k==='regen'?'regen':'bolt',18)+(k==='regen'?'Regen':'Berserking')+'<b>'+(t?'~'+Math.floor(t/60)+':'+String(t%60).padStart(2,'0'):'Off')+'</b></span>';
- }).join('');
+ pickupPreview.refresh();
 }
 function heat(){
  const level=tier(),len=Math.min(100,streak*20);
  const fire=streak<5?0:Math.min(10,1+(streak-5)*2);
- const card=el('heat'),signature=[total,streak,ended].join('/');
+ const card=el('heat'),signature=[total,streak,ended,town].join('/');
  if(card.dataset.score===signature)return;
  card.dataset.score=signature;
  card.dataset.tier=level;
@@ -44,7 +42,7 @@ function heat(){
  card.style.setProperty('--intensity',fire/10);
  const sparks=Array.from({length:fire?7+fire:0},(_,i)=>
   '<i style="left:'+((i*41+3)%100)+'%;--rise:-'+(16+(i*17)%35+fire*1.5)+'px;animation-delay:-'+i*.178+'s"></i>').join('');
- card.innerHTML='<div class="ko"><span>Match K.O.<strong style="font-size:'+(total>=1000?36:total>=100?51:66)+'px">'+total+'</strong></span>'+
+ card.innerHTML='<div class="ko"><span>Match K.O.<strong style="font-size:'+(total>=1000?35:total>=100?46:56)+'px">'+total+'</strong></span>'+
   '<div>'+phase()+'<small>'+streak+' this life</small></div><i class="flare" aria-hidden="true"></i></div>'+
   '<div class="meter" role="meter" aria-label="Heat" aria-valuetext="'+streak+' this life, '+phase()+'" aria-valuenow="'+len+'" aria-valuemin="0" aria-valuemax="100">'+
   '<b style="width:'+len+'%">'+(fire?flameLayer(fire):'')+sparks+'</b></div>';
@@ -120,21 +118,29 @@ function alertCard(n,first){
   };
  }
  node.lastChild.onclick=dismiss;
- let x=null,d=0;
+ let x=null,y,d=0;
  row.onpointerdown=e=>{
   if(e.button||!e.isPrimary)return;
-  x=e.clientX;d=0;row.setPointerCapture(e.pointerId);
+  x=e.clientX;y=e.clientY;d=0;row.setPointerCapture(e.pointerId);
  };
  row.onpointermove=e=>{
   if(x===null||!row.hasPointerCapture(e.pointerId))return;
   d=e.clientX-x;
-  if(!reducedMotion())node.style.transform='translateX('+Math.min(d,0)+'px)';
+  if(!reducedMotion())node.style.transform='translateX('+Math.min(d,32)+'px)';
  };
  row.onpointercancel=row.onlostpointercapture=()=>{x=null;node.style.transform=''};
- row.onpointerup=()=>{
+ row.onpointerup=e=>{
   if(x===null)return;
+  d=e.clientX-x;
   x=null;node.style.transform='';
+  if(Math.abs(d)<=Math.abs(e.clientY-y))return;
   if(d< -node.getBoundingClientRect().width*.2)dismiss();
+  if(d>node.getBoundingClientRect().width*.2)flipPreview();
+ };
+ row.onkeydown=e=>{
+  if(['ArrowRight','ArrowLeft'].includes(e.key)){
+   e.preventDefault();flipPreview();
+  }
  };
  row.onclick=e=>{
   if(!node.isConnected||Math.abs(d)>=6&&e.detail)return;
@@ -146,12 +152,24 @@ function alertCard(n,first){
  };
  return node;
 }
+function flipPreview(){
+ const list=el('alerts');
+ if(list.children.length!==2)return;
+ list.firstChild.hidden=true;
+ list.lastChild.hidden=false;
+ list.prepend(list.lastChild);
+ list.querySelector('[data-message]').focus({preventScroll:true});
+}
 function notifications(){
  messageBadges();
  const active=notices.filter(n=>!n.dismissed).slice(-2).reverse();
  const list=el('alerts'),signature=active.map(n=>n.id+'-'+n.read).join('/');
  if(signature===list.dataset.signature)return;
  const focused=list.contains(document.activeElement)?document.activeElement:null;
+ // Reading the older conversation keeps it on top until a new text arrives.
+ const newest=active[0]?.id,front=list.firstChild?.firstChild?.dataset?.message;
+ if(active.length===2&&list.dataset.newest===String(newest)&&front===String(active[1].id))active.reverse();
+ list.dataset.newest=String(newest);
  list.dataset.signature=signature;
  if(!active.length){
   list.innerHTML='<button id="empty" data-app="messages">'+symbol('messages',24)+' Your inbox is quiet. For now.</button>';
@@ -159,14 +177,20 @@ function notifications(){
  }
  const partner=active.find(n=>n.kind==='partner'&&!n.entry.kind);
  const guide=active.find(n=>n.entry.kind);
- list.replaceChildren(...active.map(n=>alertCard(n,n===partner||n===guide)));
+ list.replaceChildren(...active.map((n,index)=>{
+  const card=alertCard(n,n===partner||n===guide);
+  card.hidden=index>0;
+  if(index)card.classList.remove('arrival');
+  if(active.length>1)card.firstChild.setAttribute('aria-description','Swipe right or use the arrow keys to switch messages. Swipe left to dismiss.');
+  return card;
+ }));
  // Older entries can surface on dismissal, without replaying a new arrival.
  for(const n of notices)n.fresh=false;
  if(focused){
   const id=focused.parentNode?.querySelector('[data-message]')?.dataset.message;
   const row=list.querySelector('[data-message="'+id+'"]');
   const restore=row&&focused.classList.contains('dismiss')?row.nextSibling:row;
-  (restore||list.querySelector('button')).focus({preventScroll:true});
+  (restore&&!restore.closest('[hidden]')?restore:list.querySelector('button')).focus({preventScroll:true});
  }
 }
 function updateHome(){
@@ -174,8 +198,10 @@ function updateHome(){
  clockTick();heat();notifications();
 }
 function setup(){
- el('home').innerHTML='<div id="alerts" aria-label="Recent messages" role="region" aria-live="polite"></div><button id="heat" data-app="stats"></button><div id="picks" title="Estimates from your last personal pickups"></div><nav id="apps" aria-label="Applications">'+
+ el('home').innerHTML='<div id="alerts" aria-label="Recent messages" role="region" aria-live="polite"></div><section id="musicWidget" aria-label="SpotiFight"></section><button id="heat" data-app="stats"></button><div id="picks" role="group" aria-label="Personal pickup estimates"></div><div id="pickupTip" role="tooltip" hidden></div><nav id="apps" aria-label="Applications">'+
  ['stats','reputation','match','contacts','photos','clock','media','settings'].map(tile).join('')+'</nav>';
+ pickupPreview.init();
+ musicWidget();
  el('dock').innerHTML=['call','messages','map','camera'].map(tile).join('');
  el('dock').querySelector('[data-app=messages]').insertAdjacentHTML('beforeend','<b id="messageBadge" class="messageCount" hidden></b>');
  el('dockUnread').innerHTML=symbol('messages',20)+'<b class="messageCount"></b>';
@@ -190,6 +216,7 @@ function setup(){
  el('heal').innerHTML=symbol('heal',16);el('dispel').innerHTML=symbol('dispel',16);el('power').innerHTML=symbol('power',15);
  el('heal').onclick=()=>send('heal');el('dispel').onclick=()=>send('dispel');
  glass.onclick=e=>{const b=e.target.closest('button[data-app]');if(b&&glass.contains(b))openApp(b.dataset.app)};
+ el('page').onclick=e=>{if(app==='media'&&e.target===el('page'))openApp('')};
  el('back').onclick=back;el('done').onclick=()=>openApp('');
  initDesktops();handsetLayout.init();
  el('gesture').onclick=()=>app?openApp(''):change('dock');
@@ -244,6 +271,7 @@ function setup(){
 }
 function change(next){
  endDemo();
+ if(next==='off')pickupPreview.cancel();
  kudos.hide();
  if(mode==='open')openApp('',null,false);
  mode=next;el('stage').dataset.mode=mode;
@@ -265,20 +293,22 @@ function syncPower(){
 }
 function syncSignal(){
  const signal=hasSignal(),bars=el('bars');
- bars.classList.toggle('noSignal',!signal);
+ // The network display is independent of the battleground call gate.
+ // Only the explicit outage preview should cross out the signal bars.
+ bars.classList.toggle('noSignal',noSignal);
  bars.setAttribute('role','img');
- bars.setAttribute('aria-label',signal?'Battleground signal':'No signal');
+ bars.setAttribute('aria-label',noSignal?'No signal':'Full signal');
  el('heal').disabled=el('dispel').disabled=!signal;
- el('noSignal').checked=!signal;
- el('noSignal').disabled=ended;
+ el('noSignal').checked=noSignal;
+ el('noSignal').disabled=ended||town;
  el('callHint').hidden=!signal;
  el('signalHint').hidden=signal;
- el('signalHint').textContent=ended?'Try Call a taxi, or choose New game to restore team calls.':'Try Call a taxi. Turn off Preview no signal to make team calls again.';
+ el('signalHint').textContent=town?'Open Map to find a taxi. Pick a battleground to try team calls.':ended?'Try Call a taxi, or choose New game to restore team calls.':'Try Call a taxi. Turn off Preview no signal to make team calls again.';
 }
 function syncMatch(){
  syncSignal();
  for(const id of ['ally','kill','boost','death','regen','berserk','flag','endMatch']){
-  if(el(id))el(id).disabled=ended;
+  if(el(id))el(id).disabled=ended||town||((noSignal||map===3)&&['regen','berserk'].includes(id));
  }
  if(ended)el('endMatch').innerHTML=symbol('done',19)+'Final · '+total+' K.O.';
  syncTeam();
@@ -289,12 +319,13 @@ function paintStudioMark(){
 }
 function panel(){
  el('context').innerHTML='<div class="eyebrow">'+symbol('signal',18)+' Tel&#39;Abim Mobile</div><h1>'+brands[nameIndex][0]+'</h1><p class="lead">'+deviceTitle(nameIndex)+'</p>'+
- choice('field','Battlefield',maps,null,map)+duo(choice('team','Faction',['Alliance','Horde'],['A','H'],team==='H'?1:0),choice('group','Party size',['1 / 5','2 / 5','3 / 5','4 / 5','5 / 5'],[1,2,3,4,5],group-1))+
- (map===2?'<label class="held"><input id="flag" type="checkbox" '+(hasFlag?'checked':'')+'> Our team has the flag</label>':'')+
- '<label class="signalPreview">Preview no signal<input id="noSignal" type="checkbox" role="switch"></label>';
+ choice('field','Location',[...maps,'Town · Azeroth'],[0,1,2,3,'town'],town?4:map)+duo(choice('team','Faction',['Alliance','Horde'],['A','H'],team==='H'?1:0),choice('group','Party size',['1 / 5','2 / 5','3 / 5','4 / 5','5 / 5'],[1,2,3,4,5],group-1))+
+ (!town&&map===2?'<label class="held"><input id="flag" type="checkbox" '+(hasFlag?'checked':'')+'> Our team has the flag</label>':'')+
+ '<label class="signalPreview">Preview no signal<input id="noSignal" type="checkbox" role="switch"></label>'+
+ (town?'<label class="held"><input id="emptyTaxi" type="checkbox" '+(emptyTaxi?'checked':'')+'> No sample drivers</label>':'');
  el('guide').innerHTML=heading('01','Try both routes')+
- '<button data-demo="call">'+symbol('call')+'<span><b>Call</b>Choose an action first</span>'+symbol('next',18)+'</button>'+
- '<button data-demo="map">'+symbol('map')+'<span><b>Map</b>Start with a location</span>'+symbol('next',18)+'</button><p id="callHint">'+
+ '<button data-demo="call">'+symbol('call')+'<span><b>Call</b>'+(town?'Find a summon':'Choose an action first')+'</span>'+symbol('next',18)+'</button>'+
+ '<button data-demo="map">'+symbol('map')+'<span><b>Map</b>'+(town?'Explore Azeroth':'Start with a location')+'</span>'+symbol('next',18)+'</button><p id="callHint">'+
  ['Report the enemy carrier at North tunnel. Protect sends immediately.','Try INC, Blacksmith, then 2-3. The last tap sends the call.','Try Midfield with and without the flag.','Try INC at Icewing Bunker. Use the list to find all 21 locations.'][map]+'</p><p id="signalHint" role="status" hidden></p>';
  if(nameIndex===peelIndex){
   el('guide').insertAdjacentHTML('beforeend','<div class="deviceTours"><button id="runIntro">Power on</button><button id="flipPhone">View back</button><button id="unlockPhone">Peel to unlock</button></div>');
@@ -308,18 +339,26 @@ function panel(){
  duo(button('boost','signal','Next tier'),button('death','cross','Death'))+
  duo(button('regen','regen','Regen'),button('berserk','bolt','Berserking'))+
  button('endMatch','flag','End match')+
- '<div class="mediaLinks"><a href="#kektok">'+symbol('wartalk',20)+'KekTok</a><a href="#spotifight">'+symbol('music',24)+'SpotiFight</a></div>'+
+ '<div class="mediaLinks"><a href="#kektok">'+symbol('wartalk',20)+'KekTok</a><a href="#spotifight">'+symbol('music',24)+'SpotiFight</a>'+
+ '<a href="#world">'+symbol('map',20)+'Town map</a><a href="#pickups">'+symbol('regen',20)+'Buff alerts</a></div>'+
  heading('03','Match region')+duo(choice('region','Region',['NA','EU'],['NA','EU'],region==='NA'?0:1),choice('realm','Realm type',['PvP','PvE','RP-PvP'],['PvP','PvE','RP-PvP'],['PvP','PvE','RP-PvP'].indexOf(realm)))+
  choice('sampleApps','Sample add-ons',['12','24','27'],[12,24,27],[12,24,27].indexOf(sampleApps))+
- '<p>Swipe left for add-ons. Unlock at the top to drag the status bar or resize with the wheel. Each view remembers its size.</p>'+duo(button('sleep','moon','Dock phone'),button('reset','restart','New game'))+'<p>Hold power for 3 seconds to close.</p>';
+ '<p>Swipe a message right to swap previews or left to dismiss. Swipe the wallpaper left for add-ons. Unlock at the top to move or resize the phone.</p>'+duo(button('sleep','moon','Dock phone'),button('reset','restart','New game'))+'<p>Hold power for 3 seconds to close.</p>';
  pocket.panel();
  syncPower();syncMatch();
  const refresh=()=>{if(mode==='open')openApp('',null,false);updateHome();panel()};
  el('sampleApps').onchange=e=>{sampleApps=+e.target.value;refreshPages()};
- el('field').onchange=e=>{map=+e.target.value;reset();refresh()};
+ el('field').onchange=e=>{selectField(e.target.value);refresh()};
+ if(el('emptyTaxi'))el('emptyTaxi').onchange=e=>{emptyTaxi=e.target.checked;refresh()};
+ el('lab').querySelector('[href="#pickups"]').onclick=e=>{
+  if(location.hash==='#pickups'&&!e.button&&!e.ctrlKey&&!e.shiftKey&&!e.altKey&&!e.metaKey){
+   e.preventDefault();route();
+  }
+ };
  el('noSignal').onchange=e=>{
   noSignal=e.target.checked;
-  syncSignal();
+  if(noSignal)pickupPreview.cancel();
+  syncMatch();
   // Drop a pending location or count on either transition. Do not post a result.
   if(mode==='open'&&(!app||app==='call'||app==='map')){
    const narrow=matchMedia('(max-width:700px)').matches;
@@ -327,7 +366,7 @@ function panel(){
    if(narrow)el('stage').scrollIntoView({block:'center',behavior:'instant'});
   }
  };
- el('team').onchange=e=>{team=e.target.value;reset();refresh()};
+ el('team').onchange=e=>{team=e.target.value;selectField(town?'town':map);refresh()};
  if(el('flag'))el('flag').onchange=e=>{hasFlag=e.target.checked;refresh()};
  el('group').onchange=e=>{group=+e.target.value;refresh()};
  el('realm').onchange=e=>{realm=e.target.value;refresh()};
@@ -340,10 +379,10 @@ function panel(){
   else if(app||isLibrary())toast(chat.at(-1).from+' · '+chat.at(-1).text);
  };
  el('sleep').onclick=()=>change(mode==='open'?'dock':'open');
- el('reset').onclick=()=>{reset();refresh()};
+ el('reset').onclick=()=>{selectField(map);refresh()};
  el('endMatch').onclick=()=>{
   if(ended)return;
-  ended=true;deadlines={};kudos.hide();
+  ended=true;noSignal=false;pickupPreview.cancel();kudos.hide();
   if(app==='call')openApp('call',null,false);
   romance.finish(total,maps[map],deaths);
   syncMatch();updateHome();
@@ -356,7 +395,20 @@ function panel(){
  el('kill').onclick=()=>progress(1);
  el('boost').onclick=()=>progress(([3,5,10].find(x=>x>streak)??(streak+1))-streak);
  el('death').onclick=()=>{if(ended)return;if(deaths!==undefined)deaths++;streak=0;heat()};
- for(const k of ['regen','berserk'])el(k).onclick=()=>{if(ended)return;deadlines[k]=Date.now()+(k==='regen'?30000:120000);clockTick()};
+ for(const k of ['regen','berserk'])el(k).onclick=()=>pickupPreview.observe(k);
+}
+function selectField(value){
+ pickupPreview.cancel();
+ town=value==='town';
+ if(town){
+  total=streak=0;
+  ended=noSignal=hasFlag=false;
+  notices=notices.filter(n=>n.kind==='partner');
+ }else{
+  emptyTaxi=false;
+  map=Number(value);
+  reset();
+ }
 }
 function route(){
  endDemo();
@@ -365,16 +417,29 @@ function route(){
  const context=el('context'),guide=el('guide'),lab=el('lab');
  const intro=location.hash==='#ipeel';
  const shortcut=linkedApp(location.hash);
- if(tab==='build'||intro||shortcut||!location.hash||location.hash==='#home')nameIndex=peelIndex;
+ const pickups=location.hash==='#pickups';
+ if(tab==='build'||intro||shortcut||!location.hash||location.hash==='#home'||pickups)nameIndex=peelIndex;
  el('launcher').innerHTML=nameCard(nameIndex);
  paintStudioMark();
  el('studio').dataset.tab=tab;
  if(tab==='home'){
+  if(shortcut==='map'){
+   if(location.hash.toLowerCase()==='#world')selectField('town');
+   else if(town||ended||noSignal)selectField(map);
+  }
+  if(pickups)selectField(2);
   panel();
-  if(shortcut){
+  if(pickups){
+   change('open');
+   pickupPreview.observe('regen',13);
+   pickupPreview.observe('berserk',18);
+   if(matchMedia('(max-width:700px)').matches)el('stage').scrollIntoView({block:'center',behavior:'instant'});
+  }else if(shortcut){
    if(mode!=='open')change('open');
    openApp(shortcut);
    if(matchMedia('(max-width:700px)').matches)el('stage').scrollIntoView({block:'center',behavior:'instant'});
+  }else if(location.hash==='#home'&&app){
+   change('open');
   }else if(intro){
    history.replaceState(null,'','#home');
    startup(el('runIntro'));

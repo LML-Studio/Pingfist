@@ -143,6 +143,14 @@ local function insideDungeon()
     return kind~="" and kind~="none"
 end
 local current,problem
+-- A world entry is not a playing track. Keep only one cancellable request
+-- while the client finishes loading its zone soundtrack.
+local startup,loading
+local function cancelStartup()
+    local job=startup
+    startup=nil
+    if job and job.timer then job.timer:Cancel() end
+end
 -- A temporary Stop belongs to this login, never to the saved On switch.
 -- A silent override is not a song and has no queue position or deadline.
 local hold,quiet,controlling=false,false,false
@@ -170,11 +178,12 @@ function M:State()
         or current and current.manual and "manual" or "auto"
     local pending=releaseProblem()
     local err=pending or holdProblem or problem
-    if current and current.interrupted then err="Cannot stop track"
+    if quiet=="unknown" or current and current.interrupted then err="Cannot stop track"
     elseif GetTime()<blockedUntil then err=mode=="off" and "Cannot stop track" or err or "Playback unavailable"
     elseif not current and not quiet and err=="Cannot stop track" then err=nil end
     return {track=current and current.track,mode=mode,combat=combat,error=err,dungeon=dungeon,enabled=mode~="off",
-        retryRelease=pending~=nil,silenced=quiet,
+        retryRelease=pending~=nil,silenced=quiet==true,pending=startup~=nil,
+        unconfirmed=current and current.unconfirmed or false,
         kind=current and current.kind or context(),
         elapsed=current and math.max(0,math.min(GetTime()-current.start,current.track.duration)) or 0}
 end
@@ -267,6 +276,11 @@ local function externalMusic(playing)
     if ownCall then return end
     local wasPlaying=foreign or quiet
     foreign=playing
+    if playing and startup and not M:Prefs().mixWithWoW then
+        cancelStartup()
+        stopped=true
+        return change(false,"Playback unavailable")
+    end
     if hold and not current then
         if not playing and not wasPlaying then return end
         quiet,hold=false,true
@@ -300,12 +314,14 @@ end
 -- Invalidate callbacks before StopSound, which may emit a synchronous event.
 -- After an ambiguous play result, wait out the clip without guessing a handle.
 local function release()
+    cancelStartup()
     if GetTime()<blockedUntil then return false,"Cannot stop track" end
     if quiet then
+        local stream=quiet
         quiet=false
         local ok,result=musicCall(StopMusic)
         if not ok or not readable(result) or result==false then
-            quiet=true
+            quiet=stream
             return false,"Cannot stop track"
         end
     end
@@ -331,11 +347,15 @@ end
 -- PlayMusic loop keeps both scores quiet without touching effects, volume,
 -- the Music checkbox or a timer. Never compete with another music owner.
 local function claimSilence()
+    if quiet=="unknown" then return false,"Cannot stop track" end
     if quiet then return true end
     if foreign then return true,"Playback unavailable" end
     if otherPlayer() then hold="SMBHUD" return false,"SMBHUD is playing" end
     local channel=cvar(channelKey)
     if channel==0 then hold="channel" return true end
+    -- A loading screen can discard the silent override just like a song.
+    -- Remember Stop, but do not claim that the zone is already quiet.
+    if loading then hold="loading" return true end
     hold=true
     if channel~=1 or type(PlayMusic)~="function" or type(StopMusic)~="function" then
         return false,"Playback unavailable"
@@ -396,9 +416,17 @@ local function start(id,manual,kind)
         blockedUntil=now+track.duration
         return false,"Playback unavailable"
     end
+    -- PlayMusic has no sound handle. A void result needs Stop ownership,
+    -- but cannot be advertised as confirmed playback. A protected or
+    -- malformed return is never used for track selection or a timer.
+    if native and (not readable(played) or played~=nil and played~=true) then
+        quiet,controlling="unknown",true
+        local _,failure=release()
+        return false,failure or "Playback unavailable"
+    end
     stopped,hold,controlling,handoff=false,false,true,nil
     local item={track=track,manual=manual,handle=handle,start=now,deadline=now+track.duration,
-        native=native,kind=kind or canonical(track.kind)}
+        native=native,unconfirmed=native and played==nil,kind=kind or canonical(track.kind)}
     current=item
     item.timer=read(C_Timer.NewTimer,track.duration,function() complete(item) end)
     if not item.timer then
@@ -446,6 +474,45 @@ local function automatic(delta,fanfare,ending)
     if ok or rejected then cursor[kind]=index end
     return ok,err
 end
+
+-- Wait for the loading screen to close, then let the zone settle. When
+-- neither loading event exists, PLAYER_ENTERING_WORLD starts a short grace
+-- period. There is no polling or deadline while a screen is explicitly open.
+-- Only a definite refusal or a world that is still unavailable gets a
+-- second attempt. Re-read the mix at dispatch and consume its position once.
+local function deferEntry(delay,retry,replayKind)
+    cancelStartup()
+    local job={retry=retry,replayKind=replayKind}
+    startup=job
+    if loading then return change(true) end
+    job.timer=read(C_Timer and C_Timer.NewTimer,delay,function()
+        if startup~=job then return end
+        startup=nil
+        if not entered or stopped or hold or current or not accessible() or not M:Prefs().enabled then
+            return change(true)
+        end
+        if read(IsPlayerInWorld)==false then
+            if not retry then return deferEntry(1,true) end
+            return change(false,"Playback unavailable")
+        end
+        dungeon=insideDungeon()
+        local id,index,kind=selectTrack(replayKind==context() and 0 or 1)
+        if not id then return change(true) end
+        local ok,err,rejected=start(id,false,kind)
+        if rejected and not retry then return deferEntry(1,true) end
+        if ok or rejected then cursor[kind]=index end
+        if ok and current.native and not retry and loading==nil then
+            -- Only a late first readiness signal can supersede the fallback.
+            current.awaitingScreen=true
+        end
+        return change(ok,err)
+    end)
+    if not job.timer then
+        startup=nil
+        return change(false,"Playback unavailable")
+    end
+    return change(true)
+end
 -- Play can fail after temporarily releasing the silent stream. Keep the
 -- queue untouched and try to re-establish Stop exactly once in that case.
 local function resume(action,...)
@@ -492,11 +559,17 @@ complete=function(item,finished)
     end
 end
 function M:Play(id) return resume(start,id,true) end
+-- A void native result has no handle to query. Let a deliberate Play
+-- retry that exact request without changing the queue or automatic mix.
+function M:RetryTrack()
+    if not current or not current.unconfirmed or current.interrupted or stopped then return false end
+    return change(start(current.track.id,current.manual,current.kind))
+end
 function M:Stop()
     stopped=true
     if not self:Prefs().enabled or not entered or not accessible() then return relinquish() end
     hold,controlling,holdProblem=true,true,nil
-    if quiet then return change(true) end
+    if quiet==true then return change(true) end
     local ok,err=release()
     if not ok then return change(false,err) end
     return change(silence())
@@ -550,6 +623,7 @@ function M:SetCategory(kind,value)
     kind=canonical(kind)
     prefs[kind]=value
     if kind=="OpenWorld" then prefs.Chill=value elseif kind=="Boss" then prefs.Battle=value end
+    if startup then return change(true) end
     if prefs.enabled and not stopped and (not current and kind==context()
         or current and not current.manual and current.kind==kind and not value) then
         return change(automatic(1))
@@ -612,13 +686,16 @@ local function refreshZone()
     local before=dungeon
     dungeon=insideDungeon()
     if before==dungeon or not M:Prefs().enabled or stopped then return end
-    if combat or current and (current.manual or current.kind=="Fanfare" or current.interrupted) then
+    if startup or combat or current and (current.manual or current.kind=="Fanfare" or current.interrupted) then
         return change(true,problem)
     end
     change(automatic(1))
 end
 local events=CreateFrame("Frame")
 events:RegisterEvent("PLAYER_LOGIN")
+if pcall(events.RegisterEvent,events,"LOADING_SCREEN_DISABLED") then
+    pcall(events.RegisterEvent,events,"LOADING_SCREEN_ENABLED")
+end
 events:SetScript("OnEvent",function(self,event,value)
     if event=="PLAYER_LOGIN" then
         watchMusic()
@@ -627,6 +704,23 @@ events:SetScript("OnEvent",function(self,event,value)
             "ZONE_CHANGED_NEW_AREA","PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED","CVAR_UPDATE","SOUNDKIT_FINISHED"}) do
             pcall(self.RegisterEvent,self,name)
         end
+    elseif event=="LOADING_SCREEN_ENABLED" or event=="LOADING_SCREEN_DISABLED" then
+        local shown=event=="LOADING_SCREEN_ENABLED"
+        if loading==shown then return end
+        loading=shown
+        if not shown and hold=="loading" and entered and stopped and not current and not foreign
+            and accessible() and M:Prefs().enabled then
+            change(silence())
+        elseif startup then
+            deferEntry(1,startup.retry,startup.replayKind)
+        elseif current and current.awaitingScreen and GetTime()-current.start<6
+            and not current.interrupted and entered and accessible() and not stopped and M:Prefs().enabled then
+            -- A late loading screen can have swallowed an accepted request.
+            -- Reissue that same song once, without advancing the queue.
+            local kind=current.kind
+            local ok,err=release()
+            if ok then deferEntry(1,true,kind) else change(false,err) end
+        end
     elseif event=="PLAYER_ENTERING_WORLD" then
         if entered then return refreshZone() end
         entered=true
@@ -634,14 +728,21 @@ events:SetScript("OnEvent",function(self,event,value)
         combat=read(InCombatLockdown)==true
         if accessible() and M:Prefs().enabled then
             if hold and not current then change(silence())
-            elseif not stopped then change(automatic(1)) end
+            elseif not stopped then
+                if otherPlayer() then change(false,"SMBHUD is playing")
+                elseif muted() then change(false,"Music is muted")
+                elseif not M:Prefs().mixWithWoW or loading then
+                    deferEntry(loading==false and 1 or 2)
+                else change(automatic(1)) end
+            end
         end
     elseif event=="PLAYER_LOGOUT" then
         entered=false
         relinquish()
     elseif event=="PLAYER_LEAVING_WORLD" then
         entered=false
-        if current or quiet then change(release()) end
+        if not loading then loading=nil end
+        if current or quiet or startup then change(release()) end
     elseif event=="SOUNDKIT_FINISHED" then
         if current and not current.native and readable(value) and value==current.handle
             and read(C_Sound and C_Sound.IsPlaying,value)~=true then
@@ -663,7 +764,8 @@ events:SetScript("OnEvent",function(self,event,value)
         if combat==active then return end
         combat=active
         dungeon=insideDungeon()
-        if M:Prefs().enabled and not stopped then change(automatic(1,not active)) end
+        if startup then change(true)
+        elseif M:Prefs().enabled and not stopped then change(automatic(1,not active)) end
     end
 end)
 -- The existing clock survives docking. Compact mode and a disabled HUD
@@ -673,12 +775,21 @@ P.Phone:Tick(function()
         blockedUntil=0
         if not current and (problem=="Cannot stop track" or problem=="Playback unavailable") then change(true) end
     end
-    if controlling and not accessible() then
+    if (controlling or startup) and not accessible() then
         stopped=true
         relinquish()
     elseif hold=="SMBHUD" and entered and not foreign and not current and not otherPlayer() then
         change(silence())
-    elseif (quiet and not retryRelease or current and not current.interrupted) and otherPlayer() then
+    elseif (startup or quiet and not retryRelease or current and not current.interrupted) and otherPlayer() then
         volumeChanged()
+    elseif current and not current.native and not current.checked and not current.interrupted
+        and GetTime()-current.start>=.4 then
+        -- Mixed playback has a real handle. A single delayed check catches
+        -- a dropped start even when the client sends no finish event.
+        current.checked=true
+        if GetTime()<current.deadline-.25 and read(C_Sound and C_Sound.IsPlaying,current.handle)==false then
+            current.timer:Cancel()
+            complete(current,true)
+        end
     end
 end)

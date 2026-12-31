@@ -12,6 +12,12 @@ Open **Apps → SpotiFight** or type `/ipeel music` in phone mode. The player fi
 
 [![Offline player with Automatic music still On and the Play triangle available after Stop.](../media/dispatch/stopped.png)](../media/dispatch/stopped.png)
 
+## On Home
+
+Leave **Automatic music** on and sign back in. With a playable mix and WoW audio enabled, listen for the appropriate track without opening Library. A fresh profile stays off. If another music player owns the soundtrack, check that player first.
+
+The [Home widget](../media/city/home.png) sits under the latest message. Use **Previous**, **Play**, **Pause** and **Next** without leaving Home. Tap the song area to open SpotiFight. **Pause** gives the same temporary silence as **Stop** in the full player. Play picks up the mix for your current situation. It cannot seek to an exact second. If automatic playback is off, open Library to opt in. A title or timer alone cannot tell you whether WoW played the track. [Login sound report](https://github.com/LML-Studio/iPeel/issues/89)
+
 ## Stop or turn off?
 
 | What you want | What to press |

@@ -1,0 +1,230 @@
+[
+  {
+    "id": "ready-sheep",
+    "date": "2026-12-27",
+    "kind": "satire",
+    "art": "sheep",
+    "title": "Sheep passes ready check",
+    "body": [
+      "A priest turned into a sheep during a duel outside Ironforge. Of forty raiders, only she clicked Ready.",
+      "The raid made her leader. She marked a patch of grass, took a bite and pulled the entire field."
+    ],
+    "translations": {
+      "frFR": {
+        "title": "La brebis est prête",
+        "body": [
+          "En duel devant Forgefer, une prêtresse finit en brebis. Sur 40, elle seule a cliqué sur « Prêt ».",
+          "Promue cheffe de raid, elle a marqué une touffe d’herbe. Une bouchée et elle a aggro tout le pré."
+        ]
+      },
+      "esES": {
+        "title": "La oveja sí estaba lista",
+        "body": [
+          "Un duelo en Forjaz dejó a una sacerdotisa hecha oveja. De 40, solo ella pulsó «Listo».",
+          "La pusieron al frente de la banda. Marcó una mata de hierba, dio un bocado y se trajo al prado entero."
+        ]
+      },
+      "deDE": {
+        "title": "Das Schaf ist bereit",
+        "body": [
+          "Im Duell vor Eisenschmiede wurde eine Priesterin zum Schaf. Von 40 klickte nur sie auf „Bereit“.",
+          "Fortan führte sie den Raid. Sie markierte ein Grasbüschel, biss zu und pullte die ganze Wiese."
+        ]
+      },
+      "ptBR": {
+        "title": "A ovelha tá pronta",
+        "body": [
+          "Em duelo perto de Altaforja, uma sacerdotisa virou ovelha. De 40, só ela clicou em “Pronto”.",
+          "Virou líder do raide. Marcou um tufo de grama, deu uma mordida e puxou o pasto inteiro."
+        ]
+      },
+      "itIT": {
+        "title": "La pecora è pronta",
+        "body": [
+          "In duello a Forgiardente, una sacerdotessa è diventata pecora. Su 40 solo lei ha cliccato «Pronto».",
+          "Messa a capo del gruppo, ha segnato un ciuffo d’erba. Un morso e si è tirata dietro tutto il prato."
+        ]
+      },
+      "ruRU": {
+        "title": "Овца к бою готова",
+        "body": [
+          "В дуэли у Стальгорна жрицу превратили в овцу. Из 40 игроков лишь она подтвердила готовность.",
+          "Ей отдали рейд. Она поставила метку на пучок травы, откусила и сагрила весь луг."
+        ]
+      },
+      "zhCN": {
+        "title": "就一只羊准备好了",
+        "body": [
+          "一名女牧师在铁炉堡门口决斗时被变成了羊。全团40人，只有她点了“准备就绪”。",
+          "大家选她当了团长。她给一丛草打了标记，一口下去，把整个牧场都引来了。"
+        ]
+      },
+      "zhTW": {
+        "title": "只有一隻羊準備好了",
+        "body": [
+          "一名女牧師在鐵爐堡門口決鬥時被變成了羊。全團40人，只有她按了「準備就緒」。",
+          "大家選她當團長。她替一叢草做了記號，一口咬下去，把整座牧場都引來了。"
+        ]
+      },
+      "koKR": {
+        "title": "준비 완료는 양 한 마리뿐",
+        "body": [
+          "아이언포지 앞에서 결투를 하다 양이 된 사제. 공격대원 40명 중 혼자만 준비 완료를 눌렀다.",
+          "공대장이 된 사제는 풀 한 포기에 징표를 찍었다. 한입 뜯자 온 들판이 애드됐다."
+        ]
+      }
+    }
+  },
+  {
+    "id": "fishing-bait",
+    "date": "2026-12-26",
+    "kind": "satire",
+    "art": "fish",
+    "title": "Fish catches first angler",
+    "body": [
+      "A trout in Booty Bay has landed a level 60 angler. Its bait was a tiny hat with a purple name.",
+      "The trout released him. Three minutes later, it caught him again with the same hat in blue."
+    ],
+    "translations": {
+      "frFR": {
+        "title": "Une truite prend son premier pêcheur",
+        "body": [
+          "À Baie-du-Butin, une truite a ferré un pêcheur de niveau 60 avec un petit chapeau au nom violet.",
+          "Elle l’a relâché. Trois minutes plus tard, il a remordu au même chapeau, cette fois en bleu."
+        ]
+      },
+      "esES": {
+        "title": "Una trucha pesca a su primer pescador",
+        "body": [
+          "En Bahía del Botín, una trucha pescó a un pescador de nivel 60 con un sombrerito de nombre morado.",
+          "Lo soltó. Tres minutos después volvió a picar con el mismo sombrero, esta vez en azul."
+        ]
+      },
+      "deDE": {
+        "title": "Forelle fängt ersten Angler",
+        "body": [
+          "In Beutebucht fing eine Forelle einen Stufe-60-Angler. Als Köder diente ein Hütchen mit lila Namen.",
+          "Sie ließ ihn frei. Drei Minuten später biss er beim selben Hut wieder an. Diesmal war der Name blau."
+        ]
+      },
+      "ptBR": {
+        "title": "Truta fisga seu primeiro pescador",
+        "body": [
+          "Em Angra do Butim, uma truta fisgou um pescador de nível 60 com um chapeuzinho de nome roxo.",
+          "Ela soltou o pescador. Três minutos depois, ele mordeu o mesmo chapéu, agora com nome azul."
+        ]
+      },
+      "itIT": {
+        "title": "Trota pesca il suo primo pescatore",
+        "body": [
+          "A Baia del Bottino, una trota ha preso un pescatore di livello 60 con un cappellino dal nome viola.",
+          "La trota l’ha liberato. Tre minuti dopo lui ha riabboccato allo stesso cappello, stavolta col nome blu."
+        ]
+      },
+      "ruRU": {
+        "title": "Форель поймала первого рыбака",
+        "body": [
+          "В Пиратской Бухте форель выудила рыбака 60-го уровня на крохотную шляпу с фиолетовым названием.",
+          "Форель отпустила улов. Через три минуты рыбак снова клюнул на ту же шляпу, уже синюю."
+        ]
+      },
+      "zhCN": {
+        "title": "鳟鱼钓到了第一名钓手",
+        "body": [
+          "藏宝海湾的一条鳟鱼钓上了一名60级钓手。鱼饵是一顶名字闪着紫光的小帽子。",
+          "鳟鱼把他放了。三分钟后，同一顶帽子，名字换成蓝色，他又上钩了。"
+        ]
+      },
+      "zhTW": {
+        "title": "鱒魚釣到第一位釣客",
+        "body": [
+          "藏寶海灣的一條鱒魚釣起了一名60級釣客。魚餌是一頂名字泛著紫光的小帽子。",
+          "鱒魚把他放生了。三分鐘後，同一頂帽子，名字改成藍色，他又上鉤了。"
+        ]
+      },
+      "koKR": {
+        "title": "송어, 첫 낚시꾼을 낚다",
+        "body": [
+          "무법항에서 송어가 60레벨 낚시꾼을 낚았다. 미끼는 이름이 보라색인 작은 모자였다.",
+          "송어는 그를 놓아줬다. 3분 뒤 같은 모자의 이름만 파란색으로 바꿨더니 또 물었다."
+        ]
+      }
+    }
+  },
+  {
+    "id": "greedy-box",
+    "date": "2026-12-25",
+    "kind": "satire",
+    "art": "chest",
+    "title": "Chest rolls Need on rogue",
+    "body": [
+      "A rogue picked a lock in the Deadmines. The chest rolled 100, won the rogue and put him in a bag.",
+      "Asked why it needed a rogue, the chest replied, 'I keep losing my keys.'"
+    ],
+    "translations": {
+      "frFR": {
+        "title": "Le coffre fait Besoin sur le voleur",
+        "body": [
+          "Aux Mortemines, un voleur a crocheté une serrure. Le coffre a fait 100 et mis le voleur dans son sac.",
+          "Pourquoi avoir besoin d’un voleur ? « Je passe mon temps à perdre mes clés. »"
+        ]
+      },
+      "esES": {
+        "title": "El cofre tira Necesidad por el pícaro",
+        "body": [
+          "En las Minas de la Muerte, un pícaro forzó un cofre. El cofre sacó un 100 y guardó al pícaro en su bolsa.",
+          "¿Para qué necesita un pícaro? «Es que siempre pierdo las llaves»."
+        ]
+      },
+      "deDE": {
+        "title": "Truhe würfelt Bedarf auf Schurken",
+        "body": [
+          "Ein Schurke knackte ein Schloss in den Todesminen. Die Truhe würfelte eine 100 und sackte ihn ein.",
+          "Wozu braucht eine Truhe einen Schurken? „Ich verliere ständig meine Schlüssel.“"
+        ]
+      },
+      "ptBR": {
+        "title": "Baú rola Necessidade pelo ladino",
+        "body": [
+          "Nas Minas Mortas, um ladino abriu uma fechadura. O baú tirou 100 e guardou o ladino na bolsa.",
+          "Pra que um baú precisa de um ladino? “É que eu vivo perdendo as chaves.”"
+        ]
+      },
+      "itIT": {
+        "title": "Il forziere tira Necessità per il ladro",
+        "body": [
+          "Alle Miniere della Morte un ladro ha aperto un forziere. Il forziere ha fatto 100 e l’ha messo in borsa.",
+          "A che serve un ladro a un forziere? «Continuo a perdere le chiavi.»"
+        ]
+      },
+      "ruRU": {
+        "title": "Сундуку выпал разбойник",
+        "body": [
+          "В Мёртвых копях разбойник вскрыл сундук. Тот нажал «Мне это нужно», выбросил 100 и забрал его в сумку.",
+          "Зачем сундуку разбойник? «Я вечно теряю ключи»."
+        ]
+      },
+      "zhCN": {
+        "title": "宝箱对盗贼点了需求",
+        "body": [
+          "一名盗贼在死亡矿井撬开一把锁。宝箱掷出100点，赢下盗贼，顺手把他塞进了背包。",
+          "记者问宝箱为什么需要盗贼。“我老是丢钥匙。”"
+        ]
+      },
+      "zhTW": {
+        "title": "寶箱對盜賊按了需求",
+        "body": [
+          "一名盜賊在死亡礦坑撬開一把鎖。寶箱擲出100點，贏了盜賊，順手把他塞進背包。",
+          "記者問寶箱為什麼需要盜賊。「我老是弄丟鑰匙。」"
+        ]
+      },
+      "koKR": {
+        "title": "보물 상자, 도적에 입찰",
+        "body": [
+          "죽음의 폐광에서 도적이 자물쇠를 땄다. 상자는 주사위로 100을 띄워 도적을 챙겨 가방에 넣었다.",
+          "도적이 왜 필요하냐고 묻자 상자가 답했다. “제가 열쇠를 자꾸 잃어버려서요.”"
+        ]
+      }
+    }
+  }
+]

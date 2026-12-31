@@ -33,11 +33,12 @@ C_PvP={GetActiveMatchState=function() return phase end,GetScoreInfoByPlayerGuid=
     return {guid=UnitGUID("player"),faction=1,killingBlows=k,deaths=0}
 end}
 for line in io.lines("iPeel/iPeel.toc") do
-    local name=line:match("^(%w+%.lua)")
+    local name=line:gsub("\\","/"):match("^([%w_/]+%.lua)%s*$")
     if name then assert(loadfile("iPeel/"..name))("iPeel",P) end
 end
 local function capture(name) if dumpPhone then dumpPhone(name,ui.frames,P.Phone) end end
 fire("PLAYER_LOGIN")
+assert(P.Mobility.ready and P.Phone.apps.craft and P.Phone.apps.bank and P.Phone.apps.news,"Missing nested phone applications")
 fire("PLAYER_ENTERING_WORLD")
 local F=P.Phone
 assert(F.active and F.root:IsVisible() and F.cover:IsVisible() and not P.board:IsShown())
@@ -67,7 +68,7 @@ for _,key in ipairs({"map","call","clock","match","contacts","photos","camera","
     assert(F.app==key,key)
     capture(key)
     if key=="call" or key=="map" then
-        assert(F.radio:IsVisible() and not F:CanCall("inc"))
+        assert(not F.radio and F.case:IsVisible() and not F:CanCall("inc"))
         F:ArmQuick("heal") F:Quick("heal")
         assert(#ui.sends==0)
     end
@@ -157,7 +158,7 @@ assert(P.matchKills==5 and F.life==5,"five personal hits")
 F:Home()
 F:Open("map") capture("basin")
 F:Open("call") capture("dial")
-assert(not F.radio:IsVisible())
+assert(not F.radio and F.case:IsVisible())
 F:Home()
 score(10)
 advance(.4)

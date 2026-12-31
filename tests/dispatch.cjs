@@ -58,7 +58,7 @@ async function check(browser,build){
    });
    await tap(apps);
    assert.equal(await find('#title').textContent(),'Apps');
-   assert.deepEqual(await find('.wtFolder [data-app] span').allTextContents(),['KekTok','SpotiFight','Taxi','DoughDash']);
+   assert.deepEqual(await find('.wtFolder [data-app] span').allTextContents(),['KekTok','SpotiFight','Taxi','DoughDash','BonkBay','ClamCents','Daily Crit']);
    assert(await page.evaluate(()=>homeWall[0]===el('wall').firstChild&&getComputedStyle(el('wall')).filter===homeWall[1]&&
     getComputedStyle(el('wall'),'::after').background===homeWall[2]&&getComputedStyle(el('opened')).backgroundColor==='rgba(0, 0, 0, 0)'));
    await inspect('apps-'+theme);

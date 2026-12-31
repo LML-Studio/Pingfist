@@ -19,7 +19,7 @@ function buildReview(context,guide,lab){
     'In Darkspear, find all five locations even if control is unknown. Leave the match and check that the keys disappear.']
   },{
    id:'messages',title:'Team messages',icon:'messages',
-   tryIt:'Return Home and try Ally call. Open the new card, then check its read state on Home. Swipe left to dismiss. The call stays in Messages.',
+   tryIt:'Return Home and try Ally call. Swipe right or use the arrow keys to bring the other preview forward. Open a card and check its read state on Home. Swipe left to dismiss. The call stays in Messages.',
    actions:[['home','Home'],['messages','Messages']],
    gap:'In Forever, Heal and Dispel use SAY. Team messages use instance chat. A local receipt records the attempt. Check delivery on another client.',
    checks:['With a willing teammate, compare one outbound call with one received alert. Reject echoes and unrelated senders.',
@@ -27,7 +27,7 @@ function buildReview(context,guide,lab){
     'Verify that silent mode and blocked calls produce no extra sends. Keep private reactions out of team chat.']
   },{
    id:'heat',title:'K.O.s & pickups',icon:'bolt',
-   tryIt:'On the Phone tab, start a new game. Use Next tier to reach five and ten. Try Death, then Regen and Berserking. Open a private K.O. alert.',
+   tryIt:'On the Phone tab, start a new game. Use Next tier to reach five and ten. Try Death, then Regen and Berserking. Buff alerts runs a short example with reminders at ten seconds and zero.',
    actions:[['home','Home'],['messages','Messages']],
    gap:'Heat resets on death. Every five personal K.O.s in the same match earn a fan photo, even across deaths. Pickup clocks estimate respawns from your own pickups.',
    checks:['Join late and compare delayed combat events with the scoreboard. Do not replay earlier kills or double-count one credit.',
@@ -59,7 +59,7 @@ function buildReview(context,guide,lab){
     'Stop a ringing alarm while docked. Check one sound per gesture, visual alerts while muted and no changes to global volume.']
   },{
    id:'media',title:'KekTok & SpotiFight',icon:'music',
-   tryIt:'Swipe through 20 shorts in KekTok. Double-tap to like one. In SpotiFight, turn on Automatic music, play a track and stop it. The switch stays on. Press Play and try Simulate combat in Settings, then turn off Automatic music.',
+   tryIt:'Swipe through 20 shorts in KekTok and watch one loop. In SpotiFight, turn on Automatic music, try Simulate login and Simulate combat in Settings, then control the mix from Home. Turn off Automatic music when done.',
    actions:[['wartalk','KekTok'],['music','SpotiFight']],
    gap:'The demo plays three bundled tracks. Dungeon shares the Open World track until you import your own in Forever. SpotiFight replaces the game score by default. Its volume control shares the Music channel with WoW and other add-ons.',
    checks:['Open KekTok, check the side controls before touching them and watch the cat move between portals in clip 8.',
@@ -67,7 +67,7 @@ function buildReview(context,guide,lab){
     'Cancel a shared volume change and verify the original setting. Stop SpotiFight and check that other audio keeps playing.']
   },{
    id:'dispatch',title:'Taxi & DoughDash',icon:'taxi',
-   tryIt:'In Taxi, choose Need a ride? to compare fares and book a mock ride. Cancel it and try Offer a ride. On the Phone tab, Preview no signal also opens the taxi shortcut in Call.',
+   tryIt:'On the Phone tab, choose Town map and tap a pin to compare fares. In Taxi, choose Need a ride? to book a mock ride. Cancel it and try Offer a ride.',
    actions:[['taxi','Taxi'],['doughdash','DoughDash']],
    gap:'All locations, fares and menus here are examples. Nothing leaves this page. In Forever, use consenting players for requests and offers.',
    checks:['Compare destinations and fares. Recheck a changed quote before booking.',
@@ -108,7 +108,7 @@ function buildReview(context,guide,lab){
   }
  ];
  context.innerHTML='<div class="eyebrow">iPeel · Tel&#39;Abim Mobile</div><h1>Build plan</h1>'+
-  '<p>iPeel '+esc(nativeVersion)+' opens the phone by default in Forever. This demo uses sample data and the earlier battleground dial. Find Taxi and DoughDash in Apps.</p>';
+  '<p>iPeel '+esc(nativeVersion)+' opens the phone by default in Forever. This demo uses sample data and the earlier battleground dial. Open Apps for BonkBay, ClamCents and The Daily Crit.</p>';
  guide.innerHTML='<label class="buildPicker">Choose a feature<select id="buildSelect"></select></label>'+
   '<div class="buildList" role="group" aria-label="Choose a feature"></div>';
  const list=guide.querySelector('.buildList'),select=guide.querySelector('#buildSelect');
@@ -143,7 +143,9 @@ function buildReview(context,guide,lab){
   select.selectedIndex=i;
   items.forEach((item,j)=>item.setAttribute('aria-pressed',String(i===j)));
   const needsGame=ended&&['calls','messages','heat','partner'].includes(packet.id);
-  const hint=needsGame?'Start a new game':packet.id==='calls'&&!hasSignal()?'Turn off Preview no signal':
+  const issues=packet.id==='media'?[[89,'SpotiFight on login'],[90,'KekTok playback']]:
+   packet.id==='messages'?[[91,'Unread badge']]:[[53,'View the Forever checklist']];
+  const hint=needsGame?'Start a new game':town&&['calls','messages','heat','partner'].includes(packet.id)?'Choose Arathi Basin under Location':packet.id==='calls'&&!hasSignal()?'Turn off Preview no signal':
    packet.id==='calls'&&map!==1?'Switch to Arathi Basin':'';
   lab.innerHTML='<section id="buildDetail" aria-labelledby="buildTitle">'+
    '<div class="eyebrow">Browser walkthrough</div><h2 id="buildTitle" aria-live="polite">'+esc(packet.title)+'</h2>'+
@@ -151,7 +153,7 @@ function buildReview(context,guide,lab){
    '<p>'+esc(packet.tryIt)+'</p><div class="buildActions"></div>'+
    '<details'+(compact.matches?'':' open')+'><summary>Forever checks</summary>'+
    '<p>'+esc(packet.gap)+'</p><ol>'+packet.checks.map(line=>'<li>'+esc(line)+'</li>').join('')+'</ol>'+
-   '<a href="https://github.com/LML-Studio/iPeel/issues/53">View the Forever checklist '+symbol('next',16)+'</a>'+
+   issues.map(([id,label])=>'<a href="https://github.com/LML-Studio/iPeel/issues/'+id+'">'+label+' #'+id+symbol('next',16)+'</a>').join(' ')+
    '</details></section>';
   const row=lab.querySelector('.buildActions');
   for(const [key,label] of packet.actions){

@@ -27,12 +27,14 @@ end
 function S.Clean(text,limit)
     text = plain(text)
     if type(text) ~= "string" then return "" end
-    text = text:gsub("[%c|]"," "):gsub("%s+"," "):match("^%s*(.-)%s*$")
+    -- Some Lua 5.1 hosts classify UTF-8 continuation bytes as controls.
+    -- Only strip ASCII controls and the WoW formatting delimiter.
+    text = text:gsub("[%z\001-\031\127|]"," "):gsub(" +"," "):match("^ *(.-) *$")
     limit = limit or 160
     if #text > limit then
         local i=limit+1
         while i>1 and text:byte(i)>=128 and text:byte(i)<192 do i=i-1 end
-        text = text:sub(1,i-1):gsub("%s+$","")
+        text = text:sub(1,i-1):gsub(" +$","")
     end
     return text
 end

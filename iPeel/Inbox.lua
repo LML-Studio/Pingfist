@@ -337,6 +337,7 @@ local function partnerItems(filter)
     end
     for _,row in ipairs(history) do add(row) end
     for _,row in ipairs(partner.guide.rows) do add(row) end
+    for _,row in ipairs(C.pickupRows or {}) do add(row) end
     if filter then
         for _,row in ipairs(turns[filter] or {}) do add(row) end
     else
@@ -348,14 +349,14 @@ end
 local function notifyPartner(row,restore)
     local kind="partner"..row.id
     -- A separate guide and album share the same twenty places in a chat.
-    if #history+#partner.guide.rows+#(turns[row.id] or {})>20 then
+    if #history+#partner.guide.rows+#(C.pickupRows or {})+#(turns[row.id] or {})>20 then
         local visible={}
         for _,item in ipairs(partnerItems(row.id)) do visible[item]=true end
         F:RemoveNotes(function(n) return n.kind==kind and not visible[n.row] end)
         if not visible[row] then return end
     end
     local text=row.tip and C.preview(row) or phrase(row)
-    F:Notify(kind,senders[row.id],text,"messages",false,row,restore)
+    return F:Notify(kind,senders[row.id],text,"messages",row.pickup~=nil,row,restore)
 end
 function F:Credit(n,cold,finalTotal)
     if not self.active or P.demo or not integer(n,1,500) then return end

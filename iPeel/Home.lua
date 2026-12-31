@@ -26,9 +26,20 @@ function F:DesktopDock(page,count,swipe,go)
             tap(x-13,y,85,700-y,function() F:Open(apps[i]) end,swipe)
         end
     end
-    local badge=self:Image(149,605,30,30,self.path.."Dot.tga")
-    badge:SetVertexColor(P.rgb("ed163d"))
-    self.desktopBadge={disc=badge,number=self:Text(149,605,30,29,"",15,"ffffff","CENTER")}
+    -- Keep both pieces above the icon and its hover frame without taking its clicks.
+    local badge=self.unreadLayer
+    if not badge then
+        local layer=CreateFrame("Frame",nil,self.body)
+        layer:SetAllPoints(self.body)
+        layer:EnableMouse(false)
+        badge={layer=layer,disc=P.art(layer,"Phone\\Dot",149,605,30,30),
+            number=P.label(layer,"",149,605,30,29,15,"ffffff")}
+        badge.disc:SetVertexColor(P.rgb("ed163d"))
+        self.unreadLayer=badge
+    end
+    badge.layer:SetFrameLevel(self.body:GetFrameLevel()+3)
+    badge.layer:Show()
+    self.desktopBadge=badge
     self:ShowUnread()
     local step=math.min(19,300/count)
     for i=1,count do
@@ -187,13 +198,6 @@ local function meter(t)
     end
     tap(6,182,364,148,function() F:Open("stats") end)
 end
-local function pick(k)
-    local v=P.personalPickups
-    local slot=v and v.code==P.mapCode and v.slots[k]
-    local t=P.phase==3 and slot and slot.ends and math.ceil(slot.ends-GetTime())
-    if not t or t<=0 then return "Off" end
-    return ("~%d:%02d"):format(math.floor(t/60),t%60)
-end
 -- A preview is a shortcut to a specific item. Resolve its photo without
 -- borrowing any social profile or storing a contact name on disk.
 local function sender(row,n)
@@ -238,10 +242,10 @@ local function preview(row,n,single)
     local unread=n and n.unread
     local intro=n and n.guide and n.guide.tip=="hello"
     local accent=intro and "ff80b3" or "57d6ff"
-    local h=single and 166 or 80
+    local h=single and 156 or 72
     local face=single and 80 or 50
     local left=single and 122 or 86
-    local top=y+(single and 25 or 7)
+    local top=y+(single and 25 or 5)
     local file=F.path..(single and "Card" or "Row")..".tga"
     for _,obj in ipairs({row.panel,row.open}) do P.at(obj,6,y,364,h) end
     P.at(row.edge,4,y-2,368,h+4)
@@ -257,11 +261,11 @@ local function preview(row,n,single)
     row.bloom:Hide()
     row.panel:SetVertexColor(P.rgb(unread and (intro and "482044" or "143465") or "101e38"))
     row.panel:SetAlpha(unread and 1 or .88)
-    P.at(row.photo,21,y+(single and 25 or 15),face,face)
+    P.at(row.photo,21,y+(single and 25 or 11),face,face)
     P.at(row.title,left,top,(single and 319 or 262)-left,23)
     P.at(row.text,left,top+24,334-left,single and 49 or 38)
     P.at(row.time,single and 16 or 267,single and y+119 or y+7,single and 90 or 58,23)
-    P.at(row.dot,single and 87 or 59,y+(single and 25 or 13),15,15)
+    P.at(row.dot,single and 87 or 59,y+(single and 25 or 9),15,15)
     P.FitPhone(row.title,n and n.title or "Messages",17,n~=nil)
     row.title:SetTextColor(P.rgb(unread and "ffffff" or "d7e5f9"))
     local prompt=intro and unread and not single
@@ -284,14 +288,17 @@ function F:UpdateHome(notes)
     if notes then self:ShowUnread() end
     local t=self.homeData
     if not t then return end
-    if t.regen then
-        t.regen:SetText(pick(2))
-        t.berserk:SetText(pick(1))
-    end
+    if self.UpdatePickups then self:UpdatePickups() end
     heat()
     if not notes then return end
     local recent=self:Previews()
-    for i,row in ipairs(t.rows) do preview(row,recent[#recent+1-i],#recent<2) end
+    local row=t.rows[1]
+    local newest=recent[#recent]
+    if newest~=row.newest or not recent[2] then row.previous=false end
+    row.newest=newest
+    row.under=recent[2] and recent[row.previous and 2 or 1] or nil
+    for _,card in ipairs(row.stack) do card:SetShown(row.under~=nil) end
+    preview(row,row.previous and recent[1] or newest,self.mode=="dock")
 end
 -- Only a fresh delivery pulses. Redrawing or reopening never replays a ping.
 function F:Signal(note)
@@ -320,13 +327,22 @@ function F:AnimateSignal(now)
 end
 local function messageRow(y)
     local row={y=y}
+    local dock=F.mode=="dock"
+    local base=dock and 156 or 72
+    local file=F.path..(dock and "Card" or "Row")..".tga"
+    row.stack={}
+    for i=2,1,-1 do
+        local sheet=F:Image(6+10*i,y+6*i,364-20*i,base,file,"BACKGROUND",-i)
+        sheet:SetVertexColor(P.rgb(i==1 and "39547b" or "263c60"))
+        row.stack[i]=sheet
+    end
     row.edge=F:Box(4,y-2,368,84,"57d6ff")
     row.light=F:Box(4,y-2,368,84,"ffffff")
     row.bloom=F:Image(11,y,108,80,F.path.."Spark.tga")
     row.bloom:SetBlendMode("ADD")
     row.panel=F:Box(6,y,364,80,"101e38")
     row.photo=F:Icon("messages",21,y+15,50)
-    row.dot=F:Image(60,y+10,15,15,F.path.."Dot.tga")
+    row.dot=F:Image(60,y+10,15,15,F.path.."Dot.tga","OVERLAY",-1)
     row.dot:SetVertexColor(P.rgb("ff2248"))
     row.title=F:Text(86,y+6,200,24,"",17)
     row.title:SetWordWrap(false)
@@ -342,7 +358,12 @@ local function messageRow(y)
         else F:Open("messages") end
     end,function(dx,dy)
         row.open.phoneMove(nil,0)
-        if dx < -60 and math.abs(dx)>math.abs(dy) then dismiss() end
+        if math.abs(dx)<=math.abs(dy) then return end
+        if dx < -60 then dismiss()
+        elseif dx>60 and row.under then
+            row.previous=not row.previous
+            F:UpdateHome(true)
+        end
     end)
     row.open.phoneMove=function(_,dx)
         if P.db.reduce then return end
@@ -361,19 +382,14 @@ end
 F:Register("home",function(self)
     local t={rows={},sparks={},hour=self.statusTime}
     self.homeData=t
-    for i=1,2 do t.rows[i]=messageRow(5+(i-1)*86) end
+    t.rows[1]=messageRow(5)
+    if self.mode=="awake" and self.DrawMusicWidget then self:DrawMusicWidget(12,93,352,88) end
     meter(t)
     if self.mode=="dock" then
-        t.regen,t.berserk=nil,nil
         self:UpdateHome(true)
         return
     end
-    self:Box(6,347,364,45,"132543",.9)
-    self:Text(19,348,96,43,"Regen",15,"7bffde")
-    t.regen=self:Text(108,348,66,43,"",15,nil,"RIGHT")
-    self:Text(197,348,96,43,"Berserking",14,"ffc87a")
-    t.berserk=self:Text(296,348,61,43,"",15,nil,"RIGHT")
-    tap(6,347,364,45,function() F:Toast("Estimates from your own pickups only.") end)
+    if self.DrawPickups then self:DrawPickups(12,346,352,46) end
     for i=1,8 do
         local x,y=20+((i-1)%4)*92,406+math.floor((i-1)/4)*93
         if apps[i]=="media" then self:Image(x,y,59,59,"Interface\\AddOns\\iPeel\\Apps\\Art\\folder.tga")

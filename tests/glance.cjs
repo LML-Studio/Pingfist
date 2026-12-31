@@ -31,7 +31,7 @@ async function run(browser,build){
  const bounds=async()=>{
   const result=await page.evaluate(()=>{
    const fit=el('fit').getBoundingClientRect(),clock=el('clock').getBoundingClientRect();
-   const cards=[...el('alerts').children].map(node=>node.getBoundingClientRect());
+   const cards=[...el('alerts').children].filter(node=>!node.hidden).map(node=>node.getBoundingClientRect());
    const heat=el('heat').getBoundingClientRect();
    const targets=[...el('head').children,...el('alerts').querySelectorAll('button'),el('heat')];
    const inside=targets.every(node=>{
@@ -50,6 +50,8 @@ async function run(browser,build){
   assert.equal(await text('#head #clock'),'13:05');
   assert.equal(await find('#home :is(.time,#phoneName,#date,#clock)').count(),0);
   assert.equal(await find('#alerts .alert').count(),2);
+  assert.equal(await find('#alerts .alert:visible').count(),1);
+  assert.equal(await find('#alerts .dismiss:visible').count(),1);
   assert.equal(await find('#alerts .alert.unread.welcome:first-child .partnerPortrait').count(),1);
   assert.equal(await find('#alerts .alert').first().evaluate(n=>getComputedStyle(n).animationName),mobile?'none':'cardArrive');
   await count(3);
@@ -77,6 +79,8 @@ async function run(browser,build){
   assert.equal(await find('#openTeam').getAttribute('data-unread'),'2');
   await tap('#done');
   await count(2);
+  await find('#readTip').press('ArrowRight');
+  await count(2);
   await tap('#alerts [data-kind=team] [data-message]');
   await find('#reply input').fill('Private test');
   await find('#reply input').press('Enter');
@@ -84,6 +88,7 @@ async function run(browser,build){
   await count(0);
   assert.equal(await find('#alerts .alert.read').count(),2);
   assert.doesNotMatch(await text('#alerts'),/Private test/);
+  await find('#alerts [data-message]:visible').press('ArrowRight');
   await tap('#hideTip');
   await tap('#banner.undo');
   assert.equal(await find('#tipNote.read').count(),1);
@@ -172,6 +177,7 @@ async function run(browser,build){
   await tap('#done');
   await count(3);
   assert.equal(await find('#alerts .unread[data-kind=partner]').count(),1);
+  await find('#alerts [data-message]:visible').press('ArrowRight');
   await tap('#alerts .unread [data-message]');
   await tap('#done');
   await count(2);

@@ -1,14 +1,29 @@
 -- KekTok in the full phone shell. Advance the simulated client clock so only
 -- visible frames receive OnUpdate. Calling a hidden button directly can mask a freeze.
 local ui=dofile("tests/alpha/wow.lua")
+-- This suite checks the immediate-load path. flicker.lua supplies delayed loads.
+local api=getmetatable(UIParent).__index
+function api:IsObjectLoaded() return true end
+function api:StartMoving() self.moving=true end
+function api:StopMovingOrSizing() self.moving=false end
+function GetServerTime() return 1800000000+math.floor(GetTime()) end
 for line in io.lines("iPeel/iPeel.toc") do
-    local module=line:match("^(%w+%.lua)")
+    local module=line:gsub("\\","/"):match("^([%w_/]+%.lua)%s*$")
     if module then assert(loadfile("iPeel/"..module))("iPeel",P) end
 end
 fire("PLAYER_LOGIN")
 fire("PLAYER_ENTERING_WORLD")
 advance(4)
 local F=P.Phone
+-- Other apps can request non-default layers too. Check each allocation against
+-- the layer its caller requested, including the default for reused images.
+local image=F.Image
+function F:Image(x,y,w,h,file,layer,sub)
+    local region=image(self,x,y,w,h,file,layer,sub)
+    local actual,level=region:GetDrawLayer()
+    assert(actual==(layer or "ARTWORK") and level==(sub or 0),self.app.." inherited a layer")
+    return region
+end
 local function find(x,y)
     for i=1,F.pool.Button.used do
         local b=F.pool.Button[i]
@@ -33,13 +48,36 @@ local function shot(key)
 end
 local function stage() return button(0,54) end
 local function tap(x,y) ui.press(button(x,y)) end
+local function launch(label)
+    assert(F.app=="media")
+    for i=1,F.pool.Text.used do
+        local t=F.pool.Text[i]
+        if t:IsVisible() and t:GetText()==label then
+            local x,y=t.point[4]+t.width/2,-t.point[5]+t.height/2
+            for j=1,F.pool.Button.used do
+                local b=F.pool.Button[j]
+                local left,top=b.point[4],-b.point[5]
+                if b:IsVisible() and not b.folderDismiss and x>=left and x<left+b.width and
+                    y>=top and y<top+b.height then return ui.press(b) end
+            end
+        end
+    end
+    error("missing app tile "..label)
+end
 local function spin(n)
     for i=1,n do advance(.05) end
 end
 local function base()
-    local b=F.pool.Image[1]
-    assert(b:IsVisible() and b:GetAlpha()>0 and b:GetParent()==F.body,"hidden or misparented clip")
-    return b
+    local active
+    for i=1,F.pool.KekTok.used do
+        local b=F.pool.KekTok[i]
+        if b.file and b:IsVisible() and b:GetAlpha()>0 then
+            assert(not active and b:GetParent()==F.body,"overlapping or misparented clip")
+            active=b
+        end
+    end
+    assert(active,"hidden clip")
+    return active
 end
 
 -- A visible widget can still be covered by a texture. Compare draw order
@@ -54,7 +92,7 @@ local controls={[0]=280,[1]=352,[2]=424,[3]=508,[4]=562,[5]=205,[6]=205}
 local function overlays(sheet)
     local floor=order(base())
     local ceiling,veil,backing,seen,caption=floor,nil,nil,{},false
-    for i=2,F.pool.Image.used do
+    for i=1,F.pool.Image.used do
         local o=F.pool.Image[i]
         if o:IsVisible() and o:GetAlpha()>0 then
             local z=order(o)
@@ -98,10 +136,10 @@ local function overlays(sheet)
     assert(caption,"missing caption")
     for _,y in pairs(controls) do assert(seen[y],"missing action icon at "..y) end
 end
-local function defaultLayers()
-    for i=1,F.pool.Image.used do
-        local layer,sub=F.pool.Image[i]:GetDrawLayer()
-        assert(layer=="ARTWORK" and sub==0,F.app.." inherited a KekTok layer")
+local function released()
+    assert(F.pool.KekTok.used==0,"KekTok screen survived exit")
+    for _,obj in ipairs(F.pool.KekTok) do
+        assert(not obj:IsShown() and not obj.file and not obj:GetScript("OnUpdate"),"clip stayed active")
     end
 end
 local function check(short)
@@ -158,11 +196,11 @@ assert(P.db.reduce==false)
 F:Open("media")
 assert(has("SpotiFight") and has("KekTok"))
 shot("media-folder")
-tap(198,236)
+launch("SpotiFight")
 assert(F.app=="music")
 F:Back()
 assert(F.app=="media")
-tap(64,236)
+launch("KekTok")
 check(1)
 assert(F.bar.title:GetText()=="KekTok" and has("For You") and has("Following") and has("Saved"))
 assert(has("@FlipWhisk") and has("Perfect landing. Wrong plate."))
@@ -364,7 +402,7 @@ check(1)
 -- a moving transition, a changing caption or the click target itself.
 local function scene()
     local pose={}
-    for i=2,F.pool.Image.used do
+    for i=1,F.pool.Image.used do
         local o=F.pool.Image[i]
         if o:IsVisible() and o:GetAlpha()>0 and o.file and
             (o.file:match("Cast%.tga$") or o.file:match("Props%.tga$")) and
@@ -375,8 +413,8 @@ local function scene()
     return table.concat(pose,"|")
 end
 local function bounds()
-    for i=1,F.pool.Image.used do
-        local o=F.pool.Image[i]
+    for i=0,F.pool.Image.used do
+        local o=i==0 and base() or F.pool.Image[i]
         if o:IsVisible() then
             for _,v in ipairs(o.tc) do assert(v>=-1e-6 and v<1.000001,"out of bounds UV") end
             assert(o.point[4]>=0 and o.point[4]+o.width<=376.0001)
@@ -397,7 +435,7 @@ local function loop()
             if step>5 then
                 if n==8 then
                     -- Ignore the avatar, portal glows and tiny transition sprites.
-                    for i=2,F.pool.Image.used do
+                    for i=1,F.pool.Image.used do
                         local o=F.pool.Image[i]
                         if o.file:match("Cast%.tga$") and o:IsVisible() and o:GetAlpha()>.5 and o.width>=80 then
                             local x=o.point[4]+o.width/2
@@ -420,7 +458,7 @@ local function loop()
             assert(left and right,"PortalPaws never crossed between portals")
             -- Reuse the scenery, actors and action icons across applications.
             F:Home()
-            defaultLayers()
+            released()
             F:Open("wartalk")
             check(n)
             playing()
@@ -444,8 +482,8 @@ ui.press(stage())
 paused()
 F:Back()
 assert(F.app=="media")
-defaultLayers()
-tap(64,236)
+released()
+launch("KekTok")
 moving(1)
 local last=stage()
 F:Dock()
@@ -485,7 +523,7 @@ assert(F.app=="media")
 -- Explicit playback overrides reduced motion for one post only. Neither
 -- advancing nor reopening the app can switch off the global preference.
 P.db.reduce=true
-tap(64,236)
+launch("KekTok")
 still()
 local poster=frame(1)
 spin(10)
@@ -499,7 +537,7 @@ still()
 ui.press(stage())
 moving(2)
 F:Back()
-tap(64,236)
+launch("KekTok")
 check(2)
 still()
 assert(P.db.reduce)

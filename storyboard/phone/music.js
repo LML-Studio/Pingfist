@@ -1,3 +1,20 @@
+const musicGlyph=(()=>{
+ const shapes={
+  help:'<circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4 2.8c-.9.4-1 .9-1 1.7M12 17v.1"/>',
+  play:'<path fill="currentColor" d="M6 4v16l14-8Z"/>',
+  pause:'<path d="M8 5v14m8-14v14" stroke-width="4"/>',
+  stop:'<rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/>',
+  previous:'<path fill="currentColor" stroke-width="3" d="M4 4v16m15 0V4L7 12Z"/>',
+  next:'<path fill="currentColor" stroke-width="3" d="M20 4v16M5 4v16l12-8Z"/>',
+  power:'<path stroke-width="2.75" d="M12 2v9m5.5-6a9 9 0 1 1-11 0"/>',
+  add:'<circle cx="12" cy="12" r="9.5"/><path d="M12 8v8m-4-4h8"/>',
+  queue:'<path d="M3 5h18M3 12h9M3 19h9m5-8v9l5-4.5Z"/>',
+  dungeon:'<path d="M3 21V11a9 9 0 1 1 18 0v10ZM8 21V11a4 4 0 1 1 8 0v10M12 2v5m-9 4h5m8 0h5M6 5l3 3m9-3-3 3"/>',
+  battle:'<path d="M4 3l4 1 11 12-3 3L4 7ZM20 3l-4 1-3 3m6 0-3 3M7 13l-3 3 3 3 3-3m4 5 7-7M3 14l7 7m8-3 3 3m-15-3-3 3"/>'
+ };
+ return (key,size=24)=>shapes[key]?'<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">'+shapes[key]+'</svg>':symbol(key,size);
+})();
+
 // The view owns navigation and focus. Playback belongs to the tab, even with the phone docked.
 function musicView(){
  const player=musicPlayer,{tracks}=player;
@@ -10,19 +27,7 @@ function musicView(){
   const s=Math.max(0,Math.round(seconds));
   return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
  };
- const shapes={
-  help:'<circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4 2.8c-.9.4-1 .9-1 1.7M12 17v.1"/>',
-  play:'<path fill="currentColor" d="M6 4v16l14-8Z"/>',
-  stop:'<rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/>',
-  previous:'<path fill="currentColor" stroke-width="3" d="M4 4v16m15 0V4L7 12Z"/>',
-  next:'<path fill="currentColor" stroke-width="3" d="M20 4v16M5 4v16l12-8Z"/>',
-  power:'<path stroke-width="2.75" d="M12 2v9m5.5-6a9 9 0 1 1-11 0"/>',
-  add:'<circle cx="12" cy="12" r="9.5"/><path d="M12 8v8m-4-4h8"/>',
-  queue:'<path d="M3 5h18M3 12h9M3 19h9m5-8v9l5-4.5Z"/>',
-  dungeon:'<path d="M3 21V11a9 9 0 1 1 18 0v10ZM8 21V11a4 4 0 1 1 8 0v10M12 2v5m-9 4h5m8 0h5M6 5l3 3m9-3-3 3"/>',
-  battle:'<path d="M4 3l4 1 11 12-3 3L4 7ZM20 3l-4 1-3 3m6 0-3 3M7 13l-3 3 3 3 3-3m4 5 7-7M3 14l7 7m8-3 3 3m-15-3-3 3"/>'
- };
- const icon=(key,size=24)=>shapes[key]?'<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">'+shapes[key]+'</svg>':symbol(key,size);
+ const icon=musicGlyph;
  const control=(key,label)=>'<button data-sf="'+key+'" title="'+label+'" aria-label="'+label+'">'+icon(key)+'</button>';
  const kinds={
   Boss:{label:'Boss',icon:'battle',caption:'In combat',id:'Battle',bars:[9,22,14,27,9,21,15,10,16]},
@@ -86,9 +91,10 @@ function musicView(){
    automatic+
    '<p class="sfAutoHint"></p>'+
    Object.entries(kinds).map(([key,mix])=>'<button data-sf="mix" data-kind="'+mix.id+'" data-mix="'+key+'">'+icon(mix.icon,22)+'<b>'+mix.label+'</b><small>'+mix.caption+'</small><span></span></button>').join('')+
-   '<h3>Try a fight</h3><p>End combat to hear one Fanfare, then the zone mix.</p>'+
+   '<div class="sfScene"><button data-sf="login" title="Restart the current mix with Automatic music on">'+symbol('restart',18)+'Simulate login</button></div>'+
    '<div class="sfScene"><button data-sf="dungeon">In a dungeon<span></span></button>'+
-   '<button data-sf="combat">Simulate combat<span></span></button></div>';
+   '<button data-sf="combat">Simulate combat<span></span></button></div>'+
+   '<p>End combat to hear one Fanfare, then the zone mix.</p>';
  }
  function helpPage(){
   return '<h3>Play a demo</h3><p>Turn on Automatic music in Library. Tap a track to play it or tap + to add it to the queue. Open the mini player to seek. Music continues when you close the phone.</p>'+
@@ -241,6 +247,11 @@ function musicView(){
   if(!event.isTrusted)return;
   const state=player.state();
   if(key==='auto'||key==='power')return player.setAuto(!state.auto);
+  if(key==='login'){
+   if(state.auto)player.login();
+   else toast('Automatic music is off. Login stays silent.');
+   return;
+  }
   if(!state.auto&&(d.sfTrack!==undefined||d.sfQueued!==undefined||key==='play-queue'))return toast('Turn on music to play a track.');
   if(d.sfTrack!==undefined)return player.play(Number(d.sfTrack),view==='category'?item:undefined);
   if(d.sfQueued!==undefined)return player.playQueued(Number(d.sfQueued));

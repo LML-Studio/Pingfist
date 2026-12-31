@@ -123,7 +123,7 @@ assert(F.app=="media")
 local launcher
 for i=1,F.pool.Button.used do
     local b=F.pool.Button[i]
-    if b.point[4]==198 and -b.point[5]==236 then launcher=b end
+    if b.point[4]==135 and -b.point[5]==180 then launcher=b end
 end
 assert(launcher,"SpotiFight missing from Media")
 ui.press(launcher)

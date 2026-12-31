@@ -55,11 +55,11 @@ const matchThreads=[];
 let teamDraft='',app='',mode='open',chat=[],nextId=0,shots=[],scenery=true,objective=null;
 let total=9,streak=5,deaths,deadlines={},ended=false;
 // Phone studio only. The field selector and the map stay available for browsing.
-let noSignal=false;
-const hasSignal=()=>!noSignal&&!ended;
+let noSignal=false,town=false,emptyTaxi=false;
+const hasSignal=()=>!noSignal&&!ended&&!town;
 const scores=[[86,48],[55,33],[36,22],[48,25]];
 const tier=()=>[10,5,3,0].find(v=>streak>=v);
-const phase=()=>ended?'Final':({0:streak?'Spark':'Ready',3:'Heating up',5:'On fire',10:'Unstoppable'})[tier()];
+const phase=()=>town?'Off duty':ended?'Final':({0:streak?'Spark':'Ready',3:'Heating up',5:'On fire',10:'Unstoppable'})[tier()];
 function field(){
  const owners=['HHHHHNAAAAAHHHAAA','ACAHA','HAACH','AAANAACCNHHHNAHHHAHAH'][map].split('');
  if(map===2)owners[4]=hasFlag?team:'N';
@@ -115,7 +115,8 @@ function reset(fresh=true){
  total=fresh?0:9;streak=fresh?0:5;hasFlag=false;
  // The opening example starts mid-match. Its earlier deaths are unknown.
  deaths=fresh?0:undefined;
- deadlines=fresh?{}:{regen:Date.now()+30000,berserk:Date.now()+120000};
+ // The opening sample is already in progress. It never replays notifications.
+ deadlines=fresh?{}:{regen:Date.now()+30000,berserk:Date.now()+80000};
 }
 function clock(t=Date.now()){
  return new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});

@@ -292,6 +292,30 @@ local function validVoice(v) return integer(v,1,2) and v or nil end
 function C.voice(id)
     return partner.voice or (id and id%2==1 and 1 or 2)
 end
+-- The inbox merges these temporary rows into the same fictional conversation.
+-- Keep them outside the guide, saved turns, album and score history.
+C.pickupRows={}
+function C.clearPickups(k)
+    local count=#C.pickupRows
+    for i=count,1,-1 do
+        if not k or C.pickupRows[i].pickup==k then table.remove(C.pickupRows,i) end
+    end
+    if count==#C.pickupRows then return end
+    F:RemoveNotes(function(n)
+        return type(n.row)=="table" and n.row.pickup and (not k or n.row.pickup==k)
+    end)
+    return true
+end
+function C.pickup(k,text)
+    if not partner or not partner.enabled or guide.state=="waiting" then return end
+    local id,stamp=identity(),when()
+    if not integer(id,1,16) or not stamp then return end
+    -- As with a typed reply, the literal text takes precedence over any
+    -- script key. Never select a reward photo or schedule a reply.
+    local row={pickup=k,id=id,voice=C.voice(id),ended=stamp,key=0,text=text,mine=false,ephemeral=true}
+    C.pickupRows[#C.pickupRows+1]=row
+    return emit(row)
+end
 function C.cheer(row)
     local speaker=voices[row.voice]
     return speaker and speaker.cheers[row.line] or P.cheers[row.line]
@@ -381,10 +405,12 @@ function C.restore()
     end
 end
 function C.clear()
+    C.clearPickups()
     guide.rows,guide.state,guide.matchAt={},"done",nil
     removeNotes()
 end
 function C.stopTutorial()
+    C.clearPickups()
     if guide.state=="waiting" then guide.rows={} end
     guide.state="done"
     if not partner.enabled then guide.matchAt=nil end
@@ -392,6 +418,7 @@ function C.stopTutorial()
 end
 function C.choose(id)
     if not integer(id,1,16) then return end
+    C.clearPickups()
     if guide.state=="waiting" and guide.rows[#guide.rows].id~=id then guide.rows={} end
     guide.state="done"
     partner.race,partner.gender,partner.enabled=math.ceil(id/2),2-id%2,true

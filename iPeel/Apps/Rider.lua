@@ -31,7 +31,7 @@ local function retain(t,k,v)
     if n>=160 and not t[k] and v then S.Note("This list is full. Remove an entry to make room.") return end
     t[k]=v or nil
 end
-function S.IsBlocked(name) return book and book.hidden[key(name)]~=nil or false end
+function S.IsBlocked(name,knownKey) return book and book.hidden[knownKey or key(name)]~=nil or false end
 local function fav(name) return book.fav[key(name)]~=nil end
 local function flipFav(name)
     retain(book.fav,key(name),not fav(name) and name)
@@ -127,9 +127,23 @@ local function stations(q,only)
     table.sort(ordered,function(a,b) return before(a.offers[1],b.offers[1]) end)
     return byName,ordered
 end
-local function selectRow(d)
-    chosen={name=d.name,dest=d.dest,price=d.price,source=d.source,key=d.key,bridge=d.bridge}
-    S.Go("details")
+local function selectRow(d,fromMap)
+    chosen={name=d.name,dest=d.dest,price=d.price,source=d.source,key=d.key,bridge=d.bridge,snapshot=fromMap}
+    if fromMap then S.Open("details",true) else S.Go("details") end
+end
+function S.SameWorldOffer(d,snapshot)
+    return d and N.ActiveOffer(d) and d.key==snapshot.key and d.name==snapshot.name and d.source==snapshot.source
+        and d.bridge==snapshot.bridge and d.dest==snapshot.dest and d.price==snapshot.price
+        and d.state==snapshot.state and d.map==snapshot.map and d.x==snapshot.x and d.y==snapshot.y
+end
+-- Use an immutable snapshot from the press. Never substitute a different
+-- driver, destination or fare, even when several pins shared a marker.
+function S.WorldQuote(snapshot)
+    if S.Busy() or not S.IsTownMap() then return false end
+    local d=collect()[key(snapshot.name)]
+    if not S.SameWorldOffer(d,snapshot) then return false end
+    selectRow(d,snapshot)
+    return true
 end
 local function routeTo(dest,needle)
     destination,driverQuery=dest,needle
@@ -219,7 +233,6 @@ local function refreshList()
     if busyAt and now()-busyAt<15 then return S.Note("Please wait before searching again.") end
     local sent,reason=N.Find()
     if sent then busyAt=now() end
-    S.OldFind()
     S.Note(sent and "Checking for offers through in-game messages." or reason or "Check the channel under Network.")
     S.Refresh()
 end
@@ -249,16 +262,20 @@ local function canRequest(d)
 end
 local function bookRide(offer)
     local name,dest,cost,src,bridge=offer.name,offer.dest,offer.price,offer.source,offer.bridge
+    local snapshot=chosen and chosen.snapshot
     local risk=danger(offer)
     local terms=cost==0 and " for free?" or " for "..coin(cost).."? Pay only in the game trade window."
     S.Confirm("Request a summon to "..dest.." from "..nick(name)..terms,function()
         local d=collect()[key(name)]
+        if snapshot and (not S.IsTownMap() or not S.SameWorldOffer(d,snapshot)) then
+            return S.Note(S.WorldL("Offer changed. Check again."))
+        end
         if not d or d.price~=cost or d.dest~=dest or d.source~=src or d.bridge~=bridge or d.key~=offer.key or danger(d)>risk then
             return S.Note("Offer changed. Review it before booking.")
         end
         if not warn(canRequest(d)) then return end
         local fn=d.bridge and S.OldRequest or N.Request
-        if warn(fn(d)) then S.Go("track") end
+        if warn(fn(d,snapshot)) then S.Go("track") end
     end)
 end
 local function bookMany(where,candidates,maxPrice)
@@ -396,6 +413,11 @@ end)
 local function reviewOffer(ui)
     if not chosen then return ui:Text("Choose a driver first.") end
     local d=collect()[key(chosen.name)]
+    if chosen.snapshot and not S.SameWorldOffer(d,chosen.snapshot) then
+        ui:Text(S.WorldL("Offer changed. Check again."))
+        ui:Action(P.L("Back"),S.Back)
+        return
+    end
     if not d or d.dest~=chosen.dest or d.price~=chosen.price or d.source~=chosen.source or d.bridge~=chosen.bridge or d.key~=chosen.key then
         ui:Text("That offer has changed or ended. Review the new price before requesting.")
         ui:Pair("Check this stop",function() routeTo(chosen.dest) end,"Rides",go("stops"),"primary")

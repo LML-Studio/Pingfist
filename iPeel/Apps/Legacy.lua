@@ -8,19 +8,26 @@ local function call(key,...)
     return S.Read(w[key],...)
 end
 local function sane(row)
-    if type(row)~="table" or row.told then return end
+    row=S.Plain(row)
+    if type(row)~="table" then return end
+    for _,k in ipairs({"told","addr","name","key","heard","seen","mapID","x","y","state","seats"}) do
+        local v=row[k]
+        if (issecretvalue and issecretvalue(v)) or (canaccessvalue and not canaccessvalue(v)) then return end
+    end
+    if row.told or type(row.key)~="string" or row.key=="" then return end
     local name,dest,price=S.Clean(row.addr or row.name),S.Clean(row.dest,80),S.Num(row.price)
     if name=="" or dest=="" or not price or price<0 or price>99999999 or S.IsBlocked(name) then return end
-    return {name=name,dest=dest,price=price,state=S.Clean(row.state),key=row.key,
+    return {name=name,dest=dest,price=price,state=S.Clean(row.state),key=S.Plain(row.key),
         queue=S.Num(row.queue),map=S.Num(row.mapID),x=S.Num(row.x),y=S.Num(row.y),
-        note=S.Clean(row.note),seen=S.Num(row.heard),source="Wuber",bridge=true}
+        note=S.Clean(row.note),seen=S.Num(row.heard) or S.Num(row.seen),source="Wuber",bridge=true,
+        seats=S.Num(row.seats),via=S.Clean(row.via)}
 end
 function S.ImportListings(out)
     if not S.Legacy() or S.prefs.bridge==false then return end
     local rows=S.Read(WuberAPI and WuberAPI.Drivers)
     if type(rows)~="table" then return end
     for i=1,math.min(#rows,500) do
-        local d=sane(rows[i])
+        local d=S.Read(sane,rows[i])
         if d and not out[S.Key(d.name)] and d.key then out[S.Key(d.name)]=d end
     end
 end
@@ -34,11 +41,12 @@ end
 function S.OldBusy()
     return S.Legacy() and (S.OldTrip() or call("DriverBeacon")) or false
 end
-function S.OldRequest(d)
+function S.OldRequest(d,snapshot)
     if S.Busy() or S.OldBusy() or S.Net.ride or S.Driver.Active() then return false,"Finish your other trip first." end
     local offers={}
     S.ImportListings(offers)
     local v=offers[S.Key(d.name)]
+    if snapshot and not S.SameWorldOffer(v,snapshot) then return false,S.WorldL("Offer changed. Check again.") end
     if not v or d.key~=v.key or d.price~=v.price or d.dest~=v.dest or v.state=="paused" then
         return false,"This listing changed. Check the current fare."
     end
@@ -52,7 +60,6 @@ function S.OldCancel(id)
         return call("CancelRide")
     end
 end
-function S.OldFind() if S.prefs.bridge~=false then call("Ping") end end
 function S.OldShow(where)
     local w=S.Legacy()
     if S.Busy() or not w or not w.UI or not w.UI.Show then return S.Note("The original view is unavailable.") end

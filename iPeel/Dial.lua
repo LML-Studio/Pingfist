@@ -317,11 +317,6 @@ local function state()
     local map=activeField()
     return map,map and P:CallPhase() or 0
 end
-function F:RefreshSignal()
-    if not self.radio or not self.active then return end
-    local code,phase=state()
-    self.radio:SetShown(not code or phase==0 or phase>=4)
-end
 local function changed(r,instant)
     local map,phase=state()
     if r.map~=map or r.phase~=phase or r.horde~=P.horde or r.known~=P.teamKnown
@@ -697,7 +692,6 @@ function F:DialView()
 end
 F:Register("call",function(self) self:DialView() end)
 F:Tick(function(self)
-    if self.mode~="off" then self:RefreshSignal() end
     local r=route
     if not self.active or self.mode~="awake" or not r or not r.budget then return end
     local n,wait=P:Budget()

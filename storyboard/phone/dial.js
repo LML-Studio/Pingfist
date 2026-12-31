@@ -2,7 +2,7 @@
 
 // Both routes share the same eligibility rules and final dispatch.
 // A map pin fixes the location. Opening Call fixes the action first.
-function dialView({map,names,short,owners,team,hasFlag,spot,send,close,signal,over}) {
+function dialView({map,names,short,owners,team,hasFlag,spot,send,close,signal,over,town}) {
  const screen=document.createElement('section');
  screen.className='dialApp';
  screen.setAttribute('aria-label','Team calls');
@@ -23,9 +23,10 @@ function dialView({map,names,short,owners,team,hasFlag,spot,send,close,signal,ov
     <path d="M10 10 94 94" stroke="#ff9ba8" stroke-width="9" stroke-linecap="round"/>
    </svg>
   </div>
-  <div class="dcIntro" role="status"><h2>No signal</h2>
+  <div class="dcIntro" role="status"><h2>${town?'In town':over?'Off duty':'No signal'}</h2>
    <div>${over?'Match over. Choose New game to call again.':'Join a battleground to make team calls.'}</div></div>
   ${hangUp}`;
+  if(town||over)screen.querySelector('.dcRadio').innerHTML=symbol('map',32);
   screen.querySelector('[data-cancel]').onclick=()=>close(false);
   screen.goBack=()=>close(true);
   return screen;

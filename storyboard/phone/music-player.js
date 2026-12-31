@@ -128,6 +128,13 @@ const musicPlayer=(()=>{
   if(enabled)follow();
   else idle();
  }
+ // User-initiated login simulation. Replace any earlier playback request.
+ // Never fetch audio on a real page load or when automatic music is off.
+ function login(){
+  if(!enabled)return;
+  suspended=false;
+  follow();
+ }
  function playQueued(position){
   if(!Number.isInteger(position)||position<0||position>=queue.length)return;
   const item=queue[position];
@@ -178,5 +185,5 @@ const musicPlayer=(()=>{
  function clearQueue(){queue.length=0;update()}
  window.addEventListener('pagehide',stop);
  return {tracks,trackIndex,trackKind,state,subscribe,play,toggle,stop,next:()=>step(1),previous:()=>step(-1),seek,
-  setVolume,setAuto,setMix,setCombat,setDungeon,enqueue,playQueued,remove,clearQueue};
+  setVolume,setAuto,setMix,setCombat,setDungeon,login,enqueue,playQueued,remove,clearQueue};
 })();

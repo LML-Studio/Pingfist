@@ -1,8 +1,10 @@
 # Install iPeel for WoW Forever
 
-**Updating from the first Apps preview?** The yellow **Taxi** tile replaces Soulber inside iPeel. Disable the standalone Soulber add-on before login. Running it prevents both Taxi and DoughDash from starting. Leave Wuber disabled for the first test. Its saves and standalone Soulber saves stay separate. Preserve your iPeel saves. Restart Forever fully so it discovers the new modules and textures.
+**Updating an existing phone?** Back up the add-on, both levels of saves and any private imports with all clients closed. ClamCents adds `iPeelBankDB` to the account save. It can contain names and balances. BonkBay keeps service choices in the character save. Keep these files private. No currency, order or transaction needs to be imported. Opening outdoor Map or Taxi can search for real drivers. Start with Clock for a private test.
 
-**1.0.0-apps.1** is a test candidate for Forever 1.60.1.71619, Interface 16001. One add-on folder, **iPeel**. Pingfist and iPeel share variable names and binding IDs. Never load both together.
+**Still using the first Apps preview?** The yellow **Taxi** tile replaces Soulber inside iPeel. Disable the standalone Soulber add-on before login. Running it prevents both Taxi and DoughDash from starting. Leave Wuber disabled for the first test. Its saves and standalone Soulber saves stay separate. Preserve your iPeel saves. Restart Forever fully so it discovers the new modules and textures.
+
+**1.0.0-apps.2** is a test candidate for Forever 1.60.1.71619, Interface 16001. One add-on folder, **iPeel**. Pingfist and iPeel share variable names and binding IDs. Never load both together.
 
 [Fresh install](#install-or-upgrade) · [Existing phone](#keep-your-local-files) · [Old Pingfist profile](#carry-over-a-pingfist-profile) · [Import music](#private-music-library) · [Import photos](#private-camera-roll) · [Rollback](#recovery-and-first-checks)
 
@@ -20,7 +22,7 @@ git rev-parse HEAD
 python tools/kit.py
 ```
 
-The [builder](../tools/kit.py) reads committed HEAD. Look in `dist/` for `iPeel-1.0.0-apps.1-<short-commit>-test.zip`. Read the matching `.sizes.json` for this build. This update needs **751 public files**, including **56 Lua modules** and the five EQuestFax textures. If the build rejects a file or the count differs, stop and check the revision. Verify one `iPeel` directory, both empty local indexes, the three built-in SpotiFight tracks and 13 studio sound replacements. Keep the separate SpotiFight Studio tool outside AddOns. Record the printed SHA-256 and compare it with the one supplied for that exact kit. Use the commit and digest to tell apart kits with the same version. [Package history](RC1.md#package-history)
+The [builder](../tools/kit.py) reads committed HEAD. Look in `dist/` for `iPeel-1.0.0-apps.2-<short-commit>-test.zip`. Read the matching `.sizes.json` for this build. This update needs **804 public files**, including **69 Lua modules** and the five EQuestFax textures. Check the new `Media/WorldMap`, `Media/Craft`, `Media/Bank` and `Media/News` groups and the new `Media/Phone/stats.tga` tile. Keep the bundled news edition separate from any private source additions. If the build rejects a file or the count differs, stop and check the revision. Verify one `iPeel` directory, both empty local indexes, the three built-in SpotiFight tracks and 13 studio sound replacements. Keep the separate SpotiFight Studio tool outside AddOns. Record the printed SHA-256 and compare it with the one supplied for that exact kit. Use the commit and digest to tell apart kits with the same version. [Package history](RC1.md#package-history)
 
 ## Keep your local files
 
@@ -54,7 +56,7 @@ Close **all WoW clients** before copying. Keep the old folder and saves together
 
 WoW saves the original under `_forever_/Screenshots`. Photos can show a confirmation before it has a thumbnail. **Reloading the UI cannot import a screenshot.** The phone never scans your files or uploads them. All characters using this installation can see the imported roll. Like the music index, `LocalPhotos.lua` can run code. Only restore your own copy or generate a new one with the importer.
 
-1. Use the matching **1.0.0-apps.1** source tools on Windows with Python 3.10+, Tk, FFmpeg and ffprobe on PATH. Start with the candidate installed and WoW closed. A new phone can use its supplied empty index.
+1. Use the matching **1.0.0-apps.2** source tools on Windows with Python 3.10+, Tk, FFmpeg and ffprobe on PATH. Start with the candidate installed and WoW closed. A new phone can use its supplied empty index.
 2. Double-click [Camera Roll.pyw](../tools/Camera%20Roll.pyw). Select 1 to 20 original `WoWScrnShot_` files from the same Forever Screenshots folder. Review the names before confirming. Cancel to leave the roll as it was.
 3. The picker saves the previous index under `%USERPROFILE%/iPeel Camera Rolls`. Wait for confirmation. Restart Forever and open **Photos**. The newest 20 distinct imports are visible. Older textures and originals remain on disk.
 4. To return to a previous selection, close WoW, preserve the current roll, then restore its earlier index with the corresponding textures. Keep them out of public reports and source control.
@@ -103,6 +105,8 @@ python tools/migrate-profile.py "D:\Games\World of Warcraft\_forever_" --recover
 
 Recovery removes only unchanged copies or staged files recorded by that run when the original is still identical. It refuses changed profiles. If a copy was interrupted before recording its identity, leave any unrecognized temporary file in place for private review. To return to the previous add-on after playing, close WoW and preserve the newer folder and saves separately. Restore the previous folder and its matching saves from your private copy. Keep only one version in AddOns. New progress stays with the newer saves.
 
-For a short check outside combat, enter `/ipeel phone`, open Clock and start a five-second custom timer with `00:05`. Dock the phone. Expect one visible alert that stays until dismissed. Try `/ipeel compact` and `/ipeel phone` to switch views. If a slash command is taken, use the Settings page. With SMBHUD active, its drawer or the Settings page can replace the minimap launcher. Confirm your preferred layout and history after a logout and login.
+If you previously enabled Automatic music, it can resume on login. [Check the saved switch and volume first](wiki/SpotiFight.md#on-home).
+
+For a short check outside combat, enter `/ipeel phone` and open Clock. If a timer is running or paused, keep it and try this later. Otherwise, start a five-second custom timer with `00:05`. Dock the phone. Expect one visible alert that stays until dismissed. Try `/ipeel compact` and `/ipeel phone` to switch views. If a slash command is taken, use the Settings page. With SMBHUD active, its drawer or the Settings page can replace the minimap launcher. Confirm your preferred layout and history after a logout and login.
 
 Opening the phone requires no test messages. Tactical actions in a live match can send real requests. Follow the [field checklist](PLAYTEST.md) with willing testers. Offline checks and ZIP verification cannot establish in-game acceptance.
