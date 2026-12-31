@@ -4,9 +4,13 @@
 
 ## Follow one click
 
+The live **Call** app owns a set of protected buttons for the current battleground. The phone prepares them outside combat. Opening Call shows sites or enemy carrier positions. The **Map** tab inside Call uses the same commands on fixed pins. An optional **#** key selects a site and reveals counts without sending a line. A final left release requests battleground chat and a right release requests a raid warning. The game checks permissions and delivery. These native buttons bypass the add-on relay, charge budget and message history.
+
+The separate **Map** app keeps its explorable atlas. The diagram below covers its tactical menu and the compact panel.
+
 ```mermaid
 flowchart TD
-    Action["Call, then a location"] --> Input
+    Action["Compact panel"] --> Input
     Map["Map, then an action"] --> Input
     Input["Commit the final required choice"] --> Text["Check the selected point and compose the line"]
     Text --> Mode{"Practice?"}

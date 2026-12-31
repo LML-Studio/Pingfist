@@ -1,6 +1,6 @@
 # Release criteria and credits
 
-**1.0.0-rc.1** is a WoW Forever test candidate. Its version string does not grant approval. See the [kit history and open checks](https://github.com/LML-Studio/iPeel/blob/main/docs/RC1.md). The [developer kit](Installation.md) is intended for testing. The [browser storyboard](Storyboard.md) remains simulated. Earlier Pingfist [regression checks](https://github.com/LML-Studio/iPeel/blob/main/docs/qa.md) preserve the compact panel's history. The phone needs separate field evidence. A working local build alone cannot establish publication status.
+**1.0.0-apps.1** is a WoW Forever test build. It extends the [RC1 candidate](https://github.com/LML-Studio/iPeel/blob/main/docs/RC1.md) with native Call keys and the [Apps folder](Media.md#apps). The [developer kit](Installation.md) is intended for testing. The [browser storyboard](Storyboard.md) shows the earlier flow. Pingfist [regression checks](https://github.com/LML-Studio/iPeel/blob/main/docs/qa.md) preserve the compact panel's history. The phone needs separate field evidence.
 
 ## Before accepting a candidate
 
@@ -23,6 +23,8 @@ Test the command and its fallback with the player’s actual add-on list. A GitH
 SpotiFight includes three short originals by the fictional Innkeepers, generated with OpenAI Sound. Imported tracks and populated indexes stay private. Keep the optional [desktop converter](https://github.com/LML-Studio/iPeel/blob/main/tools/SpotiFight/README.md) separate. The developer kit uses a non-vocal K.O. cue and the studio Shield and Call effects for Warhorn and Charge. Player-supplied sounds and their conversions stay private. Public archives use distributable alternatives. Browser videos use the public effects only. The font travels with its license. [Credits, rights and permissions](https://github.com/LML-Studio/iPeel/blob/main/NOTICE.md).
 
 ## Credits
+
+The integrated travel and food apps adapt LML Studio's Soulber preview. The [Apps notice](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/NOTICE.txt) credits Anita Lift's Wuber for its travel data and describes interoperability. See the [included license](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/LICENSE).
 
 The [storefront](../media/one/hero.png) combines offline Lua screens with the Design 01 wordmark. The earlier [sunset illustration](../media/heart/signal.svg) uses the project's [Design 01 crescent and wordmark outlines](https://github.com/LML-Studio/iPeel/blob/main/design/ipeel/wordmark-dark.svg). Its phone, arrow, valley and heart are original vector artwork for LML Studio. The gallery shows offline layouts with synthetic inputs.
 
