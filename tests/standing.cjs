@@ -68,6 +68,9 @@ async function exercise(browser,url){
   await find('.standing').evaluate(root=>Promise.all(Array.from(root.querySelectorAll('img'),img=>img.decode())));
   await control('score').press('Enter');
   await fits();await snap('score');
+  // A wider system font can wrap the score explanation onto extra lines.
+  const wrap=await page.addStyleTag({content:'.standing[data-screen=score] .eqNote p{max-width:32ch}'});
+  try{await fits()}finally{await wrap.evaluate(el=>el.remove())}
   assert.match(await text(),/300 . 550 . 84 \/ 140 . 630/);
   await back();
   for(const [index,[name,n]] of totals.entries()){

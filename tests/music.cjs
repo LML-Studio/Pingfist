@@ -229,6 +229,12 @@ async function run(browser,build){
   assert(await find(sf('previous')).isDisabled()&&await find(sf('next')).isDisabled());
   await find('#banner').waitFor({state:'hidden'});
   await snap('stopped');
+  const narrow=await page.addStyleTag({content:'.sfMusic footer [data-sf=player]{max-width:280px}'});
+  try{
+   const mini=find('footer [data-sf=player]');
+   assert.equal(await mini.locator('.sfState').textContent(),'Press Play to resume');
+   assert(await mini.evaluate(b=>b.scrollWidth<=b.clientWidth+1),'Stopped player overflows');
+  }finally{await narrow.evaluate(el=>el.remove())}
   await press('play');await playing(0);
   assert(!(await state()).manual);
   assert.deepEqual((await state()).queue,[1],'Play must resume Open World and keep Pull First queued');

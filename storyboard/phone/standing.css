@@ -90,7 +90,9 @@
 .eqNote h3{margin:0;font-size:21px}
 .eqNote .stTrack{margin-block:11px;height:10px}
 .eqNote .stPair{margin-top:14px}
-.eqNote strong{display:block;text-align:center;font-size:18px;margin-block:17px}
+.eqNote strong{display:block;text-align:center;font-size:18px;margin-block:12px}
+.standing[data-screen=score] .eqNote{padding-block:6px}
+.standing[data-screen=score] .stPair{margin-top:10px}
 .standing .eqNote p,.standing .eqFile p{margin:10px 0 0;font-size:16px;line-height:1.3}
 .standing .eqNote p{text-align:left}
 .eqVotes{display:flex;gap:3px;margin-top:9px}

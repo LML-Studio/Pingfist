@@ -112,12 +112,12 @@ function standingView(){
  }
  function scoreInfo(){
   return scoreCard(false)+'<section class="eqNote"><h3>How the score works</h3>'+
-   '<p>Each faction gets one vote. Hated starts at 0 points. Each step adds 1, up to 7 for Exalted.</p>'+
+   '<p>Hated earns 0 points. Each rank adds 1, up to 7 for Exalted.</p>'+
    '<div class="stPair"><b>Standing points</b><b>'+points+' / '+7*rated+'</b></div>'+track(points/(7*rated))+
    '<div class="stPair"><b>300 · Hated</b><b>Exalted · 850</b></div>'+
    '<strong>300 + 550 × '+points+' / '+7*rated+' = '+score+'</strong>'+
-   '<p>All rated factions count equally. Unrated files and progress within a standing add no points.</p>'+
-   '<p>Just for fun. No effect in WoW. EQuestFax shares nothing, even under goblin subpoena.</p></section>'+
+   '<p>One vote per rated faction. Only a change of rank moves your points.</p>'+
+   '<p>Private. No effect in WoW. Even a goblin subpoena gets nothing.</p></section>'+
    '<button class="eqBack" data-st="return">Back</button>';
  }
  const seal=s=>s.rank===8?'laurel':s.rank<=3?'wanted':null;

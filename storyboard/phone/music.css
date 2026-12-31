@@ -98,7 +98,7 @@
 .sfMusic[data-view=category] [data-sf=mixes]{width:100%;margin-top:20px}
 .sfMusic footer{flex-direction:column;background:var(--sfLift);border-radius:18px;padding:0 14px 6px}
 .sfMusic [data-sf=player]{justify-content:flex-start;width:100%;min-height:44px}
-.sfMusic footer :is(b,small){display:block;white-space:nowrap}
+.sfMusic footer :is(b,small){display:block;white-space:normal;text-wrap:balance}
 .sfMusic footer b{font-weight:700;letter-spacing:-.3px;font-size:17px}
 .sfMusic footer small{font-size:14px;margin-left:auto;color:var(--sfText)}
 .sfMusic .sfTransport button{border-radius:50%}
