@@ -52,6 +52,7 @@ const html = read('index.html').replace('<!-- graphics -->',()=>graphics)
   .replace('/* theme */',()=>css).replace('/* body */',()=>body);
 fs.writeFileSync(path.join(dist, 'index.html'), html);
 fs.writeFileSync(path.join(dist, '.nojekyll'), '');
+fs.copyFileSync(path.join(root, '../design/ipeel/signatures.html'), path.join(dist, 'signatures.html'));
 require('./handset.cjs')(dist,process.argv.includes('--web'),include);
 require('./playbook.cjs')(dist, process.argv.includes('--web'), include);
 console.log(`Built iPeel · ${book.maps.length} maps · ${styles.items.length} styles · ${Object.keys(bank).length} cues`);

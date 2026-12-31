@@ -2,6 +2,7 @@
 
 ## 0.9.0-beta.4 · First impressions
 
+- Find iPeel by its new [banana crescent](design/ipeel/README.md) on the launcher, in the AddOns list, at startup and on the back of the phone.
 - See the first fictional text, read it and find it again on Home. Track incoming texts on Messages and beside the clock while docked. [Welcome defect](https://github.com/LML-Studio/iPeel/issues/81).
 - Follow a new five-segment heat display, with the full match score separate from this life.
 - Return to the phone from the tablet's fingerprint button. The earbuds are included. Untangling them costs extra. [Illustrated tour](docs/BETA4.md).

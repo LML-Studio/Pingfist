@@ -6,7 +6,9 @@ const {chromium}=require('playwright-core');
 const art=path.resolve(__dirname,'../design/ipeel');
 const manifest=fs.readFileSync(path.resolve(__dirname,'../iPeel/iPeel.toc'),'utf8');
 const version=manifest.match(/^## Version:\s*(\S+)/m)[1];
-const pathData=fs.readFileSync(path.join(art,'mark.svg'),'utf8').match(/\bd="(M[^"]+)"/)[1];
+const mark=fs.readFileSync(path.join(art,'mark.svg'),'utf8');
+const pathData=Array.from(mark.matchAll(/\bd="(M[^"]+)"/g),m=>m[1]);
+assert.equal(pathData.length,3);
 for(const size of [64,256]){
  const mask=fs.readFileSync(path.join(art,'Peel'+size+'.tga'));
  assert.equal(mask.length,18+4*size*size);
@@ -35,12 +37,25 @@ async function check(browser,build){
  const page=await browser.newPage({hasTouch:true,reducedMotion:compact?'reduce':'no-preference',viewport:compact?{width:320,height:680}:{width:1440,height:960}});
  const url=pathToFileURL(path.resolve(__dirname,'../storyboard/dist',build,'phone/index.html')).href;
  const find=s=>page.locator(s),click=s=>find(s).click(),errors=[];
+ const checkMark=async selector=>{
+  const svg=find(selector+' svg');
+  assert.equal(await svg.getAttribute('fill-rule'),'evenodd');
+  assert.equal(await svg.getAttribute('fill'),'currentColor');
+  assert.deepEqual(await svg.locator('path').evaluateAll(paths=>paths.map(p=>p.getAttribute('d'))),pathData,selector);
+ };
  const front=()=>find('#devicePreview').waitFor({state:'detached'});
  page.setDefaultTimeout(15000);
  page.setDefaultNavigationTimeout(45000);
  page.on('pageerror',e=>errors.push(e.message));
  page.on('requestfailed',r=>errors.push(r.failure().errorText));
  try{
+  await page.goto(new URL('../signatures.html',url).href);
+  assert.equal(await find('#id').textContent(),'iPeel 01 / 30');
+  assert.equal(await find('.tile').count(),30);
+  await click('#prev');
+  assert.equal(await find('#id').textContent(),'iPeel 30 / 30');
+  await click('#next');
+  assert.equal(await find('#id').textContent(),'iPeel 01 / 30');
   // Hold both startup windows until we have checked the actual controls.
   // Reduced motion otherwise replaces the Skip button after just 1.1 s.
   await page.clock.install({time:new Date('2026-12-28T12:00:00Z')});
@@ -48,6 +63,8 @@ async function check(browser,build){
   await page.goto(url);
   assert.equal(await find('#phoneName').textContent(),'iPeel');
   assert.equal(await find('#handset').getAttribute('data-edition'),'gold');
+  await checkMark('#wordmark');
+  await checkMark('#launcher');
   if(!compact)await find('#devicePreview [role=progressbar]').waitFor();
   await page.clock.fastForward(2500);
   await front();
@@ -61,13 +78,15 @@ async function check(browser,build){
   }
   await page.goto(url+'#ipeel');
   await find('#devicePreview[data-view=boot]').waitFor();
+  await checkMark('#devicePreview .stamp');
   await page.clock.fastForward(2500);
   await find('#devicePreview[data-view=peel]').waitFor();
-  assert.equal(await find('#devicePreview .stamp path').getAttribute('d'),pathData);
+  await checkMark('#devicePreview .stamp');
   await page.keyboard.press('Enter');
   await page.clock.fastForward(400);
   await front();
   await click('#flipPhone');
+  await checkMark('#devicePreview .stamp');
   assert.equal(await find('#devicePreview small').innerText(),"TEL'ABIM MOBILE");
   await page.keyboard.press('Escape');
   await click('#runIntro');

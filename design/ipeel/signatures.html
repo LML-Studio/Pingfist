@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>iPeel | Thirty signatures</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f5f4ef;background:#101013;font:16px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;--muted:#acadb1;--sun:#ffdb45;--rule:#303033;--paper:#f5f4ef;--black:#101013;--mono:Consolas,monospace;--face:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif}
+svg{display:block;max-width:100%;flex-shrink:0}
+p,h1,h2,h3{margin:0}
+.eyebrow,small{font:500 13px/1.3 var(--mono);letter-spacing:.075em}
+.eyebrow{text-transform:uppercase}
+small{letter-spacing:0;white-space:nowrap}
+.tones,.stamps{display:flex;align-items:end;gap:10px}
+.tones>div,.stamps>div{flex:1;min-width:0}
+.tones i{display:block;width:100%;height:34px;border-radius:6px;box-shadow:inset 0 0 0 1px #8080802e}
+.tones small,.stamps small{display:block;margin-top:9px;color:var(--muted)}
+.stamps{text-align:center}.stamps>div>div{display:grid;height:64px;place-items:center}
+.logo{display:grid;place-items:center;position:relative}
+.logo svg{width:78%;height:60%;position:absolute}
+.logo.word svg{width:64%;height:68%}
+.badge{font:500 16px/1.3 var(--mono);letter-spacing:.02em;color:var(--sun);position:absolute;top:14px;left:18px}
+.light{background:var(--paper);color:var(--black)}
+.light .badge{color:#5f5c4e}
+.light .tones small{color:#6c6a62}
+html{color-scheme:dark;scroll-padding-top:90px}
+button{padding:0;background:none;border:0;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid #ffdc5f;outline-offset:3px}
+[hidden]{display:none!important}
+body{background:#0f0f12}
+.wrap{max-width:1620px;padding:0 clamp(16px,4vw,70px) 40px;margin:auto}
+header,nav,.bar,.tools,.jobs,.circle,.choice,.meta,.foot,.views,.home{display:flex;align-items:center}
+header{justify-content:space-between;height:73px;position:sticky;top:0;z-index:6;background:#0f0f12f7;backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
+.home{gap:16px}.home strong{font:720 31px/1 var(--face);letter-spacing:-.07em}
+.home span{color:#c5c5ca;font-size:14px}
+.tools{gap:10px}
+.jobs,.circle,.choice,.star,.download{border-radius:32px;border:1px solid #ffffff28;font-size:14px;font-weight:600;transition:.13s background,.13s color}
+.jobs{padding:10px 17px;gap:8px}
+.jobs b{font-weight:600;font-size:15px}
+.jobs.primary{background:#ffdb45;color:#201b0b;border-color:transparent}
+.jobs[aria-pressed=true],.star[aria-pressed=true]{color:var(--sun)}
+button:disabled{cursor:default;opacity:.48}
+.circle,.star{display:grid;place-items:center;width:40px;height:40px}
+.star{position:absolute;right:9px;top:7px;color:#8e8e96;border:none}
+.star[aria-pressed=true] svg,#keep[aria-pressed=true] svg,#saved[aria-pressed=true] svg{fill:var(--sun)}
+.heading{margin:33px 0 20px;display:flex;align-items:end;justify-content:space-between;gap:30px}
+h1{font:640 clamp(30px,3.4vw,58px)/1.1 var(--face);letter-spacing:-.053em}
+h1 i{font-style:normal;color:var(--sun)}
+.heading p{font-size:16px;color:var(--muted);max-width:430px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) clamp(302px,27%,410px);background:#1a1a1e;border:1px solid #303035;border-radius:22px;overflow:hidden}
+#visual{position:relative;min-height:402px;isolation:isolate;display:grid;place-items:center;background:#0a0b0d}
+#visual>svg{width:100%;display:block}#visual:not(.still){background:linear-gradient(150deg,#0a0b0d,#18191d)}
+#visual.still>svg{inset:0;position:absolute;margin:auto;width:76%;height:65%;max-width:720px}
+#visual.still.typographic>svg{width:64%;height:60%}
+#visual.light{background:#f5f4ef}
+#visual.gold{background:#ffdf58}
+#visual .tag{position:absolute;top:24px;left:7.2%;color:#c6c5c2;font:600 14px var(--mono);text-transform:uppercase;letter-spacing:.14em}
+#visual.light .tag,#visual.gold .tag{color:#3b3428}
+#visual.boot .charge{animation:charge 2.18s cubic-bezier(.4,0,.22,1) both;transform-box:fill-box;transform-origin:left}
+@keyframes charge{0%{transform:scaleX(.01)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+aside{padding:clamp(18px,1.65vw,30px);display:flex;flex-direction:column;gap:18px;justify-content:center;background:linear-gradient(128deg,#232328,#19191c)}
+.bar,.meta,.foot{justify-content:space-between;gap:6px}
+#id{font:500 16px var(--mono);color:var(--sun)}
+h2{font:640 31px/1.12 var(--face);letter-spacing:-.045em}
+aside p{font-size:15px;line-height:1.38;color:#cccbce;margin-top:7px;min-height:62px}
+.meta{color:var(--muted);font-size:13px;padding-top:12px;border-top:1px solid #ffffff1d}
+.tones{gap:6px;margin-top:14px}
+.tones i{height:25px;border-radius:6px}
+#shade{background:#111114;border:1px solid #ffffff32;border-radius:8px;padding:6px 4px;font:600 13px "Segoe UI",sans-serif;color:#f4f4f5;max-width:150px}
+#shade:focus-visible{outline:2px solid var(--sun)}
+#why{display:block;font:500 14px/1.34 "Segoe UI",system-ui,sans-serif;color:#d0ced1;margin-top:5px}
+#note{font:500 13px/1.44 "Segoe UI",sans-serif;margin-top:11px;color:#bdbcc2}
+#note summary{cursor:pointer;color:#ffdb45}
+#note span{display:block;padding:5px 0 2px}
+#note b{color:#fff}
+#visual>svg{max-height:100%}
+.tones small{font-size:12px}
+.stamps{padding:0 0 6px;gap:8px}
+.stamps>div>div{height:66px}.stamps small{font-size:12px}
+aside .jobs{justify-content:center;flex:auto;padding:10px}
+.download{padding:11px;background:#eee;color:#151416}
+#mode,.filters{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+#mode{margin:0 0 15px;padding:14px 0 0;border:0}
+.choice{border-color:transparent;color:var(--muted);padding:10px 15px;gap:7px;text-align:center;justify-content:center}
+.choice[aria-pressed=true]{background:#343438;color:#fff}
+.choice i{display:inline-block;width:11px;height:11px;border-radius:50%;border:1px solid #ffffff30}
+nav{justify-content:space-between;gap:12px;margin:0 0 15px;padding-top:24px;border-top:1px solid #ffffff19;flex-wrap:wrap}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tile{position:relative;border-radius:16px;overflow:hidden;min-width:0;background:linear-gradient(145deg,#202023,#161619);border:1px solid #2b2b30}
+.tile button.logo{width:100%;aspect-ratio:2.17}
+.tile .logo svg{width:75%;height:57%;top:25%;transition:transform .18s}
+.tile .logo.word svg{width:61%;height:60%}
+.tile .badge{font-size:15px;left:17px;top:16px;color:#bcbbc2}
+.tile.active{box-shadow:inset 0 0 0 2px var(--sun);border-color:#ffdb45}
+.tile.active .badge{color:var(--sun)}
+#grid.paper .tile{background:#f8f7f4;border-color:#bab9b8}
+#grid.paper .tile.active{box-shadow:inset 0 0 0 3px #bc7714}
+#grid.paper .badge{color:#635544}
+#grid.paper .star{color:#635544}
+#grid.paper .star[aria-pressed=true]{color:#ad7806}
+.empty{grid-column:1/-1;text-align:center;padding:45px;border:1px dashed #343439;border-radius:20px}
+.foot{color:var(--muted);margin-top:26px;font-size:13px;align-items:start}
+a{color:var(--sun);text-decoration:none}
+dialog{border:1px solid #46464d;border-radius:20px;width:min(1440px,96vw);max-height:92vh;background:#111114;color:var(--paper);padding:0 24px 26px;scroll-padding-top:90px;overscroll-behavior:contain}
+dialog header{position:sticky;background:#111114;height:78px;margin-bottom:16px}
+dialog::backdrop{background:#050609db;backdrop-filter:blur(8px)}
+#choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px}
+.alt{background:#1d1d21;border-radius:15px;min-width:0;overflow:hidden}
+.alt .logo{height:126px}
+.alt .logo svg{width:72%;height:70%}
+.alt .logo.word svg{width:57%}
+.alt .row{display:flex;background:linear-gradient(145deg,#37373c,#121215);padding:20px;justify-content:space-evenly}
+.alt .row>svg{width:44%;max-height:285px}
+.alt .small{padding:12px 25px}
+.alt .bar{padding:12px 17px}.alt .light{height:117px;display:grid}
+.alt .bar b{color:var(--sun);font:600 17px var(--mono)}
+#picked{font:500 14px var(--mono);display:block;color:var(--sun);margin:8px 0 18px;user-select:all;overflow-wrap:anywhere}
+@media(hover:hover){
+ .jobs:not(:disabled):hover,.circle:hover,.star:hover,.choice:hover{background:#fff2;color:#fff}
+ .jobs.primary:not(:disabled):hover,.download:hover{background:#ffe989;color:#211a07}
+ .tile:hover{border-color:#717173}
+ .tile .logo:hover svg{transform:scale(1.06)}
+}
+@media(max-width:1170px){.wrap{padding-inline:22px}.heading{gap:22px}.heading p{max-width:330px;font-size:14px}.hero{grid-template-columns:minmax(0,1fr) 295px}aside{gap:12px;padding:17px}.choice{font-size:13px;padding:9px 12px}.tones small{font-size:11px}#visual{min-height:0}.tile .badge{top:10px;left:13px}.star{top:0;right:0}}
+@media(max-width:935px){
+ .hero{display:block}
+ #visual{aspect-ratio:1420/820}
+ aside{display:grid;grid-template-columns:1fr 1fr;gap:16px 36px}
+ aside .bar{grid-area:1/1/2/2}
+ aside .about{grid-area:2/1/3/2}
+ aside .details{grid-area:1/2/2/3}
+ aside .meta{border:0;padding:0}
+ aside .stamps{grid-area:2/2/3/3}
+ aside .buttons{grid-column:1/-1}
+ aside p{min-height:0}
+ #grid{grid-template-columns:repeat(2,1fr)}
+ .heading{margin:24px 0 17px}.heading p{max-width:295px}
+ .tile button.logo{aspect-ratio:2.02}
+}
+@media(max-width:660px){
+ .wrap{padding-inline:12px}
+ header{height:62px}.home span,.heading p{display:none}.tools{gap:6px}.home strong{font-size:27px}
+ .jobs{font-size:13px;padding:9px 11px}.jobs b{font-size:13px}
+ .heading{margin:18px 0}
+ h1{font-size:clamp(23px,6.7vw,34px)}h2{font-size:24px}
+ #visual .tag{font-size:10px;top:12px}
+ aside{display:flex;gap:12px;align-items:stretch;padding:14px}
+ aside #sizes{display:none}
+ aside p{font-size:14px}
+ aside .tones{margin-top:6px;gap:4px}.tones i{height:15px;border-radius:4px}.tones small{margin-top:4px}
+ aside .details{border-top:1px solid #353539;padding-top:9px}
+ .choice{font-size:12px;padding:8px 10px}
+ #mode{margin:10px 0 14px}.filters{gap:1px}
+ nav{margin-bottom:10px;padding-top:13px}
+ .foot{flex-direction:column}
+ #grid{gap:7px}
+ .tile button.logo{aspect-ratio:1.46}
+ .tile .logo svg{width:86%;top:31%;height:55%}.tile .logo.word svg{width:74%}
+ .tile .badge{top:10px;left:11px;font-size:12px}
+ .tile .star{width:35px;height:35px}
+ .tile .star svg{width:16px}
+ dialog{padding:0 11px 12px}
+ dialog header{height:58px}
+ .alt .row{padding:8px}
+}
+@media(max-width:379px){.home strong{font-size:22px}.jobs{font-size:12px;padding:7px 9px}.stamps small{font-size:11px}}
+</style>
+<div class="wrap">
+<header><div class="home"><strong>iPeel</strong><span>Tel’Abim Mobile</span></div>
+<div class="tools"><button id="saved" class="jobs" aria-pressed="false"></button><button id="compare" class="jobs primary">Compare</button></div></header>
+<main>
+<div class="heading"><h1>One name. <i>Thirty signatures.</i></h1><p>01 is the signature on your iPeel. Try the other 29 on the same phone. Star a few to compare.</p></div>
+<section id="feature" class="hero" aria-label="Product preview">
+<div id="visual"></div>
+<aside>
+<div class="bar"><span id="id"></span><div class="tools"><button class="circle" id="prev" aria-label="Previous"></button><button class="circle" id="next" aria-label="Next"></button></div></div>
+<div class="about" aria-live="polite"><h2 id="title"></h2><p id="intent"></p><details id="note"><summary>Brand review</summary><span id="why"></span></details></div>
+<div class="details"><div class="meta"><span id="font"></span><select id="shade" aria-label="Try a palette"></select></div><div id="paint"></div></div>
+<div id="sizes"></div>
+<div class="tools buttons"><button class="jobs" id="keep"></button><button class="download" id="get">Save logo</button></div>
+</aside>
+</section>
+<nav id="mode" aria-label="Preview mode"></nav>
+<nav aria-label="Browse concepts" id="browse">
+ <div class="filters" id="groups"></div>
+ <div class="filters" id="finishes"></div>
+</nav>
+<section id="grid" aria-label="Identity studies"></section>
+</main>
+<div class="foot"><span id="status" role="status"></span><span>Tel’Abim Mobile &nbsp; / &nbsp; iPeel &nbsp; / &nbsp; Identity studies</span></div>
+</div>
+<dialog id="modal"><header><h2>Your shortlist</h2><button class="circle" id="dismiss" aria-label="Close shortlist"></button></header><p>Keep the numbers you want to take forward.</p><div id="picked"></div><div id="choices"></div></dialog>
+<script>
+// Drawing grid. 100 units per symbol. Lettering cap height 74, round overshoot 1.2.
+const path=(d,fill='W')=>'<path fill="'+fill+'" fill-rule="evenodd" d="'+d+'"/>'
+const circ=(x,y,r,f='W')=>'<circle fill="'+f+'" cx="'+x+'" cy="'+y+'" r="'+r+'"/>'
+const rect=(x,y,w,h,r=0,f='W')=>'<rect fill="'+f+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'"/>'
+const g=(t,...x)=>'<g transform="'+t+'">'+x.join('')+'</g>'
+const at=(x,y,...art)=>g('translate('+x+' '+y+')',...art)
+const size=(k,...art)=>g('scale('+k+')',...art)
+const sym=(a,b,c)=>[path(a,'A'),b?path(b,'B'):'',c?path(c,'C'):''].join('')
+
+const families=['The fruit','The peel','The initials','The device','The lettering']
+let key=0
+function render(a,kind='full',mode='dark',width=0,external=false){
+ const id='ipeel'+a.n+'n'+(external?'':++key)
+ const {art,word,h,c}=a
+ const [A,B,C,K]=c
+ const d=mode==='dark',w=d?'#FAF9F5':K,monochrome={black:'#111214',white:'#FFFFFF',boot:'#FFDF58',shell:'#261703',gold:A}[mode]
+ let defs=''
+ function gradient(k,from,mid,to,x=0){
+  defs+='<linearGradient id="'+id+k+'" x1="0" y1="0" x2="'+x+'" y2="1"><stop stop-color="'+from+'"/><stop offset=".57" stop-color="'+mid+'"/><stop offset="1" stop-color="'+to+'"/></linearGradient>'
+  return 'url(#'+id+k+')'
+ }
+ const colors=monochrome?{A:monochrome,B:monochrome,C:monochrome,W:monochrome}:{A:gradient('a',C,A,B,.44),B:gradient('b',A,B,B,.6),C:gradient('c','#FFF9D1',C,A,.25),W:w}
+ const repl=m=>m.replace(/(fill|stroke)="([ABCW])"/g,(s,p,k)=>p+'="'+colors[k]+'"')
+ const glyph=kind==='symbol',onlyLetters=kind==='word'||a.id>=25
+ const iw=glyph?100:onlyLetters?word.width+8:word.width+118,ih=glyph?100:onlyLetters?h+10:108
+ const pieces=glyph?art:onlyLetters?at(4,5,word.art):at(0,4,art)+at(113,14,word.art)
+ const dim=width>0?' width="'+width+'" height="'+(Math.round(width*ih/iw*1e3)/1e3)+'"':''
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+iw+' '+ih+'"'+dim+' role="img" aria-label="iPeel '+a.n+'"><title>iPeel '+a.n+'</title>'+(defs?'<defs>'+defs+'</defs>':'')+repl(pieces)+'</svg>'
+}
+const lettering=['Round','Soft','Display','Precision','Book','Slice']
+const range=['One clean curve and the cut at the stem identify the fruit.','The empty peel makes the opening gesture the whole idea.','The initials turn the shape into a signature for iPeel.','The skin of the fruit doubles as the surface of a phone.','A detail of the name becomes the stamp on the device.']
+const specials=[
+ ['#FE7062','#DC285E','#FFCA80','#21161F'],
+ ['#40D8BE','#14707B','#DBFFA7','#082834'],
+ ['#AA8BFF','#5B38C4','#FFD6FF','#241A38'],
+ ['#CED3DD','#737D94','#FFFFFF','#11151E']
+]
+const palettes=['Signature','Solar','Champagne','Citron','Tangerine','Honey','Coral','Lagoon','Iris','Platinum']
+const paletteName=a=>palettes[['#FFDA39','#FFCA18','#F0C257','#F4E143','#FFB332','#FFDE6A',...specials.map(x=>x[0])].indexOf(a.c[0])]
+function swatches(a){
+ return '<div class="tones">'+[a.c[2],a.c[0],a.c[1],a.c[3]].map(c=>'<div><i style="background:'+c+'"></i><small>'+c+'</small></div>').join('')+'</div>'
+}
+function stamps(a){
+ return '<div class="stamps">'+[16,24,32,64].map(n=>'<div><div>'+render(a,'symbol','boot',n)+'</div><small>'+n+' px</small></div>').join('')+'</div>'
+}
+const finalists=[1,12,13,18,24,25]
+const marks=[{"id":1,"line":"The long cut follows a thumb lifting the peel. A short flat stem keeps the fruit unmistakable.","art":"\u003cpath fill=\"A\" fill-rule=\"evenodd\" d=\"M4 41L11 36C28 62 72 54 78 23L77 15L89 12L94 23C98 55 76 84 43 84C22 84 8 67 4 41Z M14 50C25 73 64 82 83 39C62 67 30 66 14 50Z\"/>\u003cpath fill=\"B\" fill-rule=\"evenodd\" d=\"M8 57C26 93 80 82 93 39C88 67 68 84 43 84Q18 84 8 57Z\"/>\u003cpath fill=\"C\" fill-rule=\"evenodd\" d=\"M11 36C28 62 72 54 78 23C77 54 31 71 11 36Z\"/>","t":0,"word":{"art":"\u003ccircle fill=\"W\" cx=\"7.05\" cy=\"8.4\" r=\"7.614\"/>\u003crect fill=\"W\" x=\"0\" y=\"22\" width=\"14.1\" height=\"54\" rx=\"0.6\"/>\u003cg transform=\"translate(25 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M0 2H30C65 2 65 53 30 53H15V76H0Z M15 15V40H29C46 40 46 15 29 15Z\"/>\u003c/g>\u003cg transform=\"translate(84 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M53 53H14C15 61 20 65.6 28 65.6Q37 65.6 41 59L52 65.2C46.7 74 38 77.3 27.6 77.3C11 77.3 0 65.4 0 49.2C0 33.1 11.7 20.8 27.2 20.8C43.8 20.8 55.3 33.3 53 53Z M14.1 43.3H39.6C38.1 36.1 34 32.4 27.2 32.4Q17.1 32.4 14.1 43.3Z\"/>\u003c/g>\u003cg transform=\"translate(141.5 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M53 53H14C15 61 20 65.6 28 65.6Q37 65.6 41 59L52 65.2C46.7 74 38 77.3 27.6 77.3C11 77.3 0 65.4 0 49.2C0 33.1 11.7 20.8 27.2 20.8C43.8 20.8 55.3 33.3 53 53Z M14.1 43.3H39.6C38.1 36.1 34 32.4 27.2 32.4Q17.1 32.4 14.1 43.3Z\"/>\u003c/g>\u003cg transform=\"translate(201 0)\">\u003crect fill=\"W\" x=\"0\" y=\"2\" width=\"14.1\" height=\"74\" rx=\"0.6\"/>\u003c/g>","width":215.1},"h":80,"n":"01","family":0,"c":["#FFDA39","#F29A00","#FFF2A5","#171714"]},{"id":2,"line":"The three layers of the bunch share a single cut stem. Each skin lifts a little further.","art":"\u003cpath fill=\"A\" fill-rule=\"evenodd\" d=\"M7 43L14 42C17 66 51 86 78 68C60 98 9 87 7 43Z M17 21L35 13C45 38 73 44 93 25C86 62 30 54 17 21Z M20 36C36 56 67 65 90 46C79 79 30 77 20 36Z\"/>\u003cpath fill=\"B\" fill-rule=\"evenodd\" d=\"M7 43C14 76 52 93 78 68C60 98 9 87 7 43Z\"/>\u003cpath fill=\"C\" fill-rule=\"evenodd\" d=\"M17 21L35 13C45 38 73 44 93 25C77 54 33 44 17 21Z\"/>","t":2,"word":{"art":"\u003crect fill=\"A\" x=\"-0.2\" y=\"1\" width=\"17.4\" height=\"15\" rx=\"4.4\"/>\u003crect fill=\"W\" x=\"0\" y=\"22\" width=\"17\" height=\"54\" rx=\"0.4\"/>\u003cg transform=\"translate(25 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M0 2H33C69 2 69 54 33 54H18V76H0Z M18 16V40H31C47 40 47 16 31 16Z\"/>\u003c/g>\u003cg transform=\"translate(88 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M56 54H17Q19 65 30 65Q38 65 42 59L55 65Q47 77.4 29 77.4C10 77.4 0 65.8 0 49.3C0 33.2 11.6 20.1 28.4 20.1C47 20.1 58 33 56 54Z M17 43.3H40Q38 32.7 28.5 32.7Q19 32.7 17 43.3Z\"/>\u003c/g>\u003cg transform=\"translate(147.5 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M56 54H17Q19 65 30 65Q38 65 42 59L55 65Q47 77.4 29 77.4C10 77.4 0 65.8 0 49.3C0 33.2 11.6 20.1 28.4 20.1C47 20.1 58 33 56 54Z M17 43.3H40Q38 32.7 28.5 32.7Q19 32.7 17 43.3Z\"/>\u003c/g>\u003cg transform=\"translate(208 0)\">\u003crect fill=\"W\" x=\"0\" y=\"2\" width=\"17\" height=\"74\" rx=\"0.4\"/>\u003c/g>","width":225},"h":80,"n":"02","family":0,"c":["#FFCA18","#F08800","#FFE773","#15151B"]},{"id":3,"line":"A strip of skin slips to the left as the fruit lifts free. The two curves meet at a single hinge.","art":"\u003cpath fill=\"A\" fill-rule=\"evenodd\" d=\"M6 48C13 32 28 30 51 39C69 46 85 32 88 14L95 16C97 63 53 78 32 53Q22 40 6 48Z M11 56Q23 49 31 60C45 80 72 72 84 60C70 85 38 94 11 56Z\"/>\u003cpath fill=\"B\" fill-rule=\"evenodd\" d=\"M11 56C33 79 57 88 84 60C70 85 38 94 11 56Z\"/>\u003cpath fill=\"C\" fill-rule=\"evenodd\" d=\"M6 48C13 32 28 30 51 39C69 46 85 32 88 14C88 45 63 54 43 46C22 38 17 42 6 48Z\"/>","t":4,"word":{"art":"\u003cg transform=\"scale(0.7)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M0 16C0 6 4 1 17 1Q17 16 0 16Z\"/>\u003c/g>\u003crect fill=\"W\" x=\"0\" y=\"22\" width=\"10.5\" height=\"54\" rx=\"0\"/>\u003cg transform=\"translate(24 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M0 2H29C63 2 63 52 29 52H11V76H0Z M11 12V42H28C49 42 49 12 28 12Z\"/>\u003c/g>\u003cg transform=\"translate(80 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M52 52H11C11.5 61.4 18.1 68 27.8 68C35 68 40.4 64.7 43.2 59.9L51.2 64.7C46.4 73 38.4 77.3 27.5 77.3C10.5 77.3 0 65.3 0 49.6C0 33.6 11.6 21.8 26.6 21.8C43.1 21.8 53.5 34.2 52 52Z M11.2 43.8H41.5C40.1 35.5 34.3 30.9 26.5 30.9Q14 30.9 11.2 43.8Z\"/>\u003c/g>\u003cg transform=\"translate(138.5 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M52 52H11C11.5 61.4 18.1 68 27.8 68C35 68 40.4 64.7 43.2 59.9L51.2 64.7C46.4 73 38.4 77.3 27.5 77.3C10.5 77.3 0 65.3 0 49.6C0 33.6 11.6 21.8 26.6 21.8C43.1 21.8 53.5 34.2 52 52Z M11.2 43.8H41.5C40.1 35.5 34.3 30.9 26.5 30.9Q14 30.9 11.2 43.8Z\"/>\u003c/g>\u003cg transform=\"translate(200 0)\">\u003crect fill=\"W\" x=\"0\" y=\"2\" width=\"10.5\" height=\"74\" rx=\"0\"/>\u003c/g>","width":210.5},"h":80,"n":"03","family":0,"c":["#F0C257","#AE691A","#FFEAC3","#1E1C18"]},{"id":4,"line":"A single ribbon turns back on itself. Its free end follows the upward motion of Peel to unlock.","art":"\u003cpath fill=\"A\" fill-rule=\"evenodd\" d=\"M8 46C8 31 24 23 50 29L60 32C42 34 20 38 23 53C36 66 79 54 78 23L76 15L88 12L94 24C95 60 72 85 43 85C23 85 8 66 8 46Z M14 47Q19 37 34 32Q14 33 14 47Z\"/>\u003cpath fill=\"B\" fill-rule=\"evenodd\" d=\"M8 46C8 31 24 23 50 29L60 32C45 28 12 29 8 46Z\"/>\u003cpath fill=\"C\" fill-rule=\"evenodd\" d=\"M23 53C36 66 79 54 78 23C82 53 42 81 23 53Z\"/>","t":3,"word":{"art":"\u003crect fill=\"W\" x=\"-0.2\" y=\"1\" width=\"14.4\" height=\"15\" rx=\"4.4\"/>\u003crect fill=\"W\" x=\"0\" y=\"22\" width=\"14\" height=\"54\" rx=\"2\"/>\u003cg transform=\"translate(24 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M0 2H32C51 2 58 9 58 26V29C58 45 51 52 34 52H14V76H0Z M14 14V40H31C41 40 44 37 44 28C44 17 41 14 31 14Z\"/>\u003c/g>\u003cg transform=\"translate(88 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M55 53H14Q14 65.5 26.5 65.5H30C36 65.5 40 64.6 41 59H54C53 72 45 77.2 30 77.2H25C8 77.2 0 69 0 52V45C0 29 8 21 25 21H30C47 21 55 29 55 45Z M14 43H41C41 34 36 32.5 29 32.5H26C18.5 32.5 14 35.2 14 43Z\"/>\u003c/g>\u003cg transform=\"translate(149 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M55 53H14Q14 65.5 26.5 65.5H30C36 65.5 40 64.6 41 59H54C53 72 45 77.2 30 77.2H25C8 77.2 0 69 0 52V45C0 29 8 21 25 21H30C47 21 55 29 55 45Z M14 43H41C41 34 36 32.5 29 32.5H26C18.5 32.5 14 35.2 14 43Z\"/>\u003c/g>\u003cg transform=\"translate(212 0)\">\u003crect fill=\"W\" x=\"0\" y=\"2\" width=\"14\" height=\"74\" rx=\"2\"/>\u003c/g>","width":226},"h":80,"n":"04","family":0,"c":["#F4E143","#C1A800","#FFF587","#131C21"]},{"id":5,"line":"The skin folds over a low, broad crescent. Its pointed tip lifts clear of the fruit like a seal.","art":"\u003cpath fill=\"A\" fill-rule=\"evenodd\" d=\"M8 48L13 42Q42 59 68 34L82 17L91 19Q94 69 52 81Q22 86 8 48Z M25 56Q59 71 82 31Q68 78 25 56Z M9 38Q21 11 60 33Q30 28 23 42Z\"/>\u003cpath fill=\"B\" fill-rule=\"evenodd\" d=\"M8 48C27 84 73 85 90 36Q83 75 52 81Q22 86 8 48Z\"/>\u003cpath fill=\"C\" fill-rule=\"evenodd\" d=\"M9 38Q21 11 60 33Q26 21 9 38Z\"/>","t":5,"word":{"art":"\u003cg transform=\"translate(6.460000000000001 0) matrix(1 0 -0.085 1 0 0)\">\u003cg transform=\"scale(1)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M0 4L15 0V13L0 17Z\"/>\u003c/g>\u003crect fill=\"W\" x=\"0\" y=\"22\" width=\"15\" height=\"54\" rx=\"0.4\"/>\u003cg transform=\"translate(25 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M0 2H33C66 2 66 53 33 53H16V71L0 77Z M16 15V40H31C47 40 47 15 31 15Z\"/>\u003c/g>\u003cg transform=\"translate(86 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M55 47L17 58C22 68 36 67 43 56L54 62Q47 77.4 28 77.4C11 77.4 0 65 0 49C0 32 12 20.8 28 20.8C43 20.8 53.2 30 55 47Z M14 47L39 39.4C35.5 28.7 14 30.3 14 47Z\"/>\u003c/g>\u003cg transform=\"translate(145 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M55 47L17 58C22 68 36 67 43 56L54 62Q47 77.4 28 77.4C11 77.4 0 65 0 49C0 32 12 20.8 28 20.8C43 20.8 53.2 30 55 47Z M14 47L39 39.4C35.5 28.7 14 30.3 14 47Z\"/>\u003c/g>\u003cg transform=\"translate(206 0)\">\u003crect fill=\"W\" x=\"0\" y=\"2\" width=\"15\" height=\"74\" rx=\"0.4\"/>\u003c/g>\u003c/g>","width":227.46},"h":80,"n":"05","family":0,"c":["#FFB332","#F06411","#FFDD89","#1F171A"]},{"id":6,"line":"The fruit curls into a near circle. A small inner fold breaks the seal where a thumb would pull.","art":"\u003cpath fill=\"A\" fill-rule=\"evenodd\" d=\"M6 37L14 33C26 54 67 56 73 32C67 25 54 23 43 27Q54 15 75 16L85 10L96 19L91 28C94 64 75 88 45 88C23 88 6 67 6 37Z M22 55C39 80 80 74 83 33C77 60 48 72 22 55Z\"/>\u003cpath fill=\"B\" fill-rule=\"evenodd\" d=\"M6 37C13 74 52 99 84 57C72 91 45 94 25 81Q6 68 6 37Z\"/>\u003cpath fill=\"C\" fill-rule=\"evenodd\" d=\"M43 27Q54 15 75 16L85 10L96 19Q85 20 73 32C67 25 54 23 43 27Z\"/>","t":1,"word":{"art":"\u003ccircle fill=\"A\" cx=\"7.6\" cy=\"8.4\" r=\"8.208\"/>\u003crect fill=\"W\" x=\"0\" y=\"22\" width=\"15.2\" height=\"54\" rx=\"7.6\"/>\u003cg transform=\"translate(25 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M0 10Q0 2 8 2H30C66 2 66.2 54 30 54H16V68A8 8 0 0 1 0 68Z M16 16V40H29C46 40 46 16 29 16Z\"/>\u003c/g>\u003cg transform=\"translate(84 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M48 54H15Q17 65 29 65Q35 65 40 61.6C47 56 54 65 47 71C42 75 36 77.4 27.7 77.4C11 77.4 0 65.8 0 49.2C0 33 12 20.7 27 20.7C43 20.7 54 33 54 47Q54 54 48 54Z M15 43H39Q37 32.6 27 32.6Q17 32.6 15 43Z\"/>\u003c/g>\u003cg transform=\"translate(141 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M48 54H15Q17 65 29 65Q35 65 40 61.6C47 56 54 65 47 71C42 75 36 77.4 27.7 77.4C11 77.4 0 65.8 0 49.2C0 33 12 20.7 27 20.7C43 20.7 54 33 54 47Q54 54 48 54Z M15 43H39Q37 32.6 27 32.6Q17 32.6 15 43Z\"/>\u003c/g>\u003cg transform=\"translate(200 0)\">\u003crect fill=\"W\" x=\"0\" y=\"2\" width=\"15.2\" height=\"74\" rx=\"7.6\"/>\u003c/g>","width":215.2},"h":80,"n":"06","family":0,"c":["#FFDE6A","#FFA029","#FFEFBB","#142025"]},{"id":7,"art":"\u003cpath fill=\"A\" d=\"M60 6 Q62 5 63 7 L66 14 Q67 16 65 17 C54 22 52 28 51 39 C49 61 36 74 17 74 C9 74 5.5 71 4.5 66 Q4 63 7 63 C21 63 32 55 34 39 C36 21 42 11 60 6Z\"/>\u003cpath fill=\"A\" d=\"M56 33 C59 47 70 57 91 54 Q96 53.5 95 58 C93 65 85 70 76 70 C62 70 53 56 56 33Z\"/>\u003cpath fill=\"B\" d=\"M51 56 C54 66 60 72 69 74 C58 92 39 98 26 92 Q22 90 26 88 C39 82 47 73 51 56Z\"/>","line":"A short hooked stem opens into three broad folds.","t":0,"word":{"art":"\u003ccircle fill=\"A\" cx=\"7.05\" cy=\"8.4\" r=\"7.614\"/>\u003crect fill=\"W\" x=\"0\" y=\"22\" width=\"14.1\" height=\"54\" rx=\"0.6\"/>\u003cg transform=\"translate(25 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M0 2H30C65 2 65 53 30 53H15V76H0Z M15 15V40H29C46 40 46 15 29 15Z\"/>\u003c/g>\u003cg transform=\"translate(84 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M53 53H14C15 61 20 65.6 28 65.6Q37 65.6 41 59L52 65.2C46.7 74 38 77.3 27.6 77.3C11 77.3 0 65.4 0 49.2C0 33.1 11.7 20.8 27.2 20.8C43.8 20.8 55.3 33.3 53 53Z M14.1 43.3H39.6C38.1 36.1 34 32.4 27.2 32.4Q17.1 32.4 14.1 43.3Z\"/>\u003c/g>\u003cg transform=\"translate(141.5 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M53 53H14C15 61 20 65.6 28 65.6Q37 65.6 41 59L52 65.2C46.7 74 38 77.3 27.6 77.3C11 77.3 0 65.4 0 49.2C0 33.1 11.7 20.8 27.2 20.8C43.8 20.8 55.3 33.3 53 53Z M14.1 43.3H39.6C38.1 36.1 34 32.4 27.2 32.4Q17.1 32.4 14.1 43.3Z\"/>\u003c/g>\u003cg transform=\"translate(201 0)\">\u003crect fill=\"W\" x=\"0\" y=\"2\" width=\"14.1\" height=\"74\" rx=\"0.6\"/>\u003c/g>","width":215.1},"h":80,"n":"07","family":1,"c":["#FFCA18","#F08800","#FFE773","#15151B"]},{"id":8,"art":"\u003cpath fill=\"A\" d=\"M40 6 L55 8 C49 25 58 33 73 41 C84 47 90 45 93 41 Q96 37 95 42 C93 64 76 80 57 86 C64 68 61 52 47 39 C30 45 11 44 5 29 Q3 24 7 25 C26 30 36 26 40 6Z\"/>\u003cpath fill=\"B\" d=\"M45 45 C65 64 53 88 37 94 Q32 96 34 92 C43 77 31 61 45 45Z\"/>\u003cpath fill=\"A\" d=\"M36 48 C22 54 13 50 7 43 Q11 69 31 81 C32 71 29 60 36 48Z\"/>","line":"The stem curves into one edge of a folded shield.","t":4,"word":{"art":"\u003cg transform=\"scale(0.7)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M0 16V1H15V6Q15 16 0 16Z\"/>\u003c/g>\u003crect fill=\"W\" x=\"0\" y=\"22\" width=\"10.5\" height=\"54\" rx=\"0\"/>\u003cg transform=\"translate(24 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M0 2H29C63 2 63 52 29 52H11V76H0Z M11 12V42H28C49 42 49 12 28 12Z\"/>\u003c/g>\u003cg transform=\"translate(80 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M52 52H11C11.5 61.4 18.1 68 27.8 68C35 68 40.4 64.7 43.2 59.9L51.2 64.7C46.4 73 38.4 77.3 27.5 77.3C10.5 77.3 0 65.3 0 49.6C0 33.6 11.6 21.8 26.6 21.8C43.1 21.8 53.5 34.2 52 52Z M11.2 43.8H41.5C40.1 35.5 34.3 30.9 26.5 30.9Q14 30.9 11.2 43.8Z\"/>\u003c/g>\u003cg transform=\"translate(138.5 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M52 52H11C11.5 61.4 18.1 68 27.8 68C35 68 40.4 64.7 43.2 59.9L51.2 64.7C46.4 73 38.4 77.3 27.5 77.3C10.5 77.3 0 65.3 0 49.6C0 33.6 11.6 21.8 26.6 21.8C43.1 21.8 53.5 34.2 52 52Z M11.2 43.8H41.5C40.1 35.5 34.3 30.9 26.5 30.9Q14 30.9 11.2 43.8Z\"/>\u003c/g>\u003cg transform=\"translate(200 0)\">\u003crect fill=\"W\" x=\"0\" y=\"2\" width=\"10.5\" height=\"74\" rx=\"0\"/>\u003c/g>","width":210.5},"h":80,"n":"08","family":1,"c":["#F0C257","#AE691A","#FFEAC3","#1E1C18"]},{"id":9,"art":"\u003cpath fill=\"A\" d=\"M23 20 L28 10 Q29 8 32 9 C55 17 54 52 71 52 C80 52 83 45 82 37 Q81 32 85 35 C105 52 91 77 71 75 C54 73 47 55 43 41 Q37 26 24 23 Q22 22 23 20Z\"/>\u003cpath fill=\"A\" d=\"M39 44 C30 64 9 63 5 45 Q4 41 7 42 C17 45 20 31 29 30 Q35 34 39 44Z\"/>\u003cpath fill=\"B\" d=\"M41 51 C45 66 57 80 76 80 Q79 80 77 83 C54 104 15 91 13 62 C24 68 35 62 41 51Z\"/>","line":"One tip turns up while the broad front fold curls underneath.","t":2,"word":{"art":"\u003ccircle fill=\"W\" cx=\"8.5\" cy=\"8.4\" r=\"9.18\"/>\u003crect fill=\"W\" x=\"0\" y=\"22\" width=\"17\" height=\"54\" rx=\"0.4\"/>\u003cg transform=\"translate(25 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M0 2H33C69 2 69 54 33 54H18V76H0Z M18 16V40H31C47 40 47 16 31 16Z\"/>\u003c/g>\u003cg transform=\"translate(88 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M56 54H17Q19 65 30 65Q38 65 42 59L55 65Q47 77.4 29 77.4C10 77.4 0 65.8 0 49.3C0 33.2 11.6 20.1 28.4 20.1C47 20.1 58 33 56 54Z M17 43.3H40Q38 32.7 28.5 32.7Q19 32.7 17 43.3Z\"/>\u003c/g>\u003cg transform=\"translate(147.5 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M56 54H17Q19 65 30 65Q38 65 42 59L55 65Q47 77.4 29 77.4C10 77.4 0 65.8 0 49.3C0 33.2 11.6 20.1 28.4 20.1C47 20.1 58 33 56 54Z M17 43.3H40Q38 32.7 28.5 32.7Q19 32.7 17 43.3Z\"/>\u003c/g>\u003cg transform=\"translate(208 0)\">\u003crect fill=\"W\" x=\"0\" y=\"2\" width=\"17\" height=\"74\" rx=\"0.4\"/>\u003c/g>","width":225},"h":80,"n":"09","family":1,"c":["#F4E143","#C1A800","#FFF587","#131C21"]},{"id":10,"art":"\u003cpath fill=\"A\" d=\"M4 39C20 70 76 56 80 25L79 16L92 13L96 27C94 72 23 98 4 39Z\"/>\u003cpath fill=\"B\" d=\"M23 75C43 89 77 73 90 53C80 88 48 99 23 75Z\"/>\u003cpath fill=\"C\" d=\"M12 34C36 46 52 16 76 27C65 49 28 61 12 34Z\"/>","line":"Three separate ribbons of peel rise towards one square stem.","t":5,"word":{"art":"\u003cg transform=\"scale(1)\">\u003cpath fill=\"A\" fill-rule=\"evenodd\" d=\"M0 16C0 6 4 1 17 1Q17 16 0 16Z\"/>\u003c/g>\u003crect fill=\"W\" x=\"0\" y=\"22\" width=\"15\" height=\"54\" rx=\"0.4\"/>\u003cg transform=\"translate(25 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M0 2H33C66 2 66 53 33 53H16V71L0 77Z M16 15V40H31C47 40 47 15 31 15Z\"/>\u003c/g>\u003cg transform=\"translate(86 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M55 47L17 58C22 68 36 67 43 56L54 62Q47 77.4 28 77.4C11 77.4 0 65 0 49C0 32 12 20.8 28 20.8C43 20.8 53.2 30 55 47Z M14 47L39 39.4C35.5 28.7 14 30.3 14 47Z\"/>\u003c/g>\u003cg transform=\"translate(145 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M55 47L17 58C22 68 36 67 43 56L54 62Q47 77.4 28 77.4C11 77.4 0 65 0 49C0 32 12 20.8 28 20.8C43 20.8 53.2 30 55 47Z M14 47L39 39.4C35.5 28.7 14 30.3 14 47Z\"/>\u003c/g>\u003cg transform=\"translate(206 0)\">\u003crect fill=\"W\" x=\"0\" y=\"2\" width=\"15\" height=\"74\" rx=\"0.4\"/>\u003c/g>","width":221},"h":80,"n":"10","family":1,"c":["#FFDA39","#F29A00","#FFF2A5","#171714"]},{"id":11,"art":"\u003cpath fill=\"A\" d=\"M69 6 Q71 5 72 7 L76 14 Q77 17 75 18 C53 27 58 49 39 56 C27 60 17 58 9 64 Q4 67 5 62 C7 51 15 42 28 39 C45 35 44 15 69 6Z\"/>\u003cpath fill=\"A\" d=\"M55 48 C48 63 21 60 14 74 C11 81 19 89 26 89 Q30 89 29 86 C26 76 56 78 55 48Z\"/>\u003cpath fill=\"B\" d=\"M60 44 C62 64 52 69 43 77 C31 88 45 98 64 93 Q68 92 66 89 C56 80 86 69 60 44Z\"/>\u003cpath fill=\"A\" d=\"M62 36 C77 45 70 59 83 64 Q89 66 94 63 Q96 62 94 60 C85 50 100 26 62 36Z\"/>","line":"The peel spills down in waves beneath a long stem.","t":3,"word":{"art":"\u003cg transform=\"translate(3.8000000000000003 0) matrix(1 0 -0.05 1 0 0)\">\u003cg transform=\"scale(0.9333333333333333)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M0 1H17L14 9Q12 16 0 16Z\"/>\u003c/g>\u003crect fill=\"W\" x=\"0\" y=\"22\" width=\"14\" height=\"54\" rx=\"2\"/>\u003cg transform=\"translate(24 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M0 2H32C51 2 58 9 58 26V29C58 45 51 52 34 52H14V76H0Z M14 14V40H31C41 40 44 37 44 28C44 17 41 14 31 14Z\"/>\u003c/g>\u003cg transform=\"translate(88 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M55 53H14Q14 65.5 26.5 65.5H30C36 65.5 40 64.6 41 59H54C53 72 45 77.2 30 77.2H25C8 77.2 0 69 0 52V45C0 29 8 21 25 21H30C47 21 55 29 55 45Z M14 43H41C41 34 36 32.5 29 32.5H26C18.5 32.5 14 35.2 14 43Z\"/>\u003c/g>\u003cg transform=\"translate(149 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M55 53H14Q14 65.5 26.5 65.5H30C36 65.5 40 64.6 41 59H54C53 72 45 77.2 30 77.2H25C8 77.2 0 69 0 52V45C0 29 8 21 25 21H30C47 21 55 29 55 45Z M14 43H41C41 34 36 32.5 29 32.5H26C18.5 32.5 14 35.2 14 43Z\"/>\u003c/g>\u003cg transform=\"translate(212 0)\">\u003crect fill=\"W\" x=\"0\" y=\"2\" width=\"14\" height=\"74\" rx=\"2\"/>\u003c/g>\u003c/g>","width":229.8},"h":80,"n":"11","family":1,"c":["#FFB332","#F06411","#FFDD89","#1F171A"]},{"id":12,"art":"\u003cpath fill=\"A\" d=\"M24 15 Q22 12 25 11 L37 6 Q39 5 40 8 C46 27 44 34 65 41 C77 45 84 55 93 52 Q96 51 95 55 C92 64 81 68 72 65 C57 60 51 41 45 36 C41 41 37 60 22 65 C14 68 7 64 5 57 Q4 54 7 54 C16 55 21 43 31 38 C38 34 33 24 24 15Z\"/>\u003cpath fill=\"B\" d=\"M45 45 C54 59 57 65 70 70 C67 84 48 99 26 92 Q22 91 25 88 C39 78 43 61 45 45Z\"/>","line":"Three low curls fan out from a flared stem.","t":1,"word":{"art":"\u003ccircle fill=\"W\" cx=\"7.6\" cy=\"8.4\" r=\"8.208\"/>\u003crect fill=\"W\" x=\"0\" y=\"22\" width=\"15.2\" height=\"54\" rx=\"7.6\"/>\u003cg transform=\"translate(25 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M0 10Q0 2 8 2H30C66 2 66.2 54 30 54H16V68A8 8 0 0 1 0 68Z M16 16V40H29C46 40 46 16 29 16Z\"/>\u003c/g>\u003cg transform=\"translate(84 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M48 54H15Q17 65 29 65Q35 65 40 61.6C47 56 54 65 47 71C42 75 36 77.4 27.7 77.4C11 77.4 0 65.8 0 49.2C0 33 12 20.7 27 20.7C43 20.7 54 33 54 47Q54 54 48 54Z M15 43H39Q37 32.6 27 32.6Q17 32.6 15 43Z\"/>\u003c/g>\u003cg transform=\"translate(141 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M48 54H15Q17 65 29 65Q35 65 40 61.6C47 56 54 65 47 71C42 75 36 77.4 27.7 77.4C11 77.4 0 65.8 0 49.2C0 33 12 20.7 27 20.7C43 20.7 54 33 54 47Q54 54 48 54Z M15 43H39Q37 32.6 27 32.6Q17 32.6 15 43Z\"/>\u003c/g>\u003cg transform=\"translate(200 0)\">\u003crect fill=\"W\" x=\"0\" y=\"2\" width=\"15.2\" height=\"74\" rx=\"7.6\"/>\u003c/g>","width":215.2},"h":80,"n":"12","family":1,"c":["#FFDE6A","#FFA029","#FFEFBB","#142025"]},{"id":13,"art":"\u003cpath fill=\"A\" fill-rule=\"evenodd\" d=\"M10 93V24Q10 7 28 7H54C76 7 90 19 90 37C90 56 76 69 54 69H35C35 83 24 93 10 93Z M24 35Q22 36 23 39C27 50 40 56 52 54C66 52 75 42 75 31C75 27 72 26 73 23L74 20L67 17L65 22C64 25 62 24 59 27C49 37 39 39 27 35Q25 34 24 35Z\"/>\u003cpath fill=\"B\" fill-rule=\"evenodd\" d=\"M10 93C10 79 21 69 35 69C35 83 24 93 10 93Z\"/>","line":"A banana curves through the counter of a heavy P.","t":2,"word":{"art":"\u003ccircle fill=\"W\" cx=\"8.5\" cy=\"8.4\" r=\"9.18\"/>\u003crect fill=\"W\" x=\"0\" y=\"22\" width=\"17\" height=\"54\" rx=\"0.4\"/>\u003cg transform=\"translate(25 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M0 2H33C69 2 69 54 33 54H18V76H0Z M18 16V40H31C47 40 47 16 31 16Z\"/>\u003c/g>\u003cg transform=\"translate(88 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M56 54H17Q19 65 30 65Q38 65 42 59L55 65Q47 77.4 29 77.4C10 77.4 0 65.8 0 49.3C0 33.2 11.6 20.1 28.4 20.1C47 20.1 58 33 56 54Z M17 43.3H40Q38 32.7 28.5 32.7Q19 32.7 17 43.3Z\"/>\u003c/g>\u003cg transform=\"translate(147.5 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M56 54H17Q19 65 30 65Q38 65 42 59L55 65Q47 77.4 29 77.4C10 77.4 0 65.8 0 49.3C0 33.2 11.6 20.1 28.4 20.1C47 20.1 58 33 56 54Z M17 43.3H40Q38 32.7 28.5 32.7Q19 32.7 17 43.3Z\"/>\u003c/g>\u003cg transform=\"translate(208 0)\">\u003crect fill=\"W\" x=\"0\" y=\"2\" width=\"17\" height=\"74\" rx=\"0.4\"/>\u003c/g>","width":225},"h":80,"n":"13","family":2,"c":["#FFDA39","#F29A00","#FFF2A5","#171714"]},{"id":14,"art":"\u003cpath fill=\"A\" fill-rule=\"evenodd\" d=\"M11 27C20 10 38 10 52 12C67 14 78 11 89 5C87 22 74 33 56 31C40 29 29 22 11 27Z\"/>\u003cpath fill=\"A\" fill-rule=\"evenodd\" d=\"M10 95V54H30V59C56 62 69 53 69 44Q69 40 66 35C80 35 90 43 90 54C90 71 67 82 30 77Q27 95 10 95Z\"/>\u003ccircle fill=\"A\" cx=\"20\" cy=\"40\" r=\"10\"/>\u003cpath fill=\"B\" fill-rule=\"evenodd\" d=\"M66 35C80 35 90 43 90 54C86 47 79 44 69 44Q69 40 66 35Z\"/>\u003cpath fill=\"C\" fill-rule=\"evenodd\" d=\"M11 27C20 10 38 10 52 12C67 14 78 11 89 5C67 29 37 15 11 27Z\"/>","line":"The top of the P peels back over the dot of the i.","t":0,"word":{"art":"\u003cg transform=\"translate(6.08 0) matrix(1 0 -0.08 1 0 0)\">\u003cg transform=\"scale(0.94)\">\u003cpath fill=\"A\" fill-rule=\"evenodd\" d=\"M0 16C0 6 4 1 17 1Q17 16 0 16Z\"/>\u003c/g>\u003crect fill=\"W\" x=\"0\" y=\"22\" width=\"14.1\" height=\"54\" rx=\"0.6\"/>\u003cg transform=\"translate(25 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M0 2H30C65 2 65 53 30 53H15V76H0Z M15 15V40H29C46 40 46 15 29 15Z\"/>\u003c/g>\u003cg transform=\"translate(84 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M53 53H14C15 61 20 65.6 28 65.6Q37 65.6 41 59L52 65.2C46.7 74 38 77.3 27.6 77.3C11 77.3 0 65.4 0 49.2C0 33.1 11.7 20.8 27.2 20.8C43.8 20.8 55.3 33.3 53 53Z M14.1 43.3H39.6C38.1 36.1 34 32.4 27.2 32.4Q17.1 32.4 14.1 43.3Z\"/>\u003c/g>\u003cg transform=\"translate(141.5 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M53 53H14C15 61 20 65.6 28 65.6Q37 65.6 41 59L52 65.2C46.7 74 38 77.3 27.6 77.3C11 77.3 0 65.4 0 49.2C0 33.1 11.7 20.8 27.2 20.8C43.8 20.8 55.3 33.3 53 53Z M14.1 43.3H39.6C38.1 36.1 34 32.4 27.2 32.4Q17.1 32.4 14.1 43.3Z\"/>\u003c/g>\u003cg transform=\"translate(201 0)\">\u003crect fill=\"W\" x=\"0\" y=\"2\" width=\"14.1\" height=\"74\" rx=\"0.6\"/>\u003c/g>\u003c/g>","width":221.18},"h":80,"n":"14","family":2,"c":["#FFB332","#F06411","#FFDD89","#1F171A"]},{"id":15,"art":"\u003cpath fill=\"A\" fill-rule=\"evenodd\" d=\"M9 61Q15 65 21 65Q20 73 16 79C24 75 29 59 35 40C41 20 51 8 67 8C83 8 94 20 94 36C94 54 80 68 63 68C57 68 52 66 48 63C42 83 35 93 21 93C13 93 7 86 6 77Q5 69 9 61Z M51 51C61 56 74 48 74 35C74 29 71 26 66 26C59 26 55 35 51 51Z\"/>\u003cpath fill=\"B\" fill-rule=\"evenodd\" d=\"M51 51C61 56 74 48 74 35C77 48 67 62 48 63Z\"/>\u003cpath fill=\"C\" fill-rule=\"evenodd\" d=\"M9 61Q15 65 21 65Q20 73 16 79Q9 84 6 77Q5 69 9 61Z\"/>\u003ccircle fill=\"A\" cx=\"21\" cy=\"20\" r=\"10\"/>","line":"A single ribbon of peel curls into the loop of a slanted iP.","t":3,"word":{"art":"\u003crect fill=\"W\" x=\"-0.2\" y=\"1\" width=\"14.4\" height=\"15\" rx=\"4.4\"/>\u003crect fill=\"W\" x=\"0\" y=\"22\" width=\"14\" height=\"54\" rx=\"2\"/>\u003cg transform=\"translate(24 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M0 2H32C51 2 58 9 58 26V29C58 45 51 52 34 52H14V76H0Z M14 14V40H31C41 40 44 37 44 28C44 17 41 14 31 14Z\"/>\u003c/g>\u003cg transform=\"translate(88 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M55 53H14Q14 65.5 26.5 65.5H30C36 65.5 40 64.6 41 59H54C53 72 45 77.2 30 77.2H25C8 77.2 0 69 0 52V45C0 29 8 21 25 21H30C47 21 55 29 55 45Z M14 43H41C41 34 36 32.5 29 32.5H26C18.5 32.5 14 35.2 14 43Z\"/>\u003c/g>\u003cg transform=\"translate(149 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M55 53H14Q14 65.5 26.5 65.5H30C36 65.5 40 64.6 41 59H54C53 72 45 77.2 30 77.2H25C8 77.2 0 69 0 52V45C0 29 8 21 25 21H30C47 21 55 29 55 45Z M14 43H41C41 34 36 32.5 29 32.5H26C18.5 32.5 14 35.2 14 43Z\"/>\u003c/g>\u003cg transform=\"translate(212 0)\">\u003crect fill=\"W\" x=\"0\" y=\"2\" width=\"14\" height=\"74\" rx=\"2\"/>\u003c/g>","width":226},"h":80,"n":"15","family":2,"c":["#F4E143","#C1A800","#FFF587","#131C21"]},{"id":16,"art":"\u003cpath fill=\"A\" fill-rule=\"evenodd\" d=\"M33 57V24Q33 8 49 8H63C82 8 95 19 95 35C95 52 83 63 64 63H53C53 81 42 92 29 92C14 92 5 80 5 61V45H22V61Q22 71 27 71Q33 71 33 57Z M53 45H62C70 45 75 41 75 35C75 29 70 26 62 26H53Z\"/>\u003cpath fill=\"B\" fill-rule=\"evenodd\" d=\"M5 61Q6 76 18 76C32 76 46 67 53 55V63C53 81 42 92 29 92C14 92 5 80 5 61Z\"/>\u003ccircle fill=\"A\" cx=\"13.5\" cy=\"30\" r=\"9\"/>","line":"The i sweeps under the P in the shape of a banana.","t":0,"word":{"art":"\u003ccircle fill=\"W\" cx=\"7.05\" cy=\"8.4\" r=\"7.614\"/>\u003crect fill=\"W\" x=\"0\" y=\"22\" width=\"14.1\" height=\"54\" rx=\"0.6\"/>\u003cg transform=\"translate(25 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M0 2H30C65 2 65 53 30 53H15V76H0Z M15 15V40H29C46 40 46 15 29 15Z\"/>\u003c/g>\u003cg transform=\"translate(84 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M53 53H14C15 61 20 65.6 28 65.6Q37 65.6 41 59L52 65.2C46.7 74 38 77.3 27.6 77.3C11 77.3 0 65.4 0 49.2C0 33.1 11.7 20.8 27.2 20.8C43.8 20.8 55.3 33.3 53 53Z M14.1 43.3H39.6C38.1 36.1 34 32.4 27.2 32.4Q17.1 32.4 14.1 43.3Z\"/>\u003c/g>\u003cg transform=\"translate(141.5 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M53 53H14C15 61 20 65.6 28 65.6Q37 65.6 41 59L52 65.2C46.7 74 38 77.3 27.6 77.3C11 77.3 0 65.4 0 49.2C0 33.1 11.7 20.8 27.2 20.8C43.8 20.8 55.3 33.3 53 53Z M14.1 43.3H39.6C38.1 36.1 34 32.4 27.2 32.4Q17.1 32.4 14.1 43.3Z\"/>\u003c/g>\u003cg transform=\"translate(201 0)\">\u003crect fill=\"W\" x=\"0\" y=\"2\" width=\"14.1\" height=\"74\" rx=\"0.6\"/>\u003c/g>","width":215.1},"h":80,"n":"16","family":2,"c":["#FFCA18","#F08800","#FFE773","#15151B"]},{"id":17,"art":"\u003cpath fill=\"A\" fill-rule=\"evenodd\" d=\"M22 51V26Q22 7 41 7H59C79 7 92 19 92 35C92 51 79 62 59 62Q43 49 22 51Z M43 43H57C66 43 71 40 71 35C71 29 66 26 57 26H43Z\"/>\u003cpath fill=\"A\" fill-rule=\"evenodd\" d=\"M7 77C6 62 17 54 33 57C27 63 22 77 7 77Z\"/>\u003cpath fill=\"A\" fill-rule=\"evenodd\" d=\"M15 92C30 78 29 64 39 58C50 58 62 70 77 76C63 82 52 81 47 75C44 85 35 95 15 92Z\"/>\u003cpath fill=\"B\" fill-rule=\"evenodd\" d=\"M39 58C50 58 62 70 77 76C63 82 52 81 47 75Q47 62 39 58Z\"/>","line":"Three strips of peel fan out from the stem of the P.","t":5,"word":{"art":"\u003ccircle fill=\"W\" cx=\"7.5\" cy=\"8.4\" r=\"8.100000000000001\"/>\u003crect fill=\"W\" x=\"0\" y=\"22\" width=\"15\" height=\"54\" rx=\"0.4\"/>\u003cg transform=\"translate(25 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M0 2H33C66 2 66 53 33 53H16V71L0 77Z M16 15V40H31C47 40 47 15 31 15Z\"/>\u003c/g>\u003cg transform=\"translate(86 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M55 47L17 58C22 68 36 67 43 56L54 62Q47 77.4 28 77.4C11 77.4 0 65 0 49C0 32 12 20.8 28 20.8C43 20.8 53.2 30 55 47Z M14 47L39 39.4C35.5 28.7 14 30.3 14 47Z\"/>\u003c/g>\u003cg transform=\"translate(145 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M55 47L17 58C22 68 36 67 43 56L54 62Q47 77.4 28 77.4C11 77.4 0 65 0 49C0 32 12 20.8 28 20.8C43 20.8 53.2 30 55 47Z M14 47L39 39.4C35.5 28.7 14 30.3 14 47Z\"/>\u003c/g>\u003cg transform=\"translate(206 0)\">\u003crect fill=\"W\" x=\"0\" y=\"2\" width=\"15\" height=\"74\" rx=\"0.4\"/>\u003c/g>","width":221},"h":80,"n":"17","family":2,"c":["#FFDE6A","#FFA029","#FFEFBB","#142025"]},{"id":18,"art":"\u003cpath fill=\"A\" fill-rule=\"evenodd\" d=\"M10 94V24Q10 7 27 7H51C66 7 76 14 80 26C75 33 68 38 60 38Q60 27 50 27H32V71Q32 90 10 94Z\"/>\u003cpath fill=\"A\" fill-rule=\"evenodd\" d=\"M38 41C56 50 76 43 85 25L87 21L94 23L92 30C89 34 91 36 90 41C86 60 63 74 38 65Z\"/>\u003cpath fill=\"B\" fill-rule=\"evenodd\" d=\"M38 55Q75 62 90 41C86 60 63 74 38 65Z\"/>","line":"A banana in profile forms the lower curve of the P.","t":4,"word":{"art":"\u003cg transform=\"scale(0.7)\">\u003cpath fill=\"A\" fill-rule=\"evenodd\" d=\"M0 16V1H15V6Q15 16 0 16Z\"/>\u003c/g>\u003crect fill=\"W\" x=\"0\" y=\"22\" width=\"10.5\" height=\"54\" rx=\"0\"/>\u003cg transform=\"translate(24 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M0 2H29C63 2 63 52 29 52H11V76H0Z M11 12V42H28C49 42 49 12 28 12Z\"/>\u003c/g>\u003cg transform=\"translate(80 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M52 52H11C11.5 61.4 18.1 68 27.8 68C35 68 40.4 64.7 43.2 59.9L51.2 64.7C46.4 73 38.4 77.3 27.5 77.3C10.5 77.3 0 65.3 0 49.6C0 33.6 11.6 21.8 26.6 21.8C43.1 21.8 53.5 34.2 52 52Z M11.2 43.8H41.5C40.1 35.5 34.3 30.9 26.5 30.9Q14 30.9 11.2 43.8Z\"/>\u003c/g>\u003cg transform=\"translate(138.5 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M52 52H11C11.5 61.4 18.1 68 27.8 68C35 68 40.4 64.7 43.2 59.9L51.2 64.7C46.4 73 38.4 77.3 27.5 77.3C10.5 77.3 0 65.3 0 49.6C0 33.6 11.6 21.8 26.6 21.8C43.1 21.8 53.5 34.2 52 52Z M11.2 43.8H41.5C40.1 35.5 34.3 30.9 26.5 30.9Q14 30.9 11.2 43.8Z\"/>\u003c/g>\u003cg transform=\"translate(200 0)\">\u003crect fill=\"W\" x=\"0\" y=\"2\" width=\"10.5\" height=\"74\" rx=\"0\"/>\u003c/g>","width":210.5},"h":80,"n":"18","family":2,"c":["#F0C257","#AE691A","#FFEAC3","#1E1C18"]},{"id":19,"art":"\u003cpath fill=\"A\" fill-rule=\"evenodd\" d=\"M16 22Q16 7 31 7H53Q68 7 68 22V42C68 48 57 60 39 60C30 60 22 57 16 51Z M34 15a3 3 0 0 0 0 6H50a3 3 0 0 0 0 -6Z\"/>\u003cpath fill=\"A\" d=\"M7 61Q5 59 7 57L10 54Q12 52 15 55C36 76 71 65 75 42Q76 36 73 29Q72 27 74 26L82 23Q85 22 85 25Q85 33 90 41C102 60 80 93 44 93Q25 93 15 73Q12 66 7 61Z\"/>\u003cpath fill=\"B\" d=\"M15 55C36 76 71 65 75 42C79 73 40 96 15 55Z\"/>","line":"A banana lifts the lower edge of the iPeel display.","t":0,"word":{"art":"\u003cg transform=\"scale(0.94)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M0 16V1H15V6Q15 16 0 16Z\"/>\u003c/g>\u003crect fill=\"W\" x=\"0\" y=\"22\" width=\"14.1\" height=\"54\" rx=\"0.6\"/>\u003cg transform=\"translate(25 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M0 2H30C65 2 65 53 30 53H15V76H0Z M15 15V40H29C46 40 46 15 29 15Z\"/>\u003c/g>\u003cg transform=\"translate(84 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M53 53H14C15 61 20 65.6 28 65.6Q37 65.6 41 59L52 65.2C46.7 74 38 77.3 27.6 77.3C11 77.3 0 65.4 0 49.2C0 33.1 11.7 20.8 27.2 20.8C43.8 20.8 55.3 33.3 53 53Z M14.1 43.3H39.6C38.1 36.1 34 32.4 27.2 32.4Q17.1 32.4 14.1 43.3Z\"/>\u003c/g>\u003cg transform=\"translate(141.5 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M53 53H14C15 61 20 65.6 28 65.6Q37 65.6 41 59L52 65.2C46.7 74 38 77.3 27.6 77.3C11 77.3 0 65.4 0 49.2C0 33.1 11.7 20.8 27.2 20.8C43.8 20.8 55.3 33.3 53 53Z M14.1 43.3H39.6C38.1 36.1 34 32.4 27.2 32.4Q17.1 32.4 14.1 43.3Z\"/>\u003c/g>\u003cg transform=\"translate(201 0)\">\u003crect fill=\"W\" x=\"0\" y=\"2\" width=\"14.1\" height=\"74\" rx=\"0.6\"/>\u003c/g>","width":215.1},"h":80,"n":"19","family":3,"c":["#F4E143","#C1A800","#FFF587","#131C21"]},{"id":20,"art":"\u003cpath fill=\"A\" fill-rule=\"evenodd\" d=\"M30 47L42 16Q47 3 60 8L77 15Q90 20 85 33L73 63C59 38 44 40 30 47Z M57 15a3 3 0 0 0 -2.25 5.56L69.75 26.56a3 3 0 0 0 2.25 -5.56Z\"/>\u003cpath fill=\"A\" d=\"M5 67C18 70 20 49 43 48Q36 51 31 66C27 78 11 79 5 67Z\"/>\u003cpath fill=\"A\" d=\"M7 83C40 90 30 56 51 49C60 84 32 104 7 83Z\"/>\u003cpath fill=\"A\" d=\"M59 54C75 66 69 87 96 83C76 97 56 84 59 54Z\"/>\u003cpath fill=\"B\" d=\"M51 49C60 84 32 104 7 83Q41 98 51 49Z\"/>\u003cpath fill=\"B\" d=\"M5 67C18 70 20 49 43 48Q20 72 5 67Z\"/>\u003cpath fill=\"B\" d=\"M59 54C75 66 69 87 96 83C76 94 69 71 59 54Z\"/>","line":"Three strips of peel fall away as the phone slips free.","t":1,"word":{"art":"\u003crect fill=\"A\" x=\"-0.2\" y=\"1\" width=\"15.6\" height=\"15\" rx=\"4.4\"/>\u003crect fill=\"W\" x=\"0\" y=\"22\" width=\"15.2\" height=\"54\" rx=\"7.6\"/>\u003cg transform=\"translate(25 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M0 10Q0 2 8 2H30C66 2 66.2 54 30 54H16V68A8 8 0 0 1 0 68Z M16 16V40H29C46 40 46 16 29 16Z\"/>\u003c/g>\u003cg transform=\"translate(84 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M48 54H15Q17 65 29 65Q35 65 40 61.6C47 56 54 65 47 71C42 75 36 77.4 27.7 77.4C11 77.4 0 65.8 0 49.2C0 33 12 20.7 27 20.7C43 20.7 54 33 54 47Q54 54 48 54Z M15 43H39Q37 32.6 27 32.6Q17 32.6 15 43Z\"/>\u003c/g>\u003cg transform=\"translate(141 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M48 54H15Q17 65 29 65Q35 65 40 61.6C47 56 54 65 47 71C42 75 36 77.4 27.7 77.4C11 77.4 0 65.8 0 49.2C0 33 12 20.7 27 20.7C43 20.7 54 33 54 47Q54 54 48 54Z M15 43H39Q37 32.6 27 32.6Q17 32.6 15 43Z\"/>\u003c/g>\u003cg transform=\"translate(200 0)\">\u003crect fill=\"W\" x=\"0\" y=\"2\" width=\"15.2\" height=\"74\" rx=\"7.6\"/>\u003c/g>","width":215.2},"h":80,"n":"20","family":3,"c":["#FFDE6A","#FFA029","#FFEFBB","#142025"]},{"id":21,"art":"\u003cpath fill=\"A\" fill-rule=\"evenodd\" d=\"M13 46Q13 29 28 29V26C28 -1 64 -3 70 16C72 23 64 26 61 20C56 10 38 12 38 25V29H70Q87 29 87 46V57C87 78 72 94 50 94C28 94 13 78 13 57Z M78 50C84 83 33 96 20 56Q19 53 22 51Q24 49 27 52C45 70 69 54 65 42Q64 38 67 37L72 36Q75 35 75 38Q75 42 78 50Z\"/>","line":"A banana-shaped swipe opens the lock.","t":2,"word":{"art":"\u003crect fill=\"W\" x=\"-0.2\" y=\"1\" width=\"17.4\" height=\"15\" rx=\"4.4\"/>\u003crect fill=\"W\" x=\"0\" y=\"22\" width=\"17\" height=\"54\" rx=\"0.4\"/>\u003cg transform=\"translate(25 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M0 2H33C69 2 69 54 33 54H18V76H0Z M18 16V40H31C47 40 47 16 31 16Z\"/>\u003c/g>\u003cg transform=\"translate(88 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M56 54H17Q19 65 30 65Q38 65 42 59L55 65Q47 77.4 29 77.4C10 77.4 0 65.8 0 49.3C0 33.2 11.6 20.1 28.4 20.1C47 20.1 58 33 56 54Z M17 43.3H40Q38 32.7 28.5 32.7Q19 32.7 17 43.3Z\"/>\u003c/g>\u003cg transform=\"translate(147.5 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M56 54H17Q19 65 30 65Q38 65 42 59L55 65Q47 77.4 29 77.4C10 77.4 0 65.8 0 49.3C0 33.2 11.6 20.1 28.4 20.1C47 20.1 58 33 56 54Z M17 43.3H40Q38 32.7 28.5 32.7Q19 32.7 17 43.3Z\"/>\u003c/g>\u003cg transform=\"translate(208 0)\">\u003crect fill=\"W\" x=\"0\" y=\"2\" width=\"17\" height=\"74\" rx=\"0.4\"/>\u003c/g>","width":225},"h":80,"n":"21","family":3,"c":["#FFDA39","#F29A00","#FFF2A5","#171714"]},{"id":22,"art":"\u003cpath fill=\"A\" fill-rule=\"evenodd\" d=\"M22 45a11 11 0 0 1 11 -11H55a11 11 0 0 1 0 22H33a11 11 0 0 1 -11 -11Z M30 45a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z\"/>\u003cpath fill=\"A\" d=\"M51 28C7 21 3 66 45 63C71 61 82 40 72 18Q71 15 74 14L82 12Q85 11 85 14Q85 25 91 35C111 68 52 102 18 77C-4 61 3 7 51 28Z\"/>\u003cpath fill=\"B\" d=\"M51 28C7 21 3 66 45 63C71 61 82 40 72 18C91 55 48 83 20 69C-1 58 10 8 51 28Z\"/>","line":"The peel curls around the floating camera island.","t":3,"word":{"art":"\u003cg transform=\"scale(0.9333333333333333)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M0 1H17L14 9Q12 16 0 16Z\"/>\u003c/g>\u003crect fill=\"W\" x=\"0\" y=\"22\" width=\"14\" height=\"54\" rx=\"2\"/>\u003cg transform=\"translate(24 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M0 2H32C51 2 58 9 58 26V29C58 45 51 52 34 52H14V76H0Z M14 14V40H31C41 40 44 37 44 28C44 17 41 14 31 14Z\"/>\u003c/g>\u003cg transform=\"translate(88 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M55 53H14Q14 65.5 26.5 65.5H30C36 65.5 40 64.6 41 59H54C53 72 45 77.2 30 77.2H25C8 77.2 0 69 0 52V45C0 29 8 21 25 21H30C47 21 55 29 55 45Z M14 43H41C41 34 36 32.5 29 32.5H26C18.5 32.5 14 35.2 14 43Z\"/>\u003c/g>\u003cg transform=\"translate(149 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M55 53H14Q14 65.5 26.5 65.5H30C36 65.5 40 64.6 41 59H54C53 72 45 77.2 30 77.2H25C8 77.2 0 69 0 52V45C0 29 8 21 25 21H30C47 21 55 29 55 45Z M14 43H41C41 34 36 32.5 29 32.5H26C18.5 32.5 14 35.2 14 43Z\"/>\u003c/g>\u003cg transform=\"translate(212 0)\">\u003crect fill=\"W\" x=\"0\" y=\"2\" width=\"14\" height=\"74\" rx=\"2\"/>\u003c/g>","width":226},"h":80,"n":"22","family":3,"c":["#FFB332","#F06411","#FFDD89","#1F171A"]},{"id":23,"art":"\u003cpath fill=\"A\" fill-rule=\"evenodd\" d=\"M11 34Q7 19 22 15L49 7Q64 3 68 18L74 39C51 38 24 52 27 89Z M19 29a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z M24 45a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z\"/>\u003cpath fill=\"A\" d=\"M34 93Q28 55 64 46Q47 56 44 75C64 69 86 44 78 26Q77 23 80 22L88 20Q91 19 91 22Q90 31 93 42C99 70 66 98 34 93Z\"/>\u003cpath fill=\"B\" d=\"M34 93Q28 55 64 46Q47 56 44 75C42 86 46 91 53 92C47 93.5 40.4 94 34 93Z\"/>","line":"One corner of the camera back folds out into a banana.","t":4,"word":{"art":"\u003ccircle fill=\"W\" cx=\"5.25\" cy=\"8.4\" r=\"5.67\"/>\u003crect fill=\"W\" x=\"0\" y=\"22\" width=\"10.5\" height=\"54\" rx=\"0\"/>\u003cg transform=\"translate(24 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M0 2H29C63 2 63 52 29 52H11V76H0Z M11 12V42H28C49 42 49 12 28 12Z\"/>\u003c/g>\u003cg transform=\"translate(80 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M52 52H11C11.5 61.4 18.1 68 27.8 68C35 68 40.4 64.7 43.2 59.9L51.2 64.7C46.4 73 38.4 77.3 27.5 77.3C10.5 77.3 0 65.3 0 49.6C0 33.6 11.6 21.8 26.6 21.8C43.1 21.8 53.5 34.2 52 52Z M11.2 43.8H41.5C40.1 35.5 34.3 30.9 26.5 30.9Q14 30.9 11.2 43.8Z\"/>\u003c/g>\u003cg transform=\"translate(138.5 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M52 52H11C11.5 61.4 18.1 68 27.8 68C35 68 40.4 64.7 43.2 59.9L51.2 64.7C46.4 73 38.4 77.3 27.5 77.3C10.5 77.3 0 65.3 0 49.6C0 33.6 11.6 21.8 26.6 21.8C43.1 21.8 53.5 34.2 52 52Z M11.2 43.8H41.5C40.1 35.5 34.3 30.9 26.5 30.9Q14 30.9 11.2 43.8Z\"/>\u003c/g>\u003cg transform=\"translate(200 0)\">\u003crect fill=\"W\" x=\"0\" y=\"2\" width=\"10.5\" height=\"74\" rx=\"0\"/>\u003c/g>","width":210.5},"h":80,"n":"23","family":3,"c":["#F0C257","#AE691A","#FFEAC3","#1E1C18"]},{"id":24,"art":"\u003cpath fill=\"A\" fill-rule=\"evenodd\" d=\"M27 23Q27 6 44 6H65Q82 6 82 23V56C48 56 44 28 27 23Z M47 14a3 3 0 0 0 0 6H62a3 3 0 0 0 0 -6Z\"/>\u003cpath fill=\"A\" d=\"M27 67C38 87 69 92 82 82Q79 94 66 94H42Q27 94 27 79Z\"/>\u003cpath fill=\"A\" d=\"M6 24Q4 22 7 20L14 16Q17 15 18 18Q20 26 27 30C45 40 49 67 88 61Q91 60 93 63Q95 66 92 69C68 90 26 80 17 46Q13 31 6 24Z\"/>\u003cpath fill=\"B\" d=\"M27 30C45 40 49 67 88 61C69 76 36 67 27 30Z\"/>","line":"A single banana sweeps across the screen and past both edges.","t":5,"word":{"art":"\u003cg transform=\"scale(1)\">\u003cpath fill=\"A\" fill-rule=\"evenodd\" d=\"M0 4L15 0V13L0 17Z\"/>\u003c/g>\u003crect fill=\"W\" x=\"0\" y=\"22\" width=\"15\" height=\"54\" rx=\"0.4\"/>\u003cg transform=\"translate(25 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M0 2H33C66 2 66 53 33 53H16V71L0 77Z M16 15V40H31C47 40 47 15 31 15Z\"/>\u003c/g>\u003cg transform=\"translate(86 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M55 47L17 58C22 68 36 67 43 56L54 62Q47 77.4 28 77.4C11 77.4 0 65 0 49C0 32 12 20.8 28 20.8C43 20.8 53.2 30 55 47Z M14 47L39 39.4C35.5 28.7 14 30.3 14 47Z\"/>\u003c/g>\u003cg transform=\"translate(145 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M55 47L17 58C22 68 36 67 43 56L54 62Q47 77.4 28 77.4C11 77.4 0 65 0 49C0 32 12 20.8 28 20.8C43 20.8 53.2 30 55 47Z M14 47L39 39.4C35.5 28.7 14 30.3 14 47Z\"/>\u003c/g>\u003cg transform=\"translate(206 0)\">\u003crect fill=\"W\" x=\"0\" y=\"2\" width=\"15\" height=\"74\" rx=\"0.4\"/>\u003c/g>","width":221},"h":80,"n":"24","family":3,"c":["#FFCA18","#F08800","#FFE773","#15151B"]},{"id":25,"line":"The banana is the opening in the P. The same letter stands alone on the shell.","art":"\u003cg transform=\"translate(14 2)\">\u003cg transform=\"scale(1.23)\">\u003cpath fill=\"A\" fill-rule=\"evenodd\" d=\"M0 2H31C71 2 71 56 31 56H18V76H0Z M11.5 23.5L14.5 21Q31 37 43 19L43 15L48 14L50 19C50 48 15.5 53 11.5 23.5Z\"/>\u003c/g>\u003c/g>","word":{"art":"\u003ccircle fill=\"A\" cx=\"8.5\" cy=\"8.4\" r=\"9.18\"/>\u003crect fill=\"W\" x=\"0\" y=\"22\" width=\"17\" height=\"54\" rx=\"0.4\"/>\u003cg transform=\"translate(25 0)\">\u003cpath fill=\"A\" fill-rule=\"evenodd\" d=\"M0 2H31C71 2 71 56 31 56H18V76H0Z M11.5 23.5L14.5 21Q31 37 43 19L43 15L48 14L50 19C50 48 15.5 53 11.5 23.5Z\"/>\u003c/g>\u003cg transform=\"translate(88 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M56 54H17Q19 65 30 65Q38 65 42 59L55 65Q47 77.4 29 77.4C10 77.4 0 65.8 0 49.3C0 33.2 11.6 20.1 28.4 20.1C47 20.1 58 33 56 54Z M17 43.3H40Q38 32.7 28.5 32.7Q19 32.7 17 43.3Z\"/>\u003c/g>\u003cg transform=\"translate(147.5 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M56 54H17Q19 65 30 65Q38 65 42 59L55 65Q47 77.4 29 77.4C10 77.4 0 65.8 0 49.3C0 33.2 11.6 20.1 28.4 20.1C47 20.1 58 33 56 54Z M17 43.3H40Q38 32.7 28.5 32.7Q19 32.7 17 43.3Z\"/>\u003c/g>\u003cg transform=\"translate(208 0)\">\u003crect fill=\"W\" x=\"0\" y=\"2\" width=\"17\" height=\"74\" rx=\"0.4\"/>\u003c/g>","width":225},"h":80,"t":2,"n":"25","family":4,"c":["#FFCA18","#F08800","#FFE773","#15151B"]},{"id":26,"line":"The dot of the i becomes a tiny banana. The cut under its rim survives as a single line in the stamp.","art":"\u003cpath fill=\"A\" fill-rule=\"evenodd\" d=\"M3 37L12 32C34 53 71 43 83 15L94 19C96 80 23 95 3 37Z M21 48Q58 71 84 33Q65 79 21 48Z\"/>","word":{"art":"\u003cg transform=\"translate(-2.9 -3)\">\u003cg transform=\"scale(0.248)\">\u003cpath fill=\"A\" fill-rule=\"evenodd\" d=\"M3 37L12 32C34 53 71 43 83 15L94 19C96 80 23 95 3 37Z M21 48Q58 71 84 33Q65 79 21 48Z\"/>\u003c/g>\u003c/g>\u003crect fill=\"W\" x=\"0\" y=\"22\" width=\"14.1\" height=\"54\" rx=\"0.6\"/>\u003cg transform=\"translate(25 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M0 2H30C65 2 65 53 30 53H15V76H0Z M15 15V40H29C46 40 46 15 29 15Z\"/>\u003c/g>\u003cg transform=\"translate(84 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M53 53H14C15 61 20 65.6 28 65.6Q37 65.6 41 59L52 65.2C46.7 74 38 77.3 27.6 77.3C11 77.3 0 65.4 0 49.2C0 33.1 11.7 20.8 27.2 20.8C43.8 20.8 55.3 33.3 53 53Z M14.1 43.3H39.6C38.1 36.1 34 32.4 27.2 32.4Q17.1 32.4 14.1 43.3Z\"/>\u003c/g>\u003cg transform=\"translate(141.5 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M53 53H14C15 61 20 65.6 28 65.6Q37 65.6 41 59L52 65.2C46.7 74 38 77.3 27.6 77.3C11 77.3 0 65.4 0 49.2C0 33.1 11.7 20.8 27.2 20.8C43.8 20.8 55.3 33.3 53 53Z M14.1 43.3H39.6C38.1 36.1 34 32.4 27.2 32.4Q17.1 32.4 14.1 43.3Z\"/>\u003c/g>\u003cg transform=\"translate(201 0)\">\u003crect fill=\"W\" x=\"0\" y=\"2\" width=\"14.1\" height=\"74\" rx=\"0.6\"/>\u003c/g>","width":215.1},"h":80,"t":0,"n":"26","family":4,"c":["#FFDA39","#F29A00","#FFF2A5","#171714"]},{"id":27,"line":"A strip continues out of the P and sweeps under both e’s. The motion begins inside the name.","art":"\u003cg transform=\"translate(10 4)\">\u003cpath fill=\"A\" fill-rule=\"evenodd\" d=\"M0 2H31C65 2 65 51 31 51H15V63Q15 79 45 74Q63 71 71 61L78 63C56 103 0 98 0 66Z M15 15V38H30C46 38 46 15 30 15Z\"/>\u003c/g>","word":{"art":"\u003cg transform=\"scale(0.94)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M0 16C0 6 4 1 17 1Q17 16 0 16Z\"/>\u003c/g>\u003crect fill=\"W\" x=\"0\" y=\"22\" width=\"14.1\" height=\"54\" rx=\"0.6\"/>\u003cg transform=\"translate(25 0)\">\u003cpath fill=\"A\" fill-rule=\"evenodd\" d=\"M0 2H30C65 2 65 53 30 53H15V61C15 89 97 98 154 82L158 77L168 80C129 109 0 108 0 65Z M15 15V40H29C46 40 46 15 29 15Z\"/>\u003c/g>\u003cg transform=\"translate(84 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M53 53H14C15 61 20 65.6 28 65.6Q37 65.6 41 59L52 65.2C46.7 74 38 77.3 27.6 77.3C11 77.3 0 65.4 0 49.2C0 33.1 11.7 20.8 27.2 20.8C43.8 20.8 55.3 33.3 53 53Z M14.1 43.3H39.6C38.1 36.1 34 32.4 27.2 32.4Q17.1 32.4 14.1 43.3Z\"/>\u003c/g>\u003cg transform=\"translate(141.5 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M53 53H14C15 61 20 65.6 28 65.6Q37 65.6 41 59L52 65.2C46.7 74 38 77.3 27.6 77.3C11 77.3 0 65.4 0 49.2C0 33.1 11.7 20.8 27.2 20.8C43.8 20.8 55.3 33.3 53 53Z M14.1 43.3H39.6C38.1 36.1 34 32.4 27.2 32.4Q17.1 32.4 14.1 43.3Z\"/>\u003c/g>\u003cg transform=\"translate(201 0)\">\u003crect fill=\"W\" x=\"0\" y=\"2\" width=\"14.1\" height=\"74\" rx=\"0.6\"/>\u003c/g>","width":215.1},"h":101,"t":0,"n":"27","family":4,"c":["#F0C257","#AE691A","#FFEAC3","#1E1C18"]},{"id":28,"line":"The bottoms of both e’s lift into matching strips of peel. Either e can carry the mark.","art":"\u003cg transform=\"translate(9 -25)\">\u003cg transform=\"scale(1.54)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M0 48C0 31 12 20.5 28 20.5C43.5 20.5 54 31 55 49H0Z M16 40H39C36 29 20 29 16 40Z\"/>\u003cpath fill=\"A\" fill-rule=\"evenodd\" d=\"M0 52H10C15 65 35 67 43 57L44 53L53 56C50 83 6 88 0 52Z M14 65Q28 78 44 63Q30 72 14 65Z\"/>\u003c/g>\u003c/g>","word":{"art":"\u003crect fill=\"W\" x=\"-0.2\" y=\"1\" width=\"17.4\" height=\"15\" rx=\"4.4\"/>\u003crect fill=\"W\" x=\"0\" y=\"22\" width=\"17\" height=\"54\" rx=\"0.4\"/>\u003cg transform=\"translate(25 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M0 2H33C69 2 69 54 33 54H18V76H0Z M18 16V40H31C47 40 47 16 31 16Z\"/>\u003c/g>\u003cg transform=\"translate(88 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M0 48C0 31 12 20.5 28 20.5C43.5 20.5 54 31 55 49H0Z M16 40H39C36 29 20 29 16 40Z\"/>\u003cpath fill=\"A\" fill-rule=\"evenodd\" d=\"M0 52H10C15 65 35 67 43 57L44 53L53 56C50 83 6 88 0 52Z M14 65Q28 78 44 63Q30 72 14 65Z\"/>\u003c/g>\u003cg transform=\"translate(147.5 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M0 48C0 31 12 20.5 28 20.5C43.5 20.5 54 31 55 49H0Z M16 40H39C36 29 20 29 16 40Z\"/>\u003cpath fill=\"A\" fill-rule=\"evenodd\" d=\"M0 52H10C15 65 35 67 43 57L44 53L53 56C50 83 6 88 0 52Z M14 65Q28 78 44 63Q30 72 14 65Z\"/>\u003c/g>\u003cg transform=\"translate(208 0)\">\u003crect fill=\"W\" x=\"0\" y=\"2\" width=\"17\" height=\"74\" rx=\"0.4\"/>\u003c/g>","width":225},"h":80,"t":2,"n":"28","family":4,"c":["#F4E143","#C1A800","#FFF587","#131C21"]},{"id":29,"line":"The last stroke turns into a long peel. A short diagonal cut on the i echoes its folded edge.","art":"\u003cpath fill=\"A\" fill-rule=\"evenodd\" d=\"M70 13L90 8V48C90 92 33 105 6 57C38 77 70 63 70 40Z M28 71Q65 87 81 49Q73 94 28 71Z\"/>","word":{"art":"\u003cg transform=\"translate(5.32 0) matrix(1 0 -0.07 1 0 0)\">\u003cg transform=\"scale(1)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M0 4L15 0V13L0 17Z\"/>\u003c/g>\u003crect fill=\"W\" x=\"0\" y=\"22\" width=\"15\" height=\"54\" rx=\"0.4\"/>\u003cg transform=\"translate(25 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M0 2H33C66 2 66 53 33 53H16V71L0 77Z M16 15V40H31C47 40 47 15 31 15Z\"/>\u003c/g>\u003cg transform=\"translate(86 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M55 47L17 58C22 68 36 67 43 56L54 62Q47 77.4 28 77.4C11 77.4 0 65 0 49C0 32 12 20.8 28 20.8C43 20.8 53.2 30 55 47Z M14 47L39 39.4C35.5 28.7 14 30.3 14 47Z\"/>\u003c/g>\u003cg transform=\"translate(145 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M55 47L17 58C22 68 36 67 43 56L54 62Q47 77.4 28 77.4C11 77.4 0 65 0 49C0 32 12 20.8 28 20.8C43 20.8 53.2 30 55 47Z M14 47L39 39.4C35.5 28.7 14 30.3 14 47Z\"/>\u003c/g>\u003cg transform=\"translate(206 0)\">\u003cpath fill=\"A\" fill-rule=\"evenodd\" d=\"M0 6L16 2V64C16 98 -32 111 -75 81Q0 94 0 63Z\"/>\u003c/g>\u003c/g>","width":226.32},"h":101,"t":5,"n":"29","family":4,"c":["#FFB332","#F06411","#FFDD89","#1F171A"]},{"id":30,"line":"The i and P separate along a curved seam. Two pieces of one skin form the initials.","art":"\u003cg transform=\"translate(7 6)\">\u003cg transform=\"scale(1.09)\">\u003ccircle fill=\"A\" cx=\"7\" cy=\"8\" r=\"7.6\"/>\u003cpath fill=\"A\" fill-rule=\"evenodd\" d=\"M0 22H14V51C14 59 8 64 0 66Z\"/>\u003cg transform=\"translate(25 0)\">\u003cpath fill=\"A\" fill-rule=\"evenodd\" d=\"M0 2H30C65 2 65 53 30 53H15C22 76 -4 87 -21 73Q0 66 0 45Z M-4 72Q8 70 10 58Q4 68 -4 72Z M15 15V40H29C46 40 46 15 29 15Z\"/>\u003c/g>\u003c/g>\u003c/g>","word":{"art":"\u003ccircle fill=\"A\" cx=\"7.05\" cy=\"8.4\" r=\"7.614\"/>\u003cpath fill=\"A\" fill-rule=\"evenodd\" d=\"M0 22H14V51C14 59 8 64 0 66Z\"/>\u003cg transform=\"translate(25 0)\">\u003cpath fill=\"A\" fill-rule=\"evenodd\" d=\"M0 2H30C65 2 65 53 30 53H15C22 76 -4 87 -21 73Q0 66 0 45Z M-4 72Q8 70 10 58Q4 68 -4 72Z M15 15V40H29C46 40 46 15 29 15Z\"/>\u003c/g>\u003cg transform=\"translate(84 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M53 53H14C15 61 20 65.6 28 65.6Q37 65.6 41 59L52 65.2C46.7 74 38 77.3 27.6 77.3C11 77.3 0 65.4 0 49.2C0 33.1 11.7 20.8 27.2 20.8C43.8 20.8 55.3 33.3 53 53Z M14.1 43.3H39.6C38.1 36.1 34 32.4 27.2 32.4Q17.1 32.4 14.1 43.3Z\"/>\u003c/g>\u003cg transform=\"translate(141.5 0)\">\u003cpath fill=\"W\" fill-rule=\"evenodd\" d=\"M53 53H14C15 61 20 65.6 28 65.6Q37 65.6 41 59L52 65.2C46.7 74 38 77.3 27.6 77.3C11 77.3 0 65.4 0 49.2C0 33.1 11.7 20.8 27.2 20.8C43.8 20.8 55.3 33.3 53 53Z M14.1 43.3H39.6C38.1 36.1 34 32.4 27.2 32.4Q17.1 32.4 14.1 43.3Z\"/>\u003c/g>\u003cg transform=\"translate(201 0)\">\u003crect fill=\"W\" x=\"0\" y=\"2\" width=\"14.1\" height=\"74\" rx=\"0.6\"/>\u003c/g>","width":215.1},"h":80,"t":0,"n":"30","family":4,"c":["#FFDA39","#F29A00","#FFF2A5","#171714"]}]
+function product(a,material='gold',layout='hero'){
+ const p='m'+(++key)+'-'
+ const fill=n=>'url(#'+p+n+')'
+ const graphite=material==='carbon',screen=material==='boot',gold=!graphite&&!screen
+ const linear=(n,colors,coords='x1="0%" y1="0%" x2="100%" y2="85%"')=>'<linearGradient id="'+p+n+'" '+coords+'>'+stops(colors)+'</linearGradient>'
+ const stops=arr=>arr.map((c,i)=>'<stop offset="'+(typeof c==='string'?i/(arr.length-1):c[0])+'" stop-color="'+(typeof c==='string'?c:c[1])+'"/>').join('')
+ const radial=(n,colors,coords='')=>'<radialGradient id="'+p+n+'" '+coords+'>'+stops(colors)+'</radialGradient>'
+ const highlight=gold?'#fff6d7':'#f0f1f5'
+ const graphic=(kind,mode,x,y,w,center=false)=>{
+  const svg=render(a,kind,mode,w)
+  return svg.replace('<svg ','<svg x="'+x+'" y="'+(center?y-parseFloat(svg.match(/height="([\d.]+)/)[1])/2:y)+'" ')
+ }
+ const defs=linear('satin',gold?['#cd8835','#ffeeb3','#ffde7c','#ffc443','#f7ab27','#c77613']:['#63646a','#36383d','#2e3034','#1e1e20','#18191c','#0b0b0e'])+
+ linear('rail',gold?['#744215','#d9983a','#fffce5','#cc8225','#76431d','#e3b667','#fffbd9','#85551c']:['#28292c','#a1a4ab','#e0e3e0','#79787a','#37373d','#88868c','#caccd5','#3c3b3e'],'x1="0%" y1="0%" x2="2%" y2="100%"')+
+ linear('lensrim',['#85817c','#f3efdf','#454440','#09090b','#cfc8b4','#9d927d'])+
+ linear('edge',gold?['#fffce7','#bf8c37','#f3d990','#e0a443','#ffdaa4','#b36700']:['#c4c4ca','#363638','#89898d','#363739','#7d7e84','#141419'])+
+ linear('glass',['#27272a','#0c0c0e','#060709','#020204','#0c0d10'])+
+ linear('ground',['#08090c','#14151a','#18191d','#07080a'])+
+ linear('shine',['#fffefb','#888690','#121314','#474446','#d0caab'])+
+ radial('lens',['#020104','#030713','#031326','#0b0a0f','#05070b','#020204','#0d111a','#020309','#1a1b20'])+
+ radial('flash',['#fffdf1','#fff6d9','#fcdda0','#a7732d','#5d390d'])+
+ '<radialGradient id="'+p+'studio"><stop stop-color="#56575c"/><stop offset=".63" stop-color="#212328" stop-opacity=".75"/><stop offset="1" stop-color="#111316" stop-opacity="0"/></radialGradient><clipPath id="'+p+'trim"><rect x="8" y="8" width="412" height="802" rx="60"/></clipPath>'+
+ '<filter id="'+p+'blur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="19"/></filter>'+
+ '<filter id="'+p+'soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>'+
+ '<filter id="'+p+'grain" x="0%" y="0%" width="100%" height="100%"><feTurbulence baseFrequency=".81" numOctaves="2" stitchTiles="stitch" type="fractalNoise"/><feColorMatrix type="saturate" values="0"/></filter>'
+ const outline=(d,c,w,alpha=1)=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" opacity="'+alpha+'" fill="none"/>'
+ const rounded=(x,y,w,h,r,c,stroke,sw=1)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"'+(stroke?' stroke="'+stroke+'" stroke-width="'+sw+'"':'')+'/>'
+ const ring=(x,y,r,fill,b,s=1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+b+'" stroke-width="'+s+'"/>'
+ const blur=(art,sh='soft',o=.6)=>'<g opacity="'+o+'" filter="'+fill(sh)+'">'+art+'</g>'
+ const lens=(x,y)=>at(x,y,blur(circ(2,5,39,'#120a03'),'soft',.75),ring(0,0,42,fill('edge'),fill('shine'),1.2),
+ ring(0,-1,40,fill('lensrim'),'#282521',.8),ring(0,-1,37.5,'#09090c','#151416',1.3),
+ ring(0,-1,33,'#0c0d12','#353333',.8),ring(0,-1,30,fill('lens'),'#020207',2),ring(0,-1,20,fill('lens'),'#1a1c23',.7),
+ ring(0,-1,11,'#070a0f','#25222e',.8),blur(circ(-6,-6,5,'#384b74')),circ(3,-6,3.7,'#1d3e59'),circ(4,-7,1.3,'#7896ba'),
+ outline('M-22 -17Q-10 -32 9 -26','#6f7c9d',2,.32),outline('M20 12Q10 26 -9 21','#423246',2,.4),
+ outline('M-27 8Q-19 30 5 28','#fff',.8,.13),outline('M-35 -10Q-30 -31 -9 -36','#fff',1.1,.45))
+ const rig=at(25,25,blur(rounded(-4,7,200,200,57,'#090604'),'soft',.4),rounded(-1,-2,198,198,55,fill('edge'),fill('rail'),1.3),
+ rounded(2,0,192,192,52,fill('satin'),highlight,.65),lens(54,56),lens(139,137),ring(144,49,18,fill('flash'),fill('rail'),2),
+ circ(144,49,14,'#fff3cf'),circ(144,49,9,'#ffe6b3'),circ(144,49,5,'#fff8ed'),ring(52,141,5,'#151414',fill('rail'),1.25),
+ ring(51,164,12,'#1d1914',fill('edge'),1.8),circ(51,164,8,'#080809'),circ(49,162,2,'#212329'))
+ const frame=blur(rounded(-12,18,438,817,71,'#000'),'blur',.82)+
+ rounded(-9,6,433,820,67,fill('rail'),'#151619',1.1)+
+ rounded(-10,168,7,47,3,fill('rail'),'#121315',.7)+rounded(-10,234,7,58,3,fill('rail'),'#121315',.7)+
+ rounded(428,228,6,78,3,fill('rail'),'#121315',.7)+
+ rounded(-2,0,433,823,65,fill('edge'),fill('rail'),3)+rounded(1,2,427,816,64,fill('satin'),highlight,.7)+
+ outline('M2 126V65Q2 4 66 3L329 3',highlight,1.3,.52)
+ const back=rounded(6,7,418,806,59,fill('satin'),fill('edge'),1)+
+ '<g clip-path="'+fill('trim')+'"><rect x="8" y="8" width="412" height="802" rx="61" opacity=".104" filter="'+fill('grain')+'"/></g>'+
+ rig+'<g opacity=".55">'+graphic('symbol','white',143.2,342,144)+'</g>'+graphic('symbol',gold?'shell':'gold',143,340.8,144)+
+ '<text x="215" y="742" text-anchor="middle" fill="'+(gold?'#61431f':'#b0afad')+'" font-size="11" font-weight="600" letter-spacing="2.05">TEL’ABIM MOBILE</text>'
+ const face=rounded(3,3,424,814,63,'#020204',fill('shine'),1.2)+rounded(13,13,404,794,54,fill('glass'),'#303137',.8)+rounded(151,26,128,36,21,'#010101','#222225',.5)+ring(261,44,8,fill('lens'),'#1a1a1a',1)+
+ graphic('symbol','boot',159,333,112)+rounded(131,489,168,6,3,'#333339')+rounded(131,489,114,6,3,'#ffdf58')
+ const hardware=frame+(screen?face:back)
+ const hero=layout==='hero',tiny=layout==='tiny',banner=layout==='banner'
+ const box=hero?'0 0 1420 820':tiny?'-38 -24 506 900':banner?'0 0 696 690':'0 0 652 820'
+ const scene=hero?'translate(892 16) rotate(17) scale(1.21)':tiny?'translate(0 0)':banner?'translate(219 12) rotate(17) scale(1.05)':'translate(137 22) rotate(14) scale(.89)'
+ const lockWidth=a.id>=25?437:531
+ const title=hero?graphic('full','dark',95,347,lockWidth,true)+'<text x="101" y="523" fill="#efede8" font-size="39" font-weight="500" letter-spacing="-1.35">Peel to unlock.</text><text x="102" y="717" font-weight="500" font-size="18" letter-spacing="3.6" fill="#b3b2af">TEL’ABIM MOBILE</text>':''
+ const ground=tiny?'':rect(0,0,1420,820,0,fill('ground'))+'<ellipse cx="'+(hero?'1040':'402')+'" cy="320" rx="612" ry="625" opacity=".72" fill="'+fill('studio')+'"/>'
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+box+'" role="img" aria-label="iPeel '+a.n+' '+material+' edition" font-family="Segoe UI,system-ui,sans-serif"><defs>'+defs+'</defs>'+ground+title+g(scene,hardware)+'</svg>'
+}
+// Design judgments for selection. No consumer testing or trademark clearance implied.
+const notes=[
+ ['The square stem makes the fruit readable at launcher size. The inner curve can animate with the unlock gesture.','The simple crescent needs the stem and the deep cut to stand apart from a smile.'],
+ ['Three gold layers give iPeel a recognizable rhythm that can open one layer at a time.','The gaps between the skins need room. The lowest strip gets thin in a small stamp.'],
+ ['The loose rind and fine lettering give the phone a quiet, light touch.','Without the name, the upper curve can read as a wave.'],
+ ['The rolled edge gives the unwrapping gesture a very clear starting point.','Its inner fold is subtle on the smallest button.'],
+ ['The forward tilt matches the short rising sweep of the peel. Strongest on a dark launch screen.','The upper strip needs to stay close to the fruit to keep the two pieces connected.'],
+ ['The loop gives the symbol a compact profile and a distinct place to begin an unlock animation.','The silhouette can suggest a bird before the banana comes into focus.'],
+ ['A long, bent stem sets up a peeling motion that would read clearly on startup.','The warm gold dot competes a little with the stem at small sizes.'],
+ ['The flared peel has the weight of a small crest. It could sit naturally beside a guild emblem.','The bottom fold is easiest to see on the large shell.'],
+ ['The three folds read as one rotating shape. A useful cue for swiping between screens.','A quick glance may catch the rotation before the fruit.'],
+ ['The empty space under the floating strip turns a familiar banana profile into a gesture.','The third strip loses weight more quickly than the other two when reduced.'],
+ ['The flowing edges bring more movement to the hardware. The few flat ends keep it recognizable as a peel.','The fine center seam is the first detail to disappear at a distance.'],
+ ['A short stem and three flaps give the name a literal meaning. The open peel is clear in a single ink.','The round type makes this one of the more playful options.'],
+ ['A compact P hides the whole fruit. The shell still says something specific about iPeel without a word beside it.','The full arrangement repeats the P. Compare it with the integrated version in 25.'],
+ ['The dot doubles as the i and the hinge of a peeling P. It makes a good two-step reveal.','The eye has to assemble the P from separate parts.'],
+ ['A continuous ribbon ties the initials together and gives the phone a handwritten signature.','The lower tip can make the i look like a j when reduced.'],
+ ['The joined initials read quickly, with a confident rounded corner that echoes the handset.','The banana reference depends on the fold where the strokes meet.'],
+ ['The lower flaps double as the foot of the P. The peel stays visible even on a dark startup screen.','The extra folds make the silhouette busier than 13.'],
+ ['The fruit completes the P. The broad gold face and slender lettering suit a metal engraving.','Keep the narrow gap between the fruit and the top stroke open.'],
+ ['The top speaker is enough to suggest a phone, and the bottom edge becomes the fruit.','The cropped device is easier to understand beside the name.'],
+ ['The screen lifts out of the peel. The gesture suggests the first moment of using iPeel.','The tilted screen can also read as an object taking off.'],
+ ['The open lock and fruit make the unlock gesture understandable before reading the tagline.','The lock may suggest a security product when shown alone.'],
+ ['A camera dot sits in the curve like the first touch on a lock screen. The silhouette stays compact.','The camera can resemble an eye, especially in one color.'],
+ ['The dual lenses connect the mark directly to the back of the phone. A larger canvas shows the peeled corner.','The small fold and second lens can merge at launcher size.'],
+ ['The screen and the banana share a contour. A newcomer can see the product and the joke together.','The overlapping pieces need slightly more space than a plain monogram.'],
+ ['The P holds the joke inside the name. The exact same shape works as the stamp, with no extra badge to learn.','Keep both clipped ends of the fruit. Rounding them would turn the opening into a smile.'],
+ ['The tiny banana over the i rewards a second look. It preserves the cleanest word shape of the set.','The small dot is easy to miss in a narrow listing.'],
+ ['The P pulls a strip under the name in one continuous movement. A good fit for a wide banner.','The underline reads as a smile at a distance. Keep the stem cut on its right edge.'],
+ ['The double e turns a repeated letter into a pair of matching peels. The color break is easy to remember.','The detached lower halves depend on the letter spacing for clarity.'],
+ ['The last letter curls back like a strip of skin. The word itself points to the upward swipe.','The single cropped stroke is less distinctive than the full name.'],
+ ['The space between the i and the P becomes a peeling seam. The initials fit a small square with room to spare.','The tip below the i needs breathing room in a tight crop.']
+]
+const $=id=>document.getElementById(id),icons={star:'M12 2 15.3 8.6 22.5 9.7 17.3 14.8 18.5 22 12 18.6 5.5 22 6.7 14.8 1.5 9.7 8.7 8.6Z',prev:'M15 5 8 12 15 19',next:'M9 5 16 12 9 19',close:'M5 5 19 19M19 5 5 19'}
+const icon=k=>'<svg width="18" height="18" stroke-width="1.7" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[k]+'"/></svg>'
+const storage='telabim.ipeel.signatures.v2'
+const modes={gold:'Gold shell',carbon:'Graphite',boot:'Startup',dark:'Dark',light:'Light',black:'One ink',shell:'Gold ground'}
+const finishes={dark:'Dark',light:'Light',black:'One ink'}
+const filters=['All 30','Top six','Fruit','Peel','Initials','Device','Lettering']
+const defaults=marks.map(a=>a.c)
+const pigments=[...defaults.slice(0,6),...specials]
+const paletteKey=storage+'.tones'
+const restore=()=>{try{
+ const settings=JSON.parse(localStorage.getItem(paletteKey)||'{}')
+ for(const a of marks)if(Number.isInteger(settings[a.id])&&pigments[settings[a.id]])a.c=pigments[settings[a.id]]
+}catch{}}
+restore()
+let current=marks.find(x=>x.n===location.hash.slice(1))||marks[0],mode='gold',finish='dark',family=0,favs=new Set(),persist=true
+try{
+ const read=JSON.parse(localStorage.getItem(storage)||'[]')
+ favs=new Set(read.filter(x=>marks.some(a=>a.id===x)))
+ localStorage.setItem(storage,JSON.stringify([...favs]))
+}catch{persist=false}
+function available(){
+ return marks.filter(a=>family===0||family===1&&finalists.includes(a.id)||family===-1&&favs.has(a.id)||family>=2&&a.family===family-2)
+}
+const choice=(attr,id,label,active)=>'<button class="choice" data-'+attr+'="'+id+'" aria-pressed="'+(id===active)+'">'+label+'</button>'
+function tabs(){
+ $('mode').innerHTML=Object.entries(modes).map(([k,v])=>choice('mode',k,v,mode)).join('')+'<a class="choice" href="#browse" id="all">Browse ↓</a>'
+ $('groups').innerHTML=filters.map((v,i)=>choice('family',i,v,family)).join('')
+ $('finishes').innerHTML=Object.entries(finishes).map(([k,v])=>choice('finish',k,v,finish)).join('')
+}
+function update(){
+ const keep=favs.has(current.id),empty=available().length===0
+ $('keep').setAttribute('aria-pressed',keep)
+ $('keep').innerHTML=icon('star')+(keep?'Saved':'Favorite')
+ $('saved').innerHTML=icon('star')+'Favorites <b>'+favs.size+'</b>'
+ $('saved').setAttribute('aria-pressed',family===-1)
+ $('compare').disabled=!favs.size
+ $('prev').disabled=$('next').disabled=available().length<2
+ $('status').textContent=persist?'Favorites and colors stay in this browser. Use the left and right arrows to step through the selection.':'Storage unavailable. Keep a note of the numbers before closing this window.'
+ for(const b of document.querySelectorAll('.star'))b.setAttribute('aria-pressed',favs.has(+b.dataset.star))
+ for(const b of document.querySelectorAll('.tile')){
+   const on=+b.dataset.id===current.id
+   b.classList.toggle('active',on)
+   b.firstElementChild.setAttribute('aria-pressed',on)
+ }
+ $('feature').hidden=$('mode').hidden=empty
+}
+function grid(){
+ $('grid').className=finish==='dark'?'':'paper'
+ $('grid').innerHTML=available().map(a=>'<article class="tile" data-id="'+a.id+'"><button aria-label="Inspect iPeel '+a.n+'" class="logo '+(a.id>24?'word':'')+'" data-id="'+a.id+'"><span class="badge">'+a.n+'</span>'+render(a,'full',finish)+'</button><button class="star" data-star="'+a.id+'" aria-label="Favorite iPeel '+a.n+'">'+icon('star')+'</button></article>').join('')||'<p class="empty">Use the star on a signature to save it here. <button data-family="0" class="jobs">See all 30</button></p>'
+ update()
+}
+function feature(a=current,travel=false){
+ current=a
+ const hardware=['gold','carbon','boot'].includes(mode),v=$('visual')
+ v.className=hardware?mode:'still '+(mode==='shell'?'gold':mode==='dark'?'':'light')+(a.id>24?' typographic':'')
+ v.innerHTML=hardware?product(a,mode):render(a,'full',mode)
+ if(mode==='boot')v.querySelector('svg>g:last-child rect:last-child')?.classList.add('charge')
+ $('title').textContent=families[a.family]
+ $('id').textContent='iPeel '+a.n+' / 30'
+ $('intent').textContent=a.line
+ $('paint').innerHTML=swatches(a)
+ $('sizes').innerHTML=stamps(a)
+ $('font').textContent=lettering[a.t]+' lettering'
+ $('shade').innerHTML='<option value="-1">Default · '+paletteName({c:defaults[a.id-1]})+'</option>'+palettes.map((name,i)=>'<option value="'+i+'">'+name+'</option>').join('')
+ $('shade').value=defaults[a.id-1][0]===a.c[0]?'-1':palettes.indexOf(paletteName(a))+''
+ $('why').innerHTML='<b>Strength</b> &nbsp;'+notes[a.id-1][0]+'<br><b>Watch for</b> &nbsp;'+notes[a.id-1][1]
+ $('get').title='Save '+(hardware?'dark':mode)+' SVG logo'
+ if(travel||location.hash)try{history.replaceState(null,'','#'+a.n)}catch{}
+ update()
+ if(travel)$('feature').scrollIntoView({block:'start'})
+}
+function setFilter(n){
+ family=n
+ const arr=available()
+ if(arr.length&&!arr.includes(current))current=arr[0]
+ tabs();grid();feature()
+}
+function toggle(id){
+ if(favs.has(id))favs.delete(id);else favs.add(id)
+ try{localStorage.setItem(storage,JSON.stringify([...favs]))}catch{persist=false}
+ if(family===-1)setFilter(-1);else update()
+ if($('modal').open)compare()
+}
+function step(delta){
+ const arr=available()
+ if(arr.length<2)return
+ feature(arr[(arr.indexOf(current)+delta+arr.length)%arr.length],true)
+}
+function compare(){
+ if(!favs.size){$('modal').close();return}
+ $('picked').textContent=[...favs].map(id=>marks[id-1].n).join(', ')
+ $('choices').innerHTML=[...favs].map(id=>{
+ const a=marks[id-1]
+ return '<article class="alt"><div class="bar"><b>iPeel '+a.n+'</b><button class="jobs" data-star="'+id+'">Remove</button></div><div class="logo '+(id>24?'word':'')+'">'+render(a)+'</div><div class="row">'+product(a,'boot','tiny')+product(a,'gold','tiny')+'</div><div class="small">'+stamps(a)+'</div><div class="bar light logo '+(id>24?'word':'')+'">'+render(a,'full','black')+'</div><div class="bar"><span>'+paletteName(a)+'</span><button class="jobs primary" data-open="'+id+'">Inspect</button></div></article>'
+ }).join('')
+ if(!$('modal').open)$('modal').showModal()
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button,a');if(!b)return
+ const d=b.dataset
+ if(b.id==='all'){e.preventDefault();$('browse').scrollIntoView();return}
+ if(d.id)feature(marks[d.id-1],true)
+ if(d.mode){mode=d.mode;tabs();feature()}
+ if(d.family){setFilter(+d.family);$('browse').scrollIntoView()}
+ if(d.finish){finish=d.finish;tabs();grid()}
+ if(d.star)toggle(+d.star)
+ if(d.open){$('modal').close();if(!available().includes(marks[d.open-1]))setFilter(-1);feature(marks[d.open-1],true)}
+})
+$('shade').onchange=()=>{
+ const choice=Number($('shade').value)
+ current.c=choice===-1?defaults[current.id-1]:pigments[choice]
+ const obj={}
+ for(const a of marks)if(a.c[0]!==defaults[a.id-1][0])obj[a.id]=palettes.indexOf(paletteName(a))
+ try{localStorage.setItem(paletteKey,JSON.stringify(obj))}catch{persist=false}
+ if(['shell','black'].includes(mode))mode='dark'
+ tabs();grid();feature()
+}
+$('keep').onclick=()=>toggle(current.id)
+$('saved').onclick=()=>{setFilter(family===-1?0:-1);$('browse').scrollIntoView()}
+$('prev').innerHTML=icon('prev');$('next').innerHTML=icon('next')
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1)
+$('dismiss').innerHTML=icon('close');$('dismiss').onclick=()=>$('modal').close()
+$('compare').onclick=compare
+$('get').onclick=()=>{
+ const m=['gold','carbon','boot'].includes(mode)?'dark':mode
+ const link=document.createElement('a')
+ link.download='iPeel-'+current.n+'-'+m+'.svg'
+ link.href=URL.createObjectURL(new Blob([render(current,'full',m,1280,true)],{type:'image/svg+xml'}));link.click()
+ setTimeout(()=>URL.revokeObjectURL(link.href),1500)
+}
+window.addEventListener('keydown',e=>{
+ if(e.altKey||e.metaKey||e.ctrlKey||$('modal').open||e.target.closest('select'))return
+ if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}
+})
+window.addEventListener('hashchange',()=>{
+ const a=marks.find(x=>x.n===location.hash.slice(1))
+ if(a){if(!available().includes(a))setFilter(0);feature(a,true)}
+})
+tabs();grid();feature()
+</script></html>

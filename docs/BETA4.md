@@ -34,6 +34,10 @@ The large number is the match total. The smaller line and five segments track th
 
 The fingerprint returns to the phone app that opened the report. In compact mode it minimizes the report. The side keys, lead and earbuds are decorative. The cable never claims a click outside the tablet. The browser uses a simpler frame on small screens. The five views, filters, projection rules and source labels stay available. An unavailable measurement remains unknown until the client supplies enough data. [How to read the report](wiki/Queue.md).
 
+## A new peel
+
+Look for the [gold banana crescent](media/phone/ipeel-gold.png) beside iPeel in the AddOns list and on the minimap launcher. Try [Power on in the browser](https://lml-studio.github.io/iPeel/phone/#ipeel) to see it in gold on black. Then choose **View back** to see the dark stamp on the case. Your launcher preferences carry over. If SMBHUD is active, use `/ipeel` to open the phone.
+
 ## Verify the change
 
 Use [the field checklist](PLAYTEST.md) and the [source and test map](PARITY.md). The [browser phone](https://lml-studio.github.io/iPeel/phone/) uses samples. For native observations, record the build, mode, UI scale, sound and motion choices and the action that led to the result in [the Forever review](https://github.com/LML-Studio/iPeel/issues/53). Omit personal conversations, character names and screenshots containing them.

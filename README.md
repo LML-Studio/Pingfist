@@ -1,16 +1,14 @@
-[![iPeel by Tel'Abim Mobile. Your hearthstone has one button. We got carried away.](docs/media/native/hello.png)](https://lml-studio.github.io/iPeel/phone/)
+[![iPeel by Tel'Abim Mobile. Peel to unlock. A gold phone with the crescent banana emblem. Try the browser prototype.](docs/media/phone/ipeel-gold.png)](https://lml-studio.github.io/iPeel/phone/)
 
 # iPeel for WoW Forever
 
-Somewhere on Tel'Abim, a gnome figured out how to make a banana ring. Now your healer has a phone.
+Somewhere on Tel'Abim, a gnome figured out how to make a banana ring. Now your healer has a phone. Type `/ipeel` to call for help at Blacksmith, find a teammate or check your battleground results.
 
 **[Try the browser prototype](https://lml-studio.github.io/iPeel/phone/)** · [Build and install the free beta](docs/INSTALL.md) · [Pocket guide](https://github.com/LML-Studio/iPeel/wiki) · [What's new](docs/BETA4.md)
 
 **Test build 0.9.0-beta.4** for Forever 1.60.1.71619. [In-game testing is open](https://github.com/LML-Studio/iPeel/issues/53). Start with [a five-second timer](docs/PLAYTEST.md#first-minute). No team chat required.
 
-Open `/ipeel` in **World of Warcraft Forever**. Call for help, find a teammate, compare your last few battlegrounds or set a five-minute timer for the pasta. The phone fits in a corner. The pasta is still your responsibility.
-
-*The gallery shows offline renders of the Lua interface with fictional test data. Click any screen to enlarge it.*
+*The [gold phone](docs/media/phone/ipeel-gold.png) illustrates the new Tel'Abim Mobile design. The screens below show offline renders of the Lua interface with fictional test data. Click any screen to enlarge it.*
 
 ## One unread message. Zero plausible deniability.
 

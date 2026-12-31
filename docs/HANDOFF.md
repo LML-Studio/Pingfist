@@ -12,6 +12,7 @@ The first native review covered town in beta 1. Clock alerts, dismissal, daily c
 | --- | --- |
 | Forever | [iPeel.toc](../iPeel/iPeel.toc) defines the game package. [Main.lua](../iPeel/Main.lua) starts the add-on. [Device.lua](../iPeel/Device.lua) switches views. Use `/ipeel phone` or `/ipeel compact`. |
 | Browser | The [storyboard](../storyboard/phone) uses sample players and events. [Phone studies](PHONE.md), [migration plan](IPEEL-MIGRATION.md) and [compact alpha](LOCAL-ALPHA.md) preserve earlier decisions. The [roadmap](roadmap.md) lists differences that matter in play. |
+| Identity | [Design 01](../design/ipeel/README.md) defines the crescent, wordmarks and texture exports. Earlier tour captures show the previous emblem. Check the launcher, AddOns entry, startup mark and rear case in Forever. |
 | Offline checks | [Contributor commands](../CONTRIBUTING.md) exercise the Lua code with simulated events, browser builds, migration fixtures and distribution inventory. They cannot establish how Forever renders, routes chat or saves a screenshot. |
 
 ## Keep these boundaries
