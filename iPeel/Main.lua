@@ -4,6 +4,7 @@ local previous,previousWarmup
 
 function P:OnSignals()
     local code=self.mapCode
+    if self.SyncInstantCalls then self:SyncInstantCalls() end
     if self.SyncPersonalPickups then self:SyncPersonalPickups() end
     if self.guide and self.guide:IsShown() then self:GuideCheck() end
     if self.Phone and self.Phone.active then
@@ -75,11 +76,16 @@ bus:SetScript("OnEvent",function(_,event)
         bus:RegisterEvent("DISPLAY_SIZE_CHANGED")
         bus:RegisterEvent("PLAYER_LEAVING_WORLD")
         bus:RegisterEvent("PLAYER_REGEN_DISABLED")
+        bus:RegisterEvent("PLAYER_REGEN_ENABLED")
+        bus:RegisterEvent("PLAYER_ENTERING_WORLD")
+    elseif event=="PLAYER_REGEN_ENABLED" or event=="PLAYER_ENTERING_WORLD" then
+        if P.SyncInstantCalls then P:SyncInstantCalls() end
     elseif event=="PLAYER_REGEN_DISABLED" then
         P:ClearFocusAction()
         P.Phone:Interrupt()
         if P.Phone.active and P.Phone.cover:IsVisible() then P.Phone:Home() end
     elseif event=="PLAYER_LEAVING_WORLD" then
+        if P.instantBar and not InCombatLockdown() then P.instantBar:Hide() end
         if P.ClearAlert then P:ClearAlert() end
         if P.Phone.active then P.Phone:ResetRoutes() P.Phone.powerStart=nil end
         P.entered=false

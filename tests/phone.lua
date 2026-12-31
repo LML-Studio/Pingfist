@@ -318,7 +318,7 @@ local function pick(label)
     error(label)
 end
 F:Open("call")
-pick("INC") pick("Blacksmith") pick("3")
+pick("INC #") pick("Blacksmith") pick("3")
 assert(#ui.sends==1 and ui.sends[1]:find("Blacksmith",1,true))
 advance(.5)
 F:Thread("team")

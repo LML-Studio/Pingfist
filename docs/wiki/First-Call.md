@@ -20,9 +20,9 @@ Outside a battleground, type `/ipeel phone`, open **Call** and look for **No sig
 
 During a live Arathi match, check the field, faction, phase, location and count. Use **one** route when the warning is useful to consenting teammates. **The last tap can send immediately.**
 
-Both routes pick [one channel](Controls.md#who-hears-a-call) like `/bg`. The instance takes priority over a home group. If WoW confirms only a home raid or party, that group hears the call. A leader or assistant in a single confirmed raid uses `/rw` instead.
+**For a quick live warning, left-click INC Blacksmith near the top of the screen.** WoW runs the [battleground macro](Controls.md#who-hears-a-call). Right-click only if you intend to issue a raid warning and have permission.
 
-If WoW blocks direct chat and opens a draft, check the channel and text. Press **Enter** to send or **Escape** to cancel. iPeel never overwrites an existing draft or automatically retries. Ask a teammate to confirm the channel and that they saw exactly one line.
+From the phone, **Call → INC → Blacksmith** and **Map → Blacksmith → INC** request the warning immediately. Choose **INC #** for the numbered version pictured above. No draft or confirmation is required. Ask a teammate to confirm the channel and that they saw exactly one line.
 
 ## Optional compact exercise
 

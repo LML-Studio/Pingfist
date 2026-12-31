@@ -455,6 +455,7 @@ local actions = {
     AV = { "inc", "help", "clear", "attack", "defend" },
     WSG = { "push", "guard" }, mid = { "hold", "mid", "cap" },
     deposit = { "hold", "cap" }, take = { "mid" },
+    midHeld = { "inc", "hold", "cap" }, midOpen = { "inc", "mid" },
     incoming = { "inc" }, offense = { "inc", "attack" }, unavailable = {},
 }
 
@@ -466,15 +467,18 @@ function P:Actions(index)
     local phone=self.Phone and self.Phone.active and not self:IsPreview()
     if map == "DS" and index == 5 then
         if self:IsPreview() then return actions.mid end
-        if phone and self:Control(5)=="unknown" then return actions.unavailable end
+        if phone then
+            if self:Control(5)=="unknown" then return actions.incoming end
+            return self:DarkspearCarrying() and actions.midHeld or actions.midOpen
+        end
         return self:DarkspearCarrying() and actions.deposit or actions.take
     end
     local state=self:Control(index)
-    -- Arathi reports describe movement even at an enemy base. Other phone
+    -- Incoming reports describe movement even at an enemy base. Other phone
     -- orders require known control. Preserve the compact board rules.
     if phone then
-        if map=="AB" and (state=="enemy" or state=="neutral") then return actions.offense end
-        if state=="unknown" then return map=="AB" and actions.incoming or actions.unavailable end
+        if state=="enemy" or state=="neutral" then return actions.offense end
+        if state=="unknown" then return actions.incoming end
     end
     return actions[state] or actions.fight
 end
@@ -639,9 +643,9 @@ function P:CallDestination(action)
     return localSay[action] and "SAY" or teamChannel(action)
 end
 
--- Use the client's own aliases, including localized clients. Only a generated
--- single line may be handed to a native action button or to the chat editor.
-local aliases={INSTANCE_CHAT="/bg",RAID_WARNING="/rw",PARTY="/p",RAID="/raid"}
+-- Only one generated line goes into each button. On clients without /bg
+-- use the built-in instance channel alias (usually /i).
+local aliases={INSTANCE_CHAT="/bg",RAID_WARNING="/rw"}
 local function chatLine(channel,text)
     local preferred=aliases[channel]
     if not preferred or not P.PlainCallText or not P.PlainCallText(text)
@@ -665,36 +669,13 @@ function P:IncomingMode()
     if not check then return "direct" end
     local locked=read(check)
     if locked==false then return "direct" end
-    if locked==true and ChatFrameUtil and ChatFrameUtil.ChooseBoxForSend and ChatFrameUtil.OpenChat then
-        return "draft"
-    end
 end
 
-local function offerDraft(text,channel,reason)
-    local util=ChatFrameUtil
-    local line=chatLine(channel,text)
-    if not line or not util or CHAT_FOCUS_OVERRIDE or not util.OpenChat then return false,reason end
-    local box=read(util.ChooseBoxForSend,DEFAULT_CHAT_FRAME)
-    if not box or read(box.GetText,box)~="" or read(box.HasFocus,box)~=false
-        or read(util.GetActiveWindow) then return false,L("Finish your chat first.") end
-    local ok,result=pcall(util.OpenChat,line,DEFAULT_CHAT_FRAME)
-    if not ok or not readable(result) or result==false then return false,reason end
-    return false,L("Press Enter in chat."),nil,"draft"
-end
-
--- A single client attempt consumes one live slot even if chat rejects it.
--- A successful API invocation is a local receipt, never proof of delivery.
 local sending,denied
-function P:CompleteNativeCall(key,text,channel)
-    if sending~=key then return false,L("Chat is unavailable.") end
-    sending=nil
-    if denied then return offerDraft(text,channel,L("Chat blocked. No retry.")) end
-    return true
-end
-local function attempt(text,channel)
+local function attempt(text,channel,instant)
     local send = C_ChatInfo and C_ChatInfo.SendChatMessage or SendChatMessage
     if type(send) ~= "function" then return false, L("Chat unavailable.") end
-    live[#live+1] = GetTime()+5
+    if not instant then live[#live+1] = GetTime()+5 end
     sending,denied=true,false
     local ok, result = pcall(send, text, channel)
     sending=nil
@@ -726,7 +707,7 @@ end
 
 -- Only a current user action enters this function. No event, delayed dispatch,
 -- automatic resend or second channel attempt.
-function P:Call(action, index, count, reinforcements, owner, native)
+function P:Call(action, index, count, reinforcements, owner, phone)
     local rehearsal = self:IsPreview()
     local used = rehearsal and practice or live
     local previous = confirm
@@ -734,6 +715,14 @@ function P:Call(action, index, count, reinforcements, owner, native)
     self:CancelConfirm()
     local available, reason, phase = self:CallAvailability(action)
     if not available then return false, reason end
+    if phone and not rehearsal and action=="inc" and not count then
+        local site=self.nodes[self.mapCode][index]
+        if not site then return false,L("Check the selected objective.") end
+        local text="Incoming "..site.name
+        local ok,why=attempt(text,"INSTANCE_CHAT",true)
+        if ok then return true,text,"INSTANCE_CHAT" end
+        return false,why
+    end
     if not rehearsal then
         dirty = true
         if owner and owner ~= self:Control(index) then
@@ -749,7 +738,7 @@ function P:Call(action, index, count, reinforcements, owner, native)
         remember(action,index)
         return true, text, "PREVIEW"
     end
-    if action == "efc" or action == "ffc" or action == "guard" then
+    if not phone and (action == "efc" or action == "ffc" or action == "guard") then
         local key = action == "efc" and "efc" or "ffc"
         local state = self:FlagState(key, phase)
         if state == "base" then return false, L("Flag at base.") end
@@ -762,26 +751,84 @@ function P:Call(action, index, count, reinforcements, owner, native)
     end
     local channel = self:CallDestination(action)
     if not channel then return false, L("No instance channel.") end
-    if action=="inc" then
-        local mode=self:IncomingMode()
-        if not mode then return false,L("Chat is unavailable.") end
-        if mode=="draft" then return offerDraft(text,channel,L("Chat is unavailable.")) end
-        if native then
-            local line=chatLine(channel,text)
-            if not line then return false,L("Check the message.") end
-            -- Only PreClick on the visible enemy count key reaches here.
-            -- The native template owns OnClick. Nothing calls a macro from Lua.
-            native:SetAttribute("*macrotext1",line)
-            sending,denied=native,false
-            live[#live+1]=GetTime()+5
-            return true,text,channel
-        end
-    end
     local ok,blocked=attempt(text,channel)
-    if not ok and action=="inc" then return offerDraft(text,channel,blocked) end
     if not ok then return false,blocked end
     remember(action,index)
     return true, text, channel
+end
+
+-- These are ordinary, visible macro buttons. Prepare them at zone entry,
+-- independently of the phone's screens, lock, group role and objective data.
+-- No Lua click handler, draft, permission guess, timer or chat API call.
+local function fieldKey(parent)
+    local b=CreateFrame("Button",nil,parent,"SecureActionButtonTemplate")
+    b:RegisterForClicks("LeftButtonUp","RightButtonUp")
+    b:SetAttribute("useOnKeyDown",false)
+    b:SetAttribute("type1","macro")
+    b:SetAttribute("type2","macro")
+    local bg=b:CreateTexture(nil,"BACKGROUND")
+    bg:SetAllPoints()
+    bg:SetColorTexture(.055,.08,.14,.96)
+    local edge=b:CreateTexture(nil,"ARTWORK")
+    edge:SetPoint("TOPLEFT",b,"TOPLEFT",0,0)
+    edge:SetSize(3,28)
+    edge:SetColorTexture(1,.48,.1,1)
+    local glow=b:CreateTexture(nil,"HIGHLIGHT")
+    glow:SetAllPoints()
+    glow:SetColorTexture(1,.5,.12,.35)
+    b.label=b:CreateFontString(nil,"OVERLAY","GameFontNormal")
+    b.label:SetPoint("CENTER",b,"CENTER",1,0)
+    b.label:SetSize(116,26)
+    b.label:SetTextColor(1,1,1)
+    return b
+end
+function P:SyncInstantCalls()
+    if not UIParent or not UIParent.SetAttribute or not InCombatLockdown or InCombatLockdown() then return end
+    local map=not self.completed and not self.demo and self:LiveMap()
+    local sites=map and self.nodes[map]
+    local bar=self.instantBar
+    if not sites then
+        if bar then bar:Hide() bar.map=nil end
+        return
+    end
+    if bar and bar.map==map and bar:IsShown() then return end
+    if not bar then
+        bar=CreateFrame("Frame",nil,UIParent)
+        self.instantBar=bar
+        bar.keys={}
+        bar:SetFrameStrata("HIGH")
+        bar:SetPoint("TOP",UIParent,"TOP",0,-96)
+    end
+    bar:Hide()
+    local flag=map=="WSG"
+    local cols=flag and 6 or map=="AV" and 7 or 5
+    local n=#sites+(flag and 1 or 0)
+    bar:SetSize(cols*124-3,math.ceil(n/cols)*31-3)
+    bar:SetScale(math.min(1,(UIParent:GetWidth()-20)/bar:GetWidth()))
+    for i=1,n do
+        local b=bar.keys[i] or fieldKey(bar)
+        bar.keys[i]=b
+        local site=sites[i]
+        local caption,text
+        if not site then
+            caption,text="Protect FC","Protect our flag carrier!"
+        elseif flag then
+            local side=site.north==nil and "" or site.north and "N " or "S "
+            caption="EFC "..side..site.short
+            text="EFC "..self:CallLocation(map,i,nil)
+        else
+            caption="INC "..(map=="AV" and site.short or site.name)
+            text="Incoming "..site.name
+        end
+        P.at(b,((i-1)%cols)*124,math.floor((i-1)/cols)*31,121,28)
+        P.FitPhone(b.label,caption,14,true)
+        b:SetAttribute("macrotext1",chatLine("INSTANCE_CHAT",text))
+        b:SetAttribute("macrotext2",chatLine("RAID_WARNING",text))
+        b:Show()
+    end
+    for i=n+1,#bar.keys do bar.keys[i]:Hide() end
+    bar.map=map
+    bar:Show()
 end
 
 function P:InitCalls()

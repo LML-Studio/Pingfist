@@ -58,16 +58,16 @@ Use [the illustrated guide](RC1.md) as a visual reference. These cases need fres
 
 | Field | Check |
 | --- | --- |
-| Arathi Basin, 5 sites | Try **Call > INC > Blacksmith > 3**, then **Map > Blacksmith > INC > 3** on a separate suitable occasion. Expect the same wording once per action. Repeat at Farm. Try the arrow and Cancel before choosing the count. INC covers all five bases. Check the other orders against control. |
-| Warsong Gulch, 17 sites | Use **Explore** to browse safely. A normal map pin or Places selection can report the enemy carrier directly. Check north and south from both factions. **Protect** asks for support. A flag at base or dropped should block the report. Unknown possession requires the same action again within three seconds. No action should target a player. |
-| Darkspear Islands, 5 sites | Check all four bases and Midfield. Allied possession offers **Hold the flag** and **Cap now**. Other known states offer **Take mid**. Unreadable possession should offer none. A change during a press must cancel it. |
+| Arathi Basin, 5 sites | Check **INC Farm** during combat. The phone also offers **Call > INC > Farm** or **Map > Farm > INC**. For counts, choose **INC #** instead. |
+| Warsong Gulch, 17 sites | Use Explore to browse. EFC positions and Protect should act on one click. Verify one useful sighting even if flag data is unknown. |
+| Darkspear Islands, 5 sites | Verify the five incoming keys, including Midfield, regardless of control data. Hold and Cap still require friendly possession. |
 | Alterac Valley, 21 sites | Use **Places** to distinguish Stonehearth Graveyard and Bunker. Find both generals. Check the count selector reaches 40. Inspect the smallest layout for overlapping pins. |
 
 - [ ] Pan, zoom, change the map detail and browse illustrated landmarks. None of those gestures should send. Compare actual terrain, faction colors and unknown markers. Treat **Call here** and **Report EFC here** as tactical controls.
-- [ ] **INC routing.** Check both Call and Map on separate useful occasions. Expect one `/bg` destination per gesture. Ordinary instance members use instance chat. With both an instance and a home group, expect instance chat only, including for leaders. With a confirmed home group alone, expect its raid or party chat. A leader or assistant in a single confirmed raid should see only `/rw`. When a destination changes during a press, expect no send. Record unobserved cases separately.
-- [ ] **If direct chat is refused**, check for a native draft when available. Confirm the intended destination and text before pressing Enter. Escape should cancel. Existing typed text must survive. Expect no automatic retry, duplicate line or second channel. If no draft appears, note the exact feedback and calls remaining. [Exercise refusals offline](../tests/field_chat.lua).
+- [ ] **INC routing.** On one useful occasion verify that a left click on the native row produces one battleground message. Right click requests a raid warning instead, subject to permissions. The keys stay available while fighting, docked or unlocked. Verify cleanup after exit.
+- [ ] Check for no draft, confirmation, second line or automatic retry. [Inspect the offline macro checks](../tests/field_chat.lua).
 - [ ] During confirmed preparation, check **Opening**. Unknown phase and a finished match must block sending. Other objective and carrier calls use instance chat. Only an eligible instance raid leader without a home group can issue Help or Opening as a raid warning. Heal and Dispel request SAY, including while docked. Check the optional **Team alerts** relay separately.
-- [ ] **Messages > current field** can send plain text with **Send** or Enter. Free text has no tactical relay. Calls, side keys and team text share two attempts per rolling five seconds. Check the limit offline to avoid spamming. Refused requests must never retry or fall back to a home group or guild.
+- [ ] **Messages > current field** sends plain text with Send or Enter. Numbered calls, other tactical phone orders and team text share two attempts per five seconds. The direct INC path and native keys are independent. Check rate limits offline.
 - [ ] Compare actual queue waits, invitations, personal Regen and Berserking estimates, K.O.s, reputation and end scores with WoW. Leave the queue decision to the player. After leaving the field, open **PvP Stats > Results > Open full PvP report**. Verify one row per completed match, even across reloads and consecutive games on the same map.
 
 ## Private messages and Match
