@@ -101,7 +101,12 @@ local function client(name,other,db)
         assert(x>=0 and y>=0 and x+w<=376 and y+h<=640)
     end
     function F:Box(...) bounds(...) return control() end
-    function F:Image(x,y,w,h,path) bounds(x,y,w,h) return control(path) end
+    function F:Image(x,y,w,h,path)
+        bounds(x,y,w,h)
+        local image=control(path)
+        if y==120 and h==254 then T.cardArt=image end
+        return image
+    end
     function F:Text(x,y,w,h,text)
         bounds(x,y,w,h)
         local item=control(text)
@@ -110,7 +115,8 @@ local function client(name,other,db)
     end
     function F:Button(x,y,w,h,text,fn)
         bounds(x,y,w,h)
-        local item={x=x,y=y,text=text,fn=fn}
+        local item=control(text)
+        item.x,item.y,item.text,item.fn=x,y,text,fn
         table.insert(T.buttons,item)
         return item
     end
@@ -199,6 +205,7 @@ b:click("Like")
 b:deliver(a)
 step(1,a,b)
 assert(a.S.matches[b.name] and b.S.matches[a.name] and a.notes==1 and b.notes==1)
+assert(b:has("Bio · Flags and support") and #b.S.threads["match:"..a.name].lines==0)
 assert(#a.F.db.social.remembered==0 and a.title=="You matched!")
 b.event(nil,"CHAT_MSG_ADDON_LOGGED",unpack(stale))
 assert(b.notes==1)
@@ -282,10 +289,21 @@ later:click("Forget match")
 assert(#later.F.db.social.remembered==0)
 local draft=client("Scout Amber","Scout Blue")
 draft:click("Edit my profile")
+draft.input:SetText("Flags and support")
 draft:click("Any battleground")
 assert(draft.S.field==1 and draft.S.fieldDraft==2)
 draft:click("Save profile")
 assert(draft.S.field==2 and not draft.S.fieldDraft)
+draft:click("Save and turn on Match")
+draft:click("My profile")
+draft.input:SetText("Unsent edit")
+draft:click("Warsong Gulch")
+assert(draft:button("Arathi Basin") and draft.input:GetText()=="Unsent edit")
+draft:click("Hide my profile")
+assert(not draft.S.fieldDraft and not draft.S.bioDraft and not draft.S.editor)
+draft:click("My profile")
+assert(draft:button("Warsong Gulch") and draft.input:GetText()=="Flags and support")
+print("PASS hiding discards edits and restores the saved profile")
 local extra=client("Scout One","Scout Two")
 extra.guild=false
 extra.instance={"Scout Two"}
@@ -446,9 +464,9 @@ chat.input:OnTextChanged(true)
 for n=1,21 do chat.event(nil,"CHAT_MSG_WHISPER","Reply "..n,"Friend One-TestPvP") end
 local thread=chat.S.threads["wow:Friend One"]
 assert(#thread.lines==20 and thread.lines[1].body=="Reply 2" and thread.draft=="Draft")
-chat:click("Older")
+for _=1,3 do chat.swipe(0,-200) end
 assert(thread.older==3)
-chat:click("Newer")
+for _=1,3 do chat.swipe(0,200) end
 assert(thread.older==0)
 local staleSubmit=chat.input.enter
 chat.input.IsVisible=function() return false end
@@ -522,6 +540,12 @@ do
     end
     button(120,188).swipe(-62,1)
     assert(p.pic==2)
+    local driver=button(120,17)
+    assert(driver.OnUpdate)
+    for i=1,4 do driver:OnUpdate(1/60) end
+    assert(v.cardArt.alpha>.66 and v.cardArt.alpha<1)
+    driver:OnUpdate(.2)
+    assert(not driver.OnUpdate and v.cardArt.alpha==1)
     button(120,17).swipe(-62,1)
     assert(p.pic==3)
     button(120,17).fn()
@@ -562,7 +586,7 @@ do
     local x,y=client("First Hero","Next Player"),client("Next Player","First Hero")
     for _,t in ipairs({x,y}) do
         t.guild=false
-        t.env.C_FriendList.GetFriendInfoByIndex=function() return {name=t.other,connected=true,level=60} end
+        t.env.C_FriendList.GetFriendInfoByIndex=function() return {name=t.other,connected=t.online,level=60} end
         t:click("Turn on Match")
         assert(#t.sent==0)
     end
@@ -578,7 +602,122 @@ do
     x:click("Like")
     x:deliver(y)
     assert(x.S.matches[y.name] and y.S.matches[x.name] and #y.invites==0 and #x.whispers==0)
-    print("PASS direct profile offer requires explicit reciprocity")
+    step(1,x,y)
+    local stale=x:button("Invite").fn
+    for _,value in ipairs({false,hidden}) do
+        x.online=value
+        x.event(nil,"FRIENDLIST_UPDATE")
+        step(1,x)
+        stale()
+        x:click("Hey, up for a group?")
+        x.S.Share(y.name)
+        assert(not x:button("Invite") and #x.whispers==0 and #x.invites==0 and #x.sent==0 and not next(x.S.pending))
+        x:click("Keep matching")
+        x:click("Matches")
+        assert(not x:has("Online") and x:has("Check status") and not x:button("Invite"))
+        x:click("")
+        x:click("Check status")
+        assert(x.toast=="Could not confirm this contact is online." and #x.sent==0)
+    end
+    x.online=true
+    x.event(nil,"FRIENDLIST_UPDATE")
+    step(1,x)
+    assert(x:button("Invite"))
+    step(x.S.peers[y.name].untilTime-now-45,x,y)
+    x.F:Refresh()
+    assert(x:has("Refresh soon. Save name, region and realm.") and x:button("Invite"))
+    step(.125,x,y)
+    x.F:Refresh()
+    assert(x:has("Expires in 45s. Share profile to refresh.") and not x:button("Invite"))
+    x:click("Check status")
+    assert(x.toast=="Use Share profile to request a refresh." and #x.sent==0)
+    step(3,x,y)
+    assert(not x:button("Invite") and not y:button("Invite"))
+    x:click("Share profile")
+    assert(#x.sent==1 and x.sent[1][2]:match("^Q:"))
+    x:deliver(y)
+    step(1,y)
+    assert(#y.sent==0 and y:button("Share profile") and y:button("Invite"))
+    assert(y:has("Expires in 94s. Share profile to reply."))
+    y:click("Share profile")
+    assert(#y.sent==1 and y.sent[1][2]:match("^P:"))
+    y:deliver(x)
+    step(1,x)
+    assert(x:button("Invite") and #x.invites==0 and #x.whispers==0 and #x.sent==0)
+    assert(x:has("Refresh in 49s. Save name, region and realm."))
+    step(96,x,y)
+    assert(not x.S.matches[y.name] and not x.S.threads["match:"..y.name])
+    assert(not y.S.matches[x.name] and not y.S.threads["match:"..x.name])
+    print("PASS directed offers require live presence and manual renewal without a return send")
+end
+do
+    local a,b=client("Zoo","Gnome"),client("Gnome","Zoo")
+    a.env.UnitRace=function() return "Gnome","Gnome" end
+    a.env.UnitSex=function() return 3 end
+    a:click("Edit my profile")
+    local marker="[iP09] "
+    local rune=string.char(226,153,165)
+    for _,size in ipairs({138,144}) do
+        a.input:SetText(string.rep(rune,size/3))
+        a:click("Save profile")
+        assert(a.S.bio=="" and a.toast=="Use plain text up to 137 bytes" and #a.sent==0)
+    end
+    local text=marker..string.rep(rune,43).."g"
+    assert(#text==137)
+    a.input:SetText(text)
+    b:click("Turn on Match")
+    a:click("Save and turn on Match")
+    a:deliver(b)
+    local p=b.S.peers.Zoo
+    assert(p.look==7 and p.bio==text and b.S.Album(p)[1][1]==7)
+    local c=client("No Tag","Other")
+    c:click("My profile")
+    c.input:SetText(marker.."Hello")
+    c:click("Save and turn on Match")
+    assert(not c.S.visible and #c.sent==0)
+    print("PASS appearance metadata reserves seven bytes and cannot swallow a typed tag")
+end
+do
+    local t=client("Hero","Astra")
+    local function peer(name,role,expires)
+        return {name=name,session="1234",untilTime=now+expires,route="GUILD",class=role,level=60,field=1,bio=string.rep("A",137)}
+    end
+    local function clickAt(x,y)
+        for _,b in ipairs(t.buttons) do if b.x==x and b.y==y then return b.fn() end end
+        error("No button "..x.."/"..y)
+    end
+    assert(not t:button("Sharing  ·  Manage"))
+    t:click("Turn on Match")
+    local z=peer("Zoe","PRIEST",13)
+    t.env.GetGuildRosterInfo=function(i)
+        return ({"Astra","Zoe","Hero"})[i],nil,nil,60,"Priest",nil,nil,nil,true,nil,nil,nil,nil,false
+    end
+    t.S.peers.Zoe=z
+    t.F:Refresh()
+    clickAt(188,120)
+    assert(z.pic==2)
+    local like=t:button("Like").fn
+    t.S.peers.Astra=peer("Astra","MAGE",80)
+    t.F:Refresh()
+    assert(t.S.card==z and z.pic==2)
+    clickAt(17,377)
+    t.F:Refresh()
+    assert(t.S.detail==z and t:has(z.bio))
+    clickAt(250,128)
+    assert(z.pic==3 and not t.S.detail and not z.mine)
+    clickAt(17,377)
+    step(14,t)
+    assert(t.S.card==t.S.peers.Astra and not t.S.detail)
+    like()
+    assert(not t.S.peers.Astra.mine)
+    t:click("Priests")
+    assert(t:has("No priests here"))
+    t:click("All classes")
+    assert(t:has("Astra"))
+    t:click("Sharing  ·  Manage")
+    t:click("Hide my profile")
+    assert(not t.S.visible and not t:button("Sharing  ·  Manage"))
+    print("PASS selected player stays pinned, album jumps and expiry cannot transfer intent")
 end
 do
     local t=client("Hero","Astra")
@@ -601,5 +740,9 @@ do
     assert(not t:has("Astra") and t:has("Lyra") and t:has("1 available") and reads==3)
     t:click("Pass")
     assert(t.S.pass.Lyra)
-    print("PASS offline peers do not obstruct discovery, one guild scan per redraw")
+    t.S.matches.Astra,t.S.matches.Lyra=true,true
+    reads=0
+    t:click("Matches")
+    assert(t:has("Online") and t:has("Check status") and reads==3)
+    print("PASS offline peers do not obstruct discovery or claim presence, one guild scan per redraw")
 end

@@ -1,0 +1,148 @@
+/* Matte charcoal, mint controls and the amber spark from the Tel'Abim note. */
+.sfMusic{
+ --sfBase:#121212;--sfPanel:#262626;--sfLift:#353535;--sfText:#fafafa;--sfSoft:#c2c2c2;
+ --sfMint:#4df790;--sfTint:#18362a;--sfIce:#84d8ff;--sfAmber:#ffdf58;
+ height:100%;display:flex;flex-direction:column;gap:12px;padding:12px 16px 16px;
+ color-scheme:dark;color:var(--sfText);background:var(--sfBase);font-size:16px;
+ font-variant-numeric:tabular-nums;line-height:1.28;container-type:size
+}
+.sfMusic :is(header,nav,footer,.sfRow,.sfQueueHead,.sfTransport,.sfTimes,button){
+ display:flex;align-items:center
+}
+.sfMusic :is(header,nav,footer,button){flex:none}
+.sfMusic button{gap:8px;min-height:48px;min-width:48px;justify-content:center;border-radius:12px;font-weight:650}
+.sfMusic button:hover{background:var(--sfPanel)}
+.sfMusic button:active{background:var(--sfLift)}
+.sfMusic :is(button,input):focus-visible{outline-color:var(--sfMint);outline-offset:-3px}
+.sfMusic :is(h2,h3,p){margin:0}
+.sfMusic :is(h2,h3){font-size:27px;letter-spacing:-.9px;line-height:1.15;font-weight:750}
+.sfMusic :is(p,small,time){color:var(--sfSoft);font-size:15px;font-weight:500}
+.sfMusic p{line-height:1.42;text-wrap:pretty}
+.sfMusic header{gap:4px}
+.sfMusic header>svg{margin:0 4px;color:var(--sfMint)}
+.sfMusic header small{margin:4px auto 0 4px;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.sfMusic header button{border-radius:50%}
+.sfMusic [data-sf=back]{background:var(--sfPanel);margin-right:4px}
+.sfMusic [data-sf=back]:hover{background:var(--sfLift)}
+.sfMusic nav{gap:6px}
+.sfMusic nav button{
+ flex:auto;gap:4px;min-width:0;min-height:44px;padding-inline:8px;
+ background:var(--sfPanel);border-radius:24px;font-size:15px
+}
+.sfMusic nav button:hover{background:var(--sfLift)}
+.sfMusic nav [aria-pressed=true]{background:var(--sfMint);color:var(--sfBase)}
+.sfMusic nav [aria-pressed=true]:hover{background:var(--sfText)}
+.sfCount{color:var(--sfMint)}
+.sfMusic nav [aria-pressed=true] .sfCount{color:inherit}
+.sfCount:empty,.sfError:empty{display:none}
+.sfBody{
+ flex:1;min-height:0;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;
+ scrollbar-color:var(--sfLift) var(--sfBase)
+}
+.sfMusic button span,.sfMusic .sfCollection b,.sfMusic .sfRow b{
+ display:block;min-width:0;text-align:left;overflow-wrap:anywhere
+}
+.sfMusic .sfCollection{justify-content:space-between;text-align:left;width:100%;min-height:88px;padding:12px 8px}
+.sfMusic .sfCollection b{font-size:24px;line-height:1.15;letter-spacing:-.75px}
+.sfMusic[data-view=home] .sfCollection b{font-size:31px;letter-spacing:-1.2px}
+.sfMusic .sfCollection small{display:block;margin-top:6px;font-size:16px}
+.sfMusic[data-view=artist] h3,.sfMusic[data-view=album] h3{margin:20px 8px 4px}
+.sfMusic[data-view=album] p{margin:0 8px 16px}
+.sfMusic .sfRow{min-height:76px;gap:4px}
+.sfMusic .sfRow button:first-child{
+ flex:1;min-width:0;justify-content:flex-start;gap:14px;min-height:72px;padding:8px
+}
+.sfRow button:last-child{color:var(--sfSoft)}
+.sfMusic .sfRow button:last-child:hover{color:var(--sfMint)}
+.sfRow b{font-size:19px;letter-spacing:-.4px;line-height:1.25}
+.sfRow small{display:block;margin-top:3px}
+.sfRow time{margin-left:auto}
+.sfGlyph,.sfNumber{
+ display:grid;flex:none;place-items:center;width:46px;height:46px;
+ color:var(--sfMint);background:var(--sfTint);border-radius:12px;font-style:normal
+}
+.sfMusic [data-kind=Battle]{--sfMix:var(--sfIce)}
+.sfMusic [data-kind=Fanfare]{--sfMix:var(--sfAmber)}
+.sfGlyph[data-kind]{color:var(--sfMix,var(--sfMint));background:color-mix(in srgb,currentColor 14%,var(--sfBase))}
+.sfCurrent b{color:var(--sfMint)}
+.sfCurrent .sfGlyph{color:var(--sfBase);background:var(--sfMix,var(--sfMint))}
+.sfMusic [data-sf=mixes]{padding:0 16px;min-height:60px;gap:12px;background:var(--sfPanel);font-size:17px}
+.sfMusic [data-sf=mixes]:hover{background:var(--sfLift)}
+.sfMusic [data-sf=mixes] b{margin-left:auto;font-size:15px;color:var(--sfSoft)}
+.sfMusic [data-sf=mixes] svg:first-child{color:var(--sfMint)}
+.sfMusic footer{
+ position:relative;background:var(--sfLift);border-radius:12px;padding:8px;min-height:76px
+}
+.sfMusic footer button:hover{background:var(--sfBase)}
+.sfMusic [data-sf=player]{justify-content:flex-start;flex:auto;min-width:0;padding-left:4px;min-height:56px}
+.sfMusic footer :is(b,small){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sfMusic footer b{font-weight:700;letter-spacing:-.3px;font-size:16px}
+.sfMusic footer small{font-size:14px;margin-top:2px}
+.sfMusic [data-sf=play]{color:var(--sfBase);background:var(--sfMint);border-radius:50%}
+.sfMusic [data-sf=play]:hover{background:var(--sfText)}
+.sfMusic button:is([data-sf=play],[aria-pressed=true]):focus-visible{outline-color:var(--sfAmber);outline-offset:-2px}
+.sfMusic progress{
+ position:absolute;bottom:4px;left:4%;width:92%;height:3px;border:none;appearance:none;
+ overflow:hidden;border-radius:4px;background:var(--sfBase);accent-color:var(--sfMint)
+}
+.sfMusic progress::-webkit-progress-bar{background:var(--sfBase)}
+.sfMusic progress::-webkit-progress-value{background:var(--sfMint)}
+.sfBars{display:flex;align-items:center;gap:2px;color:var(--sfMint);height:24px}
+.sfBars i{width:3px;background:currentColor;height:36%;border-radius:8px;transform-origin:center}
+.sfBars i:nth-child(2){height:72%;animation-delay:-.15s}
+.sfBars i:nth-child(3){height:100%;animation-delay:-.35s}
+.sfBars i:nth-child(4){height:58%;animation-delay:-.5s}
+.sfBars i:nth-child(5){height:24%;animation-delay:-.65s}
+@media(prefers-reduced-motion:no-preference){
+ .sfMusic[data-playing=true] .sfBars i{animation-name:sfBounce;animation-duration:.75s;animation-iteration-count:infinite}
+ @keyframes sfBounce{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+ .sfMusic button{transition:transform .12s cubic-bezier(.23,1,.32,1)}
+ .sfMusic button:active{transform:scale(.97)}
+}
+.sfError{color:var(--sfAmber);padding:4px 8px;text-align:center}
+.sfEmpty,.sfFull{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:100%}
+.sfEmpty>svg{color:var(--sfMint);margin-bottom:16px}
+.sfEmpty p{margin:8px 0 20px}
+.sfMusic .sfEmpty button,.sfFull [data-sf=queue]{border-radius:28px;padding:0 24px;background:var(--sfPanel)}
+.sfMusic :is(.sfEmpty button,.sfFull [data-sf=queue]):hover{background:var(--sfLift)}
+.sfQueueHead{justify-content:space-between;min-height:60px}
+.sfQueueHead button{padding:0 12px}
+.sfMusic [data-sf=play-queue]{color:var(--sfMint)}
+.sfMusic input[type=range]{accent-color:var(--sfMint);width:100%;height:44px;margin:0;cursor:pointer}
+.sfMusic input:disabled{cursor:default}
+.sfFull{padding:8px 20px}
+.sfFull .sfBars{height:84px;gap:8px;margin-bottom:32px}
+.sfFull .sfBars i{width:12px}
+.sfFull .sfState{color:var(--sfMint);font-size:16px}
+.sfFull .sfTitle{font-size:36px;margin:8px 0 4px;letter-spacing:-1.4px}
+.sfArtist{display:flex;align-items:center;justify-content:center;width:100%;margin-bottom:8px;color:var(--sfSoft)}
+.sfArtist button{
+ flex:0 1 auto;padding:0 12px;color:var(--sfMint);font-size:16px;overflow-wrap:anywhere;
+ text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px
+}
+.sfArtist button:hover{color:var(--sfText)}
+.sfTimes{width:100%;justify-content:space-between}
+.sfTransport{margin:16px 0 32px;gap:12px}
+.sfTransport button{width:56px;height:56px}
+.sfTransport [data-sf=play]{width:72px;height:72px}
+.sfTransport button svg{width:32px;height:32px}
+.sfMusic[data-view=settings] .sfBody,.sfMusic[data-view=help] .sfBody{padding:4px 8px}
+.sfLevel{display:grid;grid-template-columns:1fr auto;font-size:19px;font-weight:700;align-items:center}
+.sfLevel b{color:var(--sfMint);font-size:17px}
+.sfLevel input{grid-column:1/-1}
+.sfMusic :is([data-sf=auto],[data-sf=combat],[data-sf=mix]){width:100%;justify-content:flex-start;min-height:52px}
+.sfMusic :is([data-sf=auto],[data-sf=combat]){margin-top:12px;font-size:19px}
+.sfMusic [data-sf=mix] svg{color:var(--sfMix,var(--sfMint))}
+.sfMusic [data-sf=mix] small{margin-left:4px;font-size:14px}
+.sfMusic[data-view=settings] .sfBody button span{margin-left:auto;font-size:15px;border-radius:18px;padding:6px 0;width:54px;text-align:center;background:var(--sfLift)}
+.sfMusic[data-view=settings] .sfBody button[aria-pressed=true] span{background:var(--sfMint);color:var(--sfBase)}
+.sfMusic[data-view=help] h3{font-size:21px;margin:16px 0 8px;letter-spacing:-.5px}
+.sfMusic[data-view=help] h3:first-child{margin-top:0}
+.sfMusic[data-view=help] p{font-size:16px}
+@container (height < 560px){
+ .sfMusic .sfCollection{min-height:68px;padding-block:6px}
+ .sfMusic .sfRow,.sfMusic .sfRow button:first-child{min-height:60px}
+ .sfMusic [data-sf=mixes]{min-height:48px}
+ .sfMusic footer{min-height:64px}
+ .sfFull .sfBars{height:56px;margin-bottom:12px}
+}

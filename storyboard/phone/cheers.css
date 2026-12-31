@@ -4,16 +4,10 @@
 #koText.isOverlay strong{font-size:13px;margin:0}
 #koText.isOverlay>span{min-width:0}
 #koText.isOverlay>span>span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-#koText.isOverlay>i{width:29px;height:29px;border-radius:10px}
-#koText>i{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:linear-gradient(#6aed97,#0cab59)}
+#koText .partnerPortrait{width:36px;box-shadow:none}
+#koText.isOverlay .partnerPortrait{width:29px}
 #koText>span{flex:1}
-#koText strong,#koThread strong{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px}
+#koText strong{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px}
 #koText small{font-weight:520;color:#97f4db;font-size:12px}
 .threadName{display:flex;align-items:center;gap:12px;justify-content:space-between}
 .threadName button{color:var(--accent);border-radius:12px;background:var(--panel);padding:8px 10px;font-size:14px;font-weight:640}
-#koThread{flex:1;overflow:auto;padding:6px 16px 18px}
-#koThread article{padding:12px 15px;border-radius:20px 20px 20px 4px;background:var(--panel);margin:9px 0}
-#koThread strong{display:inline-block}
-#koThread p{margin:0}
-#koThread time{float:right;color:var(--muted);font-size:13px}
-.simHint{color:var(--muted);text-align:center;font-size:14px;padding:4px 8px}

@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CUES = "TapA TapB TapC Focus Blocked Call Shield Cleanse Mend KO Double Surge".split()
+CUES = "TapA TapB TapC Focus Blocked Call Shield Cleanse Mend KO Double Surge Buzz".split()
 
 
 def measure(name):

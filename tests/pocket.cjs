@@ -2,6 +2,7 @@
 const {chromium}=require('playwright-core');
 const {resolve}=require('node:path');
 const {pathToFileURL}=require('node:url');
+const portablePhone=require('./story-fixture.cjs');
 const assert=require('node:assert/strict');
 
 async function run(browser,build){
@@ -17,10 +18,11 @@ async function run(browser,build){
  const prefs=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ipeel.phone.letters.v1')));
  const history=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('pingfist.phone.partner.history.v1')||'[]'));
  const notifications=()=>find('#alerts .msg').allTextContents();
- const root=pathToFileURL(resolve('storyboard/dist',build,'phone/index.html')).href;
+ const file=resolve('storyboard/dist',build,'phone/index.html');
+ const root=build==='offline'?await portablePhone(page,file):pathToFileURL(file).href;
  try{
   await page.clock.install({time:new Date('2027-01-15T12:00:00')});
-  await page.goto(root);
+  await page.goto(root+'#home');
   const alerts=await notifications();
   await page.clock.fastForward(1500);
   assert.equal(await find('#readTip').isVisible(),true);

@@ -1,6 +1,7 @@
 local ui,code=...
-local selected=({esMX="esES",itIT="enUS",enGB="enUS"})[code] or code
+local selected=({esMX="esES",itIT="enUS",enGB="enUS",ptBR="enUS",zhTW="enUS"})[code] or code
 fire("PLAYER_LOGIN")
+assert(P.uiLocale==code,code.." interface language")
 assert(P.locale==selected,code)
 local function spec(s)
     local parts={}
@@ -62,7 +63,7 @@ assert(P.locale=="frFR")
 ui.press(P.config.language)
 ui.press(P.config.choices[1])
 P:InitLanguage()
-assert(P.locale==selected and P.db.language==nil)
+assert(P.locale==selected and P.uiLocale==code and P.db.language==nil)
 if code=="enUS" then
     local new=P.label(UIParent,"",0,0,42,20,17)
     P.Fit(new,"Fits much later")

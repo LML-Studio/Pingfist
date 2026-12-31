@@ -1,9 +1,9 @@
 'use strict';
-// Inspect every available photo through the Settings preview, without adding match results.
+// Settings exposes the original albums. Check bonus assets separately without granting rewards.
 const assert=require('node:assert/strict');
 const {resolve}=require('node:path');
 const {readFileSync,readdirSync}=require('node:fs');
-const {pathToFileURL}=require('node:url');
+const portablePhone=require('./story-fixture.cjs');
 const {chromium}=require('playwright-core');
 
 const people={
@@ -17,10 +17,45 @@ const bytes=files.map(file=>readFileSync(resolve(art,file)));
 assert.equal(new Set(bytes.map(b=>b.toString('base64'))).size,192);
 const total=bytes.reduce((sum,b)=>sum+b.length,0);
 assert.ok(total<16*1024*1024,'Check photo compression before expanding the portable build');
+const dates=resolve(__dirname,'../storyboard/art/dates');
+const bonus=Object.values(people).flat().flatMap(name=>
+ Array.from({length:10},(_,i)=>name.toLowerCase()+'-'+(12+i)+'.webp'));
+assert.deepEqual(readdirSync(dates).sort(),bonus.sort());
+const originals=bonus.map(file=>readFileSync(resolve(dates,file)).toString('base64'));
+assert.equal(new Set(originals).size,160,'Each bonus scene has its own art');
+
+async function checkBonus(page,root,build){
+ const web=build==='web';
+ // Verify bundle keys and exact source bytes before decoding. Never fetch a URL from saved data.
+ const scenes=await page.evaluate(files=>files.map(file=>partnerAssets[file.slice(0,-5)]),bonus);
+ for(const [i,file] of bonus.entries()){
+  const expected=web?'../art/dates/'+file:'data:image/webp;base64,'+originals[i];
+  assert.ok(scenes[i]===expected,'Bonus asset mapping for '+file);
+  if(web)assert.ok(readFileSync(resolve(root,'art/dates',file)).toString('base64')===originals[i],file);
+ }
+ const decoded=await page.evaluate(async()=>{
+  const ids=[];
+  for(const person of romance.profiles){
+   for(let photo=12;photo<=21;photo++){
+    const button=document.createElement('button');
+    partnerAlbum.attach(button,{...person,photo},romance.portrait);
+    const image=button.querySelector('img');
+    image.loading='eager';
+    await image.decode();
+    if(image.naturalWidth!==image.naturalHeight||!image.naturalWidth||
+     !button.classList.contains('squarePhoto')||!image.alt.startsWith(person.name+' ')||
+     image.alt.includes('undefined'))throw Error('Invalid square scene for '+person.name+' '+photo);
+    ids.push(image.dataset.shot+'.webp');
+   }
+  }
+  return ids;
+ });
+ assert.deepEqual(decoded.sort(),bonus);
+}
 async function check(browser,build){
  const root=resolve(__dirname,'../storyboard/dist',build);
  const origin='https://phone.test/';
- const page=await browser.newPage({viewport:build==='web'?{width:375,height:760}:{width:1920,height:1080},hasTouch:true});
+ const page=await browser.newPage({viewport:build==='web'?{width:375,height:760}:{width:1920,height:1080},hasTouch:true,serviceWorkers:'block'});
  const failures=[],fetched=new Set();
  page.setDefaultTimeout(6000);
  const at=s=>page.locator(s);
@@ -28,15 +63,19 @@ async function check(browser,build){
  page.on('pageerror',e=>failures.push(e.message));
  await page.route(/^https?:/,route=>{
   const url=route.request().url(),file=url.slice(origin.length);
-  if(build==='web'&&url.startsWith(origin)&&/^(phone\/index\.html|art\/[\w-]+\.(png|svg)|art\/partners\/[a-z]+-\d\d\.webp)$/.test(file)){
-   if(file.endsWith('.webp'))fetched.add(file);
+  if(build==='web'&&route.request().method()==='GET'&&url.startsWith(origin)&&
+   /^(?:phone\/index\.html|art\/(?:[\w-]+\/)?[\w-]+\.(?:png|svg|webp))$/.test(file)){
+   if(/^art\/(?:partners|dates)\//.test(file))fetched.add(file);
    return route.fulfill({path:resolve(root,file)});
   }
   failures.push('Unexpected network access');
   return route.abort();
  });
  try{
-  await page.goto(build==='web'?origin+'phone/index.html':pathToFileURL(resolve(root,'phone/index.html')).href);
+  const url=build==='web'?origin+'phone/index.html':await portablePhone(page,resolve(root,'phone/index.html'));
+  await page.goto(url+'#home');
+  assert.deepEqual(failures,[],'Phone initialization');
+  await at('#studio[data-tab="home"] #apps [data-app=settings]').waitFor({state:'visible'});
   await tap('#apps [data-app=settings]');
   assert.equal(fetched.size,0,'Do not fetch any album on startup');
   const viewer=at('#partnerViewer');
@@ -68,6 +107,8 @@ async function check(browser,build){
      visited.add(result.shot);
     }
     assert.equal(await at('#albumNext').isDisabled(),true);
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await picture.getAttribute('data-shot'),name.toLowerCase()+'-11','Preview ends before rewards');
     await tap('#albumPrev');
     assert.equal(await picture.getAttribute('data-shot'),name.toLowerCase()+'-10');
     await at('#albumNext').focus();
@@ -83,6 +124,9 @@ async function check(browser,build){
   }
   assert.equal(visited.size,192);
   assert.equal(fetched.size,build==='web'?192:0);
+  assert.ok([...fetched].every(file=>file.startsWith('art/partners/')),'No bonus requests during preview');
+  await checkBonus(page,root,build);
+  assert.equal(fetched.size,build==='web'?352:0);
   assert.equal(await page.evaluate(()=>localStorage.getItem('pingfist.phone.partner.history.v1')),null);
   await tap('#partnerAlbumPreview');
   await tap('#power');
@@ -90,7 +134,7 @@ async function check(browser,build){
   await tap('#power');
   await tap('#dock [data-app=messages]');
   await tap('#openPartner');
-  assert.equal(await at('#partnerThread article').count(),0);
+  assert.equal(await at('#partnerThread [data-ko]').count(),0,'A greeting is not a match result');
   // A six-second notification may expire while the album remains open.
   await tap('#partnerSettings');
   await tap('#endMatch');
@@ -103,7 +147,7 @@ async function check(browser,build){
   await page.keyboard.press('Escape');
   assert.equal(await page.evaluate(()=>document.activeElement.id),'partnerAlbumPreview');
   assert.deepEqual(failures,[]);
-  console.log('PASS '+build+' · 16 albums, 192 distinct full-frame photos, keyboard and touch, wake, no preview history');
+  console.log('PASS '+build+' · 16 albums, 192 full-frame previews, 160 separate square bonus scenes, keyboard and touch, wake, no preview history');
  }finally{await page.close()}
 }
 (async()=>{

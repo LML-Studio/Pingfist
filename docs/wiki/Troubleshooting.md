@@ -5,9 +5,9 @@
 | Missing from Esc → AddOns | Close the client and verify `Interface/AddOns/iPeel/iPeel.toc`. Restart Forever after adding a folder or new media. [Installation](Installation.md) |
 | Older settings appear missing | Check the account and character saves against the scoped [migration guide](Installation.md#moving-from-pingfist). Preserve both copies. |
 | Phone missing or compact panel shown | Try `/ipeel phone`. Check **Esc → Options → AddOns → iPeel** for recovery and launcher visibility. |
-| Placement or scale makes controls unreachable | Use `/ipeel reset`. The detailed PvP report has its own lock. |
+| Placement or scale makes controls unreachable | Try **Settings → More settings → Reset size and position** for just the phone and dock. If unreachable, `/ipeel reset` or **Recover panel positions** also resets panel layout, opacity and lock. |
 | Command already owned | Try `/ipeelui`, native Options or **Toggle iPeel** in Key Bindings. |
-| No battleground available | Phone calls require a live, supported field. Use the [private exercise](First-Call.md) to rehearse. |
+| Call says **No signal** | Check that you are inside a supported field with a known, active phase. Outside it, the crossed bars are normal. Use the [private exercise](First-Call.md) to rehearse. |
 | Call blocked | Verify HUD, layout lock, current phase, faction, available charges, action eligibility and group. No automatic retry. |
 | Teammate missed an alert | Verify ordinary chat and the optional relay separately. Check Team alerts and the instance roster. Some clients restrict logged messages. |
 | Carrier report asks again | Recheck possession. A drop or return blocks the report. [Field notes](Battlegrounds.md) |
@@ -17,7 +17,15 @@
 | Match deck empty | Both players must opt in this login, be online in a compatible realm and share a supported roster or direct offer. Try **All classes** and allow one profile refresh. |
 | Invite unavailable | Check the current party, leader, combat state, capacity, local holds and contact presence. Saved matches need fresh mutual interest. [Social guide](Controls.md#match-and-contacts) |
 | Shortcut missing or blocked | Check that its owner is loaded. Use the original control when the phone cannot offer a supported action. |
-| Photo missing | Open **Photos > Import help**. Reload cannot import a file. Check the game's Screenshots folder. Photos lists confirmations separately. Use the [offline import](https://github.com/LML-Studio/iPeel/blob/main/docs/BETA3.md#private-camera-roll) to add actual thumbnails. |
+| Phone shakes or seems smaller | Set **Reduce motion** and adjust **Phone audio** separately. [Unlock and resize](Arcade-and-Layout.md#phone-layout) the phone and dock independently. |
+| KekTok looks frozen | If the footer says **Still frame** or **Paused**, tap the scene above the caption. Use the wheel over the scene if the side arrows disappear. If new images are blank, restart Forever once. Record the clip number and whether the bar moves. [Browse clips](Media.md#kektok). |
+| Music continues after docking | Use `/ipeel music`, then **Stop** for this session or **Turn off** to disable it. [Shared volume](SpotiFight.md#shared-volume) stays at its last applied value. |
+| SpotiFight is quiet | Check **Turn on**, active mixes and WoW sound settings. [Test a bundled track](SpotiFight.md#if-the-room-goes-quiet). |
+| Imported songs missing | Restart Forever after the [closed-client import](SpotiFight.md#bring-your-own-tracks). Look under Tracks. Keep your personal files private. |
+| Labels or calls in an unexpected language | Run `/reload` after saving drafts. Compare [Current language and Chat templates](Controls.md#language-and-call-wording). Missing labels or unsupported fonts can fall back to English. |
+| Partner won't reply | Open the current **Sweetheart** thread with partner texts enabled and finish the portrait choice. Fan club threads are read-only. [Message guide](Messages.md). |
+| Missing special photo | Check the final personal total, confirmed deaths and partner setting. Ten K.O.s qualify for a fan photo with cheers on. A flawless finish requires 11 or more. |
+| Photo missing | Open **Photos > Import help**. Reload cannot import a file. Check the game's Screenshots folder. Photos lists confirmations separately. Use the [offline import](https://github.com/LML-Studio/iPeel/blob/main/docs/INSTALL.md#private-camera-roll) to add actual thumbnails. |
 | Queue report or final score seems wrong | Compare the [report](Queue.md) with native statistics and the final scoreboard. Include missing readings in the test result. |
 
 ## One launcher

@@ -59,11 +59,14 @@ local function owner(map,i)
     end
     return P:ObjectiveOwner(i)
 end
-function F:SiteLabel(map,i)
+function F:SiteLabel(map,i,english)
     local site=P.nodes[map][i]
-    if site.north==nil then return site.name end
-    return (site.north and "North " or "South ")..(site.name=="ToT" and "top of tunnel"
-        or site.name=="second level" and "second floor" or site.name)
+    if site.north==nil then return english and site.name or P.L(site.name) end
+    local name=site.name=="ToT" and "top of tunnel" or site.name=="second level" and "second floor" or site.name
+    if english or P.uiLocale=="enUS" or P.uiLocale=="enGB" then
+        return (site.north and "North " or "South ")..name
+    end
+    return P.L(site.north and "north %s" or "south %s"):format(P.L(name))
 end
 function F:SiteBadge(r,i)
     return unpack(badges[r.owners[i]] or badges.unknown)
@@ -79,6 +82,11 @@ end
 local function state()
     local map=activeField()
     return map,map and P:CallPhase() or 0
+end
+function F:RefreshSignal()
+    if not self.radio or not self.active then return end
+    local code,phase=state()
+    self.radio:SetShown(not code or phase==0 or phase>=4)
 end
 local function changed(r)
     local map,phase=state()
@@ -104,8 +112,8 @@ function F:RoutesChanged(force)
 end
 -- A recycled button may represent another site. The shell checks the
 -- gesture generation too, including presses lost when the screen hides.
-function F:RouteButton(r,x,y,w,h,label,fn,bg,fg,size)
-    local page,armed=r.page
+function F:RouteButton(r,x,y,w,h,label,fn,bg,fg,size,sendKey)
+    local page,armed,destination,blocked=r.page
     local b=self:Button(x,y,w,h,label,function(_,mouse)
         if mouse and mouse~="LeftButton" then return end
         local down=armed
@@ -117,9 +125,24 @@ function F:RouteButton(r,x,y,w,h,label,fn,bg,fg,size)
             self:Toast("Field changed. Choose again.")
             return
         end
+        if sendKey then
+            local allowed,why=self:CanCall(sendKey)
+            if not allowed or not destination or destination~=P:CallDestination(sendKey) then
+                self:Toast(blocked or why or "Field changed. Choose again.")
+                return
+            end
+        end
         fn()
     end,bg,fg,size)
-    b.phoneDown=function() armed=P.callGeneration or 0 end
+    b.phoneDown=function()
+        armed=P.callGeneration or 0
+        if sendKey then
+            local allowed,why=self:CanCall(sendKey)
+            destination=allowed and P:CallDestination(sendKey) or nil
+            blocked=why
+            if allowed and not destination then blocked=P.L("No instance channel.") end
+        end
+    end
     b.phoneMove=function(_,dx,dy)
         if dx*dx+dy*dy>100 then armed=nil end
     end
@@ -136,7 +159,7 @@ local function dispatch(key,index,count)
     if F.TraceEvent then F:TraceEvent(ok and "sends" or "declined") end
     if ok then
         F:Home()
-        F:Toast((channel=="RAID_WARNING" and "Raid warning" or "Team call").." requested.")
+        F:Toast(channel=="RAID_WARNING" and "Raid warning requested." or "Team call requested.")
     else
         F:Toast(text or "Call unavailable.")
     end
@@ -202,6 +225,38 @@ local function choice(r,key)
     r.action=key
     redraw()
 end
+-- Illustrated local switchboard operators. No portrait represents a caller.
+local operator={AB=7,WSG=4,DS=9,AV=2}
+local function line(r,tip)
+    F:Title(P.mapNames[r.map],goBack)
+    local panel=F:Box(0,0,376,636,"ffffff")
+    panel:SetTexture(F.path.."Violet.tga")
+    F:Box(98,6,180,27,"31204d",.89)
+    F:Text(12,5,352,28,r.phase==3 and "TEL'ABIM   /   LIVE" or "TEL'ABIM   /   PREP",14,"ffffff","CENTER")
+    local idx=operator[r.map] or 0
+    local x,y=(idx%4)*.25,math.floor(idx/4)*.25
+    local ring=F:Box(117,40,142,142,"fff5e8",.65)
+    ring:SetTexture(F.path.."DialFace.tga")
+    local t=F:Image(121,44,134,134,P.media.."Album\\romance.blp")
+    t:SetTexCoord(x+.008,x+.242,y+.008,y+.242)
+    if F.body.CreateMaskTexture and t.AddMaskTexture and t.RemoveMaskTexture then
+        pcall(function()
+            local m=t.letterShape or F.body:CreateMaskTexture()
+            t.letterShape=m
+            if m:SetTexture(P.media.."Letters\\Avatar.tga")==false then return end
+            m:ClearAllPoints()
+            m:SetAllPoints(t)
+            t:AddMaskTexture(m)
+            t.letterMask=m
+        end)
+    end
+    F:Text(8,187,360,34,"Team calls",26,"ffffff","CENTER")
+    F:Text(8,223,360,38,tip,15,"fcf3ff","CENTER")
+    local cancel=F:Button(300,13,63,58,"Cancel",function() F:Home() end,false,"ffffff",14)
+    local endCap=F:Box(300,13,63,58,"d4244b")
+    endCap:SetTexture(F.path.."DialFace.tga")
+    cancel.shine:SetTexture(F.path.."DialFace.tga")
+end
 local function menu(r)
     local list={}
     if r.phase==1 or r.phase==2 then
@@ -212,16 +267,17 @@ local function menu(r)
         end
     end
     local tip="Choose an order, then a location."
-    if r.source then tip=F:SiteBadge(r,r.source).."  /  Available calls"
+    if r.source then tip=P.L(F:SiteBadge(r,r.source)).."  /  "..P.L("Available calls")
     elseif list[1]=="opening" then tip="Preparation  /  Tap to announce the plan."
     elseif r.map=="WSG" then tip="Protect your carrier or report the enemy."
     elseif r.map=="DS" then
         tip=({allied="Your team holds the flag.",enemy="The enemy has the flag.",neutral="The flag is at midfield."})[P:Control(5)]
             or "Flag possession unknown."
     end
-    top(r,r.source and F:SiteLabel(r.map,r.source) or "Team calls",tip)
+    local phone=r.app=="call" and not r.source
+    if phone then line(r,tip) else top(r,r.source and F:SiteLabel(r.map,r.source) or "Team calls",tip) end
     if #list==0 then
-        F:Text(20,180,336,54,"Waiting for objective data.",18,F.dim,"CENTER")
+        F:Text(20,phone and 315 or 180,336,54,"Waiting for objective data.",18,phone and "ffffff" or F.dim,"CENTER")
         return
     end
     -- A phone keypad for actions. Only a final, explicit choice can send.
@@ -234,21 +290,25 @@ local function menu(r)
         local col=idx%cols
         local n=math.min(cols,#list-math.floor(idx/cols)*cols)
         local cx=188+(col-(n-1)*.5)*step
-        local y=(small and 147 or 161)+math.floor(idx/cols)*142
-        local diameter=small and 78 or 92
+        local y=(phone and 270 or small and 147 or 161)+math.floor(idx/cols)*(phone and 106 or 142)
+        local diameter=phone and (small and 63 or 78) or small and 78 or 92
         local direct=atMid[key] or key=="opening" or key=="guard" or r.source and key~="inc"
-        local circle=F:Box(cx-diameter/2,y,diameter,diameter,row[4],1)
+        if phone then
+            local halo=F:Box(cx-diameter/2-2,y-2,diameter+4,diameter+4,"ffffff",.52)
+            halo:SetTexture(F.path.."DialFace.tga")
+        end
+        local circle=F:Box(cx-diameter/2,y,diameter,diameter,row[4],phone and .86 or 1)
         circle:SetTexture(F.path.."DialFace.tga")
         F:MapGlyph(cx-20,y+diameter/2-20,40,row[3],"ffffff")
-        F:Text(cx-step/2,y+diameter+4,step,31,row[1],small and 16 or 18,F.fg,"CENTER")
-        local b=F:RouteButton(r,cx-step/2+3,y,step-6,diameter+39,"",function() choice(r,key) end,false)
+        F:Text(cx-step/2,y+diameter+4,step,31,row[1],small and 16 or 18,phone and "ffffff" or F.fg,"CENTER")
+        local b=F:RouteButton(r,cx-step/2+3,y,step-6,diameter+39,"",function() choice(r,key) end,false,nil,nil,direct and key)
         b.shine:ClearAllPoints()
         P.at(b.shine,(step-6-diameter)/2,0,diameter,diameter)
         b.shine:SetTexture(F.path.."DialFace.tga")
         b:SetScript("OnEnter",function()
             if GameTooltip then
                 GameTooltip:SetOwner(b,"ANCHOR_TOP")
-                GameTooltip:SetText(row[2]..(direct and "  /  Tap to call" or "  /  Choose details"),1,1,1)
+                GameTooltip:SetText(P.L(row[2]).."  /  "..P.L(direct and "Tap to call" or "Choose details"),1,1,1)
                 GameTooltip:Show()
             end
         end)
@@ -258,17 +318,17 @@ local function menu(r)
     end
     if list[1]=="opening" then
         local line=P:Describe("opening")
-        local t=F:Text(22,313,332,235,line or "Waiting for team data.",17,F.fg)
+        local t=F:Text(22,phone and 389 or 313,332,phone and 200 or 235,line or "Waiting for team data.",17,phone and "ffffff" or F.fg)
         t:SetWordWrap(true)
     elseif #list==1 and list[1]=="inc" then
-        F:Box(14,365,348,111,F.card)
-        F:Text(29,378,318,34,"Incoming is available",18,F.accent)
-        F:Text(29,416,318,46,"More calls appear when the game reports who holds a base.",16,F.dim)
+        F:Box(14,phone and 410 or 365,348,111,F.card)
+        F:Text(29,phone and 423 or 378,318,34,"Incoming is available",18,F.accent)
+        F:Text(29,phone and 461 or 416,318,46,"More calls appear when the game reports who holds a base.",16,F.dim)
     elseif r.map=="WSG" then
         local status={base="At base",ground="Dropped",held="Carried",unknown="Unknown"}
-        F:Text(16,402,344,32,"Your carrier  /  "..status[r.ffc],17)
-        F:Text(16,438,344,32,"Enemy carrier  /  "..status[r.efc],17)
-        F:Text(16,482,344,38,"Unknown possession requires a second tap.",14,F.dim)
+        F:Text(16,402,344,32,P.L("Your carrier").."  /  "..P.L(status[r.ffc]),17,phone and "ffffff" or F.fg,nil,true)
+        F:Text(16,438,344,32,P.L("Enemy carrier").."  /  "..P.L(status[r.efc]),17,phone and "ffffff" or F.fg,nil,true)
+        F:Text(16,482,344,38,"Unknown possession requires a second tap.",14,phone and "efe9ff" or F.dim)
     end
 end
 local function locations(r)
@@ -278,12 +338,12 @@ local function locations(r)
         if inc then r.index=i redraw() else dispatch(r.action,i) end
     end
     if r.map=="WSG" then
-        F:RouteButton(r,10,127,356,44,"Midfield",function() selectSite(6) end,F.card,F.accent,18)
+        F:RouteButton(r,10,127,356,44,"Midfield",function() selectSite(6) end,F.card,F.accent,18,r.action)
         for n,i in ipairs(pairsWSG) do
             local x=10+((n-1)%2)*181
             local y=175+math.floor((n-1)/2)*52
             local _,color=F:SiteBadge(r,i)
-            F:RouteButton(r,x,y,175,47,F:SiteLabel(r.map,i),function() selectSite(i) end,color,"ffffff",15)
+            F:RouteButton(r,x,y,175,47,F:SiteLabel(r.map,i),function() selectSite(i) end,color,"ffffff",15,r.action)
         end
         return
     end
@@ -297,7 +357,7 @@ local function locations(r)
                 F:Box(x+4,y+12,5,36,color)
                 local text=F:Text(x+12,y+2,99,56,node.name,14,F.fg,"CENTER")
                 text:SetWordWrap(true)
-                F:RouteButton(r,x,y,115,60,"",function() selectSite(i) end,false)
+                F:RouteButton(r,x,y,115,60,"",function() selectSite(i) end,false,nil,nil,not inc and r.action)
             else
                 local y=127+n*89
                 F:Box(10,y,356,81,F.card)
@@ -306,7 +366,7 @@ local function locations(r)
                 F:Text(68,y+13,260,29,node.name,20)
                 F:Text(68,y+42,260,23,name,15,F.dim)
                 F:MapGlyph(322,y+29,23,inc and 10 or 9,F.accent)
-                F:RouteButton(r,10,y,356,81,"",function() selectSite(i) end,false)
+                F:RouteButton(r,10,y,356,81,"",function() selectSite(i) end,false,nil,nil,not inc and r.action)
             end
             n=n+1
         end
@@ -324,7 +384,7 @@ local function counts(r)
         local d=math.min(w,h)-6
         local key=F:RouteButton(r,x+(w-d)/2,y,d,d,tostring(i),function()
             dispatch("inc",index,i)
-        end,F.card,F.fg,limit==40 and 23 or 30)
+        end,F.card,F.fg,limit==40 and 23 or 30,"inc")
         key.face:SetTexture(F.path.."DialFace.tga")
         key.shine:SetTexture(F.path.."DialFace.tga")
     end
@@ -348,9 +408,10 @@ function F:DialView()
     local map=r.app=="map" and not r.source
     if not r.map or r.phase==0 or r.phase>=4 then
         self:Title(map and "Map" or "Team calls")
-        self:MapGlyph(151,118,74,map and 13 or 9,F.accent)
-        self:Text(12,212,352,48,r.map and P.mapNames[r.map] or "No active battleground",23,F.fg,"CENTER")
-        self:Text(15,269,346,47,not r.map and "Join a supported field to use this app."
+        if map then self:MapGlyph(151,118,74,13,F.accent)
+        else self:Icon("Radio",137,92,102) end
+        self:Text(12,212,352,48,not map and "No signal" or r.map and P.mapNames[r.map] or "No active battleground",23,F.fg,"CENTER")
+        self:Text(15,269,346,47,not r.map and (map and "Maps open inside a battleground." or "Join a battleground to make team calls. Our towers refuse to leave the field.")
             or r.phase>=4 and "Match closed." or "Waiting for the match phase.",16,F.dim,"CENTER")
         if not r.map then
             for i,code in ipairs(P.order) do self:Text(14,330+i*39,348,31,P.mapNames[code],18,F.fg,"CENTER") end
@@ -362,16 +423,18 @@ function F:DialView()
     elseif r.action then locations(r)
     else menu(r) end
     r.n=nil
-    r.budget=self:Text(16,596,344,27,"",15,self.dim,"CENTER")
+    r.budget=self:Text(16,596,344,27,"",15,r.app=="call" and not r.action and "ece6ff" or self.dim,"CENTER")
 end
 F:Register("call",function(self) self:DialView() end)
 F:Tick(function(self)
+    if self.mode~="off" then self:RefreshSignal() end
     local r=route
     if not self.active or self.mode~="awake" or not r or not r.budget then return end
     local n,wait=P:Budget()
     local seconds=math.ceil(wait)
     if r.n~=n or r.seconds~=seconds or r.liveText~=r.budget then
         r.n,r.seconds,r.liveText=n,seconds,r.budget
-        r.budget:SetText(n==0 and ("Next call in "..seconds.."s") or (n.." of 2 calls available"))
+        local caption=n==0 and P.L("Next call in %ss"):format(seconds) or P.L("%s of 2 calls available"):format(n)
+        P.FitPhone(r.budget,caption,15,true)
     end
 end)

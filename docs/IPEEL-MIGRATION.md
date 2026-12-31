@@ -1,4 +1,4 @@
-> **Design archive** · This record describes the earlier design or compact alpha. Use the [iPeel beta handoff](HANDOFF.md) for current behavior.
+> **Design archive** · This record describes the earlier design or compact alpha. Use the [candidate handoff](HANDOFF.md) for current behavior.
 
 # iPeel by Tel'Abim Mobile
 
@@ -73,7 +73,7 @@ Use blue for Alliance, red for Horde and distinct text or symbols for neutral, c
 | Clock and sounds | Test 5, 10, 15 and 20 minutes, custom durations, stopwatch laps and daily local alarms. Verify reload, clock changes, missed alarms and one dismissal while docked or off. No alerts are promised with the client closed. Test one sound per gesture, six alarm pulses at most and a visible muted alert. Respect the existing mixer and game sound settings. |
 | Camera and Photos | Use the browser's 3, 2, 1, 0 countdown as a visual reference. Check supported screenshot capture after the countdown vanishes. Restore only UI or camera changes owned by iPeel after success, error, cancellation and interruption. Treat face framing, reading screenshots back and the temporary six-photo roll as independent capabilities. If unsupported, leave the native screenshot workflow available. |
 | Page two and Wuber | The [12 shortcuts](../storyboard/phone/launchers.js) are examples. Discover only supported buttons or interfaces, deduplicate owners and preserve original controls. Check primary, secondary and modified actions against the installed version. Test DBM, Details!, AtlasLoot and Wuber Ride or Drive. Offer a supported embedded view, an explicit handoff or an unavailable state. Never request a ride, change another owner's preferences or manufacture protected clicks. |
-| Music | Placeholder only. No player, audio files, session access or background playback. |
+| Music | Placeholder in the original plan. See [SpotiFight](wiki/SpotiFight.md) for the later candidate. |
 
 ### Match data and private reactions
 

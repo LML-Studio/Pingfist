@@ -41,14 +41,17 @@ F:Init(function()
     local t=current()
     if t then t.state=t.finished and "done" or "left" end
 end)
-function F:TraceField(code)
+function F:TraceField(code,same)
     if not self.db then return end
     local t=current()
-    if t and (code~=t.code or t.finished) then
+    if t then
+        if same and code==t.code and not t.finished then return end
         t.state=t.finished and "done" or "left"
         return
     end
-    if not self.active or not codes[code] or self:TraceLabel()~="Armed" then return end
+    -- Login can see a preparation room before the first world entry.
+    -- Start once the player arrives, keeping the armed check until then.
+    if not self.active or not self.entered or not codes[code] or self:TraceLabel()~="Armed" then return end
     local _,build=self:Read(GetBuildInfo)
     self.db.fieldCheck={state="recording",version=P.version,build=number(tonumber(build)),
         code=code,elapsed=0,samples={},sends=0,declined=0,received=0,deaths=0,identity=presence(),entry=rank()}
@@ -70,7 +73,7 @@ function F:TraceResult(row)
 end
 local function sample()
     local t=current()
-    if not t or P.mapCode~=t.code then return end
+    if not t or not F.entered or P.mapCode~=t.code then return end
     local coverage=P:KillCoverage()
     local elapsed=number(t.elapsed) or 0
     local pickup=P.personalPickups
@@ -87,8 +90,12 @@ local function sample()
         owners=owners..((side=="Alliance" and "A") or (side=="Horde" and "H") or
             (side=="neutral" and "N") or (side=="fight" and "C") or "?")
     end
+    -- The live meter resets to zero at completion. Only the recorded final
+    -- card can distinguish a real zero from an unavailable measurement.
+    local total=coverage.total
+    if P.completed then total=t.k end
     local row={at=elapsed,phase=number(P.phase),team=P.teamKnown and true or false,control=owners,
-        ko=number(P.completed and F.final or coverage.total),life=number(F.life),events=number(coverage.events),
+        ko=number(total),life=number(F.life),events=number(coverage.events),
         score=number(coverage.card),stat=number(coverage.stat),effects=number(coverage.effects),pickups=mask,
         deaths=t.deaths,sends=t.sends,declined=t.declined,received=t.received}
     local prev=t.samples[#t.samples]
@@ -110,10 +117,13 @@ local function repaint()
     local t=F.db.fieldCheck
     if t and shown.summary then
         local n=#t.samples
-        shown.summary:SetText((P.mapNames[t.code] or "Field").."    /    "..n..(n==1 and " sample" or " samples"))
-        shown.calls:SetText("Calls   "..t.sends.." out    "..t.received.." in    "..t.declined.." blocked")
-        shown.score:SetText(t.finished and ("Final   "..(t.k or "?").." K.O.    "..(t.d or "?").." deaths") or
-            (t.state=="recording" and "Waiting for final score" or "No final score recorded"))
+        local samples=P.L(n==1 and "%d sample" or "%d samples"):format(n)
+        local calls=P.L("Calls   %d out    %d in    %d blocked"):format(t.sends,t.received,t.declined)
+        local score=t.finished and P.L("Final   %s K.O.    %s deaths"):format(t.k or "?",t.d or "?")
+            or P.L(t.state=="recording" and "Waiting for final score" or "No final score recorded")
+        P.FitPhone(shown.summary,P.L(P.mapNames[t.code] or "Field").."    /    "..samples,16,true)
+        P.FitPhone(shown.calls,calls,16,true)
+        P.FitPhone(shown.score,score,16,true)
     end
 end
 F:Tick(function(_,now)
@@ -143,7 +153,8 @@ F:Register("fieldcheck",function(self)
     self:Box(7,112,362,180)
     self:Text(24,121,324,160,"Record score changes, phases, objective states, pickups and call counts on this character. Stops on exit or after two hours. No chat, names, GPS or uploads. Log out to save.",17)
     local status={"Character","Realm","Region","Faction","Transport","Chat locked","Roster","Clock","Unavailable"}
-    self:Text(15,306,348,38,"Match access    /    "..(status[presence()] or "Ready"),16,self.dim)
+    local access=P.L("Match access").."    /    "..P.L(status[presence()] or "Ready")
+    self:Text(15,306,348,38,access,16,self.dim,nil,true)
     if state=="Off" then
         self:Button(9,406,358,59,"Record next match",function()
             if P.mapCode then return self:Toast("Arm before joining your next field.") end

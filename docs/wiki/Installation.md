@@ -1,6 +1,6 @@
 # Install iPeel on WoW Forever
 
-Target **1.60.1.71619 · Interface 16001**. Use an approved beta package or build the exact revision you plan to test. For a private preview without WoW, open the [browser storyboard](Storyboard.md).
+Target **1.60.1.71619 · Interface 16001**. Use a verified **1.0.0-rc.1** test kit or build a reviewed commit. Check the manifest before installation. A source ZIP lacks the substitute sounds. For a private preview without WoW, open the [browser storyboard](Storyboard.md).
 
 ## Moving from Pingfist
 
@@ -11,16 +11,16 @@ Target **1.60.1.71619 · Interface 16001**. Use an approved beta package or buil
 
 ## Fresh installation
 
-Upgrading an existing iPeel test? Save the private audio, `LocalPhotos.lua` index and `Media/Local` together in a safe location outside WoW. The public kit has 447 files and uses an empty photo index. [Private camera instructions](https://github.com/LML-Studio/iPeel/blob/main/docs/BETA3.md#private-camera-roll).
+Already using iPeel? Skip the Pingfist helper. Close WoW, preserve the old folder, account save and each character save, then move the old folder outside AddOns. [Keep your private music, sounds and photos](https://github.com/LML-Studio/iPeel/blob/main/docs/INSTALL.md#keep-your-local-files). The new kit includes studio effects and empty photo and music indexes.
 
 1. With Forever closed, extract the one **iPeel** directory into the Forever client's `Interface/AddOns` folder. Confirm the exact path `Interface/AddOns/iPeel/iPeel.toc`.
-2. Restart Forever to discover the folder and media. Open **Esc → AddOns** and check the branded iPeel entry. Enable it for the intended character.
-3. Type `/ipeel`. Use **Esc → Options → AddOns → iPeel** for settings, position recovery and the view selector. The minimap launcher can be collected or suppressed while SMBHUD is active.
+2. For an upgrade, restore the matching `LocalPhotos.lua` and `Media/Local` pair, the matching `LocalMusic.lua` and `Media/LocalMusic/` pair if present, and only your private sound replacements. [Music recovery](https://github.com/LML-Studio/iPeel/blob/main/docs/INSTALL.md#private-music-library). For new pictures, follow [the import guide](https://github.com/LML-Studio/iPeel/blob/main/docs/INSTALL.md#private-camera-roll). Restart Forever to discover the folder and media. Open **Esc → AddOns** and check the branded iPeel entry. Enable it for the intended character.
+3. Type `/ipeel phone`. Use **Esc → Options → AddOns → iPeel** for settings, position recovery and the view selector. The minimap launcher can be collected or suppressed while SMBHUD is active.
 4. Try the [private exercise](First-Call.md). Save live testing for consenting teammates. The phone uses live data.
 
 ## Build from source
 
-Use Git and Python 3.10 or newer. In a clean checkout, use the full commit from the [published guide](https://github.com/LML-Studio/iPeel/wiki/Installation) in place of the revision placeholder if you are reading the source copy. Record the full revision, file count and archive digest.
+Use Git and Python 3.10 or newer. For a source copy, replace `REVIEWED_COMMIT` with the full reviewed commit ID from the build provider. For a published page, verify that the revision below targets 1.0.0-rc.1. Stop if it belongs to an earlier build. Record the full revision, file count and archive digest.
 
 ```sh
 git clone https://github.com/LML-Studio/iPeel.git
@@ -30,7 +30,7 @@ git rev-parse HEAD
 python tools/kit.py
 ```
 
-The [kit builder](https://github.com/LML-Studio/iPeel/blob/main/tools/kit.py) reads committed files. Personal recordings stay outside the public archive. See [media scope](Release-and-Credits.md).
+The [kit builder](https://github.com/LML-Studio/iPeel/blob/main/tools/kit.py) reads committed files. Compare the test ZIP in `dist/` with the matching revision, SHA-256 and `.sizes.json` report. Check one `iPeel` folder, three bundled songs, 13 studio sound replacements and two empty local indexes. The desktop converter belongs outside AddOns. Personal recordings stay outside the public archive. See [media scope](Release-and-Credits.md).
 
 ## Recovery
 

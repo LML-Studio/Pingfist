@@ -1,6 +1,27 @@
-> **Design archive** · This record describes the earlier design or compact alpha. Use the [iPeel beta handoff](HANDOFF.md) for current behavior.
+# Decisions that shaped iPeel
 
-# Decisions that shaped Pingfist
+## The phone in Forever
+
+| Build | Player problem | Decision |
+| --- | --- | --- |
+| [Beta 1](IPEEL-MIGRATION.md) | A map panel dominated everyday use. | Make the phone the default. Keep the earlier compact interface, binding IDs and save keys. |
+| [Beta 2](BETA2.md) | One size did not suit the open and docked phone. A screenshot confirmation left Photos empty. | Store independent layouts. Offer a private import while WoW is closed. |
+| [Beta 3](BETA3.md) | Players needed more context before liking a profile or trusting a forecast. | Give each profile three local pictures. Separate measured reputation from estimates. Keep invitations deliberate. |
+| [Beta 4](BETA4.md) | A greeting was audible and easy to miss. The report needed a familiar way back. | Keep a visible count, distinguish read and dismissed cards, return by fingerprint. |
+| [1.0.0-rc.1](RC1.md) | The phone took up too much of the fight. Empty calls and silent conversations needed clearer feedback. | Shrink the factory sizes, show **No signal**, let fictional partners reply, and keep the fan club separate from real players. |
+
+### Why these limits?
+
+- **Activity between matches.** Media groups [SpotiFight](wiki/SpotiFight.md) with 20 local KekTok loops. Reduced motion starts on a still. An explicit tap plays one clip without changing the global setting. The former War Talk route remains available. Leaving the screen stops animation. Match sponsors supply jokes without clicks. The camera shows a framing guide because WoW owns the full screenshot.
+- **Music that can follow combat.** The player starts off. When enabled, its engine can keep playing after docking. It stops its own handles. Applying a volume change affects the shared Music channel, so a separate confirmation is required. Keep the desktop converter and imported music outside the public kit.
+- **Language without changing a call by accident.** Twelve interface locale choices reuse the existing seven tactical template sets. Show both codes before the next call. Save a choice for the next manual reload and keep names, track metadata and typed text intact.
+- **Private by design.** Preset replies save compact identifiers. Typed partner messages expire with the session. Players opt into logged Match profiles. Mutual interest, a whisper and an invitation remain distinct choices.
+- **Credit where due.** Each fifth personal K.O. uses the whole match. A flawless photo requires a confirmed zero deaths alongside more than ten K.O.s. Unknown deaths stay unknown. [See the boundaries](wiki/Messages.md).
+- **Space on disk.** Ten additional square images per identity give each of the 16 albums five milestone photos and five special finishes. The smaller 256-pixel format keeps those additions to about 5.4 MB expanded. [Compare kit sizes](RC1.md#package-history).
+
+## Earlier Pingfist and browser decisions
+
+The remaining notes describe earlier proposals and the compact alpha. See the [current handoff](HANDOFF.md) before using them as a guide to Forever.
 
 [Storyboard](https://lml-studio.github.io/iPeel/) · [Evidence still needed](validation.md) · [Original design notes](../design/README.md)
 

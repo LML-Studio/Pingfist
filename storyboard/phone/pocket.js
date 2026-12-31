@@ -71,9 +71,8 @@ const pocket=(()=>{
  function latest(){
   return state.rows.length?read(state.rows.at(-1)):null;
  }
- function summary(){
-  const m=romance.summary(),r=latest();
-  return r&&r.time>=(m.time||0)?{...r,image:portrait(r)}:m;
+ function waiting(cell){
+  return state.rows.at(-1)?.kind==='hello'&&state.rows.at(-1).cell===cell&&sender().cell===cell;
  }
  function record(kind){
   if(!prefs.enabled||!state.tips&&['match','queue'].includes(kind))return;
@@ -88,6 +87,7 @@ const pocket=(()=>{
   state.rows=state.rows.slice(-4);
   state.known=true;
   save();
+  romance.prune(row.cell);
   addNotice('partner',row,!row.unread);
   if(row.unread)phoneSounds.notify();
   syncGuides();
@@ -110,11 +110,11 @@ const pocket=(()=>{
   save();
   sync();
  }
- function gallery(fromSettings=false){
+ function gallery(fromSettings=false,cell=sender().cell){
   const page=el('page');
-  let chosen=sender().cell;
+  let chosen=cell;
   page.innerHTML='<section id="portraitPicker"><h2>Who’s on the other side?</h2>'+
-   '<p>Private fiction · Change this any time in Settings.</p>'+
+   '<p>Pick your sweetheart. The other fifteen will cope.</p>'+
    '<div role="group" aria-label="Choose a portrait">'+profiles.map(m=>
     '<button data-cell="'+m.cell+'" aria-pressed="'+(m.cell===chosen)+'">'+portrait(m)+m.name+'</button>').join('')+
    '</div><output></output><button id="choosePartner"></button><button id="cancelPartner"></button></section>';
@@ -129,7 +129,7 @@ const pocket=(()=>{
   update();
   cells.forEach((b,i)=>b.onclick=()=>{chosen=i;update()});
   cancel.textContent=fromSettings?'Back to Settings':'Back to message';
-  cancel.onclick=()=>fromSettings?romance.showSettings():romance.open();
+  cancel.onclick=()=>fromSettings?romance.showSettings():romance.open(null,cell);
   confirm.onclick=()=>{
    const m=profiles[chosen];
    prefs.partnerRace=m.race;
@@ -140,7 +140,7 @@ const pocket=(()=>{
    state.due=state.tips?Date.now()+180000:0;
    record('welcome');
    sync();
-   romance.open();
+   romance.open(state.rows.at(-1),chosen);
   };
   page.scrollTop=0;
   cells[chosen].focus({preventScroll:true});
@@ -152,39 +152,23 @@ const pocket=(()=>{
   thread();
   el('openPartner').focus();
  }
- function guide(feed){
-  if(!state.rows.length)return;
-  feed.querySelector('.partnerEmpty')?.remove();
-  const results=[...feed.querySelectorAll('article')];
-  for(const row of state.rows){
-   const m=read(row),section=document.createElement('section');
-   const welcome=m.kind==='welcome',hello=m.kind==='hello',match=m.kind==='match';
-   const intro=welcome||hello;
-   const current=state.rows.at(-1)===row&&prefs.enabled;
-   const appId=match?'match':'stats';
-   section.dataset.tip=m.kind;
-   section.dataset.time=m.time;
-   section.innerHTML='<header>'+portrait(m)+'<div><strong>'+m.name+' <span>♥</span></strong>'+
-    '<small>'+m.race+' · '+m.gender+'</small></div><time>'+clock(m.time)+'</time></header>'+
-    (intro?'<button class="guideSelfie" aria-label="Open selfie from '+m.name+'" aria-haspopup="dialog">'+portrait(m)+'</button>':
-      '<button class="inviteLink" data-app="'+appId+'">'+'<i class="icon icon-'+appId+'">'+symbol(appId,36)+'</i>'+
-      '<span><b>'+(match?'Match':'PvP Stats')+'</b><small>'+(match?'Find a teammate':'Check your last matches')+'</small></span>'+symbol('next',20)+'</button>')+
-    '<p>'+esc(m.text)+'</p>'+
-    (intro&&current?'<button class="guideAction" id="choosePortrait">'+(hello?'Pick a portrait':'Pick a different portrait')+'</button>'+
-      (hello?'<button id="skipPartner">Skip partner texts</button>':'<small>Change the portrait or personality in Settings.</small>'):
-     !intro?'<button class="guideAction" data-app="'+appId+'">'+(match?'Explore Match':'See PvP Stats')+'</button>'+
-      '<small>'+(match?'You decide whether to show a profile.':'A quick look at your stats on this phone.')+'</small>':'');
-   const photo=section.querySelector('.guideSelfie');
-   if(photo)photo.onclick=()=>{
-    partnerAlbum.open(photo,[m],0,portrait,true);
-    el('partnerViewer').querySelector('footer small').textContent='Profile photo · Private fiction';
-   };
-   const choose=section.querySelector('#choosePortrait');
-   if(choose)choose.onclick=()=>gallery();
-   const decline=section.querySelector('#skipPartner');
-   if(decline)decline.onclick=skip;
-   feed.insertBefore(section,results.find(a=>Number(a.dataset.time)>row.time)||null);
+ function guide(section,m){
+  const intro=m.kind==='welcome'||m.kind==='hello',match=m.kind==='match';
+  const appId=match?'match':'stats';
+  const button=document.createElement('button');
+  if(intro){
+   button.className='guideSelfie';
+   button.setAttribute('aria-label','Open selfie from '+m.name);
+   button.setAttribute('aria-haspopup','dialog');
+   button.innerHTML=portrait(m);
+   button.onclick=()=>partnerAlbum.open(button,[m],0,portrait);
+  }else{
+   button.className='inviteLink guideAction';
+   button.dataset.app=appId;
+   button.innerHTML='<i class="icon icon-'+appId+'">'+symbol(appId,32)+'</i>'+
+    '<span><b>'+(match?'Match':'PvP Stats')+'</b><small>'+(match?'Find a teammate':'Check your last matches')+'</small></span>'+symbol('next',20);
   }
+  section.querySelector('p').before(button);
  }
  function settings(panel){
   panel.querySelector('.partnerChoices').insertAdjacentHTML('beforeend',
@@ -209,8 +193,9 @@ const pocket=(()=>{
   for(const b of el('tipDemos').querySelectorAll('button[data-tip]')){
    b.disabled=!prefs.enabled||b.dataset.tip!=='hello'&&!state.tips;
   }
-  el('tipDemos').querySelector('small').textContent=!prefs.enabled?'Partner texts are off in Settings.':
-    state.tips?'Replay each private text without waiting.':'Match and queue tips are off in Settings.';
+  el('tipDemos').querySelector('small').textContent=!prefs.enabled?'Turn on partner texts in Settings to start a conversation.':
+    'Choose Hello, pick a portrait, then type or tap Aa. Tap + for ready-to-send replies. '+(prefs.cheers?'Fans send a photo every 5 K.O.s. ':'')+
+    'For a private photo, start a new game, score 11 or more without dying and end the match.';
  }
  function panel(){
   el('guide').insertAdjacentHTML('beforeend','<div id="tipDemos"><b>'+symbol('messages',17)+' Partner texts</b>'+
@@ -226,6 +211,6 @@ const pocket=(()=>{
    el('readTip')?.focus();
   };
  }
- return {deck,voice,latest,summary,read,saveGuide,clear,changes,guide,settings,panel,check,
+ return {deck,voice,latest,read,saveGuide,clear,changes,guide,settings,panel,check,gallery,skip,waiting,rows:()=>state.rows,
     temporary:()=>temporary,cheers:fallback=>prefs.enabled?deck[voice()].cheers:fallback};
 })();

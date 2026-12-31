@@ -9,6 +9,12 @@ api = runpy.run_path(str(ROOT / 'tools/import-photos.py'))
 read = api['read_index']
 write = api['write_index']
 empty = (ROOT / 'iPeel/LocalPhotos.lua').read_bytes()
+manifest = (ROOT / "iPeel/iPeel.toc").read_bytes()
+matches = api["matching_manifest"]
+assert matches(manifest)
+for wrong in (manifest + b"\n## Version: other", manifest.replace(b"rc.1", b"rc.10"),
+              manifest.replace(b"## Version:", b"-- ## Version:")):
+    assert not matches(wrong)
 assert read(empty) == [] and read(empty.replace(b'\r\n', b'\n')) == []
 for bad in [b'print(1)', (api['HEADER'] + '    {key="../other"},\n}\n').encode()]:
     try:

@@ -17,6 +17,12 @@ ROW = re.compile(r'    \{key="([a-f0-9]{32})",ratio=(\d\.\d{6}),stamp="(\d\d:\d\
 LIMIT = 20
 
 
+def matching_manifest(data):
+    versions = [line.strip() for line in data.splitlines()
+                if re.match(rb"^\s*##\s*version\s*:", line, flags=re.I)]
+    return versions == [b"## Version: 1.0.0-rc.1"]
+
+
 def require(ok, why):
     if not ok:
         raise ValueError(why)
@@ -96,13 +102,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("client", type=Path, help="Path to _forever_")
     parser.add_argument("files", nargs="+", help="Exact filenames inside Screenshots, oldest first")
-    parser.add_argument("--apply", action="store_true", help="Import into the installed beta while WoW is closed")
+    parser.add_argument("--apply", action="store_true", help="Import into the installed iPeel while WoW is closed")
     args = parser.parse_args()
     root = GUARDS["directory"](args.client.absolute())
     require(root.name == "_forever_", "Choose the Forever installation.")
     base = GUARDS["directory"](root/"Screenshots")
     game = GUARDS["directory"](GUARDS["directory"](GUARDS["directory"](root/"Interface")/"AddOns")/"iPeel")
-    require(b"## Version: 0.9.0-beta.4" in (game/"iPeel.toc").read_bytes(), "This helper requires beta 4.")
+    require(matching_manifest((game/"iPeel.toc").read_bytes()), "This helper requires iPeel 1.0.0-rc.1.")
     require(0 < len(args.files) <= LIMIT and all(PATTERN.fullmatch(f) for f in args.files), "Choose 1 to 20 exact screenshot filenames.")
     selected = [base/name for name in args.files]
     for source in selected:

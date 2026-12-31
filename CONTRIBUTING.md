@@ -1,8 +1,8 @@
 # Contributing to iPeel
 
-Start with the [phone review](docs/PHONE.md) for the prototype or the [first call](docs/wiki/First-Call.md) for the native beta. A useful observation names the map, faction, selected objective, gesture, expected text and actual result. For a new proposal, describe the decision it helps a player make during combat.
+Start with the [phone review](docs/PHONE.md) for the prototype or the [first call](docs/wiki/First-Call.md) for the native candidate. A useful observation names the map, faction, selected objective, gesture, expected text and actual result. For a new proposal, describe the decision it helps a player make during combat.
 
-Start with the [project handoff](docs/HANDOFF.md) for the current storyboard, the Forever beta and open validation work.
+Start with the [project handoff](docs/HANDOFF.md) for the current storyboard, the Forever candidate and open validation work.
 
 ## Where feedback belongs
 
@@ -19,6 +19,20 @@ lua5.1 tests/alpha/run.lua
 lua5.1 tests/alpha/run.lua --audit
 lua5.1 tests/alpha/run.lua --regressions
 lua5.1 tests/phone.lua
+lua5.1 tests/wake.lua
+lua5.1 tests/heart.lua
+lua5.1 tests/heart-rewards.lua
+lua5.1 tests/wartalk.lua
+lua5.1 tests/music-engine.lua
+lua5.1 tests/music-ui.lua
+lua5.1 tests/music.lua
+lua5.1 tests/localization.lua
+lua5.1 tests/issue53_town.lua
+lua5.1 tests/issue53_field.lua
+lua5.1 tests/issue53_consent.lua
+lua5.1 tests/issue53_results.lua
+lua5.1 tests/camera.lua
+lua5.1 tests/comedy.lua
 lua5.1 tests/dial.lua
 lua5.1 tests/social.lua
 lua5.1 tests/insights.lua
@@ -32,10 +46,14 @@ lua5.1 tests/utilities.lua
 python tests/migrate-profile.py
 python tests/photos.py
 python tests/read-field-check.py
+python -B tests/kit.py
+python -B -m unittest discover -s tests -p "import_music*.py"
 python tools/kit.py
 ```
 
-Both audit and regression modes enforce [the thirteen cases](docs/qa.md). Audit prints issue numbers for triage. The Lua checks cover the working tree. The kit reads committed HEAD from Git and verifies each archive entry, including the public fallback effect. Record the file count and SHA-256 printed by the builder with your test revision. It ignores uncommitted changes and local audio. Keep developer ZIPs outside the client until you explicitly choose to test.
+Both audit and regression modes enforce [the thirteen cases](docs/qa.md). Audit prints issue numbers for triage. The Lua checks cover the working tree. The kit records ZIP and installed sizes beside the archive in a .sizes.json file and checks the 1 GB limit. The kit reads committed HEAD from Git and verifies each archive entry, including the public fallback effect. Record the file count and SHA-256 printed by the builder with your test revision. It ignores uncommitted changes and local audio. Keep developer ZIPs outside the client until you explicitly choose to test.
+
+For the [SpotiFight Studio](tools/SpotiFight/README.md) checks, install Python 3.10 or newer, Tk, FFmpeg and ffprobe. Tests generate disposable fixtures. Keep personal music and the generated index outside the checkout.
 
 Record client build, commit, mode, faction and combat state for field evidence. Do not send test messages to unsuspecting players. Never include character names, profile dumps or private audio. Use the [field protocol](docs/validation.md).
 
@@ -51,6 +69,7 @@ npm test
 node storyboard/build.cjs --web
 node tests/storyboard.cjs --web
 node tests/phone-routes.cjs
+node tests/dialweb.cjs
 node tests/phone-social.cjs
 node tests/direction.cjs
 node tests/identities.cjs
@@ -65,13 +84,19 @@ node tests/standing.cjs
 node tests/tablet.cjs
 node tests/glance.cjs
 node tests/pocket.cjs
+node tests/camera.cjs
+node tests/heart-copy.cjs
+node tests/wartalk.cjs
+node tests/music-engine.cjs
+node tests/music.cjs
+node tests/stories.cjs
 node tests/plays.cjs
 node tests/phones.cjs
 node tests/handsets.cjs
 node tests/quiet.cjs
 ```
 
-The first two tests cover the original map. The fourteen phone suites exercise both builds, including iPeel startup and unlock, the migration plan, the 128 name studies, the studio, the two call routes, Match, launchers, Clock, sound feedback, private K.O. texts, end-of-match messages the partner albums, editable voices, Factions and the tablet. The final four protect the archived studies. The first test opens a file. The second uses a short-lived loopback server. The builds stay separate under `dist/offline` and `dist/web`. Generated files under `storyboard/dist` stay out of Git. The [workflow](.github/workflows/storyboard.yml) runs both modes before publishing the web output on the default branch.
+The first two tests cover the original map. The handset checks cover both builds and shared dialogue data, including iPeel startup and unlock, the migration plan, the 128 name studies, the studio, the two call routes, Match, launchers, Clock, sound feedback, private K.O. texts, end-of-match messages, the partner albums, editable voices, Factions, KekTok, SpotiFight, camera recovery, the signal indicator and the tablet. The final four protect the archived studies. The first test opens a file. The second uses a short-lived loopback server. The builds stay separate under `dist/offline` and `dist/web`. Generated files under `storyboard/dist` stay out of Git. The [workflow](.github/workflows/storyboard.yml) runs both modes before publishing the web output on the default branch.
 
 ## Review expectations
 

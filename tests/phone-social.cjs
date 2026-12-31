@@ -11,6 +11,7 @@ async function run(browser,build){
  page.on('pageerror',e=>errors.push(e.message));
  page.on('requestfailed',r=>errors.push(r.resourceType()));
  page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push('unexpected network request')});
+ await page.clock.install();
  const url=pathToFileURL(resolve('storyboard/dist',build,'phone/index.html')).href;
  await page.goto(url);
  const screen=page.locator('#page .social');
@@ -36,7 +37,15 @@ async function run(browser,build){
  await page.selectOption('#group','3');
  await open('match');
  assert.equal(await card.count(),0,'Discovery requires opt-in');
+ const voucher=screen.locator('.soVoucher');
+ assert.match(await voucher.innerText(),/Potion of Commitment/);
+ assert.equal(await voucher.locator('a,button,[tabindex]').count(),0,'Classifieds cannot intercept an action');
+ assert.equal(await control('manage').count(),0);
+ const disclosure=await screen.locator('.soIdentity small').textContent();
+ assert.match(disclosure,/guild and group.*logged messages every 40s/);
  await tap('profile');
+ assert.equal(await screen.locator('.soSharing').textContent(),disclosure,'The direct opt-in must explain the same logged sharing');
+ assert.equal(await control('goal').textContent(),'Any battleground');
  const bio='Flags & <b>support</b>';
  await screen.locator('[name=bio]').tap();
  assert.equal(await screen.locator('[name=bio]:focus').count(),1,'A tap should leave the profile field focused');
@@ -45,6 +54,8 @@ async function run(browser,build){
  assert.equal((await current()).visible,false,'Saving a profile cannot enable discovery');
  await tap('discover');
  await tap('enable');
+ assert.equal(await control('manage').count(),1);
+ assert.match(await voucher.innerText(),/Blink & Sons/);
  assert.match(await card.innerText(),/Level 60 .*Shadow Priest/);
  const plate=card.locator('.soPlate');
  await plate.getByRole('button',{name:'Next illustration'}).tap();
@@ -63,7 +74,11 @@ async function run(browser,build){
  assert.equal((await current()).likes.length,0);
  await card.locator('.soDetails').tap();
  assert.equal(await screen.locator('.soTriplet img').count(),3);
+ await tap('photo2');
+ assert.equal(await plate.getAttribute('data-n'),'2');
+ await card.locator('.soDetails').tap();
  await page.locator('#back').click();
+ assert.equal(await plate.getAttribute('data-n'),'2');
  assert.equal(await card.getAttribute('data-player'),'p0');
  assert.equal((await current()).likes.length,0);
  await swipe(.32,true);
@@ -72,8 +87,16 @@ async function run(browser,build){
  await swipe(.32);
  assert.equal(await screen.locator('.soSuccess').count(),1);
  assert.deepEqual((await current()).pending,{},'A match must not send an invite');
+ assert.deepEqual((await current()).saved,[],'Mutual interest does not save a name');
+ assert.doesNotMatch(await screen.innerText(),/Saved in Contacts/i);
+ assert.match(await screen.locator('.soBio').textContent(),/^Bio · I run tunnel escorts/);
+ assert.equal(await control('remember').textContent(),'Save name');
  assert.equal(await screen.locator('.soPhrase').count(),4);
  await tap('friend');
+ assert.deepEqual((await current()).saved,[],'A star is not a saved name');
+ await tap('remember');
+ assert.deepEqual((await current()).saved,['p0']);
+ assert.equal(await control('remember').count(),0);
  for(let i=1;i<=4;i++){
   const key='preset'+i;
   const phrase=await control(key).textContent();
@@ -87,6 +110,9 @@ async function run(browser,build){
  await screen.locator('[name=message]').press('Enter');
  assert.equal(await screen.locator('.soSent i').count(),0);
  assert.equal(await screen.locator('.soSent').count(),5);
+ assert.equal(await screen.locator('.soHistory .soBio').count(),0,'The bio stays outside the message log');
+ assert.equal(await screen.locator('.soHistory p').count(),5);
+ assert.equal((await current()).letters.p0,undefined,'Save name must not persist the Match chat');
  assert.deepEqual((await current()).pending,{},'Neither a preset nor free text should invite');
 
  // Match history and friends are shared between both apps on this server.
@@ -94,14 +120,27 @@ async function run(browser,build){
  await open('contacts');
  await tap('match');
  assert.equal(await blocked('p17','Offline').count(),1);
+ await tap('message','p17');
+ await tap('preset1');
+ assert.equal(await screen.locator('.soSent').count(),0,'An offline match cannot receive a whisper');
+ assert.equal(await control('invite','p17').count(),0);
+ assert.match(await screen.locator('.soInfo').textContent(),/offline/i);
+ await tap('back');
  await tap('friends');
  assert.equal(await control('message').count(),1);
  await tap('message','p0');
  assert.equal(await screen.locator('.soSent').last().textContent(),reply);
  assert.equal(await screen.locator('.soPhrase').count(),4);
+ const before=await page.evaluate(()=>Date.now());
  await tap('invite','p0');
+ const after=await page.evaluate(()=>Date.now());
  assert.equal(await control('invite','p0').count(),0);
  assert.deepEqual(Object.keys((await current()).pending),['p0']);
+ const deadline=(await current()).pending.p0;
+ assert.ok(deadline>=before+35000&&deadline<=after+35000,'A local hold lasts 35 seconds');
+ assert.equal(await control('release','p0').textContent(),'Release hold');
+ assert.match(await screen.locator('.soInfo').textContent(),/35s/);
+ assert.equal(await control('cancel').count(),0);
  await tap('back');
  await tap('bnet');
  assert.equal(await blocked('bnet1','Other region').count(),1);
@@ -114,8 +153,14 @@ async function run(browser,build){
  assert.equal(await blocked('wow3','Seats held').count(),1,'Two invites reserve the last two seats');
  assert.deepEqual(Object.keys((await current()).pending),['p0','wow0']);
  await tap('message','wow0');
- await tap('cancel');
+ await tap('release','wow0');
+ assert.match(await screen.locator('.soInfo').textContent(),/released locally.*invite is unchanged/i);
  assert.deepEqual(Object.keys((await current()).pending),['p0']);
+ await tap('match');
+ assert.equal(await control('release','p0').count(),1);
+ await page.clock.fastForward(35020);
+ assert.equal(await control('release','p0').count(),0,'A hold expires without another action');
+ assert.equal(await control('invite','p0').count(),1);
 
  // Only a direct message started in this sample region may appear in Messages.
  await home();
@@ -135,14 +180,31 @@ async function run(browser,build){
  assert.equal(await blocked('p2','Group full').count(),1);
  assert.equal(await control('invite').count(),0);
  assert.equal(await screen.locator('.soPhrase').count(),4);
+ assert.deepEqual((await current()).saved,['p0'],'A second mutual remains unsaved');
+ await screen.locator('[name=message]').fill('Unsent draft');
  await tap('next');
  await swipe(-.32);
  assert.deepEqual((await current()).passes,['p3']);
  await tap('profile');
  await screen.locator('[name=bio]').fill('!!!');
+ await tap('goal');
+ assert.equal(await control('goal').textContent(),'Warsong Gulch');
  await tap('visibility');
  assert.equal((await current()).visible,false,'Opt-out must bypass validation of a draft');
  assert.deepEqual((await current()).likes,[]);
+ await tap('profile');
+ assert.equal(await screen.locator('[name=bio]').inputValue(),bio,'Hide drops the draft immediately');
+ assert.equal(await control('goal').textContent(),'Any battleground','Hide restores the last saved goal');
+ await tap('matches');
+ assert.equal(await blocked('p0','Re-match').count(),1);
+ assert.equal(await screen.locator('[data-player=p2]').count(),0,'Hide drops unsaved matches');
+ await tap('discover');await tap('enable');await tap('like');
+ assert.equal(await screen.locator('[name=message]').inputValue(),'');
+ assert.equal(await screen.locator('.soSent').count(),0);
+ await tap('next');await tap('pass');await tap('like');
+ assert.match(await screen.locator('.soPartner').textContent(),/Iris/);
+ assert.equal(await screen.locator('[name=message]').inputValue(),'','No draft leaks into a new match');
+ await tap('profile');await tap('visibility');
  await page.reload();
  await open('match');
  assert.equal(await card.count(),0);
@@ -151,9 +213,12 @@ async function run(browser,build){
  await home();
  await open('contacts');
  await tap('match');
- await tap('friends');
- await tap('message','p0');
- assert.equal(await screen.locator('.soSent').last().textContent(),reply);
+ assert.equal(await blocked('p0','Re-match').count(),1,'A saved name survives but cannot authorize an invitation');
+ assert.equal(await control('message','p0').count(),0);
+ assert.deepEqual((await current()).saved,['p0']);
+ await home();
+ await page.locator('#dock [data-app=messages]').tap();
+ assert.equal(await page.locator('#contact-p0').count(),0,'A saved name does not preserve a chat');
 
  // Isolate rosters by region AND realm type. A fresh deck has ten unique Priests.
  await page.selectOption('#region','EU');
@@ -162,6 +227,7 @@ async function run(browser,build){
  assert.equal(await control('message','p0').count(),0,'A saved match cannot leak to another region');
  await tap('profile');
  assert.equal(await screen.locator('[name=bio]').inputValue(),'');
+ assert.equal(await screen.locator('.soSharing').textContent(),disclosure);
  await tap('visibility');
  assert.equal(await card.count(),1);
  await page.selectOption('#realm','RP-PvP');
@@ -177,7 +243,7 @@ async function run(browser,build){
   await control('pass').press('Enter');
  }
  assert.equal(portraits.size,10);
- assert.match(await screen.locator('.soEnd').textContent(),/their add-on receives your Like/);
+ assert.match(await screen.locator('.soEnd').textContent(),/No priests here/);
  assert.equal(await card.count(),0);
  await tap('review');
  assert.equal(await card.count(),1);
@@ -189,7 +255,7 @@ async function run(browser,build){
  assert.equal(await blocked('bnet2','Other realm type').count(),1);
  await page.close();
  assert.deepEqual(errors,[]);
- console.log('PASS '+build+' · Match and Contacts, manual invites, four prompts, swipes, rosters and saved history');
+ console.log('PASS '+build+' · Match and Contacts, opt-in, explicit names, drafts, bios, local holds, swipes and rosters');
 }
 
 (async()=>{

@@ -1,8 +1,8 @@
 # Release criteria and credits
 
-**0.9.0-beta.4** targets WoW Forever. The [developer kit](Installation.md) is intended for testing. The [browser storyboard](Storyboard.md) remains simulated. Earlier Pingfist [regression checks](https://github.com/LML-Studio/iPeel/blob/main/docs/qa.md) preserve the compact panel's history. The phone needs separate field evidence. A working local build alone cannot establish publication status.
+**1.0.0-rc.1** is a WoW Forever test candidate. Its version string does not grant approval. See the [kit history and open checks](https://github.com/LML-Studio/iPeel/blob/main/docs/RC1.md). The [developer kit](Installation.md) is intended for testing. The [browser storyboard](Storyboard.md) remains simulated. Earlier Pingfist [regression checks](https://github.com/LML-Studio/iPeel/blob/main/docs/qa.md) preserve the compact panel's history. The phone needs separate field evidence. A working local build alone cannot establish publication status.
 
-## Before an RC
+## Before accepting a candidate
 
 Compare the [approved design and the running build](https://github.com/LML-Studio/iPeel/blob/main/docs/PARITY.md). Record new defects with a reproduction. Keep approved differences and open native checks in their existing records. Keep native checks open until tested on the relevant client. The [repository-wide issue count](https://github.com/LML-Studio/iPeel/issues?q=is%3Aissue%20is%3Aopen) must be zero. [Check eligibility](https://github.com/LML-Studio/iPeel/blob/main/docs/roadmap.md) again on the exact revision.
 
@@ -20,9 +20,11 @@ Test the command and its fallback with the player’s actual add-on list. A GitH
 
 ## Media boundary
 
-The developer kit uses a non-vocal K.O. cue and the studio Shield and Call effects for Warhorn and Charge. Player-supplied sounds and their conversions stay private. Public archives use distributable alternatives. Browser videos use the public effects only. The font travels with its license. [Credits, rights and permissions](https://github.com/LML-Studio/iPeel/blob/main/NOTICE.md).
+SpotiFight includes three short originals by the fictional Innkeepers, generated with OpenAI Sound. Imported tracks and populated indexes stay private. Keep the optional [desktop converter](https://github.com/LML-Studio/iPeel/blob/main/tools/SpotiFight/README.md) separate. The developer kit uses a non-vocal K.O. cue and the studio Shield and Call effects for Warhorn and Charge. Player-supplied sounds and their conversions stay private. Public archives use distributable alternatives. Browser videos use the public effects only. The font travels with its license. [Credits, rights and permissions](https://github.com/LML-Studio/iPeel/blob/main/NOTICE.md).
 
 ## Credits
+
+The [storefront](../media/one/hero.png) combines offline Lua screens with the Design 01 wordmark. The earlier [sunset illustration](../media/heart/signal.svg) uses the project's [Design 01 crescent and wordmark outlines](https://github.com/LML-Studio/iPeel/blob/main/design/ipeel/wordmark-dark.svg). Its phone, arrow, valley and heart are original vector artwork for LML Studio. The gallery shows offline layouts with synthetic inputs.
 
 **[LML Studio](https://github.com/LML-Studio/iPeel)** maintains the iPeel project. The earlier Pingfist studies explored separate counts, Warsong gestures, Darkspear timing and the narrow Alterac layout. The approved phone carries the Tel'Abim Mobile mark. The *Counterattack* direction comes from [panel 26 of the design study](https://github.com/LML-Studio/iPeel/blob/main/docs/media/style-26.png).
 

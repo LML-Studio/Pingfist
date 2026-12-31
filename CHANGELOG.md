@@ -1,5 +1,21 @@
 # iPeel changelog
 
+## 1.0.0-rc.1 · Love in a low-signal area
+
+**Forever test candidate.** [Tour and kit changes](docs/RC1.md) · [Keep your music, photos and settings](docs/INSTALL.md) · [In-game checks still needed](docs/PLAYTEST.md)
+
+- Start with a smaller phone and dock, a brief login buzz and a no-signal screen between battlegrounds. Sound and motion have separate switches.
+- Text a fictional partner. Pick from 72 prompts or write your own. Two personalities answer in words and pictures. The 16 illustrated albums gain 160 square photos.
+- Revisit named Fan club threads. Every five personal K.O.s in a match earn a picture with cheers on. Finish above ten with verified zero deaths for a private partner bonus.
+- Find teammates through redesigned Match profiles. Browse three local illustrations, check the party count and invite separately. Our parody sponsors accept neither gold nor responsibility.
+- War Talk is now KekTok. Find 20 shorts in Media, including four new frame animations. Follow a creator, double-tap to like and open comments. The player separates scene and control layers. Tap the scene to play a still with reduced motion enabled. Check controls during playback and after zoning in Forever.
+- Open [SpotiFight](docs/wiki/SpotiFight.md) in Media. Tap the current song to reach its artist, album or queue. Find import help under **?** in Library. Three original tracks can follow combat while docked. Playback starts off. A confirmed volume change affects WoW's shared Music channel.
+- Import personal playlists outside the game using [SpotiFight Studio for Windows](tools/SpotiFight/README.md). Keep the converter and your imported songs separate from the test kit.
+- Choose from [12 interface locales](docs/wiki/Controls.md#language-and-call-wording) and check which of the seven call languages your teammates will see. Save drafts and run `/reload` to apply. Some text can remain English.
+- Check a call again when the button is released. Cancel stale actions after a map drag, a permission change or an interrupted hold. Keep confirmed match credit through a loading screen and preserve unknown scores.
+- Ask for new mutual interest after a Match profile expires. Keep your place in a conversation when new whispers arrive.
+- Frame a photo or selfie with the camera and bring [selected screenshots](docs/INSTALL.md#private-camera-roll) into Photos between sessions.
+
 ## 0.9.0-beta.4 · First impressions
 
 - Find iPeel by its new [banana crescent](design/ipeel/README.md) on the launcher, in the AddOns list, at startup and on the back of the phone.

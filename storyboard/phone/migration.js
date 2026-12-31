@@ -3,9 +3,9 @@ function buildReview(context,guide,lab){
  const packets=[
   {
    id:'startup',title:'Startup & docking',icon:'power',
-   tryIt:'Unlock the layout with the padlock. Drag the status bar and resize using the wheel. Tap power to dock. Set a different size, wake the phone and relock it.',
+   tryIt:'Unlock the layout with the padlock. Drag the status bar and scroll over it to resize. Tap power to dock, set a different size and wake the phone. In Settings, try Show startup and Peel lock.',
    actions:[['boot','Start phone'],['home','Home']],
-   gap:'The beta opens the phone by default. Use /ipeel compact for the older panel and /ipeel phone to return.',
+   gap:'The new default is 15% smaller in both sizes. Check the brief login buzz, mute and reduced motion. Use /ipeel compact for the older panel and /ipeel phone to return.',
    checks:['Sign in during a queue. Combat and invitations must take priority over startup.',
     'Dock, wake and close at two independent scales. Check keyboard access, reduced motion and a cancelled hold.',
     'Recover via the command and bindings. Keep the saved anchor when another UI manages the minimap.']
@@ -13,7 +13,7 @@ function buildReview(context,guide,lab){
    id:'calls',title:'Calls & maps',icon:'call',
    tryIt:'On Arathi Basin, try INC → Blacksmith → 3. Now use Map → Blacksmith → INC → 3. Compare both lines in Messages. Switch fields on the Phone tab.',
    actions:[['call','Call'],['map','Map']],
-   gap:'The beta shares one dispatcher across 48 locations. In a supported battleground the last tap can send real chat. Use willing teammates for a live check.',
+   gap:'iPeel shares one dispatcher across 48 locations. In a supported battleground the last tap can send real chat. Use willing teammates for a live check.',
    checks:['Check both factions on all four fields. Each last choice must send once, with the same custom wording.',
     'In Warsong, try Protect with a known carrier. Unknown possession needs a second tap. A dropped flag must block the call.',
     'In Darkspear, gate Hold and Cap Now on confirmed possession. Cancel stale selections and enforce the call limit.']
@@ -21,7 +21,7 @@ function buildReview(context,guide,lab){
    id:'messages',title:'Team messages',icon:'messages',
    tryIt:'Return Home and try Ally call. Open the new card, then check its read state on Home. Swipe left to dismiss. The call stays in Messages.',
    actions:[['home','Home'],['messages','Messages']],
-   gap:'In the beta, Heal and Dispel use SAY. Team messages use instance chat. A local receipt records the attempt. Check delivery on another client.',
+   gap:'In Forever, Heal and Dispel use SAY. Team messages use instance chat. A local receipt records the attempt. Check delivery on another client.',
    checks:['With a willing teammate, compare one outbound call with one received alert. Reject echoes and unrelated senders.',
     'Check that a new alert preserves a draft and the scroll position. Dismissing it must keep the line.',
     'Verify that silent mode and blocked calls produce no extra sends. Keep private reactions out of team chat.']
@@ -29,15 +29,15 @@ function buildReview(context,guide,lab){
    id:'heat',title:'K.O.s & pickups',icon:'bolt',
    tryIt:'On the Phone tab, start a new game. Use Next tier to reach five and ten. Try Death, then Regen and Berserking. Open a private K.O. alert.',
    actions:[['home','Home'],['messages','Messages']],
-   gap:'Personal K.O.s feed heat and private fictional cheers in the beta. Pickup clocks estimate respawns from your own pickups.',
+   gap:'Heat resets on death. Every five personal K.O.s in the same match earn a fan photo, even across deaths. Pickup clocks estimate respawns from your own pickups.',
    checks:['Join late and compare delayed combat events with the scoreboard. Do not replay earlier kills or double-count one credit.',
     'Fill heat at five and peak at ten. Death clears the streak only. Start a second match at zero.',
     'Time personal pickups against actual respawns. For every new K.O., show one private simulation and exclude self and opponents.']
   },{
    id:'partner',title:'Partner texts',icon:'match',
-   tryIt:'Open Partner texts in Settings. Replay Hello, choose a portrait and compare the two personalities. Try Match and Queue tips, then open a picture in Messages.',
+   tryIt:'Open Partner texts in Settings. Replay Hello and pick a portrait. Send a suggestion, type a reply and tap a picture. Compare the two voices, then try Match and Queue tips.',
    actions:[['settings','Settings'],['messages','Messages']],
-   gap:'The beta includes 16 fictional partners and 192 illustrated photos. Check the final score on exit and inspect the images in the client.',
+   gap:'Try 72 starters with two voices. The 16 albums have 352 pictures in all. A private bonus requires more than ten K.O.s and a confirmed zero deaths.',
    checks:['Test 0, 1, 4, 5, 9, 10 and 11 after a death. Photos change at ten and the text intensifies at eleven. Never read a missing score as zero.',
     'Verify one result per completed match, three photos per range without immediate repeats, and the same sender after reload.',
     'After 21 results keep the last 20 per character. Test mute and confirmed clearing. Never whisper or invite.']
@@ -51,17 +51,25 @@ function buildReview(context,guide,lab){
     'Separate honor, PvP rank and faction gains. Check estimates against observed gains and show when provisional.']
   },{
    id:'clock',title:'Clock & sounds',icon:'tone',
-   tryIt:'Start a custom timer, record a lap and set a daily alarm. Try mute in Settings. Dock the phone and leave the page open for the alert. Music is a placeholder.',
+   tryIt:'Start a custom timer, record a lap and set a daily alarm. Try muting phone sounds in Settings. Dock the phone and leave the page open for the alert.',
    actions:[['clock','Clock'],['settings','Settings']],
-   gap:'The beta uses the client clock and phone sound settings. Alarms require an open game. Check timing and audio again after a reload.',
+   gap:'iPeel uses the client clock and phone sound settings. Alarms require an open game. Check timing and audio again after a reload.',
    checks:['Verify the four presets and a custom timer across reload. Check pause, resume, lap and reset.',
     'Try a date change, a missed alarm and a repeat. Check that returning to the game does not replay old alerts.',
     'Stop a ringing alarm while docked. Check one sound per gesture, visual alerts while muted and no changes to global volume.']
   },{
+   id:'media',title:'KekTok & SpotiFight',icon:'music',
+   tryIt:'Swipe through 20 shorts in KekTok. Double-tap to like one. In SpotiFight, queue a track with + or play it now. Open Settings, turn on automatic music and try Simulate combat.',
+   actions:[['wartalk','KekTok'],['music','SpotiFight']],
+   gap:'This browser only plays three bundled tracks. In Forever, SpotiFight can use your own converted files. Its volume control shares the Music channel with the game and other add-ons.',
+   checks:['Open KekTok, check the side controls before touching them and watch the cat move between portals in clip 8.',
+    'Enable all three mixes. Enter combat during Chill. On exit, check for one Fanfare before Chill returns, even with the phone docked.',
+    'Cancel a shared volume change and verify the original setting. Stop SpotiFight and check that other audio keeps playing.']
+  },{
    id:'match',title:'Match & contacts',icon:'contacts',
    tryIt:'Opt into Match. Browse three pictures, then like a sample profile, send a quick opener and check Contacts. Invite separately. Try a full party or another realm on the Phone tab.',
    actions:[['match','Match'],['contacts','Contacts']],
-   gap:'The browser uses sample people. The beta can share a profile with other iPeel users in eligible groups and guilds. Test only with willing players.',
+   gap:'The browser uses sample people. iPeel can share a profile with other iPeel users in eligible groups and guilds. Test only with willing players.',
    checks:['Opt in for one login. Check that saving a mutual contact takes a separate action. None of the four openers may reserve a slot.',
     'Before Invite, recheck eligibility, presence, region, realm, capacity and pending invites. Keep browsing available in a full group.',
     'Test withdrawal and reconnect. Keep guild, WoW, Battle.net and Match sources distinct.']
@@ -69,7 +77,7 @@ function buildReview(context,guide,lab){
    id:'addons',title:'Add-on shortcuts',icon:'dial',
    tryIt:'Compare click, right-click and Shift-click on AtlasLoot. Select 27 sample add-ons on the Phone tab, then swipe through pages of 12.',
    actions:[['library','Page two'],['settings','Settings']],
-   gap:'The browser uses sample panels. In the beta, available shortcuts depend on loaded add-ons and the actions they expose.',
+   gap:'The browser uses sample panels. In Forever, available shortcuts depend on loaded add-ons and the actions they expose.',
    checks:['Test installed, hidden, missing and disabled add-ons. Keep original buttons in place and use a fallback for missing art.',
     'Verify each supported gesture with its owner. Open the external panel when needed. Skip unsupported actions.',
     'Try combat and a failed handoff. Preserve focus and leave other settings unchanged.']
@@ -77,22 +85,22 @@ function buildReview(context,guide,lab){
    id:'camera',title:'Camera & photos',icon:'camera',
    tryIt:'Switch between Selfie and Scenery. Cancel one countdown and finish another. Tap a photo to enlarge it. Reloading clears the practice roll.',
    actions:[['camera','Camera'],['photos','Photos']],
-   gap:'The browser uses illustrations. Native captures stay in Screenshots. In the beta, check the file and compare it with the time in Photos.',
+   gap:'WoW saves the full screen to Screenshots. With the game closed, use Camera Roll to import your own shots. A reload alone cannot import a file.',
    checks:['Cancel during countdown and enter combat. Restore the original view and UI every time.',
     'On a deliberate capture, wait for the countdown to disappear. Verify exactly one file in Screenshots.',
     'Compare the time with the saved file. Reload keeps files external. Use Import help and the closed-game desktop picker.']
   },{
    id:'settings',title:'Settings & upgrades',icon:'settings',
-   tryIt:'Change the wallpaper. Edit INC, keep both placeholders and save. Reopen Settings after a reload. Compare the saved wording in Call and Map.',
+   tryIt:'Change the wallpaper. Edit INC, keep both placeholders and save. Reopen Settings after a reload. Compare the saved wording in Call and Map. Scroll down for startup and case previews.',
    actions:[['settings','Settings'],['call','Call']],
-   gap:'Browser preferences stay here. The iPeel beta keeps the older saved-variable names for compatibility. Verify an upgrade and a return to the compact view.',
+   gap:'Browser preferences stay here. iPeel keeps the older saved-variable names for compatibility. Verify an upgrade and a return to the compact view.',
    checks:['Back up a sample profile. Test a clean install, upgrade and rollback. Preserve history, custom words, private audio and key bindings.',
     'Reject blank text and invalid placeholders. Verify all supported languages at compact and large scales.',
     'Check recovery from old commands, client settings and the launcher. Confirm retired controls and telemetry stay inactive in the new design.']
   }
  ];
  context.innerHTML='<div class="eyebrow">iPeel · Tel&#39;Abim Mobile</div><h1>Build plan</h1>'+
-  '<p>iPeel 0.9.0-beta.4 opens the phone by default in Forever. Try each feature with samples here. In-game checks remain open.</p>';
+  '<p>iPeel 1.0.0-rc.1 opens the phone by default in Forever. Try each feature with samples here. In-game checks remain open.</p>';
  guide.innerHTML='<label class="buildPicker">Choose a feature<select id="buildSelect"></select></label>'+
   '<div class="buildList" role="group" aria-label="Choose a feature"></div>';
  const list=guide.querySelector('.buildList'),select=guide.querySelector('#buildSelect');
@@ -127,7 +135,8 @@ function buildReview(context,guide,lab){
   select.selectedIndex=i;
   items.forEach((item,j)=>item.setAttribute('aria-pressed',String(i===j)));
   const needsGame=ended&&['calls','messages','heat','partner'].includes(packet.id);
-  const hint=needsGame?'Start a new game':packet.id==='calls'&&map!==1?'Switch to Arathi Basin':'';
+  const hint=needsGame?'Start a new game':packet.id==='calls'&&!hasSignal()?'Turn off Preview no signal':
+   packet.id==='calls'&&map!==1?'Switch to Arathi Basin':'';
   lab.innerHTML='<section id="buildDetail" aria-labelledby="buildTitle">'+
    '<div class="eyebrow">Browser walkthrough</div><h2 id="buildTitle" aria-live="polite">'+esc(packet.title)+'</h2>'+
    (hint?'<a href="#home">'+esc(hint)+' on the Phone tab '+symbol('next',16)+'</a>':'')+

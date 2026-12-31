@@ -4,6 +4,7 @@
 const assert=require('node:assert/strict');
 const {resolve}=require('node:path');
 const {pathToFileURL}=require('node:url');
+const portablePhone=require('./story-fixture.cjs');
 const {chromium}=require('playwright-core');
 
 async function run(browser,build){
@@ -15,10 +16,10 @@ async function run(browser,build){
  page.on('request',r=>{if(/^https?:/.test(r.url()))failures.push('Unexpected network request')});
  page.setDefaultTimeout(7000);
  const find=s=>page.locator(s),tap=s=>find(s).tap(),text=s=>find(s).textContent();
- const count=async(n,dock=false)=>{
+ const count=async(n,dock=false,scenario='message count')=>{
   const badge=find(dock?'#dockUnread':'#messageBadge');
-  assert.equal(await badge.isVisible(),n>0);
-  assert.equal(await badge.textContent(),n?String(n):'');
+  assert.equal(await badge.isVisible(),n>0,build+' '+scenario+' · '+await badge.count()+' badge elements · '+failures.join(', '));
+  assert.equal(await badge.textContent(),n?String(n):'',build+' '+scenario);
  };
  const proof=async name=>{
   if(!process.env.IPEEL_GLANCE_PROOF)return;
@@ -43,7 +44,8 @@ async function run(browser,build){
  };
  try{
   await page.clock.install({time:new Date('2027-01-15T13:05:10')});
-  await page.goto(pathToFileURL(resolve('storyboard/dist',build,'phone/index.html')).href+'#home');
+  const file=resolve('storyboard/dist',build,'phone/index.html');
+  await page.goto((build==='offline'?await portablePhone(page,file):pathToFileURL(file).href)+'#home');
   await find('#readTip').waitFor();
   assert.equal(await text('#head #clock'),'13:05');
   assert.equal(await find('#home :is(.time,#phoneName,#date,#clock)').count(),0);
@@ -122,17 +124,23 @@ async function run(browser,build){
   assert.equal(await text('.ko strong'),'10');
   assert.equal(await text('.ko small'),'0 this life');
   assert.equal(await find('.flames,.meter i').count(),0);
-  await find('#alerts [data-message]').first().press('Enter');
-  assert.equal(await find('#koThread article').count(),10);
+  // Ten different supporters. Reading one photo leaves the other nine unread.
+  await find('#alerts [data-kind=cheer] [data-message]').first().press('Enter');
+  assert.equal(await find('#koThread article').count(),1);
+  assert.equal(await find('#koThread article[data-ko="10"] .partnerSelfie').count(),1);
+  await tap('#returnTeam');
+  assert.equal(await find('#inbox .fan').count(),10);
+  assert.equal(await find('#inbox .fan.unread').count(),9);
+  assert.equal(await find('#openCheers').getAttribute('data-unread'),'0');
   await tap('#done');
-  await count(2);
+  await count(11);
   await tap('#endMatch');
   assert.match(await text('#heat'),/Final/);
-  await count(3);
+  await count(12);
   await tap('#partnerAlert');
-  assert.equal(await find('#partnerThread article').count(),1);
+  assert.equal(await find('#partnerThread article[data-ko="10"]').count(),1);
   await tap('#done');
-  await count(2);
+  await count(11);
   await page.reload();
   assert.equal(await find('#readTip').count(),0,'Dismissed invitation must stay dismissed');
   // Beta 3 stored the unanswered portrait invitation without a read flag.
@@ -170,7 +178,7 @@ async function run(browser,build){
   for(const args of [[['hello','queue']],[['match']],[['hello'],{},true],[['hello'],{enabled:false}],
     [['hello'],{partnerRace:'Troll'}],[['welcome','hello']]]){
    await legacy(...args);
-   await count(2);
+   await count(2,false,'Legacy replay '+JSON.stringify(args));
    assert.equal(await find('#tipNote').count(),0);
   }
   assert.deepEqual(failures,[]);

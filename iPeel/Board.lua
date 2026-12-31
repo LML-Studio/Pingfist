@@ -36,12 +36,12 @@ if P.RegisterTranslations then P.RegisterTranslations{
 } end
 local function initial(s) return (s:gsub("^[a-z]",string.upper)) end
 local function titleCase(name)
-    if P.locale=="enUS" then return (name:gsub("%f[%a][a-z]",string.upper)) end
+    if P.uiLocale=="enUS" then return (name:gsub("%f[%a][a-z]",string.upper)) end
     return initial(name)
 end
 P.PlaceTitle=titleCase
 local compactRussian={WSG="ПЕСНЯ ВОЙНЫ",AV="АЛЬТЕРАК",DS="ЧЕРНОЕ КОПЬЕ",AB="АРАТИ"}
-local function upper(s) return P.locale=="enUS" and s:upper() or s end
+local function upper(s) return P.uiLocale=="enUS" and s:upper() or s end
 local start={WSG=6,AB=5,DS=5,AV=17}
 local buttons={
     inc={"INC",0},help={"HELP",1},clear={"CLEAR",2},attack={"ATTACK",3},
@@ -668,7 +668,7 @@ function P:Refresh()
     end
     local site=self.nodes[code][self.chosen]
     local title=self:NodeName(self.chosen)
-    if P.locale=="enUS" and #title>15 then title=site.short end
+    if P.uiLocale=="enUS" and #title>15 then title=site.short end
     if code=="WSG" and site.name=="Berserker Hut" then title=site.north==self.horde and "Our Berserker" or "Their Berserker" end
     local ab=tracks(code)
     local localTarget=ab and not self.pinSite and self.localSite==self.chosen

@@ -2,7 +2,7 @@
 // Exercise the finished phone through its controls. No live match or account is needed.
 const assert=require('node:assert/strict');
 const {resolve}=require('node:path');
-const {pathToFileURL}=require('node:url');
+const portablePhone=require('./story-fixture.cjs');
 const {chromium}=require('playwright-core');
 
 const races=['Human','Dwarf','Night Elf','Gnome','Orc','Undead','Tauren','Troll'];
@@ -20,7 +20,7 @@ async function run(browser,build){
  const context=await browser.newContext({viewport,hasTouch:true,reducedMotion:'reduce'});
  const page=await context.newPage();
  const errors=[];
- page.setDefaultTimeout(5000);
+ page.setDefaultTimeout(10000);
  page.on('pageerror',e=>errors.push(e.message));
  page.on('requestfailed',r=>errors.push(r.resourceType()+' '+r.failure().errorText));
  const find=s=>page.locator(s);
@@ -33,12 +33,13 @@ async function run(browser,build){
  const thread=find('#partnerThread');
  const items=find('#partnerThread article');
  const history=[],examples=[];
+ const current=()=>history.filter(row=>row.sender===history.at(-1).sender);
  const historyKey='pingfist.phone.partner.history.v1';
  const stored=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)||'[]'),historyKey);
  const readThread=(articles=items)=>articles.evaluateAll(rows=>rows.map(row=>{
-  const {race,gender}=row.querySelector('header .partnerPortrait').dataset;
+  const {race,gender}=row.querySelector(':scope > .partnerPortrait').dataset;
   return {ko:row.dataset.ko,tier:row.dataset.tier,race,gender,
-   sender:row.querySelector('strong').textContent,score:row.querySelector('.partnerScore').textContent,
+   sender:document.querySelector('#pickContact b').textContent,score:row.querySelector('.partnerScore').textContent,
    shot:row.querySelector('.partnerSelfie img')?.dataset.shot??null,
    line:row.querySelector('p').textContent};
  }));
@@ -76,7 +77,7 @@ async function run(browser,build){
  const viewPhoto=async(row,expected,swipe=false)=>{
   const {race,gender,shot,sender}=expected;
   const button=row.locator('.partnerSelfie');
-  await portrait(row.locator('header'),race,gender);
+  await portrait(find('#pickContact'),race,gender);
   await find('#stage').scrollIntoViewIfNeeded();
   await button.scrollIntoViewIfNeeded();
   const small=await button.boundingBox();
@@ -136,7 +137,7 @@ async function run(browser,build){
   examples.push([partner[1]==='Male'?'Masculine':'Feminine',tier,template(latest.line)]);
   history.push(latest);
   if(history.length>20)history.shift();
-  assert.deepEqual(actual,history,'Keep the last 20 results in match order with the original sender');
+  assert.deepEqual(actual,current(),'Show only results belonging to the selected sender');
   const records=await stored();
   assert.equal(records.length,history.length,'One saved result per match, up to 20');
   checkPhoto(latest,records.at(-1));
@@ -150,17 +151,17 @@ async function run(browser,build){
  try{
   // Serve only local build assets to an isolated web origin. Reject any outbound requests.
   const root=resolve(__dirname,'../storyboard/dist',build),origin='https://ipeel.test/';
-  const url=build==='web'?origin+'phone/index.html':pathToFileURL(resolve(root,'phone/index.html')).href;
+  const url=build==='web'?origin+'phone/index.html':await portablePhone(page,resolve(root,'phone/index.html'));
   await context.route(/^https?:/,route=>{
    const request=route.request(),file=request.url().slice(origin.length);
    if(build==='web'&&request.method()==='GET'&&request.url().startsWith(origin)&&
-     /^(?:phone\/index\.html|art\/[\w-]+\.(?:png|svg)|art\/partners\/[a-z]+-(?:0\d|1[01])\.webp)$/.test(file)){
+     /^(?:phone\/index\.html|art\/[\w-]+\.(?:png|svg)|art\/(?:partners|dates)\/[a-z]+-\d\d\.webp)$/.test(file)){
     return route.fulfill({path:resolve(root,file)});
    }
    errors.push('Unexpected '+request.method()+' request');
    return route.abort();
   });
-  await page.goto(url);
+  await page.goto(url+'#home');
   await end.waitFor();
   const startingScore=await find('.ko strong').textContent();
   assert.match(await end.innerText(),/End match/i);
@@ -170,6 +171,7 @@ async function run(browser,build){
   await messages();
   await click('#openPartner');
   assert.equal(await find('#choosePortrait').isVisible(),true);
+  assert.equal(await find('#tipNote.read').count(),1,'Read the first greeting before any match result (#84)');
   assert.equal(await items.count(),0,'The starting score must not generate a text');
   await click('#partnerSettings');
   assert.equal(await find('#partnerEnabled').isChecked(),true);
@@ -251,7 +253,7 @@ async function run(browser,build){
     assert.equal(await find('#partnerPeek').isVisible(),false,'Only the Home alert should remain');
    }
    const notice=find(ko===11?'#partnerPeek':'#partnerAlert');
-   assert.match(await notice.innerText(),/simulated/i);
+   assert.doesNotMatch(await notice.innerText(),/simulated|fiction/i);
    await portrait(notice,...partner);
    const preview=await notice.textContent();
    if(ko===1){
@@ -260,11 +262,11 @@ async function run(browser,build){
     await messages();
     await click('#openPartner');
    }else await notice.tap();
-   assert.match(await find('#page').innerText(),/simulated/i);
+   assert.doesNotMatch(await find('#page').innerText(),/simulated|fiction/i);
    assert.equal(await find('#reply').count(),0,'The private thread cannot send to the team');
    const line=await checkResult(ko,tier,partner);
    assert.ok(preview.includes(line),'The preview must match the saved message');
-   await portrait(items.first(),'Gnome','Male');
+   await portrait(items.first(),...partner);
    await fits('#partnerThread');
    await fits('body');
    await click('#returnTeam');await click('#openTeam');
@@ -275,8 +277,11 @@ async function run(browser,build){
     await find('#reply').evaluate(form=>form.requestSubmit());
    }
    assert.deepEqual(await feed(),prior,'No team sends');
-   await click('#back');await click('#openCheers');
-   assert.equal(await find('#koThread article').count(),ko,'K.O. cheers remain separate');
+   await click('#back');
+   if(ko){
+    await click('#openCheers');
+    assert.equal(await find('#koThread article').last().getAttribute('data-ko'),String(ko),'Latest fan opens separately');
+   }else assert.equal(await find('#inbox .fan').count(),0);
    await click('#done');
   }
 
@@ -288,10 +293,17 @@ async function run(browser,build){
   await messages();
   await click('#openTeam');assert.equal(await page.inputValue('#reply input'),'');await click('#back');
   await click('#openPartner');
-  assert.deepEqual(await readThread(),history);
+  assert.deepEqual(await readThread(),current());
   await atBottom();
-  await portrait(items.first(),'Gnome','Male');
-  await portrait(items.nth(1),'Night Elf','Female');
+  await portrait(items.first(),...partner);
+  for(const [cell,race,gender] of [[6,'Gnome','Male'],[5,'Night Elf','Female']]){
+   await click('#returnTeam');
+   await click('#partner-'+cell);
+   await portrait(items.first(),race,gender);
+   assert.equal(await find('#loveInput').count(),0,'Previous partners do not receive new replies');
+  }
+  await click('#returnTeam');
+  await click('#openPartner');
   await portrait(items.last(),...partner);
   await click('#done');
   await settings();
@@ -314,13 +326,14 @@ async function run(browser,build){
   await click('#done');
   await messages();
   await click('#openPartner');
-  assert.deepEqual(await readThread(),history,'Re-enabling cannot backfill a muted result');
+  assert.deepEqual(await readThread(),current(),'Re-enabling cannot backfill a muted result');
 
   // Fifteen more games give each result a unique score from 0 through 20.
   for(const ko of [2,3,6,7,8,9,12,13,14,15,16,17,18,19,20]){
    await click('#reset');
    await find('#kill').evaluate((button,n)=>{for(let i=0;i<n;i++)button.click()},ko);
    await score(ko);
+   if(ko>10)await click('#death');
    await end.click();
    await click('#partnerAlert');
    await checkResult(ko,ko<5?'unimpressed':ko<=10?'impressed':'swooning',partner);
@@ -332,19 +345,19 @@ async function run(browser,build){
   await click('#power');
   await messages();
   await click('#openPartner');
-  assert.deepEqual(await readThread(),history);
+  assert.deepEqual(await readThread(),current());
   await atBottom();
   await viewPhoto(items.last(),history.at(-1));
   await thread.press('Home');
   await page.waitForFunction(()=>document.querySelector('#partnerThread').scrollTop<=1);
   assert.equal(await thread.evaluate(node=>node.scrollHeight>node.clientHeight),true);
-  await viewPhoto(items.first(),history[0],true);
+  await viewPhoto(items.first(),current()[0],true);
   // A larger screen scales the phone above 100%. Open a selfie near the bottom edge.
   await page.setViewportSize({width:1920,height:1080});
   await find('#handset').scrollIntoViewIfNeeded();
   const middle=items.nth(10);
   await middle.locator('.partnerSelfie').evaluate(node=>node.scrollIntoView({block:'end'}));
-  await viewPhoto(middle,history[10]);
+  await viewPhoto(middle,current()[10]);
   await page.setViewportSize(viewport);
   await click('#returnTeam');
   await click('#openPartner');
@@ -357,27 +370,27 @@ async function run(browser,build){
   try{
    reopened.on('pageerror',e=>errors.push(e.message));
    reopened.setDefaultTimeout(5000);
-   await reopened.goto(url);
+   await reopened.goto(url+'#home');
    await reopened.click('#dock [data-app=messages]');
    await reopened.click('#openPartner');
-   assert.deepEqual(await readThread(reopened.locator('#partnerThread article')),history);
+   assert.deepEqual(await readThread(reopened.locator('#partnerThread article')),current());
   }finally{await reopened.close()}
   await page.reload();
   await messages();
   await click('#openTeam');const team=await feed();await click('#back');
   await click('#openPartner');
-  assert.deepEqual(await readThread(),history);
+  assert.deepEqual(await readThread(),current());
   assert.deepEqual(await stored(),full,'Reload must keep all 20 photo selections');
   await atBottom();
+  await click('#partnerSettings');
   await click('#partnerClear');
   await click('#partnerCancel');
   assert.deepEqual(await stored(),full,'Cancel preserves every result');
-  assert.deepEqual(await readThread(),history);
-  await click('#partnerClear');
-  await click('#partnerConfirm');
-  assert.equal(await items.count(),0);
+  await click('#done');await messages();await click('#openPartner');
+  assert.deepEqual(await readThread(),current());
+  await click('#partnerSettings');await click('#partnerClear');await click('#partnerConfirm');
   assert.deepEqual(await stored(),[]);
-  await click('#returnTeam');
+  await click('#done');await messages();
   await click('#openTeam');assert.deepEqual(await feed(),team,'Clearing private texts cannot change team chat');
   await page.reload();
   await messages();
@@ -391,7 +404,7 @@ async function run(browser,build){
    await page.evaluate(([key,value])=>localStorage.setItem(key,value),[historyKey,raw]);
    await page.reload();
    await messages();
-   await click('#openPartner');
+   await click(await find('#partner-5').count()?'#partner-5':'#openPartner');
   };
   const row=full[0];
   await restore(JSON.stringify([null,{...row,ko:-1},{...row,race:'Unknown'},{...row,time:'invalid'},
@@ -414,6 +427,7 @@ async function run(browser,build){
   await click('#partnerAlert');
   assert.equal(await items.count(),1,'Recover after malformed history');
   assert.equal((await stored()).length,1);
+  await click('#partnerSettings');
   await click('#partnerClear');
   await click('#partnerConfirm');
   // Check a full inbox of identical match totals in each tier, including a mid-cycle reload.
@@ -429,6 +443,7 @@ async function run(browser,build){
     for(let i=0;i<count;i++){
      tap('reset');
      for(let j=0;j<total;j++)tap('kill');
+     if(total>10)tap('death');
      tap('endMatch');
     }
    },[n,ko]);

@@ -97,7 +97,8 @@ async function check(browser,build){
   assert.match(await find('#context').textContent(),/phone by default/);
   assert.equal(await find('#buildDetail a[href*="github.com"]').getAttribute('href'),'https://github.com/LML-Studio/iPeel/issues/53');
   const items=await find('#buildSelect option').evaluateAll(rows=>rows.map(row=>row.value));
-  assert.equal(new Set(items).size,11);
+  assert.equal(new Set(items).size,12);
+  assert.ok(items.includes('media'));
   let tests=0;
   for(const id of items){
    if(compact)await page.selectOption('#buildSelect',id);
@@ -122,13 +123,86 @@ async function check(browser,build){
    }
   }
   await click('nav [href="#home"]');
+  await find('.mediaLinks').waitFor();
+  for(const [route,label,key] of [['kektok','KekTok','wartalk'],['spotifight','SpotiFight','music']]){
+   await click('.mediaLinks [href="#'+route+'"]');
+   await find('#glass[data-current="'+key+'"]').waitFor();
+   assert.equal(await find('#title').textContent(),label);
+   assert.ok(await find('#stopMusic').isHidden());
+   await page.keyboard.press('Escape');
+   assert.equal(await find('#title').textContent(),'Media');
+   assert.equal(await find('.wtFolder [data-app="'+key+'"]').evaluate(b=>document.activeElement===b),true);
+   await click('#back');
+   assert.ok(await find('#home').isVisible());
+  }
+  await page.goto(url+'#media');
+  await find('.wtFolder').waitFor();
+  await click('.wtFolder [data-app=music]');
+  await click('nav [href="#home"]');
+  await find('#home').waitFor();
+  await click('#apps [data-app=settings]');
+  await click('#peelLock');
+  await click('#showStartup');
+  assert.ok(await find('#peelLock').isDisabled());
+  await page.reload();
+  await click('#apps [data-app=settings]');
+  assert.ok(!await find('#showStartup').isChecked());
+  assert.ok(await find('#peelLock').isChecked());
+  await click('#showStartup');
+  await click('#showCase');
+  await find('#devicePreview[data-view=back]').waitFor();
+  await page.keyboard.press('Escape');
+  await click('#apps [data-app=settings]');
+  await click('#replayBoot');
+  await click('#devicePreview[data-view=boot]');
+  await find('.peelSheet').waitFor();
+  await page.keyboard.press('Escape');
+  await click('#apps [data-app=settings]');
+  await click('#page [data-app=music]');
+  assert.ok(await find('.sfMusic').isVisible());
+  assert.ok(await find('#stopMusic').isHidden());
+  await click('#done');
+  async function closePhone(){
+   await find('#power').focus();
+   await page.keyboard.down('Enter');
+   await page.clock.fastForward(3100);
+   await page.keyboard.up('Enter');
+   await find('#off input').waitFor();
+  }
+  for(const command of ['/ipeelui','/pingfistui','/ipeel phone']){
+   await closePhone();
+   await find('#off input').fill(command);
+   await page.keyboard.press('Enter');
+   if(!compact){
+    await page.clock.fastForward(2500);
+    await find('.peelSheet').waitFor();
+    await page.keyboard.press('Escape');
+   }
+   await front();
+   assert.ok(await find('#home').isVisible());
+  }
+  for(const [command,selector] of [['/ipeel spotifight','.sfMusic'],['/ipeelui music','.sfMusic'],['/pingfistui KeKToK','.wtFeed'],['/pingfist media','.wtFolder']]){
+   await closePhone();
+   await find('#off input').fill('/ipeel invalid');
+   await page.keyboard.press('Enter');
+   assert.ok(await find('#off input').isVisible());
+   await find('#off input').fill(command);
+   await page.keyboard.press('Enter');
+   await find(selector).waitFor();
+   assert.ok(await find('#stopMusic').isHidden());
+   await click('#done');
+  }
   await click('#reset');
   await click('[data-demo=call]');await click('[data-action=INC]');await click('[data-location="2"]');await click('[data-count="3"]');
   await click('[data-demo=map]');await click('.atlasPin[data-spot="2"]');await click('[data-action=INC]');await click('[data-count="3"]');
   await click('#dock [data-app=messages]');await click('#openTeam');
   assert.deepEqual(await find('#feed .out span').allTextContents(),Array(2).fill('INC Blacksmith ×3!'));
+  await page.goto(new URL('../index.html?preview=1#spotifight',url).href,{waitUntil:'commit'});
+  await page.waitForURL(url+'?preview=1#spotifight');
+  await find('.sfMusic').waitFor();
+  assert.ok(await find('#stopMusic').isHidden());
   assert.deepEqual(errors,[]);
-  console.log('PASS '+build+' · iPeel, '+tests+' previews, 33 checks listed, 48 native site labels and 12 template shapes');
+  console.log('PASS '+build+' · iPeel, '+tests+' previews, '+items.length*3+' checks listed, 48 native site labels and 12 template shapes');
  }finally{await page.close()}
 }
 (async()=>{

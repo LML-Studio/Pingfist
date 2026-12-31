@@ -46,7 +46,7 @@
 .social label input{margin-top:7px}
 .social .soProfile>small{max-width:302px;margin-top:6px}
 .social .soFilters{display:flex;align-items:center;gap:6px;padding:0 0 7px;height:42px;flex-shrink:0}
-.social .soFilters button,.social .soFilter,.social .soSave,.social .soCancel{height:34px;border-radius:18px;background:var(--soTint);padding:0 13px;font-size:14px}
+.social .soFilters button,.social .soFilter,.social .soSave,.social .soRelease{height:34px;border-radius:18px;background:var(--soTint);padding:0 13px;font-size:14px}
 .social .soFilters small{margin-left:auto;padding-right:5px}
 .social .chosen,.social .soFilters .chosen{color:color-mix(in srgb,#f13871 56%,var(--ink));background:var(--glow)}
 .social .chosen svg{fill:currentColor}
@@ -94,8 +94,7 @@
 .social .soInvite,.social .soReason{display:grid;place-items:center;height:36px;padding:0 13px;border-radius:20px;font-size:14px;font-weight:640;flex-shrink:0}
 .social .soInvite{color:color-mix(in srgb,#247ce3 62%,var(--ink));background:color-mix(in srgb,#3489ff 13%,var(--paper))}
 .social .soReason{background:var(--soTint);font-size:13px;color:var(--soBare)}
-.social .pending{color:color-mix(in srgb,#16bf97 59%,var(--ink));background:color-mix(in srgb,#10cb80 15%,var(--paper))}
-.social .soCancel{background:transparent;color:var(--soPink)}
+.social .soRelease{height:36px;color:color-mix(in srgb,#16bf97 40%,var(--ink));background:color-mix(in srgb,#10cb80 15%,var(--paper))}
 .social .soPartner{height:60px;padding:0 5px;flex-shrink:0}
 .social .soPartner .soBack{border-radius:23px;width:36px;height:42px;background:var(--soTint)}
 .social .soPartner .soOnline{margin-left:auto}
@@ -107,7 +106,7 @@
 .social .soPresets .soPhrase{height:48px;font-size:14px;line-height:1.06;padding:4px 9px;text-align:center;border-radius:17px;font-weight:580;background:color-mix(in srgb,var(--accent) 12%,var(--panel));color:var(--ink)}
 .social .soSuccess{display:flex;justify-content:center;align-items:center;gap:9px;min-height:54px;color:color-mix(in srgb,#f23b76 80%,var(--ink));background:radial-gradient(ellipse at center,var(--glow),transparent 72%)}
 .social .soSuccess h2{font-size:28px}
-.social .soMatchLine{text-align:center;font-size:14px;color:var(--soBare);padding:4px 0 12px}
+.social .soBio{text-align:left;font-size:14px;color:var(--soBare);padding:6px 10px;border-left:3px solid var(--soEdge);overflow-wrap:anywhere}
 .social .soHistory{padding:6px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;flex:1;min-height:0;border-top:1px solid var(--soEdge)}
 .social .soHistory p{max-width:80%;width:fit-content;overflow-wrap:anywhere;text-align:left;padding:7px 12px;font-size:15px;line-height:1.25;border-radius:17px 17px 17px 5px;background:var(--soTint);margin:3px 0}
 .social .soHistory .soSent{margin-left:auto;background:#1272d6;color:white;border-radius:17px 17px 5px 17px}
@@ -122,7 +121,7 @@
 
 .social .swipeCard::before{display:none}
 .social .soPlate{position:absolute;inset:0 0 117px;overflow:hidden;touch-action:pan-y}
-.social .soPlate img,.social .soTriplet img{position:absolute;max-width:none;width:426%;height:auto;left:50%;top:50%;pointer-events:none}
+.social .soPlate img,.social .soTriplet img,.social .soLocal img{position:absolute;max-width:none;width:426%;height:auto;left:50%;top:50%;pointer-events:none}
 .social .soPlate img{top:62%}
 .social .soPlate button{position:absolute;top:0;bottom:0;width:50%;background:transparent;border:0;box-shadow:none;border-radius:0}
 .social .soPlate button[data-snap="-1"]{left:0}
@@ -133,3 +132,120 @@
 .social .soDashes i{border-radius:3px;height:4px;background:#ffffff66;flex:1}
 .social .soDashes .lit{background:white}
 .social .soDetails{min-height:149px;cursor:grab;background:linear-gradient(transparent,#211425f9 20%,#180f25)}
+
+/* Match is its own little nightclub. Contacts keeps the device palette. */
+.social.soMatch{
+ --ink:#fff9f8; --paper:#251226; --panel:#3c1933; --muted:#f3ccdd;
+ --soBare:#ffe2ef; --soEdge:#f59cbc42; --soTint:#53213f; --soBlue:#c61762;
+ --soPink:#ff9ec0; --glow:#d3095c; --accent:#ff86a2;
+ color:var(--ink);
+ background:
+   radial-gradient(ellipse 72% 45% at 58% 28%,#c92b5aab,transparent),
+   radial-gradient(ellipse 105% 37% at 0 9%,#bb42d447,transparent),
+   linear-gradient(#321226,#711944 24%,#371831 61%,#211326);
+ border-radius:14px;
+}
+.social.soMatch::before{
+ content:"";position:absolute;z-index:-1;inset:-7% -35% 36%;
+ transform:rotate(-22deg);pointer-events:none;
+ background:repeating-radial-gradient(ellipse at center,transparent 0 14%,#ffcedd35 14.15%,transparent 14.5% 15%);
+}
+.social.soMatch :is(input,button,.soDetails):focus-visible{outline:3px solid #ffda87;outline-offset:-3px}
+.soMatch .soTabs{gap:4px;background:transparent;padding:0;height:34px}
+.soMatch .soSeg{background:#53213ff0;display:flex;align-items:center;justify-content:center;gap:6px}
+.soMatch .soSeg:not(.selected) svg{color:#ffb3ca}
+.soMatch .soSeg.selected,.soMatch .soFilters .chosen,.soMatch .soMain{
+ color:white;background:linear-gradient(115deg,#d90a52,#bd1264);
+ box-shadow:inset 0 1px #fff2,0 3px 12px #2b061224;
+}
+.soMatch .soSub{height:29px}
+.soMatch .soSub .soManage{padding:2px 9px;font-size:13px;line-height:1.25;background:#591738;border-radius:12px;color:#ffdc93}
+.soMatch .soSub .soManage::before{content:"";width:6px;height:6px;border-radius:50%;background:#9bffd2}
+.soMatch .soSub span{gap:6px}
+.soMatch .soMain svg{fill:currentColor}
+.soMatch .soLink{color:#ffe0ee;background:#56213f}
+.soMatch .soWelcome{padding:0;gap:6px}
+.soMatch .soTriplet{height:141px;background:none;flex-shrink:1;min-height:80px}
+.soMatch .soTriplet .soFace{width:auto;aspect-ratio:1;height:81%;border-radius:17px;border:2px solid #ffa6c6;box-shadow:0 5px 13px #25011742}
+.soMatch .soTriplet .soFace:nth-child(2){height:100%;border-color:#ffda87}
+.soMatch .soCrest{
+ display:grid;place-items:center;position:relative;z-index:3;flex-shrink:0;
+ width:43px;height:43px;border-radius:50%;background:#40122c;box-shadow:0 3px 9px #2103144d;border:2px solid #ffdc93;
+}
+.soMatch .soWelcome .soCrest{margin:-31px 0 -4px}
+.soMatch .soCrest svg{grid-area:1/1}
+.soMatch .soCrest svg:first-child{color:#ff4871;fill:currentColor}
+.soMatch .soEnd .soCrest{width:75px;height:75px}
+.soMatch .soEnd .soCrest svg{width:42px;height:42px}
+.soMatch .soWelcome h2{font-size:25px;letter-spacing:-.6px}
+.soMatch .soWelcome>p{font-size:15px}
+.soMatch .soIdentity{padding:10px 13px;gap:13px;margin:3px 0;background:#32152e;border-radius:17px}
+.soMatch .soIdentity strong{font-size:15px;color:#ffdc93}
+.soMatch .soIdentity small{font-size:13px}
+.soMatch .soWelcome .soMain{height:44px}
+.soMatch .soWelcome .soLink{height:38px}
+.soMatch .soAlbum{gap:13px}
+.soMatch .soAlbum>small{color:#ffda87;font-size:15px}
+.soMatch .soAlbum>p:last-of-type{background:#32152e;padding:13px;border-radius:13px;width:100%;color:#fff}
+.soMatch .soAlbum .soTriplet .soFace{height:106px;margin:0;transform:none;border-color:#bc5a7f}
+.soMatch .soAlbum .soTriplet .soFace.active{border-color:#ffdc93}
+.soMatch .soAlbum .soTriplet{gap:6px;height:110px}
+.soMatch .soProfile{gap:6px;min-height:0;overflow:auto;justify-content:safe center}
+.soMatch .soProfile .soTriplet{height:108px}
+.soMatch .soProfile :is(.soMain,.soSoft){height:43px}
+.soMatch .soProfile .soGoal{width:100%;min-height:36px;background:var(--soTint);border-radius:14px;color:#ffdc93}
+.soMatch .soProfile>small{margin-top:0;max-width:100%;font-size:14px}
+.soMatch .soProfile .soSharing{color:var(--ink);text-align:left;background:#32152e;padding:8px 12px;border-radius:12px}
+.soMatch .soTalk:has(.soSuccess){justify-content:center;gap:12px}
+.soMatch .soTalk:has(.soSuccess) .soFace{width:61px;height:61px;border:2px solid #ffdc93}
+.soMatch .soFilters{height:38px;padding-bottom:6px}
+.soMatch .soFilters button{height:32px;border-radius:13px}
+.soMatch .swipeCard{
+ border-radius:20px;outline:1px solid #ffb1cf60;background:#30122a;
+ box-shadow:0 4px 12px #10031428;
+}
+.soMatch .soDetails{padding:24px 17px 11px;min-height:130px;background:linear-gradient(transparent,#301329 19%,#200f22)}
+.soMatch .soDetails strong{font-size:25px;letter-spacing:-.5px}
+.soMatch .soDetails b{font-size:15px}
+.soMatch .soDetails .soOnline{margin-left:auto}
+.soMatch .soDetails p{min-height:36px;margin:5px 0 0;font-size:15px;line-height:1.2}
+.soMatch .soDetails small{font-size:14px;color:#ffb4ce;margin-top:3px}
+.soMatch .soDetails small svg:last-of-type{margin-left:auto}
+.soMatch .soPlate{bottom:103px}
+.soMatch .soPlate::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#34142985,transparent 25%,transparent 68%,#301329)}
+.soMatch .soDashes,.soMatch .soPlate span{z-index:1;pointer-events:none}
+.soMatch .soPlate span{left:12px;right:auto;top:auto;bottom:15px;font-size:13px;background:#331329cc}
+.soMatch .soStamp{z-index:2}
+.soMatch .soSwipe{margin:7px 0 0;gap:7px}
+.soMatch .soSwipe button{height:39px;border-radius:14px}
+.soMatch .soSwipe .soMain{flex:1.14}
+.soMatch .soVoucher{
+ flex-shrink:0;display:flex;gap:9px;align-items:center;position:relative;isolation:isolate;
+ font-size:13px;min-height:43px;margin:3px 0 2px;color:#581834;border-radius:8px;
+ background:linear-gradient(#ffeaae,#ffbf7e);
+ mask:radial-gradient(5px at calc(100% - 44px) 0,transparent 98%,black) top/100% 51% no-repeat,
+      radial-gradient(5px at calc(100% - 44px) 100%,transparent 98%,black) bottom/100% 51% no-repeat;
+}
+.soMatch .soVoucher::before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:repeating-linear-gradient(120deg,#802f1f19 0 1px,transparent 1px 5px);
+ mask:linear-gradient(to right,#000 45px,transparent 45px calc(100% - 44px),#000 calc(100% - 44px));
+}
+.soMatch .soVoucher svg{margin:0 4px 0 10px;fill:#ea909a}
+.soMatch .soVoucher strong,.soMatch .soVoucher span{display:block}
+.soMatch .soVoucher strong{font-size:14px;font-weight:740}
+.soMatch .soVoucher b{margin-left:auto;width:44px;border-left:1px dashed #78212490;padding:6px 0;text-align:center}
+.soMatch .soSuccess{color:#ffdb91;background:transparent}
+.soMatch .soSuccess svg{color:#ff7295}
+.soMatch .soRelease{color:#85ffd9;background:#103c3b}
+.soMatch .soHistory .soSent{background:#bf185d}
+.soMatch .soInvite{background:#c61459;color:white}
+.soMatch .soOnline:not(.soAway){color:#95ffcb}
+.soMatch .soNames strong svg{color:#ffdf86}
+@media(prefers-reduced-motion:no-preference){
+ .soMatch .soPlate img{animation:soReveal .18s ease-out}
+ .soMatch .soSuccess svg{animation:soPulse .44s ease-out}
+ .soMatch .soWelcome .soCrest{animation:soPulse .32s ease-out}
+}
+@keyframes soReveal{from{opacity:.66}to{opacity:1}}
+@keyframes soPulse{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:none}}
