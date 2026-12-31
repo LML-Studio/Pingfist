@@ -2,6 +2,10 @@
 
 ## 1.0.0-apps.1 · Native Apps preview
 
+- Gave [SpotiFight](docs/wiki/SpotiFight.md) four automatic mixes, a green wave icon and a new library. Boss takes over in combat. One fanfare leads into Dungeon or Open World. Zone music gives way during playback unless you choose Mix with WoW.
+- Added a fourth folder to [Studio](tools/SpotiFight/README.md). A private Dungeon playlist can replace the Open World fallback in instances.
+- Grouped incoming estimates on Call and Map. Six keys cover 1 to 15, starting with 1 and 2-3. Alterac Valley adds three groups up to 40.
+
 - Moved native battleground macros into **Call**. Open the app and left-click Farm for `/bg Incoming Farm`, or right-click to request a raid warning. The map tab and optional **#** counts use the same native controls. Back, Home and docking close the call surface. [Controls](docs/wiki/Controls.md#who-hears-a-call).
 - Renamed the phone folder to Apps, preserving the Media shortcut and existing player routes.
 - Added native Soulber destinations, tickets, dispatch, route comparisons and trip history. Added a separate DoughDash kitchen, menu, rank selector, cart, delivery status, receipt and review flow.

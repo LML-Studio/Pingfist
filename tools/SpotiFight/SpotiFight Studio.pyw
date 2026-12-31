@@ -20,7 +20,7 @@ except ImportError as exc:
 
 BG, CARD, BUTTON = "#101917", "#1b2623", "#303f39"
 GREEN, INK, MUTED = "#4df790", "#f0f6f4", "#bfd0c8"
-DESCRIPTIONS = {"Chill": "Outside combat", "Battle": "In combat", "Fanfare": "Once after combat"}
+DESCRIPTIONS = {"Chill": "Open world", "Battle": "In combat", "Dungeon": "Inside instances", "Fanfare": "Once after combat"}
 TITLE = "SpotiFight Studio"
 FORMATS = "WAV, MP3, Ogg Vorbis or MIDI"
 
@@ -114,13 +114,13 @@ class Studio:
         root.configure(bg=BG, padx=20, pady=16)
         header = tk.Frame(root, bg=BG)
         header.pack(fill="x")
-        # The same mint note and gold spark as the phone icon. No game files needed.
+        # Draw the disc and waves from the phone icon. No game files needed.
         size = root.winfo_pixels("32p")
         mark = tk.Canvas(header, height=size, width=size, highlightthickness=0, bg=BG)
-        mark.create_polygon(43,17, 59,13, 57,21, 68,23, 80,21, 89,16, 72,46, 87,41, 58,70,
-                            68,50, 56,54, 65,38, 54,37, 46,70, 43,77, 36,83, 28,86, 19,85,
-                            14,79, 13,72, 17,66, 25,60, 35,58, fill=GREEN)
-        mark.create_polygon(23,22, 26,31, 35,34, 26,37, 23,46, 20,37, 11,34, 20,31, fill="#ffdf58")
+        mark.create_oval(4, 4, 96, 96, outline="", fill="#1ed760")
+        for x, y, w in ((23, 36, 9), (26, 50, 8), (29, 64, 6)):
+            mark.create_line(x, y, 49, y-7, 100-x, y+6, capstyle="round", smooth=True,
+                             width=max(1, round(w * size / 100)), fill="#121212")
         mark.scale("all", 0, 0, size / 100, size / 100)
         mark.pack(side="left", padx=(0, 8))
         label(header, TITLE, 19, weight="bold").pack(side="left")

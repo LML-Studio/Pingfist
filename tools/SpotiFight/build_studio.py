@@ -36,7 +36,7 @@ def build(destination):
                 or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
             raise ValueError("Expected an ordinary public Studio source file.")
         files[name] = source.read_text(encoding="utf-8").encode()
-    for kind in ("Chill", "Battle", "Fanfare"):
+    for kind in ("Chill", "Battle", "Dungeon", "Fanfare"):
         files[f"{kind}/Import {kind}.cmd"] = LAUNCHER.format(kind=kind).replace("\n", "\r\n").encode("ascii")
     with zipfile.ZipFile(destination, "x") as archive:
         for name, content in files.items():
@@ -51,4 +51,4 @@ if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("destination", type=Path, help="New ZIP path outside WoW")
     build(parser.parse_args().destination)
-    print("Verified Studio ZIP with three empty music folders and their launchers.")
+    print("Verified Studio ZIP with four empty music folders and their launchers.")

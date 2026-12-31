@@ -9,7 +9,7 @@ iPeel puts a phone in your WoW interface. Call for backup from the map, keep an 
 
 **[Pick up the phone](https://lml-studio.github.io/iPeel/phone/#home)** · **[Watch KekTok](https://lml-studio.github.io/iPeel/phone/#kektok)** · **[Play SpotiFight](https://lml-studio.github.io/iPeel/phone/#spotifight)** · [Install or upgrade](docs/INSTALL.md) · [Player wiki](https://github.com/LML-Studio/iPeel/wiki)
 
-*Free community add-on for Forever. The [Apps test build](docs/INSTALL.md) extends [RC1](docs/RC1.md). The browser and illustrated examples use fictional data. The browser still shows the earlier phone.*
+*Free community add-on for Forever. The [Apps test build](docs/INSTALL.md) extends [RC1](docs/RC1.md). The browser and illustrated examples use fictional data. The web demo uses the earlier call menu and previews the four music mixes.*
 
 ## KekTok
 
@@ -31,27 +31,30 @@ Find **PortalPaws** at number eight. The mage charges by the portal. The cat has
 
 ## SpotiFight
 
-[![SpotiFight. You wiped. The band didn't. Browse the library and the current song by The Innkeepers.](docs/media/showcase/spotifight.png)](https://lml-studio.github.io/iPeel/phone/#spotifight)
+[![SpotiFight. You wiped. The band didn't. Four automatic mixes and a full player on two gold phones.](docs/media/apps/band.png)](https://lml-studio.github.io/iPeel/phone/#spotifight)
 
 **Yes, you get the fanfare for running away.** The Innkeepers can tell when combat ends. Nobody gave them the scoreboard.
 
-Open **Apps → SpotiFight** or type `/ipeel music`. Music starts off. To hire the band, choose **Turn on**. Three original tracks make up their debut album, *One More Pull*.
-
-| On the road | In combat | When combat ends |
-| --- | --- | --- |
-| **Rested XP** plays while you travel. | **Pull First** starts when the trouble does. | **Loot Window** plays once, then it's back to Chill. |
+Open **Apps → SpotiFight** or type `/ipeel music`. Tap **Turn on**. The band takes over from the zone music while it plays. Stick the phone back in your pocket. The drummer knows when you pull.
 
 <p align="center">
-  <a href="docs/media/one/player.png"><img src="docs/media/one/player.png" width="252" alt="Choose a track by The Innkeepers or add it to the queue above the mini player."></a>
-  <a href="docs/media/one/queue.png"><img src="docs/media/one/queue.png" width="252" alt="Pull First and Loot Window are waiting in the play queue."></a>
-  <a href="docs/media/one/volume.png"><img src="docs/media/one/volume.png" width="252" alt="The shared Music volume prompt shows the old and new levels with Cancel and Apply."></a>
+  <a href="docs/media/apps/apps.png"><img src="docs/media/apps/apps.png" width="252" alt="Apps grouped together on the phone, with the green wave icon for SpotiFight."></a>
+  <a href="docs/media/apps/boss.png"><img src="docs/media/apps/boss.png" width="252" alt="Boss takes over the moment the player enters combat."></a>
+  <a href="docs/media/apps/now-playing.png"><img src="docs/media/apps/now-playing.png" width="252" alt="Now playing with Artist, Album and Up next shortcuts."></a>
 </p>
 
-Tap the playing title to [open the artist, album or next track](docs/media/one/now-playing.png). Build a queue, skip ahead or dock the phone and keep listening. Want a little peace on the road? Enable **Battle** alone. **Stop** gives the band the rest of the session off. **Turn off** keeps it that way after login.
+| You | The band |
+| --- | --- |
+| Pick flowers in peace | [Open World](docs/media/apps/open-world.png) plays outside instances. |
+| Step through a portal | [Dungeon](docs/media/apps/dungeon.png) takes over between fights in an instance. Bring your own playlist or use Open World here too. |
+| Body-pull the room | **Boss** starts on *any* combat. The level 3 boar appreciates the promotion. |
+| Survive, flee or become a ghost | One [Fanfare](docs/media/apps/fanfare.png), then back to the right mix for your location. A new fight cuts straight to Boss. |
 
-**Bring your own music.** The [round question mark](docs/media/one/music-help.png) in Library explains how. With WoW closed, use [SpotiFight Studio for Windows](tools/SpotiFight/README.md) to import your own WAV, MP3, Ogg Vorbis or MIDI files into Chill, Battle or Fanfare. The library stays on your installation.
+Tap the playing title to visit the artist, album or [queue](docs/media/apps/queue.png). Switch individual mixes in [Settings](docs/media/apps/settings.png). **Stop** gives the band the rest of the session off. **Turn off** keeps it that way after login.
 
-[Listen in the browser](https://lml-studio.github.io/iPeel/phone/#spotifight) · [Control playback and volume](docs/wiki/SpotiFight.md) · **Apply** changes WoW's shared Music volume for everything on that channel.
+**Bring your own music.** The [question mark](docs/media/apps/import.png) in Library explains how. The public kit includes three original tracks from *One More Pull*. Use [SpotiFight Studio for Windows](tools/SpotiFight/README.md) with WoW closed to import WAV, MP3, Ogg Vorbis or MIDI files into Chill, Battle, Dungeon or Fanfare. Your library stays on your installation.
+
+[Listen in the browser](https://lml-studio.github.io/iPeel/phone/#spotifight) · [Control playback](docs/wiki/SpotiFight.md) · [Audio](docs/media/apps/audio.png) keeps **Mix with WoW** off by default. The [Music volume](docs/media/apps/volume.png) is shared with WoW.
 
 ## Soulber & DoughDash
 
@@ -68,23 +71,21 @@ Tap the playing title to [open the artist, album or next track](docs/media/one/n
 
 ## Call & Map
 
-[![Call and Map. To whom it may concern, INC. Arathi Basin and the team call buttons.](docs/media/showcase/field.png)](https://lml-studio.github.io/iPeel/phone/#home)
+[![Two incoming. Make that three. Arathi Basin locations and the new grouped speed dial.](docs/media/apps/incoming.png)](docs/wiki/First-Call.md)
 
 The bridge is full of riders. Your healer is trying to work out whether “bs inc 333333wwww” is a call for help or a cry for a new keyboard.
 
 **Open Call on iPeel. Click Farm.** That's the whole emergency meeting. A left click runs `/bg Incoming Farm`. Right-click the same key for a raid warning if you have permission. No extra toolbar, draft or confirmation.
 
-*The earlier walkthrough below shows the order, location and count screens. The live phone opens directly on locations.*
-
 <p align="center">
-  <a href="docs/media/one/dial.png"><img src="docs/media/one/dial.png" width="252" alt="Choose INC, Help, Clear or Attack on the Arathi Basin call screen."></a>
-  <a href="docs/media/one/location.png"><img src="docs/media/one/location.png" width="252" alt="Pick Blacksmith from the five Arathi Basin sites."></a>
-  <a href="docs/media/one/count.png"><img src="docs/media/one/count.png" width="252" alt="Tap 3 on the speed dial to finish the incoming warning."></a>
+  <a href="docs/media/apps/AB.png"><img src="docs/media/apps/AB.png" width="252" alt="Open Call on Arathi Basin and choose a site or the adjacent number key."></a>
+  <a href="docs/media/apps/AB-map.png"><img src="docs/media/apps/AB-map.png" width="252" alt="The Map shortcut inside Call has five one-click pins."></a>
+  <a href="docs/media/apps/blacksmith-count.png"><img src="docs/media/apps/blacksmith-count.png" width="252" alt="Six large keys for Blacksmith, starting at 1 and 2-3."></a>
 </p>
 
 - **Call → Blacksmith** sends the warning immediately.
 - **Call → Map → Blacksmith** sends it from a pin. The separate [Map app](docs/media/one/basin.png) keeps its zoom and illustrated places.
-- Want to include a count? Choose **#** beside Blacksmith and tap **3** for [Blacksmith - 3 incoming!](docs/media/one/result.png)
+- Want to include a count? Choose **#** beside Blacksmith and tap **2-3** for **Blacksmith - 2-3 incoming!** Six large keys cover 1 to 15. Alterac Valley adds three more, up to 40.
 
 **[The battlefield keys](docs/wiki/Controls.md#who-hears-a-call)** live inside Call. They work independently of the layout lock. All five Darkspear locations are available even without an ownership reading.
 
@@ -205,7 +206,7 @@ Photos remembers the shot. To see the actual picture in your phone, [import your
 <p align="center">
   <a href="docs/media/one/clock.png"><img src="docs/media/one/clock.png" width="252" alt="A five-minute countdown ready to start, with stopwatch and alarm tabs."></a>
   <a href="docs/media/one/language-en.png"><img src="docs/media/one/language-en.png" width="252" alt="Choose Automatic or one of twelve interface locales."></a>
-  <a href="docs/media/one/fr-music.png"><img src="docs/media/one/fr-music.png" width="252" alt="The SpotiFight library in French with the three categories and artist navigation."></a>
+  <a href="docs/media/apps/fr-music.png"><img src="docs/media/apps/fr-music.png" width="252" alt="The SpotiFight library in French with four automatic mixes and artist navigation."></a>
 </p>
 
 - **Clock.** “Five more minutes” is finally measurable. Try **Clock → Timer → 00:05 → Start**. Dock the phone and dismiss the alert five seconds later. The stopwatch and daily alarms work while the game is running.

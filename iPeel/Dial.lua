@@ -157,9 +157,10 @@ local chooseFieldSite=[[
 ]]
 local function fieldCounts(deck,map,nodes)
     local count=deck.pages.count
-    local limit=map=="AV" and 40 or 15
-    local step=limit==40 and 60 or 88
-    count:SetAttribute("limit",limit)
+    local groups=P:SpeedDialCounts(map)
+    local columns=map=="AV" and 3 or 2
+    local width=372/columns
+    count:SetAttribute("limit",#groups)
     count:SetAttribute("sites",#nodes)
     for i in ipairs(nodes) do
         local title=P.at(CreateFrame("Frame",nil,count,"SecureHandlerBaseTemplate"),0,0,376,40)
@@ -167,9 +168,10 @@ local function fieldCounts(deck,map,nodes)
         title:Hide()
         SecureHandlerSetFrameRef(count,"site"..i,title)
     end
-    for n=1,limit do
-        local x,y=(n-1)%5,math.floor((n-1)/5)
-        local key=fieldKey(count,5+x*74,46+y*step,69,step-6,tostring(n),"344f82",23)
+    for n,label in ipairs(groups) do
+        local x,y=(n-1)%columns,math.floor((n-1)/columns)
+        local key=fieldKey(count,5+x*width,46+y*162,width-6,154,label,
+            ({"29476b","344f82","5e4b95"})[y+1],columns==3 and 29 or 34)
         count.keys[n]=key
         SecureHandlerSetFrameRef(count,"key"..n,key)
     end
@@ -286,9 +288,10 @@ function F:BuildFieldDeck(map,parent)
                     P.FitPhone(page.keys[i].caption,text,18,true)
                 end
             elseif id=="count" then
+                local groups=P:SpeedDialCounts(map)
                 for n,key in ipairs(page.keys) do
                     for i in ipairs(nodes) do
-                        local text=expand("inc",i,n)
+                        local text=expand("inc",i,groups[n])
                         key:SetAttribute("bg"..i,P.FieldChatLine("INSTANCE_CHAT",text))
                         key:SetAttribute("rw"..i,P.FieldChatLine("RAID_WARNING",text))
                     end
@@ -613,16 +616,15 @@ end
 local function counts(r)
     local index=r.index or r.source
     top(r,F:SiteLabel(r.map,index),"Incoming  /  Tap an enemy count to send.")
-    local _,limit=P:CountRules()
-    local columns,w,h=3,114,91
-    if limit==40 then columns,w,h=5,70,57 end
-    for i=1,limit do
+    local columns=r.map=="AV" and 3 or 2
+    local w,h=360/columns,143
+    for i,label in ipairs(P:SpeedDialCounts(r.map)) do
         local x=(376-w*columns)/2+((i-1)%columns)*w
         local y=126+math.floor((i-1)/columns)*h
         local d=math.min(w,h)-6
-        local key=F:RouteButton(r,x+(w-d)/2,y,d,d,tostring(i),function()
-            dispatch("inc",index,i)
-        end,F.card,F.fg,limit==40 and 23 or 30,"inc")
+        local key=F:RouteButton(r,x+(w-d)/2,y,d,d,label,function()
+            dispatch("inc",index,label)
+        end,F.card,F.fg,columns==3 and 23 or 30,"inc")
         key.face:SetTexture(F.path.."DialFace.tga")
         key.shine:SetTexture(F.path.."DialFace.tga")
     end

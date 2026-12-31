@@ -51,7 +51,7 @@ For keyboard review, bind **Next phone control**, **Previous phone control**, **
 
 **During combat, open Call from the phone dock.** The native keys are prepared on battleground entry. The layout lock does not gate a call. Joining during combat can delay setup until combat ends. In Warsong, report an enemy carrier position or open Protect for team orders. Back, Home and the side power key take the keys off screen. Reopening Call starts on locations again.
 
-**Call → Farm** sends immediately. To include a number, tap **#** beside Farm instead. The separate Map app keeps its own **INC #** order. Native macro keys have no iPeel cooldown. WoW controls chat permissions and throttling. A blocked request is never replayed.
+**Call → Farm** sends immediately. To include an estimate, tap **#** beside Farm instead and choose a [group](../media/apps/blacksmith-count.png). **1** has its own key. The next one sends **2-3**. The separate Map app keeps its own **INC #** order. Native macro keys have no iPeel cooldown. WoW controls chat permissions and throttling. A blocked request is never replayed.
 
 The native keys send chat only. The phone’s team alerts use the optional `Pingfist1` logged add-on relay. Both players need an eligible group, phase, interface state and compatible settings. The relay can include custom wording. Check ordinary chat and the recipient's alert separately. Practice, Heal and Dispel stay outside this relay.
 
@@ -82,7 +82,7 @@ In phone mode, open **Settings → More settings → Language** or type `/ipeel 
 | Spanish (Mexico) | Spanish (Spain) |
 | English (UK), Italian, Portuguese (Brazil) or Traditional Chinese | English (US) |
 
-[English picker](../media/one/language-en.png) · [French picker](../media/one/language.png) · [SpotiFight in French](../media/one/fr-music.png) · Offline examples
+[English picker](../media/one/language-en.png) · [French picker](../media/one/language.png) · [SpotiFight in French](../media/apps/fr-music.png) · Offline examples
 
 These are 12 regional choices with seven sets of tactical templates. Some labels, fictional dialogue and jokes can remain in English. A missing client font can also force English. Names, personal text and music metadata keep their original wording. Custom calls stay with their character and template language. Choices sharing a template language use the same saved wording.
 

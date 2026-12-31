@@ -1,6 +1,6 @@
 # SpotiFight Studio for Windows
 
-Import your own tracks into iPeel 1.0.0-rc.1 for WoW Forever. Everyone using that installation shares the library. Nothing is uploaded.
+Import your own tracks into the current iPeel Apps build for WoW Forever. Everyone using that installation shares the library. Nothing is uploaded.
 
 ## First run
 
@@ -10,15 +10,16 @@ Import your own tracks into iPeel 1.0.0-rc.1 for WoW Forever. Everyone using tha
 
 | Folder | When automatic playback uses it |
 | --- | --- |
-| Chill | Outside combat |
-| Battle | In combat |
+| Chill | Open World outside combat. Also used in instances until you import a Dungeon list. |
+| Battle | Boss, during any fight |
+| Dungeon | Out of combat in an instance, including instanced PvP |
 | Fanfare | Once after combat |
 
 4. Close WoW. Choose **Review all folders** or review a single playlist. The **Import** script inside each folder goes straight to its review.
 5. Select the **_forever_** folder containing iPeel. Check the destination and files, then click **Import**. Esc cancels the review.
-6. Wait for Studio to report success, then launch Forever. Open **iPeel > Media > SpotiFight**, turn it on and play a track. Check WoW's Music volume if you hear nothing.
+6. Wait for Studio to report success, then launch Forever. Open **iPeel > Apps > SpotiFight**, turn it on and play a track. Check WoW's Music volume if you hear nothing.
 
-**Each selected, nonempty folder replaces that entire playlist.** Keep the tracks you still want in it. Empty folders leave their playlists alone. Imported tracks take priority in their automatic mix. The three original tracks stay in the library.
+**Each selected, nonempty folder replaces that entire playlist.** Keep the tracks you still want in it. Empty folders leave their playlists alone. If a playlist links to a private library, importing that category replaces the links. The original files stay where they are. Imported tracks take priority in their automatic mix. The three original tracks stay in the library.
 
 ## Files and names
 

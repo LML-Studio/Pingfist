@@ -8,7 +8,7 @@ const http=require('node:http');
 const path=require('node:path');
 const {chromium}=require('playwright-core');
 const portablePhone=require('./story-fixture.cjs');
-const dist=path.resolve(__dirname,'../storyboard/dist');
+const dist=path.resolve(process.env.MUSIC_DIST||path.join(__dirname,'../storyboard/dist'));
 const kinds=['Chill','Battle','Fanfare'];
 const tracks=['Rested XP','Pull First','Loot Window'];
 const seconds=[24,20,4.8];
@@ -133,6 +133,22 @@ async function run(browser,build){
   assert.equal((await state()).playing,false);
   assert.equal(requests.size,0,'Do not fetch music on entry');
 
+  // Four independent switches, three public files. Browsing is always silent.
+  assert.equal(await find('[data-sf-category]').count(),4);
+  for(const [kind,label,index] of [['Boss','Boss',1],['Dungeon','Dungeon',0],['OpenWorld','Open World',0],['Fanfare','Fanfare',2]]){
+   const tile='[data-sf-category="'+kind+'"]';
+   await activate(tile);await view('category');
+   assert.equal(await find('.sfMusic h2').textContent(),label);
+   assert.equal(await find('[data-sf-track]').getAttribute('data-sf-track'),String(index));
+   if(kind==='Dungeon'){
+    assert.match(await find('.sfBody').innerText(),/shares Rested XP with Open World/);
+    await snap('dungeon');
+   }
+   await press('back');await view('home');
+   assert.ok(await find(tile).evaluate(b=>b===document.activeElement));
+  }
+  assert.equal(requests.size,0,'Opening mixes must not fetch music');
+
   // Library navigation, distinct Back gestures and a keyboard round trip.
   await find(sf('artists')).press('Enter');await view('artists');
   await activate('[data-sf-artist="0"]');await view('artist');await snap('artist');
@@ -201,14 +217,34 @@ async function run(browser,build){
   await find(sf('volume')).press('ArrowRight');
   assert.equal((await state()).volume,5);
 
-  // The actual Fanfare clip must finish before Chill returns without a tap.
+  // The real Fanfare clip finishes before the latest zone returns without a tap.
   await press('auto');await playing(0);
+  assert.equal((await state()).kind,'OpenWorld');
   assert.equal(await find(sf('auto')).getAttribute('aria-pressed'),'true');
+  await press('dungeon');await playing(0);
+  assert.equal((await state()).kind,'Dungeon');
+  assert.match(await find('.sfState').textContent(),/Dungeon/);
+  await activate('[data-sf=mix][data-kind=Dungeon]');
+  assert.equal((await state()).playing,false);
+  assert.equal((await state()).mixes.OpenWorld,true);
+  await activate('[data-sf=mix][data-kind=Dungeon]');await playing(0);
   await press('combat');await playing(1);await snap('settings');
+  assert.equal((await state()).kind,'Boss');
   const ratios=await find('.sfBody button[aria-pressed=true] span').evaluateAll(contrast);
-  assert.equal(ratios.length,5);
+  assert.equal(ratios.length,7);
   assert.ok(ratios.every(n=>n>=4.5),'Check enabled settings contrast: '+ratios.join(', '));
+  await press('combat');await playing(2);
+  await press('combat');await playing(1);
   await press('combat');await playing(2);await playing(0);
+  assert.equal((await state()).kind,'Dungeon');
+  await press('combat');await playing(1);
+  await press('combat');await playing(2);
+  const cueTime=(await state()).elapsed;
+  await press('dungeon');
+  assert.equal((await state()).kind,'Fanfare');
+  assert.ok((await state()).elapsed>=cueTime,'Changing zone must not restart the cue');
+  await playing(0);
+  assert.equal((await state()).kind,'OpenWorld');
   await activate('[data-sf=mix][data-kind=Battle]');
   await press('combat');assert.equal((await state()).playing,false);
   await press('combat');await playing(2);

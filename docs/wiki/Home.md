@@ -16,7 +16,7 @@ Type `/ipeel phone`. Open **Clock → Timer**, enter `00:05` and press **Start**
 
 | Task | Guide |
 | --- | --- |
-| Rehearse three incoming at Blacksmith without contacting a player | [First call](First-Call.md) |
+| Rehearse a grouped warning at Blacksmith without contacting a player | [First call](First-Call.md) |
 | Check the next action, channel or count limit | [Controls and channels](Controls.md) · [48 locations](Battlegrounds.md) |
 | Reply to a fictional partner, revisit a cheer or find a bonus photo | [Messages and the Fan club](Messages.md) |
 | Play music, build a queue or import a playlist | [SpotiFight](SpotiFight.md) |

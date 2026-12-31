@@ -63,6 +63,37 @@ class ImportTests(unittest.TestCase):
         files = studio.scan(self.folder, kinds) if files is None else files
         return studio.import_tracks(self.client, self.folder, kinds, files, progress)
 
+    def test_linked_playlists_and_dungeon(self):
+        def linked(kind, file):
+            return studio.Track(kind, "Room  One", "Test", kind, file, 4.123456, "SMBHUD")
+        key = "a" * 24
+        world = linked("OpenWorld", f"Openworld/t_{key}_q4_v3.ogg")
+        boss = linked("Boss", f"Boss/t_{key}_q4_v3.ogg")
+        instance = linked("Dungeon", f"Dungeon/t_{key}_q4_v3.ogg")
+        win = linked("Fanfare", "Fanfare/Fanfare_23_123456789abc.ogg")
+        initial = [world, boss, instance, win]
+        data = studio.HEADER + "\n" + "\n".join(t.row() for t in initial) + "\n}\n"
+        self.index.write_bytes(data.encode())
+        self.assertEqual(studio.read_index(data.encode()), initial)
+        for fake in (data.replace("Openworld/", "../"), data.replace("Dungeon/", "Boss/"),
+                     data.replace("_23_", "_24_"), data.replace("SMBHUD", "Unknown"),
+                     data.replace("One", "One|T"), data.replace("One", 'One"} dofile("a")')):
+            with self.assertRaises(ValueError):
+                studio.read_index(fake.encode())
+        (self.folder / "Dungeon/Room.wav").write_bytes(b"room")
+        with self.assertRaisesRegex(ValueError, "Update iPeel"):
+            self.run_import(("Dungeon",))
+        (self.base / "Music.lua").write_bytes(b"-- mixes.Dungeon")
+        self.run_import(("Dungeon",))
+        tracks = studio.read_index(self.index.read_bytes())
+        self.assertEqual((tracks[0], tracks[1], tracks[3]), (world, boss, win))
+        self.assertEqual((tracks[2].kind, tracks[2].source), ("Dungeon", ""))
+        self.run_import(CHILL)
+        self.run_import(BATTLE)
+        tracks = studio.read_index(self.index.read_bytes())
+        self.assertEqual([t.kind for t in tracks], ["Chill", "Battle", "Dungeon", "Fanfare"])
+        self.assertEqual(tracks[-1], win)
+
     def test_selection_replacement_and_backup(self):
         (self.folder / "Chill/private.txt").write_bytes(b"skip")
         (self.folder / "Chill/nested").mkdir()
@@ -257,8 +288,8 @@ class Distribution(unittest.TestCase):
         self.assertEqual((addon / "LocalMusic.lua").read_bytes().replace(b"\r\n", b"\n"), studio.EMPTY)
         self.assertFalse((addon / "Media/LocalMusic").exists())
         folder = addon / "Media/Music"
-        self.assertEqual(sorted(p.name for p in folder.iterdir()), sorted(k + ".ogg" for k in studio.KINDS))
-        for kind, frames in zip(studio.KINDS, (1058400, 882000, 211680)):
+        self.assertEqual(sorted(p.name for p in folder.iterdir()), sorted(k + ".ogg" for k in ("Chill", "Battle", "Fanfare")))
+        for kind, frames in zip(("Chill", "Battle", "Fanfare"), (1058400, 882000, 211680)):
             data = (folder / (kind + ".ogg")).read_bytes()
             self.assertEqual(data[28:40], b"\x01vorbis\0\0\0\0\x02")
             self.assertEqual(int.from_bytes(data[40:44], "little"), 44100)
@@ -281,7 +312,7 @@ class Distribution(unittest.TestCase):
                 with self.assertRaises(FileExistsError):
                     build_studio.build(destination)
             with ZipFile(destination) as z:
-                self.assertEqual(len(z.namelist()), 8)
+                self.assertEqual(len(z.namelist()), 9)
                 for name in z.namelist():
                     self.assertNotIn(b"NO PERSONAL DATA", z.read(name))
                 for kind in studio.KINDS:

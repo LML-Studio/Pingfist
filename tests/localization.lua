@@ -136,7 +136,7 @@ local function check(code)
             end
             assert(help,"SpotiFight import help")
             ui.press(help)
-            local source="Close WoW. In SpotiFight Studio, drop WAV, MP3, Ogg or MIDI files into Chill, Battle or Fanfare. Double-click Import in that folder. Choose _forever_, confirm and relaunch WoW."
+            local source="Close WoW. In SpotiFight Studio, drop WAV, MP3, Ogg or MIDI files into Chill, Battle, Dungeon or Fanfare. Double-click Import in that folder. Choose _forever_, confirm and relaunch WoW."
             local translated=P.L(source)
             assert((translated==source)==(code=="enUS" or code=="enGB"),code)
             local shown=false
@@ -144,7 +144,7 @@ local function check(code)
                 if F.pool.Text[i]:GetText()==translated then shown=true end
             end
             assert(shown,code.." / import instructions")
-            for _,term in ipairs({"WoW","SpotiFight Studio","WAV","MP3","Ogg","MIDI","Chill","Battle","Fanfare","Import","_forever_"}) do
+            for _,term in ipairs({"WoW","SpotiFight Studio","WAV","MP3","Ogg","MIDI","Chill","Battle","Dungeon","Fanfare","Import","_forever_"}) do
                 assert(translated:find(term,1,true),code.." / "..term)
             end
         end

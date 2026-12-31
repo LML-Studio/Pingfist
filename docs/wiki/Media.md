@@ -2,7 +2,7 @@
 
 ## Apps
 
-The native Apps folder contains **KekTok**, **SpotiFight**, **Soulber** and **DoughDash**. The browser demo and older screenshots show the earlier folder. Disable the standalone Soulber add-on for this build. Each app uses the phone's own back arrow. Use the home grip to leave.
+The native [Apps folder](../media/apps/apps.png) contains **KekTok**, **SpotiFight**, **Soulber** and **DoughDash**. The browser demo and older screenshots show the earlier folder. Disable the standalone Soulber add-on for this build. Each app uses the phone's own back arrow. Use the home grip to leave.
 
 **Soulber** groups listings by destination. Compare driver, fare and queue, select one, then confirm your request. A search for multiple drivers contacts up to three, one at a time. Dispatch manages the warlock's price, crew and queue. Only the game can complete a summon or trade. Verify the payment contact and amount in the trade window.
 
@@ -10,7 +10,7 @@ The native Apps folder contains **KekTok**, **SpotiFight**, **Soulber** and **Do
 
 Opening either new app starts discovery through game channels. A pending ride can reconnect on login. The menu shows the mage's zone and an order shares its delivery zone. Sharing precise positions is off by default. Older Wuber clients have limited rank and travel information. Verify their terms by whisper. A zero-price kitchen is visible to other iPeel clients only. [Test checklist](Validation.md)
 
-[Previous Media folder](../media/one/media.png) · [SpotiFight player and private music](SpotiFight.md) · [Camera](Media.md#camera)
+[Music library](../media/apps/open-world.png) · [SpotiFight player and private music](SpotiFight.md) · [Camera](Media.md#camera)
 
 ## KekTok
 

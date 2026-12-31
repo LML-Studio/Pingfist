@@ -290,7 +290,7 @@ function panel(){
  el('guide').innerHTML=heading('01','Try both routes')+
  '<button data-demo="call">'+symbol('call')+'<span><b>Call</b>Choose an action first</span>'+symbol('next',18)+'</button>'+
  '<button data-demo="map">'+symbol('map')+'<span><b>Map</b>Start with a location</span>'+symbol('next',18)+'</button><p id="callHint">'+
- ['Report the enemy carrier at North tunnel. Protect sends immediately.','Try INC, Blacksmith, then 3. The last tap sends the call.','Try Midfield with and without the flag.','Try INC at Icewing Bunker. Use the list to find all 21 locations.'][map]+'</p><p id="signalHint" role="status" hidden></p>';
+ ['Report the enemy carrier at North tunnel. Protect sends immediately.','Try INC, Blacksmith, then 2-3. The last tap sends the call.','Try Midfield with and without the flag.','Try INC at Icewing Bunker. Use the list to find all 21 locations.'][map]+'</p><p id="signalHint" role="status" hidden></p>';
  if(nameIndex===peelIndex){
   el('guide').insertAdjacentHTML('beforeend','<div class="deviceTours"><button id="runIntro">Power on</button><button id="flipPhone">View back</button><button id="unlockPhone">Peel to unlock</button></div>');
   el('runIntro').onclick=e=>startup(e.currentTarget);

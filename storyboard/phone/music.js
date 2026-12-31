@@ -19,12 +19,18 @@ function musicView(){
   next:'<path fill="currentColor" d="M19 5v14M5 5v14l11-7Z"/>',
   add:'<circle cx="12" cy="12" r="9.5"/><path d="M12 8v8m-4-4h8"/>',
   queue:'<path d="M3 5h18M3 12h9M3 19h9m5-8v9l5-4.5Z"/>',
+  dungeon:'<path d="M3 21V11a9 9 0 1 1 18 0v10ZM8 21V11a4 4 0 1 1 8 0v10M12 2v5m-9 4h5m8 0h5M6 5l3 3m9-3-3 3"/>',
   battle:'<path d="M4 3l4 1 11 12-3 3L4 7ZM20 3l-4 1-3 3m6 0-3 3M7 13l-3 3 3 3 3-3m4 5 7-7M3 14l7 7m8-3 3 3m-15-3-3 3"/>'
  };
  const icon=(key,size=24)=>shapes[key]?'<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">'+shapes[key]+'</svg>':symbol(key,size);
  const control=(key,label)=>'<button data-sf="'+key+'" title="'+label+'" aria-label="'+label+'">'+icon(key)+'</button>';
- const kinds={Chill:['moon','Out of combat'],Battle:['battle','In combat'],Fanfare:['regalia','Once after combat']};
- const glyph=kind=>'<i class="sfGlyph" data-kind="'+kind+'">'+icon(kinds[kind][0],26)+'</i>';
+ const kinds={
+  Boss:{label:'Boss',icon:'battle',caption:'In combat',id:'Battle',bars:[9,22,14,27,9,21,15,10,16]},
+  Dungeon:{label:'Dungeon',icon:'dungeon',caption:'In an instance',id:'Dungeon',bars:[6,11,19,12,7,15,23,19,9]},
+  OpenWorld:{label:'Open World',icon:'moon',caption:'Out of combat',id:'Chill',bars:[6,12,20,25,18,10,6,12,7]},
+  Fanfare:{label:'Fanfare',icon:'regalia',caption:'After combat',id:'Fanfare',bars:[5,8,12,17,23,28,19,13,7]}
+ };
+ const glyph=kind=>'<i class="sfGlyph" data-kind="'+kinds[kind].id+'">'+icon(kinds[kind].icon,26)+'</i>';
  const bars='<i class="sfBars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></i>';
  const labels={home:'Tracks',artists:'Artists',albums:'Albums',queue:'Queue',artist:'Artist',album:'Album',settings:'Settings',help:'Help',player:'Player'};
  const library=['home','artists','albums','queue'];
@@ -34,10 +40,10 @@ function musicView(){
  let view='home',item=0,queueKey,controlsKey;
 
  function trackRow(index,position){
-  const t=tracks[index],queued=position!==undefined;
+  const t=tracks[index],queued=position!==undefined,kind=view==='category'?item:player.trackKind(index);
   return '<div class="sfRow"><button '+(queued?'data-sf-queued="'+position+'"':'data-sf-track="'+index+'"')+
-   ' aria-label="Play '+esc(t.title)+'">'+(queued?'<i class="sfNumber">'+(position+1)+'</i>':glyph(t.kind))+
-   '<span><b>'+esc(t.title)+'</b><small>'+esc(t.kind)+'</small></span><time>'+time(t.duration)+'</time></button>'+
+   ' aria-label="Play '+esc(t.title)+'">'+(queued?'<i class="sfNumber">'+(position+1)+'</i>':glyph(kind))+
+   '<span><b>'+esc(t.title)+'</b><small>'+kinds[kind].label+'</small></span><time>'+time(t.duration)+'</time></button>'+
    (queued?'<button data-sf-remove="'+position+'" aria-label="Remove '+esc(t.title)+' from queue" title="Remove">'+icon('cross'):
     '<button data-sf-add="'+index+'" aria-label="Add '+esc(t.title)+' to queue" title="Add to queue">'+icon('add'))+'</button></div>';
  }
@@ -50,7 +56,17 @@ function musicView(){
   const info=songs.length+(songs.length===1?' track':' tracks')+' · '+length;
   return collection('album',i,album.album,view==='artist'?info:album.artist);
  }
+ function mixGrid(){
+  return '<div class="sfMixGrid">'+Object.entries(kinds).map(([key,mix])=>
+   '<button data-sf-category="'+key+'" data-kind="'+mix.id+'">'+
+   '<i aria-hidden="true">'+mix.bars.map(h=>'<i style="height:'+h+'px"></i>').join('')+'</i>'+
+   '<b>'+mix.label+'</b><small>'+mix.caption+'</small><small class="sfTracks">1 track</small></button>'
+  ).join('')+'</div>';
+ }
  function browse(){
+  if(view==='category')return '<p>'+kinds[item].caption+'</p>'+trackRow(player.trackIndex(item))+
+   (item==='Dungeon'?'<p>Dungeon shares Rested XP with Open World until you import dungeon tracks in Forever.</p>':'')+
+   '<button data-sf="mixes">'+symbol('tone')+'Automatic music<b></b>'+symbol('next',18)+'</button>';
   if(view==='artists')return artists.map((artist,i)=>{
    const n=albums.filter(t=>t.artist===artist).length;
    return collection('artist',i,artist,n+(n===1?' album':' albums'));
@@ -60,21 +76,24 @@ function musicView(){
    albums.map((album,i)=>album.artist===artists[item]?albumRow(album,i):'').join('')+
    tracks.map((t,i)=>t.artist===artists[item]?trackRow(i):'').join('');
   const album=albums[item];
-  const title=view==='album'?'<h3>'+esc(album.album)+'</h3><p>'+esc(album.artist)+'</p>':albumRow(album,item);
+  const title=view==='album'?'<h3>'+esc(album.album)+'</h3><p>'+esc(album.artist)+'</p>':mixGrid()+albumRow(album,item);
   return title+tracks.map((track,i)=>view==='home'||(track.artist===album.artist&&track.album===album.album)?trackRow(i):'').join('');
  }
  function settingsPage(){
   return '<label class="sfLevel">Demo volume <b></b><input type="range" min="0" max="100" step="5" data-sf="volume" aria-label="Demo volume"></label>'+
-   '<p>This slider only changes the demo. In Forever, confirm volume changes for the Music channel shared by WoW and other addons.</p>'+
+   '<p>This slider only affects the demo. Forever asks before changing WoW’s shared Music volume.</p>'+
    '<button data-sf="auto">Automatic music<span></span></button>'+
    '<p class="sfAutoHint"></p>'+
-   Object.entries(kinds).map(([key,[name,detail]])=>'<button data-sf="mix" data-kind="'+key+'">'+icon(name,22)+'<b>'+key+'</b><small>'+detail+'</small><span></span></button>').join('')+
-   '<button data-sf="combat">Simulate combat<span></span></button>';
+   Object.entries(kinds).map(([key,mix])=>'<button data-sf="mix" data-kind="'+mix.id+'" data-mix="'+key+'">'+icon(mix.icon,22)+'<b>'+mix.label+'</b><small>'+mix.caption+'</small><span></span></button>').join('')+
+   '<h3>Try a fight</h3><p>Switch combat off to hear one Fanfare. The current zone mix resumes when it ends.</p>'+
+   '<div class="sfScene"><button data-sf="dungeon">In a dungeon<span></span></button>'+
+   '<button data-sf="combat">Simulate combat<span></span></button></div>';
  }
  function helpPage(){
   return '<h3>Play a demo</h3><p>Tap a track to play it or tap + to add it to the queue. Open the mini player to seek. Music continues when you close the phone. Stop keeps it silent until you play again.</p>'+
-   '<h3>Follow the fight</h3><p>Turn on automatic music in Settings, then try Simulate combat. Battle replaces Chill. Leaving combat plays Fanfare once, then returns to Chill. You can switch off any mix.</p>'+
-   '<h3>Import music in Forever</h3><p>With WoW closed, run SpotiFight Studio on your own files. Restart Forever to see your library. This browser demo only plays the three bundled tracks.</p>';
+   '<h3>Follow the fight</h3><p>Turn on Automatic music in Settings. Try In a dungeon, then Simulate combat. Boss takes over. End the fight to hear one Fanfare before Dungeon or Open World returns. A new fight cuts the celebration short.</p>'+
+   '<h3>Audio in Forever</h3><p>SpotiFight replaces the game score by default. Turn on Mix with WoW in Audio to hear both. Confirming a volume change affects the shared Music channel.</p>'+
+   '<h3>Import music in Forever</h3><p>Close WoW. In SpotiFight Studio, drop your WAV, MP3, Ogg or MIDI files into Battle (Boss), Dungeon, Chill (Open World) or Fanfare. Double-click Import in that folder, choose _forever_, confirm and relaunch WoW. The demo only plays the three bundled tracks.</p>';
  }
  const transport=control('previous','Previous')+control('play','Play')+control('next','Next')+control('stop','Stop');
  function fullPlayer(){
@@ -92,9 +111,9 @@ function musicView(){
   const content=view==='queue'?'<div class="sfQueue"></div>':view==='player'?fullPlayer():view==='help'?helpPage():view==='settings'?settingsPage():browse();
   const automatic=isLibrary&&view!=='queue'?'<button data-sf="mixes">'+symbol('tone')+'Automatic music<b></b>'+symbol('next',18)+'</button>':'';
   const mini=view==='player'?'':'<footer><button data-sf="player" title="Open player">'+bars+'<span><b class="sfTitle"></b><small class="sfState"></small></span></button>'+transport+'<progress aria-label="Track progress"></progress></footer>';
-  root.innerHTML='<header>'+header+'<h2>'+(isLibrary?'Library':labels[view])+'</h2><small>Demo</small>'+
+  root.innerHTML='<header>'+header+'<h2>'+(isLibrary?'Library':view==='category'?kinds[item].label:labels[view])+'</h2><small>Demo</small>'+
    (view==='help'?'':control('help','Help'))+(view==='settings'?'':control('settings','Settings'))+'</header>'+tabs+
-   '<div class="sfBody">'+content+'</div>'+automatic+'<div class="sfError" role="status"></div>'+mini;
+   automatic+'<div class="sfBody">'+content+'</div><div class="sfError" role="status"></div>'+mini;
   queueKey=controlsKey=null;
   sync(player.state());
  }
@@ -134,7 +153,7 @@ function musicView(){
   if(view==='queue')syncQueue(s.queue);
   const t=tracks[s.index],active=s.loading||s.playing;
   const status=s.loading?'Loading':s.playing?'Playing':s.paused?'Paused':s.suspended?'Stopped':'Ready';
-  const signature=[s.index,status,s.volume,s.combat,...Object.values(s.mixes),s.queue.length,s.error].join('|');
+  const signature=[s.index,s.kind,s.manual,status,s.volume,s.combat,s.dungeon,...Object.values(s.mixes),s.queue.length,s.error].join('|');
   if(signature===controlsKey)return;
   controlsKey=signature;
   const action=active?'Pause':'Play';
@@ -146,11 +165,14 @@ function musicView(){
   }
   find('.sfError').textContent=s.error;
   find('.sfTitle').textContent=t.title;
-  find('.sfState').textContent=(s.volume===0?'Muted':status)+' · '+t.kind;
+  find('.sfState').textContent=(s.volume===0?'Muted':status)+' · '+kinds[s.kind].label;
   const count=find('.sfCount');
   if(count)count.textContent=s.queue.length||'';
   const mixes=get('mixes');
-  if(mixes)mixes.querySelector('b').textContent=s.auto?'On':'Off';
+  if(mixes)mixes.querySelector('b').textContent=(view==='category'?s.mixes[item]:s.auto)?'On':'Off';
+  for(const button of root.querySelectorAll('[data-sf-category]')){
+   button.classList.toggle('sfCurrent',active&&!s.manual&&button.dataset.sfCategory===s.kind);
+  }
   if(view==='player'){
    const artist=find('[data-sf-artist]'),album=find('[data-sf-album]');
    artist.textContent=t.artist;
@@ -163,7 +185,8 @@ function musicView(){
    get('volume').value=s.volume;
    pressed(get('auto'),s.auto);
    pressed(get('combat'),s.combat);
-   for(const button of root.querySelectorAll('[data-sf=mix]'))pressed(button,s.mixes[button.dataset.kind]);
+   pressed(get('dungeon'),s.dungeon);
+   for(const button of root.querySelectorAll('[data-sf=mix]'))pressed(button,s.mixes[button.dataset.mix]);
    find('.sfAutoHint').textContent=s.suspended||s.paused?'Press Play to resume music and combat changes.':'Turning on a mix starts it when its phase is active.';
   }
   for(const button of root.querySelectorAll('[data-sf-track]')){
@@ -196,6 +219,7 @@ function musicView(){
   if(!button||!root.contains(button)||!root.isConnected)return;
   const d=button.dataset,key=d.sf;
   if(key==='back')return root.back();
+  if(d.sfCategory!==undefined)return navigate('category',d.sfCategory,button);
   if(key==='mixes')return navigate('settings',0,button);
   if(library.includes(key)||['settings','help','player'].includes(key))return navigate(key,0,button);
   if(d.sfAlbum!==undefined)return navigate('album',Number(d.sfAlbum),button);
@@ -205,7 +229,7 @@ function musicView(){
   if(key==='clear')return player.clearQueue();
   if(key==='stop')return player.stop();
   if(!event.isTrusted)return;
-  if(d.sfTrack!==undefined)return player.play(Number(d.sfTrack));
+  if(d.sfTrack!==undefined)return player.play(Number(d.sfTrack),view==='category'?item:undefined);
   if(d.sfQueued!==undefined)return player.playQueued(Number(d.sfQueued));
   if(key==='play-queue')return player.playQueued(0);
   if(key==='play')return player.toggle();
@@ -213,8 +237,9 @@ function musicView(){
   if(key==='previous')return player.previous();
   const state=player.state();
   if(key==='auto')player.setAuto(!state.auto);
-  if(key==='mix')player.setMix(d.kind,!state.mixes[d.kind]);
+  if(key==='mix')player.setMix(d.mix,!state.mixes[d.mix]);
   if(key==='combat')player.setCombat(!state.combat);
+  if(key==='dungeon')player.setDungeon(!state.dungeon);
  };
  root.oninput=event=>{
   const input=event.target;

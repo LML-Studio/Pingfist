@@ -1,23 +1,18 @@
 'use strict';
-// Original SpotiFight mark. Run node tools/music-icon.cjs [--check].
+// SpotiFight phone mark. Run node tools/music-icon.cjs [--check].
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 
-// A pennant becomes a lightning bolt at the tip of the eighth note.
+// Three descending waves on the green disc from the supplied phone reference.
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512">
-  <defs>
-    <linearGradient id="sf-shell" x1="25%" y1="0%" x2="65%" y2="99%">
-      <stop stop-color="#303f38"/><stop offset=".5" stop-color="#101917"/><stop offset="1" stop-color="#08110e"/>
-    </linearGradient>
-    <linearGradient id="sf-note" gradientUnits="userSpaceOnUse" x1="25" y1="0" x2="65" y2="99">
-      <stop stop-color="#90ffab"/><stop offset=".5" stop-color="#4df790"/><stop offset="1" stop-color="#13d981"/>
-    </linearGradient>
-  </defs>
-  <rect x=".6" y=".6" width="98.8" height="98.8" rx="24.4" fill="url(#sf-shell)" stroke="#49665a" stroke-width="1.2"/>
-  <path fill="url(#sf-note)" d="M43 17L59 13L57 21C70 24 79 23 89 16L72 46L87 41L58 70L68 50L56 54L65 38L54 37L46 70C43 85 19 93 14 79C9 65 26 57 35 58Z"/>
-  <path fill="#ccffd6" opacity=".52" d="M43 17L59 13L57 21C70 24 79 23 89 16L73 32L52 29L35 58Z M14 79C9 65 26 57 35 58Z"/>
-  <path fill="#ffdf58" d="M23 22L26 31L35 34L26 37L23 46L20 37L11 34L20 31Z"/>
+  <rect width="100" height="100" rx="23.5" fill="#121212"/>
+  <circle cx="50" cy="50" r="39.5" fill="#1ed760"/>
+  <g fill="none" stroke="#121212" stroke-linecap="round">
+    <path stroke-width="8.2" d="M26.8 37.5 C41 33.8 60.2 35.8 75.5 44.1"/>
+    <path stroke-width="7" d="M28.8 50 C41 46.9 58 48.8 70.4 56.2"/>
+    <path stroke-width="5.5" d="M31 62.2 C42.6 59.6 54.9 61.6 65.8 67.7"/>
+  </g>
 </svg>`;
 module.exports = {svg};
 
@@ -52,7 +47,7 @@ async function render() {
           }
           // Extend the rim colour into transparent pixels for bilinear filtering.
           if (a) out.push(Math.round(b / a), Math.round(g / a), Math.round(r / a), Math.round(a / 16));
-          else out.push(0x5a, 0x66, 0x49, 0);
+          else out.push(0x12, 0x12, 0x12, 0);
         }
       }
       return out;

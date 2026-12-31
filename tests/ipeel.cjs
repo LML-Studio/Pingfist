@@ -193,10 +193,10 @@ async function check(browser,build){
    await click('#done');
   }
   await click('#reset');
-  await click('[data-demo=call]');await click('[data-action=INC]');await click('[data-location="2"]');await click('[data-count="3"]');
-  await click('[data-demo=map]');await click('.atlasPin[data-spot="2"]');await click('[data-action=INC]');await click('[data-count="3"]');
+  await click('[data-demo=call]');await click('[data-action=INC]');await click('[data-location="2"]');await click('[data-count="2-3"]');
+  await click('[data-demo=map]');await click('.atlasPin[data-spot="2"]');await click('[data-action=INC]');await click('[data-count="2-3"]');
   await click('#dock [data-app=messages]');await click('#openTeam');
-  assert.deepEqual(await find('#feed .out span').allTextContents(),Array(2).fill('INC Blacksmith ×3!'));
+  assert.deepEqual(await find('#feed .out span').allTextContents(),Array(2).fill('INC Blacksmith ×2-3!'));
   await page.goto(new URL('../index.html?preview=1#spotifight',url).href,{waitUntil:'commit'});
   await page.waitForURL(url+'?preview=1#spotifight');
   await find('.sfMusic').waitFor();

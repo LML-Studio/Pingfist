@@ -30,7 +30,8 @@ function dialView({map,names,short,owners,team,hasFlag,spot,send,close,signal,ov
  }
  const ownerName={A:'Alliance',H:'Horde',N:'Neutral',C:'Contested'};
  const source=Number.isInteger(spot)?spot:null;
- const limit=map===3?40:15;
+ const groups=['1','2-3','4-5','6-8','9-12','13-15'];
+ if(map===3)groups.push('16-20','21-30','31-40');
  const labels={
   protect:['Protect','Support our flag carrier','Give our carrier cover'],
   efc:['Enemy carrier','Report their position','Choose a location'],
@@ -125,8 +126,8 @@ function dialView({map,names,short,owners,team,hasFlag,spot,send,close,signal,ov
   return first+`<div class="dcSites ${map===3?'dcValley':'dcBases'}">${rows.join('')}</div>`;
  }
  function numbers() {
-  const keys=Array.from({length:limit},(_,j)=>`<button data-count="${j+1}" aria-label="Send ${j+1} incoming at ${here()}">${j+1}</button>`);
-  return top(here(),'Incoming · Tap the enemy count to send.')+`<div class="dcKeys ${limit===40?'dcRaid':''}">${keys.join('')}</div>`;
+  const keys=groups.map(label=>`<button data-count="${label}" aria-label="Send ${label} incoming at ${here()}">${label}</button>`);
+  return top(here(),'Incoming · Tap the enemy count to send.')+`<div class="dcKeys ${map===3?'dcRaid':''}">${keys.join('')}</div>`;
  }
  function render(focus) {
   screen.classList.toggle('dcLine',source===null&&action===null);
@@ -172,8 +173,8 @@ function dialView({map,names,short,owners,team,hasFlag,spot,send,close,signal,ov
    if(action!=='INC')return dispatch(action,i);
    location=i;
   } else if('count' in step&&phase()==='count') {
-   const n=Number(step.count);
-   if(Number.isInteger(n)&&n>=1&&n<=limit)dispatch(action,location,n);
+   const n=step.count;
+   if(groups.includes(n))dispatch(action,location,n);
    return;
   } else return;
   render(event.detail===0?'[data-location],[data-count]':null);

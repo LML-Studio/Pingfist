@@ -82,7 +82,7 @@ local function trial(name,app,expected,change)
     F:Open(app)
     ui.press(control(app=="call" and "INC #" or "Blacksmith"))
     ui.press(control(app=="call" and "Blacksmith" or "INC #"))
-    local b=control("3")
+    local b=control("2-3")
     b:run("OnMouseDown","LeftButton")
     assert(#calls==n and #ui.sends==0,"Sent before release")
     if change then change() end
@@ -97,7 +97,7 @@ local function trial(name,app,expected,change)
     -- still costs a charge, but must not be reported as a successful request.
     local success=expected~=nil and response==nil
     if (accepted==true)~=success or #calls-n~=count or spent~=count or #ui.sends~=0 or
-        expected and (not event or event.channel~=expected or event.text~="Blacksmith - 3 incoming!") then
+        expected and (not event or event.channel~=expected or event.text~="Blacksmith - 2-3 incoming!") then
         failures[#failures+1]=("%s via %s expected %s, saw %s, API %d, global %d, charges %d, accepted %s"):format(
             name,app,expected or "silence",event and event.channel or "silence",#calls-n,#ui.sends,spent,tostring(accepted))
     end
@@ -315,8 +315,13 @@ local function checkDeck(map)
         for i,site in ipairs(sites) do
             navigate(pages.inc.numbers[i])
             page("count")
-            for n=1,map=="AV" and 40 or 15 do
-                macro(pages.count.keys[n],site.name.." - "..n.." incoming!")
+            local groups={"1","2-3","4-5","6-8","9-12","13-15"}
+            if map=="AV" then groups[7],groups[8],groups[9]="16-20","21-30","31-40" end
+            assert(#pages.count.keys==#groups)
+            for n,label in ipairs(groups) do
+                local key=pages.count.keys[n]
+                assert(key.caption:GetText()==label)
+                macro(key,site.name.." - "..label.." incoming!")
             end
             navigate(tabs.inc)
             page("inc")
@@ -397,7 +402,7 @@ for _,inCombat in ipairs({false,true}) do
         if exit==nav.back then
             navigate(deck.tabs.inc)
             navigate(deck.pages.inc.numbers[3])
-            macro(deck.pages.count.keys[4],"Camp - 4 incoming!")
+            macro(deck.pages.count.keys[2],"Camp - 2-3 incoming!")
         end
         navigate(exit)
         assert(not deck:IsVisible() and not deck.pages.map.keys[3]:IsVisible())
@@ -427,7 +432,7 @@ fire("PLAYER_REGEN_ENABLED")
 assert(P:SetMessage("inc","{count} spotted at {site}"))
 navigate(nav.launch)
 navigate(deck.pages.inc.numbers[3])
-macro(deck.pages.count.keys[4],"4 spotted at Camp")
+macro(deck.pages.count.keys[2],"2-3 spotted at Camp")
 navigate(nav.home)
 assert(P:SetMessage("inc",P.defaultMessages.inc))
 print("PASS All TOC modules, physical Call, Back, Home, power, Soulber and DoughDash in and out of combat")

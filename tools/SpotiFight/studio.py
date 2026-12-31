@@ -16,7 +16,7 @@ import unicodedata
 
 from encode_audio import convert
 
-KINDS = ("Chill", "Battle", "Fanfare")
+KINDS = ("Chill", "Battle", "Dungeon", "Fanfare")
 FORMATS = {".wav", ".mp3", ".ogg", ".mid", ".midi"}
 BACKUPS = Path.home() / "SpotiFight Backups"
 MAX_TRACKS = 100
@@ -27,8 +27,16 @@ HEADER = "local _,P=...\nP.localMusic={"
 EMPTY = (HEADER + "}\n").encode()
 TEXT = r'("(?:[^"\\\x00-\x1f|]|\\["\\]){1,200}")'
 ROW = re.compile(
-    r'    \{kind="(Chill|Battle|Fanfare)",title=' + TEXT + ',artist=' + TEXT + ',album=' + TEXT +
+    r'    \{kind="(Chill|Battle|Dungeon|Fanfare)",title=' + TEXT + ',artist=' + TEXT + ',album=' + TEXT +
     r',file="(\1/[0-9a-f]{32}\.ogg)",duration=([0-9]{1,3}\.[0-9]{3})\},'
+)
+
+
+# Local references stay outside the addon's audio tree. Parse them as data only.
+LIBRARY_ROW = re.compile(
+    r'    \{kind="(Boss|OpenWorld|Dungeon|Fanfare)",source="SMBHUD",file="'
+    r'((?:Boss|Openworld|Dungeon)/t_[0-9a-f]{24}_q4_v3\.ogg|Fanfare/Fanfare_(?:0[1-9]|1[0-9]|2[0-3])_[0-9a-f]{12}\.ogg)",'
+    'title=' + TEXT + ',artist=' + TEXT + ',album=' + TEXT + r',duration=([0-9]{1,3}\.[0-9]{6})\},'
 )
 
 
@@ -86,7 +94,7 @@ def closed():
 
 
 def scan(folder: Path, kinds: tuple[str, ...]) -> list[Path]:
-    require(kinds and set(kinds) <= set(KINDS), "Choose Chill, Battle or Fanfare.")
+    require(kinds and set(kinds) <= set(KINDS), "Choose Chill, Battle, Dungeon or Fanfare.")
     folder = directory(folder)
     files = []
     for kind in KINDS:
@@ -122,9 +130,17 @@ class Track:
     album: str
     file: str
     duration: float
+    source: str = ""
+
+    @property
+    def playlist(self):
+        return {"OpenWorld": "Chill", "Boss": "Battle"}.get(self.kind, self.kind)
 
     def row(self):
         title, artist, album = (json.dumps(s, ensure_ascii=False) for s in (self.title, self.artist, self.album))
+        if self.source == "SMBHUD":
+            return (f'    {{kind="{self.kind}",source="SMBHUD",file="{self.file}",title={title},'
+                    f'artist={artist},album={album},duration={self.duration:.6f}}},')
         return (f'    {{kind="{self.kind}",title={title},artist={artist},album={album},'
                 f'file="{self.file}",duration={self.duration:.3f}}},')
 
@@ -141,11 +157,20 @@ def read_index(raw):
     tracks = []
     for line in lines[2:-2]:
         match = ROW.fullmatch(line)
-        require(match, invalid)
-        kind, title, artist, album, file, seconds = match.groups()
+        if match:
+            kind, title, artist, album, file, seconds = match.groups()
+            source = ""
+        else:
+            match = LIBRARY_ROW.fullmatch(line)
+            require(match, invalid)
+            kind, file, title, artist, album, seconds = match.groups()
+            require(file.split("/")[0] == ("Openworld" if kind == "OpenWorld" else kind), invalid)
+            source = "SMBHUD"
         labels = [json.loads(s) for s in (title, artist, album)]
-        require(all(s and clean(s) == s for s in labels), invalid)
-        track = Track(kind, *labels, file, float(seconds))
+        # A library tag may contain repeated spaces. Preserve those bytes across imports.
+        require(all(s and len(s) <= 100 and clean(s) == (re.sub(" +", " ", s) if source else s)
+                    for s in labels), invalid)
+        track = Track(kind, *labels, file, float(seconds), source)
         require(0.5 <= track.duration <= 600 and track.row() == line, invalid)
         tracks.append(track)
     require(len({t.file for t in tracks}) == len(tracks), invalid)
@@ -243,6 +268,8 @@ def replace_index(base, original, payload):
 
 def verify_audio(root, tracks):
     for track in tracks:
+        if track.source:
+            continue
         private_folder(directory(root / track.kind))
         require(digest(root / track.file)[:32] == Path(track.file).stem,
                 f"Reimport {track.kind} too. Its existing audio has changed.")
@@ -260,8 +287,11 @@ def import_tracks(client: Path, folder: Path, kinds: tuple[str, ...], files: lis
     selected = {p.parent.name for p in files}
     for kind in selected:
         private_folder(directory(folder / kind))
-    tracks = [t for t in read_index(original) if t.kind not in selected]
-    require(len(files) + len(tracks) <= MAX_TRACKS, "Keep up to 100 tracks across the three playlists.")
+    if "Dungeon" in selected:
+        require(b"mixes.Dungeon" in (base / "Music.lua").read_bytes(),
+                "Update iPeel to a version with Dungeon playback first.")
+    tracks = [t for t in read_index(original) if t.playlist not in selected]
+    require(len(files) + len(tracks) <= MAX_TRACKS, "Keep up to 100 tracks across the four playlists.")
     snapshots = {p: ordinary(p) for p in files}
     root = base / "Media" / "LocalMusic"
     if inspect(root) is not None:
@@ -286,7 +316,7 @@ def import_tracks(client: Path, folder: Path, kinds: tuple[str, ...], files: lis
             require(file not in staged, f"Duplicate audio in {kind}. Keep one copy of {path.name}.")
             tracks.append(Track(kind, *metadata(path, tags), file, seconds))
             staged[file] = (output, checksum)
-        tracks.sort(key=lambda track: KINDS.index(track.kind))
+        tracks.sort(key=lambda track: KINDS.index(track.playlist))
         payload = (HEADER + "\n" + "\n".join(t.row() for t in tracks) + "\n}\n").encode()
         require(read_index(payload) == tracks, "Could not verify the playlist.")
         require(files == scan(folder, kinds) and all(ordinary(p) == snapshots[p] for p in files),

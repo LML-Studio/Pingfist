@@ -1,7 +1,7 @@
 /* Matte charcoal, mint controls and the amber spark from the Tel'Abim note. */
 .sfMusic{
  --sfBase:#121212;--sfPanel:#262626;--sfLift:#353535;--sfText:#fafafa;--sfSoft:#c2c2c2;
- --sfMint:#4df790;--sfTint:#18362a;--sfIce:#84d8ff;--sfAmber:#ffdf58;
+ --sfMint:#4df790;--sfTint:#18362a;--sfAmber:#ffdf58;
  height:100%;display:flex;flex-direction:column;gap:12px;padding:12px 16px 16px;
  color-scheme:dark;color:var(--sfText);background:var(--sfBase);font-size:16px;
  font-variant-numeric:tabular-nums;line-height:1.28;container-type:size
@@ -44,7 +44,6 @@
 }
 .sfMusic .sfCollection{justify-content:space-between;text-align:left;width:100%;min-height:88px;padding:12px 8px}
 .sfMusic .sfCollection b{font-size:24px;line-height:1.15;letter-spacing:-.75px}
-.sfMusic[data-view=home] .sfCollection b{font-size:31px;letter-spacing:-1.2px}
 .sfMusic .sfCollection small{display:block;margin-top:6px;font-size:16px}
 .sfMusic[data-view=artist] h3,.sfMusic[data-view=album] h3{margin:20px 8px 4px}
 .sfMusic[data-view=album] p{margin:0 8px 16px}
@@ -61,7 +60,8 @@
  display:grid;flex:none;place-items:center;width:46px;height:46px;
  color:var(--sfMint);background:var(--sfTint);border-radius:12px;font-style:normal
 }
-.sfMusic [data-kind=Battle]{--sfMix:var(--sfIce)}
+.sfMusic [data-kind=Battle]{--sfMix:#ff938a}
+.sfMusic [data-kind=Dungeon]{--sfMix:#bfa6ff}
 .sfMusic [data-kind=Fanfare]{--sfMix:var(--sfAmber)}
 .sfGlyph[data-kind]{color:var(--sfMix,var(--sfMint));background:color-mix(in srgb,currentColor 14%,var(--sfBase))}
 .sfCurrent b{color:var(--sfMint)}
@@ -70,6 +70,18 @@
 .sfMusic [data-sf=mixes]:hover{background:var(--sfLift)}
 .sfMusic [data-sf=mixes] b{margin-left:auto;font-size:15px;color:var(--sfSoft)}
 .sfMusic [data-sf=mixes] svg:first-child{color:var(--sfMint)}
+.sfMixGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sfMixGrid [data-sf-category]{
+ position:relative;flex-direction:column;align-items:flex-start;gap:3px;padding:8px 12px;
+ min-height:94px;background:var(--sfPanel);font-size:20px;letter-spacing:-.4px
+}
+.sfMixGrid [data-sf-category]:hover{background:var(--sfLift)}
+.sfMixGrid [data-sf-category].sfCurrent{background:var(--sfTint)}
+.sfMixGrid [data-sf-category]>i{display:flex;gap:3px;align-items:center;height:28px}
+.sfMixGrid i i{width:4px;border-radius:2px;background:var(--sfMix,var(--sfMint))}
+.sfMixGrid .sfTracks{position:absolute;right:12px;top:14px;font-size:14px}
+.sfMusic[data-view=category] p{margin:8px 8px 16px}
+.sfMusic[data-view=category] [data-sf=mixes]{width:100%;margin-top:20px}
 .sfMusic footer{
  position:relative;background:var(--sfLift);border-radius:12px;padding:8px;min-height:76px
 }
@@ -130,8 +142,11 @@
 .sfLevel{display:grid;grid-template-columns:1fr auto;font-size:19px;font-weight:700;align-items:center}
 .sfLevel b{color:var(--sfMint);font-size:17px}
 .sfLevel input{grid-column:1/-1}
-.sfMusic :is([data-sf=auto],[data-sf=combat],[data-sf=mix]){width:100%;justify-content:flex-start;min-height:52px}
-.sfMusic :is([data-sf=auto],[data-sf=combat]){margin-top:12px;font-size:19px}
+.sfMusic :is([data-sf=auto],[data-sf=combat],[data-sf=dungeon],[data-sf=mix]){width:100%;justify-content:flex-start;min-height:52px}
+.sfMusic [data-sf=auto]{margin-top:8px;font-size:19px}
+.sfScene{display:flex;gap:6px;margin-top:6px}
+.sfMusic .sfScene button{gap:4px;flex:1;background:var(--sfPanel);padding:0 8px;font-size:14px}
+.sfMusic .sfScene button:hover{background:var(--sfLift)}
 .sfMusic [data-sf=mix] svg{color:var(--sfMix,var(--sfMint))}
 .sfMusic [data-sf=mix] small{margin-left:4px;font-size:14px}
 .sfMusic[data-view=settings] .sfBody button span{margin-left:auto;font-size:15px;border-radius:18px;padding:6px 0;width:54px;text-align:center;background:var(--sfLift)}
@@ -146,3 +161,23 @@
  .sfMusic footer{min-height:64px}
  .sfFull .sfBars{height:56px;margin-bottom:12px}
 }
+/* Keep the four context choices and every public song on the narrow phone. */
+.sfMusic:is([data-view=home],[data-view=settings]){gap:8px;padding-block:8px 12px}
+.sfMusic[data-view=home] :is(header button,nav button,[data-sf=mixes]){min-height:40px}
+.sfMusic[data-view=home] .sfCollection{padding:0 6px;min-height:46px}
+.sfMusic[data-view=home] .sfCollection span{display:flex;align-items:baseline;gap:10px}
+.sfMusic[data-view=home] .sfCollection b{font-size:18px;letter-spacing:-.45px}
+.sfMusic[data-view=home] .sfCollection small{margin:0;font-size:14px}
+.sfMusic[data-view=home] :is(.sfRow,.sfRow button){min-height:54px;padding-block:0}
+.sfMusic[data-view=home] .sfRow span{display:flex;gap:8px;align-items:baseline}
+.sfMusic[data-view=home] .sfRow b{font-size:17px}
+.sfMusic[data-view=home] .sfRow small{font-size:14px;margin:0}
+.sfMusic[data-view=home] .sfGlyph{width:40px;height:40px;border-radius:10px}
+.sfMusic[data-view=home] .sfGlyph svg{width:20px;height:20px}
+.sfMusic[data-view=settings] .sfBody button{min-height:48px}
+.sfMusic[data-view=settings] h3{font-size:19px;letter-spacing:-.3px;margin:14px 0 6px}
+.sfMusic[data-view=settings] .sfScene button span{width:40px;flex-shrink:0}
+.sfMusic[data-view=settings] p{font-size:14px;line-height:1.25}
+.sfMusic[data-view=settings] .sfAutoHint{margin-bottom:4px}
+.sfMusic[data-view=settings] input[type=range]{height:34px}
+.sfMusic footer small{font-size:13px}

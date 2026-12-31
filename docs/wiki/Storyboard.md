@@ -28,7 +28,7 @@ In [Build plan](https://lml-studio.github.io/iPeel/phone/#build), choose a featu
 
 [![Round speed dial inside the phone](../media/phone/review-call.png)](https://lml-studio.github.io/iPeel/phone/)
 
-On Arathi, select **Call → INC → Blacksmith → 3**. Repeat using **Map → Blacksmith → INC → 3**. Read both lines in **Messages**. The default preview says **INC Blacksmith ×3!** The default English template in Forever says **Blacksmith - 3 incoming!** Call keeps the map closed. The final count sends directly. Settings can change both messages with a single template.
+On Arathi, select **Call → INC → Blacksmith → 2-3**. Repeat using **Map → Blacksmith → INC → 2-3**. Read both lines in **Messages**. The default preview says **INC Blacksmith ×2-3!** The default English template in Forever says **Blacksmith - 2-3 incoming!** Call keeps the map closed. The final count sends directly. Settings can change both messages with a single template.
 
 In Warsong, choose **Call → Protect** or tap a map position to report the enemy carrier. Darkspear changes its midfield actions with possession. Search **Places** on Alterac to find any of the 21 objectives.
 
@@ -43,7 +43,7 @@ Choose **Map → Explore** for an illustrated view from a landmark. Follow a nei
 - Check two notifications above the counter. Drag one left. Its message stays in the thread. The left side buttons request a heal or dispel.
 - Use **K.O. +1** to fill the bar at five this life. The flames grow until ten. Try **Death**. The match total stays while heat starts over. Trigger Regen and Berserking to see personal estimates. Tap power to dock. Hold it for three seconds to close.
 - Turn on **Match** and like Vesper. Choose a short opener or type your own. Only **Invite** requests a group. Open **Contacts** to return to a conversation or browse the four sample lists. Change the party size and realm to test eligibility.
-- Try a theme in Settings. Take a practice selfie from bundled art. Photos last until reload. Wuber is simulated. Open **Media** in the updated storyboard for **KekTok** and **SpotiFight**. Start playback yourself. It uses only the included tracks, simulated events and browser volume. The published preview may predate both apps. Shared Music volume and local imports belong to [the Forever player](SpotiFight.md).
+- Try a theme in Settings. Take a practice selfie from bundled art. Photos last until reload. Wuber is simulated. Open **Media** in the updated storyboard for **KekTok** and **SpotiFight**. Start playback yourself. It uses only the included tracks, simulated events and browser volume. Try an instance, enter combat, then exit combat to hear the transition from Boss through Fanfare to Dungeon. Shared Music volume and local imports belong to [the Forever player](SpotiFight.md).
 
 ## Partner texts
 

@@ -2,6 +2,14 @@
 -- CVars, native controls or character data are read from a game installation.
 local ui=dofile("tests/alpha/wow.lua")
 local volume,writes=.40,0
+local channel,channelWrites="0",0
+local nativeStarts,nativeStops=0,0
+function PlayMusic(path)
+    assert(path:find("Interface\\AddOns\\iPeel\\Media\\Music\\",1,true)==1)
+    nativeStarts=nativeStarts+1
+    return true
+end
+function StopMusic() nativeStops=nativeStops+1 end
 local play,started,stopped=PlaySoundFile,0,0
 local failStop,failPlay=false,false
 function PlaySoundFile(file,channel)
@@ -18,9 +26,15 @@ function StopSound(handle)
 end
 function GetCVar(key)
     if key=="Sound_MusicVolume" then return volume and tostring(volume) end
+    if key=="Sound_EnableMusic" then return channel end
     return "1"
 end
 function SetCVar(key,value)
+    if key=="Sound_EnableMusic" then
+        assert(tonumber(value)==1)
+        channel,channelWrites="1",channelWrites+1
+        return
+    end
     assert(key=="Sound_MusicVolume","unexpected shared setting")
     writes,volume=writes+1,tonumber(value)
 end
@@ -39,6 +53,9 @@ fire("PLAYER_LOGIN")
 fire("PLAYER_ENTERING_WORLD")
 advance(4)
 local F,M=P.Phone,P.music
+assert(M:ChannelOff() and channelWrites==0 and writes==0)
+channel="1"
+fire("CVAR_UPDATE","Sound_EnableMusic")
 assert(M and #M:Tracks()==6 and #M:Mix("Fanfare")==3)
 local function find(x,y)
     for i=1,F.pool.Button.used do
@@ -71,6 +88,9 @@ local function bounds()
     end
     for i=F.pool.Button.used+1,#F.pool.Button do assert(not F.pool.Button[i]:IsVisible()) end
     assert(F.pool.Image[1].layer=="BACKGROUND" and F.pool.Image[1].sublevel<0)
+    for i=1,F.pool.Image.used do
+        assert(not (F.pool.Image[i].file or ""):find("Chevron",1,true),"Unexpected arrow icon")
+    end
 end
 local function tap(x,y)
     ui.press(control(x,y))
@@ -85,12 +105,33 @@ advance(.3)
 assert(F.app=="music" and F.bar.title:GetText()=="SpotiFight" and not M:Prefs().enabled)
 assert(field(25,459)=="Music off" and started==0)
 shot("library-off")
-tap(317,7)
+local mixes={{12,177,"Boss","Pull First"},{192,177,"Dungeon","Rested XP"},
+             {12,279,"Open World","Rested XP"},{192,279,"Fanfare","Settings"}}
+for _,m in ipairs(mixes) do
+    assert(field(m[1]+14,m[2]+37)==m[3])
+    tap(m[1],m[2])
+    assert(field(106,7)==m[3] and field(23,66)==m[4])
+    assert(field(23,94):find(m[3],1,true),"Wrong ambient fallback label")
+    F:Back()
+end
+assert(not M:Prefs().mixWithWoW and nativeStarts==0)
+tap(192,386)
+assert(field(106,7)=="Audio" and field(251,65)=="Off")
+tap(12,65)
+assert(M:Prefs().mixWithWoW and field(251,65)=="On" and writes==0 and started==0)
+F:Back()
+tap(12,386)
 assert(field(106,7)=="Help" and field(22,59)=="Import music" and started==0)
-for _,part in ipairs({"Close WoW","SpotiFight Studio","WAV, MP3, Ogg or MIDI","Chill, Battle or Fanfare",
+for _,part in ipairs({"Close WoW","SpotiFight Studio","WAV, MP3, Ogg or MIDI","Chill, Battle, Dungeon or Fanfare",
     "Double-click Import","_forever_","confirm and relaunch WoW"}) do
     assert(field(22,90):find(part,1,true),"missing import instruction "..part)
 end
+assert(field(20,232)=="Boss" and field(115,232)=="Battle")
+assert(field(200,232)=="Open World" and field(295,232)=="Chill")
+assert(field(22,281):find("Dungeon uses Open World",1,true))
+tap(12,11)
+tap(317,7)
+assert(field(106,7)=="Help")
 tap(12,11)
 F:Key("NEXT") F:Key("USE")
 assert(field(106,7)=="Tracks" and field(85,394)=="1 / 2")
@@ -139,9 +180,10 @@ tap(12,128)
 assert(field(23,66)=="Play" and not find(12,128))
 tap(188,584)
 assert(not find(285,320) and not find(194,382) and writes==0)
-tap(12,99) tap(12,147) tap(12,195)
-assert(not M:Prefs().Chill and not M:Prefs().Battle and not M:Prefs().Fanfare and started==0)
-tap(12,99) tap(12,147) tap(12,195)
+for _,y in ipairs({99,141,183,225}) do tap(12,y) end
+for _,key in ipairs({"Boss","Dungeon","OpenWorld","Fanfare"}) do assert(not M:Prefs()[key]) end
+assert(started==0 and nativeStarts==0)
+for _,y in ipairs({99,141,183,225}) do tap(12,y) end
 tap(204,458)
 assert(started==1 and M:State().track.kind=="Chill")
 advance(3.2)
@@ -186,7 +228,7 @@ assert(not M:State().track and M:State().mode=="stopped")
 tap(109,523)
 assert(M:State().track.kind=="Chill")
 tap(0,584)
-tap(12,361)
+tap(192,279)
 assert(field(106,7)=="Fanfare" and field(23,66)=="Settings" and not find(12,258))
 for _=1,3 do tap(283,63) tap(283,128) end
 assert(#M:Queue()==6)
@@ -207,7 +249,7 @@ tap(188,584)
 tap(266,56)
 assert(M:State().mode=="auto")
 tap(285,320)
-assert(field(98,320)=="40% > 45%" and writes==0)
+assert(field(98,320)=="40%  /  45%" and writes==0)
 shot("volume-draft")
 tap(12,382)
 assert(not find(194,382) and writes==0)
@@ -307,9 +349,10 @@ assert(field(24,453)=="Music is muted" and writes==1)
 M:Clear()
 volume=.4
 fire("CVAR_UPDATE","Sound_MusicVolume")
-M:SetCategory("Chill",false)
+M:SetCategory("OpenWorld",false)
+M:SetCategory("Dungeon",false)
 M:SetCategory("Fanfare",false)
-assert(field(24,453)=="Automatic music" and field(24,486)=="Battle")
+assert(field(24,453)=="Automatic music" and field(24,486)=="Boss")
 assert(control(109,523).caption:GetText()=="Stop")
 tap(109,523)
 fire("PLAYER_REGEN_DISABLED")
@@ -347,4 +390,95 @@ assert(field(26,364)=="Play queue" and #M:Queue()==1 and not M:UpNext())
 tap(12,326)
 assert(field(23,66)=="Pull First")
 M:SetEnabled(false)
+M:Clear()
+M:SetCategory("OpenWorld",true)
+M:SetCategory("Dungeon",true)
+tap(188,584)
+tap(270,11)
+assert(field(106,7)=="Audio" and field(251,65)=="On")
+tap(12,65)
+assert(not M:Prefs().mixWithWoW and nativeStarts==0)
+tap(204,458)
+assert(nativeStarts==1 and M:State().kind=="OpenWorld")
+local world=IsInInstance
+function IsInInstance() return true,"party" end
+fire("ZONE_CHANGED_NEW_AREA")
+assert(M:State().kind=="Dungeon" and field(24,481)=="The Innkeepers  /  Dungeon")
+assert(nativeStarts==2 and nativeStops==1)
+tap(285,320)
+tap(12,65)
+assert(M:Prefs().mixWithWoW and nativeStops==2 and not find(194,382) and writes==1)
+assert(M:State().kind=="Dungeon")
+F:Back()
+assert(field(106,7)=="Settings")
+tap(12,141)
+assert(not M:State().track and not M:Prefs().Dungeon and M:Prefs().OpenWorld)
+IsInInstance=world
+fire("ZONE_CHANGED_NEW_AREA")
+assert(M:State().kind=="OpenWorld" and M:State().track)
+M:SetEnabled(false)
+SMBHUD={modules={Music={Instance={IsPlaying=function() return true end}}}}
+tap(204,458)
+assert(field(24,453)=="SMBHUD is playing" and not M:State().track)
+tap(285,320)
+tap(194,382)
+assert(writes==1 and not M:State().track)
+SMBHUD=nil
+M:SetEnabled(false)
+-- Only the explicit review writes the shared switch. A separate volume
+-- adjustment, navigation or a stale keyboard gesture cannot consent to it.
+channel="0"
+fire("CVAR_UPDATE","Sound_EnableMusic")
+F:Open("music")
+assert(field(25,459)=="Music off" and not find(254,460) and channelWrites==0)
+tap(204,458)
+assert(not M:State().track and field(24,453)=="WoW music is off")
+assert(control(254,460).caption:GetText()=="Audio" and channelWrites==0)
+shot("channel-off")
+tap(254,460)
+assert(field(106,7)=="Audio" and not find(254,460))
+assert(control(12,192).caption:GetText()=="Enable WoW Music" and field(98,320)=="40%")
+tap(285,320)
+assert(find(194,382))
+tap(12,192)
+assert(not find(194,382) and not find(285,320) and not find(12,192))
+assert(field(22,133):find("WoW and all addons",1,true) and field(24,284)=="40%")
+assert(control(12,359).caption:GetText()=="Cancel" and control(194,359).caption:GetText()=="Apply")
+shot("channel-review")
+tap(12,359)
+assert(not find(194,359) and field(98,320)=="40%" and channelWrites==0 and writes==1)
+tap(12,192)
+F:Back()
+assert(field(66,7)=="Library" and not find(194,359))
+tap(254,460)
+assert(not find(194,359))
+tap(12,192)
+F:Interrupt()
+tap(194,359)
+assert(channelWrites==0 and not find(194,359))
+tap(12,192)
+volume=.35
+tap(194,359)
+assert(channelWrites==0 and field(98,320)=="35%" and writes==1)
+tap(12,192)
+channel="1"
+fire("CVAR_UPDATE","Sound_EnableMusic")
+assert(not find(194,359) and not find(194,382) and not find(12,192))
+channel="0"
+fire("CVAR_UPDATE","Sound_EnableMusic")
+tap(12,192)
+tap(194,359)
+assert(channelWrites==1 and not M:ChannelOff() and not find(194,359) and not find(12,192))
+assert(M:State().track and M:State().kind=="OpenWorld" and volume==.35 and writes==1)
+F:Back()
+assert(field(66,7)=="Library" and field(24,452)=="Rested XP")
+tap(109,523)
+channel="0"
+fire("CVAR_UPDATE","Sound_EnableMusic")
+tap(254,460)
+tap(12,192)
+tap(194,359)
+assert(channelWrites==2 and writes==1 and M:State().mode=="stopped" and not M:State().track)
+print("SpotiFight phone: explicit shared channel review, cancel, stale actions, level and Stop passed")
+print("SpotiFight phone: four mixes, import routing, audio modes, ownership and dungeon fallback passed")
 print("SpotiFight phone: browsing, queue, player, gestures, volume, error recovery and hidden playback passed")

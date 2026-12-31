@@ -11,7 +11,7 @@ function buildReview(context,guide,lab){
     'Recover via the command and bindings. Keep the saved anchor when another UI manages the minimap.']
   },{
    id:'calls',title:'Calls & maps',icon:'call',
-   tryIt:'On Arathi Basin, try INC → Blacksmith → 3. Now use Map → Blacksmith → INC → 3. Compare both lines in Messages. Switch fields on the Phone tab.',
+   tryIt:'On Arathi Basin, try INC → Blacksmith → 2-3. Now use Map → Blacksmith → INC → 2-3. Compare both lines in Messages. Switch fields on the Phone tab.',
    actions:[['call','Call'],['map','Map']],
    gap:'In Forever, Call opens on live locations. Left-click a site for battleground chat or right-click for a raid warning. Tap # beside a site if you want to include a count.',
    checks:['Open Call from the phone in combat. Confirm one useful warning with a teammate. Check the layout locked and unlocked.',
@@ -59,11 +59,11 @@ function buildReview(context,guide,lab){
     'Stop a ringing alarm while docked. Check one sound per gesture, visual alerts while muted and no changes to global volume.']
   },{
    id:'media',title:'KekTok & SpotiFight',icon:'music',
-   tryIt:'Swipe through 20 shorts in KekTok. Double-tap to like one. In SpotiFight, queue a track with + or play it now. Open Settings, turn on automatic music and try Simulate combat.',
+   tryIt:'Swipe through 20 shorts in KekTok. Double-tap to like one. In SpotiFight, queue a track with + or play it now. In Settings, turn on Automatic music, try In a dungeon, then switch Simulate combat on and off.',
    actions:[['wartalk','KekTok'],['music','SpotiFight']],
-   gap:'This browser only plays three bundled tracks. In Forever, SpotiFight can use your own converted files. Its volume control shares the Music channel with the game and other add-ons.',
+   gap:'The demo plays three bundled tracks. Dungeon shares the Open World track until you import your own in Forever. SpotiFight replaces the game score by default. Its volume control shares the Music channel with WoW and other add-ons.',
    checks:['Open KekTok, check the side controls before touching them and watch the cat move between portals in clip 8.',
-    'Enable all three mixes. Enter combat during Chill. On exit, check for one Fanfare before Chill returns, even with the phone docked.',
+    'Enable all four mixes. Check that Boss interrupts Open World or Dungeon, then one Fanfare plays before the zone mix returns. Try a new fight during Fanfare with the phone docked.',
     'Cancel a shared volume change and verify the original setting. Stop SpotiFight and check that other audio keeps playing.']
   },{
    id:'match',title:'Match & contacts',icon:'contacts',

@@ -1,15 +1,21 @@
 // Only the three public previews belong to this tab. Opening Media never starts audio.
 const musicPlayer=(()=>{
  const tracks=musicAssets;
- const mixes={Chill:false,Battle:false,Fanfare:false};
+ // Public file IDs stay stable. Dungeon shares the Open World preview.
+ const aliases={Chill:'OpenWorld',Battle:'Boss'};
+ const tracksByMix={Boss:'Battle',Dungeon:'Chill',OpenWorld:'Chill',Fanfare:'Fanfare'};
+ const mixes={Boss:false,Dungeon:false,OpenWorld:false,Fanfare:false};
+ const trackIndex=mix=>tracks.findIndex(t=>t.kind===tracksByMix[mix]);
+ const trackKind=i=>aliases[tracks[i].kind]||tracks[i].kind;
  const queue=[],listeners=new Set();
  let audio=null,pendingItem=null,request=0,index=0,volume=35,status='idle',error='';
- let manual=false,combat=false,suspended=false;
+ let manual=false,combat=false,dungeon=false,suspended=false,kind=trackKind(index);
+ const phase=()=>combat?'Boss':dungeon?'Dungeon':'OpenWorld';
  const valid=i=>Number.isInteger(i)&&i>=0&&i<tracks.length;
  const automatic=()=>Object.values(mixes).some(Boolean);
  const duration=()=>Number.isFinite(audio?.duration)?audio.duration:tracks[index].duration||0;
  function state(){
-  return {index,volume,error,combat,manual,suspended,auto:automatic(),mixes:{...mixes},queue:queue.map(item=>item.index),
+  return {index,kind,volume,error,combat,dungeon,manual,suspended,auto:automatic(),mixes:{...mixes},queue:queue.map(item=>item.index),
    playing:status==='playing',paused:status==='paused',loading:status==='loading',
    elapsed:audio?.currentTime||0,duration:duration()};
  }
@@ -64,11 +70,11 @@ const musicPlayer=(()=>{
   }catch(reason){fail(reason);return}
   update();
  }
- function start(i,override=true,item=null){
+ function start(i,override=true,item=null,mix){
   if(!valid(i))return;
   release();
   pendingItem=item;
-  index=i;manual=override;suspended=false;error='';
+  index=i;kind=trackIndex(mix)===index?mix:trackKind(index);manual=override;suspended=false;error='';
   const track=tracks[index];
   if(!track.src){fail();return}
   try{
@@ -87,8 +93,8 @@ const musicPlayer=(()=>{
  }
  // Fanfare is an edge of the simulated fight. It is never the resting mix.
  function follow(exiting=false){
-  const kind=combat?'Battle':exiting&&mixes.Fanfare?'Fanfare':'Chill';
-  if(mixes[kind])start(tracks.findIndex(t=>t.kind===kind),false);
+  const target=exiting&&mixes.Fanfare?'Fanfare':phase();
+  if(mixes[target])start(trackIndex(target),false,null,target);
   else idle();
  }
  function setCombat(value){
@@ -97,12 +103,19 @@ const musicPlayer=(()=>{
   if(automatic()&&!suspended&&status!=='paused')follow(!combat);
   else update();
  }
- function setMix(kind,value){
-  if(!Object.hasOwn(mixes,kind)||mixes[kind]===value)return;
-  mixes[kind]=value;
+ function setDungeon(value){
+  if(dungeon===value)return;
+  dungeon=value;
+  // A zone change during a fight or its victory cue only changes the return mix.
+  if(!automatic()||combat||manual||suspended||status==='paused'||(audio&&kind==='Fanfare'))update();
+  else follow();
+ }
+ function setMix(key,value){
+  const mix=aliases[key]||key;
+  if(!Object.hasOwn(mixes,mix)||mixes[mix]===value)return;
+  mixes[mix]=value;
   if(suspended||manual||status==='paused'){update();return}
-  const phase=combat?'Battle':'Chill';
-  const affected=audio ? !mixes[tracks[index].kind] : kind===phase&&value;
+  const affected=audio ? !mixes[kind] : mix===phase()&&value;
   if(affected)follow();
   else update();
  }
@@ -117,11 +130,11 @@ const musicPlayer=(()=>{
   const item=queue[position];
   start(item.index,true,item);
  }
- function play(i){
-  if(i!==undefined)start(i);
+ function play(i,mix){
+  if(i!==undefined)start(i,true,null,mix);
   else if(status==='paused')resume();
   else if(queue.length)playQueued(0);
-  else if(mixes[combat?'Battle':'Chill'])follow();
+  else if(mixes[phase()])follow();
   else start(index);
  }
  function toggle(){
@@ -130,13 +143,13 @@ const musicPlayer=(()=>{
   }else play();
  }
  function advance(){
-  // A victory cue returns directly to Chill. A manual Fanfare is an ordinary song.
-  if(queue.length&&(manual||tracks[index].kind!=='Fanfare'))playQueued(0);
+  // A victory cue returns to the current zone. A manual Fanfare is an ordinary song.
+  if(queue.length&&(manual||kind!=='Fanfare'))playQueued(0);
   else follow();
  }
  function step(delta){
   if(delta>0&&queue.length)playQueued(0);
-  else if(!manual&&mixes[combat?'Battle':'Chill'])follow();
+  else if(!manual&&mixes[phase()])follow();
   else start((index+delta+tracks.length)%tracks.length);
  }
  function seek(seconds){
@@ -161,6 +174,6 @@ const musicPlayer=(()=>{
  }
  function clearQueue(){queue.length=0;update()}
  window.addEventListener('pagehide',stop);
- return {tracks,state,subscribe,play,toggle,stop,next:()=>step(1),previous:()=>step(-1),seek,
-  setVolume,setAuto,setMix,setCombat,enqueue,playQueued,remove,clearQueue};
+ return {tracks,trackIndex,trackKind,state,subscribe,play,toggle,stop,next:()=>step(1),previous:()=>step(-1),seek,
+  setVolume,setAuto,setMix,setCombat,setDungeon,enqueue,playQueued,remove,clearQueue};
 })();

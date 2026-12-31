@@ -19,8 +19,8 @@ const locations=[
 function routes({field,team,flag,names}){
  const query=selector=>document.querySelector(selector);
  const all=selector=>Array.from(document.querySelectorAll(selector));
- const limit=field===3?40:15;
- const counts=Array.from({length:limit},(_,i)=>String(1+i));
+ const counts=['1','2-3','4-5','6-8','9-12','13-15'];
+ if(field===3)counts.push('16-20','21-30','31-40');
  const keys=['INC','Help','Clear','Attack','Defend'];
  let context='opening',sends=0;
  function check(value,message){
@@ -96,7 +96,7 @@ function routes({field,team,flag,names}){
  for(const route of ['map','call']){
   for(const [index,{key,i}] of jobs.entries()){
    const place=names[i];
-   const count=i===0?1:limit;
+   const count=i===0?'1':counts.at(-1);
    context=route+' / '+place+' / '+key;
    const prior=latest()[0];
    launch(route);
@@ -144,9 +144,9 @@ function routes({field,team,flag,names}){
    if(field!==0){
     options('action',menus[i]);
     choose('action',key);
-    if(key==='INC')choose('count',3);
+    if(key==='INC')choose('count','2-3');
    }
-   sent(expected(key,place,3),prior);
+   sent(expected(key,place,'2-3'),prior);
   }
  }
  return sends;
@@ -226,8 +226,8 @@ async function run(browser,build){
   assert.equal(await page.locator('#page .atlasPlace:visible').count(),1);
   await tap('#page .atlasPlace:visible');
   await tap('#page [data-action="INC"]');
-  await tap('#page [data-count="15"]');
-  assert.equal(await page.locator('#banner').textContent(),'INC Farm ×15!');
+  await tap('#page [data-count="13-15"]');
+  assert.equal(await page.locator('#banner').textContent(),'INC Farm ×13-15!');
   assert.deepEqual(await recent(),before);
   await page.selectOption('#field','0');
   await tap('.application[data-app="map"]');

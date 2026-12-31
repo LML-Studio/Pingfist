@@ -20,7 +20,7 @@ except ImportError:
     tk = None
 
 SCRIPT = Path(__file__).resolve().parents[1] / "tools/SpotiFight/SpotiFight Studio.pyw"
-KINDS = ("Chill", "Battle", "Fanfare")
+KINDS = ("Chill", "Battle", "Dungeon", "Fanfare")
 CLIENT = Path("Fixture") / "_forever_"
 TARGET = CLIENT / "Interface/AddOns/iPeel"
 FILES = [Path("Chill") / "First.mp3", Path("Fanfare") / "Finale.mid"]
@@ -180,8 +180,8 @@ class Window(unittest.TestCase):
     def test_widgets_and_per_folder_buttons(self):
         with patch.object(ui, "studio", self.backend):
             app = ui.Studio(self.root)
-            self.assertEqual([app.counts[k]["text"] for k in KINDS], ["1 track", "0 tracks", "1 track"])
-            self.assertEqual(len(app.buttons), 8)
+            self.assertEqual([app.counts[k]["text"] for k in KINDS], ["1 track", "0 tracks", "0 tracks", "1 track"])
+            self.assertEqual(len(app.buttons), 10)
             self.assertTrue(all(b.bind("<Return>") and b["takefocus"] for b in app.buttons))
             self.assertTrue(self.root.bind("<F5>") and self.root.bind("<Escape>"))
             app.open_folder, app.review = Mock(), Mock()

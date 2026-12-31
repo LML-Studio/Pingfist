@@ -73,9 +73,9 @@
 .dialApp .dcValley{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 .dialApp .dcValley button{border-radius:12px;padding:0 3px 0 7px;line-height:1.08;font-size:15px;letter-spacing:-.3px;font-weight:600;text-wrap:balance}
 .dialApp .dcStrip{position:absolute;left:2px;top:11px;bottom:11px;width:4px;border-radius:3px;background:var(--dcColor)}
-.dialApp .dcKeys{grid-template-columns:repeat(3,1fr);padding:0 12px;gap:10px 13px}
+.dialApp .dcKeys{grid-template-columns:repeat(2,1fr);padding:0 12px;gap:10px 13px}
 .dialApp .dcKeys button{font-size:31px;font-variant-numeric:tabular-nums;font-weight:500;letter-spacing:-.8px;border-radius:40px}
-.dialApp .dcRaid{grid-template-columns:repeat(5,1fr);padding:0;gap:6px}
+.dialApp .dcRaid{grid-template-columns:repeat(3,1fr);padding:0;gap:6px}
 .dialApp .dcRaid button{font-size:21px;letter-spacing:-.45px}
 @media (hover:hover){
  .dialApp button:hover{background:color-mix(in srgb,var(--accent) 13%,var(--panel))}

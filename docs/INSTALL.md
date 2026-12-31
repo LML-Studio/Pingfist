@@ -42,11 +42,11 @@ Close **all WoW clients** before copying. Keep the old folder and saves together
 
 ## Private music library
 
-**New player?** The kit includes three original tracks and an empty private index. Open **Apps → SpotiFight** or use `/ipeel music` in phone mode. Music starts off. [Learn the player and shared volume controls](wiki/SpotiFight.md).
+**New player?** The kit includes three original tracks and an empty private index. Open **Apps → SpotiFight** or use `/ipeel music` in phone mode. Music starts off. Boss, Open World, Dungeon and Fanfare each have a switch. Dungeon uses Open World until you add tracks to that folder. [Learn the player and shared volume controls](wiki/SpotiFight.md).
 
 **Upgrading?** Close WoW and preserve the previous folder. Restore only your own compatible `LocalMusic.lua` with the matching `Media/LocalMusic/` tree. Leave the bundled `Media/Music/` directory from the new kit intact. A Lua index can run code. Never install one from another player. If unsure, keep the clean index and import from your own originals.
 
-**Importing?** Follow the [SpotiFight Studio for Windows instructions](../tools/SpotiFight/README.md). Keep the separate converter in a private folder outside WoW. Use only tracks you have permission to use. Close all clients, review the selected files and verify the destination. Each selected nonempty folder replaces its whole playlist. Keep any songs you still want in that folder. Restart Forever and check **Library → Tracks**. All users of this installation share the files.
+**Importing?** Follow the [SpotiFight Studio for Windows instructions](../tools/SpotiFight/README.md). Keep the separate converter in a private folder outside WoW. Use only tracks you have permission to use. Close all clients, review the selected files and verify the destination. Each selected nonempty folder replaces its whole playlist. Keep any songs you still want in that folder. The Chill and Battle import folders feed Open World and Boss. A private linked library also needs its original files in their original location. Restart Forever and check **Library → Tracks**. All users of this installation share the files.
 
 **Undo an import** with the client closed. Keep a copy of the current index and audio. Restore your previous `LocalMusic.lua` from the matching Studio backup with its referenced audio still present, or restore the complete private pair. Restart Forever. Never attach the index, imported files or your installed folder to a report.
 

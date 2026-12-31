@@ -176,8 +176,8 @@ async function exercise(browser,root){
    if(from==='map')await click('[data-spot="2"]');
    await click('[data-action=INC]');
    if(from==='call')await click('[data-location="2"]');
-   await click('[data-count="3"]');
-   assert.equal(await read('#banner'),'3 at Blacksmith');
+   await click('[data-count="2-3"]');
+   assert.equal(await read('#banner'),'2-3 at Blacksmith');
   }
   assert.equal(await find('.application[data-app="wuber"]').count(),0);
   assert.equal(await find('#apps .icon-clock [data-clock-hour]').count(),1);

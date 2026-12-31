@@ -6,23 +6,23 @@ Drag the map to pan, scroll or use the zoom controls and tap the percentage to r
 
 ## Warsong Gulch · 17 positions
 
-**Enemy carrier** starts on the position list. Pick a site or use a pin in the Map tab to report the enemy carrier. Open **Protect** to pick a team order.
+[Enemy carrier](../media/apps/WSG.png) starts on the position list. Pick a site or use a pin in the Map tab to report the enemy carrier. Open **Protect** to pick a team order.
 
 Midfield sits between two sets of eight positions. Distinguish the tunnel from the top of tunnel, plus the flag room, second floor, roof, graveyard, ramp and Berserker Hut at each end. North is the Horde end. No phone call targets a player.
 
 ## Arathi Basin · 5 sites
 
-Stables, Mine, Farm and Lumber Mill surround Blacksmith. **Call → Farm** runs the native macro. For a count from 1 to 15, choose **#** beside Blacksmith and tap **3**. In the separate Map app use **Blacksmith → INC # → 3**.
+Stables, Mine, Farm and Lumber Mill surround Blacksmith. **Call → Farm** runs the native macro. Choose **#** beside Blacksmith for [six estimates](../media/apps/blacksmith-count.png). Tap **1**, **2-3**, **4-5**, **6-8**, **9-12** or **13-15**. In the separate Map app use **Blacksmith → INC # → 2-3**.
 
 [Practice both routes](First-Call.md)
 
 ## Darkspear Islands · 4 bases and midfield
 
-Shipwreck Cove, Abandoned Tower, Camp, Ruins and Midfield all support **INC** and **#**, even with missing or enemy ownership. Use **Take mid** for flag orders. Check possession before asking teammates to hold or capture.
+[Shipwreck Cove, Abandoned Tower, Camp, Ruins and Midfield](../media/apps/darkspear.png) all support **INC** and **#**, even with missing or enemy ownership. Use **Take mid** for flag orders. Check possession before asking teammates to hold or capture.
 
 ## Alterac Valley · 21 sites
 
-Choose by name if the markers are close. Check Stonehearth Graveyard versus Stonehearth Bunker, the two Dun Baldar bunkers and Frostwolf Relief Hut. Available orders include **INC**, **Help**, **Clear**, **Attack** and **Defend**. Incoming counts reach 40. A siege clock expiring cannot establish control.
+Choose by name if the markers are close. Check Stonehearth Graveyard versus Stonehearth Bunker, the two Dun Baldar bunkers and Frostwolf Relief Hut. Available orders include **INC**, **Help**, **Clear**, **Attack** and **Defend**. The [valley map](../media/apps/AV-map.png) covers 21 sites. The last row of the count picker adds **16-20**, **21-30** and **31-40**. A siege clock expiring cannot establish control.
 
 ## Personal pickups
 

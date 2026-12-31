@@ -72,7 +72,7 @@ async function calls(page,build){
  assert(await find('[data-action=INC]').evaluate(n=>n===document.activeElement));
  await page.keyboard.press('Enter');
  await find('[data-location="2"]').press('Enter');
- await find('[data-count="3"]').evaluate(n=>{window.oldCount=n});
+ await find('[data-count="2-3"]').evaluate(n=>{window.oldCount=n});
  await find('#noSignal').check();
  assert.equal(await find('.dcOffline h2').innerText(),'No signal');
  assert.match(await find('#signalHint').innerText(),/Turn off/);
@@ -101,8 +101,8 @@ async function calls(page,build){
  await page.evaluate(()=>window.oldCount.click());
  assert.deepEqual(await sent(),[]);
  assert(await find('.dcOperator').isVisible());
- await tap('[data-action=INC]');await tap('[data-location="2"]');await tap('[data-count="3"]');
- assert.deepEqual(await sent(),['INC Blacksmith ×3!']);
+ await tap('[data-action=INC]');await tap('[data-location="2"]');await tap('[data-count="2-3"]');
+ assert.deepEqual(await sent(),['INC Blacksmith ×2-3!']);
 
  await page.selectOption('#field','0');
  await find('#noSignal').check();

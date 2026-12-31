@@ -45,13 +45,15 @@ local function text(s)
 end
 
 local tracks,paths,queue={},{},{}
-local mixes={Chill={},Battle={},Fanfare={}}
-local function add(kind,title,artist,album,file,duration,imported)
+local mixes={OpenWorld={},Dungeon={},Boss={},Fanfare={}}
+local aliases={Chill="OpenWorld",Battle="Boss",Openworld="OpenWorld"}
+local function canonical(kind) return aliases[kind] or kind end
+local function add(kind,title,artist,album,file,duration,imported,path)
     local id=#tracks+1
     tracks[id]={id=id,kind=kind,title=title,artist=artist,album=album,
         file=file,duration=duration,localFile=imported}
-    paths[id]=P.media..(imported and "LocalMusic\\" or "Music\\")..file:gsub("/","\\")
-    if imported then table.insert(mixes[kind],id) end
+    paths[id]=path or P.media.."Music\\"..file
+    if imported then table.insert(mixes[canonical(kind)],id) end
 end
 local function sample(kind,title,duration)
     add(kind,title,"The Innkeepers","One More Pull",kind..".ogg",duration,false)
@@ -60,20 +62,41 @@ sample("Chill","Rested XP",24)
 sample("Battle","Pull First",20)
 sample("Fanfare","Loot Window",4.8)
 
+-- An optional private index can point at the player's existing SMBHUD
+-- library. Rebuild the full path from its known layout and exact file IDs.
+local library="Interface\\AddOns\\SMBHUD\\Modules\\Music\\"
+local function importPath(kind,file,source)
+    if not readable(file) or type(file)~="string" or #file>#kind+101 or not readable(source) then return end
+    if source==nil then
+        if file:match("^"..kind.."/[A-Za-z0-9_-]+%.ogg$") then
+            return P.media.."LocalMusic\\"..file:gsub("/","\\")
+        end
+    elseif source=="SMBHUD" then
+        if kind=="Fanfare" then
+            local n,id=file:match("^Fanfare/Fanfare_(%d%d)_([0-9a-f]+)%.ogg$")
+            if id and #id==12 and tonumber(n)>=1 and tonumber(n)<=23 then
+                return library.."Media\\"..file:sub(9)
+            end
+        elseif kind=="OpenWorld" or kind=="Openworld" or kind=="Dungeon" or kind=="Boss" then
+            local folder=kind=="OpenWorld" and "Openworld" or kind
+            local id=file:match("^"..folder.."/t_([0-9a-f]+)_q4_v3%.ogg$")
+            if id and #id==24 then return library.."Music\\"..file:gsub("/","\\") end
+        end
+    end
+end
 if plain(P.localMusic) then
     local seen={}
     for i=1,100 do
         local row=rawget(P.localMusic,i)
         if plain(row) then
             local kind,file,duration=rawget(row,"kind"),rawget(row,"file"),rawget(row,"duration")
-            if readable(kind) and type(kind)=="string" and mixes[kind] and readable(file)
-                and type(file)=="string" and #file<=#kind+101 and not seen[file:lower()]
-                and file:match("^"..kind.."/[A-Za-z0-9_-]+%.ogg$")
-                and number(duration) and duration>=.5 and duration<=600 then
+            local path=readable(kind) and type(kind)=="string" and mixes[canonical(kind)]
+                and importPath(kind,file,rawget(row,"source"))
+            if path and not seen[path:lower()] and number(duration) and duration>=.5 and duration<=600 then
                 local title,artist,album=text(rawget(row,"title")),text(rawget(row,"artist")),text(rawget(row,"album"))
                 if title and artist and album then
-                    seen[file:lower()]=true
-                    add(kind,title,artist,album,file,duration,true)
+                    seen[path:lower()]=true
+                    add(kind=="Openworld" and "OpenWorld" or kind,title,artist,album,file,duration,true,path)
                 end
             end
         end
@@ -81,14 +104,16 @@ if plain(P.localMusic) then
 end
 -- Built-ins remain in the library. A personal mix replaces its own sample.
 for i=1,3 do
-    local list=mixes[tracks[i].kind]
+    local list=mixes[canonical(tracks[i].kind)]
     if #list==0 then list[1]=i end
 end
+if #mixes.Dungeon==0 then mixes.Dungeon=mixes.OpenWorld end
 function M:Tracks() return tracks end
-function M:Mix(kind) return mixes[kind] end
+function M:Mix(kind) return mixes[canonical(kind)] end
 function M:Queue() return queue end
 
-local defaults={enabled=false,Chill=true,Battle=true,Fanfare=true}
+local defaults={enabled=false,mixWithWoW=false,Chill=true,Battle=true,Fanfare=true}
+local migrated={OpenWorld="Chill",Dungeon="Chill",Boss="Battle"}
 function M:Prefs()
     local db=P.db
     local prefs=db and db.music
@@ -99,10 +124,24 @@ function M:Prefs()
     for k,v in pairs(defaults) do
         if not readable(prefs[k]) or type(prefs[k])~="boolean" then prefs[k]=v end
     end
+    for k,old in pairs(migrated) do
+        if not readable(prefs[k]) or type(prefs[k])~="boolean" then prefs[k]=prefs[old] end
+    end
     return prefs
 end
 
-local entered,combat,stopped=false,false,false
+local entered,combat,stopped,dungeon=false,false,false,false
+local function context()
+    return combat and "Boss" or dungeon and "Dungeon" or "OpenWorld"
+end
+local function insideDungeon()
+    local ok,inside,kind=pcall(IsInInstance)
+    if not ok or not readable(inside) or not readable(kind) then return dungeon end
+    if inside==false then return false end
+    if inside~=true or type(kind)~="string" then return dungeon end
+    -- Use the instance mix between pulls and between fights in instanced PvP.
+    return kind~="" and kind~="none"
+end
 local current,problem
 local blockedUntil=0
 local cursor={}
@@ -121,7 +160,8 @@ function M:State()
     if current and current.interrupted then err="Cannot stop track"
     elseif GetTime()<blockedUntil then err=mode=="off" and "Cannot stop track" or err or "Playback unavailable"
     elseif not current and err=="Cannot stop track" then err=nil end
-    return {track=current and current.track,mode=mode,combat=combat,error=err,
+    return {track=current and current.track,mode=mode,combat=combat,error=err,dungeon=dungeon,
+        kind=current and current.kind or context(),
         elapsed=current and math.max(0,math.min(GetTime()-current.start,current.track.duration)) or 0}
 end
 
@@ -148,6 +188,33 @@ function M:IsMuted()
     return muted()
 end
 
+-- The installed SMBHUD player uses Dialog and Ambience and leases the Music
+-- volume while playing. Never force those controls, or stop its handles.
+local function otherPlayer()
+    local modules=plain(SMBHUD) and rawget(SMBHUD,"modules")
+    local music=plain(modules) and rawget(modules,"Music")
+    local player=plain(music) and rawget(music,"Instance")
+    return plain(player) and read(rawget(player,"IsPlaying"),player)==true
+end
+
+-- PlayMusic replaces zone music and loops until stopped. It has no private
+-- handle. Relinquish ownership if another addon takes over the music stream.
+-- Our own calls run with current cleared, including synchronous callbacks.
+local watching=false
+local function externalMusic()
+    if not current or not current.native then return end
+    if current.timer then current.timer:Cancel() end
+    current=nil
+    stopped=true
+    change(false,"Playback unavailable")
+end
+local function watchMusic()
+    if watching or type(hooksecurefunc)~="function" then return end
+    watching=true
+    pcall(hooksecurefunc,"PlayMusic",externalMusic)
+    pcall(hooksecurefunc,"StopMusic",externalMusic)
+end
+
 -- Invalidate callbacks before StopSound, which may emit a synchronous event.
 -- After an ambiguous play result, wait out the clip without guessing a handle.
 local function release()
@@ -155,9 +222,12 @@ local function release()
     local item=current
     if not item then return true end
     current=nil
-    local playing=read(C_Sound and C_Sound.IsPlaying,item.handle)
-    if playing==true or (playing~=false and GetTime()<item.deadline) then
-        local ok,result=pcall(StopSound,item.handle)
+    local playing
+    if not item.native then playing=read(C_Sound and C_Sound.IsPlaying,item.handle) end
+    if item.native or playing==true or (playing~=false and GetTime()<item.deadline) then
+        local ok,result
+        if item.native then ok,result=pcall(StopMusic)
+        else ok,result=pcall(StopSound,item.handle) end
         if not ok or not readable(result) or result==false then
             item.interrupted=true
             current=item
@@ -168,25 +238,41 @@ local function release()
     return true
 end
 local complete
-local function start(id,manual)
-    if not M:Prefs().enabled then return false end
+local function start(id,manual,kind)
+    local prefs=M:Prefs()
+    if not prefs.enabled then return false end
     if not number(id) or not tracks[id] then return false,"Track unavailable" end
-    if not entered or not accessible() or type(PlaySoundFile)~="function" or type(StopSound)~="function"
-        or not C_Timer or type(C_Timer.NewTimer)~="function" then return false,"Playback unavailable" end
+    if not entered or not accessible() or not C_Timer or type(C_Timer.NewTimer)~="function" then
+        return false,"Playback unavailable"
+    end
     local ok,err=release()
     if not ok then return false,err end
+    if otherPlayer() then return false,"SMBHUD is playing" end
     if muted() then return false,"Music is muted" end
     local track=tracks[id]
     local now=GetTime()
-    local success,played,handle=pcall(PlaySoundFile,paths[id],"Music")
-    if not success or (readable(played) and played==nil) then return false,"Track unavailable" end
+    local native=not prefs.mixWithWoW
+    local success,played,handle
+    if native then
+        if type(PlayMusic)~="function" or type(StopMusic)~="function" or cvar("Sound_EnableMusic")~=1 then
+            return false,"Playback unavailable"
+        end
+        watchMusic()
+        success,played=pcall(PlayMusic,paths[id])
+    else
+        -- Only an explicit choice allows the game soundtrack to keep playing.
+        if type(PlaySoundFile)~="function" or type(StopSound)~="function" then return false,"Playback unavailable" end
+        success,played,handle=pcall(PlaySoundFile,paths[id],"Music")
+    end
+    if not success or not native and readable(played) and played==nil then return false,"Track unavailable" end
     if readable(played) and played==false then return false,"Track unavailable",true end
-    if not readable(played) or played~=true or not number(handle) or handle<1 or handle%1~=0 then
+    if not native and (not readable(played) or played~=true or not number(handle) or handle<1 or handle%1~=0) then
         blockedUntil=now+track.duration
         return false,"Playback unavailable"
     end
     stopped=false
-    local item={track=track,manual=manual,handle=handle,start=now,deadline=now+track.duration}
+    local item={track=track,manual=manual,handle=handle,start=now,deadline=now+track.duration,
+        native=native,kind=kind or canonical(track.kind)}
     current=item
     item.timer=read(C_Timer.NewTimer,track.duration,function() complete(item) end)
     if not item.timer then
@@ -197,7 +283,7 @@ local function start(id,manual)
 end
 
 -- The preview and the actual transition use the same selection. An automatic
--- Fanfare hands off to Chill before the queue. A manual one is a normal track.
+-- Fanfare returns to the player's current location before the queue.
 local function selectTrack(delta,fanfare,ending)
     if not entered or stopped or not accessible() or (ending and ending.interrupted) then return end
     local prefs=P.db.music
@@ -205,11 +291,11 @@ local function selectTrack(delta,fanfare,ending)
     if ending and queue[1] and (ending.manual or ending.track.kind~="Fanfare") then
         return queue[1]
     end
-    local kind=combat and "Battle" or fanfare and prefs.Fanfare and "Fanfare" or "Chill"
+    local kind=not combat and fanfare and prefs.Fanfare and "Fanfare" or context()
     if not prefs[kind] then return end
     local list=mixes[kind]
     local index=((cursor[kind] or (delta<0 and 1 or 0))+delta-1)%#list+1
-    return list[index],index
+    return list[index],index,kind
 end
 function M:UpNext()
     if not current then return nil end
@@ -225,13 +311,13 @@ local function playQueued(i)
     return ok,err
 end
 local function automatic(delta,fanfare,ending)
-    local id,index=selectTrack(delta,fanfare,ending)
+    local id,index,kind=selectTrack(delta,fanfare,ending)
     if not id then return release() end
     if not index then return playQueued(1) end
-    local ok,err,rejected=start(id,false)
+    local ok,err,rejected=start(id,false,kind)
     -- A definite refusal consumes one mix position, never an automatic retry.
     -- Preserve the position for mute, ownership or capability failures.
-    if ok or rejected then cursor[tracks[id].kind]=index end
+    if ok or rejected then cursor[kind]=index end
     return ok,err
 end
 function M:PlayQueue(i)
@@ -306,20 +392,36 @@ function M:SetEnabled(value)
     return self:Auto()
 end
 function M:SetCategory(kind,value)
-    if not readable(kind) or not mixes[kind] or not readable(value) or type(value)~="boolean" then return change(false) end
+    if not readable(kind) or not mixes[canonical(kind)] or not readable(value) or type(value)~="boolean" then return change(false) end
     local prefs=self:Prefs()
+    kind=canonical(kind)
     prefs[kind]=value
-    if prefs.enabled and not stopped and (not current and kind==(combat and "Battle" or "Chill")
-        or current and not current.manual and current.track.kind==kind and not value) then
+    if kind=="OpenWorld" then prefs.Chill=value elseif kind=="Boss" then prefs.Battle=value end
+    if prefs.enabled and not stopped and (not current and kind==context()
+        or current and not current.manual and current.kind==kind and not value) then
         return change(automatic(1))
     end
     return change(true)
 end
+function M:SetMixWithWoW(value)
+    if not readable(value) or type(value)~="boolean" or not P.db then return change(false) end
+    local prefs=self:Prefs()
+    if prefs.mixWithWoW==value then return change(true,problem) end
+    prefs.mixWithWoW=value
+    if current and prefs.enabled and not stopped and not current.interrupted then
+        return change(start(current.track.id,current.manual,current.kind))
+    end
+    return change(true)
+end
 
--- Only an explicit, confirmed action writes a single shared CVar. Read back
--- the result once. Never restore, repeatedly enforce or enable a channel.
+-- Only an explicit, confirmed action writes a shared setting. Read back
+-- the result once. No automatic writes at login, zone changes or logout.
 local writing=false
 local function volumeChanged()
+    if otherPlayer() then
+        local _,err=release()
+        return change(false,err or "SMBHUD is playing")
+    end
     if muted() then
         local _,err=release()
         return change(not err,err or "Music is muted")
@@ -327,6 +429,7 @@ local function volumeChanged()
     return change(true)
 end
 function M:SetVolume(percent,confirmed)
+    if otherPlayer() then return change(false,"SMBHUD is playing") end
     local set=C_CVar and C_CVar.SetCVar or SetCVar
     if not readable(confirmed) or confirmed~=true or not entered or not accessible()
         or not self:Prefs().enabled or not number(percent)
@@ -341,32 +444,63 @@ function M:SetVolume(percent,confirmed)
     end
     return volumeChanged()
 end
+function M:ChannelOff()
+    return cvar("Sound_EnableMusic")==0
+end
+function M:EnableChannel(confirmed)
+    local set=C_CVar and C_CVar.SetCVar or SetCVar
+    if not readable(confirmed) or confirmed~=true or not entered or not accessible()
+        or not self:Prefs().enabled or not self:ChannelOff() then return false end
+    if otherPlayer() then return change(false,"SMBHUD is playing") end
+    if type(set)~="function" then return change(false,"Playback unavailable") end
+    writing=true
+    local ok,result=pcall(set,"Sound_EnableMusic","1")
+    writing=false
+    if not ok or not readable(result) or result==false or cvar("Sound_EnableMusic")~=1 then
+        return change(false,"Playback unavailable")
+    end
+    if muted() then return change(false,"Music is muted") end
+    if stopped or current then return change(true) end
+    return self:Auto()
+end
 
 local soundKeys={sound_musicvolume=true,sound_enablemusic=true,sound_enableallsound=true,sound_mastervolume=true}
+local function refreshZone()
+    local before=dungeon
+    dungeon=insideDungeon()
+    if before==dungeon or not M:Prefs().enabled or stopped then return end
+    if combat or current and (current.manual or current.kind=="Fanfare" or current.interrupted) then
+        return change(true,problem)
+    end
+    change(automatic(1))
+end
 local events=CreateFrame("Frame")
 events:RegisterEvent("PLAYER_LOGIN")
 events:SetScript("OnEvent",function(self,event,value)
     if event=="PLAYER_LOGIN" then
         self:UnregisterEvent(event)
         for _,name in ipairs({"PLAYER_ENTERING_WORLD","PLAYER_LEAVING_WORLD","PLAYER_LOGOUT",
-            "PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED","CVAR_UPDATE","SOUNDKIT_FINISHED"}) do
+            "ZONE_CHANGED_NEW_AREA","PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED","CVAR_UPDATE","SOUNDKIT_FINISHED"}) do
             pcall(self.RegisterEvent,self,name)
         end
     elseif event=="PLAYER_ENTERING_WORLD" then
-        if entered then return end
+        if entered then return refreshZone() end
         entered=true
+        dungeon=insideDungeon()
         combat=read(InCombatLockdown)==true
         if accessible() and M:Prefs().enabled and not stopped then change(automatic(1)) end
     elseif event=="PLAYER_LEAVING_WORLD" or event=="PLAYER_LOGOUT" then
         entered=false
         if current then change(release()) end
     elseif event=="SOUNDKIT_FINISHED" then
-        if current and readable(value) and value==current.handle
+        if current and not current.native and readable(value) and value==current.handle
             and read(C_Sound and C_Sound.IsPlaying,value)~=true then
             if current.timer then current.timer:Cancel() end
             complete(current,true)
         end
     elseif not entered then return
+    elseif event=="ZONE_CHANGED_NEW_AREA" then
+        refreshZone()
     elseif event=="CVAR_UPDATE" then
         if not writing and readable(value) and type(value)=="string" and soundKeys[value:lower()]
             and M:Prefs().enabled then volumeChanged() end
@@ -374,6 +508,7 @@ events:SetScript("OnEvent",function(self,event,value)
         local active=event=="PLAYER_REGEN_DISABLED"
         if combat==active then return end
         combat=active
+        dungeon=insideDungeon()
         if M:Prefs().enabled and not stopped then change(automatic(1,not active)) end
     end
 end)
@@ -384,5 +519,8 @@ P.Phone:Tick(function()
         blockedUntil=0
         if not current and (problem=="Cannot stop track" or problem=="Playback unavailable") then change(true) end
     end
-    if current and not current.interrupted and not accessible() then M:Stop() end
+    if current and not current.interrupted then
+        if not accessible() then M:Stop()
+        elseif otherPlayer() then volumeChanged() end
+    end
 end)

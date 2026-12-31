@@ -1,20 +1,20 @@
-# First call · Three incoming at Blacksmith
+# First call · Two or three at Blacksmith
 
 **Start privately.** The [browser phone](https://lml-studio.github.io/iPeel/phone/#home) simulates every message. The phone inside Forever uses real battleground data. Its final selection can request live chat.
 
 ## Rehearse both routes
 
-1. In the browser choose **Phone → Battlefield → Arathi Basin**. If you see **Preview no signal**, switch it off. After a final result use **New game**. Open **Call → INC**, pick **Blacksmith** from the list, then tap **3**. The default browser line in **Messages** is **INC Blacksmith ×3!**
-2. Try the **Map shortcut** when another charge is available. Open [Map](../media/one/basin.png), tap **Blacksmith → INC → 3** and compare the two lines. The map pin replaces the location list.
+1. In the browser choose **Phone → Battlefield → Arathi Basin**. If you see **Preview no signal**, switch it off. After a final result use **New game**. Open **Call → INC**, pick **Blacksmith** from the list, then tap **2-3**. The default browser line in **Messages** is **INC Blacksmith ×2-3!**
+2. Try the **Map shortcut** when another charge is available. Open [Map](../media/one/basin.png), tap **Blacksmith → INC → 2-3** and compare the two lines. The map pin replaces the location list.
 3. Begin a third route and cancel before choosing the number. No line should appear.
 
-[Call dial](../media/one/dial.png) · [Location list](../media/one/location.png) · [Enemy count](../media/one/count.png)
+[Phone keys](../media/apps/AB.png) · [Map shortcut](../media/apps/AB-map.png) · [Enemy counts](../media/apps/blacksmith-count.png)
 
 ## Check the game safely
 
-[![Arathi Basin thread with the English message Blacksmith - 3 incoming!](../media/one/result.png)](../media/one/result.png)
+[![The phone opens on Arathi Basin locations. The number key beside Blacksmith opens six groups.](../media/apps/incoming.png)](../media/apps/blacksmith-count.png)
 
-*This offline preview shows the default English wording in Forever. Custom templates and other languages can change it. The thread records a request. Only a recipient can confirm delivery.*
+*The picture shows the phone controls rendered offline. A teammate can confirm what reached the channel.*
 
 Outside a battleground, type `/ipeel phone`, open **Call** and look for **No signal**. [See the idle screen](../media/one/call.png). Switch to **Map**. No sample field should appear. Open **Settings → Call wording** to inspect the templates. Editing text alone cannot request chat.
 
@@ -22,7 +22,7 @@ During a live Arathi match, check the field, faction, phase, location and count.
 
 **Open Call and left-click Blacksmith inside the phone.** WoW runs the [battleground macro](Controls.md#who-hears-a-call). Right-click only for a raid warning when authorized.
 
-To include a count, click **#** beside Blacksmith instead, then **3**. For a one-click pin, use **Call → Map → Blacksmith**. No draft or confirmation is required. Ask a teammate to confirm the channel and that they saw exactly one line.
+To include a count, click **#** beside Blacksmith instead, then **2-3**. The default English message is **Blacksmith - 2-3 incoming!** You can back out before picking a group. For a one-click pin, use **Call → Map → Blacksmith**. No draft or confirmation is required. Ask a teammate to confirm the channel and that they saw exactly one line.
 
 ## Optional compact exercise
 

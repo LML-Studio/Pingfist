@@ -1,16 +1,21 @@
 -- Full-client fixture. Run from the repository root with Lua 5.1.
 -- The private index is replaced in memory. Never open a player's manifest.
-local function session(saved, imports)
+local function session(saved, imports, native)
     local env=setmetatable({}, {__index=_G})
+    -- Legacy handle scenarios explicitly opt into simultaneous playback.
+    saved=saved or {}
+    saved.music=saved.music or {}
+    if not native then saved.music.mixWithWoW=true end
     env._G,env.PingfistDB=env,saved
     local function run(file,...)
         return setfenv(assert(loadfile(file)),env)(...)
     end
     local ui=run("tests/alpha/wow.lua")
+    function env.C_AddOns.IsAddOnLoaded() return false,false end
     local P=env.P
     local files={}
     for line in io.lines("iPeel/iPeel.toc") do
-        local file=line:match("^([%w_]+%.lua)%s*$")
+        local file=line:gsub("\\","/"):match("^([%w_/]+%.lua)%s*$")
         if file then
             assert(not files[file],"duplicate module "..file)
             files[file]=true
@@ -42,6 +47,7 @@ local function session(saved, imports)
     env.C_Sound={IsPlaying=function(handle) expire() return active==handle end}
     env.PlaySoundFile=function(path,channel)
         if channel=="SFX" then return sfx(path,channel) end
+        if native then log.unsafe=true return false end
         expire()
         if channel~="Music" or active then
             log.unsafe=true
@@ -59,8 +65,21 @@ local function session(saved, imports)
         log.stops[#log.stops+1]=handle
         active=nil
     end
-    env.PlayMusic=function() log.unsafe=true end
-    env.StopMusic=env.PlayMusic
+    if native then
+        env.PlayMusic=function(path)
+            if active then log.unsafe=true end
+            log.starts[#log.starts+1]=path
+            active=path
+            return true
+        end
+        env.StopMusic=function()
+            if not active then log.unsafe=true return end
+            log.stops[#log.stops+1]=active
+            active=nil
+        end
+        env.zone="none"
+        env.IsInInstance=function() return env.zone~="none",env.zone end
+    end
     env.UnitAffectingCombat=function(unit) return unit=="player" and not not env.combat end
     local function check()
         assert(not log.unsafe and log.writes==0 and #ui.sends==0,
@@ -80,6 +99,7 @@ local function session(saved, imports)
         env.fire(enter and "PLAYER_REGEN_DISABLED" or "PLAYER_REGEN_ENABLED")
     end
     env.fire("PLAYER_LOGIN")
+    assert(P.Mobility.ready and F.apps.soulber and F.apps.doughdash,"Missing nested apps")
     env.fire("PLAYER_ENTERING_WORLD")
     env.advance(4)
     return env,ui,F,M,log,playing,silent,battle
@@ -243,4 +263,65 @@ short.Pingfist_FieldKey("USE")
 row:run("OnMouseUp","LeftButton")
 row:run("OnClick","LeftButton")
 assert(#loop:Queue()==1 and not trace.unsafe)
+
+-- Synthetic private library, all phone modules and the native Music stream.
+-- The client controls zone music. These tests observe ownership and timing.
+local library={}
+for _,kind in ipairs({"OpenWorld","Dungeon","Boss","Fanfare"}) do
+    for i=1,10 do
+        local folder=kind=="OpenWorld" and "Openworld" or kind
+        local file=kind=="Fanfare" and ("Fanfare/Fanfare_%02d_%012x.ogg"):format(i,i)
+            or ("%s/t_%024x_q4_v3.ogg"):format(folder,i)
+        library[#library+1]={source="SMBHUD",kind=kind,file=file,artist="Test",album="Fixture",
+            title=kind.." "..i,duration=kind=="Fanfare" and 7.252 or 24}
+    end
+end
+local world,_,phone,mixer,history,expect,still,engage=session({music={enabled=true}},library,true)
+assert(#mixer:Tracks()==43 and not mixer:Prefs().mixWithWoW)
+world.SlashCmdList.IPEEL("music")
+assert(phone.app=="music")
+local heard={}
+local function current(kind)
+    expect(kind)
+    local state=mixer:State()
+    assert(state.kind==kind and state.track.localFile and state.track.id>3)
+    heard[state.track.id]=true
+end
+for cycle=1,12 do
+    current("OpenWorld")
+    world.zone="party"
+    world.fire("ZONE_CHANGED_NEW_AREA")
+    current("Dungeon")
+    engage(true)
+    current("Boss")
+    engage(false)
+    current("Fanfare")
+    local count=#history.starts
+    -- Alternate the actual destination during the cue. Duplicate zone and
+    -- combat-end notifications must never restart or shorten a fanfare.
+    for tick=1,28 do
+        world.zone=tick%2==0 and "raid" or "none"
+        world.fire("ZONE_CHANGED_NEW_AREA")
+        world.fire("PLAYER_ENTERING_WORLD")
+        world.fire("PLAYER_REGEN_ENABLED")
+        world.advance(.25)
+    end
+    world.advance(.251)
+    current("Fanfare")
+    assert(#history.starts==count and mixer:State().elapsed>7.25)
+    world.advance(.002)
+    current("Dungeon")
+    assert(#history.starts==count+1)
+    world.zone="none"
+    world.fire("ZONE_CHANGED_NEW_AREA")
+    if cycle==1 then phone:Dock() elseif cycle==2 then phone:Off() end
+end
+for i=4,43 do assert(heard[i],"Skipped private track "..i) end
+for _,path in ipairs(history.starts) do
+    assert(path:find("Interface\\AddOns\\SMBHUD\\Modules\\Music\\",1,true)==1,"Unexpected demo playback")
+end
+assert(mixer:SetEnabled(false) and #history.starts==#history.stops)
+assert(not world.P.Mobility.errorCount)
+still()
+print("PASS Four private mixes, full-length fanfares through frequent zone changes and no demo playback")
 print("SpotiFight passed. Media, keyboard, hidden phone, combat, ownership, compact mode and profile recovery.")

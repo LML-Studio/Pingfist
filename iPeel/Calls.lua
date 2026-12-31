@@ -533,6 +533,13 @@ end
 local arathiBands = {"1-2","3-5","5-10","10+"}
 local commonBands = {"1-2","3-5","6-9","10+"}
 local supportBand = {"1-2"}
+-- The phone shows a small, non-overlapping set of estimates. Keep the
+-- separate tactical board's exact input and saved ranges compatible.
+local speedDial = {"1","2-3","4-5","6-8","9-12","13-15"}
+local valleyDial = {"1","2-3","4-5","6-8","9-12","13-15","16-20","21-30","31-40"}
+function P:SpeedDialCounts(map)
+    return map == "AV" and valleyDial or speedDial
+end
 P.supportChoices = {0,1,2,"1-2",3,4}
 function P:CountRules()
     local map = self:CurrentMap()
@@ -582,7 +589,11 @@ function P:Describe(action, index, count, reinforcements, phase)
     local name = self:CallLocation(map,index)
     if action == "inc" then
         local bands, limit = self:CountRules()
-        local incoming = amount(count, bands, limit)
+        local incoming
+        for _,label in ipairs(self:SpeedDialCounts(map)) do
+            if label == count then incoming = label break end
+        end
+        incoming = incoming or amount(count, bands, limit)
         if not incoming then return nil, L(limit == 15 and "Choose a range or 1–15 enemies." or "Choose a range or 1–40 enemies.") end
         if reinforcements ~= nil and reinforcements ~= "" and reinforcements ~= 0 and reinforcements ~= "0" then
             local n = amount(reinforcements, supportBand, 4)

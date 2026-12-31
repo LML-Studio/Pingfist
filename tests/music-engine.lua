@@ -11,6 +11,11 @@ local function boot(options)
     p.media=media
     p.localMusic=o.imports
     p.db={music=o.prefs,hudEnabled=not o.hudOff,phone={compact=o.compact},other="preserved"}
+    -- Existing handle-based checks exercise the player's explicit mixing mode.
+    if not o.native then
+        p.db.music=p.db.music or {}
+        p.db.music.mixWithWoW=true
+    end
     p.Phone={active=not o.inactive,mode="off"}
     function p.Phone:Tick(fn) self.tick=fn end
     function env.issecretvalue(v) return v==secret end
@@ -31,6 +36,32 @@ local function boot(options)
     function env.StopSound(handle)
         table.insert(s.stops,handle)
         if s.echo then env.fire("SOUNDKIT_FINISHED",handle) end
+    end
+    if o.native then
+        s.nativeStarts,s.nativeStops={},0
+        function env.PlayMusic(path)
+            if s.refuse then return false end
+            if s.stream then s.overlap=true end
+            s.stream=path
+            table.insert(s.nativeStarts,path)
+            return true
+        end
+        function env.StopMusic()
+            if s.denyStop then return false end
+            if not s.stream then s.strayStop=true end
+            s.nativeStops=s.nativeStops+1
+            s.stream=nil
+        end
+        function env.hooksecurefunc(key,hook)
+            local old=env[key]
+            env[key]=function(...)
+                local result=old(...)
+                hook(...)
+                return result
+            end
+        end
+        s.zone=o.zone or "none"
+        env.IsInInstance=function() return s.zone~="none",s.zone end
     end
     s.vars={Sound_MusicVolume="0.37",Sound_EnableMusic="1",Sound_MasterVolume="1",Sound_EnableAllSound="1"}
     function env.GetCVar(key) return s.vars[key] end
@@ -54,6 +85,36 @@ local function boot(options)
         env.fire("PLAYER_ENTERING_WORLD")
     end
     return s,s.m,env.fire,env.advance
+end
+
+-- The Music checkbox is separate from its volume. Only the player's explicit
+-- confirmation enables it. Preserve Stop and respect other shared mute flags.
+do
+    local s,m,fire=boot({native=true,noLogin=true,prefs={enabled=true}})
+    s.vars.Sound_EnableMusic="0"
+    assert(m:ChannelOff() and not m:EnableChannel(true))
+    fire("PLAYER_LOGIN")
+    fire("PLAYER_ENTERING_WORLD")
+    s:check(nil,"auto","Music is muted")
+    assert(not m:EnableChannel() and not m:EnableChannel(false) and not m:EnableChannel(secret))
+    assert(#s.writes==0 and m:EnableChannel(true))
+    s:check(1,"auto")
+    assert(not m:ChannelOff() and not m:EnableChannel(true))
+    assert(#s.writes==1 and s.writes[1][1]=="Sound_EnableMusic" and s.writes[1][2]=="1")
+    assert(s.vars.Sound_MusicVolume=="0.37" and #s.nativeStarts==1)
+    assert(m:Stop())
+    s.vars.Sound_EnableMusic="0"
+    fire("CVAR_UPDATE","Sound_EnableMusic")
+    assert(m:EnableChannel(true))
+    s:check(nil,"stopped")
+    s.vars.Sound_EnableMusic="0"
+    s.vars.Sound_EnableAllSound="0"
+    assert(not m:EnableChannel(true) and s.vars.Sound_EnableAllSound=="0")
+    s:check(nil,"stopped","Music is muted")
+    s.vars.Sound_EnableMusic="0"
+    s.env.SetCVar=function() return false end
+    assert(not m:EnableChannel(true) and m:ChannelOff())
+    assert(m:SetEnabled(false) and not m:EnableChannel(true))
 end
 
 -- A new or corrupted profile is silent. No owner settings or queue are saved.
@@ -434,4 +495,186 @@ do
     s.p.Phone.tick()
     s:check(nil,"stopped")
 end
-print("SpotiFight engine: library, queue, automation, lifecycle, owned audio and shared volume passed")
+-- Native music is a loop with no sound handle. The duration timer hands off
+-- exactly once, even when combat interrupts a cue or the zone changes.
+local function preset(kind,index)
+    local dir=kind=="OpenWorld" and "Openworld" or kind
+    local id=string.rep(tostring(index),24)
+    return {kind=kind,source="SMBHUD",artist="Test",album="Sample",title=kind.." "..index,duration=7,
+        file=kind=="Fanfare" and "Fanfare/Fanfare_01_abcdef123456.ogg" or dir.."/t_"..id.."_q4_v3.ogg"}
+end
+local catalog={preset("Boss",1),preset("Dungeon",2),preset("OpenWorld",3),preset("Fanfare",4)}
+local root="Interface\\AddOns\\SMBHUD\\Modules\\Music\\"
+do
+    local s,m,fire,advance=boot({native=true,imports=catalog})
+    assert(not m:Prefs().enabled and not m:Prefs().mixWithWoW and not s.stream)
+    assert(#m:Tracks()==7 and m:Mix("Battle")==m:Mix("Boss") and m:Mix("Chill")==m:Mix("OpenWorld"))
+    assert(m:SetEnabled(true))
+    s:check(6,"auto")
+    assert(s.stream==root.."Music\\Openworld\\t_"..string.rep("3",24).."_q4_v3.ogg")
+    assert(m:State().kind=="OpenWorld" and not m:State().dungeon)
+    fire("SOUNDKIT_FINISHED")
+    advance(7)
+    assert(s.nativeStops==1 and #s.nativeStarts==2)
+    s.zone="party"
+    fire("ZONE_CHANGED_NEW_AREA")
+    fire("PLAYER_ENTERING_WORLD")
+    s:check(5,"auto")
+    assert(m:State().dungeon and m:State().kind=="Dungeon" and #s.nativeStarts==3)
+    fire("PLAYER_REGEN_DISABLED")
+    s:check(4,"auto")
+    assert(m:State().combat and m:State().kind=="Boss")
+    fire("PLAYER_REGEN_ENABLED")
+    s:check(7,"auto")
+    assert(s.stream==root.."Media\\Fanfare_01_abcdef123456.ogg")
+    assert(m:State().kind=="Fanfare" and m:UpNext()==m:Tracks()[5])
+    local old=s.timers[#s.timers]
+    advance(2)
+    fire("PLAYER_REGEN_DISABLED")
+    assert(old.off)
+    old.fn()
+    s:check(4,"auto")
+    fire("PLAYER_REGEN_ENABLED")
+    advance(7)
+    s:check(5,"auto")
+    fire("PLAYER_REGEN_DISABLED")
+    fire("PLAYER_REGEN_ENABLED")
+    s.zone="none"
+    fire("ZONE_CHANGED_NEW_AREA")
+    s:check(7,"auto")
+    assert(m:UpNext()==m:Tracks()[6])
+    advance(7)
+    s:check(6,"auto")
+    s.zone="raid"
+    fire("ZONE_CHANGED_NEW_AREA")
+    s:check(5,"auto")
+    s.zone=hidden
+    fire("ZONE_CHANGED_NEW_AREA")
+    s:check(5,"auto")
+    s.zone="pvp"
+    fire("ZONE_CHANGED_NEW_AREA")
+    s:check(5,"auto")
+    s.zone="arena"
+    fire("ZONE_CHANGED_NEW_AREA")
+    s:check(5,"auto")
+    s.zone="none"
+    fire("ZONE_CHANGED_NEW_AREA")
+    s:check(6,"auto")
+    fire("PLAYER_LEAVING_WORLD")
+    assert(not s.stream)
+    s.zone="scenario"
+    fire("PLAYER_ENTERING_WORLD")
+    s:check(5,"auto")
+    assert(m:Stop() and not s.stream)
+    fire("PLAYER_REGEN_DISABLED")
+    fire("PLAYER_REGEN_ENABLED")
+    assert(not s.stream and m:Auto() and m:SetEnabled(false))
+    assert(not s.stream and not s.overlap and not s.strayStop and #s.nativeStarts==s.nativeStops)
+    assert(#s.writes==0 and #s.plays==0 and #s.stops==0)
+end
+
+-- Old profiles and private imports retain their preferences and paths.
+do
+    local list={localRow(1),preset("Dungeon",2),preset("Boss",3)}
+    list[3].kind,list[3].file,list[3].source="Battle","Battle/three.ogg",nil
+    local s,m,fire=boot({native=true,imports=list,prefs={enabled=true,Chill=false,Battle=false,custom=8}})
+    assert(not m:Prefs().OpenWorld and not m:Prefs().Dungeon and not m:Prefs().Boss)
+    assert(m:Prefs().custom==8 and not s.stream and m:SetCategory("OpenWorld",true))
+    assert(m:Prefs().Chill and not m:Prefs().Dungeon)
+    assert(s.stream==media.."LocalMusic\\Chill\\s_1-a.ogg")
+    s.zone="party"
+    fire("ZONE_CHANGED_NEW_AREA")
+    assert(not s.stream and m:SetCategory("Dungeon",true))
+    s:check(5,"auto")
+    fire("PLAYER_REGEN_DISABLED")
+    assert(not s.stream and m:SetCategory("Battle",true))
+    assert(m:Prefs().Boss and s.stream==media.."LocalMusic\\Battle\\three.ogg")
+    assert(m:SetCategory("Fanfare",false))
+    fire("PLAYER_REGEN_ENABLED")
+    s:check(5,"auto")
+    assert(m:SetCategory("Dungeon",false) and not s.stream and m:Prefs().OpenWorld)
+    assert(m:Play(2))
+    s.zone="none"
+    fire("ZONE_CHANGED_NEW_AREA")
+    s:check(2,"manual")
+    fire("PLAYER_LOGOUT")
+    assert(not s.stream and #s.writes==0)
+end
+do
+    local invalid={}
+    for _,file in ipairs({"Boss/../a.ogg","Boss/t_123_q4_v3.ogg","Dungeon/t_"..string.rep("1",24).."_q4_v3.ogg",
+        "Fanfare/Fanfare_24_abcdef123456.ogg","Fanfare/Fanfare_01_abcdef.ogg","Fanfare/../CombatEnd.ogg"}) do
+        local entry=preset(file:find("^Fanfare") and "Fanfare" or "Boss",1)
+        entry.file=file
+        table.insert(invalid,entry)
+    end
+    for _,source in ipairs({"external",secret,hidden}) do
+        local entry=preset("Boss",1)
+        entry.source=source
+        table.insert(invalid,entry)
+    end
+    local s,m=boot({native=true,imports=invalid})
+    assert(#m:Tracks()==3 and not s.stream)
+end
+
+-- Never silently mix. A missing API, refusal or mute must not start an
+-- alternative player or write the user's audio preferences.
+do
+    local s,m,fire=boot({native=true})
+    local e=s.env
+    local play,stop=e.PlayMusic,e.StopMusic
+    e.PlayMusic=nil
+    assert(not m:SetEnabled(true) and #s.plays==0)
+    e.PlayMusic,e.StopMusic=play,nil
+    assert(not m:Auto() and not s.stream)
+    e.StopMusic=stop
+    s.vars.Sound_EnableMusic="0"
+    assert(not m:Auto() and not s.stream and m:IsMuted())
+    s.vars.Sound_EnableMusic="1"
+    s.refuse=true
+    assert(not m:Auto() and not s.stream and #s.plays==0)
+    s.refuse=false
+    assert(m:Auto())
+    s.denyStop=true
+    assert(not m:Next() and #s.nativeStarts==1)
+    s:check(1,"auto","Cannot stop track")
+    s.denyStop=false
+    assert(m:Stop() and not s.stream and m:Auto())
+    s.vars.Sound_EnableMusic="0"
+    fire("CVAR_UPDATE","Sound_EnableMusic")
+    assert(not s.stream and m:IsMuted() and s.nativeStops==2 and #s.writes==0)
+    s.vars.Sound_EnableMusic="1"
+    assert(m:Play(2) and m:SetMixWithWoW(true))
+    assert(#s.plays==1 and not s.stream and m:Prefs().mixWithWoW)
+    assert(m:SetMixWithWoW(false) and #s.stops==1 and s.stream)
+    s:check(2,"manual")
+    assert(m:SetEnabled(false) and not s.stream and not s.overlap and not s.strayStop)
+    assert(m:SetMixWithWoW(true) and #s.plays==1 and not m:SetMixWithWoW(secret))
+end
+
+-- A later PlayMusic belongs to its caller. Stop, stale timers and logout
+-- must leave it alone. Never compete for the SMBHUD audio lease.
+do
+    local s,m,fire,advance=boot({native=true,prefs={enabled=true}})
+    s.env.PlayMusic("external")
+    s:check(nil,"stopped","Playback unavailable")
+    assert(s.timers[1].off)
+    advance(50)
+    assert(m:Stop())
+    fire("PLAYER_LOGOUT")
+    assert(s.stream=="external" and s.nativeStops==0)
+end
+do
+    local s,m,fire=boot({native=true})
+    local busy=true
+    s.env.SMBHUD={modules={Music={Instance={IsPlaying=function() return busy end}}}}
+    assert(not m:SetEnabled(true) and not s.stream and not m:SetVolume(50,true))
+    s:check(nil,"auto","SMBHUD is playing")
+    busy=false
+    assert(m:Auto() and s.stream)
+    busy=true
+    s.p.Phone.tick()
+    assert(not s.stream and #s.writes==0)
+    fire("PLAYER_LOGOUT")
+end
+print("PASS SpotiFight native music ownership, four contexts, library validation, queue, controls and audio fallback")
