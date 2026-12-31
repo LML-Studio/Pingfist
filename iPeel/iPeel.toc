@@ -12,6 +12,7 @@
 Language.lua
 Locales.lua
 ReportLocales.lua
+PhoneLocales.lua
 Core.lua
 Calls.lua
 Messages.lua
@@ -31,6 +32,9 @@ Courtship.lua
 Heart.lua
 Home.lua
 WarTalk.lua
+LocalMusic.lua
+Music.lua
+MusicUI.lua
 Factions.lua
 Insights.lua
 Inbox.lua

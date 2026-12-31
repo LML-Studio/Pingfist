@@ -40,7 +40,8 @@ for(const size of [64,256])fs.copyFileSync(path.join(root,'design/ipeel/Peel'+si
    fs.writeFileSync(path.join(dir,id+'.tga'),Buffer.concat([head,raw.stdout]));
   }
   if(!backOnly){
-  for(const app of ['stats','reputation','match','contacts','photos','clock','music','settings','call','messages','map','camera'])await capture(app,'#export .icon-'+app,128,128);
+  // SpotiFight has its own original launcher in tools/music-icon.cjs.
+  for(const app of ['stats','reputation','match','contacts','photos','clock','settings','call','messages','map','camera'])await capture(app,'#export .icon-'+app,128,128);
   for(const theme of ['Lake','Dusk','Lagoon']){
    await p.evaluate(v=>document.querySelector('#glass').dataset.theme=v,theme);
    await capture(theme,'#handset',512,1024,20);

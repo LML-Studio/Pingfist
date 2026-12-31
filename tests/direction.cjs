@@ -40,7 +40,10 @@ async function exercise(browser,root){
   assert.equal(await find('#dock .application').count(),4);
   for(const [width,height] of [[320,640],[390,844],[740,850],[970,700],[1366,768],[1920,1080]]){
    await page.setViewportSize({width,height});
+   await page.evaluate(()=>scrollTo(0,0));
    await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+   const frame=await find('#handset').boundingBox();
+   assert.ok(frame.y>=-1&&frame.y+frame.height<=height+1,'The whole phone should be visible on entry at '+width);
    await find('#stage').scrollIntoViewIfNeeded();
    const hidden=await page.evaluate(()=>{
     const issues=[];
@@ -195,7 +198,11 @@ async function exercise(browser,root){
   await click('[data-report="3"]');await click('[data-maprow="0"]');
   assert.equal(await find('[data-field="1"]').getAttribute('aria-pressed'),'true');
   await click('#done');
-  await app('media');await click('#page [data-app=music]');assert.match(await read('#page'),/tuning the lute/);await click('#done');
+  await app('media');await click('#page [data-app=music]');
+  assert.equal(await read('#title'),'SpotiFight');
+  assert.equal(await find('[data-sf-track]').count(),3);
+  assert.ok(await find('#stopMusic').isHidden(),'The player starts silent');
+  await click('#done');
   assert.equal(await find('audio,video').count(),0);
   await app('camera');await click('#shoot');await page.keyboard.press('Escape');
   await click('#change');await click('#shoot');

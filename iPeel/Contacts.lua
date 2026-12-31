@@ -2,6 +2,7 @@
 -- A character row is only an address, not permission to act on a stale list.
 local _,P=...
 local F=P.Phone
+local L=P.L or function(text) return text end
 local S=F.social
 local read,safe,plain,number=S.read,S.safe,S.plain,S.number
 local pink,blue=S.pink,"1c63ba"
@@ -300,7 +301,11 @@ local function reserve()
     S.DropThread(oldest)
 end
 local function rememberLine(thread,body,mine,token)
-    if #thread.lines>=20 and table.remove(thread.lines,1).whisper then pruneWhispers() end
+    if #thread.lines>=20 then
+        local removed=table.remove(thread.lines,1)
+        if thread.anchor==removed then thread.anchor,thread.offset=thread.lines[1],0 end
+        if removed.whisper then pruneWhispers() end
+    end
     thread.at=read(time) or read(GetServerTime) or 0
     table.insert(thread.lines,{body=body,mine=mine,at=thread.at,whisper=token})
     touch(thread)
@@ -426,7 +431,7 @@ local function closePerson()
     F:Refresh()
 end
 local function introText(peer,fallback)
-    return peer and peer.bio and peer.bio~="" and "Bio · "..peer.bio or fallback
+    return peer and peer.bio and peer.bio~="" and "Bio · "..peer.bio or L(fallback)
 end
 -- The compact contact view also works without the phone shell.
 local function compactBubbles(thread,peer,matched)
@@ -439,7 +444,7 @@ local function compactBubbles(thread,peer,matched)
     local stride=matched and 60 or 88
     for i=1,3 do
         local y=172+(i-1)*stride
-        local b={bg=F:Box(14,y,304,stride-6,F.card),body=S.Wrap(26,y+4,280,stride-14,"",15,F.fg,"LEFT"),
+        local b={bg=F:Box(14,y,304,stride-6,F.card),body=S.Wrap(26,y+4,280,stride-14,"",15,F.fg,"LEFT",true),
             stamp=F:Text(14,y,51,stride-6,"",13,F.dim,"CENTER")}
         bubbles[i]=b
         local hit=F:Button(14,y,348,stride-5,"",function()
@@ -511,7 +516,7 @@ local function conversationBubbles(thread,peer,matched)
         local slot={}
         slots[i]=slot
         slot.bg=F:Box(0,0,1,1)
-        slot.body=S.Wrap(0,0,240,280,"",16,F.fg,"LEFT")
+        slot.body=S.Wrap(0,0,240,280,"",16,F.fg,"LEFT",true)
         slot.time=F:Text(0,0,54,40,"",13,F.dim,"CENTER")
         slot.hit=pane:touch(F:Button(0,0,1,1,"",nil,false),0,1)
     end
@@ -523,8 +528,14 @@ local function conversationBubbles(thread,peer,matched)
         local latest=pos>=api.max
         local n=#thread.lines
         local last=0
+        thread.anchor,thread.offset=nil,nil
         for i=1,n do
             local slot=slots[i]
+            -- Keep the first visible bubble and the scroll offset inside it.
+            -- Its index can change when the conversation reaches the line cap.
+            if not latest and not thread.anchor and slot.top+slot.h>pos then
+                thread.anchor,thread.offset=thread.lines[i],pos-slot.top
+            end
             if slot.top+slot.h<=pos+api.height then last=i end
         end
         thread.older=latest and 0 or math.max(1,n-last)
@@ -537,9 +548,12 @@ local function conversationBubbles(thread,peer,matched)
     end
     S.paint=function(token)
         if gen~=F.generation then return end
-        local y,target,position=0,thread.target,nil
+        local y,target,position,offset=0,thread.target,nil,0
         local n=#thread.lines
-        if not target and (thread.older or 0)>0 then target=thread.lines[math.max(1,n-thread.older)] end
+        if not target and (thread.older or 0)>0 then
+            target,offset=thread.anchor,thread.offset or 0
+            position=0
+        end
         for i,slot in ipairs(slots) do
             local entry=thread.lines[i]
             local mine=entry and entry.mine
@@ -550,9 +564,12 @@ local function conversationBubbles(thread,peer,matched)
             visible(slot.time,text~=nil)
             visible(slot.hit,text~=nil)
             if text then
-                slot.body:SetText(text)
-                slot.body:SetTextColor(P.rgb(mine and "ffffff" or incoming))
                 pane:anchor(slot.body,0,0,242,340)
+                if slot.text~=text then
+                    if P.FitPhone then P.FitPhone(slot.body,text,16,true) else slot.body:SetText(text) end
+                    slot.text=text
+                end
+                slot.body:SetTextColor(P.rgb(mine and "ffffff" or incoming))
                 local raw=read(slot.body.GetUnboundedStringWidth,slot.body) or #text*9
                 local w=math.min(287,math.max(102,math.ceil(raw)+45))
                 local x=mine and 364-w or 10
@@ -565,7 +582,7 @@ local function conversationBubbles(thread,peer,matched)
                 pane:anchor(slot.hit,6,y,360,h)
                 slot.time:SetText(entry and read(date,"%H:%M",entry.at) or "")
                 slot.top,slot.h=y,h
-                if target and target==entry then position=y end
+                if target and target==entry then position=y+offset end
                 y=y+h+7
             end
         end
@@ -606,8 +623,8 @@ local function conversation(person)
     if matched then F:Box(14,8,348,80,"911047") end
     S.MatchFace(person,25,18,60)
     if matched then S.MatchCrest(307,22,41) end
-    F:Text(99,17,matched and 203 or 250,29,name,21,matched and "ffffff" or F.fg)
-    F:Text(99,48,matched and 204 or 249,23,labels[person.source].."  ·  "..(reasonText or "Online")..(known and "  ·  Saved" or ""),15,matched and "ffe1eb" or F.dim)
+    F:Text(99,17,matched and 203 or 250,29,name,21,matched and "ffffff" or F.fg,nil,true)
+    F:Text(99,48,matched and 204 or 249,23,L(labels[person.source]).."  ·  "..L(reasonText or "Online")..(known and "  ·  "..L("Saved") or ""),15,matched and "ffe1eb" or F.dim,nil,true)
     local starred=S.stars[id]
     F:Button(14,98,104,37,starred and "Unstar" or "Star",function()
         S.stars[id]=not starred
@@ -637,13 +654,18 @@ local function conversation(person)
         local line=F:Text(14,141,348,24,"",14,F.dim,"CENTER")
         local function update(now)
             local left=peer.untilTime-now
-            if left<=0 then line:SetText("Profile expired.")
+            local message
+            if left<=0 then message=L("Profile expired.")
             elseif peer.requested or left<S.refreshWindow then
-                line:SetText("Expires in "..math.ceil(left).."s. Share profile to "..(peer.requested and "reply." or "refresh."))
+                local key=peer.requested and "Expires in %ds. Share profile to reply." or "Expires in %ds. Share profile to refresh."
+                message=L(key):format(math.ceil(left))
             else
                 local wait=math.ceil(left-S.refreshWindow)
-                local hint=wait>0 and "Refresh in "..wait.."s." or "Refresh soon."
-                line:SetText(hint..(known and " Name saved on this character." or " Save name, region and realm."))
+                local hint=wait>0 and L("Refresh in %ds."):format(wait) or L("Refresh soon.")
+                message=hint.." "..L(known and "Name saved on this character." or "Save name, region and realm.")
+            end
+            if line:GetText()~=message then
+                if P.FitPhone then P.FitPhone(line,message,14,true) else line:SetText(message) end
             end
         end
         update(GetTime())
@@ -666,6 +688,7 @@ local function conversation(person)
     else
         F:Button(228,444,134,31,"Clear chat",function()
             thread.lines,thread.draft,thread.older={},nil,nil
+            thread.anchor,thread.offset,thread.target=nil,nil,nil
             pruneWhispers()
             F:Refresh()
         end,F.card,F.fg,15)
@@ -692,12 +715,13 @@ local function conversation(person)
         F:Text(14,395,348,20,"Tap a phrase to whisper",14,F.dim,"CENTER")
         for i,label in ipairs(presets) do
             local text=label
-            F:Button(14+((i-1)%2)*177,421+math.floor((i-1)/2)*42,171,37,text,function() send(text,true) end,F.card,F.fg,14)
+            F:Button(14+((i-1)%2)*177,421+math.floor((i-1)/2)*42,171,37,text,function() send(text,true) end,F.card,F.fg,14,true)
         end
     else
         F:Text(9,477,358,28,"Share your profile or send a group invitation.",14,F.dim,"CENTER")
     end
-    box=F:Input(14,574,263,45,thread.draft or "",128,function(text) send(text,false) end,"Whisper "..name)
+    box=F:Input(14,574,263,45,thread.draft or "",128,function(text) send(text,false) end,"Whisper")
+    if box.hint and P.FitPhone then P.FitPhone(box.hint,L("Whisper").." "..name,15,true) end
     if box.fill then box.fill:SetTexture(P.media.."Letters\\Pill.tga") end
     S.editing=box
     local update=box:GetScript("OnTextChanged")
@@ -785,9 +809,9 @@ local function list(source,g,why,c)
         local y=130+(i-1)*79
         F:Box(14,y,348,73,F.card)
         S.MatchFace(r,25,y+12,49)
-        F:Text(83,y+6,156,23,(S.stars[key(r)] and "* " or "")..r.name,18)
-        local detail=r.class and ((r.level and r.level.." " or "")..r.class)
-        F:Text(83,y+30,156,18,source=="all" and labels[r.source] or detail or labels[r.source],14,F.dim)
+        F:Text(83,y+6,156,23,(S.stars[key(r)] and "* " or "")..r.name,18,nil,nil,true)
+        local detail=r.class and ((r.level and r.level.." " or "")..(r.source=="match" and L(r.class) or r.class))
+        F:Text(83,y+30,156,18,source=="all" and labels[r.source] or detail or labels[r.source],14,F.dim,nil,source~="all" and detail~=nil)
         F:Text(83,y+49,156,18,r.reason or (r.online and "Online" or "Offline"),14,F.dim)
         if c.id and (not r.reason or r.source=="match") then
             F:Button(14,y,222,73,"",function()
@@ -799,18 +823,18 @@ local function list(source,g,why,c)
         elseif r.reason~="View only" then F:Text(242,y+18,114,37,"View only",15,F.dim,"CENTER") end
     end
     if S.page>1 then F:Button(14,532,105,36,"Previous",function() S.page=S.page-1 F:Refresh() end) end
-    F:Button(125,532,126,36,"Refresh "..S.page.."/"..pages,function()
+    F:Button(125,532,126,36,L("Refresh").." "..S.page.."/"..pages,function()
         request(source,true)
         S.query=""
         F:Refresh()
-    end)
+    end,nil,nil,nil,true)
     if S.page<pages then F:Button(257,532,105,36,"Next",function() S.page=S.page+1 F:Refresh() end) end
     local hint=source=="bnet" and "Only Forever character names are shown."
         or source=="match" and "Remembered names need fresh mutual interest."
         or "Tap a name to whisper or share a Match profile."
-    local note=c.id and hint.." Releasing a hold only affects iPeel."
+    local note=c.id and L(hint).." "..L("Releasing a hold only affects iPeel.")
         or "You can browse available characters now. Refresh once the client can verify your identity."
-    S.Wrap(16,573,344,48,note,14,F.dim,"CENTER")
+    S.Wrap(16,573,344,48,note,14,F.dim,"CENTER",c.id~=nil)
 end
 local function page(contacts)
     local c,missing,partial=S.context()
@@ -827,7 +851,7 @@ local function page(contacts)
             F:Title("Match")
             S.MatchSkin()
             S.cupid(135,105,106)
-            S.Wrap(25,229,326,72,"Match is paused. Your "..missing.." is unavailable.",19,F.fg,"CENTER")
+            S.Wrap(25,229,326,72,L("Match is paused. Your %s is unavailable."):format(L(missing)),19,F.fg,"CENTER",true)
             F:Button(18,315,340,43,"Check again",function() F:Refresh() end,pink,"ffffff")
             F:Button(18,370,340,43,"Browse Contacts",function() F:Open("contacts") end)
             if S.visible then F:Button(18,425,340,43,"Hide my profile",function() S.Hide() F:Refresh() end) end
@@ -857,21 +881,23 @@ local function page(contacts)
         x=x+widths[i]
     end
     if not c then
-        F:Text(18,47,344,24,"View only   ·   Waiting for "..missing,15,F.dim)
+        F:Text(18,47,344,24,L("View only").."   ·   "..L("Waiting for").." "..L(missing),15,F.dim,nil,true)
         return list(S.source,nil,nil,partial)
     end
     local g,why=group()
     local region=({[1]="NA",[2]="KR",[3]="EU",[4]="TW",[5]="CN"})[c.region]
     if not contacts and S.visible then
-        F:Text(18,47,46,24,region or tostring(c.region),15,F.dim)
+        F:Text(18,47,46,24,region or tostring(c.region),15,F.dim,nil,true)
         F:Button(58,45,134,28,"Sharing  ·  Manage",function()
             if S.tab=="profile" then return end
             S.tab,S.detail="profile",nil
             F:Refresh()
         end,"652241","ffdc93",14)
-    else F:Text(18,47,175,24,(region or "Region "..c.region).."  ·  "..(c.realm or "Realm "..c.id),15,F.dim) end
+    else F:Text(18,47,175,24,(region or "Region "..c.region).."  ·  "..(c.realm or "Realm "..c.id),15,F.dim,nil,true) end
     local held=S.total(S.pending)
-    F:Text(196,47,162,24,g and "Group "..g.size.."/"..g.capacity..(held>0 and "  ·  "..held.." held" or "") or why,15,F.dim,"RIGHT")
+    local pending=L("Pending")
+    local seats=held>0 and "  ·  "..(pending=="Pending" and held.." held" or pending.." "..held) or ""
+    F:Text(196,47,162,24,g and L("Group").." "..g.size.."/"..g.capacity..seats or why,15,F.dim,"RIGHT",g~=nil)
     if contacts or S.tab=="matches" then list(contacts and S.source or "match",g,why,c)
     elseif S.tab=="profile" then S.editing=true S.edit()
     else S.discover() end

@@ -1,12 +1,16 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Try the new phone storyboard for PvP battleground calls, team messages and practice partners, or revisit the original layouts."><meta name="color-scheme" content="dark"><title>Pingfist - PvP Battlegrounds · Interactive storyboard</title><style>/* theme */</style></head>
+<meta name="description" content="Try iPeel for PvP calls, team messages, KekTok and SpotiFight, or revisit the original Pingfist layouts."><meta name="color-scheme" content="dark"><title>iPeel · Interactive PvP phone</title><style>/* theme */</style></head>
 <body><template id="legacy"><div hidden><!-- graphics --></div><div class="scenery" aria-hidden="true"></div>
 <header id="top"></header>
 <main id="floor"></main><div id="toast" role="status" aria-live="polite"></div>
 <footer id="bottom"></footer>
 <dialog id="qBoard" aria-labelledby="qTitle"></dialog><dialog id="sheet" aria-labelledby="sheetTitle"></dialog><input id="file" type="file" accept=".json" hidden>
 </template><script>(()=>{'use strict';
-if(!location.hash){location.replace('phone/index.html'+location.search);return}
+// Keep the old map hashes, including #names and #queue, with their original studies.
+if(!location.hash||/^#(?:home|ipeel|build|direction|archive|media|kektok|spotifight)$/i.test(location.hash)){
+ location.replace('phone/index.html'+location.search+location.hash.toLowerCase());return
+}
+document.title='Pingfist - PvP Battlegrounds · Interactive storyboard';
 const mount=document.querySelector('#legacy');mount.replaceWith(mount.content);
 /* body */
 })();</script></body></html>

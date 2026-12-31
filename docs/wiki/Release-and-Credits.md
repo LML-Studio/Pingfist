@@ -20,11 +20,11 @@ Test the command and its fallback with the player’s actual add-on list. A GitH
 
 ## Media boundary
 
-The developer kit uses a non-vocal K.O. cue and the studio Shield and Call effects for Warhorn and Charge. Player-supplied sounds and their conversions stay private. Public archives use distributable alternatives. Browser videos use the public effects only. The font travels with its license. [Credits, rights and permissions](https://github.com/LML-Studio/iPeel/blob/main/NOTICE.md).
+SpotiFight includes three short originals by the fictional Innkeepers, generated with OpenAI Sound. Imported tracks and populated indexes stay private. Keep the optional [desktop converter](https://github.com/LML-Studio/iPeel/blob/main/tools/SpotiFight/README.md) separate. The developer kit uses a non-vocal K.O. cue and the studio Shield and Call effects for Warhorn and Charge. Player-supplied sounds and their conversions stay private. Public archives use distributable alternatives. Browser videos use the public effects only. The font travels with its license. [Credits, rights and permissions](https://github.com/LML-Studio/iPeel/blob/main/NOTICE.md).
 
 ## Credits
 
-The [sunset illustration](../media/heart/signal.svg) on the project page uses the project's [Design 01 crescent and wordmark outlines](https://github.com/LML-Studio/iPeel/blob/main/design/ipeel/wordmark-dark.svg). Its phone, arrow, valley and heart are original vector artwork for LML Studio. The gallery shows offline layouts with synthetic inputs.
+The [storefront](../media/one/hero.png) combines offline Lua screens with the Design 01 wordmark. The earlier [sunset illustration](../media/heart/signal.svg) uses the project's [Design 01 crescent and wordmark outlines](https://github.com/LML-Studio/iPeel/blob/main/design/ipeel/wordmark-dark.svg). Its phone, arrow, valley and heart are original vector artwork for LML Studio. The gallery shows offline layouts with synthetic inputs.
 
 **[LML Studio](https://github.com/LML-Studio/iPeel)** maintains the iPeel project. The earlier Pingfist studies explored separate counts, Warsong gestures, Darkspear timing and the narrow Alterac layout. The approved phone carries the Tel'Abim Mobile mark. The *Counterattack* direction comes from [panel 26 of the design study](https://github.com/LML-Studio/iPeel/blob/main/docs/media/style-26.png).
 

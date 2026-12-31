@@ -190,7 +190,7 @@ local function icon(item,x,y,size)
     if file then
         F:Image(x+5,y+5,size-10,size-10,file)
     else
-        F:Text(x,y,size,size,item.name:sub(1,2):upper(),24,F.accent,"CENTER")
+        F:Text(x,y,size,size,item.name:sub(1,2):upper(),24,F.accent,"CENTER",true)
     end
 end
 local function wuber(self)
@@ -228,13 +228,13 @@ F:Register("launchers",function(self)
         local item=items[(page-1)*12+i]
         if not item then break end
         local x,y=4+((i-1)%4)*92,146+math.floor((i-1)/4)*135
-        local name=#item.name>12 and item.name:sub(1,10)..".." or item.name
+        local name=item.name
         icon(item,x+16,y,59)
-        local caption=self:Text(x,y+64,91,40,name,14,"ffffff","CENTER")
-        if P.Fit then P.Fit(caption,name,true) end
+        self:Text(x,y+64,91,40,name,14,"ffffff","CENTER",true)
         local b=self:Button(x,y,91,107,"",function(button,key)
             handoff(item,button,key)
         end,false)
+        b.phoneRight=true
         b:RegisterForClicks("LeftButtonUp","RightButtonUp")
         self:Swipe(b,swipe)
         b:SetScript("OnEnter",function(s)

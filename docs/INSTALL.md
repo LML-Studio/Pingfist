@@ -2,7 +2,7 @@
 
 **1.0.0-rc.1** is a test candidate for Forever 1.60.1.71619, Interface 16001. One add-on folder, **iPeel**. Pingfist and iPeel share variable names and binding IDs. Never load both together.
 
-[Fresh install](#install-or-upgrade) · [Existing phone](#keep-your-local-files) · [Old Pingfist profile](#carry-over-a-pingfist-profile) · [Import photos](#private-camera-roll) · [Rollback](#recovery-and-first-checks)
+[Fresh install](#install-or-upgrade) · [Existing phone](#keep-your-local-files) · [Old Pingfist profile](#carry-over-a-pingfist-profile) · [Import music](#private-music-library) · [Import photos](#private-camera-roll) · [Rollback](#recovery-and-first-checks)
 
 ## Before you extract
 
@@ -18,7 +18,7 @@ git rev-parse HEAD
 python tools/kit.py
 ```
 
-The [builder](../tools/kit.py) reads committed HEAD. Look in `dist/` for `iPeel-1.0.0-rc.1-<short-commit>-test.zip`. The expected inventory is **642 files, 36 Lua modules and 13 public audio replacements**. Record the printed SHA-256 and compare it with the one supplied for that exact kit. A count alone cannot identify the build. [Package history](RC1.md#package-history)
+The [builder](../tools/kit.py) reads committed HEAD. Look in `dist/` for `iPeel-1.0.0-rc.1-<short-commit>-test.zip`. Read the matching `.sizes.json` for this build. Verify one `iPeel` directory, both empty local indexes, the three built-in SpotiFight tracks and 13 studio sound replacements. Keep the separate SpotiFight Studio tool outside AddOns. Record the printed SHA-256 and compare it with the one supplied for that exact kit. A count alone cannot identify the build. [Package history](RC1.md#package-history)
 
 ## Keep your local files
 
@@ -28,7 +28,8 @@ Close **all WoW clients** before copying. Keep the old folder and saves together
 | --- | --- |
 | Account and character settings | Back up the account `iPeel.lua` and each character's `iPeel.lua` under the SavedVariables paths shown [below](#carry-over-a-pingfist-profile). Leave the originals in place for iPeel upgrades. |
 | Imported pictures | Save `iPeel/LocalPhotos.lua` and `iPeel/Media/Local/` together. The kit starts with an empty index. Restore your own matching index and textures as a pair in the fresh folder, or [import from the originals](#private-camera-roll). |
-| Personal audio | If you previously supplied sounds, keep only your own replacement files. Under `iPeel/Media/` the slots are `KO.ogg` plus the regular and `Soft` versions of `Warhorn`, `Charge`, `touch`, `incmsg`, `sentmsg` and `camerashutter`. For example, `touch.ogg` and `touchSoft.ogg`. Leave the new `KOSoft.ogg`, `Buzz.ogg` and `BuzzSoft.ogg` in place. |
+| Music library | Save `iPeel/LocalMusic.lua` and `iPeel/Media/LocalMusic/` together. Preserve the original tracks and Studio backups separately. [Restore the same library](#private-music-library) or start fresh. |
+| Personal effects | If you previously supplied sounds, keep only your own replacement files. Under `iPeel/Media/` the slots are `KO.ogg` plus the regular and `Soft` versions of `Warhorn`, `Charge`, `touch`, `incmsg`, `sentmsg` and `camerashutter`. For example, `touch.ogg` and `touchSoft.ogg`. Leave the new `KOSoft.ogg`, `Buzz.ogg` and `BuzzSoft.ogg` in place. |
 
 ## Install or upgrade
 
@@ -37,9 +38,19 @@ Close **all WoW clients** before copying. Keep the old folder and saves together
 3. Restore the selected private files above if needed. For a first switch from Pingfist, complete the [profile transfer](#carry-over-a-pingfist-profile) **before first login**. A fresh player can skip both steps.
 4. Start Forever. Enable the gold iPeel entry at character selection. **Esc → AddOns** controls activation. In game, type `/ipeel phone`. Check [the first minute](PLAYTEST.md#first-minute). Compare your earlier history, bindings, launcher, portraits and sounds after a logout and login.
 
+## Private music library
+
+**New player?** The kit includes three original tracks and an empty private index. Open **Media → SpotiFight** or use `/ipeel music` in phone mode. Music starts off. [Learn the player and shared volume controls](wiki/SpotiFight.md).
+
+**Upgrading?** Close WoW and preserve the previous folder. Restore only your own compatible `LocalMusic.lua` with the matching `Media/LocalMusic/` tree. Leave the bundled `Media/Music/` directory from the new kit intact. A Lua index can run code. Never install one from another player. If unsure, keep the clean index and import from your own originals.
+
+**Importing?** Follow the [SpotiFight Studio for Windows instructions](../tools/SpotiFight/README.md). Keep the separate converter in a private folder outside WoW. Use only tracks you have permission to use. Close all clients, review the selected files and verify the destination. Each selected nonempty folder replaces its whole playlist. Keep any songs you still want in that folder. Restart Forever and check **Library → Tracks**. All users of this installation share the files.
+
+**Undo an import** with the client closed. Keep a copy of the current index and audio. Restore your previous `LocalMusic.lua` from the matching Studio backup with its referenced audio still present, or restore the complete private pair. Restart Forever. Never attach the index, imported files or your installed folder to a report.
+
 ## Private camera roll
 
-WoW saves the original under `_forever_/Screenshots`. Photos can show a confirmation before it has a thumbnail. **Reloading the UI cannot import a screenshot.** The phone never scans your files or uploads them. All characters using this installation can see the imported roll.
+WoW saves the original under `_forever_/Screenshots`. Photos can show a confirmation before it has a thumbnail. **Reloading the UI cannot import a screenshot.** The phone never scans your files or uploads them. All characters using this installation can see the imported roll. Like the music index, `LocalPhotos.lua` can run code. Only restore your own copy or generate a new one with the importer.
 
 1. Use the matching **1.0.0-rc.1** source tools on Windows with Python 3.10+, Tk, FFmpeg and ffprobe on PATH. Start with the candidate installed and WoW closed. A new phone can use its supplied empty index.
 2. Double-click [Camera Roll.pyw](../tools/Camera%20Roll.pyw). Select 1 to 20 original `WoWScrnShot_` files from the same Forever Screenshots folder. Review the names before confirming. Cancel to leave the roll as it was.

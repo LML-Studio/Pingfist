@@ -1,20 +1,28 @@
 # Media and Camera
 
-## War Talk
+[Media folder](../media/one/media.png) · [SpotiFight player and private music](SpotiFight.md) · [Camera](Media.md#camera)
 
-Open **Media → War Talk**. A Booty Bay chef has caught a boot. The restaurant would like you to know that the sole is fresh.
+## KekTok
 
-- **Swipe vertically**, scroll the wheel or use the arrows to browse 20 animated shorts. Tap the scene to pause or resume. The current clip loops until you move on.
-- **Tap the caption** to see the joke in the comments. Tap again for the caption. The whole cast, including the critics, came with the phone.
-- **Like** marks a favorite. **Save** adds it to **Saved**. Switch back to **For you** for the full collection. Likes and saves are local to this session. No one receives a notification.
-- **Settings → Reduce motion** shows still frames. You can still switch clips and read the comments. Leaving War Talk or docking the phone stops playback.
+Open **Media → KekTok** or type `/ipeel kektok` in phone mode. The old `/ipeel wartalk` shortcut still works. The first chef has a frying pan, a pancake and an alarming amount of faith in his hat.
 
-**Music** shares the Media folder. The lute is still in the shop. There is no music player in this candidate.
+- **For You** has 20 local shorts. Swipe vertically, use the wheel or tap the arrows. Watch a pancake land, inspect a goblin roadster, ask an alchemist about invisibility and catch a runaway cart.
+- **Tap the scene** to pause or play. **Double-tap** to like without leaving the clip. The heart also toggles your like.
+- **Tap the portrait** to follow or unfollow its creator. **Following** shows their clips. The bookmark adds or removes a clip in **Saved**. Removing the last clip returns you to **For You**.
+- **Tap the caption or speech bubble** for three comments. Close with the cross or Back to return to the same moment. These characters, comments and popularity counts are fictional. Likes, follows and bookmarks last for this session. No player receives a notification.
+- **Settings → Reduce motion** starts each clip as a still. Tap the scene once to play just that clip. Your global preference stays on. Docking or leaving stops playback. Reopening the app clears a manual pause.
+- **After a loading screen**, a playing clip should continue and a paused clip should stay paused. If a new scene is blank after updating, restart Forever once to let it discover the new files. If it still fails, note the clip number, footer text and whether the progress bar moves.
+
+[![Offline sample of the first KekTok clip, a pancake toss by FlipWhisk.](../media/one/kektok.png)](../media/one/kektok.png)
+
+[Read the comments](../media/one/comments.png) · [Check the controls](Troubleshooting.md) · [Play music while docked](SpotiFight.md)
+
+On the previous KekTok build the player saw clips 1 to 7 move, reported controls disappearing until interaction and suspected clip 8 was still. The current build needs a fresh check. With **Reduce motion** off, watch the cat in clip 8 travel from the [lower portal](../media/one/portals.png) to the [upper portal](../media/one/portals-later.png). These two frames come from the offline simulation. Confirm movement in the scene and check the controls before touching them. A moving progress bar alone cannot prove the clip is moving.
 
 ## Camera
 
 1. Find your game's **Toggle UI** key first. Stand somewhere safe, outside combat. Frame the shot with your game camera.
-2. Open **Camera**. The grid is a framing guide. WoW captures the full game screen. Use **Flip** to change modes when available. **Scenery** keeps your view. For **Selfie**, start directly behind your character. The camera turns around for the shot if the client allows it. Use Scenery and frame yourself manually if needed.
+2. Open [Camera](../media/one/camera.png). The grid is a framing guide. WoW captures the full game screen. Use **Flip** to change modes when available. **Scenery** keeps your view. For **Selfie**, start directly behind your character. The camera turns around for the shot if the client allows it. Use Scenery and frame yourself manually if needed.
 3. Press **Take photo**. The HUD hides during the three-second countdown. Use **Cancel** before the shot to back out. Hold still until the HUD and camera return.
 4. Check **Photos** for a confirmation and `_forever_/Screenshots` for the actual picture. If automatic capture is unavailable, use WoW's screenshot key. If the HUD stays hidden, press **Toggle UI** and stop camera testing.
 

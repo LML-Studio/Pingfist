@@ -38,6 +38,7 @@ let nameIndex=brands.findIndex(([n])=>n===saved.name);
 let nameReviewed=saved.nameReviewed===true||nameIndex>0;
 if(nameIndex<0||!nameReviewed)nameIndex=peelIndex;
 let theme=themes.includes(saved.theme)?saved.theme:themes[0];
+let showStartup=saved.showStartup!==false,peelLock=saved.peelLock===true;
 const wording={...phDefaults};
 function valid(key,value){
  return typeof value==='string'&&value===clean(value)&&/[\p{L}\p{N}\p{S}]/u.test(value)&&
@@ -46,7 +47,7 @@ function valid(key,value){
 }
 for(const k in wording)if(valid(k,saved.wording?.[k]))wording[k]=saved.wording[k];
 function save(){
- try{localStorage.setItem(localKey,JSON.stringify({name:brands[nameIndex][0],nameReviewed,theme,wording}))}catch{toast('Settings last for this visit only.')}
+ try{localStorage.setItem(localKey,JSON.stringify({name:brands[nameIndex][0],nameReviewed,theme,wording,showStartup,peelLock}))}catch{toast('Settings last for this visit only.')}
 }
 let map=1,team='A',hasFlag=false,region='NA',realm='PvP',group=1,transport=true;
 let chatMap=map;

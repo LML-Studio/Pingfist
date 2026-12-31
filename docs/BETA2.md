@@ -6,7 +6,7 @@
 
 ## From the first walk around town
 
-During the previous beta review, a daily alarm appeared, could be dismissed and could be switched or removed. Stopwatch laps and controls worked. Music is intentionally a placeholder. The phone logged both camera modes. The player saw an abrupt camera turn, no thumbnails, missing contacts and an identity warning while out of combat. This was a town review. The current build still needs its own in-game check.
+During the previous beta review, a daily alarm appeared, could be dismissed and could be switched or removed. Stopwatch laps and controls worked. Music was a placeholder in that build. [SpotiFight](wiki/SpotiFight.md) came later. The phone logged both camera modes. The player saw an abrupt camera turn, no thumbnails, missing contacts and an identity warning while out of combat. This was a town review. The current build still needs its own in-game check.
 
 | Report | Decision | Reproduce the check |
 | --- | --- | --- |

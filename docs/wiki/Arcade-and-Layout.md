@@ -4,9 +4,9 @@
 
 The default phone and dock scale is **0.714**, 15% smaller than the earlier 0.84. The first upgrade converts each 0.84 setting once. Other custom sizes stay independent. **Compact** is a separate interface.
 
-At login a visible phone can give two quick pulses outside combat. **Settings → Phone audio** controls the sound. Choose **Off** for silence. **Settings → Reduce motion** stops the shake separately. Both options together suit a very serious raid leader.
+At login a visible phone can give two quick pulses outside combat. **Settings → Phone audio** controls the sound. Choose **Off** to silence phone cues. [SpotiFight music](SpotiFight.md) has its own switch. **Settings → Reduce motion** stops the shake separately. Both options together suit a very serious raid leader.
 
-Tap the padlock beside the region or type `/ipeel unlock`. Drag the status strip and resize with the mouse wheel. Awake and docked geometry are saved separately. Swipe sideways through groups of 12 add-on shortcuts. The dock stays on Home pages and hides in apps. Use `/ipeel lock` before calling. Tap the power key to dock or wake it. Hold power for three seconds to turn it off. The Heal and Dispel side keys remain available while docked when live calls are allowed. Use `/ipeel reset` for position recovery.
+Tap the padlock beside the region or type `/ipeel unlock`. Drag the status strip and resize with the mouse wheel. Awake and docked geometry are saved separately. Swipe sideways through groups of 12 add-on shortcuts. The dock stays on Home pages and hides in apps. Use `/ipeel lock` before calling. Tap the power key to dock or wake it. Hold power for three seconds to turn it off. The Heal and Dispel side keys remain available while docked when live calls are allowed. For just the phone and dock, use **Settings → More settings → Reset size and position**. The broader `/ipeel reset` also restores panel positions, opacity and lock.
 
 The status strip shows the time. A red number on Messages counts unread texts. On the short phone look beside the clock. Open a card to read it. Its colored edge and unread dot disappear. The two most recent alerts stay above the match total until dismissed or replaced. [See the folded phone](../media/native/docked.png). A dismissed preview leaves the conversation intact. The heat bar fills at five personal K.O.s this life. Flames grow through ten. Death clears this streak while the match tally remains. [Personal timers](Battlegrounds.md) depend on observed pickup gains.
 
@@ -16,7 +16,7 @@ Read a [Sweetheart or Fan club thread](Messages.md) to see local fiction. Read [
 
 ## Local tools
 
-Clock offers a timer, stopwatch and local daily alarms. Keep the game running for alerts. [Media and Camera](Media.md) covers War Talk, still frames, screenshots and the difference between a session confirmation and an imported photo.
+Open [Clock](../media/one/clock.png) for a timer, stopwatch and local daily alarms. Keep the game running for alerts. [Media and Camera](Media.md) covers KekTok, still frames, screenshots and the difference between a session confirmation and an imported photo.
 
 ## Compact fallback
 

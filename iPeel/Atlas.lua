@@ -116,7 +116,7 @@ local function explore(r)
     end
     F:Button(10,554,102,59,"Map",function() center(r) end)
     F:RouteButton(r,120,554,246,59,r.map=="WSG" and "Report EFC here" or "Call here",
-        function() report(r,i) end,"115fc3","ffffff",18)
+        function() report(r,i) end,"115fc3","ffffff",18,r.map=="WSG" and r.phase==3 and "efc")
 end
 local function places(r)
     local choose=r.view=="choose"
@@ -130,7 +130,10 @@ local function places(r)
     F:Button(301,9,65,47,"Find",function() search(input:GetText()) end)
     local matches={}
     for i,s in ipairs(sites[r.map]) do
-        local terms=(F:SiteLabel(r.map,i).." "..s[4].." "..F:SiteBadge(r,i)):lower()
+        -- Keep the English shortcuts searchable even on a localized chart.
+        local badge=F:SiteBadge(r,i)
+        local terms=table.concat({F:SiteLabel(r.map,i),F:SiteLabel(r.map,i,true),
+            s[4],P.L(s[4]),badge,P.L(badge)}," "):lower()
         local match=true
         for part in r.query:lower():gmatch("%S+") do
             if not terms:find(part,1,true) then match=false break end
@@ -163,14 +166,15 @@ local function places(r)
         F:Text(272,y+5,83,45,name,13,F.dim,"RIGHT")
         local b=F:RouteButton(r,10,y,356,55,"",function()
             if choose then walk(r,i) else report(r,i) end
-        end,false)
+        end,false,nil,nil,not choose and r.map=="WSG" and r.phase==3 and "efc")
         F:Swipe(b,scroll)
         b:EnableMouseWheel(true)
         b:SetScript("OnMouseWheel",wheel)
     end
     F:Button(10,567,96,51,choose and "Explore" or "Map",back)
     F:Button(122,567,54,51,"<",function() page(r.first-8) end)
-    F:Text(182,567,116,51,#matches>0 and (r.first.."-"..math.min(#matches,r.first+7).." of "..#matches) or "0",15,F.dim,"CENTER")
+    local range=r.first.."-"..math.min(#matches,r.first+7)
+    F:Text(182,567,116,51,#matches>0 and P.L("%s of %s"):format(range,#matches) or "0",15,F.dim,"CENTER",true)
     F:Button(312,567,54,51,">",function() page(r.first+8) end)
 end
 local function pins(r)
@@ -225,6 +229,7 @@ local function pins(r)
         zoom(delta>0 and 1.25 or .8,cx,cy)
     end
     local function pan(b)
+        b.panDistance=6
         local down,fn=b.phoneDown,b.fn
         local x,y,dragged
         b.phoneDown=function(self,key)
@@ -232,7 +237,7 @@ local function pins(r)
             if down then down(self,key) end
         end
         local function move(_,dx,dy)
-            if not x or not dragged and dx*dx+dy*dy<36 then return end
+            if not x or not dragged and dx*dx+dy*dy<b.panDistance*b.panDistance then return end
             dragged=true
             position(x-dx/W,y+dy/H)
         end
@@ -251,7 +256,7 @@ local function pins(r)
     for i,s in ipairs(chart) do
         local name,color,tag=F:SiteBadge(r,i)
         local long=r.scale>=2.15
-        local label=long and F:SiteLabel(r.map,i) or s[4]
+        local label=long and F:SiteLabel(r.map,i) or P.L(s[4])
         local width=wide and 127 or long and 142 or r.map=="AV" and 80 or 74
         local height=wide and 51 or long and 49 or 33
         local size=wide and 15 or long and 14 or 12
@@ -259,7 +264,8 @@ local function pins(r)
         local u,v=(s[3]%8)*64,math.floor(s[3]/8)*64
         local badge=icon..u..":"..(u+64)..":"..v..":"..(v+64).."|t"
         if wide and tag~="?" then label=badge.."  "..tag.."\n"..label end
-        local b=F:RouteButton(r,0,0,width,height,label,function() report(r,i) end,color,"ffffff",size)
+        local b=F:RouteButton(r,0,0,width,height,label,function() report(r,i) end,color,"ffffff",size,
+            r.map=="WSG" and r.phase==3 and "efc")
         if wide then
             b.face:SetTexture(F.path.."Pill.tga")
             b.shine:SetTexture(F.path.."Pill.tga")
@@ -270,7 +276,7 @@ local function pins(r)
         b:SetScript("OnEnter",function(self)
             if not GameTooltip then return end
             GameTooltip:SetOwner(self,"ANCHOR_TOP")
-            GameTooltip:SetText(F:SiteLabel(r.map,i).."  /  "..name,1,1,1)
+            GameTooltip:SetText(F:SiteLabel(r.map,i).."  /  "..P.L(name),1,1,1)
             GameTooltip:Show()
         end)
         b:SetScript("OnLeave",function(self)

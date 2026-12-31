@@ -11,10 +11,10 @@ Target **1.60.1.71619 · Interface 16001**. Use a verified **1.0.0-rc.1** test k
 
 ## Fresh installation
 
-Already using iPeel? Skip the Pingfist helper. Close WoW, preserve the old folder, account save and each character save, then move the old folder outside AddOns. [Keep your private sounds and photos](https://github.com/LML-Studio/iPeel/blob/main/docs/INSTALL.md#keep-your-local-files). The new kit includes studio effects and an empty photo index.
+Already using iPeel? Skip the Pingfist helper. Close WoW, preserve the old folder, account save and each character save, then move the old folder outside AddOns. [Keep your private music, sounds and photos](https://github.com/LML-Studio/iPeel/blob/main/docs/INSTALL.md#keep-your-local-files). The new kit includes studio effects and empty photo and music indexes.
 
 1. With Forever closed, extract the one **iPeel** directory into the Forever client's `Interface/AddOns` folder. Confirm the exact path `Interface/AddOns/iPeel/iPeel.toc`.
-2. For an upgrade, restore the matching `LocalPhotos.lua` and `Media/Local` pair and only your private sound replacements. For new pictures, follow [the import guide](https://github.com/LML-Studio/iPeel/blob/main/docs/INSTALL.md#private-camera-roll). Restart Forever to discover the folder and media. Open **Esc → AddOns** and check the branded iPeel entry. Enable it for the intended character.
+2. For an upgrade, restore the matching `LocalPhotos.lua` and `Media/Local` pair, the matching `LocalMusic.lua` and `Media/LocalMusic/` pair if present, and only your private sound replacements. [Music recovery](https://github.com/LML-Studio/iPeel/blob/main/docs/INSTALL.md#private-music-library). For new pictures, follow [the import guide](https://github.com/LML-Studio/iPeel/blob/main/docs/INSTALL.md#private-camera-roll). Restart Forever to discover the folder and media. Open **Esc → AddOns** and check the branded iPeel entry. Enable it for the intended character.
 3. Type `/ipeel phone`. Use **Esc → Options → AddOns → iPeel** for settings, position recovery and the view selector. The minimap launcher can be collected or suppressed while SMBHUD is active.
 4. Try the [private exercise](First-Call.md). Save live testing for consenting teammates. The phone uses live data.
 
@@ -30,7 +30,7 @@ git rev-parse HEAD
 python tools/kit.py
 ```
 
-The [kit builder](https://github.com/LML-Studio/iPeel/blob/main/tools/kit.py) reads committed files. Expect 642 files, 36 Lua modules and 13 studio audio replacements under one `iPeel` folder in the test ZIP in `dist/`. Personal recordings stay outside the public archive. See [media scope](Release-and-Credits.md).
+The [kit builder](https://github.com/LML-Studio/iPeel/blob/main/tools/kit.py) reads committed files. Compare the test ZIP in `dist/` with the matching revision, SHA-256 and `.sizes.json` report. Check one `iPeel` folder, three bundled songs, 13 studio sound replacements and two empty local indexes. The desktop converter belongs outside AddOns. Personal recordings stay outside the public archive. See [media scope](Release-and-Credits.md).
 
 ## Recovery
 

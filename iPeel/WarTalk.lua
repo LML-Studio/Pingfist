@@ -4,7 +4,7 @@ local function loadClips()
     if clips then return end
 -- BEGIN CLIPS
 clips={
-    {name="GurgleChef",place="Booty Bay",line="Catch of the day. Size eleven.",reply="Five stars. Tough sole.",seconds=4.8,poster=62,tracks={
+    {name="FlipWhisk",place="Butterbell Inn",line="Perfect landing. Wrong plate.",reply="The hat counts as a plate.",seconds=6,poster=48,tracks={
         {51,{0,118,406,170},{25,118,406,170},{50,118,406,170},{75,118,406,170},{100,118,406,170}},
         {0,{0,113,310,191},{25,107,300,191},{50,113,310,191},{75,119,320,191},{100,113,310,191}},
         {37,{0,264,346,76},{20,264,334,76},{43,251,116,76},{76,251,116,76},{100,264,346,76}},
@@ -18,7 +18,7 @@ clips={
         {26,{48,114,184,6,0},{53,114,178,77.28},{58,114,176,69},{83,114,166,55.2,0}},
         {17,{65,164,159,6,0},{70,164,153,51.52},{75,164,151,46},{96,164,141,36.8,0}}
     }},
-    {name="ShearTalent",place="Dalaran",line="I asked for a shortcut. My mage heard short cut.",reply="He also does bangs.",seconds=5.4,poster=54,tracks={
+    {name="TorqueTink",place="Copper Reef",line="Zero to sixty in one sneeze.",reply="Do the brakes cost extra?",seconds=6,poster=50,tracks={
         {51,{0,182,400,209},{25,182,400,209},{50,182,400,209},{75,182,400,209},{100,182,400,209}},
         {35,{0,184,268,266},{25,184,259,266},{50,184,268,266},{75,184,277,266},{100,184,268,266}},
         {6,{0,176,287,190},{21,179,277,195},{28,185,267,16,0},{78,186,267,16,0},{86,188,268,201},{100,176,287,190}},
@@ -35,7 +35,7 @@ clips={
         {25,{78,187,265,4,0},{85,163.32,184.41,32},{96,159.05,204.41,22.4,0}},
         {26,{44,257,157,6,0},{49,257,151,58.24},{54,257,149,52},{72,257,139,41.6,0}}
     }},
-    {name="BidHappens",place="The Auction House",line="Trying to save gold. The box has other plans.",reply="I save by losing every bid.",seconds=4.1,poster=64,tracks={
+    {name="VialViolet",place="Moonwell Market",line="You asked if it really works.",reply="We can still see your glasses.",seconds=6,poster=55,tracks={
         {51,{0,176,389,206},{25,176,389,206},{50,176,389,206},{75,176,389,206},{100,176,389,206}},
         {9,{0,173,295,212},{25,173,281,212},{50,173,295,212},{75,173,309,212},{100,173,295,212}},
         {19,{3,166,289,8,0},{17,56,98,51},{35,46,385,40},{46,45,424,25,0}},
@@ -48,7 +48,7 @@ clips={
         {16,{37,95,128,6,0},{42,95,122,51.52},{47,95,120,46},{59,95,110,36.8,0}},
         {16,{63,290,192,6,0},{68,290,186,58.24},{73,290,184,52},{85,290,174,41.6,0}}
     }},
-    {name="BrakeOptional",place="Dun Morogh",line="Sled license expired three hills ago.",reply="Return trip sold separately.",seconds=4.6,poster=39,tracks={
+    {name="BarrelDash",place="Bellgate",line="Fresh produce. No brakes.",reply="The guards need a faster lunch.",seconds=6,poster=45,tracks={
         {30,{7,28,90,4,0},{17,11,119,18},{39,38,208,10.8,0}},
         {30,{15,155,113,4,0},{25,138,142,22},{47,165,231,13.2,0}},
         {30,{23,282,136,4,0},{33,265,165,26},{55,292,254,15.6,0}},
@@ -101,37 +101,41 @@ clips={
         {18,{49,102,159,4,0},{59,85,188,18},{81,112,277,10.8,0}}
     }},
     {name="PortalPaws",place="Mage Quarter",line="My familiar keeps using both ends of the shortcut.",reply="Now put a box beside each portal.",seconds=5.9,poster=47,tracks={
-        {35,{0,104,346,177},{25,104,339,177},{50,104,346,177},{75,104,353,177},{100,104,346,177}},
-        {35,{0,263,190,179},{25,263,197,179},{50,263,190,179},{75,263,183,179},{100,263,190,179}},
-        {12,{0,104,341,126},{16,103,306,142},{24,104,347,8,0},{29,267,185,12,0},{40,247,147,138},{51,231,194,133},{62,264,185,8,0},{70,102,340,8,0},{80,108,301,134},{100,104,341,126}},
-        {18,{22,103,349,4,0},{29,165.73,306.09,32},{40,177.02,326.09,22.4,0}},
-        {18,{22,103,349,4,0},{29,145.91,411.73,32},{40,153.64,431.73,22.4,0}},
-        {18,{22,103,349,4,0},{29,40.27,391.91,32},{40,28.98,411.91,22.4,0}},
-        {18,{22,103,349,4,0},{29,60.09,286.27,32},{40,52.36,306.27,22.4,0}},
-        {18,{61,265,186,4,0},{68,320.3,148.17,32},{79,330.25,168.17,22.4,0}},
-        {18,{61,265,186,4,0},{68,302.83,241.3,32},{79,309.64,261.3,22.4,0}},
-        {18,{61,265,186,4,0},{68,209.7,223.83,32},{79,199.75,243.83,22.4,0}},
-        {18,{61,265,186,4,0},{68,227.17,130.7,32},{79,220.36,150.7,22.4,0}},
-        {17,{40,147,153,6,0},{45,147,147,56},{50,147,145,50},{72,147,135,40,0}}
+        {35,{0,104,339,182},{12,104,339,146},{23,104,339,217},{34,104,339,139},{60,104,339,160},{76,104,339,210},{86,104,339,149},{100,104,339,182}},
+        {35,{0,241,176,142},{20,241,176,165},{32,241,176,219},{45,241,176,179},{64,241,176,133},{85,241,176,163},{100,241,176,142}},
+        {12,{0,104,309,157},{10,116,255,183},{18,105,324,110},{23,104,339,20,0},{25,241,176,20,0},{36,241,150,172},{45,215,185,161},{55,175,137,177},{65,126,206,186},{76,104,339,42,0.5},{85,103,280,175},{92,100,334,147},{100,104,309,157}},
+        {18,{17,104,339,4,0},{24,171.68,292.7,40},{35,183.86,312.7,28,0}},
+        {18,{17,104,339,4,0},{24,150.3,406.68,40},{35,158.63,426.68,28,0}},
+        {18,{17,104,339,4,0},{24,36.32,385.3,40},{35,24.14,405.3,28,0}},
+        {18,{17,104,339,4,0},{24,57.7,271.32,40},{35,49.37,291.32,28,0}},
+        {18,{25,241,176,4,0},{32,311.98,127.44,40},{43,324.76,147.44,28,0}},
+        {18,{25,241,176,4,0},{32,289.56,246.98,40},{43,298.3,266.98,28,0}},
+        {18,{25,241,176,4,0},{32,170.02,224.56,40},{43,157.24,244.56,28,0}},
+        {18,{25,241,176,4,0},{32,192.44,105.02,40},{43,183.7,125.02,28,0}},
+        {17,{39,125,161,6,0},{44,125,155,61.6},{49,125,153,55},{59,125,143,44,0}},
+        {18,{70,104,339,4,0},{77,174.15,291.01,40},{88,186.78,311.01,28,0}},
+        {18,{70,104,339,4,0},{77,151.99,409.15,40},{88,160.63,429.15,28,0}},
+        {18,{70,104,339,4,0},{77,33.85,386.99,40},{88,21.22,406.99,28,0}},
+        {18,{70,104,339,4,0},{77,56.01,268.85,40},{88,47.37,288.85,28,0}}
     }},
     {name="Oakward",place="Teldrassil",line="First date. Brought flowers. Grew more flowers.",reply="He really branched out.",seconds=7.4,poster=61,tracks={
-        {51,{0,131,409,186},{25,131,409,186},{50,131,409,186},{75,131,409,186},{100,131,409,186}},
-        {3,{0,126,289,228},{25,126,282,228},{50,126,289,228},{75,126,296,228},{100,126,289,228}},
-        {14,{0,268,236,109},{15,240,176,102},{33,158,185,89},{49,191,158,101},{74,247,231,103},{100,268,236,109}},
-        {38,{27,64,201,6,0},{32,64,195,67.2},{37,64,193,60},{73,64,183,48,0}},
-        {38,{34,128,175,6,0},{39,128,169,67.2},{44,128,167,60},{80,128,157,48,0}},
-        {38,{41,186,201,6,0},{46,186,195,67.2},{51,186,193,60},{87,186,183,48,0}},
-        {17,{60,249,168,6,0},{65,249,162,77.28},{70,249,160,69},{96,263,125,55.2,0}}
+        {51,{0,137,404,199},{53,137,404,199},{63,137,404,129},{72,137,404,214},{100,137,404,199}},
+        {3,{0,137,297,229},{16,137,304,210},{26,137,296,232},{37,137,301,220},{48,137,291,241},{55,137,304,212},{63,137,262,245},{72,137,302,219},{78,137,292,240},{100,137,297,229}},
+        {38,{16,205,220,9,0},{20,205,210,80},{22,205,220,64},{55,205,229,61},{63,205,181,73},{72,205,225,68},{78,205,214,70},{84,205,164,17,0}},
+        {38,{32,137,188,9,0},{36,137,178,80},{38,137,188,64},{55,137,197,61},{63,137,149,73},{72,137,193,68},{78,137,182,70},{88,137,132,17,0}},
+        {38,{48,69,220,9,0},{52,69,210,80},{54,69,220,64},{55,69,229,61},{63,69,181,73},{72,69,225,68},{78,69,214,70},{92,69,164,17,0}},
+        {14,{0,258,302,105},{10,244,177,102},{16,205,214,75},{24,178,124,95},{32,137,180,74},{40,79,141,98},{48,69,211,77},{56,65,117,101},{64,198,104,94},{74,260,233,112},{82,261,282,99},{90,252,251,107},{100,258,302,105}},
+        {17,{70,246,156,6,0},{75,246,150,85.12},{80,246,148,76},{99,261,103,60.8,0}}
     }},
     {name="FlightFee",place="The Hinterlands",line="One carry-on. The rest is now weather.",reply="That was my good boot.",seconds=5.6,poster=51,tracks={
-        {52,{0,100,169,156},{25,135,164,156},{50,100,169,156},{75,65,174,156},{100,100,169,156}},
-        {13,{0,175,212,211},{25,143,189,211},{50,175,212,211},{75,207,235,211},{100,175,212,211}},
-        {47,{8,139,243,28,0},{15,129,294,67},{27,63,405,71},{36,52,456,26,0}},
-        {21,{22,148,243,28,0},{29,147,294,67},{41,133,405,71},{50,130,456,26,0}},
-        {32,{36,157,243,28,0},{43,165,294,67},{55,203,405,71},{64,208,456,26,0}},
-        {40,{50,166,243,28,0},{57,183,294,67},{69,273,405,71},{78,286,456,26,0}},
-        {27,{26,280,112,6,0},{31,280,106,67.2},{36,280,104,60},{59,280,94,48,0}},
-        {26,{65,84,146,6,0},{70,84,140,57.12},{75,84,138,51},{90,84,128,40.8,0}}
+        {52,{0,105,165,161},{25,52,165,161,0},{30,307,165,161,0},{65,207,165,161},{100,105,165,161}},
+        {13,{0,111,193,185},{13,147,164,201},{24,170,195,198},{36,189,158,205},{46,205,193,189},{57,217,151,199},{67,215,196,187},{76,188,150,207},{88,137,170,194},{100,111,193,185}},
+        {47,{0,111,269,90},{13,147,245,90},{24,170,276,90},{36,189,242,90},{46,205,270,90},{57,217,232,90},{67,215,272,95},{76,207,351,99},{84,196,429,85,0},{89,135,235,26,0},{100,111,269,90}},
+        {21,{15,144,244,26,0},{21,132,289,74},{31,94,362,93},{40,64,438,64,0}},
+        {40,{30,175,255,25,0},{37,154,293,68},{46,142,365,88},{55,127,438,65,0}},
+        {32,{47,205,266,25,0},{54,238,301,75},{62,257,362,89},{71,269,438,65,0}},
+        {27,{17,65,170,6,0},{22,65,164,62.72},{27,65,162,56},{48,65,152,44.8,0}},
+        {26,{68,275,128,6,0},{73,275,122,68.32},{78,275,120,61},{97,275,110,48.8,0}}
     }},
     {name="FuseIssues",place="Tanaris",line="Field test number 42. Field now missing.",reply="He found a second field.",seconds=4.9,poster=53,tracks={
         {51,{0,174,404,203},{25,174,404,203},{50,174,404,203},{75,174,404,203},{100,174,404,203}},
@@ -277,14 +281,61 @@ clips={
 -- END CLIPS
 end
 
--- War Talk. The feed, reactions and saved shelf live on this device for this session.
--- The keyframes above come from storyboard/phone/wartalk-art.js via tools/wartalk-art.cjs.
+-- The old app key is a compatibility alias for saved routes and /ipeel wartalk.
 local _,P=...
 local F=P.Phone
 local path=P.media.."WarTalk\\"
+local art=P.media.."KekTok\\"
 local cast,props=path.."Cast.tga",path.."Props.tga"
-local here,shelf,liked,saved=1,false,{},{}
-local seconds,paused,reply,slide=0,false,false,0
+local here,filter,seconds,slide=1,nil,0,0
+local liked,saved,following={},{},{}
+local paused,comments,override,lastTap,burst=false,false,false,nil,false
+local coral,aqua="ff3869","43f2df"
+
+-- The cast is fictional. Nothing in this player uses a roster or sends chat.
+local chatter={
+    {"Finally, a chef with a well-rounded hat.","I ordered the short stack."},
+    {"That exhaust just purred at me.","My mount has the same warranty."},
+    {"Does it work on repair bills?","Blink twice if you can read this."},
+    {"That turn cost three cabbages.","The watch is now hiring runners."},
+    {"Fragile is a school of magic.","Was the postage refundable?"},
+    {"My guild calls that medium rare.","The fire resist boots were for dessert."},
+    {"How far to the nearest spirit healer?","You passed your body two turns ago."},
+    {"Two portals. Still only one cat.","Try shaking the treat bag."},
+    {"I think the forest likes you.","Never date a restoration druid in spring."},
+    {"Is landing included in the fare?","My bag got there before I did."},
+    {"Engineering skill increased by one.","I can see my tent from here."},
+    {"The fish just rolled need.","Nice catch. Can I have my boot back?"},
+    {"He's been walking since Tuesday.","Stop picking flowers, we're on a timer."},
+    {"It looks bigger in the auction listing.","Fits a very small hero."},
+    {"At least the dice are consistent.","The belt was for my off spec."},
+    {"This place has a very strict dress cap.","Save me a spot by the glowing one."},
+    {"Can I get mine a little less heroic?","Our healer brought orange juice."},
+    {"Was that our tank?","Please return the scarf by reset."},
+    {"Have you tried opening another ticket?","I got promoted to parcel 846."},
+    {"My charger just sprouted leaves.","Is it ripe for an upgrade yet?"}
+}
+local tags={"#TavernTok","#GoblinGarage","#AskAnAlchemist","#CityWatch","#AirMail","#DragonChef",
+    "#GhostWalk","#PortalPets","#DruidLife","#FlightPath","#Engineering","#GoneFishing",
+    "#EscortQuest","#Blacksmithing","#RollNeed","#SporeClub","#RaidBreakfast","#SnowDay","#MailRoom","#TelAbim"}
+local likes={1842,7123,4118,9352,502,6510,1240,871,220,974,8310,203,1544,801,991,1510,332,612,1934,129}
+local pages={}
+local function filmPage(slot,page)
+    local key=(slot-1)*9+page
+    if not pages[key] then pages[key]=art..string.format("K%02d_%02d.tga",slot,page) end
+    return pages[key]
+end
+
+function F:ResetKekMotion()
+    override,lastTap=false,nil
+end
+function F:InterruptKekTap()
+    lastTap=nil
+end
+function F:EnterKekTok()
+    paused,comments,slide,burst=false,false,0,false
+    self:ResetKekMotion()
+end
 
 F:Register("media",function(self)
     self:Title("Media")
@@ -294,30 +345,28 @@ F:Register("media",function(self)
     self:Icon("music",217,246,76)
     self:Button(64,236,114,116,"",function() self:Open("wartalk") end,false)
     self:Button(198,236,114,116,"",function() self:Open("music") end,false)
-    self:Text(64,322,114,30,"War Talk",16,self.fg,"CENTER")
-    self:Text(198,322,114,30,"Music",16,self.fg,"CENTER")
-    self:Text(12,400,352,40,"Twenty shorts. There goes your queue.",15,self.dim,"CENTER")
+    self:Text(64,322,114,30,"KekTok",16,self.fg,"CENTER")
+    self:Text(198,322,114,30,"SpotiFight",16,self.fg,"CENTER")
+    self:Text(12,400,352,40,"One more clip. Then we queue.",15,self.dim,"CENTER")
 end)
 
 local function choose(index,direction)
     here=index
-    reply=false
-    paused=false
+    F:EnterKekTok()
     seconds=0
     slide=not P.db.reduce and direction or 0
     F:Refresh()
 end
-
 local function takeStep(direction)
     for i=1,#clips do
         local index=(here-1+i*direction)%#clips+1
-        if not shelf or saved[index] then
+        if not filter or filter[index] then
             choose(index,direction)
             return
         end
     end
-    shelf=false
-    F:Toast("Save a clip first. Even the boot counts.")
+    filter=nil
+    F:Toast("Back to For You. The shelf is empty.")
     F:Refresh()
 end
 
@@ -352,7 +401,7 @@ local function pose(pic,keys,t,offset)
     pic:Hide()
 end
 local function sprite(id,x,y,w,color)
-    local pic=F:Image(x,y,w,w,id<16 and cast or props)
+    local pic=F:Image(x,y,w,w,id<16 and cast or props,"ARTWORK",4)
     crop(pic,id,x,y,w,1)
     if color then pic:SetVertexColor(P.rgb(color)) end
     return pic
@@ -363,13 +412,13 @@ local function ink(x,y,w,h,label,size,color,align)
     f:SetShadowOffset(0,-1)
     return f
 end
-local function stripe(x,y,w,h,color)
-    local bar=F:Image(x,y,w,h,F.path.."Pill.tga")
+local function stripe(x,y,w,h,color,level)
+    local bar=F:Image(x,y,w,h,F.path.."Pill.tga","ARTWORK",level or 2)
     bar:SetVertexColor(P.rgb(color))
     return bar
 end
 local function scroll(_,delta)
-    if delta==0 then return end
+    if comments or delta==0 then return end
     F:Sound("tap")
     takeStep(delta<0 and 1 or -1)
 end
@@ -382,95 +431,196 @@ local function tap(x,y,w,h,fn)
     b:SetScript("OnMouseWheel",scroll)
     return b
 end
-local function rail(y,id,active,color,caption,fn)
-    sprite(70,312,y,52)
-    sprite(id,324,y+12,28,active and color or "ffffff")
-    if caption then ink(299,y+48,76,22,caption,13,"ffffff","CENTER") end
-    tap(303,y-2,70,caption and 71 or 54,fn)
+local function mark(id,x,y,size,color,level)
+    local p=F:Image(x,y,size,size,art.."Marks.tga","ARTWORK",level or 6)
+    local u,v=id%4,math.floor(id/4)
+    p:SetTexCoord(u/4,(u+1)/4,v/4,(v+1)/4)
+    if color then p:SetVertexColor(P.rgb(color)) end
+    return p
 end
-local function filter(savedOnly)
-    if shelf==savedOnly then return end
-    shelf=savedOnly
-    if shelf and not saved[here] then takeStep(1) else F:Refresh() end
+local function portrait(index,x,y,size)
+    local id=0
+    for _,track in ipairs(clips[index].tracks) do
+        if track[1]<16 then id=track[1] break end
+    end
+    mark(8,x,y,size,"ffffff",2)
+    mark(8,x+2,y+2,size-4,"252034",3)
+    if index<=4 then mark(11+index,x+2,y+2,size-4,nil,4)
+    else sprite(id,x+4,y+4,size-8) end
+end
+local function tab(x,w,label,collection)
+    local active=filter==collection
+    ink(x,6,w,38,label,active and 18 or 16,active and "ffffff" or "c8c8d2","CENTER")
+    if active then stripe(x+w/2-16,45,32,3,aqua) end
+    tap(x,0,w,54,function()
+        lastTap=nil
+        if active then return end
+        if collection and not next(collection) then
+            F:Toast(collection==saved and "Save a clip with the bookmark." or "Follow a creator with the plus.")
+            return
+        end
+        filter=collection
+        if not filter or filter[here] then F:Refresh() else takeStep(1) end
+    end)
+end
+local function toggle(collection)
+    lastTap=nil
+    collection[here]=not collection[here] or nil
+    if filter==collection and not collection[here] then takeStep(1) else F:Refresh() end
+end
+local function showComments(value)
+    comments,lastTap=value,nil
+    F:Refresh()
+end
+local function panel(clip)
+    F:Title("KekTok",function() showComments(false) end)
+    tap(0,0,376,228,function() showComments(false) end)
+    local sheet=F:Image(0,224,376,416,art.."Sheet.tga","ARTWORK",1)
+    sheet:SetVertexColor(.075,.07,.11)
+    stripe(164,232,48,4,"777481")
+    ink(58,241,260,38,"3 comments",19,"ffffff","CENTER")
+    local handle=tap(0,228,306,55,function() showComments(false) end)
+    handle.shine:SetAlpha(0)
+    F:Swipe(handle,function(dx,dy)
+        if -dy>math.max(24,math.abs(dx)) then showComments(false) end
+    end)
+    mark(7,326,246,25)
+    tap(310,232,60,51,function() showComments(false) end)
+    local words={clip.reply,chatter[here][1],chatter[here][2]}
+    for n=1,3 do
+        local index=(here+n-1)%#clips+1
+        local y=292+(n-1)*96
+        portrait(index,16,y+1,42)
+        ink(70,y-2,281,23,"@"..clips[index].name,15,aqua)
+        ink(70,y+21,286,58,words[n],17)
+    end
+    ink(12,589,352,30,"Local cast   /   No live chat",15,"c8c2d7","CENTER")
+end
+local function pressVideo()
+    local now=GetTime()
+    if lastTap and now>=lastTap.time and now-lastTap.time<=.30 then
+        paused,override=lastTap.paused,lastTap.override
+        liked[here]=true
+        burst=not paused and not P.db.reduce
+        lastTap=nil
+    else
+        lastTap={time=now,paused=paused,override=override}
+        if P.db.reduce and not override then
+            override,paused=true,false
+        else
+            paused=not paused
+        end
+    end
+    F:Refresh()
+end
+local function action(y,id,label,selected,color,fn)
+    mark(id,322,y+1,37,selected and color or "ffffff")
+    stripe(311,y+39,58,21,"0b0819"):SetAlpha(.80)
+    ink(304,y+38,72,23,label,14,"ffffff","CENTER")
+    tap(306,y,69,66,fn)
 end
 
 F:Register("wartalk",function(self)
     loadClips()
     local clip=clips[here]
-    local motion=P.db.reduce
-    self:Title("War Talk",function() self:Open("media") end)
-    local base=self:Image(0,0,376,640,path..string.format("%02d",here)..".tga")
+    local still=P.db.reduce and not override
+    self:Title("KekTok",function() self:Open("media") end)
+    local film=here<=4
+    -- Texture page changes and sprite Show calls can reorder equal-layer regions.
+    -- Keep the scenery below the cast, the veil at zero and all controls above.
+    local base=self:Image(0,0,376,640,film and filmPage(here,1) or path..string.format("%02d",here)..".tga","BACKGROUND",0)
     local actors={}
-    for i,keys in ipairs(clip.tracks) do
-        actors[i]=self:Image(0,0,1,1,keys[1]<16 and cast or props)
+    if not film then
+        for i,keys in ipairs(clip.tracks) do
+            actors[i]=self:Image(0,0,1,1,keys[1]<16 and cast or props,"ARTWORK",math.min(-1,i-9))
+        end
     end
-    self:Icon("wartalk",13,10,36)
-    ink(68,6,111,40,"For you",18,shelf and "c7cce3" or "ffffff","CENTER")
-    ink(183,6,111,40,"Saved",18,shelf and "ffffff" or "c7cce3","CENTER")
-    stripe(shelf and 217 or 102,44,43,3,"51ffed")
-    ink(294,8,75,37,here.." / "..#clips,14,"eeefff","CENTER")
-    tap(65,0,115,54,function() filter(false) end)
-    tap(183,0,111,54,function() filter(true) end)
-    rail(292,64,liked[here],"ff5580",liked[here] and "Liked" or "Like",function()
-        liked[here]=not liked[here]
-        self:Refresh()
-    end)
-    rail(371,65,saved[here],"ffda70",saved[here] and "Saved" or "Save",function()
-        saved[here]=not saved[here]
-        if shelf then takeStep(1) else self:Refresh() end
-    end)
-    rail(462,68,false,nil,nil,function() takeStep(-1) end)
-    rail(525,69,false,nil,nil,function() takeStep(1) end)
-    local author=reply and clips[here%#clips+1] or clip
-    local portrait=author.tracks[1][1]
-    for _,track in ipairs(author.tracks) do if track[1]<16 then portrait=track[1] break end end
-    sprite(70,8,439,60)
-    sprite(portrait,14,445,48)
-    ink(75,442,224,27,"@"..author.name,19)
-    ink(75,469,224,23,reply and "Top comment" or clip.place.."   /   "..clip.seconds.."s",14,"c9d1ed")
-    ink(18,497,280,65,reply and clip.reply or clip.line,17)
-    ink(18,561,282,33,reply and "View caption" or "1 comment   +",15,"53ffeb")
-    tap(6,442,292,153,function() reply=not reply self:Refresh() end)
-    ink(12,598,352,24,motion and "Still frame   /   Swipe for more" or
-        paused and "Paused   /   Tap to play" or "Tap to pause   /   Swipe for more",14,"d4d9f1","CENTER")
-    stripe(14,626,348,4,"55536b")
-    local progress=stripe(14,626,1,4,"60ffeb")
-    local stage=tap(0,54,301,386,function()
-        if motion then self:Toast("Reduced motion is on. Swipe to browse.") return end
-        paused=not paused
-        self:Refresh()
-    end)
-    stage.shine:SetAlpha(0)
-    self:Swipe(stage,swipe)
-    if paused and not motion then
-        sprite(70,149,191,78)
-        sprite(66,169,211,38)
+    self:Image(0,0,376,640,art.."Veil.tga","ARTWORK",0)
+    local stage,progress,heart
+    if comments then
+        panel(clip)
+    else
+        self:Image(10,10,34,34,self.path.."wartalk.tga","ARTWORK",2)
+        tab(48,91,"For You",nil)
+        tab(139,105,"Following",following)
+        tab(244,71,"Saved",saved)
+        ink(315,7,59,38,here.." / "..#clips,13,"e6e4ed","CENTER")
+        portrait(here,315,205,50)
+        mark(8,328,245,24,following[here] and aqua or coral,5)
+        mark(following[here] and 6 or 5,331,248,18,following[here] and "151227" or "ffffff")
+        tap(306,205,69,68,function() toggle(following) end)
+        action(280,0,liked[here] and "Liked" or tostring(likes[here]),liked[here],coral,function() toggle(liked) end)
+        action(352,1,"3",false,nil,function() showComments(true) end)
+        action(424,2,saved[here] and "Saved" or "Save",saved[here],"ffd650",function() toggle(saved) end)
+        for n=0,1 do
+            local step=n==0 and -1 or 1
+            local y=508+n*54
+            mark(8,322,y+4,36,"18142a",5):SetAlpha(.7)
+            mark(3+n,327,y+9,26)
+            tap(306,y,69,50,function() takeStep(step) end)
+        end
+        ink(16,445,282,29,"@"..clip.name,21)
+        mark(9,15,479,18,aqua)
+        ink(37,475,258,26,clip.place.."   /   "..clip.seconds.."s",15,"e4e2eb")
+        ink(16,503,282,61,clip.line,18)
+        ink(16,565,280,27,tags[here],16,aqua)
+        tap(6,442,292,153,function() showComments(true) end)
+        ink(15,598,291,24,still and "Still frame   /   Tap to play" or
+            paused and "Paused   /   Tap to play" or "Tap to pause  /  Double-tap to like  /  Swipe",14,"d4d9f1")
+        stripe(14,626,348,4,"55536b")
+        progress=stripe(14,626,1,4,aqua,3)
+        stage=tap(0,54,300,386,pressVideo)
+        stage.shine:SetAlpha(0)
+        self:Swipe(stage,swipe)
+        if paused or still then
+            mark(8,144,190,78,"100e21",5):SetAlpha(.72)
+            mark(10,162,207,44)
+        elseif burst then
+            heart=mark(0,158,203,54,coral)
+        end
     end
 
+    local current=1
     local function paint(offset)
-        local t=motion and clip.poster or seconds/clip.seconds*100
-        if offset~=0 then
-            P.at(base,0,math.max(0,offset),376,640-math.abs(offset))
-            base:SetTexCoord(0,1,math.max(-offset/640,0),math.min(1,1-offset/640))
+        local t=still and clip.poster or seconds/clip.seconds*100
+        if offset~=0 then P.at(base,0,math.max(0,offset),376,640-math.abs(offset)) end
+        if film then
+            local frame=math.min(71,math.floor(t*72/100))
+            local page=math.floor(frame/8)+1
+            if current~=page then
+                base:SetTexture(filmPage(here,page))
+                current=page
+            end
+            local x,y=frame%4*256+10,math.floor(frame%8/4)*512+56
+            local top,bottom=math.max(-offset/640,0),math.min(1,1-offset/640)
+            base:SetTexCoord(x/1024,(x+235)/1024,(y+400*top)/1024,(y+400*bottom)/1024)
+        else
+            if offset~=0 then base:SetTexCoord(0,1,math.max(-offset/640,0),math.min(1,1-offset/640)) end
+            for i,keys in ipairs(clip.tracks) do pose(actors[i],keys,t,offset) end
         end
-        for i,keys in ipairs(clip.tracks) do pose(actors[i],keys,t,offset) end
-        progress:SetWidth(math.max(1,t*3.48))
+        if progress then progress:SetWidth(math.max(1,t*3.48)) end
     end
     local direction=slide
+    burst=false
     paint(56*direction)
     slide=0
-    if paused or motion then return end
-    -- The shell clears OnUpdate on every screen change and when docked. Only
-    -- the active clip animates. No files, textures or tables are made per tick.
-    local elapsed,transition,generation=0,0,self.generation
+    if paused or still or comments or self.entered==false then return end
+    local elapsed,transition,generation,beat=0,0,self.generation,0
     stage:SetScript("OnUpdate",function(button,dt)
         if generation~=self.generation or self.app~="wartalk" or not self.active or
-            self.mode~="awake" or self.cover:IsShown() or P.db.reduce then
+            self.mode~="awake" or self.cover:IsShown() or self.entered==false or (P.db.reduce and not override) then
             button:SetScript("OnUpdate",nil)
             return
         end
         elapsed=elapsed+dt
         if elapsed<1/24 then return end
+        if heart then
+            beat=math.min(1,beat+elapsed/.46)
+            local size=54+52*math.sin(beat*math.pi)
+            P.at(heart,185-size/2,230-size/2,size,size)
+            heart:SetAlpha(math.min(1,(1-beat)*2))
+            if beat==1 then heart:Hide() heart=nil end
+        end
         seconds=(seconds+elapsed)%clip.seconds
         local offset=0
         if direction~=0 then
@@ -479,7 +629,7 @@ F:Register("wartalk",function(self)
             if transition==1 then
                 direction=0
                 P.at(base,0,0,376,640)
-                base:SetTexCoord(0,1,0,1)
+                if not film then base:SetTexCoord(0,1,0,1) end
             end
         end
         elapsed=0

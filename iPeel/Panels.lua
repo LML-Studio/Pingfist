@@ -79,7 +79,7 @@ function P:RefreshConfig()
     fit(f.size,L("Panel %d%%     K.O. %d%%"):format((phone and P.Phone.db.scale or self.db.board.s)*100+.5,self.db.ko.s*100+.5))
     if phone then fit(f.phoneSize,("Tel'Abim Mobile   /   Phone size   %d%%"):format(P.Phone.db.scale*100+.5)) end
     local language=L("Automatic")
-    for i,code in ipairs(P.languages) do if self.db.language==code then language=L(P.languageNames[i]) end end
+    for i,code in ipairs(P.uiLanguages) do if self.db.language==code then language=L(P.uiLanguageNames[i]) end end
     if self.fontFallback and self.fontFallback==self.db.language then
         fit(f.language.title,language.."  /  English active")
     else fit(f.language.title,L("Language").."  /  "..language) end
@@ -121,7 +121,7 @@ function P:InitSettings()
     end},
         {"bubble","Comic bubble","Personal portrait reactions"},{"reduce","Less motion","Static K.O."},
         {"launcher","Launcher","Show at minimap or collector"},{"auto","Open in BG","Open when entering a supported BG"},
-        {"queue","Queue stats",P.locale=="enUS" and "Auto-open the queue report in compact mode only."
+        {"queue","Queue stats",P.uiLocale=="enUS" and "Auto-open the queue report in compact mode only."
             or "Open the queue report while waiting"}}) do
         local k=t[1]
         local b=button(f,21+((i-1)%2)*169,130+math.floor((i-1)/2)*33,167,32,"",t[3],function()
@@ -233,14 +233,14 @@ function P:InitSettings()
     f.tuneBox:HookScript("OnShow",function() menu:Hide() end)
     menu:Hide()
     menu:SetFrameLevel(f:GetFrameLevel()+15)
-    at(menu,15,307,350,195)
+    at(menu,15,187,350,315)
     menu:EnableMouse(true)
-    art(menu,nil,0,0,350,195,"BACKGROUND"):SetColorTexture(.09,.025,.16,.99)
+    art(menu,nil,0,0,350,315,"BACKGROUND"):SetColorTexture(.09,.025,.16,.99)
     label(menu,"Language after /reload",10,4,330,25,17,C.gold)
     f.choices={}
-    for i=0,#P.languages do
-        local code=P.languages[i]
-        local choice=button(menu,8+i%2*168,31+math.floor(i/2)*40,166,38,P.languageNames[i] or "Automatic",nil,function()
+    for i=0,#P.uiLanguages do
+        local code=P.uiLanguages[i]
+        local choice=button(menu,8+i%2*168,31+math.floor(i/2)*40,166,38,P.uiLanguageNames[i] or "Automatic",nil,function()
             P.db.language=code
             menu:Hide()
             P:RefreshConfig()
@@ -347,7 +347,7 @@ end
 local function headline(f)
     local name=guideName()
     local greeting=L(f.tour and "LET'S GO, %s!" or "BACK FOR MORE, %s?")
-    local font=P.locale~="enUS" and P.font or name:find("[\196-\255]") and STANDARD_TEXT_FONT or P.media.."BarlowCondensed-Bold.ttf"
+    local font=P.uiLocale~="enUS" and P.font or name:find("[\196-\255]") and STANDARD_TEXT_FONT or P.media.."BarlowCondensed-Bold.ttf"
     local title=f.head
     local function fit(text)
         title:SetText(text)

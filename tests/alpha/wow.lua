@@ -6,6 +6,11 @@ local function nop() end
 function API:GetName() return self.name end
 function API:GetVertexColor() return 1,1,1,1 end
 function API:SetTexture(s) self.file=s end
+function API:SetDrawLayer(layer,sublevel)
+    assert(not sublevel or (sublevel>=-8 and sublevel<=7),"invalid texture sublevel")
+    self.layer,self.sublevel=layer,sublevel or 0
+end
+function API:GetDrawLayer() return self.layer,self.sublevel or 0 end
 function API:RegisterEvent(event) self.events[event]=true end
 function API:SetScript(event,f) self.scripts[event]=f end
 function API:GetScript(event) return self.scripts[event] end

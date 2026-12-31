@@ -2,6 +2,7 @@
 -- action may put a mutual contact's character name in per-character saves.
 local _,P=...
 local F=P.Phone
+local L=P.L or function(text) return text end
 local S={peers={},saved={},pending={},threads={},stars={},tab="discover",source="all",
     bio="",field=1,pass={},matches={},blocked={},faces={},portrait=0}
 F.social=S
@@ -322,7 +323,7 @@ function S.Share(name)
     end
     if (S.direct or 0)>GetTime() then return F:Toast("Wait a few seconds") end
     S.direct=GetTime()+5
-    local peer=S.peers[name]
+    local peer=S.Live(name)
     local answer=S.matches[name] and peer and peer.requested
     if not transmit("WHISPER",answer and "P" or "Q",data,name) then return F:Toast("Profile unavailable") end
     if peer and S.matches[name] then
@@ -412,7 +413,10 @@ local function receive(tag,msg,channel,sender)
         or (bio~="" and not bio:find("[%w\128-\255]")) or S.closed[name]==sid
         or (old and (tonumber(when)<old.when or old.session==sid and old.when==tonumber(when) and op=="P"))
         or (not old and total(S.peers)>=100) or not inRoster(channel,name,c) then return end
-    if old and old.session~=sid then withdraw(name) old=nil end
+    -- A fresh offer may arrive between expiry and the next cleanup tick.
+    -- Retire the old consent and its private thread even if the sender never relogged.
+    local now=GetTime()
+    if old and (old.session~=sid or now>=old.untilTime) then withdraw(name) old=nil end
     local p=old or {name=name,session=sid}
     if p.stale then S.dirty=true p.stale=nil end
     if op=="Q" and S.matches[name] then p.requested=true S.dirty=true end
@@ -425,7 +429,7 @@ local function receive(tag,msg,channel,sender)
     -- A paired like includes a direct card. It must not replace an
     -- authoritative guild presence check with just the packet timestamp.
     if not old or channel~="WHISPER" or p.route~="GUILD" then p.route=channel end
-    p.when,p.untilTime=tonumber(when),GetTime()+95
+    p.when,p.untilTime=tonumber(when),now+95
     S.peers[name]=p
     -- A directed offer only creates a card. Only Like or Share can answer it.
 end
@@ -456,20 +460,16 @@ local function enable()
     if sent==0 then F:Toast("Use Share in Contacts or join a group") end
     F:Refresh()
 end
-local function center(y,h,t,size,col)
-    return F:Text(17,y,342,h,t,size or 16,col or F.fg,"CENTER")
+local function center(y,h,t,size,col,raw)
+    return F:Text(17,y,342,h,t,size or 16,col or F.fg,"CENTER",raw)
 end
-function S.Wrap(x,y,w,h,text,size,col,align)
-    local f=F:Text(x,y,w,h,"",size,col,align)
-    f:SetWordWrap(true)
-    if f.SetNonSpaceWrap then f:SetNonSpaceWrap(true) end
-    f:SetText(text)
-    return f
+function S.Wrap(x,y,w,h,text,size,col,align,raw)
+    return F:Text(x,y,w,h,text,size,col,align,raw)
 end
 local function myClass()
     local _,class=read(UnitClass,"player")
     local level=read(UnitLevel,"player")
-    return (classes[class] or "Class unavailable")..(number(level,255) and "  ·  Level "..level or "")
+    return L(classes[class] or "Class unavailable")..(number(level,255) and "  ·  "..L("Level %d"):format(level) or "")
 end
 local function cupid(x,y,size)
     F:Image(x,y,size,size,P.media.."Phone\\match.tga")
@@ -513,6 +513,7 @@ local function pill(icon,x,y,w,h,title,fn,active,size)
         local glyph=mark(icon,x+inset,y+(h-d)/2,d,active and "ffffff" or "ffb3ca")
         if icon==12 and glyph.SetTexCoord then glyph:SetTexCoord(.248,.002,.752,.998) end
         P.at(key.caption,inset+d+1,0,w-inset-d-6,h)
+        if P.FitPhone then P.FitPhone(key.caption,title,size or 17) end
     end
     return key
 end
@@ -581,7 +582,7 @@ local function edit()
     if deck then
         for i,item in ipairs(deck) do framePhoto(item,24+(i-1)*112,87,104,97) end
     else S.Face("self",139,84,98) end
-    center(194,29,myClass(),22,pearl)
+    center(194,29,myClass(),22,pearl,true)
     center(225,24,S.visible and "A short bio. Bonus points for snacks." or "Sample art. A new set appears at opt-in.",15,F.dim)
     local editBox,generation=nil,F.generation
     local function save(turnOn)
@@ -640,7 +641,7 @@ local function discover()
         F:Button(14+(i-1)*107,80,100,35,label,function() S.priest=priest F:Refresh() end,
             selected and pink or F.card,selected and "ffffff" or F.fg,15)
     end
-    F:Text(231,80,131,35,n.." available",15,F.dim,"RIGHT")
+    F:Text(231,80,131,35,L("%d available"):format(n),15,F.dim,"RIGHT",true)
     local p=candidate
     if not p then
         S.detail=nil
@@ -657,8 +658,8 @@ local function discover()
         ticket(579,S.sponsor or 1)
         return
     end
-    local kind=p.look and ("  ·  "..raceName[math.floor(p.look/2)+1]) or ""
-    local resume="Lv "..p.level..kind.."  ·  "..classes[p.class]..(p.grouped and "  ·  Party" or "")
+    local kind=p.look and ("  ·  "..L(raceName[math.floor(p.look/2)+1])) or ""
+    local resume=L("Level %d"):format(p.level)..kind.."  ·  "..L(classes[p.class])..(p.grouped and "  ·  "..L("Party") or "")
     if S.detail==p then
         local function closeAlbum() S.detail=nil F:Refresh() end
         F:Title("Match",closeAlbum)
@@ -670,11 +671,11 @@ local function discover()
                 if S.detail==p and S.Live(p.name)==p then p.pic=index closeAlbum() end
             end,false)
         end
-        center(257,31,p.name,23,pearl)
-        center(290,25,resume,15,apricot)
-        center(316,25,fields[p.field].."  ·  "..S.PartyHint(p),14,"ffbdd6")
+        center(257,31,p.name,23,pearl,true)
+        center(290,25,resume,15,apricot,true)
+        center(316,25,L(fields[p.field]).."  ·  "..L(S.PartyHint(p)),14,"ffbdd6",true)
         F:Box(17,354,342,141,"32152e")
-        S.Wrap(28,359,320,131,p.bio~="" and p.bio or "No bio yet.",17,F.fg,"CENTER")
+        S.Wrap(28,359,320,131,p.bio~="" and p.bio or "No bio yet.",17,F.fg,"CENTER",p.bio~="")
         pill(12,17,510,342,46,"Back to profile",closeAlbum,true,18)
         ticket(579,S.sponsor or 1)
         return
@@ -713,15 +714,15 @@ local function discover()
     end
     F:Swipe(left,swipe)
     F:Swipe(right,swipe)
-    local flag=F:Button(26,332,121,29,"Photo   "..which.." / 3",function() browse(1) end,"341328","ffffff",14)
+    local flag=F:Button(26,332,121,29,L("Photo").."   "..which.." / 3",function() browse(1) end,"341328","ffffff",14,true)
     F:Swipe(flag,swipe)
-    F:Text(30,376,241,30,p.name,23,pearl)
+    F:Text(30,376,241,30,p.name,23,pearl,nil,true)
     mark(13,270,383,17,"88ffcb")
     F:Text(287,377,58,29,"Online",14,"88ffcb","RIGHT")
-    F:Text(30,405,318,22,resume,15,apricot)
+    F:Text(30,405,318,22,resume,15,apricot,nil,true)
     F:Text(30,429,291,22,fields[p.field],15,"ffacce")
     mark(12,325,430,20,"ffacce")
-    local bioLine=S.Wrap(30,453,315,45,p.bio~="" and p.bio or "No bio yet.",15,"ffffff","LEFT")
+    local bioLine=S.Wrap(30,453,315,45,p.bio~="" and p.bio or "No bio yet.",15,"ffffff","LEFT",p.bio~="")
     local hit=F:Button(17,377,342,131,"",function()
         if S.Live(p.name)==p then S.detail=p F:Refresh() end
     end,false)
@@ -729,7 +730,7 @@ local function discover()
     hit.phoneMove=function(_,dx,dy)
         local selected=math.abs(dx)>math.max(60,math.abs(dy)*1.35)
         bioLine:SetAlpha(selected and 0 or 1)
-        hint:SetText(selected and (dx>0 and "Like" or "Pass") or "")
+        hint:SetText(selected and L(dx>0 and "Like" or "Pass") or "")
         if not P.db.reduce then art:SetAlpha(selected and .5 or 1) end
     end
     F:Swipe(hit,function(dx,dy)

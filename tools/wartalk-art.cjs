@@ -1,4 +1,4 @@
-// Rebuild the War Talk Lua keyframes and bottom-up, BGRA phone textures.
+// Rebuild the KekTok Lua keyframes and bottom-up, BGRA phone textures.
 // Run with node tools/wartalk-art.cjs from the checkout. No external artwork.
 const fs=require('node:fs');
 const path=require('node:path');
@@ -78,6 +78,11 @@ async function proof(page,dir){
  try{
   const page=await browser.newPage();
   await page.addScriptTag({content:source+'\nwindow.warArt=warArt'});
+  await page.addScriptTag({path:'storyboard/phone/kektok-scenes.js'});
+  if(process.argv.includes('--media-only')){
+   await texture(page,'Phone/media','media');
+   return;
+  }
   if(!process.argv.includes('--proof-only')){
    fs.mkdirSync('iPeel/Media/WarTalk',{recursive:true});
    data();
@@ -86,6 +91,6 @@ async function proof(page,dir){
    for(let i=0;i<clips.length;i++)await texture(page,'WarTalk/'+number(i),i);
   }
   if(process.argv.includes('--proof')||process.argv.includes('--proof-only'))await proof(page,'../../overhaul-tools/wartalk-proof');
-  console.log('War Talk artwork complete. '+clips.length+' shorts.');
+  console.log('KekTok metadata and icons complete. Run node tools/kektok-art.cjs for the four films.');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

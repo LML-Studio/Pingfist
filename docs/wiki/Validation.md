@@ -10,7 +10,11 @@
 
 Start with the [candidate checks](https://github.com/LML-Studio/iPeel/blob/main/docs/PLAYTEST.md#candidate-checks). Compare old and custom scales, muted and motionless startup, idle calls, all 20 shorts, partner replies and Fan club photos after a death. Test 10 with zero deaths, 11 with zero, 11 with a death and 11 with missing deaths separately. Check a cancelled photo, a saved file and an imported thumbnail as three distinct events.
 
-With sound off, check the first hello, red count and recent cards on both layouts. Read the card, return, then dismiss it. Verify the tablet fingerprint returns to each source app. [Compare the reference views](https://github.com/LML-Studio/iPeel/blob/main/docs/BETA4.md).
+Check **Media → SpotiFight** with playback off, then with a queue and the phone docked. Check combat entry, the single fanfare, Stop and a fresh login with music disabled. Cancel a proposed shared volume change. Apply only with permission and restore the original. Follow [private music recovery](SpotiFight.md#bring-your-own-tracks) separately. In KekTok, watch the right-side controls without hovering. Check actual movement in clip 8.
+
+Check [interface and call languages](Controls.md#language-and-call-wording) after a manual reload. Record both codes, font fallback and any clipping. User-entered names, chat and music tags must retain their original text.
+
+With phone cues off, check the first hello, red count and recent cards on both layouts. Read the card, return, then dismiss it. Verify the tablet fingerprint returns to each source app. [Compare the reference views](https://github.com/LML-Studio/iPeel/blob/main/docs/BETA4.md).
 
 Use the [pocket studio tour](https://github.com/LML-Studio/iPeel/blob/main/docs/BETA3.md) with a new character and an existing one. Compare the portrait picker and voice override, queue message, five tablet views, unavailable reputation and a measured zero. Swipe the picture on a consenting profile and confirm that browsing sends nothing. Compare the click in **Full** and **Soft**. Check that **Off** is silent.
 

@@ -1,4 +1,5 @@
 const phone=el('handset'),glass=el('glass');
+const mediaRoutes={media:'#media',wartalk:'#kektok',music:'#spotifight'};
 const button=(id,icon,label)=>'<button id="'+id+'">'+symbol(icon,19)+label+'</button>';
 const choice=(id,label,labels,values,idx)=>'<label>'+label+'<select id="'+id+'">'+labels.map((n,i)=>'<option value="'+(values?values[i]:i)+'" '+(idx===i?'selected':'')+'>'+n+'</option>').join('')+'</select></label>';
 const duo=(a,b)=>'<div class="pair">'+a+b+'</div>';
@@ -174,6 +175,12 @@ function setup(){
  el('dock').querySelector('[data-app=messages]').insertAdjacentHTML('beforeend','<b id="messageBadge" class="messageCount" hidden></b>');
  el('dockUnread').innerHTML=symbol('messages',20)+'<b class="messageCount"></b>';
  el('bars').innerHTML='<svg width="79" height="16" viewBox="0 0 79 16" fill="currentColor" aria-hidden="true"><g class="cellLost"><circle cx="10" cy="8" r="8" fill="#35172f"/><path fill="none" stroke="#fff" stroke-width="1.5" d="M5 10v1m3-3v3m4-6v4m3-5v4"/><path stroke="#ff6374" stroke-width="2" stroke-linecap="round" d="M5 3l10 10"/></g><path class="cellBars" d="M1 14V10h3v4zm5 0V8h3v6zm5 0V5h3v9zm5 0V2h3v12z"/><path d="M25 6Q34-2 43 6L41 8Q34 2 27 8ZM28 9Q34 4 40 9L38 11Q34 8 30 11ZM31 12Q34 9 37 12L34 15Z"/><rect x="50" y="2" width="24" height="12" rx="3" fill="none" stroke="currentColor"/><rect x="52" y="4" width="18" height="8" rx="1"/><path d="M76 6v4q4-2 0-4"/></svg>';
+ const stopMusic=el('stopMusic');
+ stopMusic.onclick=()=>musicPlayer.stop();
+ musicPlayer.subscribe(s=>{
+  const active=s.playing||s.loading||s.paused||(s.auto&&!s.suspended);
+  if(stopMusic.hidden===active)stopMusic.hidden=!active;
+ });
  el('back').innerHTML=symbol('back');
  el('heal').innerHTML=symbol('heal',16);el('dispel').innerHTML=symbol('dispel',16);el('power').innerHTML=symbol('power',15);
  el('heal').onclick=()=>send('heal');el('dispel').onclick=()=>send('dispel');
@@ -194,7 +201,13 @@ function setup(){
  el('launcher').onclick=powerOn;
  el('off').onsubmit=e=>{
   e.preventDefault();const input=e.target.querySelector('input');
-  if(['/ipeel','/pingfist'].includes(input.value.trim().toLowerCase())){input.value='';powerOn()}else input.select();
+  const match=input.value.trim().toLowerCase().match(/^\/(?:ipeel|pingfist)(?:ui)?(?:\s+(\w+))?$/);
+  const command=match?.[1];
+  const media=Object.keys(mediaRoutes).find(key=>key===command||mediaRoutes[key]==='#'+command);
+  if(!match||(command&&command!=='phone'&&!media)){input.select();return}
+  input.value='';
+  if(media){change('open');openApp(media)}
+  else powerOn();
  };
  const power=el('power');
  let hold,pressed=false;
@@ -219,7 +232,7 @@ function setup(){
   e.stopPropagation();change('open');
  },true);
  window.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&!e.defaultPrevented&&mode==='open'&&app&&!document.querySelector('dialog[open]'))back();
+  if(e.key==='Escape'&&!e.defaultPrevented&&mode==='open'&&app&&!document.querySelector('dialog[open]'))back(e);
  });
  applyTheme();updateHome();route();layout();
  setInterval(()=>{clockTick();pocket.check()},1000);
@@ -290,6 +303,7 @@ function panel(){
  duo(button('boost','signal','Next tier'),button('death','cross','Death'))+
  duo(button('regen','regen','Regen'),button('berserk','bolt','Berserking'))+
  button('endMatch','flag','End match')+
+ '<div class="mediaLinks"><a href="#kektok">'+symbol('wartalk',20)+'KekTok</a><a href="#spotifight">'+symbol('music',24)+'SpotiFight</a></div>'+
  heading('03','Match region')+duo(choice('region','Region',['NA','EU'],['NA','EU'],region==='NA'?0:1),choice('realm','Realm type',['PvP','PvE','RP-PvP'],['PvP','PvE','RP-PvP'],['PvP','PvE','RP-PvP'].indexOf(realm)))+
  choice('sampleApps','Sample add-ons',['12','24','27'],[12,24,27],[12,24,27].indexOf(sampleApps))+
  '<p>Swipe left for add-ons. Unlock at the top to drag the status bar or resize with the wheel. Each view remembers its size.</p>'+duo(button('sleep','moon','Dock phone'),button('reset','restart','New game'))+'<p>Hold power for 3 seconds to close.</p>';
@@ -345,13 +359,18 @@ function route(){
  document.querySelectorAll('#mast nav a').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+tab?'page':'false'));
  const context=el('context'),guide=el('guide'),lab=el('lab');
  const intro=location.hash==='#ipeel';
- if(tab==='build'||intro||!location.hash||location.hash==='#home')nameIndex=peelIndex;
+ const media=Object.keys(mediaRoutes).find(key=>mediaRoutes[key]===location.hash.toLowerCase());
+ if(tab==='build'||intro||media||!location.hash||location.hash==='#home')nameIndex=peelIndex;
  el('launcher').innerHTML=nameCard(nameIndex);
  paintStudioMark();
  el('studio').dataset.tab=tab;
  if(tab==='home'){
   panel();
-  if(intro){
+  if(media){
+   if(mode!=='open')change('open');
+   openApp(media);
+   if(matchMedia('(max-width:700px)').matches)el('stage').scrollIntoView({block:'center',behavior:'instant'});
+  }else if(intro){
    history.replaceState(null,'','#home');
    startup(el('runIntro'));
   }
@@ -371,7 +390,7 @@ function route(){
   guide.innerHTML=archive?['01 · Controls / 1 to 30','02 · Shapes / 31 to 80','03 · Devices / 81 to 100','04 · Realism / 101 to 120','05 · Widgets / 121 to 140'].map((name,i)=>'<a href="../playbook/index.html#'+[1,31,81,101,125][i]+'">'+name+symbol('next',17)+'</a>').join(''):
    '<h3>Kept</h3><p>Personal pickup timers from study 125. Heal and Dispel on the left edge. A home screen built for recent calls.</p><h3>Retired here</h3><p>Nearby pressure, the portrait, Focus, heading, automatic invites and the extra send step.</p>';
   lab.innerHTML=archive?heading('01','Earlier field guide')+'<p>The original canvas, maps and queue dashboard are preserved for comparison.</p><a href="../index.html#AB" class="jump">Original storyboard '+symbol('next',18)+'</a>':
-   heading('01','Playable here')+'<p>Call and Map share one message. Each K.O. gets a simulated text in Messages. Heat fills at five and peaks at ten. Home includes Clock. Swipe left for Wuber and quick add-on controls. Adjust sounds in Settings. Try the three partner texts in the studio to see onboarding, Match or a queue tip.</p>'+heading('02','Requires Forever')+'<p>The launchers use sample data. Real add-on icons, clicks, group eligibility, delivery and the camera need client checks.</p>';
+   heading('01','Playable here')+'<p>Compare Call and Map in Messages. Start a new game for a clean score. Try eleven K.O.s without a death, then end the match to see a private reply. Swipe left on Home for add-ons.</p><a href="#media" class="jump">'+symbol('media',24)+'Media · KekTok and SpotiFight</a>'+heading('02','Requires Forever')+'<p>Real chat, invitations, screenshots, add-on actions and combat events need the game. The browser only plays bundled tracks. Your imports and WoW volume stay private.</p>';
   if(!archive)guide.innerHTML+='<h3>Tel&#39;Abim Mobile</h3><p>The gold case carries a Tel&#39;Abim banana with a single curved cut in its peel. Choose a portrait and personality in Settings to meet a fictional partner by private text.</p><a href="#ipeel">Replay startup '+symbol('next',17)+'</a><a href="#build">Explore the build plan '+symbol('next',17)+'</a><a href="#names-world">Revisit the names '+symbol('next',17)+'</a>';
   lab.innerHTML+='<a class="jump" href="https://github.com/LML-Studio/iPeel/blob/main/docs/PHONE.md">Read the project review '+symbol('next',17)+'</a>';
   if(!archive)lab.innerHTML+='<a class="jump" href="https://github.com/LML-Studio/iPeel/blob/main/docs/HANDOFF.md">Project handoff '+symbol('next',17)+'</a>';
@@ -390,10 +409,16 @@ window.addEventListener('rosterchange',()=>{
   toast('Contacts changed in another tab. Reopen to review.');
  }
 });
+for(const link of document.querySelectorAll('#mast a[href="#home"]')){
+ link.onclick=e=>{
+  if(e.button||e.ctrlKey||e.shiftKey||e.altKey||e.metaKey)return;
+  if(mode!=='open'||app||isLibrary())change('open');
+ };
+}
 window.addEventListener('hashchange',route);
 setup();
 phoneSounds.init();
 kudos.init();
 initTimepiece();
 // A plain entry plays a short cold start. Direct links bypass it. Never gate a wake or a live alert.
-if(!location.hash&&!reducedMotion()&&!document.querySelector('dialog[open]'))previewDevice('boot',el('gesture'),false);
+if(!location.hash&&showStartup&&!reducedMotion()&&!document.querySelector('dialog[open]'))previewDevice('boot',el('gesture'),false,peelLock);

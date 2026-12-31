@@ -2,12 +2,13 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101a2a">
 <title>iPeel · Tel'Abim Mobile / Phone studio</title>
-<meta name="description" content="Try iPeel by Tel'Abim Mobile. Call out an objective, find a PvP group, or compare the storyboard with the Forever beta.">
+<meta name="description" content="Try iPeel by Tel'Abim Mobile. Practice PvP calls, meet fictional teammates, swipe through KekTok or play original SpotiFight tracks.">
 <style>/* style */</style></head><body>
 <div id="ambience" aria-hidden="true"></div>
 <header id="mast"><a href="#home" id="wordmark" title="Open Home"></a><nav aria-label="Storyboard">
 <a href="#home">Phone</a><a href="#build">Build plan</a><a href="#names">Names</a><a href="#direction">Decisions</a><a href="#archive">Archive</a>
-</nav><span class="labmark"><i></i>Interactive preview</span></header>
+</nav><span class="labmark"><i></i>Interactive preview</span>
+<button type="button" id="stopMusic" hidden title="Stop SpotiFight" aria-label="Stop SpotiFight"><span>Stop music</span></button></header>
 <main id="studio">
  <section id="scenario" aria-label="Match simulation">
   <div id="context"></div><div id="guide"></div>
@@ -40,7 +41,7 @@
    <button type="button" id="banner" role="status" hidden></button>
   </div>
  </div></div>
- <form id="off" hidden><button type="button" id="launcher" title="Open phone" aria-label="Minimap launcher"></button><b>Phone closed</b><label>Tap the icon or enter /ipeel<input aria-label="Slash command" placeholder="/ipeel" autocomplete="off"></label></form>
+ <form id="off" hidden><button type="button" id="launcher" title="Open phone" aria-label="Minimap launcher"></button><b>Phone closed</b><label>Tap the icon or enter /ipeel<input aria-label="Slash command" placeholder="/ipeel" autocomplete="off"></label><small>Try /ipeel spotifight or /ipeel kektok<br>Also accepts /ipeelui, /pingfist and /pingfistui</small></form>
  </div>
  <section id="lab" aria-label="Test controls"></section>
 </main>

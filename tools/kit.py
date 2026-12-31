@@ -15,12 +15,20 @@ PUBLIC_CUE = "tools/assets/Knockout.ogg"
 CUE_DIGEST = "13c1d986864a48755568692c3388329dd7eaba4177cf4b4fc10aa5ba0b8c78d9"
 SOUNDS_DIGEST = "0afa1b51411ca803e199c929aebe13c3d5d4056250270ab3561a19104b4a8988"
 FONT_DIGEST = "e476562ec9c1e16cf16475895b511f08c804f438cc9a9f80a44ea50a0eeb5b65"
+MUSIC_ICON_DIGEST = "a9276d3250625023e8a3dc1b96c1eb5760d81cb044f5682f99a16e59eca819aa"
+# Never accept a personal recording just because it has a bundled filename.
+MUSIC = {
+    "Music/Chill.ogg": "676b48a93d38876c54c34ea9bba590618bceb6df9904619e221884e1f01689e1",
+    "Music/Battle.ogg": "7a07c163a8aa3b55df8426916b0d866adf49c04bdde01d1dedf162cd49801615",
+    "Music/Fanfare.ogg": "9aecbc6d663742de670cf53b910d1f9428844a62f934712dcd2043b75d404127",
+}
 
 # Keep this independent of the manifest and artwork generators. A new module,
 # renamed asset or extra file in the committed add-on requires explicit review.
 MODULES = [name + ".lua" for name in (
-    "Language Locales ReportLocales Core Calls Messages Ledger Signals Readings Effects "
-    "Field Board Dashboard Panels Integration Alerts Phone Texts Courtship Heart Home WarTalk Factions Insights Inbox Dial Atlas "
+    "Language Locales ReportLocales PhoneLocales Core Calls Messages Ledger Signals Readings Effects "
+    "Field Board Dashboard Panels Integration Alerts Phone Texts Courtship Heart Home WarTalk "
+    "LocalMusic Music MusicUI Factions Insights Inbox Dial Atlas "
     "Social Contacts Clock LocalPhotos Camera Launchers Device FieldCheck Main"
 ).split()]
 SOUNDS = [name + suffix + ".ogg"
@@ -81,6 +89,10 @@ def textures():
         "Letters/Pill.tga": (256,128), "Factions/Veil.tga": (256,128),
     })
     result.update({f"WarTalk/{index:02d}.tga": (256,512) for index in range(1,21)})
+    result.update({f"KekTok/K{slot:02d}_{page:02d}.tga": (1024,1024)
+                   for slot in range(1,5) for page in range(1,10)})
+    result.update({"KekTok/Veil.tga": (128,256), "KekTok/Marks.tga": (512,512),
+                   "KekTok/Sheet.tga": (256,256)})
     result.update({"WarTalk/Cast.tga": (1024,1024), "WarTalk/Props.tga": (1024,1024),
                    "MatchUI/Bloom.tga": (512,1024), "MatchUI/Veil.tga": (512,512),
                    "MatchUI/Marks.tga": (256,256), "MatchUI/Voucher.tga": (512,64),
@@ -94,8 +106,8 @@ TGA = textures()
 
 def inventory():
     files = {PREFIX + name for name in ["iPeel.toc", "Bindings.xml", *MODULES]}
-    files.update(MEDIA + name for name in [*TGA, *ALBUM, *SOUNDS, "BarlowCondensed-Bold.ttf", "BarlowCondensed-OFL.txt"])
-    require(len(files) == len({name.casefold() for name in files}) == 629, "Review file inventory")
+    files.update(MEDIA + name for name in [*TGA, *ALBUM, *SOUNDS, *MUSIC, "BarlowCondensed-Bold.ttf", "BarlowCondensed-OFL.txt"])
+    require(len(files) == len({name.casefold() for name in files}) == 675, "Review file inventory")
     return files
 
 
@@ -128,10 +140,23 @@ def committed_files():
     return sha, contents
 
 
+def validate_music(contents):
+    require(contents[PREFIX + "LocalMusic.lua"].decode("utf-8-sig").splitlines() == [
+        "local _,P=...", "P.localMusic={}",
+    ], "Private music index is not distributable")
+    icon = contents[MEDIA + "Phone/music.tga"]
+    require(hashlib.sha256(icon).hexdigest() == MUSIC_ICON_DIGEST, "Review SpotiFight icon")
+    for name, digest in MUSIC.items():
+        data = contents[MEDIA + name]
+        require(data.startswith(b"OggS") and data[28:35] == b"\x01vorbis", name)
+        require(hashlib.sha256(data).hexdigest() == digest, f"Unexpected public track bytes in {name}")
+
+
 def validate(contents):
     expected = inventory() | {PUBLIC_CUE}
     require(set(contents) == expected, f"Review kit sources: {sorted(set(contents) ^ expected)}")
     require(all(contents.values()), "Empty file")
+    validate_music(contents)
     toc = contents[PREFIX + "iPeel.toc"].decode("utf-8-sig").splitlines()
     require([line for line in toc if line and not line.startswith("#")] == MODULES, "Review module order")
     for key, value in {
@@ -189,7 +214,7 @@ def public_kit(sources):
     for slot, original in REPLACEMENTS.items():
         for suffix in (".ogg", "Soft.ogg"):
             contents[MEDIA + slot + suffix] = sources[MEDIA + original + suffix]
-    require(len(contents) == 642 and len({name.casefold() for name in contents}) == 642, "Review public kit")
+    require(len(contents) == len({name.casefold() for name in contents}) == 688, "Review public kit")
     require(sum(map(len,contents.values())) < 1_000_000_000, "Runtime exceeds the 1 GB budget")
     return version, contents
 
@@ -217,7 +242,7 @@ def build():
     # Keep a comparable per-build record without inspecting private installations.
     import json
     sizes = {group: sum(len(data) for name,data in contents.items() if name.startswith(MEDIA+group+"/"))
-             for group in ("Album", "Match", "WarTalk", "Phone", "MatchUI", "Tablet", "Atlas")}
+             for group in ("Album", "Match", "WarTalk", "KekTok", "Music", "Phone", "MatchUI", "Tablet", "Atlas")}
     report = dict(revision=sha, version=version, runtimeBytes=sum(map(len,contents.values())),
                   archiveBytes=dest.stat().st_size, limitBytes=1_000_000_000, mediaGroups=sizes)
     dest.with_suffix(".sizes.json").write_text(json.dumps(report, indent=2)+"\n", encoding="utf8")

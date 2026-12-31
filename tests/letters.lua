@@ -46,7 +46,7 @@ local function key(s)
         if x>=a and x<a+b.width and y>=c and y<c+b.height then return b end
     end
 end
-local function tap(s) ui.press(assert(key(s),"Missing control "..s)) end
+local function tap(s) ui.press((assert(key(s),"Missing control "..s))) end
 local function latest()
     local rows=F.db.partner.guide.rows
     return rows[#rows]

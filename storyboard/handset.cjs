@@ -1,6 +1,20 @@
 'use strict';
 // The old map and 140 studies keep their own routes. Phone is also a portable single file.
 const fs=require('node:fs'),path=require('node:path');
+// Bundled demos only. Never scan the library or read a player's LocalMusic.lua.
+function musicPreviews(dir,web){
+ const target=path.join(dir,'music');
+ if(web)fs.mkdirSync(target,{recursive:true});
+ return [['Chill','Rested XP',24],['Battle','Pull First',20],['Fanfare','Loot Window',4.8]].map(([kind,title,duration])=>{
+  const name=kind+'.ogg',source=path.join(__dirname,'../iPeel/Media/Music',name);
+  if(!fs.lstatSync(source).isFile())throw Error('Expected bundled track '+name);
+  const bytes=fs.readFileSync(source);
+  if(bytes.toString('ascii',0,4)!=='OggS'||bytes.toString('ascii',29,35)!=='vorbis')throw Error('Expected Vorbis '+name);
+  if(web)fs.writeFileSync(path.join(target,name),bytes);
+  return {kind,title,duration,artist:'The Innkeepers',album:'One More Pull',
+   src:web?'music/'+name:'data:audio/ogg;base64,'+bytes.toString('base64')};
+ });
+}
 // Read only JSON-quoted string literals, never load Lua in the website.
 // Validate each group so that an edit cannot silently swap the two voices.
 function partnerVoices(){
@@ -68,8 +82,11 @@ module.exports=function(dist,web,include){
   if(web)fs.writeFileSync(path.join(artDir,name),bytes);
   profiles.push(web?'../art/match/'+name:'data:image/webp;base64,'+bytes.toString('base64'));
  }
- const css=['screen','dial','atlas','social','launchers','identity','partner-art','feedback','timepiece','cheers','romance','album','device','migration','review','standing','tablet','wartalk','pocket'].map(name=>file(name+'.css')).join('\n');
- const js='const peelPaths='+JSON.stringify(peelPaths)+';\nconst matchArt='+JSON.stringify(profiles)+';\nconst partnerAssets='+JSON.stringify(album)+';\n'+['icons','wall','dial','scenic','atlas','social','proposals','world','identity','cheers','album','romance','model','launchers','desktop','feedback','timepiece','wartalk-art','wartalk','apps','migration','review','standing','tablet','pocket','shell'].map(name=>name==='pocket'?file('pocket.js').replace('/* voice bank */{}',()=>JSON.stringify(partnerVoices()).replaceAll('<','\\u003c')):file(name+'.js')).join('\n;\n');
+ const musicIcon='data:image/svg+xml;base64,'+Buffer.from(require('../tools/music-icon.cjs').svg).toString('base64');
+ const css=['screen','dial','atlas','social','launchers','identity','partner-art','feedback','timepiece','cheers','romance','album','device','migration','review','standing','tablet','wartalk','music','pocket'].map(name=>file(name+'.css')).join('\n');
+ const js='const peelPaths='+JSON.stringify(peelPaths)+';\nconst matchArt='+JSON.stringify(profiles)+';\nconst partnerAssets='+JSON.stringify(album)+';\n'+
+  'const musicIcon='+JSON.stringify(musicIcon)+';\nconst musicAssets='+JSON.stringify(musicPreviews(dir,web))+';\n'+
+  ['icons','wall','dial','scenic','atlas','social','proposals','world','identity','cheers','album','romance','model','launchers','desktop','feedback','timepiece','wartalk-art','kektok-scenes','wartalk','music-player','music','apps','migration','review','standing','tablet','pocket','shell'].map(name=>name==='pocket'?file('pocket.js').replace('/* voice bank */{}',()=>JSON.stringify(partnerVoices()).replaceAll('<','\\u003c')):file(name+'.js')).join('\n;\n');
  const html=file('index.html').replace('/* style */',()=>art(css)).replace('/* run */',()=>js);
  fs.writeFileSync(path.join(dir,'index.html'),html);
 };

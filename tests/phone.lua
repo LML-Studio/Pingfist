@@ -196,7 +196,7 @@ F:Thread("partner")
 capture("history")
 local selectedPhoto
 for _,b in ipairs(F.pool.Button) do if b.messagePhoto and b:IsVisible() then selectedPhoto=b break end end
-ui.press(assert(selectedPhoto,"No visible attachment"))
+ui.press((assert(selectedPhoto,"No visible attachment")))
 assert(F.app=="attachment")
 capture("gallery")
 F:Back()

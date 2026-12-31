@@ -12,7 +12,9 @@
 
 ### Why these limits?
 
-- **Activity between matches.** Media groups Music with 20 local War Talk loops. Reduced motion uses a still. Leaving the screen stops animation. Match sponsors supply jokes without clicks. The camera shows a framing guide because WoW owns the full screenshot.
+- **Activity between matches.** Media groups [SpotiFight](wiki/SpotiFight.md) with 20 local KekTok loops. Reduced motion starts on a still. An explicit tap plays one clip without changing the global setting. The former War Talk route remains available. Leaving the screen stops animation. Match sponsors supply jokes without clicks. The camera shows a framing guide because WoW owns the full screenshot.
+- **Music that can follow combat.** The player starts off. When enabled, its engine can keep playing after docking. It stops its own handles. Applying a volume change affects the shared Music channel, so a separate confirmation is required. Keep the desktop converter and imported music outside the public kit.
+- **Language without changing a call by accident.** Twelve interface locale choices reuse the existing seven tactical template sets. Show both codes before the next call. Save a choice for the next manual reload and keep names, track metadata and typed text intact.
 - **Private by design.** Preset replies save compact identifiers. Typed partner messages expire with the session. Players opt into logged Match profiles. Mutual interest, a whisper and an invitation remain distinct choices.
 - **Credit where due.** Each fifth personal K.O. uses the whole match. A flawless photo requires a confirmed zero deaths alongside more than ten K.O.s. Unknown deaths stay unknown. [See the boundaries](wiki/Messages.md).
 - **Space on disk.** Ten additional square images per identity give each of the 16 albums five milestone photos and five special finishes. The smaller 256-pixel format keeps those additions to about 5.4 MB expanded. [Compare kit sizes](RC1.md#package-history).

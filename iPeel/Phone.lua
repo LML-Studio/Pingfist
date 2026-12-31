@@ -28,14 +28,12 @@ end
 local function skin(w,h)
     return path..(w<h*1.55 and "App" or w<h*3 and "Card" or "Row")..".tga"
 end
-local function label(f,text,size,color,align)
-    f:SetFont(STANDARD_TEXT_FONT or P.font,size or 16,"")
+local function label(f,text,size,color,align,raw)
     f:SetTextColor(rgb(color or F.fg))
     f:SetJustifyH(align or "LEFT")
     f:SetJustifyV("MIDDLE")
-    f:SetWordWrap(true)
     f:SetShadowOffset(0,0)
-    f:SetText(text or "")
+    P.FitPhone(f,text,size or 16,raw)
 end
 local function acquire(kind)
     local parent=F.messageParent or F.body
@@ -57,9 +55,9 @@ local function acquire(kind)
     obj:Show()
     return obj
 end
-function F:Text(x,y,w,h,text,size,color,align)
+function F:Text(x,y,w,h,text,size,color,align,raw)
     local f=at(acquire("Text"),x,y,w,h)
-    label(f,text,size,color,align)
+    label(f,text,size,color,align,raw)
     f:SetShadowOffset(0,0)
     if self:IsDesktop() then f:SetShadowColor(0,0,0,.7) f:SetShadowOffset(0,-1) end
     return f
@@ -72,8 +70,10 @@ function F:Box(x,y,w,h,c,a)
     f:SetTexCoord(0,1,0,1)
     return f
 end
-function F:Image(x,y,w,h,file)
+function F:Image(x,y,w,h,file,layer,sublevel)
     local f=at(acquire("Image"),x,y,w,h)
+    -- The pool is shared with apps that use explicit film and control planes.
+    if f.SetDrawLayer then f:SetDrawLayer(layer or "ARTWORK",sublevel or 0) end
     if f.letterMask and f.RemoveMaskTexture then f:RemoveMaskTexture(f.letterMask) f.letterMask=nil end
     f:SetTexture(file)
     f:SetVertexColor(1,1,1)
@@ -97,7 +97,13 @@ local function drag(b)
     elseif b.phoneMove then b.phoneMove(b,delta(b)) end
 end
 local function down(b,key)
+    key=key or "LeftButton"
+    if key~="LeftButton" and not (b.phoneRight and key=="RightButton") then
+        b.arm=nil
+        return
+    end
     F:Blur()
+    b.phoneKey=key
     b.arm=F.generation
     b.gesture=F.gesture
     b.startX,b.startY=cursor()
@@ -105,26 +111,33 @@ local function down(b,key)
     if b.phoneDown then b.phoneDown(b,key) end
     if b.phoneMove then b:SetScript("OnUpdate",drag) end
 end
-local function up(b)
+local function moved(b,x,y)
+    if b.panDistance then return x*x+y*y>=b.panDistance*b.panDistance end
+    return math.abs(x)>10 or math.abs(y)>10
+end
+local function up(b,key)
     b:SetAlpha(1)
     if b.phoneMove then b:SetScript("OnUpdate",nil) end
+    if b.phoneKey~=(key or "LeftButton") or not b:IsVisible() then b.arm=nil return end
     if b.arm~=F.generation or b.gesture~=F.gesture then return end
     local x,y=delta(b)
-    if b.swipe and (math.abs(x)>10 or math.abs(y)>10) then
+    if b.swipe and moved(b,x,y) then
         b.arm=nil
+        if b.phoneKey~="LeftButton" then return end
         F:Sound("tap")
         b.swipe(x,y)
     elseif b.phoneMove then b.phoneMove(b,0,0) end
 end
 local function click(b,key)
+    if b.phoneKey~=(key or "LeftButton") then b.arm=nil return end
     if b.arm~=F.generation or b.gesture~=F.gesture or not b:IsVisible() then return end
     local x,y=delta(b)
-    if b.swipe and (math.abs(x)>10 or math.abs(y)>10) then up(b) return end
+    if b.swipe and moved(b,x,y) then up(b,key) return end
     b.arm=nil
     F:Sound("tap")
     if b.fn then b.fn(b,key) end
 end
-local function setupButton(b,x,y,w,h,text,fn,bg,fg,size)
+local function setupButton(b,x,y,w,h,text,fn,bg,fg,size,raw)
     at(b,x,y,w,h)
     if not b.face then
         b.face=b:CreateTexture(nil,"BACKGROUND")
@@ -143,8 +156,9 @@ local function setupButton(b,x,y,w,h,text,fn,bg,fg,size)
     b.face:SetVertexColor(rgb(bg or F.card))
     b.face:SetShown(bg~=false)
     at(b.caption,3,0,w-6,h)
-    label(b.caption,text,size or 16,fg,"CENTER")
+    label(b.caption,text,size or 16,fg,"CENTER",raw)
     b.fn,b.swipe,b.phoneMove,b.phoneDown,b.arm=fn,nil,nil,nil,nil
+    b.phoneKey,b.phoneRight,b.panDistance=nil,nil,nil
     b:Enable()
     b:EnableMouseWheel(false)
     b:RegisterForClicks("LeftButtonUp")
@@ -162,7 +176,7 @@ function F:Swipe(b,fn) b.swipe=fn return b end
 function F:Input(x,y,w,h,text,max,fn,hint)
     local e=at(acquire("EditBox"),x,y,w,h)
     e:SetAutoFocus(false)
-    e:SetFont(STANDARD_TEXT_FONT or P.font,16,"")
+    e:SetFont(P.PhoneFont or STANDARD_TEXT_FONT or P.font,16,"")
     e:SetTextColor(rgb(self.fg))
     e:SetTextInsets(12,12,0,0)
     e:SetMaxLetters(max or 100)
@@ -199,6 +213,9 @@ function F:Blur()
     if self.focusRing then self.focusRing:Hide() end
 end
 local function clear()
+    F.powerStart=nil
+    if F.power then F.power.arm=nil end
+    if F.hold then F.hold:Hide() end
     F.messageParent,F.messageScroll=nil,nil
     F.generation=F.generation+1
     F:Blur()
@@ -221,8 +238,8 @@ local function clear()
         p.used=0
     end
 end
-function F:Title(name,fn)
-    self.bar.title:SetText(name)
+function F:Title(name,fn,raw)
+    P.FitPhone(self.bar.title,name,21,raw,P.font)
     self.back=fn
 end
 function F:Back()
@@ -230,10 +247,10 @@ function F:Back()
     elseif self.back then self.back()
     else self:Home() end
 end
-function F:Toast(text,fn)
+function F:Toast(text,fn,raw)
     if not self.root or not self.root:IsShown() then return end
     self.toast.arm=nil
-    self.toast.caption:SetText(text)
+    P.FitPhone(self.toast.caption,text,15,raw)
     self.toast.fn=fn
     self.toast:Show()
     self.toast.ends=GetTime()+3
@@ -315,7 +332,7 @@ function F:Notify(kind,title,text,app,quiet,row,restore)
     if not quiet then self:Sound("recv") end
     if self.app~="home" then
         n.open=function() self:Follow(n) end
-        self:Toast(title.."   "..text,n.open)
+        self:Toast(title.."   "..text,n.open,true)
     end
     return n
 end
@@ -372,6 +389,7 @@ end
 -- The mixer and advanced settings can overlay a running app. Repaint only
 -- screens whose controls change with motion, leaving other editors alone.
 function F:RefreshMotion()
+    if self.app=="wartalk" then self:ResetKekMotion() end
     if self.app=="wartalk" or self.app=="settings" then self:Refresh() end
 end
 function F:Open(name)
@@ -379,6 +397,8 @@ function F:Open(name)
     if not P.db.hudEnabled then P:Config() return end
     if self.app=="camera" and name~="camera" then self:CancelCamera() end
     local last=self.app
+    if name=="wartalk" then self:EnterKekTok() end
+    if name=="music" and self.EnterMusic then self:EnterMusic() end
     if self.ResetRoutes then self:ResetRoutes() end
     if self.mode~="awake" then self.mode="awake" self:Place() end
     self.db.off=nil
@@ -411,6 +431,7 @@ function F:Dock()
 end
 function F:Off()
     self:EndBuzz()
+    if self.social and self.social.visible then self.social.Hide() end
     if self.app=="camera" then self:CancelCamera() end
     self.db.off=true
     self.mode="off"
@@ -423,6 +444,7 @@ function F:Off()
 end
 function F:Interrupt()
     self:EndBuzz()
+    if self.app=="wartalk" then self:InterruptKekTap() end
     self:Blur()
     self.gesture=(self.gesture or 0)+1
     self.powerStart=nil
@@ -564,7 +586,7 @@ local function initControls(r)
     F.layoutKey=button(r,44,16,35,43,"",function() F:ToggleLayout() end,false)
     F.lockGlyph=P.art(F.layoutKey,"Phone\\Locked",8,10,20,22)
     F.layoutKey.tip=function() return P.db.locked and "Unlock to move and resize" or "Drag the status bar. Scroll to resize. Tap to lock." end
-    F.layoutKey.rawTip=true
+    F.layoutKey.rawTip=false
     F.layoutKey:SetScript("OnEnter",function(b) P:Tip(b) end)
     F.layoutKey:SetScript("OnLeave",function() if GameTooltip then GameTooltip:Hide() end end)
     local function wheel(_,delta)
@@ -652,7 +674,7 @@ function F:Unlock()
     local c=self.cover
     c:SetScript("OnUpdate",nil)
     c.bg:SetTexture(path.."Lock.tga")
-    c.logo:SetText("Peel to unlock")
+    P.FitPhone(c.logo,"Peel to unlock",38,false,P.font)
     c.logo:SetTextColor(.19,.1,.02)
     c.track:Hide()
     c.mark:SetVertexColor(.18,.09,.01)
@@ -679,7 +701,7 @@ function F:Boot(back)
     at(c.mark,170,283,130,130)
     c.mark:SetVertexColor(1,.84,.26)
     c.logo:SetShown(not back)
-    c.logo:SetText("iPeel")
+    P.FitPhone(c.logo,"iPeel",38,true,P.font)
     c.logo:SetTextColor(1,1,1)
     c.footer:SetShown(not back)
     c.footer:SetText("TEL'ABIM MOBILE")

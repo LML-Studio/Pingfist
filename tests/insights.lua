@@ -71,7 +71,7 @@ local function find(label)
     end
 end
 local function tap(label)
-    ui.press(assert(find(label),label))
+    ui.press((assert(find(label),label)))
 end
 local function shows(str)
     local t=F.pool.Text

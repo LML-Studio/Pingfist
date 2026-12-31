@@ -3,7 +3,7 @@ function buildReview(context,guide,lab){
  const packets=[
   {
    id:'startup',title:'Startup & docking',icon:'power',
-   tryIt:'Unlock the layout with the padlock. Drag the status bar and resize using the wheel. Tap power to dock. Set a different size, wake the phone and relock it.',
+   tryIt:'Unlock the layout with the padlock. Drag the status bar and scroll over it to resize. Tap power to dock, set a different size and wake the phone. In Settings, try Show startup and Peel lock.',
    actions:[['boot','Start phone'],['home','Home']],
    gap:'The new default is 15% smaller in both sizes. Check the brief login buzz, mute and reduced motion. Use /ipeel compact for the older panel and /ipeel phone to return.',
    checks:['Sign in during a queue. Combat and invitations must take priority over startup.',
@@ -51,12 +51,20 @@ function buildReview(context,guide,lab){
     'Separate honor, PvP rank and faction gains. Check estimates against observed gains and show when provisional.']
   },{
    id:'clock',title:'Clock & sounds',icon:'tone',
-   tryIt:'Start a custom timer, record a lap and set a daily alarm. Try mute in Settings. Dock the phone and leave the page open for the alert. Open Media and scroll through 20 War Talk shorts. Music is reserved.',
+   tryIt:'Start a custom timer, record a lap and set a daily alarm. Try muting phone sounds in Settings. Dock the phone and leave the page open for the alert.',
    actions:[['clock','Clock'],['settings','Settings']],
    gap:'iPeel uses the client clock and phone sound settings. Alarms require an open game. Check timing and audio again after a reload.',
    checks:['Verify the four presets and a custom timer across reload. Check pause, resume, lap and reset.',
     'Try a date change, a missed alarm and a repeat. Check that returning to the game does not replay old alerts.',
     'Stop a ringing alarm while docked. Check one sound per gesture, visual alerts while muted and no changes to global volume.']
+  },{
+   id:'media',title:'KekTok & SpotiFight',icon:'music',
+   tryIt:'Swipe through 20 shorts in KekTok. Double-tap to like one. In SpotiFight, queue a track with + or play it now. Open Settings, turn on automatic music and try Simulate combat.',
+   actions:[['wartalk','KekTok'],['music','SpotiFight']],
+   gap:'This browser only plays three bundled tracks. In Forever, SpotiFight can use your own converted files. Its volume control shares the Music channel with the game and other add-ons.',
+   checks:['Open KekTok, check the side controls before touching them and watch the cat move between portals in clip 8.',
+    'Enable all three mixes. Enter combat during Chill. On exit, check for one Fanfare before Chill returns, even with the phone docked.',
+    'Cancel a shared volume change and verify the original setting. Stop SpotiFight and check that other audio keeps playing.']
   },{
    id:'match',title:'Match & contacts',icon:'contacts',
    tryIt:'Opt into Match. Browse three pictures, then like a sample profile, send a quick opener and check Contacts. Invite separately. Try a full party or another realm on the Phone tab.',
@@ -83,7 +91,7 @@ function buildReview(context,guide,lab){
     'Compare the time with the saved file. Reload keeps files external. Use Import help and the closed-game desktop picker.']
   },{
    id:'settings',title:'Settings & upgrades',icon:'settings',
-   tryIt:'Change the wallpaper. Edit INC, keep both placeholders and save. Reopen Settings after a reload. Compare the saved wording in Call and Map.',
+   tryIt:'Change the wallpaper. Edit INC, keep both placeholders and save. Reopen Settings after a reload. Compare the saved wording in Call and Map. Scroll down for startup and case previews.',
    actions:[['settings','Settings'],['call','Call']],
    gap:'Browser preferences stay here. iPeel keeps the older saved-variable names for compatibility. Verify an upgrade and a return to the compact view.',
    checks:['Back up a sample profile. Test a clean install, upgrade and rollback. Preserve history, custom words, private audio and key bindings.',

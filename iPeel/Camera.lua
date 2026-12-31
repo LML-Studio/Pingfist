@@ -86,11 +86,11 @@ local function updateRecovery(s)
     end
     if s.hidden then
         local key=toggleKey()
-        P.Fit(recovery.title,key and "Press "..key.." to restore the UI" or "Use Toggle UI to restore the HUD",true)
-        P.Fit(recovery.detail,"iPeel will retry when WoW allows it.",true)
+        P.Fit(recovery.title,key and P.L("Press %s to restore the UI"):format(key) or P.L("Use Toggle UI to restore the HUD"),true)
+        P.Fit(recovery.detail,"iPeel will retry when WoW allows it.")
     else
-        P.Fit(recovery.title,"Camera turn pending",true)
-        P.Fit(recovery.detail,"iPeel will restore the angle when allowed.",true)
+        P.Fit(recovery.title,"Camera turn pending")
+        P.Fit(recovery.detail,"iPeel will restore the angle when allowed.")
     end
     recovery:Show()
 end
@@ -265,7 +265,7 @@ local function begin()
     -- The hidden phone cannot handle Back. The player's own Toggle UI
     -- binding cancels before the request, including on the clean frame.
     local key=toggleKey()
-    P.Fit(overlay.cancelText,key and #key<=20 and "Cancel or press "..key or "Cancel",true)
+    P.Fit(overlay.cancelText,key and #key<=20 and P.L("Cancel or press %s"):format(key) or P.L("Cancel"),true)
     local request={at=GetTime()+3,phase="count",number=3,selfie=selfie,turn=FlipCameraYaw,visibility=SetUIVisibility}
     local armed=pcall(C_Timer.After,8,function()
         if shot==request then finish("Capture timed out. Check Screenshots.") end
@@ -448,13 +448,13 @@ F:Register("camera",function(self)
             selfie and "Switch to Scenery." or "Switch to Selfie. Start behind your hero.")
     end
     local last=roll[1]
-    self:Text(5,601,366,30,last and ("Last save   "..last.stamp.."   /   Screenshots") or
-        "WoW saves photos to Screenshots.",16,last and gold or "C6D0DF","CENTER")
+    self:Text(5,601,366,30,last and P.L("Last save   %s   /   Screenshots"):format(last.stamp) or
+        "WoW saves photos to Screenshots.",16,last and gold or "C6D0DF","CENTER",last~=nil)
 end)
 
 F:Register("photo",function(self)
     if not gallery[index] then return self:Open("photos") end
-    self:Title(index.." of "..#gallery,function() self:Open("photos") end)
+    self:Title(P.L("%s of %s"):format(index,#gallery),function() self:Open("photos") end,true)
     local item=gallery[index]
     local w,h=376,540
     if not fill then
@@ -473,7 +473,7 @@ F:Register("photo",function(self)
         if -dy>55 and math.abs(dx)<-dy then self:Open("photos")
         elseif math.abs(dx)>52 then step(dx>0 and -1 or 1) end
     end)
-    self:Text(0,564,376,27,item.stamp,16,nil,"CENTER")
+    self:Text(0,564,376,27,item.stamp,16,nil,"CENTER",true)
     if index>1 then self:Button(5,595,98,44,"Previous",function() step(-1) end,false,self.accent) end
     self:Button(110,595,156,44,fill and "Fit image" or "Fill screen",function() fill=not fill self:Refresh() end)
     if index<#gallery then self:Button(273,595,98,44,"Next",function() step(1) end,false,self.accent) end
@@ -491,7 +491,7 @@ F:Register("importHelp",function(self)
     for i,row in ipairs(tips) do
         local top=118+130*(i-1)
         self:Box(10,top,356,120)
-        self:Text(26,top+10,317,30,i.."   "..row[1],18,self.accent)
+        self:Text(26,top+10,317,30,i.."   "..P.L(row[1]),18,self.accent,nil,true)
         self:Text(26,top+44,315,65,row[2],16)
     end
     self:Text(10,518,356,40,"Windows needs Python 3.10+, FFmpeg and ffprobe.",15,self.dim,"CENTER")
@@ -522,7 +522,8 @@ F:Register("photos",function(self)
             if offset>0 then self:Button(12,260,89,42,"Previous",function() scroll(-1) end,false,self.accent) end
             if offset+6<#gallery then self:Button(275,260,89,42,"Next",function() scroll(1) end,false,self.accent) end
         end
-        self:Text(109,264,158,31,(offset+1).." - "..math.min(offset+6,#gallery).." of "..#gallery,15,self.dim,"CENTER")
+        local range=(offset+1).." - "..math.min(offset+6,#gallery)
+        self:Text(109,264,158,31,P.L("%s of %s"):format(range,#gallery),15,self.dim,"CENTER",true)
     else
         sprite(153,67,70,70,64,192,64,64)
         self:Text(10,142,356,31,"No imports yet",20,nil,"CENTER")
@@ -537,7 +538,7 @@ F:Register("photos",function(self)
         local y=329+(i-1)*37
         self:Box(9,y,358,34,self.card)
         self:Text(22,y,150,34,item.mode,17)
-        self:Text(192,y,155,34,item.stamp,16,self.dim,"RIGHT")
+        self:Text(192,y,155,34,item.stamp,16,self.dim,"RIGHT",true)
     end
     self:Button(9,572,172,55,"Partner album",function()
         if self.apps.album then self:Open("album") end

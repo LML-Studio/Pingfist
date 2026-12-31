@@ -31,7 +31,7 @@ P.RegisterTranslations{
     ['Best K/D requires a death. Deathless games have a separate record. Overall K/D uses all readable scorecards. Streaks and honor start with detailed tracking.']={'Le meilleur K/D exige une mort. Les BG sans mort ont leur record. K/D global sur tous les scores lisibles. Séries et honneur depuis le suivi détaillé.','El mejor K/D exige una muerte. Sin morir hay otro récord. El K/D total usa todas las tablas legibles. Rachas y honor desde el registro detallado.','Лучшее У/С требует смерти. Для боёв без смертей есть свой рекорд. Общее У/С учитывает все доступные итоги. Серии и честь с начала подробного учёта.','Bestes K/D erfordert einen Tod. Ohne Tod gilt ein eigener Rekord. K/D gesamt nutzt alle lesbaren Ergebnisse. Serien und Ehre ab Detailerfassung.','最佳杀死比至少需要一次死亡。零死亡单独记录。总杀死比使用所有可读的战绩。连胜与荣誉从详细记录开始统计。','최고 처치/죽음은 사망이 있어야 합니다. 무사망은 별도 기록입니다. 전체 비율은 확인 가능한 모든 점수를 반영합니다. 연승과 명예는 상세 기록부터 집계합니다.'},
     ['%s BGs']={'%s BG','%s campos','%s БГ','%s BG','%s 场','%s전'},
     ['%s KO  /  %s death']={'%s KO  /  %s mort','%s KO  /  %s muerte','%s KO  /  %s смерть','%s KO  /  %s Tod','%s 击杀  /  %s 死亡','%s 처치  /  %s 죽음'},
-    ['%s KO  /  %s deaths']={'%s KO  /  %s morts','%s KO  /  %s muertes','%s KO  /  %s смертей','%s KO  /  %s Tode','%s 击杀  /  %s 死亡','%s 처치  /  %s 죽음'},
+    ['%s KO  /  %s deaths']={'%s KO  /  %s morts','%s KO  /  %s muertes','%s KO  /  смерти %s','%s KO  /  %s Tode','%s 击杀  /  %s 死亡','%s 처치  /  %s 죽음'},
     ['Legacy ratio']={'Ancien ratio','Índice anterior','Старое У/С','Früheres K/D','旧版比率','이전 비율'},
     ['No finite ratio yet']={'Pas de ratio calculable','Sin índice calculable','У/С пока нет','Noch kein K/D','暂无有效比率','계산 가능한 비율 없음'},
     -- Overview and recent results
@@ -60,7 +60,7 @@ P.RegisterTranslations{
     ['MATCHES']={'MATCHS','PARTIDAS','БОИ','SPIELE','场次','경기'},
     ['Filter by %s']={'Filtrer par %s','Filtrar por %s','Фильтр по карте %s','Nach %s filtern','筛选%s','%s 필터'},
     ['SINCE TRACKING BEGAN']={'DEPUIS LE DÉBUT DU SUIVI','DESDE EL INICIO DEL REGISTRO','С НАЧАЛА УЧЁТА','SEIT AUFZEICHNUNGSBEGINN','自开始记录以来','기록 시작 이후'},
-    ['%s KO    %s deaths    %s K/D']={'%s KO    %s morts    %s K/D','%s KO    %s muertes    %s K/D','%s KO    %s смертей    %s У/С','%s KO    %s Tode    %s K/D','%s 击杀    %s 死亡    %s 杀死比','%s 처치    %s 죽음    %s 처치/죽음'},
+    ['%s KO    %s deaths    %s K/D']={'%s KO    %s morts    %s K/D','%s KO    %s muertes    %s K/D','%s KO    смерти %s    %s У/С','%s KO    %s Tode    %s K/D','%s 击杀    %s 死亡    %s 杀死比','%s 처치    %s 죽음    %s 처치/죽음'},
     ['No results recorded yet']={'Aucun résultat enregistré','Sin resultados registrados','Нет результатов','Noch keine Ergebnisse','尚无记录','기록된 결과 없음'},
     ['%s   /   %d matches   /   %d scorecards']={'%s   /   %d matchs   /   %d scores lisibles','%s   /   %d partidas   /   %d tablas de resultados','%s   /   Боёв %d   /   Итогов %d','%s   /   %d Spiele   /   %d Wertungen','%s   /   %d 场   /   %d 份战绩','%s   /   %d경기   /   점수표 %d개'},
     ['Select a battleground']={'Choisir un champ de bataille','Elige un campo de batalla','Выберите поле боя','Schlachtfeld auswählen','选择战场','전장 선택'},

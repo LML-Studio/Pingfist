@@ -29,7 +29,7 @@ The practice branch belongs to compact mode. Match uses a separate peer protocol
 
 | Module | Responsibility |
 | --- | --- |
-| [Language](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Language.lua), [Locales](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Locales.lua) and [ReportLocales](https://github.com/LML-Studio/iPeel/blob/main/iPeel/ReportLocales.lua) | Stable English keys, client fallback, font selection and measured label fitting |
+| [Language](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Language.lua), [Locales](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Locales.lua), [ReportLocales](https://github.com/LML-Studio/iPeel/blob/main/iPeel/ReportLocales.lua) and [PhoneLocales](https://github.com/LML-Studio/iPeel/blob/main/iPeel/PhoneLocales.lua) | UI language and template selection, compact and phone strings, regional overrides, font fallback and measured text fitting |
 | [Core](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Core.lua) | Shared controls, fonts, safe reads, settings and media playback |
 | [Calls](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Calls.lua) | 48 anchors, ownership, flag observations, composition, budget and dispatch |
 | [Messages](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Messages.lua) | Validated templates, drafts, character and language preferences. Tactical chat uses Calls. |
@@ -48,7 +48,10 @@ The practice branch belongs to compact mode. Match uses a separate peer protocol
 | [Courtship](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Courtship.lua) | Private first steps, voice preferences and timed invitations to explore apps |
 | [Heart](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Heart.lua) | Partner prompts, personality and reply choices |
 | [Home](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Home.lua) | App grid, recent notifications, heat, totals and personal pickup timers |
-| [WarTalk](https://github.com/LML-Studio/iPeel/blob/main/iPeel/WarTalk.lua) | Media folder and the vertical animated feed |
+| [WarTalk](https://github.com/LML-Studio/iPeel/blob/main/iPeel/WarTalk.lua) | Media folder, KekTok playback and explicit layer ordering for the four films and sixteen sprite scenes |
+| [LocalMusic](https://github.com/LML-Studio/iPeel/blob/main/iPeel/LocalMusic.lua) | Empty public index. The optional desktop converter writes a private library on the player's installation |
+| [Music](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Music.lua) | Track validation, session queue, owned handles, combat transitions and confirmed shared Music volume changes |
+| [MusicUI](https://github.com/LML-Studio/iPeel/blob/main/iPeel/MusicUI.lua) | SpotiFight library, browsing history, Now playing, artist and album links, queue controls, mini player, settings and help |
 | [Factions](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Factions.lua) | Standing, reputation progress and measured estimates by battleground |
 | [Insights](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Insights.lua) | Four linked views covering results, rank scenarios, trends and maps |
 | [Inbox](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Inbox.lua) | Team conversations, fan threads, partner composer, albums and full-screen viewer |
@@ -66,7 +69,7 @@ The practice branch belongs to compact mode. Match uses a separate peer protocol
 
 **Persistent scope** · `PingfistWelcomeDB` stores account-wide guide state. `PingfistDB` stores character preferences, anchors, aggregate results and the last 64 detailed results for each supported map. Session checkpoints retain up to 256 rows for a confirmed UI reload. A new login starts a fresh session. Forever counters are read separately and never imported into the ledger. [Data coverage](Queue.md). The nested phone preferences include display and clock settings and up to 20 partner results plus four separate guide cards. Each explicitly remembered mutual match stores only character name, realm ID and region. Saved team history includes iPeel call text and submitted team lines without sender labels. The Messages list is capped at 20 conversations with 20 entries each. Real direct conversations stay in memory. BattleTags, peer bios and pending invitations are excluded. Optional field diagnostics store up to 180 samples on one character. Imported photo textures are local to the installation. Temporary queues, cooldowns and recent-victim deduplication stay in memory. Inputs from restricted APIs can be absent. Use the [pressure interpretation guide](Nearby-Pressure.md).
 
-**On-device threads** · [Messages](Messages.md) shows preset exchanges by partner and recent cheers by local character. A saved preset records the prompt, identity, personality and optional picture as identifiers. Typed partner messages and their replies last for the session. Each group of five personal match K.O.s can earn a fan picture. The special partner picture needs a verified final total above ten and zero deaths. [Media](Media.md) keeps War Talk likes and saves in memory.
+**On-device threads** · [Messages](Messages.md) shows preset exchanges by partner and recent cheers by local character. A saved preset records the prompt, identity, personality and optional picture as identifiers. Typed partner messages and their replies last for the session. Each group of five personal match K.O.s can earn a fan picture. The special partner picture needs a verified final total above ten and zero deaths. [Media](Media.md) keeps KekTok likes, follows and saves in memory.
 
 ## Social protocol
 
@@ -74,7 +77,13 @@ The practice branch belongs to compact mode. Match uses a separate peer protocol
 
 **Contacts** reads the requested source again at action time. A 35-second hold represents an attempted invitation. Joining the party, a changed roster, local release or timeout can clear that hold. The app never removes a party member. [Two-client Lua exercise](https://github.com/LML-Studio/iPeel/blob/main/tests/social.lua).
 
+**Language** · `PingfistDB.language` stores the character's selection. After `/reload`, `P.uiLocale` controls authored labels and `P.locale` selects one of seven existing tactical template sets. [Check the mapping](Controls.md#language-and-call-wording). Player input, saved templates, names, music metadata and protocol keys keep their original values.
+
+**Playback** · [SpotiFight](SpotiFight.md) stores its enable switch and mix choices in `PingfistDB.music`. Its event frame listens for combat transitions and world changes separately from the phone view. The queue, current handle, stop state and pending volume change are temporary. The volume control can write WoW's shared Music setting on explicit confirmation. Track playback uses only the add-on's own sound handles. The separate [desktop tool](https://github.com/LML-Studio/iPeel/blob/main/tools/SpotiFight/README.md) and the player's imported library stay outside the distribution.
+
 ## Browser architecture
+
+The browser music player uses bundled tracks, simulated combat and a local volume setting. It cannot read the player's music index or change the WoW Music channel.
 
 The phone build compiles the local guide and personality banks from Courtship. Interactive phone modules include `pocket.js` for conversations, `standing.js` for reputation, `tablet.js` for the full report and `social.js` for profiles. Sample players, clock shortcuts and sample results belong only to the storyboard.
 

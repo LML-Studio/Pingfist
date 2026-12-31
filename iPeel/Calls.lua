@@ -84,7 +84,10 @@ end
 
 -- Reuse the same map vocabulary for chat, the HUD and sample messages.
 -- The editor can preview either side without changing the active match.
-function P:CallLocation(map, index, horde, position, heading)
+function P:CallLocation(map, index, horde, position, heading, display)
+    -- Outgoing templates and their previews share one vocabulary even when the
+    -- player chooses a newer interface locale without its own call templates.
+    local L = display and L or P.CallL or L
     local list = self.nodes[map]
     local n = list and list[index]
     if not n then return "" end
@@ -105,7 +108,7 @@ end
 function P:NodeName(index)
     local horde
     if knownTeam() then horde = self.horde end
-    return self:CallLocation(self:CurrentMap(), index, horde)
+    return self:CallLocation(self:CurrentMap(), index, horde, nil, nil, true)
 end
 
 local function readable(v)
@@ -572,7 +575,7 @@ function P:Describe(action, index, count, reinforcements, phase)
     local allowed
     for _,key in ipairs(self:Actions(index)) do if key == action then allowed = true break end end
     if not allowed then return nil, L("Check the selected objective.") end
-    local name = self:NodeName(index)
+    local name = self:CallLocation(map,index)
     if action == "inc" then
         local bands, limit = self:CountRules()
         local incoming = amount(count, bands, limit)
@@ -607,6 +610,11 @@ local function teamChannel(action)
         return "RAID_WARNING"
     end
     return "INSTANCE_CHAT"
+end
+
+-- A press may inspect the intended channel without spending a call.
+function P:CallDestination(action)
+    return localSay[action] and "SAY" or teamChannel(action)
 end
 
 -- A single client attempt consumes one live slot even if chat rejects it.
@@ -678,7 +686,7 @@ function P:Call(action, index, count, reinforcements, owner)
             return false, L(key == "efc" and "EFC seen? Click again." or "Our FC seen? Click again."), nil, "confirm"
         end
     end
-    local channel = localSay[action] and "SAY" or teamChannel(action)
+    local channel = self:CallDestination(action)
     if not channel then return false, L("No instance channel.") end
     local ok,blocked=attempt(text,channel)
     if not ok then return false,blocked end

@@ -63,14 +63,8 @@ local function kd(s)
     if d==0 then return "Clean" end
     return fmt("%.2f",k/d)
 end
-local function text(x,y,w,h,str,size,color,align)
-    local f=F:Text(x,y,w,h,str,size,color,align or "CENTER")
-    f:SetWordWrap(false)
-    if f.GetUnboundedStringWidth then
-        local width=f:GetUnboundedStringWidth()
-        if width>w then f:SetFont(STANDARD_TEXT_FONT or P.font,max(12,floor(size*w/width)),"") end
-    end
-    return f
+local function text(x,y,w,h,str,size,color,align,raw)
+    return F:Text(x,y,w,h,str,size,color,align or "CENTER",raw)
 end
 local function tip(y,first,second)
     text(5,y,366,22,first,15,F.dim)
@@ -132,7 +126,7 @@ local function stats(d,code)
     return d:Stats(code,source=="Session")
 end
 local function rankTitle(level)
-    local title="Rank "..level
+    local title=P.L("Rank %s"):format(level)
     if level<1 then return title end
     local faction=F:Read(UnitFactionGroup,"player")
     if faction~="Alliance" and faction~="Horde" then return title end
@@ -143,17 +137,21 @@ local function rankTitle(level)
     return title
 end
 local function destination(rank)
-    if not rank then return "Rank unavailable" end
-    if rank.maxed then return "Max rank  ·  "..rank.level end
-    return "Next  ·  "..rankTitle(rank.level+1)
+    if not rank then return P.L("Rank unavailable") end
+    if rank.maxed then return P.L("Max rank").."  ·  "..rank.level end
+    return P.L("Next").."  ·  "..rankTitle(rank.level+1)
 end
 local function progress(rank)
     if not rank then return end
     if rank.maxed then return 1 end
     if rank.threshold>0 then return rank.current/rank.threshold end
 end
+local function outcomes(w,l)
+    return P.L("%s W"):format(num(w)).."  ·  "..P.L("%s L"):format(num(l))
+end
 local function split(s)
-    return "~"..num(s.matches)..(s.matches==1 and " BG" or " BGs").."   /   "..num(s.wins).." W  ·  "..num(s.losses).." L"
+    local games=s.matches==1 and "1 "..P.L("BG") or P.L("%s BGs"):format(num(s.matches))
+    return "~"..games.."   /   "..outcomes(s.wins,s.losses)
 end
 local function forecast(d,rank)
     local contexts={}
@@ -203,9 +201,9 @@ local function results(d,rank)
     text(38,200,90,34,percent(rate),22,bright)
     text(38,233,90,21,lossRate and "Loss rate" or "Win rate",14,rate and principal or cloud)
     text(161,162,199,22,field and P.mapNames[field] or "All battlegrounds",16,cloud,"LEFT")
-    text(161,184,199,39,s.n and num(s.n).." played" or "Unavailable",27,bright,"LEFT")
-    text(161,226,95,24,num(s.w).." W",20,sea,"LEFT")
-    text(259,226,98,24,num(s.l).." L",20,rose,"LEFT")
+    text(161,184,199,39,s.n and P.L("%s played"):format(num(s.n)) or P.L("Unavailable"),27,bright,"LEFT",true)
+    text(161,226,95,24,P.L("%s W"):format(num(s.w)),20,sea,"LEFT",true)
+    text(259,226,98,24,P.L("%s L"):format(num(s.l)),20,rose,"LEFT",true)
     -- Recent form drills down to the exact scorecard. Only a personal
     -- source can supply individual matches. Forever totals have no history.
     local rows=rate and source~="Forever" and d:Rows(field,source=="Session")
@@ -216,7 +214,7 @@ local function results(d,rank)
             local row,x=rows[i],160+(i-first)*25
             local won=row.result==1
             F:Box(x,261,22,27,won and sea or rose)
-            text(x,261,22,27,won and "W" or "L",14,navy)
+            text(x,261,22,27,P.L(won and "W" or "L"),14,navy,nil,true)
             F:Button(x-1,255,25,40,"",function()
                 page,picked,offset="Trends",slot,0
                 F:Refresh()
@@ -247,13 +245,14 @@ local function results(d,rank)
     end
     panel(395,114)
     emblem(12,17,405,23,gold)
-    text(46,404,312,26,destination(rank),19,gold,"LEFT")
-    text(18,434,340,24,rank and not rank.maxed and num(rank.remaining).." RP left" or "PvP rank",16,nil,"LEFT")
+    text(46,404,312,26,destination(rank),19,gold,"LEFT",true)
+    local left=rank and not rank.maxed and P.L("%s RP left"):format(num(rank.remaining)) or P.L("PvP rank")
+    text(18,434,169,24,left,16,nil,"LEFT",true)
     text(191,434,145,24,"View rank",15,F.accent,"RIGHT")
     emblem(6,340,438,17,F.accent)
     bar(18,464,340,8,progress(rank),muted,gold)
     local sPlan=forecast(d,rank)
-    text(18,477,340,25,(sPlan.matches and "Session   " or "")..projection(sPlan),15,F.fg,"LEFT")
+    text(18,477,340,25,(sPlan.matches and P.L("Session").."   " or "")..projection(sPlan),15,F.fg,"LEFT",sPlan.matches~=nil)
     F:Button(4,395,368,114,"",function() page,compare="Rank",false reset() end,false)
     local a=source=="Session" and "This session since login or reset" or
         source=="iPeel" and "This character's log. Nice try, alts." or
@@ -299,25 +298,30 @@ local function rankView(d,rank)
     local p=forecast(d,rank)
     glass(105,136)
     emblem(12,321,118,39,lemon)
-    text(18,114,338,22,rank and rankTitle(rank.level) or "PvP Rank",15,cloud,"LEFT")
-    text(18,140,300,34,destination(rank),21,lemon,"LEFT")
+    text(18,114,338,22,rank and rankTitle(rank.level) or P.L("PvP Rank"),15,cloud,"LEFT",true)
+    text(18,140,300,34,destination(rank),21,lemon,"LEFT",true)
     bar(18,181,340,10,progress(rank),"597698",lemon)
-    local left=rank and not rank.maxed and num(rank.remaining).." RP left" or ""
+    local left=rank and not rank.maxed and P.L("%s RP left"):format(num(rank.remaining)) or ""
     local totals=rank and not rank.maxed and num(rank.current).." / "..num(rank.threshold).." RP" or (rank and "Complete" or "Data unavailable")
     text(18,199,188,27,totals,16,bright,"LEFT")
-    text(207,199,150,27,left,16,cloud,"RIGHT")
+    text(207,199,150,27,left,16,cloud,"RIGHT",true)
 
     local canCompare=p.matches or p.state=="empty" or p.state=="missing" or p.state=="flat"
     if compare and canCompare then scenarios(d,rank) return end
     panel(252,144)
     text(18,261,339,22,"Session pace  ·  "..(field or "All BGs"),16,F.accent,"LEFT")
-    text(18,289,340,32,projection(p),p.matches and 23 or 18,nil,"LEFT")
+    text(18,289,340,32,projection(p),p.matches and 23 or 18,nil,"LEFT",p.matches~=nil)
     local sample=p.n==1 and "1 measured game" or num(p.n).." measured games"
     if p.filtered>0 then sample=sample.."  ·  "..num(p.filtered).." excluded by bonus"
     elseif p.playTime then sample=sample.."  ·  ~"..shortTime(p.playTime).." in play" end
     bar(18,326,340,7,p.rate,p.rate and loss or muted,win)
-    text(18,338,340,23,p.rate and "Played   "..num(p.won).." W  ·  "..num(p.lost).." L  ·  "..percent(p.rate).." wins"
-        or "No eligible session results",16,F.fg,"LEFT")
+    local record=P.L("No eligible session results")
+    if p.rate then
+        local tally=outcomes(p.won,p.lost).."  ·  "
+        if P.uiLocale=="enUS" or P.uiLocale=="enGB" then record="Played   "..tally..percent(p.rate).." wins"
+        else record=tally..P.L("Win rate").." "..percent(p.rate) end
+    end
+    text(18,338,340,23,record,16,F.fg,"LEFT",true)
     text(18,363,340,24,sample,14,F.dim,"LEFT")
     local function per(n)
         if n then return fmt("%.1f RP",n) end
@@ -390,7 +394,7 @@ local function trends(d)
         else F:Box(x+9,323,26,2,v and color or cloud) end
         text(x+1,300-height,42,22,v and num(v) or "?",14,bright)
         F:Box(x+5,333,34,26,navy,.85)
-        text(x+1,335,42,22,won and "W" or "L",15,color)
+        text(x+1,335,42,22,P.L(won and "W" or "L"),15,color,nil,true)
         if picked==i then F:Box(x+6,361,32,4,lemon) end
         F:Button(x,207,44,164,"",function() selectBar(j) end,false)
     end
@@ -410,7 +414,7 @@ local function trends(d)
         F:Refresh()
     end
     if first>1 then pill(4,547,94,41,"Older",function() step(8) end) end
-    text(98,547,180,41,first.."-"..last.." of "..#rows,16)
+    text(98,547,180,41,P.L("%s of %s"):format(first.."-"..last,#rows),16,nil,nil,true)
     if offset>0 then pill(278,547,94,41,"Newer",function() step(-8) end) end
     text(5,599,366,23,"Tap a bar for details. A ? means no reading.",14,F.dim)
 end
@@ -425,7 +429,8 @@ local function maps(d)
         landscape(code,15,y+7,50,55)
         text(74,y+3,176,25,P.mapNames[code],17,field==code and F.accent or F.fg,"LEFT")
         text(252,y+3,104,25,percent(s.wr),17,win,"RIGHT")
-        text(74,y+26,197,23,num(s.n).." played  ·  "..num(s.w).." W  ·  "..num(s.l).." L",15,F.dim,"LEFT")
+        local played=P.L("%s played"):format(num(s.n))
+        text(74,y+26,197,23,played.."  ·  "..outcomes(s.w,s.l),15,F.dim,"LEFT",true)
         text(271,y+26,85,23,num(s.k).." K.O.",15,F.dim,"RIGHT")
         bar(74,y+53,282,6,s.wr,s.wr and loss or muted,win)
         F:Button(4,y,368,69,"",function() field=field~=id and id or nil reset() end,false)
@@ -449,7 +454,9 @@ local function maps(d)
         for i,m in ipairs({{"Best K.O.",num(s.max)},{"Win streak",num(s.best)},{"Honor/h",num(s.hour)}}) do
             metricCell(16+(i-1)*114,503,105,m[1],m[2])
         end
-        text(14,562,348,22,shortTime(s.seconds).." played   ·   "..num(s.hk).." honorable kills",15,F.dim)
+        local played=P.L("%s played"):format(shortTime(s.seconds))
+        local label=(P.uiLocale=="enUS" or P.uiLocale=="enGB") and "honorable kills" or P.L("HKs")
+        text(14,562,348,22,played.."   ·   "..num(s.hk).." "..label,15,F.dim,nil,true)
     end
     text(7,606,362,22,source=="Forever" and "Tap a field for its objectives." or "Tap a field to filter all pages.",15,F.dim)
 end

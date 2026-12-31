@@ -16,6 +16,8 @@
 3. Try **Photos → Send a selfie.** inside the **+** menu. Tap the attachment to enlarge it, then swipe down to return. This uses the illustrated album. Your own camera roll stays separate.
 4. Type a short message and tap **Send** or press Enter. The phone matches familiar words to written replies. It can miss the nuance of a four-paragraph poem about Warsong Gulch.
 
+For the dinner in the cover image, choose Selene and the Feminine writing style. Tap **+**, then **Next** until [Date night](../media/one/drawer.png). Select **Dinner tonight?**. Open the [reply](../media/one/dinner.png) and tap the [picture](../media/one/dinnerphoto.png) to enlarge it. These are offline samples. Repeated prompts can produce another picture.
+
 **Personality** can follow the portrait or use the Masculine or Feminine writing style. The change applies to future messages. When the conversation gets busy, scroll up to reread a line. A message you dismiss on Home stays in its thread.
 
 ## Did dying at four ruin my photo?

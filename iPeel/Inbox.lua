@@ -94,7 +94,7 @@ local function chip(x,y,w,h,caption,fn,bg,fg,size)
     return b
 end
 local function paragraph(x,y,w,h,text,size,mine)
-    local t=F:Text(x,y,w,h,text,size,mine and "ffffff" or F.fg)
+    local t=F:Text(x,y,w,h,text,size,mine and "ffffff" or F.fg,nil,true)
     if t.SetNonSpaceWrap then t:SetNonSpaceWrap(true) end
     return t
 end
@@ -704,7 +704,7 @@ local function updateSend(self)
     self.sendReady,self.sendWhy=enabled,why
     self.sendKey:SetEnabled(enabled==true)
     self.sendKey:SetAlpha(enabled and 1 or .44)
-    self.teamStatus:SetText(enabled and "Battleground calls  /  Current field" or why or "Chat unavailable")
+    P.FitPhone(self.teamStatus,enabled and "Battleground calls  /  Current field" or why or "Chat unavailable",15)
 end
 F:Tick(function(self,now)
     if self.app=="messages" and now>=(self.nextSendCheck or 0) then
@@ -717,7 +717,7 @@ F:Tick(function(self,now)
 end)
 
 local function line(x,y,w,h,text,size,color,align)
-    local label=F:Text(x,y,w,h,text,size,color,align)
+    local label=F:Text(x,y,w,h,text,size,color,align,true)
     label:SetWordWrap(false)
     -- Trim at a UTF-8 boundary instead of shrinking message previews.
     local limit=math.floor(w/(size*.54))
@@ -1300,7 +1300,7 @@ local function renderThread(self)
     end
     self:Title(title,function()
         if drawer then drawer=nil self:Refresh() else index() end
-    end)
+    end,isPartner or key=="cheer")
     local intro=isPartner and partner.enabled and partner.guide.state=="waiting"
     local active=isPartner and available(selectedId)
     local height=intro and 441 or active and (drawer=="keys" and 304 or drawer and 195 or 452) or 505
@@ -1365,10 +1365,10 @@ F:Register("messages",function(self)
     self.teamPending,self.partnerEdit=nil,nil
     if expanded then
         local function dismiss() expanded=nil self:Refresh() end
-        self:Title(expanded.name,dismiss)
+        self:Title(expanded.name,dismiss,true)
         self:Text(8,10,360,30,dateAt("%b %d, %Y  /  %H:%M",expanded.at),15,self.dim,"CENTER")
         self:Box(8,59,360,455)
-        local body=self:Text(27,77,322,418,expanded.text,17)
+        local body=self:Text(27,77,322,418,expanded.text,17,nil,nil,true)
         if body.SetNonSpaceWrap then body:SetNonSpaceWrap(true) end
         self:Button(8,532,360,48,"Done",dismiss)
     elseif not self.thread then conversationList(self)

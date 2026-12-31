@@ -1,4 +1,4 @@
-// War Talk. Original vector scenery, actors and blocking for the phone.
+// KekTok. Original vector scenery, actors and blocking for the phone.
 // The same drawing commands bake the native atlases and draw the portable edition.
 const warArt=(()=>{
  const clips=[],tau=2*Math.PI;
@@ -17,21 +17,22 @@ const warArt=(()=>{
  });
  const clip=(name,place,line,seconds,poster,scene,palette,...tracks)=>clips.push({name,place,line,seconds,poster,scene,palette,tracks});
  // The actor reacts with a second beat after the initial reveal.
- clip('GurgleChef','Booty Bay','Catch of the day. Size eleven.','4.8',62,'docks','teal',
+ // The first four posts use custom scenes. Keep their original tracks for the atlas and portraits.
+ clip('FlipWhisk','Butterbell Inn','Perfect landing. Wrong plate.','6',48,'docks','teal',
   shade(118,406,170),float(0,113,310,191,10,-6),
   track(37,[0,264,346,76],[20,264,334,76],[43,251,116,76],[76,251,116,76],[100,264,346,76]),
   track(21,[15,267,378,68,0],[29,257,304,91],[43,247,177,113],[76,247,177,113],[92,264,376,87,0]),
   ...scatter(29,22,243,347,63,6,42),pop(26,48,114,184,69,35),pop(17,65,164,159,46,31));
- clip('ShearTalent','Dalaran','I asked for a shortcut. My mage heard short cut.','5.4',54,'city','violet',
+ clip('TorqueTink','Copper Reef','Zero to sixty in one sneeze.','6',50,'city','violet',
   shade(182,400,209),float(35,184,268,266,9),
   track(6,[0,176,287,190],[21,179,277,195],[28,185,267,16,0],[78,186,267,16,0],[86,188,268,201],[100,176,287,190]),
   track(1,[25,181,276,30,0],[33,181,223,208],[42,181,314,188],[56,181,292,188],[75,181,314,188],[82,186,267,16,0]),
   ...scatter(18,23,182,258,120),...scatter(25,78,187,265,84),pop(26,44,257,157,52,28));
- clip('BidHappens','The Auction House','Trying to save gold. The box has other plans.','4.1',64,'vault','gold',
+ clip('VialViolet','Moonwell Market','You asked if it really works.','6',55,'vault','gold',
   shade(176,389,206),float(9,173,295,212,14),
   ...Array.from({length:7},(_,i)=>{const t=3+i*8;return track(19,[t,166,289,8,0],[t+14,56+41*i,98+31*(i%3),51],[t+32,46+44*i,385,40],[t+43,45+44*i,424,25,0])}),
   pop(16,37,95,128,46),pop(16,63,290,192,52));
- clip('BrakeOptional','Dun Morogh','Sled license expired three hills ago.','4.6',39,'alpine','ice',
+ clip('BarrelDash','Bellgate','Fresh produce. No brakes.','6',45,'alpine','ice',
   ...dust(30,7),track(7,[0,74,193,106],[18,167,297,121],[36,235,196,126],[57,188,348,129],[68,117,365,104],[88,81,263,100],[100,74,193,106]),
   track(47,[0,74,240,102],[18,167,350,118],[36,235,251,124],[57,188,391,112],[68,117,406,101],[88,81,307,98],[100,74,240,102]),
   pop(27,29,173,153,53),...scatter(25,56,190,365,67,6,61));
@@ -49,17 +50,24 @@ const warArt=(()=>{
   track(21,[0,99,371,53],[24,195,410,62],[44,299,320,54],[69,185,310,50],[100,99,371,53]),
   pop(26,32,270,157,60,40),...dust(18,4));
  clip('PortalPaws','Mage Quarter','My familiar keeps using both ends of the shortcut.','5.9',47,'city','dusk',
-  float(35,104,346,177,7),float(35,263,190,179,-7),
-  track(12,[0,104,341,126],[16,103,306,142],[24,104,347,8,0],[29,267,185,12,0],[40,247,147,138],[51,231,194,133],[62,264,185,8,0],[70,102,340,8,0],[80,108,301,134],[100,104,341,126]),
-  ...scatter(18,22,103,349,76,4),...scatter(18,61,265,186,67,4),pop(17,40,147,153,50,32));
+  track(35,[0,104,339,182],[12,104,339,146],[23,104,339,217],[34,104,339,139],[60,104,339,160],[76,104,339,210],[86,104,339,149],[100,104,339,182]),
+  track(35,[0,241,176,142],[20,241,176,165],[32,241,176,219],[45,241,176,179],[64,241,176,133],[85,241,176,163],[100,241,176,142]),
+  track(12,[0,104,309,157],[10,116,255,183],[18,105,324,110],[23,104,339,20,0],[25,241,176,20,0],[36,241,150,172],[45,215,185,161],[55,175,137,177],[65,126,206,186],[76,104,339,42,.5],[85,103,280,175],[92,100,334,147],[100,104,309,157]),
+  ...scatter(18,17,104,339,82,4,40),...scatter(18,25,241,176,86,4,40),pop(17,39,125,161,55,20),...scatter(18,70,104,339,85,4,40));
  clip('Oakward','Teldrassil','First date. Brought flowers. Grew more flowers.','7.4',61,'forest','lilac',
-  shade(131,409,186),float(3,126,289,228,7),
-  track(14,[0,268,236,109],[15,240,176,102],[33,158,185,89],[49,191,158,101],[74,247,231,103],[100,268,236,109]),
-  ...[64,128,186].map((x,i)=>pop(38,27+i*7,x,201-26*(i%2),60,46)),pop(17,60,249,168,69,36,14,-43));
+  track(51,[0,137,404,199],[53,137,404,199],[63,137,404,129],[72,137,404,214],[100,137,404,199]),
+  track(3,[0,137,297,229],[16,137,304,210],[26,137,296,232],[37,137,301,220],[48,137,291,241],[55,137,304,212],[63,137,262,245],[72,137,302,219],[78,137,292,240],[100,137,297,229]),
+  ...[205,137,69].map((x,i)=>{const t=16+16*i,y=i===1?188:220;return track(38,[t,x,y,9,0],[t+4,x,y-10,80],[t+6,x,y,64],[55,x,y+9,61],[63,x,y-39,73],[72,x,y+5,68],[78,x,y-6,70],[84+i*4,x,y-56,17,0])}),
+  track(14,[0,258,302,105],[10,244,177,102],[16,205,214,75],[24,178,124,95],[32,137,180,74],[40,79,141,98],[48,69,211,77],[56,65,117,101],[64,198,104,94],[74,260,233,112],[82,261,282,99],[90,252,251,107],[100,258,302,105]),
+  pop(17,70,246,156,76,29,15,-53));
  clip('FlightFee','The Hinterlands','One carry-on. The rest is now weather.','5.6',51,'peaks','sky',
-  float(52,100,169,156,5,35),float(13,175,212,211,23,-32),
-  ...[47,21,32,40].map((s,i)=>{const t=8+i*14;return track(s,[t,139+i*9,243,28,0],[t+7,129+i*18,294,67],[t+19,63+i*70,405,71],[t+28,52+i*78,456,26,0])}),
-  pop(27,26,280,112,60,33),pop(26,65,84,146,51,25));
+  track(52,[0,105,165,161],[25,52,165,161,0],[30,307,165,161,0],[65,207,165,161],[100,105,165,161]),
+  track(13,[0,111,193,185],[13,147,164,201],[24,170,195,198],[36,189,158,205],[46,205,193,189],[57,217,151,199],[67,215,196,187],[76,188,150,207],[88,137,170,194],[100,111,193,185]),
+  track(47,[0,111,269,90],[13,147,245,90],[24,170,276,90],[36,189,242,90],[46,205,270,90],[57,217,232,90],[67,215,272,95],[76,207,351,99],[84,196,429,85,0],[89,135,235,26,0],[100,111,269,90]),
+  track(21,[15,144,244,26,0],[21,132,289,74],[31,94,362,93],[40,64,438,64,0]),
+  track(40,[30,175,255,25,0],[37,154,293,68],[46,142,365,88],[55,127,438,65,0]),
+  track(32,[47,205,266,25,0],[54,238,301,75],[62,257,362,89],[71,269,438,65,0]),
+  pop(27,17,65,170,56,31),pop(26,68,275,128,61,29));
  clip('FuseIssues','Tanaris','Field test number 42. Field now missing.','4.9',53,'desert','sand',
   shade(174,404,203),float(7,167,310,182,10),float(33,279,203,72,11),
   track(24,[0,123,177,32],[34,126,172,60],[46,128,163,81],[51,147,211,21,0],[89,118,180,21,0],[100,123,177,32]),
@@ -120,10 +128,10 @@ const warArt=(()=>{
   return {oval,ball,box,path,line,grad,at,dot};
  }
  const replies=[
-  'Five stars. Tough sole.',
-  'He also does bangs.',
-  'I save by losing every bid.',
-  'Return trip sold separately.',
+  'The hat counts as a plate.',
+  'Do the brakes cost extra?',
+  'We can still see your glasses.',
+  'The guards need a faster lunch.',
   'Marked as delivered. To the sea.',
   'Mine came with a side of smoke.',
   'Try turning it off and haunting it again.',
@@ -417,16 +425,20 @@ const warArt=(()=>{
   const {box,path,grad,at}=pen(g);
   function war(){
    box(0,0,100,100,25,grad('#282242','#131227','#06071b'),null);
-   path('M20 33L34 74H47L52 57L60 74H71L84 33H72L65 55L57 28H47L40 55L32 33Z','#00efde',null);
-   path('M15 30L29 71H42L47 54L55 71H66L79 30H67L60 52L52 25H42L35 52L27 30Z','#ff286b',null);
-   path('M17 30L31 71H44L49 54L57 71H68L81 30H69L62 52L54 25H44L37 52L29 30Z','white',null);
+   const mark='M22 19H40V44L61 19H82L54 50L82 81H58L40 57V81H22Z';
+   at(3,3,1,()=>path(mark,'#00efde',null));
+   at(-3,-3,1,()=>path(mark,'#ff4566',null));
+   path(mark,'white',null);
   }
   if(!folder){war();return}
   box(0,0,100,100,25,grad('#d4e2fff0','#a8b7e9f0','#9099d0f0'),null);
   at(11,12,.36,war);
   at(53,12,.36,()=>{
-   box(0,0,100,100,25,grad('#ff657a','#f72655','#d3154e'),null);
-   path('M37 70V29L77 22V63C76 78 53 78 55 66Q55 58 69 58V39L44 44V70C44 83 22 84 23 74Q23 67 37 66Z','white',null);
+   // Miniature version of the SpotiFight pennant in tools/music-icon.cjs.
+   box(0,0,100,100,25,grad('#303f38','#101917','#08110e'),null);
+   path('M43 17L59 13L57 21C70 24 79 23 89 16L72 46L87 41L58 70L68 50L56 54L65 38L54 37L46 70C43 85 19 93 14 79C9 65 26 57 35 58Z',grad('#90ffab','#4df790','#13d981'),null);
+   path('M43 17L59 13L57 21C70 24 79 23 89 16L73 32L52 29L35 58Z M14 79C9 65 26 57 35 58Z','#ccffd685',null);
+   path('M23 22L26 31L35 34L26 37L23 46L20 37L11 34L20 31Z','#ffdf58',null);
   });
  }
  // Allocate only the active landscape and two reusable sprite atlases.
@@ -434,9 +446,14 @@ const warArt=(()=>{
   const cast=sheet('Cast'),props=sheet('Props');
   let base,index=-1;
   function paint(g,i,t){
-   if(index!==i){base=background(i);index=i}
    g.save();
    g.scale(g.canvas.width/376,g.canvas.height/640);
+   if(i<4){
+    paintKekScene(g,i,t/100);
+    g.restore();
+    return;
+   }
+   if(index!==i){base=background(i);index=i}
    g.drawImage(base,0,0,376,640);
    for(const keys of clips[i].tracks){
     const sprite=keys[0],actor=sprite<16,n=actor?4:8,id=actor?sprite:sprite-16,size=1024/n;
@@ -454,6 +471,15 @@ const warArt=(()=>{
    g.restore();
   }
   paint.avatar=(g,i)=>{
+   if(i<4){
+    const [x,y,w,t]=[[39,129,166,.18],[68,145,126,0],[67,120,182,0],[158,151,114,0]][i];
+    g.save();
+    g.scale(g.canvas.width/w,g.canvas.height/w);
+    g.translate(-x,-y);
+    paintKekScene(g,i,t);
+    g.restore();
+    return;
+   }
    const tracks=clips[i].tracks;
    const [sprite]=tracks.find(track=>track[0]<16)||tracks[0];
    const actor=sprite<16,n=actor?4:8,id=actor?sprite:sprite-16,size=1024/n;

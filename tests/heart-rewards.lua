@@ -319,7 +319,7 @@ check("field roster, stale slots, partner exclusion and a fresh line deck",funct
         local b=F.pool.Button[i]
         if b.messagePhoto and b:IsVisible() then photo=b end
     end
-    g.ui.press(assert(photo,"Missing fan picture"))
+    g.ui.press((assert(photo,"Missing fan picture")))
     assert(F.app=="attachment" and F.pool.Image[1].file==g.P.media..asset(3,fan.photo))
     F:Back()
     assert(F.thread=="cheer")

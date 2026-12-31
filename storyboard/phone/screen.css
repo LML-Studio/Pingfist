@@ -24,6 +24,14 @@ button svg,a svg{flex:none;vertical-align:middle}
 .brand.c1{background:linear-gradient(140deg,#ff9072,#e13643)}.brand.c2{background:linear-gradient(140deg,#f2ab34,#9b4383)}.brand.c3{background:linear-gradient(140deg,#3dc5ff,#385adb)}.brand.c4{background:linear-gradient(140deg,#b1a5fa,#773fda)}.brand.c5{background:linear-gradient(140deg,#35bcda,#145980)}
 .labmark{font-size:13px;color:#d6e3f6;gap:10px}
 .labmark i{height:7px;width:7px;border-radius:50%;background:var(--sea);box-shadow:0 0 12px #47ffb88a}
+#mast:has(#stopMusic:not([hidden])) .labmark{display:none}
+#stopMusic{display:flex;align-items:center;gap:9px;background:#162c2c;color:var(--sea);border-radius:22px;padding:0 16px;height:42px;font-size:14px;font-weight:650;border:1px solid #91ffde66}
+#stopMusic:before{content:"";height:13px;width:13px;background:currentColor;border-radius:2px}
+#stopMusic:hover{color:white;border-color:var(--sea)}
+#lab .mediaLinks{display:flex;gap:8px;margin-top:12px}
+#lab .mediaLinks a{display:flex;align-items:center;justify-content:center;gap:6px;flex:1;min-height:44px;border-radius:12px;background:#09142980;border:1px solid var(--line);font-size:14px;font-weight:650}
+#lab .mediaLinks a:hover{border-color:var(--sea)}
+#lab .mediaLinks a:first-child svg{filter:drop-shadow(1px 1px #00e5dd) drop-shadow(-1px -1px #ff2362)}
 #studio{display:grid;align-items:center;justify-content:center;grid-template-columns:minmax(234px,295px) minmax(410px,540px) minmax(234px,295px);gap:clamp(18px,3.8vw,90px);padding:0 4vw;min-height:calc(100svh - 104px)}
 #stage{position:relative;display:flex;justify-content:center;align-items:center;height:max(604px,calc(100svh - 118px));max-height:990px;overflow:clip}
 #stage[data-mode=dock]{align-items:end;mask-image:linear-gradient(black calc(100% - 10px),transparent)}
@@ -198,7 +206,8 @@ option{color:white;background:#18253b}
 .icon-contacts{background:linear-gradient(#f5e3cf,#b69b82);color:#866957}
 .icon-photos{background:white}
 .icon-clock{background:linear-gradient(#222731,#000)}
-.icon-music{background:linear-gradient(#ff6d84,#dc1430)}
+.icon-music{background:#101917}
+.icon-music svg{width:100%;height:100%}
 .icon-settings{background:linear-gradient(#dddded,#8791a9);color:#353b4b}
 .icon-call{background:linear-gradient(#75ed84,#07ad4b)}
 .icon-messages{background:linear-gradient(#60cafa,#126cff)}
@@ -295,16 +304,25 @@ option{color:white;background:#18253b}
 #capture strong:empty{display:none}
 #capture strong:not(:empty){padding:0 .41em}
 #cancelShot{bottom:7%;width:136px;height:46px;border-radius:20px;font-size:18px;font-weight:650}
+/* Long scenario notes must not push the player and its controls below the fold. */
+@media(min-width:936px){
+ #stage{position:sticky;top:0;align-self:start}
+ #studio[data-tab=home] #lab{align-self:start;padding-top:clamp(18px,7svh,76px)}
+}
 @media(max-width:1050px){
  #studio{padding:0 2vw;gap:12px}#mast{padding:0 2vw}#lab button{font-size:13px;padding:11px 5px}
 }
 @media(max-width:935px){
+ #stopMusic{width:40px;height:40px;justify-content:center;flex:none;padding:0}
+ #stopMusic span{display:none}
  #mast{padding:0 16px}#mast nav{position:static;transform:none}#mast .labmark{display:none}
  #studio{grid-template-columns:minmax(248px,320px) minmax(378px,510px);align-items:start;gap:0 16px}
  #stage{position:sticky;top:0;grid-column:2;grid-row:1/3;align-self:start}
  #sample{line-height:1.6}
 }
 @media(max-width:700px){
+ #mast:has(#stopMusic:not([hidden])) nav a{padding-inline:clamp(3px,1.2vw,9px)}
+ #stopMusic{margin-left:4px;width:36px;height:36px}
  #mast{height:54px;justify-content:center;padding:0 5px}#mast nav{padding:0}
  #wordmark{display:none}#mast nav a{padding:7px clamp(7px,3vw,17px);font-size:13px}
  #studio{display:flex;flex-direction:column;padding:0 4vw;gap:0}

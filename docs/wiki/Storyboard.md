@@ -43,7 +43,7 @@ Choose **Map → Explore** for an illustrated view from a landmark. Follow a nei
 - Check two notifications above the counter. Drag one left. Its message stays in the thread. The left side buttons request a heal or dispel.
 - Use **K.O. +1** to fill the bar at five this life. The flames grow until ten. Try **Death**. The match total stays while heat starts over. Trigger Regen and Berserking to see personal estimates. Tap power to dock. Hold it for three seconds to close.
 - Turn on **Match** and like Vesper. Choose a short opener or type your own. Only **Invite** requests a group. Open **Contacts** to return to a conversation or browse the four sample lists. Change the party size and realm to test eligibility.
-- Try a theme in Settings. Take a practice selfie from bundled art. Photos last until reload. Wuber is simulated. Music is a placeholder.
+- Try a theme in Settings. Take a practice selfie from bundled art. Photos last until reload. Wuber is simulated. Open **Media** in the updated storyboard for **KekTok** and **SpotiFight**. Start playback yourself. It uses only the included tracks, simulated events and browser volume. The published preview may predate both apps. Shared Music volume and local imports belong to [the Forever player](SpotiFight.md).
 
 ## Partner texts
 
@@ -83,7 +83,7 @@ Everything on this page runs in your browser. The in-game phone uses real contac
 
 **iPeel by Tel'Abim Mobile** carries a crescent banana with a short stem. The long cut through the fruit follows the sweep of a thumb lifting the peel. Look for the same curve beside the name and on the back of the [gold phone illustration](../media/phone/ipeel-gold.png).
 
-[Compare all 30 iPeel signatures](https://lml-studio.github.io/iPeel/signatures.html). The gallery opens on 01. Star two designs to compare their cases and startup screens. These choices stay in your browser.
+Open the [self-contained signature gallery](https://github.com/LML-Studio/iPeel/blob/main/design/ipeel/signatures.html) from a reviewed checkout in your browser to compare all 30 designs. The gallery opens on 01. Star two designs to compare their cases and startup screens. These choices stay in your browser.
 
 [Revisit the 50 naming studies](https://lml-studio.github.io/iPeel/phone/#names-world) alongside 78 earlier ideas. The [decision and screening record](https://github.com/LML-Studio/iPeel/blob/main/docs/WORLD-NAMES.md) explains the original banana theme and the limits of the name search. The native folder and manifest now use iPeel. Pingfist was the earlier compact alpha.
 

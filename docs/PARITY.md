@@ -1,12 +1,15 @@
 # iPeel delivery map
 
-Use the [candidate scope and limits](roadmap.md) and [field checklist](PLAYTEST.md) with the [interactive storyboard](https://lml-studio.github.io/iPeel/phone/#build). The following links identify the implementation and its executable offline checks. Native review stays open in [#53](https://github.com/LML-Studio/iPeel/issues/53).
+Use the [candidate scope and limits](roadmap.md) and [field checklist](PLAYTEST.md) with the [interactive storyboard](https://lml-studio.github.io/iPeel/phone/#build). The links identify the implementation and its executable offline checks. In this table “Native” identifies Lua code running under synthetic inputs. Only a player can verify it in Forever. Native review stays open in [#53](https://github.com/LML-Studio/iPeel/issues/53).
 
 | Feature | Source | Exercise |
 | --- | --- | --- |
 | [Phone, dock and idle signal](RC1.md) | [Phone](../iPeel/Phone.lua), [Dial](../iPeel/Dial.lua) | [Startup](../tests/phone.lua), [routes](../tests/dial.lua) |
 | [Local chat and rewards](wiki/Messages.md) | [Dialogue](../iPeel/Heart.lua), [Inbox](../iPeel/Inbox.lua) | [Conversations](../tests/heart.lua), [score evidence](../tests/heart-rewards.lua) |
-| [Media and Camera](wiki/Media.md) | [War Talk](../iPeel/WarTalk.lua), [Camera](../iPeel/Camera.lua) | [Loops](../tests/wartalk.lua), [capture](../tests/camera.lua), [imports](../tests/photos.py) |
+| [Media and Camera](wiki/Media.md) | [KekTok](../iPeel/WarTalk.lua), [Camera](../iPeel/Camera.lua) | [Loops](../tests/wartalk.lua), [capture](../tests/camera.lua), [imports](../tests/photos.py) |
+| [Music](wiki/SpotiFight.md) | [Player](../iPeel/Music.lua), [screens](../iPeel/MusicUI.lua), [Studio](../tools/SpotiFight/README.md) | [Engine](../tests/music-engine.lua), [controls](../tests/music-ui.lua), [integration](../tests/music.lua), [imports](../tests/import_music.py), [browser](../tests/music.cjs) |
+| [Language](wiki/Controls.md#language-and-call-wording) | [Selection and fonts](../iPeel/Language.lua), [phone labels](../iPeel/PhoneLocales.lua) | [Locales](../tests/localization.lua), [wording](../tests/alpha/messages.lua) |
+| [Field regressions](PLAYTEST.md#candidate-checks) | [Native review](https://github.com/LML-Studio/iPeel/issues/53) | [Controls](../tests/issue53_town.lua), [intent](../tests/issue53_field.lua), [consent](../tests/issue53_consent.lua), [results](../tests/issue53_results.lua) |
 | [First impressions](BETA4.md), count, previews and heat | [Home](../iPeel/Home.lua), [Phone](../iPeel/Phone.lua), [Inbox](../iPeel/Inbox.lua) | [State](../tests/unread.lua) · [Native](../tests/glance.lua) · [Browser](../tests/glance.cjs) |
 | [Town review](BETA2.md), field snapshots and private reader | [Check](../iPeel/FieldCheck.lua), [reader](../tools/read-field-check.py) | [Field lifecycle](../tests/phone.lua), [inert save tests](../tests/read-field-check.py) |
 | Tablet drill-downs and history | [Dashboard](../iPeel/Dashboard.lua) | [Native](../tests/tablet.lua) · [Browser](../tests/tablet.cjs) |

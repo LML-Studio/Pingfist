@@ -355,6 +355,13 @@ end
 local function duration(v)
     if count(v) and v>0 and v<=86400 then return v end
 end
+-- Reuse the inbox's continuity rule. Both sides of a loading screen must
+-- identify live play and the same start, allowing for whole-second clocks.
+local function liveStart()
+    local elapsed=duration(read(C_PvP and C_PvP.GetActiveMatchDuration))
+    local now=elapsed and read(GetServerTime)
+    if count(now) and now>elapsed and now<=4294967295 then return now-elapsed end
+end
 
 local function rankSample()
     local sample=read(P.ReadRank,P)
@@ -839,20 +846,32 @@ local function beginResult(winner,seconds)
     recordResult()
 end
 
-local function newMatch(code)
-    if P.Phone and P.Phone.TraceField then P.Phone:TraceField(code) end
+local function enterField(code,raw)
+    local start=raw==3 and liveStart()
+    local same=code and code==P.mapCode and not P.completed and not ending
+        and start and kills.start and math.abs(start-kills.start)<=2
+    if P.Phone and P.Phone.TraceField then P.Phone:TraceField(code,same) end
+    if not same then
+        resetKills()
+        kills.start=start
+        finalTeam, result, observed = nil, nil, false
+        entryRep, entryRank, entryBonus, engaged = nil, nil, nil, false
+        recent = {}
+    end
+    -- Rebind the chat and clear drafts and pending gestures even on a
+    -- confirmed return. The score and reward baselines above stay intact.
+    local life=same and P.Phone and P.Phone.life
     if P.Phone and P.Phone.root then P.Phone:NewField(code) end
-    resetKills()
     P.practiceKills=0
     if P.ForgetFieldNotes then P:ForgetFieldNotes() end
     if P.readings then P.readings:Hide() end
     P.mapCode, P.completed, P.preparing, P.phase = code, false, false, 0
     P.scores, P.pressure = nil, nil
     eventStart, ending, countdown, pace = nil, nil, nil, nil
-    gateEnd, lastSample, finalTeam, result, observed = nil, nil, nil, nil, false
-    entryRep, entryRank, entryBonus, engaged = nil, nil, nil, false
-    recent = {}
+    gateEnd, lastSample = nil, nil
     dead = read(UnitIsDeadOrGhost,"player")
+    if same and dead==true then kills.died=true end
+    if life and dead==false then P.Phone.life=life end
 end
 local function refresh(force,event)
     if loading then return end
@@ -865,8 +884,10 @@ local function refresh(force,event)
     local raw=code and read(C_PvP and C_PvP.GetActiveMatchState)
     if code ~= P.mapCode or code and event=="PLAYER_ENTERING_WORLD" or
         code and P.completed and event=="PVP_MATCH_ACTIVE" and raw==3 then
-        newMatch(code)
+        enterField(code,raw)
         changed = true
+    elseif raw==3 and not P.completed and not ending and not kills.start then
+        kills.start=liveStart()
     end
     local phone=P.Phone and P.Phone.active
     if phone and not code and P.Phone.entered then P.Phone:Deliver() end

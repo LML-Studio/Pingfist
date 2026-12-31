@@ -67,7 +67,7 @@ const handsetLayout=(()=>{
   };
   head.onlostpointercapture=()=>{if(drag)save();drag=null};
   phone.addEventListener('wheel',e=>{
-   if(value.locked||mode==='off'||e.ctrlKey||!e.deltaY)return;
+   if(value.locked||mode==='off'||e.ctrlKey||!e.deltaY||e.target.closest('#page'))return;
    e.preventDefault();resize(e.deltaY<0?5:-5);
   },{passive:false});
   lock.onkeydown=e=>{
@@ -92,13 +92,31 @@ function decorateSettings(page){
  const h=opts.querySelectorAll('h3');
  h[0].insertAdjacentHTML('afterbegin',icon('photos','#1977de'));
  h[1].insertAdjacentHTML('afterbegin',icon('call','#0baa68'));
- el('soundPanel').insertAdjacentHTML('beforebegin',section('Sounds','music','#eb415a'));
+ el('soundPanel').insertAdjacentHTML('beforebegin',section('Sounds','sounds','#eb415a'));
+ el('soundPanel').insertAdjacentHTML('afterend','<div class="layoutControls"><button data-app="music">'+
+  '<span>'+symbol('music',24)+' SpotiFight · Separate music controls</span></button></div>');
  el('partnerPanel').insertAdjacentHTML('beforebegin',section('Post-match','match','#f02e88'));
  opts.querySelector('.transport').insertAdjacentHTML('beforebegin',section('Add-ons','settings','#858ca1'));
  opts.insertAdjacentHTML('afterbegin',section('Phone layout','settings','#627898')+
   '<div class="layoutControls"><button id="layoutState">'+(handsetLayout.locked()?'Unlock layout':'Lock layout')+'</button><button id="layoutReset">Reset position and size</button></div>');
  el('layoutState').onclick=handsetLayout.toggle;
  el('layoutReset').onclick=handsetLayout.reset;
+ if(nameIndex===peelIndex){
+  opts.insertAdjacentHTML('beforeend',section('Startup','power','#976914')+
+   '<div class="layoutControls" id="bootOptions"><label>Show startup<input type="checkbox" role="switch" id="showStartup"></label>'+
+   '<label>Peel lock<input type="checkbox" role="switch" id="peelLock"></label>'+
+   '<button id="replayBoot">Replay startup</button><button id="showCase">View back</button></div>'+
+   '<p>Reduced motion skips automatic startup and the Peel lock. You can still replay them here.</p>');
+  el('showStartup').checked=showStartup;
+  el('peelLock').checked=peelLock;
+  el('peelLock').disabled=!showStartup;
+  el('showStartup').onchange=e=>{
+   showStartup=e.target.checked;el('peelLock').disabled=!showStartup;save();
+  };
+  el('peelLock').onchange=e=>{peelLock=e.target.checked;save()};
+  el('replayBoot').onclick=()=>startup(el('gesture'));
+  el('showCase').onclick=()=>previewDevice('back',el('gesture'));
+ }
 }
 
 function insights(){

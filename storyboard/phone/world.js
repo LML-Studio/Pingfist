@@ -89,7 +89,9 @@ function endDemo(focus=false){
 }
 function powerOn(){
  change('open');
- if(nameIndex>=78&&(nameIndex!==peelIndex||!reducedMotion()))previewDevice('boot',el('gesture'));
+ if(nameIndex===peelIndex){
+  if(showStartup&&!reducedMotion())previewDevice('boot',el('gesture'),true,peelLock);
+ }else if(nameIndex>=78)previewDevice('boot',el('gesture'));
 }
 const reducedMotion=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function startup(source){

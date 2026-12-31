@@ -69,7 +69,7 @@ function P.label(parent,txt,x,y,w,h,size,color,align,body)
     local f=parent:CreateFontString(nil,"OVERLAY","GameFontNormal")
     P.at(f,x,y,w,h)
     f.pfSize=size
-    f.pfFont=body and P.locale=="enUS" and STANDARD_TEXT_FONT or P.font or display
+    f.pfFont=body and (P.uiLocale or P.locale)=="enUS" and STANDARD_TEXT_FONT or P.font or display
     if not f:SetFont(f.pfFont,size,"") then f.pfFont=STANDARD_TEXT_FONT f:SetFont(f.pfFont,size,"") end
     f:SetJustifyH(align or "CENTER")
     f:SetJustifyV("MIDDLE")
