@@ -1,6 +1,6 @@
 # iPeel by Tel'Abim Mobile
 
-**Local Apps preview 1.0.0-apps.1** extends the candidate below. [Apps guide](wiki/Media.md#apps) · [Offline overview](../design/apps/preview.png) · [In-game checklist](PLAYTEST.md#native-apps-preview). Native changes only. Browser exercises and historical RC1 screenshots remain separate.
+**Apps preview 1.0.0-apps.1** combines the in-phone battleground macros, Soulber and DoughDash. [Apps guide](wiki/Media.md#apps) · [Offline overview](../design/apps/preview.png) · [In-game checklist](PLAYTEST.md#native-apps-preview). Browser exercises and historical RC1 screenshots remain separate.
 
 **1.0.0-rc.1 is a test candidate for WoW Forever 1.60.1.71619, Interface 16001.** The phone is the default interface for new profiles. The compact panel remains available in the same add-on. [Install or migrate](INSTALL.md), then try the [five-second timer](PLAYTEST.md#first-minute). The [native review](https://github.com/LML-Studio/iPeel/issues/53) covers the original RC1 candidate. The candidate still needs its own [field checks](PLAYTEST.md#candidate-checks).
 

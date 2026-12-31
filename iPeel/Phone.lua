@@ -252,6 +252,11 @@ end
 function F:Toast(text,fn,raw)
     if not self.root or not self.root:IsShown() then return end
     self.toast.arm=nil
+    -- Leave the physical Back key and the field tabs clear during a call.
+    local inCall=self.fieldDeck and self.fieldDeck:IsShown()
+    local w,h=inCall and 312 or 360,inCall and 38 or 56
+    at(self.toast,inCall and 107 or 55,inCall and 61 or 68,w,h)
+    at(self.toast.caption,3,0,w-6,h)
     P.FitPhone(self.toast.caption,text,15,raw)
     self.toast.fn=fn
     self.toast:Show()
@@ -356,6 +361,181 @@ function F:Home() self:Open("home") end
 function F:IsDesktop()
     return self.app=="home" or self.app=="launchers"
 end
+-- The field controls live in the phone case, outside the recycled app pool.
+-- Only real button releases may switch the protected surface in combat.
+function F:FieldLocked()
+    return self.fieldDeck and InCombatLockdown()
+end
+local function geometry(dock)
+    local height=dock and 400 or 820
+    local w,h=UIParent:GetWidth(),UIParent:GetHeight()
+    local t=F.db
+    local scale=math.max(.2,math.min((h-14)/height,(w-8)/470,dock and t.dockScale or t.scale))
+    local dx=math.max(0,w/2/scale-238)
+    local dy=math.max(0,h/2/scale-412)
+    local x=math.max(-dx,math.min(dx,(dock and t.dockX or t.x)*w/scale))
+    if dock then
+        return {"BOTTOM",x,math.max(0,math.min(h/scale-height,t.dockY*h/scale))},scale
+    end
+    return {"CENTER",x,math.max(-dy,math.min(dy,t.y*h/scale))},scale
+end
+local function savePositions(nav)
+    for _,mode in ipairs({"awake","dock"}) do
+        local pos,scale=geometry(mode=="dock")
+        nav.power:SetAttribute(mode.."x",pos[2])
+        nav.power:SetAttribute(mode.."y",pos[3])
+        nav.power:SetAttribute(mode.."scale",scale)
+    end
+    nav.power:SetAttribute("docked",F.mode=="dock")
+    nav.launch:SetShown(F.mode=="awake")
+end
+local function fieldButton(parent,x,y,w,h,script,finish)
+    local b=at(CreateFrame("Button",nil,parent,"SecureHandlerClickTemplate"),x,y,w,h)
+    b:RegisterForClicks("LeftButtonUp")
+    b:SetAttribute("_onclick",[[if button~="LeftButton" or down or not self:IsVisible() then return end
+]]..script)
+    b:SetScript("PostClick",function(_,key,held)
+        if key=="LeftButton" and not held then F:Sound("tap") finish() end
+    end)
+    return b
+end
+local function fieldNavigation(r)
+    local nav=CreateFrame("Frame",nil,r,"SecureHandlerBaseTemplate")
+    nav:Hide()
+    nav.decks={}
+    nav.launch=fieldButton(nav,54,673,85,87,[[
+        local deck=self:GetFrameRef("deck")
+        for i=2,deck:GetAttribute("total") do
+            deck:GetFrameRef("page"..i):Hide()
+        end
+        deck:GetFrameRef("page1"):Show()
+        deck:Show()
+    ]],function() F:Open("call") end)
+    local glow=P.art(nav.launch,"Phone\\App",13,1,59,59,"HIGHLIGHT")
+    glow:SetAlpha(.15)
+    -- The app surface sits above the launcher. Even a gap between controls
+    -- belongs to the open app. Only the desktop exposes the Call target.
+    nav.shield=at(CreateFrame("Frame",nil,r),54,673,85,87)
+    nav.shield:EnableMouse(true)
+    nav.shield:SetScript("OnMouseUp",function()
+        if F.fieldExpired and F:IsDesktop() then F:Toast("Calls will refresh after combat.") end
+    end)
+    nav.shield:Hide()
+    nav.power=fieldButton(nav,442,209,28,104,[[
+        local phone=self:GetFrameRef("phone")
+        local launch=self:GetFrameRef("launch")
+        local dock=not self:GetAttribute("docked")
+        local mode=dock and "dock" or "awake"
+        local point=dock and "BOTTOM" or "CENTER"
+        self:GetFrameRef("deck"):Hide()
+        if dock then launch:Hide() else launch:Show() end
+        phone:ClearAllPoints()
+        phone:SetHeight(dock and 400 or 820)
+        phone:SetScale(self:GetAttribute(mode.."scale"))
+        phone:SetPoint(point,"$parent",point,self:GetAttribute(mode.."x"),self:GetAttribute(mode.."y"))
+        self:SetAttribute("docked",dock)
+    ]],function()
+        if nav.power:GetAttribute("docked") then F:Dock() else F:Home() end
+    end)
+    SecureHandlerSetFrameRef(nav.power,"phone",r)
+    SecureHandlerSetFrameRef(nav.power,"launch",nav.launch)
+    nav.power:SetScript("OnMouseDown",function(_,key)
+        if key=="LeftButton" and not InCombatLockdown() then F.powerStart=GetTime() F:Animate() end
+    end)
+    local function release() F.powerStart=nil end
+    nav.power:SetScript("OnMouseUp",release)
+    nav.power:SetScript("OnLeave",release)
+    nav.power:SetScript("OnHide",release)
+    -- A zone can disappear while the client still owns the combat lock.
+    -- Block every old action immediately and retain the physical exits.
+    nav.closed=at(CreateFrame("Frame",nil,r),47,100,376,640)
+    nav.closed:EnableMouse(true)
+    local bg=nav.closed:CreateTexture(nil,"BACKGROUND")
+    bg:SetAllPoints()
+    bg:SetColorTexture(.06,.10,.19,1)
+    P.label(nav.closed,"No signal",0,255,376,46,24,"ffffff")
+    P.label(nav.closed,"Tap Back or Home.",0,304,376,34,17,"becbe1")
+    nav.closed:Hide()
+    return nav
+end
+local function attachDeck(nav,map)
+    local deck=nav.decks[map]
+    if not deck then
+        deck=F:BuildFieldDeck(map,nav)
+        if not deck then return end
+        at(deck,47,100,376,640)
+        local function exit() F:Home() end
+        local hide=[[self:GetFrameRef("deck"):Hide()]]
+        deck.phoneBack=fieldButton(deck,0,-40,56,40,hide,exit)
+        deck.phoneHome=fieldButton(deck,114,675,148,26,hide,exit)
+        SecureHandlerSetFrameRef(deck.phoneBack,"deck",deck)
+        SecureHandlerSetFrameRef(deck.phoneHome,"deck",deck)
+        nav.decks[map]=deck
+    end
+    deck:SetFrameLevel(F.root:GetFrameLevel()+8)
+    nav.back,nav.home=deck.phoneBack,deck.phoneHome
+    SecureHandlerSetFrameRef(nav.launch,"deck",deck)
+    SecureHandlerSetFrameRef(nav.power,"deck",deck)
+    return deck
+end
+function F:SyncFieldDeck(map)
+    if not self.root or not UIParent.SetAttribute or not SecureHandlerSetFrameRef or not self.BuildFieldDeck then return end
+    if not self.active or P.demo or P.completed or not P.nodes[map] then map=nil end
+    local nav=self.fieldNav
+    if InCombatLockdown() then
+        if self.fieldDeck and self.fieldMap~=map then
+            self.fieldExpired=true
+            nav.shield:Show()
+            nav.closed:SetShown(self.fieldDeck:IsShown())
+        end
+        return
+    end
+    if self.fieldMap==map and not self.fieldExpired then
+        if self.fieldDeck then
+            if self.fieldDeck.messageRevision~=P.fieldMessageRevision then self.fieldDeck:UpdateMessages() end
+            if P.preparing or self.fieldPreparing then self.fieldDeck:UpdateOpening() end
+            self.fieldPreparing=P.preparing
+        end
+        if self.fieldReflow then self:Place() end
+        return
+    end
+    self.fieldExpired=nil
+    if self.fieldDeck then
+        self.fieldDeck:Hide()
+        nav:Hide()
+        nav.shield:Hide()
+        nav.closed:Hide()
+        nav:ClearAllPoints()
+        nav:SetParent(nil)
+        self.fieldDeck,self.fieldMap=nil,nil
+    end
+    if map then
+        self:EndBuzz()
+        nav=nav or fieldNavigation(self.root)
+        self.fieldNav=nav
+        nav:SetParent(self.root)
+        nav:SetAllPoints(self.root)
+        local base=self.root:GetFrameLevel()
+        nav.launch:SetFrameLevel(base+2)
+        nav.shield:SetFrameLevel(base+3)
+        self.body:EnableMouse(false)
+        self.body:SetFrameLevel(base+4)
+        nav.power:SetFrameLevel(base+6)
+        nav.closed:SetFrameLevel(base+26)
+        local deck=attachDeck(nav,map)
+        if not deck then nav:ClearAllPoints() nav:SetParent(nil) return end
+        self.fieldMap,self.fieldDeck=map,deck
+        if deck.messageRevision~=P.fieldMessageRevision then deck:UpdateMessages() end
+        deck:UpdateOpening()
+        self.fieldPreparing=P.preparing
+        savePositions(nav)
+        nav.shield:SetShown(not self:IsDesktop())
+        if self.mode=="awake" and self.app=="call" then deck:Reset() deck:Show() end
+        nav:Show()
+    end
+    if self.fieldReflow then self:Place() end
+    if self.app=="call" or self:IsDesktop() then self:Refresh() end
+end
 local function draw()
     clear()
     local home=F:IsDesktop()
@@ -369,7 +549,7 @@ local function draw()
     F.lockGlyph:SetVertexColor(rgb(not P.db.locked and (light and not home and "965016" or "ffcf5c") or F.fg))
     F.grip:SetShown(F.mode~="dock")
     F.grip.mark:SetVertexColor(rgb(F.fg))
-    F.root:EnableMouseWheel(not P.db.locked)
+    if not F:FieldLocked() then F.root:EnableMouseWheel(not P.db.locked) end
     F.dragger:EnableMouseWheel(not P.db.locked)
     F.status:SetTextColor(rgb(F.fg))
     F.statusTime:SetTextColor(1,1,1) -- Permanent black camera island in every case.
@@ -378,6 +558,14 @@ local function draw()
     F.bar.title:SetTextColor(rgb(F.fg))
     at(F.body,47,home and 60 or 100,376,home and 751 or 640)
     F:Title("iPeel")
+    if F.fieldDeck then
+        F.fieldNav.shield:SetShown(not home or F.fieldExpired==true)
+        F.fieldNav.closed:SetShown(F.fieldExpired and F.fieldDeck:IsShown() or false)
+        if F.app=="call" and F.fieldDeck:IsShown() then
+            F:Title(P.mapNames[F.fieldMap])
+            return
+        end
+    end
     F.apps[F.app](F)
 end
 function F:Refresh()
@@ -397,6 +585,22 @@ end
 function F:Open(name)
     if not self.active or not self.apps[name] then return end
     if not P.db.hudEnabled then P:Config() return end
+    local locked=self:FieldLocked()
+    if locked then
+        if not self.root:IsShown() then P:Print("Open iPeel after combat.") return end
+        if self.mode=="dock" and self.fieldNav.power:GetAttribute("docked") then
+            self:Toast("Tap the side button to wake iPeel.") return
+        end
+        if self.fieldDeck:IsShown() and name~="call" then
+            self:Toast("Tap Back or Home to leave Calls.") return
+        end
+        if name=="call" and not self.fieldDeck:IsShown() then
+            self:Toast("Tap Call on the Home screen.") return
+        end
+    elseif self.fieldDeck then
+        if name=="call" then self.fieldDeck:Reset() self.fieldDeck:Show()
+        else self.fieldDeck:Hide() end
+    end
     if self.app=="camera" and name~="camera" then self:CancelCamera() end
     local last=self.app
     if self.RouteApps then self:RouteApps(name) end
@@ -413,10 +617,12 @@ function F:Open(name)
     self.app=name
     self.cover:Hide()
     self.toast:Hide()
-    self.root:SetFrameStrata(SettingsPanel and SettingsPanel:IsShown() and "DIALOG" or "HIGH")
-    self.root:Show()
+    if not locked then
+        self.root:SetFrameStrata(SettingsPanel and SettingsPanel:IsShown() and "DIALOG" or "HIGH")
+        self.root:Show()
+        self.root:Raise()
+    end
     if self.escape then self.escape:Show() end
-    self.root:Raise()
     self:Refresh()
     self.body:SetAlpha(P.db.reduce and 1 or .48)
     self:Animate()
@@ -425,6 +631,9 @@ function F:Open(name)
 end
 function F:Dock()
     if not self.active then return end
+    if self:FieldLocked() and not self.fieldNav.power:GetAttribute("docked") then
+        self:Toast("Tap the side button to dock iPeel.") return
+    end
     self:Home()
     self.mode="dock"
     self.db.docked=true
@@ -433,6 +642,11 @@ function F:Dock()
     self:Refresh()
 end
 function F:Off()
+    if self:FieldLocked() then
+        self.powerStart=nil
+        self:Toast("Tap the side button to dock during combat.") return
+    end
+    if self.fieldDeck then self.fieldDeck:Hide() end
     if self.RouteApps then self:RouteApps() end
     self:EndBuzz()
     if self.social and self.social.visible then self.social.Hide() end
@@ -455,6 +669,7 @@ function F:Interrupt()
     self.powerStart=nil
 end
 function F:ResetLayout()
+    if self:FieldLocked() then self:Toast("Move or resize after combat.") return end
     local t=self.db
     t.x,t.y,t.scale=.3,0,.714
     t.dockX,t.dockY,t.dockScale=.3,0,.714
@@ -463,30 +678,24 @@ end
 function F:Place()
     self:Interrupt()
     local r=self.root
-    if self.dragging then r:StopMovingOrSizing() self.dragging=nil end
     local dock=self.mode=="dock"
     local height=dock and 400 or 820
-    r:ClearAllPoints()
-    r:SetSize(470,height)
     self.case:SetSize(470,height)
     self.case:SetTexCoord(0,1,0,height/820)
-    local w,h=UIParent:GetWidth(),UIParent:GetHeight()
-    local t=self.db
-    local scale=math.max(.2,math.min((h-14)/height,(w-8)/470,dock and t.dockScale or t.scale))
+    if self:FieldLocked() then self.fieldReflow=true return end
+    self.fieldReflow=nil
+    if self.dragging then r:StopMovingOrSizing() self.dragging=nil end
+    r:ClearAllPoints()
+    r:SetSize(470,height)
+    local pos,scale=geometry(dock)
+    self.rest=pos
     r:SetScale(scale)
-    local dx=math.max(0,w/2/scale-238)
-    local dy=math.max(0,h/2/scale-412)
-    local x=math.max(-dx,math.min(dx,(dock and t.dockX or t.x)*w/scale))
-    if dock then
-        local bottom=math.max(0,math.min(h/scale-height,t.dockY*h/scale))
-        self.rest={"BOTTOM",x,bottom}
-    else
-        self.rest={"CENTER",x,math.max(-dy,math.min(dy,t.y*h/scale))}
-    end
     r:SetPoint(self.rest[1],UIParent,self.rest[1],self.rest[2],self.rest[3])
+    if self.fieldDeck then savePositions(self.fieldNav) end
 end
 function F:Resize(delta)
     if self.dragging or delta==0 then return end
+    if self:FieldLocked() then self:Toast("Move or resize after combat.") return end
     local k=self.mode=="dock" and "dockScale" or "scale"
     local t=self.db
     local h=self.mode=="dock" and 400 or 820
@@ -495,6 +704,7 @@ function F:Resize(delta)
     self:Place()
 end
 function F:ToggleLayout()
+    if self:FieldLocked() then self:Toast("Move or resize after combat.") return end
     self:Interrupt()
     P.db.locked=not P.db.locked
     if self.ResetRoutes then self:ResetRoutes() end
@@ -602,7 +812,7 @@ local function initControls(r)
     dragger:SetScript("OnMouseWheel",wheel)
     dragger:RegisterForDrag("LeftButton")
     dragger:SetScript("OnDragStart",function(b)
-        if F.mode~="off" and not P.db.locked then
+        if F.mode~="off" and not P.db.locked and not F:FieldLocked() then
             F:Interrupt()
             b.arm=nil
             r:StartMoving()
@@ -611,6 +821,7 @@ local function initControls(r)
     end)
     dragger:SetScript("OnDragStop",function()
         if not F.dragging then return end
+        if F:FieldLocked() then F.fieldReflow=true return end
         r:StopMovingOrSizing()
         F.dragging=nil
         local x,y=r:GetCenter()
@@ -629,7 +840,8 @@ local function initControls(r)
         if F.resumeCast then F.resumeCast=nil P.Mobility.Refresh() end
     end)
     r:SetScript("OnHide",function()
-        if F.dragging then r:StopMovingOrSizing() F.dragging=nil end
+        if F.dragging and not F:FieldLocked() then r:StopMovingOrSizing() F.dragging=nil end
+        if F.fieldDeck and not F:FieldLocked() and not r:IsShown() then F.fieldDeck:Hide() end
         F:Interrupt()
     end)
     r:SetScript("OnMouseDown",function(_,key)
@@ -741,7 +953,7 @@ local function animate(r)
     if F.fade then
         local p=P.db.reduce and 1 or math.min(1,(now-F.fade)/.19)
         F.body:SetAlpha(.48+.52*(1-(1-p)^3))
-        if F.slide then
+        if F.slide and not (F.fieldDeck and F:IsDesktop()) then
             at(F.body,47+F.slide*18*(1-p)^3,F:IsDesktop() and 60 or 100)
         end
         if p>=1 then F.fade,F.slide=nil,nil end
@@ -756,13 +968,14 @@ local function animate(r)
     if F.arrival then F:AnimateSignal(now) end
     if not (F.arrival or F.fade or F.powerStart or F.toast:IsShown() or F.flame and not P.db.reduce and F.mode=="awake" and not F.cover:IsShown()) then r:SetScript("OnUpdate",nil) end
 end
-function F:Animate() self.root:SetScript("OnUpdate",animate) end
+function F:Animate() self.body:SetScript("OnUpdate",animate) end
 -- A two-pulse wake cue on the shell only. Stop before any user placement.
 function F:EndBuzz()
     if not self.buzzAt then return end
     self.buzzAt=nil
     self.ripple:SetScript("OnUpdate",nil)
     self.ripple:Hide()
+    if self:FieldLocked() then self.fieldReflow=true return end
     local a=self.rest
     self.root:ClearAllPoints()
     self.root:SetPoint(a[1],UIParent,a[1],a[2],a[3])

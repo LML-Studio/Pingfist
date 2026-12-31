@@ -1,24 +1,24 @@
 # Battleground atlas
 
-Open **Map** to choose a place first. Open **Call** to choose the action first. The phone needs a supported live field. Check the next label before the final tap. During confirmed preparation you can announce an opening. A countdown alone never authorizes a normal call.
+Open **Call** for live keys. The **Map** tab inside Call sends directly from a pin. The separate **Map** app lets you explore the terrain or start from a place. During preparation, **Opening** announces your plan if the team is known.
 
 Drag the map to pan, scroll or use the zoom controls and tap the percentage to reset. **Places** gives a named alternative to the pins. **Simple** reduces terrain detail. **Explore** shows illustrated landmarks. These pictures do not locate players. Blue denotes Alliance, red Horde, purple contested, and a question mark marks uncertainty.
 
 ## Warsong Gulch · 17 positions
 
-**Protect** asks for support for your flag carrier. Choose **Enemy carrier** and a position, or tap a map location to report the enemy carrier directly. The phone accepts your own sighting in one tap, even if its flag data is incomplete.
+**Enemy carrier** starts on the position list. Pick a site or use a pin in the Map tab to report the enemy carrier. Open **Protect** to pick a team order.
 
 Midfield sits between two sets of eight positions. Distinguish the tunnel from the top of tunnel, plus the flag room, second floor, roof, graveyard, ramp and Berserker Hut at each end. North is the Horde end. No phone call targets a player.
 
 ## Arathi Basin · 5 sites
 
-Stables, Mine, Farm and Lumber Mill surround Blacksmith. **INC Farm** on the top row runs the native macro. **INC** in Call and Map requests an immediate warning. For a count from 1 to 15, choose **Call → INC # → Blacksmith → 3**, or **Map → Blacksmith → INC # → 3**. Help, Clear and Attack depend on control.
+Stables, Mine, Farm and Lumber Mill surround Blacksmith. **Call → Farm** runs the native macro. For a count from 1 to 15, choose **#** beside Blacksmith and tap **3**. In the separate Map app use **Blacksmith → INC # → 3**.
 
 [Practice both routes](First-Call.md)
 
 ## Darkspear Islands · 4 bases and midfield
 
-Shipwreck Cove, Abandoned Tower, Camp, Ruins and Midfield all support **INC** and **INC #**, even with missing or enemy ownership. **Hold the flag** and **Cap now** require confirmed friendly possession. **Take mid** asks for control of the flag.
+Shipwreck Cove, Abandoned Tower, Camp, Ruins and Midfield all support **INC** and **#**, even with missing or enemy ownership. Use **Take mid** for flag orders. Check possession before asking teammates to hold or capture.
 
 ## Alterac Valley · 21 sites
 

@@ -3,6 +3,7 @@ local _,P=...
 local F=P.Phone
 local open,close,toggle,reset,lock,preview,flow=P.Open,P.Close,P.Toggle,P.Reset,P.SetLocked,P.Preview,P.Reflow
 function F:Switch(phone)
+    if self.FieldLocked and self:FieldLocked() then self:Toast("Switch views after combat.") return end
     if not self.db or type(self.db.version)=="number" and self.db.version>1 then
         P:Print("Newer phone data found. Update iPeel to use this profile.")
         return
@@ -18,6 +19,7 @@ function F:Switch(phone)
         self.db.off=nil
         self.db.compact=true
         self.active=false
+        if self.SyncFieldDeck then self:SyncFieldDeck(nil) end
         P:EditKO()
         if P.mapCode and not P.completed then open(P)
         else P:Config() P:Print("Compact mode. Use /ipeel phone to return.") end
@@ -32,6 +34,7 @@ function F:Switch(phone)
         P.db.hudEnabled=true
         if not self.root then self:Start() end
         self.active=true
+        if self.SyncFieldDeck then self:SyncFieldDeck(P:LiveMap()) end
         P:EditKO()
         self:Home()
     end

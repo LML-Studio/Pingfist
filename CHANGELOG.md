@@ -2,6 +2,7 @@
 
 ## 1.0.0-apps.1 · Native Apps preview
 
+- Moved native battleground macros into **Call**. Open the app and left-click Farm for `/bg Incoming Farm`, or right-click to request a raid warning. The map tab and optional **#** counts use the same native controls. Back, Home and docking close the call surface. [Controls](docs/wiki/Controls.md#who-hears-a-call).
 - Renamed the phone folder to Apps, preserving the Media shortcut and existing player routes.
 - Added native Soulber destinations, tickets, dispatch, route comparisons and trip history. Added a separate DoughDash kitchen, menu, rank selector, cart, delivery status, receipt and review flow.
 - Kept personal imports outside the distribution. Existing saved variable names and phone controls are unchanged. A standalone Soulber conflict is reported in the phone.
@@ -20,7 +21,7 @@
 - Import personal playlists outside the game using [SpotiFight Studio for Windows](tools/SpotiFight/README.md). Keep the converter and your imported songs separate from the test kit.
 - Choose from [12 interface locales](docs/wiki/Controls.md#language-and-call-wording) and check which of the seven call languages your teammates will see. Save drafts and run `/reload` to apply. Some text can remain English.
 - Check a call again when the button is released. Cancel stale actions after a map drag, a permission change or an interrupted hold. Keep confirmed match credit through a loading screen and preserve unknown scores.
-- Click **INC Farm** at the top of the screen for a native battleground macro. Right-click for a raid warning if authorized. The keys stay available through combat, independent of the phone lock. **INC** sends immediately from the phone. **INC #** keeps the optional count. All five Darkspear sites support incoming calls even with missing objective data. [Controls](docs/wiki/Controls.md#who-hears-a-call).
+- Added initial battleground macro support and incoming calls for all five Darkspear sites, including when objective data is unavailable.
 - Ask for new mutual interest after a Match profile expires. Keep your place in a conversation when new whispers arrive.
 - Frame a photo or selfie with the camera and bring [selected screenshots](docs/INSTALL.md#private-camera-roll) into Photos between sessions.
 

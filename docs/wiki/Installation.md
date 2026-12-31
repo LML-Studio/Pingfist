@@ -1,6 +1,6 @@
 # Install iPeel on WoW Forever
 
-This local Apps preview includes Soulber and DoughDash. Disable the standalone Soulber add-on, and leave Wuber disabled for the first test. Existing iPeel saves stay in place. Standalone Soulber and Wuber data are separate. The public repository may not yet contain this preview. Use the supplied kit or the local preview checkout.
+The Apps test build includes Soulber and DoughDash. Disable standalone Soulber to avoid running two copies. Leave Wuber disabled for the first test. Existing iPeel saves stay in place. Standalone Soulber and Wuber data stay separate. Restart Forever fully so it discovers the new modules and textures.
 
 Target **1.60.1.71619 · Interface 16001**. Use a verified **1.0.0-apps.1** test kit or build a reviewed commit. Check the manifest before installation. A source ZIP lacks the substitute sounds. For a private preview without WoW, open the [browser storyboard](Storyboard.md).
 

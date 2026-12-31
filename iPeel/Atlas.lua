@@ -63,6 +63,7 @@ local sites={
 -- schematic. It never supplies coordinates or character positions.
 local _,P=...
 local F=P.Phone
+F.fieldSites=sites
 local art=P.media.."Atlas\\"
 local first={AB=3,WSG=6,DS=5,AV=9}
 local searchHints={

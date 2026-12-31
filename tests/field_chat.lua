@@ -1,43 +1,14 @@
--- Actual phone buttons, synthetic Arathi and memory-only chat APIs.
+-- Actual phone buttons, synthetic fields and memory-only chat APIs.
 -- Run from the repository root with Lua 5.1. Never load in the client.
 local ui=dofile("tests/alpha/wow.lua")
 local api=getmetatable(UIParent).__index
 function api:StartMoving() self.moving=true end
 function api:StopMovingOrSizing() self.moving=false end
--- Record the template contract without executing macros. Catch protected
--- writes even if the caller uses pcall and swallows a client refusal.
-local create,secure=CreateFrame,{}
-local violations,drafts={},0
+-- Keep the secure APIs absent for all legacy routing scenarios.
+local drafts=0
 ChatFrameUtil={OpenChat=function() drafts=drafts+1 end}
 combat=false
 function InCombatLockdown() return combat end
-function api:SetAttribute(name,value)
-    self.attrs=self.attrs or {}
-    self.attrs[name]=value
-end
-function api:GetAttribute(name) return self.attrs and self.attrs[name] end
-local function protected(frame)
-    if secure[frame] then return end
-    secure[frame]=true
-    for _,method in ipairs({"SetAttribute","Show","Hide","SetPoint","ClearAllPoints","SetSize","SetScale","SetParent"}) do
-        local original=frame[method]
-        frame[method]=function(self,...)
-            if combat then violations[#violations+1]=method end
-            return original(self,...)
-        end
-    end
-end
-function CreateFrame(kind,name,parent,template)
-    local frame=create(kind,name,parent)
-    if template and template:find("SecureActionButtonTemplate",1,true) then
-        if combat then violations[#violations+1]="CreateFrame" end
-        protected(frame)
-        if parent and parent~=UIParent then protected(parent) end
-        frame.secureAction=true
-        function frame:RegisterForClicks(...) self.releases={...} end
-    end
-    return frame
-end
 SLASH_INSTANCE_CHAT1,SLASH_INSTANCE_CHAT2="/i","/bg"
 SLASH_RAID_WARNING1="/rw"
 local instance,home=LE_PARTY_CATEGORY_INSTANCE,LE_PARTY_CATEGORY_HOME
@@ -60,16 +31,17 @@ C_ChatInfo={
         return response
     end,
 }
+function C_AddOns.IsAddOnLoaded() return false,false end
 for line in io.lines("iPeel/iPeel.toc") do
-    local name=line:match("^(%w+%.lua)")
+    local name=line:gsub("\\","/"):match("^([%w/]+%.lua)")
     if name then assert(loadfile("iPeel/"..name))("iPeel",P) end
 end
 fire("PLAYER_LOGIN")
+assert(P.Mobility.ready and P.Phone.apps.soulber and P.Phone.apps.doughdash,"Nested apps were not loaded")
 live=true
 fire("PLAYER_ENTERING_WORLD")
 advance(6)
 assert(#calls==0 and #ui.sends==0 and drafts==0,"Unexpected send at initialization")
-assert(P.instantBar and P.instantBar:IsVisible(),"The bar must appear on entry without opening the phone")
 local F=P.Phone
 local sendBoardCall=P.SendBoardCall
 local accepted
@@ -194,87 +166,16 @@ for _,layoutLocked in ipairs({true,false}) do
 end
 print("PASS Immediate Incoming Farm from Call and Map, both locked and unlocked")
 
--- Both mouse buttons are usable on entry. Inspect what the client would
--- execute, with no addon click interception or fabricated chat receipt.
-local n=#calls
-P:SyncInstantCalls()
-local bar=assert(P.instantBar,"Missing permanent incoming bar")
-local function checkBar()
-    assert(P.instantBar==bar and bar:IsVisible(),"Lost incoming bar")
-    local farm=false
-    for i,site in ipairs(P.nodes.AB) do
-        local b=assert(bar.keys[i],"Missing key for "..site.name)
-        assert(b.secureAction and b:IsVisible() and b:IsEnabled(),site.name)
-        assert(b.releases and table.concat(b.releases,",")=="LeftButtonUp,RightButtonUp"
-            and b:GetAttribute("useOnKeyDown")==false,"Expected both physical releases")
-        assert(not b:GetScript("OnClick") and not b:GetScript("PreClick"),"Intercepted secure release")
-        for j,slash in ipairs({"/bg","/rw"}) do
-            assert(b:GetAttribute("type"..j)=="macro",site.name)
-            assert(b:GetAttribute("macrotext"..j)==slash.." Incoming "..site.name,site.name)
-        end
-        if site.name=="Farm" then farm=true end
-    end
-    assert(farm and #calls==n and #ui.sends==0 and drafts==0,"Unexpected automatic send or missing Farm")
-    assert(#violations==0,table.concat(violations,", "))
-end
-checkBar()
-combat=true
-fire("PLAYER_REGEN_DISABLED")
-checkBar()
-for _,app in ipairs({"map","call","home"}) do
-    F:Open(app)
-    F:ToggleLayout()
-    F:Refresh()
-    P:SyncInstantCalls()
-    advance(1)
-    checkBar()
-end
-combat=false
-fire("PLAYER_REGEN_ENABLED")
-checkBar()
-live=false
+-- Reproduce the observed Darkspear instance with no ownership data.
+function GetInstanceInfo() return P.mapNames.DS,"pvp",nil,nil,nil,nil,nil,2997 end
+fire("PLAYER_LEAVING_WORLD")
 fire("PLAYER_ENTERING_WORLD")
 advance(6)
-P:SyncInstantCalls()
-assert(not bar:IsVisible(),"Bar stayed visible outside the battleground")
-
--- A loading screen can straddle combat lockdown. The first unlocked
--- event must reconcile visibility without a manual app or settings visit.
-for _,inside in ipairs({true,false}) do
-    combat=true
-    fire("PLAYER_REGEN_DISABLED")
-    fire("PLAYER_LEAVING_WORLD")
-    live=inside
-    fire("PLAYER_ENTERING_WORLD")
-    advance(1)
-    assert(#violations==0,table.concat(violations,", "))
-    combat=false
-    fire("PLAYER_REGEN_ENABLED")
-    if inside then checkBar() else assert(not bar:IsVisible(),"Stale incoming bar after combat") end
-end
-assert(#calls==n and #ui.sends==0 and drafts==0 and #violations==0)
-print("PASS Permanent AB macros for both buttons, combat stability, silent refresh and exit")
-
--- Reproduce the observed Forever zone. No objectives, team widgets or
--- native chat editor are needed to tell the team where someone is going.
-local zone,id="DS",2997
-function GetInstanceInfo() return P.mapNames[zone],"pvp",nil,nil,nil,nil,nil,id end
-local function enter(code,number)
-    fire("PLAYER_LEAVING_WORLD")
-    zone,id,live=code,number,true
-    fire("PLAYER_ENTERING_WORLD")
-    advance(6)
-    assert(P.mapCode==code and bar.map==code and bar:IsVisible())
-end
-enter("DS",2997)
-assert(not bar.keys[6] or not bar.keys[6]:IsVisible())
+assert(P.mapCode=="DS")
 locked,combat,P.db.locked=true,true,false
 fire("PLAYER_REGEN_DISABLED")
 local start=#calls
 for i,site in ipairs(P.nodes.DS) do
-    local b=bar.keys[i]
-    assert(b:IsVisible() and b:GetAttribute("macrotext1")=="/bg Incoming "..site.name)
-    assert(b:GetAttribute("macrotext2")=="/rw Incoming "..site.name)
     assert(P:Control(i)=="unknown")
     F:Open("call")
     ui.press(control("INC"))
@@ -282,19 +183,268 @@ for i,site in ipairs(P.nodes.DS) do
     assert(#calls==start+i and calls[#calls].channel=="INSTANCE_CHAT")
     assert(calls[#calls].text=="Incoming "..site.name)
 end
-assert(P:Budget()==2 and #violations==0 and drafts==0)
+assert(P:Budget()==2 and drafts==0)
 combat,locked=false,false
 fire("PLAYER_REGEN_ENABLED")
-for _,location in ipairs({{"AV",30},{"WSG",489},{"DS",2997}}) do
-    enter(unpack(location))
-    local count=#P.nodes[zone]+(zone=="WSG" and 1 or 0)
-    for i,b in ipairs(bar.keys) do
-        assert(b:IsVisible()==(i<=count))
-        if i<=count then
-            assert(b:GetAttribute("macrotext1"):match("^/bg [^\n\r]+$"))
-            assert(b:GetAttribute("macrotext2"):match("^/rw [^\n\r]+$"))
+F:Home()
+print("PASS All five Darkspear locations without owner data")
+
+-- Enable secure fixtures only now. Run the addon's navigation snippets in
+-- an isolated environment. Never run macro text or model server delivery.
+local create=CreateFrame
+local initial=#calls
+function api:SetHeight(h) self.height=h end
+function api:GetFrameStrata() return self.strata or "HIGH" end
+function SecureHandlerSetFrameRef(frame,key,ref)
+    assert(not combat)
+    frame.refs=frame.refs or {}
+    frame.refs[key]=ref
+end
+function api:GetFrameRef(key) return self.refs and self.refs[key] end
+function api:GetAttribute(name) return self.attrs and self.attrs[name] end
+local navigating=false
+function api:SetAttribute(name,value)
+    assert(not combat or navigating,"Insecure attribute write in combat")
+    self.attrs=self.attrs or {}
+    self.attrs[name]=value
+end
+function CreateFrame(kind,name,parent,template)
+    local frame=create(kind,name,parent)
+    if template and template:find("Secure",1,true) then
+        assert(not combat,"Protected frame built in combat")
+        frame.template=template
+        frame.SetFrameRef=SecureHandlerSetFrameRef
+        function frame:RegisterForClicks(...) self.releases={...} end
+    end
+    return frame
+end
+-- Restricted snippets see handles, not raw frames, globals or chat APIs.
+local handles={}
+local function handle(frame)
+    if not frame then return end
+    if handles[frame] then return handles[frame] end
+    local h={}
+    handles[frame]=h
+    function h:GetFrameRef(key) return handle(frame:GetFrameRef(key)) end
+    function h:GetParent() return handle(frame:GetParent()) end
+    function h:Show() frame:Show() end
+    function h:Hide() frame:Hide() end
+    function h:IsShown() return frame:IsShown() end
+    function h:IsVisible() return frame:IsVisible() end
+    function h:ClearAllPoints() frame:ClearAllPoints() end
+    function h:SetPoint(point,parent,...)
+        assert(parent=="$parent")
+        frame:SetPoint(point,frame:GetParent(),...)
+    end
+    function h:SetScale(scale) frame:SetScale(scale) end
+    function h:SetHeight(height) frame:SetHeight(height) end
+    function h:GetAttribute(key)
+        if not key:match("^_") then return frame:GetAttribute(key) end
+    end
+    function h:SetAttribute(key,value)
+        assert(not key:match("^_"),"Restricted attribute")
+        frame:SetAttribute(key,value)
+    end
+    return h
+end
+local function navigate(b)
+    assert(b and b:IsVisible() and b.template:find("SecureHandlerClickTemplate",1,true),"Missing navigation key")
+    assert(b.releases[1]=="LeftButtonUp")
+    b:run("OnMouseDown","LeftButton")
+    b:run("OnMouseUp","LeftButton")
+    local snippet=assert(b:GetAttribute("_onclick"),"Missing secure action")
+    local run=assert(loadstring(snippet,"@field-navigation"))
+    setfenv(run,{self=handle(b),button="LeftButton",down=false,tonumber=tonumber,tostring=tostring})
+    navigating=true
+    run()
+    navigating=false
+    b:run("PostClick","LeftButton",false)
+end
+local function macro(b,expected)
+    assert(b and b:IsVisible() and b:IsEnabled() and b.template:find("SecureActionButtonTemplate",1,true))
+    assert(not b:GetScript("OnClick") and not b:GetScript("PreClick"),"Intercepted secure release")
+    assert(b.releases and table.concat(b.releases,",")=="LeftButtonUp,RightButtonUp"
+        and b:GetAttribute("useOnKeyDown")==false,"Both releases must be registered")
+    for j,slash in ipairs({"/bg","/rw"}) do
+        assert(b:GetAttribute("type"..j)=="macro")
+        local line=b:GetAttribute("macrotext"..j)
+        assert(line==slash.." "..expected,"Wrong macro for "..expected..", got "..tostring(line))
+    end
+end
+local function checkDeck(map)
+    local parent=CreateFrame("Frame",nil,F.root)
+    local deck=assert(F:BuildFieldDeck(map,parent))
+    assert(deck:GetParent()==parent and deck.map==map and not deck:IsShown())
+    assert(deck:GetWidth()==376 and deck:GetHeight()==640)
+    local pages,tabs=deck.pages,deck.tabs
+    local first=map=="WSG" and "efc" or "inc"
+    local sites=P.nodes[map]
+    -- Real pins must remain clickable even on the dense Alterac chart.
+    for i,key in ipairs(pages.map.keys) do
+        local l,t=key.point[4],-key.point[5]
+        local r,b=l+key:GetWidth(),t+key:GetHeight()
+        assert(l>=0 and r<=376 and t>=36 and b<=535,"Clipped map key "..map..i)
+        for j=1,i-1 do
+            local other=pages.map.keys[j]
+            local x,y=other.point[4],-other.point[5]
+            assert(r<=x or b<=y or l>=x+other:GetWidth() or t>=y+other:GetHeight(),
+                "Overlapping map keys "..map..i.." and "..j)
+        end
+    end
+    local function page(which)
+        for name,p in pairs(pages) do
+            assert(p:IsVisible()==(name==which),map.." page visibility "..name.." expected "..which)
+        end
+        assert(pages[which]:IsVisible())
+    end
+    local function siteKeys(which)
+        page(which)
+        for i,site in ipairs(sites) do
+            local text=map=="WSG" and "EFC "..P:CallLocation(map,i,nil) or "Incoming "..site.name
+            macro(pages[which].keys[i],text)
+        end
+    end
+    deck:Show()
+    combat=true
+    siteKeys(first)
+    navigate(tabs.map)
+    siteKeys("map")
+    navigate(tabs[first])
+    siteKeys(first)
+    if first=="inc" then
+        for i,site in ipairs(sites) do
+            navigate(pages.inc.numbers[i])
+            page("count")
+            for n=1,map=="AV" and 40 or 15 do
+                macro(pages.count.keys[n],site.name.." - "..n.." incoming!")
+            end
+            navigate(tabs.inc)
+            page("inc")
+        end
+    end
+    navigate(tabs.map)
+    combat=false
+    local saved={}
+    for _,p in pairs(pages) do
+        for _,b in pairs(p.keys or {}) do
+            saved[b]={b:GetAttribute("macrotext1"),b:GetAttribute("macrotext2")}
+        end
+    end
+    deck:Hide()
+    for b,lines in pairs(saved) do
+        assert(not b:IsVisible(),"Exposed key on hidden deck")
+        assert(lines[1]==b:GetAttribute("macrotext1") and lines[2]==b:GetAttribute("macrotext2"),
+            "Closing the deck rewrote a macro")
+    end
+    deck:Reset()
+    assert(not deck:IsShown(),"Reset reopened a closed phone")
+    deck:Show()
+    siteKeys(first)
+    deck:Hide()
+    assert(#calls==initial and #ui.sends==0 and drafts==0,"Unexpected send or draft during navigation")
+end
+for _,map in ipairs({"AB","AV","DS","WSG"}) do checkDeck(map) end
+print("PASS Hidden phone decks, static site and map macros, secure navigation, counts and reset on all four fields")
+
+-- Attach through real zone events. Block insecure mutations on the protected
+-- phone case, while allowing the unprotected app content to keep refreshing.
+local violations={}
+for _,method in ipairs({"SetPoint","ClearAllPoints","SetSize","SetHeight","SetScale","SetParent",
+    "SetFrameStrata","SetFrameLevel","Show","Hide","Raise","EnableMouseWheel"}) do
+    local original=api[method]
+    api[method]=function(self,...)
+        if combat and not navigating and (self==F.root or self.template) then
+            violations[#violations+1]=method
+        end
+        return original(self,...)
+    end
+end
+fire("PLAYER_LEAVING_WORLD")
+fire("PLAYER_ENTERING_WORLD")
+advance(6)
+local nav,deck=assert(F.fieldNav),assert(F.fieldDeck)
+assert(not P.instantBar and not P.SyncInstantCalls,"Standalone battleground row returned")
+assert(deck.map=="DS" and deck:GetParent()==nav and nav:GetParent()==F.root)
+local function desktop()
+    advance(.4)
+    assert(F.mode=="awake" and F.app=="home" and F.root:GetHeight()==820)
+    assert(nav.launch:IsVisible() and not nav.shield:IsVisible() and not deck:IsVisible())
+    -- An ordinary pooled button must not overlap the secure Call target.
+    local x=nav.launch.point[4]-F.body.point[4]+nav.launch:GetWidth()/2
+    local y=F.body.point[5]-nav.launch.point[5]+nav.launch:GetHeight()/2
+    for i=1,F.pool.Button.used do
+        local b=F.pool.Button[i]
+        if b:IsVisible() then
+            local l,t=b.point[4],-b.point[5]
+            assert(x<l or x>=l+b:GetWidth() or y<t or y>=t+b:GetHeight(),"Call launcher covered")
         end
     end
 end
-assert(#calls==start+5 and #violations==0 and drafts==0)
-print("PASS All five Darkspear locations without owner data, static keys in all four battlegrounds and no stale labels")
+for _,inCombat in ipairs({false,true}) do
+    P.db.locked=inCombat
+    combat=inCombat
+    if combat then fire("PLAYER_REGEN_DISABLED") end
+    F:Home()
+    desktop()
+    for _,exit in ipairs({nav.back,nav.home,nav.power}) do
+        navigate(nav.launch)
+        assert(F.app=="call" and deck:IsVisible() and nav.shield:IsVisible())
+        assert(deck.pages.inc:IsVisible() and not deck.pages.map:IsVisible() and not deck.pages.count:IsVisible(),
+            "Reopening Calls must return to the incoming page")
+        macro(deck.pages.inc.keys[3],"Incoming Camp")
+        navigate(deck.tabs.map)
+        macro(deck.pages.map.keys[3],"Incoming Camp")
+        if exit==nav.back then
+            navigate(deck.tabs.inc)
+            navigate(deck.pages.inc.numbers[3])
+            macro(deck.pages.count.keys[4],"Camp - 4 incoming!")
+        end
+        navigate(exit)
+        assert(not deck:IsVisible() and not deck.pages.map.keys[3]:IsVisible())
+        if exit==nav.power then
+            assert(F.mode=="dock" and F.root:GetHeight()==400 and not nav.launch:IsVisible())
+            navigate(nav.power)
+        end
+        desktop()
+    end
+    ui.press(control("Apps"))
+    assert(F.app=="media" and nav.shield:IsVisible() and nav.shield.mouse)
+    assert(nav.shield:GetFrameLevel()>nav.launch:GetFrameLevel())
+    for _,app in ipairs({{"Soulber","soulber","ride"},{"DoughDash","doughdash","eats"}}) do
+        ui.press(control(app[1]))
+        assert(F.app==app[2] and P.Mobility.Current()==app[3] and not deck:IsVisible(),app[1])
+        assert(nav.shield:IsVisible() and F.body:GetFrameLevel()>nav.shield:GetFrameLevel())
+        ui.press(F.backKey)
+        assert(F.app=="media" and not deck:IsVisible())
+    end
+    ui.press(F.grip)
+    desktop()
+    assert(#violations==0,table.concat(violations,", "))
+    assert(not P.Mobility.errorCount and #calls==initial and #ui.sends==0 and drafts==0)
+end
+combat=false
+fire("PLAYER_REGEN_ENABLED")
+assert(P:SetMessage("inc","{count} spotted at {site}"))
+navigate(nav.launch)
+navigate(deck.pages.inc.numbers[3])
+macro(deck.pages.count.keys[4],"4 spotted at Camp")
+navigate(nav.home)
+assert(P:SetMessage("inc",P.defaultMessages.inc))
+print("PASS All TOC modules, physical Call, Back, Home, power, Soulber and DoughDash in and out of combat")
+
+-- The old field can expire before protected changes are allowed again.
+combat=true
+fire("PLAYER_REGEN_DISABLED")
+navigate(nav.launch)
+fire("PLAYER_LEAVING_WORLD")
+live=false
+fire("PLAYER_ENTERING_WORLD")
+assert(nav.closed:IsVisible() and nav.closed.mouse and nav.shield:IsVisible())
+assert(nav.closed:GetFrameLevel()>deck.pages.inc.keys[1]:GetFrameLevel())
+navigate(nav.back)
+assert(F.app=="home" and not deck:IsVisible() and nav.shield:IsVisible())
+combat=false
+fire("PLAYER_REGEN_ENABLED")
+assert(not F.fieldDeck and not nav:IsVisible() and not nav.shield:IsVisible())
+assert(#violations==0 and #calls==initial and #ui.sends==0 and drafts==0)
+print("PASS Field exit masks stale keys in combat and detaches navigation when combat ends")

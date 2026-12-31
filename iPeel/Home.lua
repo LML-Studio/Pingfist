@@ -21,7 +21,10 @@ function F:DesktopDock(page,count,swipe,go)
         self:Icon(apps[i],x,614,59)
         self:Text(x-16,674,91,24,names[i],14,"ffffff","CENTER")
         local y=i==10 and 605 or 613
-        tap(x-13,y,85,700-y,function() F:Open(apps[i]) end,swipe)
+        -- In a live field the case owns the one real Call button here.
+        if apps[i]~="call" or not self.fieldDeck then
+            tap(x-13,y,85,700-y,function() F:Open(apps[i]) end,swipe)
+        end
     end
     local badge=self:Image(149,605,30,30,self.path.."Dot.tga")
     badge:SetVertexColor(P.rgb("ed163d"))

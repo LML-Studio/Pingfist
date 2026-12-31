@@ -1,6 +1,6 @@
 # Install iPeel for WoW Forever
 
-This local Apps preview includes Soulber and DoughDash. Disable the standalone Soulber add-on, and leave Wuber disabled for the first test. Existing iPeel saves stay in place. Standalone Soulber and Wuber data are separate. The public repository may not yet contain this preview. Use the supplied kit or the local preview checkout.
+The Apps test build includes Soulber and DoughDash. Disable standalone Soulber to avoid running two copies. Leave Wuber disabled for the first test. Existing iPeel saves stay in place. Standalone Soulber and Wuber data stay separate. Restart Forever fully so it discovers the new modules and textures.
 
 **1.0.0-apps.1** is a test candidate for Forever 1.60.1.71619, Interface 16001. One add-on folder, **iPeel**. Pingfist and iPeel share variable names and binding IDs. Never load both together.
 

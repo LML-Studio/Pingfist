@@ -184,6 +184,10 @@ function P:InitSettings()
     -- Hiding lasts until the next open. HUD Off survives a new battleground.
     local function switch(k,text,x,y,tip)
         local b=button(f,x,y,167,32,"",tip,function()
+            if k=="hudEnabled" and P.Phone.FieldLocked and P.Phone:FieldLocked() then
+                P:Print("Change HUD visibility after combat.")
+                return
+            end
             if k=="hudEnabled" and P.db[k] and not P.db.locked then P:SetLocked(true) end
             P.db[k]=not P.db[k]
             if k=="hudEnabled" then
