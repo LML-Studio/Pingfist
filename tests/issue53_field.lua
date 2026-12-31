@@ -68,8 +68,8 @@ local function enter(code,state)
 end
 local function count(app)
     F:Open(app)
-    if app=="call" then hit("INC") hit("Blacksmith")
-    else hit("Blacksmith") hit("INC") end
+    if app=="call" then hit("INC #") hit("Blacksmith")
+    else hit("Blacksmith") hit("INC #") end
 end
 local failures={}
 local function quiet(name,fn)

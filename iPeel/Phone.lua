@@ -128,88 +128,14 @@ local function up(b,key)
         b.swipe(x,y)
     elseif b.phoneMove then b.phoneMove(b,0,0) end
 end
-local function click(b,key,native)
+local function click(b,key)
     if b.phoneKey~=(key or "LeftButton") then b.arm=nil return end
     if b.arm~=F.generation or b.gesture~=F.gesture or not b:IsVisible() then return end
     local x,y=delta(b)
     if b.swipe and moved(b,x,y) then up(b,key) return end
     b.arm=nil
     F:Sound("tap")
-    if b.fn then b.fn(b,key,type(native)=="table" and native or nil) end
-end
-
--- A count has one visible face and one click target. Out of combat a native
--- action button handles the release. Its parent is independent of the phone
--- so the state driver can hide it without protecting the movable UI. The
--- regular keys underneath still work in combat and with keyboard navigation.
-local pad
-local function padCurrent()
-    if pad.generation~=F.generation or not F.body:IsVisible() or F.cover:IsShown()
-        or F.mode~="awake" or not F.active or not P.db.locked then return false end
-    local x,y=F.body:GetCenter()
-    return x==pad.x and y==pad.y and pad:GetEffectiveScale()==F.body:GetEffectiveScale()
-end
-local function closePad()
-    if pad and pad:IsShown() and not InCombatLockdown() then pad:Hide() end
-end
-function F:CountPad()
-    if not RegisterStateDriver or not InCombatLockdown or InCombatLockdown() or not P.db.locked
-        or not self.body.GetFrameStrata or P:IsPreview() then return end
-    local x,y=self.body:GetCenter()
-    if not x or not y then return end
-    if not pad then
-        pad=CreateFrame("Frame",nil,UIParent,"SecureHandlerBaseTemplate")
-        pad:Hide()
-        pad.keys={}
-        RegisterStateDriver(pad,"visibility","[combat] hide")
-        pad:SetScript("OnUpdate",function()
-            if not InCombatLockdown() and not padCurrent() then closePad() end
-        end)
-    end
-    for _,key in ipairs(pad.keys) do key:Hide() end
-    pad.x,pad.y,pad.generation=x,y,self.generation
-    pad:SetFrameStrata(self.body:GetFrameStrata())
-    pad:SetFrameLevel(self.body:GetFrameLevel()+2)
-    pad:SetScale(self.body:GetEffectiveScale()/UIParent:GetEffectiveScale())
-    pad:SetSize(self.body:GetWidth(),self.body:GetHeight())
-    pad:ClearAllPoints()
-    pad:SetPoint("CENTER",UIParent,"BOTTOMLEFT",x,y)
-    pad:Show()
-    return pad
-end
-function F:CountKey(parent,face,i,x,y,d)
-    local key=parent.keys[i]
-    if not key then
-        key=CreateFrame("Button",nil,parent,"SecureActionButtonTemplate")
-        parent.keys[i]=key
-        key:RegisterForClicks("LeftButtonUp")
-        key:SetAttribute("useOnKeyDown",false)
-        key:SetAttribute("*type1","macro")
-        key:SetHighlightTexture(path.."DialFace.tga")
-        key:GetHighlightTexture():SetAlpha(.12)
-        key:SetScript("OnMouseDown",function(b,mouse)
-            if not InCombatLockdown() and padCurrent() then down(b.faceKey,mouse) end
-        end)
-        key:SetScript("OnMouseUp",function(b,mouse)
-            if not InCombatLockdown() and padCurrent() then up(b.faceKey,mouse) end
-        end)
-        key:SetScript("PreClick",function(b,mouse)
-            if InCombatLockdown() then return end
-            b:SetAttribute("*macrotext1",nil)
-            b.finish=nil
-            if mouse=="LeftButton" and b:IsVisible() and padCurrent() then click(b.faceKey,mouse,b) end
-        end)
-        key:SetScript("PostClick",function(b)
-            if InCombatLockdown() then return end
-            b:SetAttribute("*macrotext1",nil)
-            local finish=b.finish
-            b.finish=nil
-            if finish then finish() end
-        end)
-    end
-    key.faceKey=face
-    at(key,x,y,d,d)
-    key:Show()
+    if b.fn then b.fn(b,key) end
 end
 local function setupButton(b,x,y,w,h,text,fn,bg,fg,size,raw)
     at(b,x,y,w,h)
@@ -287,7 +213,6 @@ function F:Blur()
     if self.focusRing then self.focusRing:Hide() end
 end
 local function clear()
-    closePad()
     F.powerStart=nil
     if F.power then F.power.arm=nil end
     if F.hold then F.hold:Hide() end
@@ -531,7 +456,6 @@ function F:ResetLayout()
     self:Place()
 end
 function F:Place()
-    closePad()
     self:Interrupt()
     local r=self.root
     if self.dragging then r:StopMovingOrSizing() self.dragging=nil end
@@ -695,7 +619,6 @@ local function initControls(r)
         F:Place()
     end)
     r:SetScript("OnHide",function()
-        closePad()
         if F.dragging then r:StopMovingOrSizing() F.dragging=nil end
         F:Interrupt()
     end)

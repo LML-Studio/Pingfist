@@ -4,6 +4,42 @@ local ui=dofile("tests/alpha/wow.lua")
 local api=getmetatable(UIParent).__index
 function api:StartMoving() self.moving=true end
 function api:StopMovingOrSizing() self.moving=false end
+-- Record the template contract without executing macros. Catch protected
+-- writes even if the caller uses pcall and swallows a client refusal.
+local create,secure=CreateFrame,{}
+local violations,drafts={},0
+ChatFrameUtil={OpenChat=function() drafts=drafts+1 end}
+combat=false
+function InCombatLockdown() return combat end
+function api:SetAttribute(name,value)
+    self.attrs=self.attrs or {}
+    self.attrs[name]=value
+end
+function api:GetAttribute(name) return self.attrs and self.attrs[name] end
+local function protected(frame)
+    if secure[frame] then return end
+    secure[frame]=true
+    for _,method in ipairs({"SetAttribute","Show","Hide","SetPoint","ClearAllPoints","SetSize","SetScale","SetParent"}) do
+        local original=frame[method]
+        frame[method]=function(self,...)
+            if combat then violations[#violations+1]=method end
+            return original(self,...)
+        end
+    end
+end
+function CreateFrame(kind,name,parent,template)
+    local frame=create(kind,name,parent)
+    if template and template:find("SecureActionButtonTemplate",1,true) then
+        if combat then violations[#violations+1]="CreateFrame" end
+        protected(frame)
+        if parent and parent~=UIParent then protected(parent) end
+        frame.secureAction=true
+        function frame:RegisterForClicks(...) self.releases={...} end
+    end
+    return frame
+end
+SLASH_INSTANCE_CHAT1,SLASH_INSTANCE_CHAT2="/i","/bg"
+SLASH_RAID_WARNING1="/rw"
 local instance,home=LE_PARTY_CATEGORY_INSTANCE,LE_PARTY_CATEGORY_HOME
 local groups,leader,assistant,locked,response={[instance]="raid"},nil,false,false,nil
 local calls={}
@@ -21,10 +57,6 @@ C_ChatInfo={
     SendChatMessage=function(text,channel)
         calls[#calls+1]={text=text,channel=channel}
         if response=="throw" then error("Synthetic client refusal") end
-        if response=="block" then
-            fire("ADDON_ACTION_BLOCKED","iPeel","C_ChatInfo.SendChatMessage()")
-            return
-        end
         return response
     end,
 }
@@ -36,6 +68,8 @@ fire("PLAYER_LOGIN")
 live=true
 fire("PLAYER_ENTERING_WORLD")
 advance(6)
+assert(#calls==0 and #ui.sends==0 and drafts==0,"Unexpected send at initialization")
+assert(P.instantBar and P.instantBar:IsVisible(),"The bar must appear on entry without opening the phone")
 local F=P.Phone
 local sendBoardCall=P.SendBoardCall
 local accepted
@@ -74,8 +108,8 @@ local function trial(name,app,expected,change)
     accepted=nil
     assert(P:Budget()==2)
     F:Open(app)
-    ui.press(control(app=="call" and "INC" or "Blacksmith"))
-    ui.press(control(app=="call" and "Blacksmith" or "INC"))
+    ui.press(control(app=="call" and "INC #" or "Blacksmith"))
+    ui.press(control(app=="call" and "Blacksmith" or "INC #"))
     local b=control("3")
     b:run("OnMouseDown","LeftButton")
     assert(#calls==n and #ui.sends==0,"Sent before release")
@@ -132,139 +166,135 @@ end
 assert(#failures==0,table.concat(failures,"\n"))
 print("PASS "..trials.." Incoming scenarios via Call and Map with one chat API and no retries")
 
--- A refused API request is never retried. Only an empty editor can receive
--- a draft, and it must never increment the team's successful request count.
-local drafts,receipts={},0
-local box={value=""}
-function box:HasFocus() return false end
-function box:GetText() return self.value end
+-- The short path ends at the second button, including in layout mode.
 ChatFrameUtil={
-    ChooseBoxForSend=function() return box end,
-    OpenChat=function(line) drafts[#drafts+1]=line return box end
+    ChooseBoxForSend=function() return {GetText=function() return "" end,HasFocus=function() return false end} end,
+    OpenChat=function() drafts=drafts+1 end
 }
-SLASH_INSTANCE_CHAT1,SLASH_INSTANCE_CHAT2="/i","/bg"
-SLASH_RAID_WARNING1="/rw"
-local team=F.Team
-function F:Team(...)
-    receipts=receipts+1
-    return team(self,...)
+groups,leader,assistant,locked,response={[instance]="raid"},nil,false,false,nil
+for _,layoutLocked in ipairs({true,false}) do
+    P.db.locked=layoutLocked
+    for _,app in ipairs({"call","map"}) do
+        F:Home()
+        advance(6)
+        local n=#calls
+        F:Open(app)
+        ui.press(control(app=="call" and "INC" or "Farm"))
+        local b=control(app=="call" and "Farm" or "INC")
+        b:run("OnMouseDown","LeftButton")
+        assert(#calls==n,"Incoming sent before the final release")
+        b:run("OnMouseUp","LeftButton")
+        b:run("OnClick","LeftButton")
+        assert(#calls==n+1 and calls[n+1].text=="Incoming Farm" and calls[n+1].channel=="INSTANCE_CHAT",
+            "Expected a single Incoming Farm via "..app..", layout locked="..tostring(layoutLocked))
+        b:run("OnClick","LeftButton")
+        advance(6)
+        assert(#calls==n+1 and #ui.sends==0 and drafts==0,"Unexpected duplicate, fallback or draft")
+    end
 end
-local function prepare(app)
-    F:Home()
-    advance(6)
-    F:Open(app)
-    ui.press(control(app=="call" and "INC" or "Blacksmith"))
-    ui.press(control(app=="call" and "Blacksmith" or "INC"))
-    return control("3")
-end
-local n=#calls
-groups,leader,assistant,locked,response={[instance]="raid"},nil,false,true,nil
-ui.press(prepare("map"))
-assert(#drafts==1 and drafts[1]=="/bg Blacksmith - 3 incoming!" and P:Budget()==2)
-assert(F.toast.caption:GetText()=="Press Enter in chat." and #calls==n and receipts==0)
-box.value="existing draft"
-ui.press(prepare("call"))
-assert(#drafts==1 and box.value=="existing draft" and F.toast.caption:GetText()=="Finish your chat first.")
-box.value=""
-CHAT_FOCUS_OVERRIDE={}
-ui.press(prepare("call"))
-CHAT_FOCUS_OVERRIDE=nil
-assert(#drafts==1 and #calls==n)
-local held=prepare("call")
-held:run("OnMouseDown","LeftButton")
-locked=false
-held:run("OnMouseUp","LeftButton")
-held:run("OnClick","LeftButton")
-assert(#drafts==1 and #calls==n)
-leader=instance
-for i,reason in ipairs({false,"throw","block"}) do
-    response=reason
-    ui.press(prepare("call"))
-    assert(#calls==n+i and P:Budget()==1 and #drafts==1+i and receipts==0, tostring(reason))
-    assert(drafts[#drafts]=="/rw Blacksmith - 3 incoming!")
-end
-response=nil
-C_SocialRestrictions={CanSendChat=function() return false end}
-ui.press(prepare("call"))
-assert(#calls==n+3 and #drafts==4 and receipts==0)
-C_SocialRestrictions=nil
-print("PASS Incoming drafts, existing text, account restrictions, changed lock and explicit or event-based refusal")
+print("PASS Immediate Incoming Farm from Call and Map, both locked and unlocked")
 
--- Model only attribute preparation and cleanup around the physical release.
--- No secure template, macro execution or real chat is simulated by Lua.
-local create,pad=CreateFrame
-function api:GetFrameStrata() return self.strata or "HIGH" end
-function api:SetAttribute(name,value)
-    assert(not combat,"protected field changed in combat")
-    self.attrs=self.attrs or {}
-    self.attrs[name]=value
-end
-function api:GetHighlightTexture() return self end
-function CreateFrame(kind,name,parent,template)
-    local b=create(kind,name,parent)
-    if template=="SecureActionButtonTemplate" then
-        assert(parent==pad and not combat)
-        b:SetScript("OnClick",function() error("The addon must not invoke OnClick") end)
+-- Both mouse buttons are usable on entry. Inspect what the client would
+-- execute, with no addon click interception or fabricated chat receipt.
+local n=#calls
+P:SyncInstantCalls()
+local bar=assert(P.instantBar,"Missing permanent incoming bar")
+local function checkBar()
+    assert(P.instantBar==bar and bar:IsVisible(),"Lost incoming bar")
+    local farm=false
+    for i,site in ipairs(P.nodes.AB) do
+        local b=assert(bar.keys[i],"Missing key for "..site.name)
+        assert(b.secureAction and b:IsVisible() and b:IsEnabled(),site.name)
+        assert(b.releases and table.concat(b.releases,",")=="LeftButtonUp,RightButtonUp"
+            and b:GetAttribute("useOnKeyDown")==false,"Expected both physical releases")
+        assert(not b:GetScript("OnClick") and not b:GetScript("PreClick"),"Intercepted secure release")
+        for j,slash in ipairs({"/bg","/rw"}) do
+            assert(b:GetAttribute("type"..j)=="macro",site.name)
+            assert(b:GetAttribute("macrotext"..j)==slash.." Incoming "..site.name,site.name)
+        end
+        if site.name=="Farm" then farm=true end
     end
-    return b
+    assert(farm and #calls==n and #ui.sends==0 and drafts==0,"Unexpected automatic send or missing Farm")
+    assert(#violations==0,table.concat(violations,", "))
 end
-function RegisterStateDriver(frame,name,driver)
-    assert(frame:GetParent()==UIParent and name=="visibility" and driver=="[combat] hide")
-    pad=frame
+checkBar()
+combat=true
+fire("PLAYER_REGEN_DISABLED")
+checkBar()
+for _,app in ipairs({"map","call","home"}) do
+    F:Open(app)
+    F:ToggleLayout()
+    F:Refresh()
+    P:SyncInstantCalls()
+    advance(1)
+    checkBar()
 end
-local function countClick(app,expected,change)
-    prepare(app)
-    local b=pad.keys[3]
-    assert(b:IsVisible() and b.attrs["*type1"]=="macro" and b.attrs.useOnKeyDown==false)
-    assert(not b.attrs["*macrotext1"])
-    local before,previousDrafts=receipts,#drafts
-    b:run("OnMouseDown","LeftButton")
-    if change then change() end
-    assert(not b.attrs["*macrotext1"])
-    b:run("OnMouseUp","LeftButton")
-    b:run("PreClick","LeftButton")
-    assert(b.attrs["*macrotext1"]==expected,tostring(b.attrs["*macrotext1"]))
-    assert(receipts==before)
-    b:run("PostClick","LeftButton")
-    assert(not b.attrs["*macrotext1"] and not b.finish and receipts==before+(expected and 1 or 0))
-    b:run("PreClick","LeftButton")
-    b:run("PostClick","LeftButton")
-    assert(not b.attrs["*macrotext1"] and #calls==n+3 and #drafts==previousDrafts)
+combat=false
+fire("PLAYER_REGEN_ENABLED")
+checkBar()
+live=false
+fire("PLAYER_ENTERING_WORLD")
+advance(6)
+P:SyncInstantCalls()
+assert(not bar:IsVisible(),"Bar stayed visible outside the battleground")
+
+-- A loading screen can straddle combat lockdown. The first unlocked
+-- event must reconcile visibility without a manual app or settings visit.
+for _,inside in ipairs({true,false}) do
+    combat=true
+    fire("PLAYER_REGEN_DISABLED")
+    fire("PLAYER_LEAVING_WORLD")
+    live=inside
+    fire("PLAYER_ENTERING_WORLD")
+    advance(1)
+    assert(#violations==0,table.concat(violations,", "))
+    combat=false
+    fire("PLAYER_REGEN_ENABLED")
+    if inside then checkBar() else assert(not bar:IsVisible(),"Stale incoming bar after combat") end
 end
-countClick("call","/rw Blacksmith - 3 incoming!")
-leader=nil
-countClick("map","/bg Blacksmith - 3 incoming!")
-countClick("map",nil,function() assistant=true end)
-countClick("call",nil,function() F:Home() end)
-assistant=false
-countClick("call",nil,function() combat=true pad:Hide() end)
-locked=true
-ui.press(prepare("map"))
-assert(#calls==n+3 and #drafts==5 and not pad:IsVisible())
+assert(#calls==n and #ui.sends==0 and drafts==0 and #violations==0)
+print("PASS Permanent AB macros for both buttons, combat stability, silent refresh and exit")
+
+-- Reproduce the observed Forever zone. No objectives, team widgets or
+-- native chat editor are needed to tell the team where someone is going.
+local zone,id="DS",2997
+function GetInstanceInfo() return P.mapNames[zone],"pvp",nil,nil,nil,nil,nil,id end
+local function enter(code,number)
+    fire("PLAYER_LEAVING_WORLD")
+    zone,id,live=code,number,true
+    fire("PLAYER_ENTERING_WORLD")
+    advance(6)
+    assert(P.mapCode==code and bar.map==code and bar:IsVisible())
+end
+enter("DS",2997)
+assert(not bar.keys[6] or not bar.keys[6]:IsVisible())
+locked,combat,P.db.locked=true,true,false
+fire("PLAYER_REGEN_DISABLED")
+local start=#calls
+for i,site in ipairs(P.nodes.DS) do
+    local b=bar.keys[i]
+    assert(b:IsVisible() and b:GetAttribute("macrotext1")=="/bg Incoming "..site.name)
+    assert(b:GetAttribute("macrotext2")=="/rw Incoming "..site.name)
+    assert(P:Control(i)=="unknown")
+    F:Open("call")
+    ui.press(control("INC"))
+    ui.press(control(site.name))
+    assert(#calls==start+i and calls[#calls].channel=="INSTANCE_CHAT")
+    assert(calls[#calls].text=="Incoming "..site.name)
+end
+assert(P:Budget()==2 and #violations==0 and drafts==0)
 combat,locked=false,false
-local describe=P.Describe
-function P:Describe() return "INC\n/say unsafe" end
-countClick("call",nil)
-P.Describe=describe
-assert(receipts==2)
-local function restricted(rejected)
-    locked=not rejected
-    prepare("map")
-    local b=pad.keys[3]
-    local previous=#drafts
-    b:run("OnMouseDown","LeftButton")
-    b:run("OnMouseUp","LeftButton")
-    b:run("PreClick","LeftButton")
-    if rejected then
-        assert(b.attrs["*macrotext1"]=="/bg Blacksmith - 3 incoming!")
-        fire("ADDON_ACTION_FORBIDDEN","iPeel","C_Macro.RunMacroText()")
-    else
-        assert(not b.attrs["*macrotext1"])
+fire("PLAYER_REGEN_ENABLED")
+for _,location in ipairs({{"AV",30},{"WSG",489},{"DS",2997}}) do
+    enter(unpack(location))
+    local count=#P.nodes[zone]+(zone=="WSG" and 1 or 0)
+    for i,b in ipairs(bar.keys) do
+        assert(b:IsVisible()==(i<=count))
+        if i<=count then
+            assert(b:GetAttribute("macrotext1"):match("^/bg [^\n\r]+$"))
+            assert(b:GetAttribute("macrotext2"):match("^/rw [^\n\r]+$"))
+        end
     end
-    b:run("PostClick","LeftButton")
-    assert(not b.attrs["*macrotext1"] and receipts==2 and #drafts==previous+1)
-    assert(P:Budget()==(rejected and 1 or 2) and #calls==n+3)
 end
-restricted(false)
-restricted(true)
-print("PASS Native count key preparation, post-click cleanup, combat handoff, stale presses and single-line validation")
+assert(#calls==start+5 and #violations==0 and drafts==0)
+print("PASS All five Darkspear locations without owner data, static keys in all four battlegrounds and no stale labels")

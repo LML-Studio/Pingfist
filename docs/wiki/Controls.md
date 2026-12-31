@@ -37,23 +37,20 @@ For keyboard review, bind **Next phone control**, **Previous phone control**, **
 
 | Live action | Intended route |
 | --- | --- |
-| INC from Call or Map | One destination. Follow the `/bg` rules below, with `/rw` for eligible raid leaders and assistants. |
+| Top row, left click | A native battleground macro, such as `/bg Incoming Farm` |
+| Top row, right click | The same call via `/rw`. WoW checks raid warning permissions. |
+| INC from Call or Map | Immediate request to instance chat |
+| INC # | Pick an enemy count to use the configured message. An eligible single-raid leader or assistant requests a raid warning. Other members use the instance, or a confirmed home raid or party if there is no instance group. |
 | Other objective or carrier calls | Eligible instance group chat |
 | Help or opening | Leader warning only with verified instance leadership, an instance raid and no home group. Otherwise the eligible instance channel applies. |
 | Heal or Dispel | Local Say. Speech bubbles depend on recipient settings. |
 | Open an app, dismiss an alert, change a template or trigger a K.O. effect | Private interface |
 
-**Where does INC go?** The same rule applies whether you tap the map pin or start on the dial.
+**During combat, use the buttons near the top center of your screen.** These are native macro buttons set up on battleground entry. They stay usable while the phone is docked or unlocked. Joining during combat can delay setup until combat ends. In Warsong the buttons report an enemy carrier position or ask for protection instead. The buttons send only on a physical click. They never create a draft or a second message.
 
-- In a battleground group, use instance chat. If you also have a home party or raid, only the instance gets the call, even if you lead either group.
-- If the client explicitly reports no instance group and confirms a home group, use that raid or party's chat. Only those members can hear you. An unknown instance status never authorizes a home-group call.
-- In a single confirmed raid, a leader or assistant uses a raid warning (`/rw`) instead of the ordinary group line. No second copy goes to group chat.
+**INC** ends at the location in Call, or at the order in Map. Use **INC #** instead to add a number. Numbered calls, other tactical phone orders and team text share two attempts per rolling five seconds. The instant buttons have no iPeel cooldown. WoW still controls chat access and throttling. A blocked request is never replayed.
 
-**The final tap can send immediately.** If direct chat is blocked and WoW opens an INC draft, check its channel and wording. Press **Enter** to send or **Escape** to cancel. iPeel leaves an existing draft untouched. It never retries or switches channels after a refusal.
-
-Two tactical attempts share a rolling five-second budget. A send attempt spends a charge even if WoW refuses it. Opening a draft alone costs nothing. An available opening or carrier order can also send immediately.
-
-Team alerts use the optional `Pingfist1` logged add-on relay. Both players need an eligible group, phase, interface state and compatible settings. The relay can include custom wording. Check ordinary chat and the recipient's alert separately. Practice, Heal and Dispel stay outside this relay.
+The native keys send chat only. The phone’s team alerts use the optional `Pingfist1` logged add-on relay. Both players need an eligible group, phase, interface state and compatible settings. The relay can include custom wording. Check ordinary chat and the recipient's alert separately. Practice, Heal and Dispel stay outside this relay.
 
 ## Match and Contacts
 

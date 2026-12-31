@@ -151,18 +151,18 @@ function P:FinishBoardCall(action,index,phone,text,where)
     end
     if phone then phone:Sound("send") self:PhoneRally(action) end
 end
-function P:SendBoardCall(action,index,count,extra,owner,phone,native)
+function P:SendBoardCall(action,index,count,extra,owner,phone)
     if phone then
         if phone~=self.Phone then return false end
-        local allowed,why=phone:CanCall(action,false,action=="inc")
+        local allowed,why=phone:CanCall(action,false,action=="inc" and (count and "count" or "instant"))
         if not allowed then return false,why end
     elseif self.Phone and self.Phone.active or not P.db.hudEnabled or not P.db.locked
         or P.db.collapsed or not P.board:IsVisible() then return end
     P:CancelCount()
     if not phone then P:InterruptKO(true) end
     local h=P.board
-    local ok,text,where,notice=P:Call(action,index,count,extra,owner,native)
-    if ok and not native then self:FinishBoardCall(action,index,phone,text,where) end
+    local ok,text,where,notice=P:Call(action,index,count,extra,owner,phone)
+    if ok then self:FinishBoardCall(action,index,phone,text,where) end
     if phone then
         return ok,text,where,notice
     end

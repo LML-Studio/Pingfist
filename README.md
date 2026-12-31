@@ -58,7 +58,7 @@ Tap the playing title to [open the artist, album or next track](docs/media/one/n
 
 The bridge is full of riders. Your healer is trying to work out whether “bs inc 333333wwww” is a call for help or a cry for a new keyboard.
 
-**Tell the team in four taps.** Start with the order or the place.
+**One click.** In Forever, left-click **INC Farm** near the top of the screen to call backup. Right-click for a raid warning if you have permission. The Farm has enough problems without a confirmation dialog.
 
 <p align="center">
   <a href="docs/media/one/dial.png"><img src="docs/media/one/dial.png" width="252" alt="Choose INC, Help, Clear or Attack on the Arathi Basin call screen."></a>
@@ -66,13 +66,13 @@ The bridge is full of riders. Your healer is trying to work out whether “bs in
   <a href="docs/media/one/count.png"><img src="docs/media/one/count.png" width="252" alt="Tap 3 on the speed dial to finish the incoming warning."></a>
 </p>
 
-- **Call → INC → Blacksmith → 3** keeps the map closed.
-- **Map → Blacksmith → INC → 3** starts from the [pin on the bridge](docs/media/one/basin.png).
-- Both can send [the same line](docs/media/one/result.png). The default English call in Forever is **Blacksmith - 3 incoming!**
+- **Call → INC → Blacksmith** requests the warning immediately.
+- **Map → Blacksmith → INC** starts from the [pin on the bridge](docs/media/one/basin.png).
+- Want to include a count? Choose **INC #** and tap **3** for [Blacksmith - 3 incoming!](docs/media/one/result.png)
 
-**One INC, one channel.** Both routes follow [`/bg` or `/rw` for eligible raid leaders and assistants](docs/wiki/Controls.md#who-hears-a-call). If WoW opens a draft, check the channel and press Enter to send it.
+**[The battlefield keys](docs/wiki/Controls.md#who-hears-a-call)** stay up during combat, even with the phone docked. All five Darkspear locations work without an ownership reading.
 
-**The last required tap can send real chat.** To practice first, [open the browser phone](https://lml-studio.github.io/iPeel/phone/#home), choose **Phone → Battlefield → Arathi Basin**, turn off **Preview no signal** and try both routes. Check Messages for the two lines.
+**Practice in the browser.** [Open the browser phone](https://lml-studio.github.io/iPeel/phone/#home), choose **Phone → Battlefield → Arathi Basin** and turn off **Preview no signal**. The demo still uses **INC** for the numbered route. It cannot send to WoW.
 
 **48 locations across four battlegrounds.** Protect a carrier in Warsong Gulch, call a base in Arathi Basin, time a capture on Darkspear Islands or explain which of the two Dun Baldar bunkers you meant in Alterac Valley. Pan, zoom or use **Places** when the pins get crowded. In town, [No signal](docs/media/one/call.png) is a feature.
 
