@@ -37,7 +37,7 @@ Use the [candidate scope and limits](roadmap.md) and [field checklist](PLAYTEST.
 | Timer, stopwatch, alarms, camera and add-on shortcuts | [Clock](../iPeel/Clock.lua), [Camera](../iPeel/Camera.lua), [Launchers](../iPeel/Launchers.lua) | [Utilities](../tests/utilities.lua) |
 | Installation, upgrade and recovery | [Launcher](../iPeel/Integration.lua), [profile transfer](../tools/migrate-profile.py), [kit](../tools/kit.py) | [Synthetic profiles](../tests/migrate-profile.py), [native access](wiki/Controls.md) |
 
-The [matching browser build](wiki/Storyboard.md#between-queues) exercises simulated routes. The [contributor commands](../CONTRIBUTING.md) cover both builds and list the focused Lua exercises. Only the game can establish live discovery, rendering and consent, real wallet changes, actual sound or protected input.
+The [matching browser build](wiki/Storyboard.md#between-queues) exercises simulated routes. The [contributor commands](../CONTRIBUTING.md) cover both builds and list the focused Lua exercises. Only the game can establish live discovery, rendering and consent, real wallet changes, in-game audio or protected input.
 
 ## Earlier comparisons
 
@@ -47,7 +47,7 @@ The following audit describes the compact alpha and historical studies. Its open
 
 ## Phone and native map
 
-The [current phone](https://lml-studio.github.io/iPeel/phone/) tests a new interaction model. The sections after this comparison track the map interface by revision. Use the [phone decisions](https://lml-studio.github.io/iPeel/phone/#direction) to review changes in scope, and the [archive](https://lml-studio.github.io/iPeel/phone/#archive) to compare the original maps and [140 studies](PLAYBOOK.md).
+This comparison records the earlier phone prototype. For Apps 3, use the [current browser guide](wiki/Storyboard.md#try-the-apps-update). The sections after this comparison track the map interface by revision. Use the [phone decisions](https://lml-studio.github.io/iPeel/phone/#direction) to review changes in scope, and the [archive](https://lml-studio.github.io/iPeel/phone/#archive) to compare the original maps and [140 studies](PLAYBOOK.md).
 
 | Question | Phone prototype | Forever alpha.12 reference |
 | --- | --- | --- |
@@ -57,7 +57,7 @@ The [current phone](https://lml-studio.github.io/iPeel/phone/) tests a new inter
 | What stays visible? | Recent calls, personal pickup timers, match K.O.s and a streak that resets on death | Portrait, local pressure and match K.O.s |
 | Does a match invite someone? | Only after a separate tap on Invite in the simulation | No phone matchmaking in this build |
 
-The [phone guide](PHONE.md) describes the current rehearsal. A change in the browser does not resolve a native issue.
+The [phone guide](PHONE.md) describes that prototype. A change in the browser does not resolve a native issue.
 
 ## Native map milestones
 

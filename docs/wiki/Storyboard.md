@@ -28,11 +28,11 @@ These links describe the matching browser build. The hosted copy may still show 
 
 [First text](../media/dispatch/home.png) · [After reading](../media/dispatch/read.png) · [Docked](../media/dispatch/docked.png) · [Ten this life](../media/dispatch/heat.png) · [Tablet](../media/scoreboard/tablet-overview.png)
 
-The current reference puts time in the status strip, leaves a read message visible and gives the tablet a fingerprint button. The images above use offline Lua examples. The browser lets you practice with fictional data. Compare a matching browser build with the [four illustrated tabs](Queue.md), [zero and missing results](Queue.md#read-the-bars) and [five-section report](Queue.md#open-the-large-report). Only Forever can establish which statistics and bookings are available to your character.
+The time sits on the left of the status strip. Reading or dismissing the card above the case clears its preview. The message stays in its thread. The tablet has a fingerprint button. The images above use offline Lua examples. The browser lets you practice with fictional data. Compare a matching browser build with the [four illustrated tabs](Queue.md), [zero and missing results](Queue.md#read-the-bars) and [five-section report](Queue.md#open-the-large-report). Only Forever can establish which statistics and bookings are available to your character.
 
 ## One phone, several Home pages
 
-Unlock with the padlock beside the region. Try separate sizes when open and docked. Swipe sideways through add-ons, twelve at a time. The bottom grip folds the phone from any Home page. Opening an app hides the dock. Explore a dated conversation, try the round speed dial and tap the chart in PvP Stats. The pictures below preserve earlier browser designs with sample data.
+Unlock with the padlock beside the clock. Try separate sizes when open and docked. Swipe sideways through add-ons, twelve at a time. The bottom grip folds the phone from any Home page. Opening an app hides the dock. Explore a dated conversation, try the labeled Call keys and tap the chart in PvP Stats. The pictures below preserve earlier browser designs with sample data.
 
 [Home](../media/phone/review-home.png) · [Add-ons](../media/phone/review-extras.png) · [Call](../media/phone/review-call.png) · [Messages](../media/phone/review-inbox.png) · [PvP Stats](../media/phone/review-stats.png)
 
@@ -67,7 +67,7 @@ Choose **Map → Explore** for an illustrated view from a landmark. Follow a nei
 
 ## Partner texts
 
-These examples describe the browser albums. Check the [Forever photo rules](Messages.md) for partner milestones and confirmed flawless results.
+Choose a portrait and enable partner texts and milestone photos. Each fifth personal K.O. quietly adds a photo to the thread and album. Finish with at least 11 K.O.s and no deaths for a special photo. Check the [Forever photo rules](Messages.md) for partner milestones and confirmed flawless results.
 
 Tap **New game**, add five K.O.s, try **Death** and choose **End match**. The simulated partner reacts to five, even when the streak reads zero. Compare zero with 1 to 4, 5 to 10 and 11 or more. Read the private history in **Messages → your fictional sender**. The thread opens at the newest match. Scroll up for earlier results. The last 20 texts survive reloading in the same browser when storage is available. The next text replaces the oldest. **Clear history** asks for confirmation.
 
