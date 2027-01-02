@@ -1,11 +1,10 @@
--- Home and the fictional inbox share one estimate per buff. Effects.lua
+-- The case and fictional inbox share one estimate per buff. Effects.lua
 -- alone admits fresh, readable self auras. Neither a map pin nor an active
 -- buff on someone else says when a world object will become available.
 local _,P=...
 local F=P.Phone
 local C=F.letters
 local clocks,ignore={},{}
-local spans={120,30}
 local spells={{23505,24378,1286304},{23493,24379,1286344}}
 local copy={
     enUS={
@@ -114,88 +113,111 @@ local function field()
         return f
     end
 end
-local function span(k)
-    -- Arathi bases roll a fresh type, including Speed, on the same interval.
-    return P.mapCode=="AB" and 90 or spans[k]
-end
 local function deadline(f,k,now)
     local slot=f and f.slots[k]
     if not slot or not number(slot.start) or not number(slot.ends) or not number(f.since)
         or slot.start>now or slot.start<f.since or slot.start==ignore[k] then return end
-    if slot.ends==slot.start+span(k) then return slot.ends end
+    if slot.ends==slot.start+P:PickupEstimate(k) then return slot.ends end
 end
 
--- Client spell art stays in the client. If spell data isn't public or
--- available yet, show the matching glyph from iPeel's compact pickup bar.
-local function icon(k,x,y,size)
-    local t=F:Image(x,y,size,size,P.media.."Moves.tga")
+-- A passive pair on the case stays above Power, clear of every app and the
+-- secure field deck. Native spell icons keep their bright pixels, while
+-- additive blending drops black. The packaged fallback already has alpha.
+local function showIcon(cell,k)
+    local t=cell.icon
     for _,id in ipairs(spells[k]) do
         local file=F:Read(C_Spell and C_Spell.GetSpellTexture or GetSpellTexture,id)
         if number(file) and file>0 and file%1==0 then
             local ok,loaded=pcall(t.SetTexture,t,file)
             if ok and loaded~=false then
-                t:SetTexCoord(.055,.945,.055,.945)
-                return t
+                t:SetTexCoord(.065,.935,.065,.935)
+                t:SetBlendMode("ADD")
+                cell.shade:Show()
+                if cell.mask then t:AddMaskTexture(cell.mask) cell.iconMasked=true end
+                return
             end
         end
     end
+    cell.shade:Hide()
+    t:SetBlendMode("BLEND")
     P.tile(t,"Moves",k+7)
-    return t
 end
 local function hideTip(b)
     if GameTooltip and F:Read(GameTooltip.IsOwned,GameTooltip,b) then GameTooltip:Hide() end
-    b:SetScript("OnHide",nil)
 end
-local function explain(k)
-    local w=words()
-    return w[k+2].."\n"..w[5]:format(span(k))..(P.mapCode=="AB" and " "..w[6] or "")
-end
-local function swipe(dx,dy) F:PageSwipe(dx,dy) end
-local function cell(k,x,y,width,h)
-    local w=words()
-    local color=k==1 and "ffc87a" or "7bffde"
-    F:Box(x,y,width,h,k==1 and "3b283b" or "123649")
-    local size=h-14
-    local tile=icon(k,x+8,y+7,size)
-    local left,room=x+size+16,width-size-24
-    local name=F:Text(left,y+2,room,19,w[k],15,color,nil,true)
-    name:SetWordWrap(false)
-    local value=F:Text(left,y+20,room,h-21,"",19,F.fg,nil,true)
-    local button=F:Button(x,y,width,h,"",function() F:Toast(explain(k),nil,true) end,false)
-    F:Swipe(button,swipe)
-    button:SetScript("OnEnter",function(b)
+local function newCell(k)
+    local cell=CreateFrame("Frame",nil,F.root)
+    cell:Hide()
+    cell:EnableMouse(false)
+    cell.shade=P.art(cell,"Phone\\Spark",0,-7,60,60,"BACKGROUND")
+    cell.shade:SetVertexColor(.06,.12,.22)
+    cell.shade:SetAlpha(.65)
+    cell.icon=P.art(cell,nil,7,0,46,46)
+    local t=cell.icon
+    if cell.CreateMaskTexture and t.AddMaskTexture and t.RemoveMaskTexture then
+        local mask=cell:CreateMaskTexture()
+        if mask:SetTexture(P.media.."Letters\\Avatar.tga")~=false then
+            mask:SetAllPoints(t)
+            cell.mask=mask
+        end
+    end
+    cell.value=P.label(cell,"",0,44,60,26,20,"ffffff")
+    cell.value:SetFont(P.media.."BarlowCondensed-Bold.ttf",20,"OUTLINE")
+    cell.value:SetShadowColor(0,0,0,1)
+    cell.value:SetShadowOffset(1,-1)
+    -- Motion is optional. The readout never claims a click or scroll.
+    if cell.EnableMouseMotion then cell:EnableMouseMotion(true) end
+    cell:SetScript("OnEnter",function(b)
         if not GameTooltip then return end
-        b:SetScript("OnHide",hideTip)
-        GameTooltip:SetOwner(b,"ANCHOR_TOP")
-        GameTooltip:SetText(w[k],P.rgb(color))
-        GameTooltip:AddLine(explain(k),1,1,1,true)
+        local w=words()
+        GameTooltip:SetOwner(b,"ANCHOR_LEFT")
+        GameTooltip:SetText(w[k],P.rgb(k==1 and "ffc87a" or "7bffde"))
+        GameTooltip:AddLine(w[k+2],1,1,1,true)
+        GameTooltip:AddLine(w[5]:format(P:PickupEstimate(k))..(P.mapCode=="AB" and " "..w[6] or ""),1,1,1,true)
         GameTooltip:Show()
     end)
-    button:SetScript("OnLeave",hideTip)
-    return {button=button,icon=tile,name=name,value=value}
+    cell:SetScript("OnLeave",hideTip)
+    cell:SetScript("OnHide",hideTip)
+    return cell
 end
-function F:DrawPickups(x,y,w,h)
-    if not self.homeData or self.mode~="awake" then return end
-    local width=(w-8)/2
-    self.homeData.pickups={[2]=cell(2,x,y,width,h),[1]=cell(1,x+width+8,y,width,h)}
-    self:UpdatePickups()
+local function hideCell(cell)
+    if cell and cell.seconds then
+        cell:Hide()
+        if cell.mask and cell.iconMasked then cell.icon:RemoveMaskTexture(cell.mask) end
+        cell.seconds,cell.position,cell.iconMasked=nil,nil,nil
+    end
 end
 function F:UpdatePickups()
-    local cells=self.homeData and self.homeData.pickups
-    if not cells then return end
-    local f,now=field(),GetTime()
-    for k,c in ipairs(cells) do
+    if not self.root then return end
+    local f=self.active and self.mode~="off" and self.root:IsShown() and not self.cover:IsShown()
+        and P.db.hudEnabled and field()
+    local now,n=GetTime(),0
+    for k=1,2 do
         local finish=deadline(f,k,now)
-        local t=finish and math.ceil(finish-now) or 0
-        if t<0 then t=0 end
-        if t~=c.seconds then
-            c.seconds=t
-            if t>0 then
-                P.FitPhone(c.value,("~%d:%02d"):format(math.floor(t/60),t%60),19,true,P.font)
-            else
-                P.FitPhone(c.value,P.L("Off"),15,true)
+        local cell=self.pickupCells and self.pickupCells[k]
+        if finish and finish>now then
+            if not cell then
+                self.pickupCells=self.pickupCells or {}
+                cell=newCell(k)
+                self.pickupCells[k]=cell
             end
-            c.value:SetTextColor(P.rgb(t>0 and self.fg or self.dim))
+            if cell.position~=n then
+                P.at(cell,456,132-n*76,60,70)
+                cell.position=n
+            end
+            if not cell.seconds then
+                showIcon(cell,k)
+                cell:Show()
+            end
+            local seconds=math.ceil(finish-now)
+            if cell.seconds~=seconds then
+                cell.seconds=seconds
+                cell.value:SetText(("~%d:%02d"):format(math.floor(seconds/60),seconds%60))
+                cell.value:SetTextColor(P.rgb(seconds<=10 and "ffdb75" or "ffffff"))
+            end
+            n=n+1
+        else
+            hideCell(cell)
         end
     end
 end
@@ -221,6 +243,7 @@ function F:ResetPickups(code)
         -- A second entry can use the same map without a leaving-world event.
         ignore[k]=code and f and code==f.code and number(f.slots[k].start) and f.slots[k].start or nil
         clocks[k]=nil
+        hideCell(self.pickupCells and self.pickupCells[k])
     end
     if #C.pickupRows>0 then C.clearPickups() refreshThread() end
 end
@@ -259,6 +282,10 @@ F:Tick(function(self,now)
         if deferred==self.generation then refreshThread() else deferred=nil end
     end
     local f=field()
+    if f and self.active and self.mode~="off" and P.db.hudEnabled and P.mapCode=="WSG" then
+        P:RecoverWarsongPickups(now)
+    end
+    if f or self.pickupCells then self:UpdatePickups() end
     if not f then
         if (clocks[1] or clocks[2]) and (P.completed or P.preparing or P.phase==4 or P.phase==5) then
             self:ResetPickups()

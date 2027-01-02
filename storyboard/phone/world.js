@@ -125,7 +125,7 @@ function previewDevice(view,source,focus=true,unlock=false){
     <button class="finishDemo" aria-label="Unlock iPeel"></button>`;
   }
  }
- const blocked=[...glass.children,el('heal'),el('dispel')].filter(n=>!n.inert);
+ const blocked=[...glass.children,el('volumeUp'),el('volumeDown'),el('alerts'),el('picks')].filter(n=>!n.inert);
  blocked.forEach(n=>n.inert=true);
  const demo=activeDemo={device,blocked,source};
  glass.append(device);

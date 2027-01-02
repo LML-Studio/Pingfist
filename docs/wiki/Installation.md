@@ -4,7 +4,7 @@
 
 **Still using the first Apps preview?** The yellow **Taxi** tile replaces Soulber inside iPeel. Disable the standalone Soulber add-on before login. Running it prevents both Taxi and DoughDash from starting. Leave Wuber disabled for the first test. Its saves and standalone Soulber saves stay separate. Preserve your iPeel saves. Restart Forever fully so it discovers the new modules and textures.
 
-Target **1.60.1.71619 · Interface 16001**. Use a verified **1.0.0-apps.2** test kit or build a reviewed commit. Check the exact commit as well as the manifest. Earlier previews can have the same version. A source ZIP lacks the substitute sounds. For a private preview without WoW, open the [browser storyboard](Storyboard.md).
+Target **1.60.1.71619 · Interface 16001**. Use a verified **1.0.0-apps.3** test kit or build a reviewed commit. Check the exact commit as well as the manifest. The final Apps 2 preview has the same file count. A source ZIP lacks the substitute sounds. For a private preview without WoW, open the [browser storyboard](Storyboard.md).
 
 ## Moving from Pingfist
 
@@ -24,7 +24,7 @@ Already using iPeel? Skip the Pingfist helper. Close all clients, preserve the o
 
 ## Build from source
 
-Use Git and Python 3.10 or newer. For a source copy, replace `REVIEWED_COMMIT` with the full reviewed commit ID from the build provider. For a published page, verify that the revision below targets 1.0.0-apps.2. Stop if it belongs to an earlier build. Record the full revision, file count and archive digest.
+Use Git and Python 3.10 or newer. For a source copy, replace `REVIEWED_COMMIT` with the full reviewed commit ID from the build provider. For a published page, verify that the revision below targets 1.0.0-apps.3. Stop if it belongs to an earlier build. Record the full revision, file count and archive digest.
 
 ```sh
 git clone https://github.com/LML-Studio/iPeel.git
@@ -34,7 +34,9 @@ git rev-parse HEAD
 python tools/kit.py
 ```
 
-The [kit builder](https://github.com/LML-Studio/iPeel/blob/main/tools/kit.py) reads committed files. Compare the test ZIP in `dist/` with the matching revision, SHA-256 and `.sizes.json` report. The earlier 804-file build has the same version label. Look for the 16 PvP Stats textures and ten new story illustrations. For this update, check 830 public files in one `iPeel` folder, including 69 Lua modules, three bundled songs, 13 studio sound replacements and two empty local indexes. The desktop converter belongs outside AddOns. Personal recordings stay outside the public archive. See [media scope](Release-and-Credits.md).
+[The first search](Taxi-and-DoughDash.md#the-first-search) can run on login and UI reload. Disable **Check rides and mages at login** in `/ipeel taxi network` to skip future automatic searches.
+
+The [kit builder](https://github.com/LML-Studio/iPeel/blob/main/tools/kit.py) reads committed files. Compare the test ZIP in `dist/` with the matching revision, SHA-256 and `.sizes.json` report. The earlier 804-file build uses the older Apps 2 label. Look for the 16 PvP Stats textures and ten new story illustrations. For this update, check 868 public files in one `iPeel` folder, including 69 Lua modules, three bundled songs, 13 studio sound replacements and two empty local indexes. The desktop converter belongs outside AddOns. Personal recordings stay outside the public archive. See [media scope](Release-and-Credits.md).
 
 ## Recovery
 

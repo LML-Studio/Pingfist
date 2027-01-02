@@ -8,11 +8,11 @@ Open **Call** in a battleground to warn your team in one click. Open it back in 
 
 **[Read your PvP report](#pvp-stats)** · **[Take the illustrated tour](docs/CITY.md)** · **[Install or upgrade](docs/INSTALL.md)** · [Try the browser phone](https://lml-studio.github.io/iPeel/phone/#home) · [Player guide](docs/wiki/Home.md) · [GitHub wiki](https://github.com/LML-Studio/iPeel/wiki)
 
-**1.0.0-apps.2 · Forever test build · 830 files.** An earlier [804-file build](https://github.com/LML-Studio/iPeel/commit/ac8c5650cc078361db24bab2967072303222304f) has the same version. Check the commit and kit checksum. In game, field calls can send immediately. Opening **Map** outdoors or **Taxi** can start a real driver search. Check [what leaves your phone](docs/wiki/Controls.md#who-hears-a-call) before trying a service. [Native verification is still open](docs/PLAYTEST.md#city-checks).
+**1.0.0-apps.3 · Forever test target · 868 files.** An earlier [804-file build](https://github.com/LML-Studio/iPeel/commit/ac8c5650cc078361db24bab2967072303222304f) predates Apps 3. Check the commit and kit checksum. In game, group and field calls can send immediately. The default [login search](docs/wiki/Taxi-and-DoughDash.md#the-first-search) can ask for rides and menus after login or a UI reload. Opening **Map** outdoors or **Taxi** can start a real driver search. Opening DoughDash can also ask real mages for their menus. Check [what leaves your phone](docs/wiki/Controls.md#who-hears-a-call) before trying a service. [Native verification is still open](docs/PLAYTEST.md#city-checks).
 
 *Phone and tablet screens are offline Lua renders. Characters, scores, fares and balances are fictional. Separate examples use different match histories. Tap a gallery screen to enlarge it. Earlier tours and clips can show older controls. The [browser demo](docs/wiki/Storyboard.md) simulates play and may show an earlier build.*
 
-[PvP Stats](#pvp-stats) · [Partner photos](#your-fifth-ko-has-a-fan-club) · [Street map](#street-map) · [BonkBay](#bonkbay) · [ClamCents](#clamcents) · [Daily Crit](#the-daily-crit) · [Taxi and food](#taxi-and-doughdash) · [SpotiFight](#spotifight) · [KekTok](#kektok) · [Call and Map](#call-and-map) · [Messages](#messages) · [EQuestFax](#equestfax) · [Setup](#get-connected)
+[PvP Stats](#pvp-stats) · [Guard Radio and partner photos](#guard-radio-and-partner-photos) · [Street map](#street-map) · [BonkBay](#bonkbay) · [ClamCents](#clamcents) · [Daily Crit](#the-daily-crit) · [Taxi and food](#taxi-and-doughdash) · [SpotiFight](#spotifight) · [KekTok](#kektok) · [Call and Map](#call-and-map) · [Messages](#messages) · [EQuestFax](#equestfax) · [Setup](#get-connected)
 
 **Five seconds to spare?** Type `/ipeel phone`. If **Clock → Timer** is idle, enter `00:05` and tap **Start**. Leave any running or paused timer alone and try this later. Dock with the right button and look for [one alert you can dismiss](docs/media/city/alert.png). No driver, guildmate or sheep will hear it. [See the steps](docs/CITY.md#five-seconds)
 
@@ -54,7 +54,7 @@ Pick a cab and check the quote. Look in **All offers** for drivers you can't pla
 
 That same **Map** button takes you back to [the battlefield](docs/media/city/battleground.png) in a supported match. Full signal bars in town are a little bit of Tel'Abim optimism. Check the search status for a cab and the field controls for a call.
 
-[Read a pin](docs/wiki/Street-Map.md) · [Follow a booking](docs/wiki/Taxi-and-DoughDash.md#need-a-ride) · [See the seven apps](docs/media/city/apps.png)
+[Read a pin](docs/wiki/Street-Map.md) · [Follow a booking](docs/wiki/Taxi-and-DoughDash.md#need-a-ride) · [Earlier Apps layout](docs/media/city/apps.png)
 
 ## BonkBay
 
@@ -98,12 +98,12 @@ The opening balance stays out of income. An auction listing alone earns nothing 
 
 **“Sheep passes ready check.”** The raid leader would like to hear from the other thirty-nine.
 
-Open **Apps → Daily Crit**. **WoW Forever** has ten illustrated, dated reports from Wowhead. **Troll News** has three jokes and a surprisingly competent sheep. Open the chili story and try **Larger text**. The pot gets out of the way so the words can stretch out.
+Open **Apps → Daily Crit**. **WoW Forever** has ten illustrated, dated reports from Wowhead. **Tavern Talk** opens with a gate guard who inspects his own paperwork. Scroll past the three new stories to find the sheep. **Crime News** has five case files from your latest recorded battlegrounds, with fictional fill-ins for missing results. Open the chili story and try **Larger text**. The pot gets out of the way so the words can stretch out.
 
 <p align="center">
   <a href="docs/media/city/news.png"><img src="docs/media/city/news.png" width="252" alt="The Daily Crit shows three dated headlines and the source of each story."></a>
   <a href="docs/media/city/news-story.png"><img src="docs/media/city/news-story.png" width="252" alt="Dragonbreath Chili with an illustrated header and a Larger text control."></a>
-  <a href="docs/media/city/satire.png"><img src="docs/media/city/satire.png" width="252" alt="Troll News with a sheep, a fishing reversal and a very needy chest."></a>
+  <a href="docs/media/city/satire.png"><img src="docs/media/city/satire.png" width="252" alt="The original humor desk before three new Tavern Talk entries."></a>
 </p>
 
 The edition travels with the add-on. Your phone can read it underground, underwater and during an unusually long explanation of loot rules. It never fetches a live feed. [Read the paper or prepare a local edition](docs/wiki/Daily-Crit.md)
@@ -114,7 +114,7 @@ The edition travels with the add-on. Your phone can read it underground, underwa
 
 **The raid leader said “be here at eight.” It's 7:59. You're on the wrong continent.**
 
-In town or in the open world, choose **Call → Call a taxi**. The yellow cab also lives in **Apps** over your Home wallpaper. Opening either Taxi route can start the same short search as the street map. In phone mode, `/ipeel taxi` opens it directly. So does `/taxi` when the command is free.
+In town or in the open world, choose **Call → Call a taxi**. The yellow cab also lives in **Apps** over your Home wallpaper. Tap **Map** in Taxi to see current drivers, or click a yellow cab on the WoW map to check its fare. Confirm a booking separately. Opening either Taxi route can start a search. With Wuber running, Taxi can also ask it to check its own network and contacts. In phone mode, `/ipeel taxi` opens it directly. So does `/taxi` when the command is free.
 
 <p align="center">
   <a href="docs/media/city/call.png"><img src="docs/media/city/call.png" width="252" alt="Call offers a taxi in town."></a>
@@ -136,12 +136,12 @@ In town or in the open world, choose **Call → Call a taxi**. The yellow cab al
 **Dinner is served.** Open **Apps → DoughDash**. The red D is for delivery. The other D is for the druid who just ordered 120 waters.
 
 <p align="center">
-  <a href="docs/media/city/apps.png"><img src="docs/media/city/apps.png" width="252" alt="The seven-tile folder includes Taxi, DoughDash, BonkBay, ClamCents and Daily Crit."></a>
+  <a href="docs/media/city/apps.png"><img src="docs/media/city/apps.png" width="252" alt="The earlier seven-tile folder includes Taxi, DoughDash, BonkBay, ClamCents and Daily Crit."></a>
   <a href="docs/media/city/order.png"><img src="docs/media/city/order.png" width="252" alt="Choose ranks and quantities for conjured food and water."></a>
   <a href="docs/media/city/cart.png"><img src="docs/media/city/cart.png" width="252" alt="Two stacks, one service fee. Check the delivery zone and total before ordering."></a>
 </p>
 
-Pick a kitchen and choose your ranks. One fee covers up to six stacks. Mages can [open a kitchen](docs/wiki/Taxi-and-DoughDash.md#doughdash), set the fee in silver and decide how far they'll travel. Tipping in Arcane Intellect is between you and the courier.
+Opening DoughDash looks for mages. Scroll, pick a mage and add stacks from their menu. Both apps include compatible offers by default. Compare zones, prices and available ranks in one list. [Shared offers and order controls](docs/wiki/Taxi-and-DoughDash.md#doughdash) explain how to check out with your selected mage. One fee covers up to six stacks. Mages can [open a kitchen](docs/wiki/Taxi-and-DoughDash.md#doughdash), set the fee in silver and decide how far they'll travel. Tipping in Arcane Intellect is between you and the courier.
 
 **Check the trade in WoW** before handing over items or gold. Opening either service can join add-on channels. A manual search can also contact remembered drivers. Disable the standalone Soulber preview before using the embedded apps.
 
@@ -182,7 +182,7 @@ Tap the title for [Now playing](docs/media/dispatch/now-playing.png), the artist
 
 [![KekTok. Flag stolen. Pancake saved. FlipWhisk cooks at the inn while a cat jumps through a portal.](docs/media/showcase/kektok.png)](https://lml-studio.github.io/iPeel/phone/#kektok)
 
-**Our recommendation algorithm is a gnome with a clipboard.** He picked 20 shorts. We regret giving him access to the traffic cameras.
+**Our recommendation algorithm is a gnome with a clipboard.** He picked 23 shorts. CaptainVolley, GearFever and NightGrind start the show. We regret giving him access to the traffic cameras.
 
 <p align="center">
   <a href="docs/media/showcase/roadster.png"><img src="docs/media/showcase/roadster.png" width="252" alt="TorqueTink takes a red goblin roadster along the coast at Copper Reef."></a>
@@ -218,15 +218,15 @@ The bridge is full of riders. Your healer is trying to work out whether “bs in
 
 **Practice in the browser.** [Open the browser phone](https://lml-studio.github.io/iPeel/phone/#home), choose **Phone → Battlefield → Arathi Basin** and turn off **Preview no signal**. The demo still uses **INC** for the numbered route. It cannot send to WoW.
 
-**48 locations across four battlegrounds.** Protect a carrier in Warsong Gulch, call a base in Arathi Basin, time a capture on Darkspear Islands or explain which of the two Dun Baldar bunkers you meant in Alterac Valley. Pan, zoom or use **Places** when the pins get crowded. Back in town, [Call a taxi](docs/media/city/call.png) takes over.
+**48 locations across four battlegrounds.** Protect a carrier in Warsong Gulch, call a base in Arathi Basin, time a capture on Darkspear Islands or explain which of the two Dun Baldar bunkers you meant in Alterac Valley. Pan, zoom or use **Places** when the pins get crowded. Back in town, [Call a taxi](docs/media/city/call.png) shares the screen with 24 [Team calls](docs/wiki/Battlegrounds.md). Hover to read a phrase. Check the group before you click.
 
-**Hands full?** The side buttons can ask for a heal or dispel in local Say, even when the phone is docked. Hover over the [two pickup icons](docs/media/city/pickups.png) on Home to check **Restoration** and **Berserking**. With partner texts on, a fictional sweetheart can remind you about ten seconds before the [estimated return](docs/wiki/Battlegrounds.md#personal-pickups) and buzz at zero. Another player may have eaten your lunch.
+**One hand on the music.** The two left buttons adjust [WoW Music](docs/wiki/SpotiFight.md#shared-volume) in five-point steps, including SpotiFight. They work while docked and send no chat. Pick up **Restoration** or **Berserking** in Warsong and watch for a small [estimated return](docs/wiki/Battlegrounds.md#personal-pickups) above Power. With partner texts on, your fictional sweetheart can remind you at about ten seconds and buzz at zero. Check the spot before you sprint.
 
 [Learn the maps](docs/wiki/Battlegrounds.md) · [See who hears each call](docs/wiki/Controls.md#who-hears-a-call) · [Write your own call text](docs/wiki/Controls.md#customize-tactical-text)
 
 ## Messages
 
-**One card on top. Several witnesses underneath.** Swipe right on a stack to switch between the two latest previews. Tap one to read it. Swipe left or tap **×** to dismiss that preview. The conversation stays in your inbox.
+**One card above the phone.** Swipe right to switch between the two latest unread previews. Tap a text to read it in Messages and clear its alert. Swipe left or tap **×** to dismiss just the preview. The conversation stays in your inbox. The pictures below show the earlier layout.
 
 <p align="center">
   <a href="docs/media/city/home.png"><img src="docs/media/city/home.png" width="252" alt="The top preview, music controls and red unread count on Home."></a>
@@ -234,7 +234,7 @@ The bridge is full of riders. Your healer is trying to work out whether “bs in
   <a href="docs/media/city/docked.png"><img src="docs/media/city/docked.png" width="252" alt="The unread count follows the clock while the phone is docked."></a>
 </p>
 
-The badge above **Messages** counts unread texts, even when a different card sits on top. Tap the right power button to tuck the phone away. The little red number follows you. [How reading differs from dismissal](docs/wiki/Messages.md#one-card-many-texts)
+The red number on the preview counts unread texts. It follows the phone when you move, resize or dock it. You can also check the badge on **Messages**. [How reading differs from dismissal](docs/wiki/Messages.md#one-card-many-texts)
 
 **Two quick buzzes** can greet you at login. Set phone sounds to Full, Soft or Off. **Reduce motion** quiets the shake. Your raid leader can finally stop asking whose desk is vibrating.
 
@@ -272,21 +272,22 @@ Prefer [Drog](docs/media/native/welcome.png)? He can lift a kodo. He would like 
 
 [Check profile visibility, expiry and consent](docs/wiki/Controls.md#match-and-contacts)
 
-## Your fifth K.O. has a fan club
+## Guard Radio and partner photos
+
+**Apps → Guard Radio** or `/ipeel radio` opens the Police Scanner. Listen for short bursts of static on Sound Effects as the dial moves between four stations. Leaving the app stops the scanner. You are wanted for grand theft life. Each new personal killing blow gets a [private dispatch](docs/wiki/Guard-Radio.md) with the battleground and whatever class and level the game confirms. Check **Older** to revisit a burst of reports. No Fan club texts or K.O. alerts land in Messages.
 
 <p align="center">
   <a href="docs/media/dispatch2/mira-choice.png"><img src="docs/media/dispatch2/mira-choice.png" width="252" alt="Pearl chooses Mira in the portrait picker."></a>
-  <a href="docs/media/dispatch2/mira-5.png"><img src="docs/media/dispatch2/mira-5.png" width="252" alt="At five personal K.O.s Mira appears on Home with a message about pancakes."></a>
   <a href="docs/media/dispatch2/mira-thread-10.png"><img src="docs/media/dispatch2/mira-thread-10.png" width="252" alt="At ten K.O.s the same portrait and name appear with a new photo."></a>
 </p>
 
-Choose a portrait and keep partner texts and cheers on. In this example, Mira has pancakes on her mind at five. At ten, she raises a toast. [Try the same test at fifteen and twenty](docs/wiki/Messages.md#did-dying-at-four-ruin-my-photo).
+Choose a portrait and leave **Partner texts** and **Milestone photos** on. At five personal K.O.s, check the thread. At ten, Mira raises a toast. [Try the same test at fifteen and twenty](docs/wiki/Messages.md#did-dying-at-four-ruin-my-photo).
 
-Four personal K.O.s. One death. One more K.O. **The meter says one. Your fans counted five.** Both are right.
+Four personal K.O.s. One death. One more K.O. **The meter says one. The match total says five.** Both are right.
 
-Heat follows your current life. Five fills the bar, ten gets the warranty department involved. Your match total survives death. With partner texts and cheers on, **the partner you chose sends the selfie at 5, 10, 15, 20 and every five after that**. The Fan club handles the running commentary. Finish with **11 or more and a verified zero deaths** for a special partner photo when partner texts are on.
+Heat follows your current life. Five fills the bar, ten gets the warranty department involved. Your match total survives death. Every fifth K.O. quietly adds a photo from your chosen partner to the thread and album. Finish with **11 or more and a verified zero deaths** for a special partner photo when partner texts are on.
 
-The album includes **160 square pictures**. The sender's portrait stays with each message, even if your taste in people changes. [How the Fan club keeps score](docs/wiki/Messages.md#did-dying-at-four-ruin-my-photo)
+The album includes **160 square pictures**. The sender's portrait stays with each message, even if your taste in people changes. [When partner photos arrive](docs/wiki/Messages.md#did-dying-at-four-ruin-my-photo)
 
 ## EQuestFax
 

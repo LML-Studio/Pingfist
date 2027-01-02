@@ -68,15 +68,15 @@ end
 
 local function geometry(f,ui,e,p)
     local view=f.homeData.music
-    local x,y=view.open.point[4]-6,-view.open.point[5]-2
+    local x,y=view.open.point[4]-6,-view.open.point[5]-4
     local last
     for _,key in ipairs({"open","Previous","Play","Pause","Next"}) do
         local b=view[key]
         local left,top,w,h=b.point[4],-b.point[5],b:GetWidth(),b:GetHeight()
         assert(b:IsVisible() and b:GetParent()==f.body and b.fn and b.swipe)
-        assert(left>=x and top>=y and left+w<=x+352 and top+h<=y+88 and h>=40 and w>=40)
+        assert(x==6 and y==10 and left>=x and top>=y and left+w<=x+364 and top+h<=y+152 and h>=40 and w>=40)
         if key~="open" then
-            assert(w==44 and h==44 and b.face:IsVisible() and b.caption:GetText()=="")
+            assert(w==56 and h==56 and b.face:IsVisible() and b.caption:GetText()=="")
             assert(b.face.file==f.path..(key=="Pause" and "Dot" or "sf"..key)..".tga")
             assert(not last or left>=last)
             last=left+w
@@ -98,7 +98,7 @@ local function geometry(f,ui,e,p)
     local bars=0
     for _,v in ipairs(ui.frames) do
         if v.kind=="Texture" and v:IsVisible() and v:GetParent()==view.Pause and v.layer=="ARTWORK" then
-            assert(v:GetWidth()==5 and v:GetHeight()==16)
+            assert(v:GetWidth()==6 and v:GetHeight()==22)
             bars=bars+1
         end
     end
@@ -206,7 +206,13 @@ do
     assert(e.GameTooltip:GetText():find(m:State().track.title,1,true))
     resumed.open:run("OnLeave")
     f:Dock()
-    assert(f.mode=="dock" and not f.homeData.music)
+    assert(f.mode=="dock" and geometry(f,ui,e,p).title:GetText()==resumed.title:GetText())
+    ui.press(f.homeData.music.Pause)
+    assert(f.mode=="dock" and m:State().mode=="stopped" and f.homeData.music.Play:IsEnabled())
+    ui.press(f.homeData.music.Play)
+    assert(f.mode=="dock" and m:State().track and f.homeData.music.Next:IsEnabled())
+    ui.press(f.homeData.music.Next)
+    assert(f.mode=="dock" and m:State().track)
     e.fire("PLAYER_REGEN_DISABLED")
     f:Home()
     assert(f.homeData.music.title:GetText()=="Pull First")

@@ -242,19 +242,38 @@ local function settleEvents(now)
         end
     end
 end
-local function advanceFloor(n,seed)
+-- The scanner shares the match lifetime but never changes the counters used
+-- by heat, rewards or the ledger. Only public class and level leave this file.
+local function reportKO(n,source,guid,unit,row)
+    if not P.Phone or not P.Phone.RecordGuardKO or P.demo or not count(n) or n>9999 then return end
+    kills.radio=kills.radio or {floor=0}
+    local class,level
+    if guid then
+        if unit and read(UnitGUID,unit)==guid then
+            local _,token=read(UnitClass,unit)
+            local value=read(UnitLevel,unit)
+            if read(UnitGUID,unit)==guid then class,level=token,value end
+        end
+        -- A score row can confirm class. Its honor level is not unit level.
+        if not class then class=get(row or playerRow(guid),"classToken") end
+    end
+    P.Phone:RecordGuardKO(kills.radio,P.mapCode,n,source,class,level,n==kills.eventFloor+1)
+end
+local function advanceFloor(n,seed,source)
     if n<=P.matchKills then return false end
     P.matchKills=n
     if seed then
         -- First readable row after entering an already active game. These
         -- points may predate login, so restore them silently.
         kills.eventFloor,kills.announced,kills.due=n,n,nil
+        kills.radio={floor=n}
     else
         -- Allow the direct event to win either arrival order. A delayed
         -- batch plays one reaction, never a manufactured series of hits.
         local now=GetTime()
         settleEvents(now)
         kills.covered[n]=now+overlapSeconds
+        reportKO(n,source)
         if dead then kills.cold=true end
         if not kills.due or now>kills.due+overlapSeconds then kills.due=now+.25 end
     end
@@ -272,7 +291,7 @@ local function reconcileKills()
     if not count(n) or kills.card and n<=kills.card then return false end
     local seed=not kills.fromStart and not kills.card
     kills.card=n
-    return advanceFloor(n,seed)
+    return advanceFloor(n,seed,"Scoreboard")
 end
 local function sampleKills(phase,event,now)
     -- No extra timers. Scope all reads to the match ticker and transitions.
@@ -306,7 +325,7 @@ local function sampleKills(phase,event,now)
             local delta=total-kills.baseline
             if not kills.stat or delta>kills.stat then
                 kills.stat=delta
-                changed=advanceFloor(delta,false) or changed
+                changed=advanceFloor(delta,false,"Statistics") or changed
             end
         end
     end
@@ -325,19 +344,22 @@ local function isOpponent(guid)
     end
     if token then
         local enemy = read(UnitIsEnemy, "player", token)
-        if enemy ~= nil then return enemy == true end
+        if enemy ~= nil then return enemy == true,token end
     end
     -- The token may have disappeared when the opponent died. Accept only
     -- a readable, identity-matched scoreboard row on the opposing team.
     local side = factionIndex()
-    return side ~= nil and get(playerRow(guid), "faction") == 1-side
+    local row=side~=nil and playerRow(guid)
+    return side~=nil and get(row,"faction")==1-side,token,row
 end
 local function personalHit(attacker, victim)
     if not P.mapCode or P.completed or P:MatchPhase()~=3 or P:LiveMap()~=P.mapCode then return end
     attacker, victim = plain(attacker), plain(victim)
     if not attacker or not victim then kills.reasons=kills.reasons+1 return end
     if not playerGuid(attacker) or not playerGuid(victim) or attacker==victim
-        or attacker~=read(UnitGUID,"player") or not isOpponent(victim) then return end
+        or attacker~=read(UnitGUID,"player") then return end
+    local enemy,unit,row=isOpponent(victim)
+    if not enemy then return end
     local now = GetTime()
     for guid, t in pairs(recent) do
         if now - t > overlapSeconds then recent[guid] = nil end
@@ -348,6 +370,7 @@ local function personalHit(attacker, victim)
     settleEvents(now)
     kills.eventFloor=kills.eventFloor+1
     P.matchKills=math.max(P.matchKills,kills.eventFloor)
+    reportKO(kills.eventFloor,"Direct",victim,unit,row)
     P:OnSignals()
     celebrate()
 end
@@ -398,6 +421,9 @@ end
 local function settleMail(sample)
     local saved=result.saved
     if count(sample.d) and sample.d>0 then kills.died=true end
+    if saved and sample.k==saved.k and (kills.fromStart or kills.card~=nil) then
+        reportKO(sample.k,"Final score")
+    end
     if not (P.Phone and P.Phone.active and saved and count(saved.k)) then return end
     if kills.died or result.verifiedKills~=saved.k then result.verifiedKills=nil end
     if sample.k==saved.k and sample.d==0 and not kills.died then result.verifiedKills=saved.k end

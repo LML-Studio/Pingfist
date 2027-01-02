@@ -31,16 +31,18 @@ local function first() return F.homeData.rows[1] end
 local function under() return first().under end
 local function count(n)
     assert(F:Unread()==n)
-    local compact=F.mode=="dock"
-    local badge=compact and F.compactBadge or F.desktopBadge.disc
-    local label=compact and F.compactNumber or F.desktopBadge.number
+    local badge,label=F.noticeRow.dot,F.noticeRow.number
     assert(badge:IsShown()==(n>0) and label:IsShown()==(n>0))
     if n>0 then assert(tonumber(label:GetText())==n) end
+    if F.mode=="awake" then
+        assert(F.desktopBadge.disc:IsVisible()==(n>0))
+        if n>0 then assert(tonumber(F.desktopBadge.number:GetText())==n) end
+    end
 end
 assert(F.homeData and F.statusTime:IsVisible())
 assert(first().note and first().note.guide.tip=="hello")
 local hello=first().note
-assert(first().dot:IsVisible() and #F.homeData.rows==1 and not first().action:IsShown())
+assert(first().dot:IsVisible() and #F.homeData.rows==1 and first().open:GetParent()==F.noticeLayer)
 assert(not under() and not first().stack[1]:IsVisible())
 assert(F.desktopBadge.layer:GetFrameLevel()>F.body:GetFrameLevel()+1)
 assert(F.desktopBadge.disc:GetParent()==F.desktopBadge.layer and not F.desktopBadge.layer.mouse)
@@ -51,7 +53,7 @@ local covered=false
 for i=1,F.pool.Button.used do
     local b=F.pool.Button[i]
     local x,y=disc.point[4]-b.point[4],b.point[5]-disc.point[5]
-    if b:IsVisible() and x>=0 and y>=0 and x+disc.width<=b.width and y+disc.height<=b.height then
+    if b:IsVisible() and b.parent==F.body and x>=0 and y>=0 and x+disc.width<=b.width and y+disc.height<=b.height then
         covered=true
     end
 end
@@ -59,18 +61,18 @@ assert(covered)
 shot("hello")
 F:Dock()
 count(1)
-assert(not disc:IsVisible() and first().action:IsShown())
+assert(not disc:IsVisible() and first().open:IsVisible())
 shot("dock")
 ui.press(first().open)
 assert(F.app=="messages" and F:Unread()==0)
 F:Home()
 step(.5)
 count(0)
-assert(first().note==hello and not first().dot:IsVisible())
+assert(not first().note and not hello.unread and not F.noticeLayer:IsVisible())
 shot("read")
 F:Team("Captain","Cover the tunnel. I brought snacks.")
-assert(F.arrival and first().dot:IsVisible() and under()==hello and not under().unread)
-assert(first().stack[1]:IsVisible() and first().stack[2]:IsVisible() and #F.homeData.rows==1)
+assert(F.arrival and first().dot:IsVisible() and not under())
+assert(not first().stack[1]:IsVisible() and not first().stack[2]:IsVisible() and #F.homeData.rows==1)
 count(1)
 step(2)
 assert(not F.arrival)
@@ -82,6 +84,7 @@ F:Dock()
 F:Team("Scout","The flag just passed the river.")
 count(2)
 assert(F.arrival and first().light:IsVisible())
+assert(first().stack[1]:IsVisible() and first().stack[2]:IsVisible() and under().unread)
 step(2)
 assert(not F.arrival and not first().light:IsShown())
 shot("compact")
@@ -89,9 +92,10 @@ ui.press(first().open)
 assert(F.thread=="team")
 F:Home()
 count(0)
-assert(first().note and not first().note.unread and under() and not under().unread)
+assert(not first().note and not under() and not first().open:IsVisible())
+F:Team("Scout","Dismiss this preview.")
 first().open.swipe(-75,0)
-assert(under()==hello)
+assert(not first().note and not under() and F:Unread()==0)
 P.db.reduce=true
 F:Team("Rook","INC Blacksmith. Three at the bridge!")
 count(1)

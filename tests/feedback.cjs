@@ -65,9 +65,10 @@ async function run(browser,build){
   await expectTap('#done');
   const notification=await once('Incoming message',()=>page.evaluate(()=>phoneSounds.notify()));
   assert.notEqual(notification,opening);
-  const side=await expectTap('#heal');
-  assert.notEqual(side,opening);
-  await expectTap('#dispel');
+  const silent=await count();
+  await tap('#volumeUp');await tap('#volumeDown');
+  await page.waitForTimeout(120);
+  assert.equal(await count(),silent,'Side volume keys never play a sound');
   const swipe=await expectTap('#pageTwo');
   const launch='[data-launcher="atlasloot"]';
   await expectTap(launch);
@@ -138,7 +139,7 @@ async function run(browser,build){
   await tap(app('settings'));
   assert.equal(await page.locator('#soundTest').isDisabled(),true);
   assert.match(await page.locator('.soundStatus').textContent(),/unavailable/i);
-  await tap('#done');await tap('#heal');
+  await tap('#done');await tap('#volumeUp');
   assert.deepEqual(errors,[]);
   console.log('PASS '+build+' · Phone feedback, typing, launchers, mute, volume, alarm limits and fallback');
  }finally{await page.close()}

@@ -57,7 +57,7 @@ With partner texts enabled, leave a completed battleground with **more than ten 
 - A return to a match with a confirmed start can retain credit, observed deaths and reputation progress. If continuity is unclear, a field check can stay partial. Unknown scores stay unknown.
 - Dragging a map or holding a call while its destination changes should cancel that attempt. Start a fresh press once the route is clear.
 - A fresh offer after a Match profile expires needs new consent. A message arriving while you scroll should keep the same line in view while it remains in the conversation.
-- Check [PortalPaws](wiki/Media.md#kektok) on clip 8. The cat should move between two portals without hovering. The updated player gives its controls a separate drawing order.
+- Check [PortalPaws](wiki/Media.md#kektok) on clip 11 (formerly 8). The cat should move between two portals without hovering. The updated player gives its controls a separate drawing order.
 
 These changes have [offline exercises](PARITY.md). The [native tests](PLAYTEST.md#candidate-checks) remain open.
 
@@ -80,7 +80,7 @@ The table measures one local test ZIP per beta. Byte counts exclude your own aud
 
 **First Apps 2 revision** · [`ac8c565`](https://github.com/LML-Studio/iPeel/commit/ac8c5650cc078361db24bab2967072303222304f) had 804 public files, including 69 Lua modules. The additional 13 modules cover pickups, the atlas, BonkBay, ClamCents and The Daily Crit. The kit adds 40 textures across the four new media directories. The PvP Stats icon replaces its earlier file. Use the measured size report from the reviewed commit for the current byte counts.
 
-**[Apps 2 follow-up](CITY.md#the-big-screen)** · The test target is 830 public files under the same version label. The 26 additions are sixteen textures in `Media/Stats/` and ten in `Media/News/`. The Lua count stays at 69.
+**[Apps 2 follow-up](CITY.md#the-big-screen)** · The previous test target was 830 public files under the same version label. The 26 additions were sixteen textures in `Media/Stats/` and ten in `Media/News/`. The Lua count stays at 69. The phone revision adds six Daily Crit scenes and two tablet illustrations, bringing that target to 838 public files. Three films, their portrait atlas and two scanner sounds bring the next local target to 868.
 
 For a reproducible record, build the reviewed commit using [the installation steps](INSTALL.md#before-you-extract). Keep the printed version, commit, file count and SHA-256. The matching `.sizes.json` lists the archive and installed sizes. To test the archive, replace `KIT.zip` with its path.
 

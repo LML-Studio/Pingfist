@@ -472,7 +472,8 @@ F:Tick(function(self,now)
     end
     if guide.state=="waiting" or guide.state=="done" and not guide.tips then return end
     local first=guide.state=="new"
-    if first and self.mode~="awake" then return end
+    if first and (self.mode~="awake" or self.introAt and now<self.introAt
+        or P.whatsNew and P.whatsNew:IsShown()) then return end
     if not first and not guide.matchAt and (not waiting or guide.announced or now-waiting<8) then return end
     -- Let the player finish a real chat, take a photo or deal with an invite.
     -- Only the Home screen can announce a guide. No app is opened automatically.

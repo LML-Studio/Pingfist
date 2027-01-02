@@ -8,7 +8,7 @@ local db, cfg, prefixReady
 local out,alerts,peers,recent,offers={},{},{},{},{}
 local helloFor,helloAt,sendAt,receivedAt,partyAt=nil,-600,0,-10,0
 local function enabled()
-    return prefixReady and S.db.network and S.db.network.compat and not S.Loaded("Wuber")
+    return prefixReady and S.WuberEnabled() and not S.Loaded("Wuber")
 end
 local function wire(x,n)
     return (clean(x,n):gsub("~"," "))

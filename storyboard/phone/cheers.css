@@ -1,14 +1,57 @@
-
-#koText{display:flex;gap:11px;align-items:center;position:absolute;z-index:95;top:47px;left:18px;width:364px;min-height:77px;padding:10px 14px;background:linear-gradient(120deg,#183758fa,#1f2140fa);box-shadow:0 5px 15px #02091b45,inset 0 0 0 1px #ffffff38;color:#fff;text-align:left;border-radius:21px;font-size:15px;line-height:1.2}
-#koText.isOverlay{top:3px;min-height:40px;max-height:41px;border-radius:19px;padding:2px 15px;font-size:13px;background:#162b42;box-shadow:none}
-#koText.isOverlay strong{font-size:13px;margin:0}
-#koText.isOverlay>span{min-width:0}
-#koText.isOverlay>span>span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-#koText .partnerPortrait{width:36px;box-shadow:none}
-#koText.isOverlay .partnerPortrait{width:29px}
-#koText>span{flex:1}
-#koText strong{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px}
-#koText small{font-weight:520;color:#97f4db;font-size:12px}
+.icon-radio{position:relative;background:#102344}
+.icon-radio:before{content:"";position:absolute;inset:11% 12% auto;height:10%;border-radius:8px;background:linear-gradient(90deg,#ff445f 48%,transparent 48% 52%,#49bdff 52%)}
+.icon.icon-radio img{width:72%;height:72%;margin-top:17%}
+#guardRadio{padding:8px 18px 12px;outline:none}
+#guardRadio :is(h2,h3,p,figure,dl,dd){margin:0}
+#guardRadio header{display:flex;gap:15px;align-items:center;margin-bottom:12px;color:var(--muted);font-size:15px}
+#guardRadio h2{font-size:26px;letter-spacing:-.6px;color:var(--ink);line-height:1.4}
+#guardRadio h3{font-size:24px;line-height:1.3;letter-spacing:-.5px}
+#guardRadio b,#guardRadio dt{font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.65px}
+#guardRadio :is(.grDial,.grScene,.grCall){border-radius:16px;padding:12px 16px}
+#guardRadio .grDial{display:grid;grid-template-columns:1fr auto;gap:5px;background:#091c32;color:#82e4ff;align-items:center}
+.grDial span{color:#fff1c4;font-size:15px;font-variant-numeric:tabular-nums}
+.grDial div{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;height:48px}
+.grDial i{background:#fb647d;width:4px;border-radius:4px}
+.grDial i:nth-child(n+20){background:#fff3bd}
+.grDial i:nth-child(n+23){background:#61dcff}
+@media(prefers-reduced-motion:no-preference){
+ #guardRadio.receiving .grDial i{animation:grPulse .35s ease-out backwards}
+ @keyframes grPulse{from{opacity:.45}55%{opacity:1;transform:scaleY(1.15)}}
+}
+#guardRadio .grScene{margin-top:10px;background:#162c4f;color:#fff;min-height:111px}
+#guardRadio .grScene img{float:right;width:104px;height:87px;object-fit:cover;border-radius:9px}
+#guardRadio .grScene b{color:#ffce65}
+#guardRadio .grScene h3{margin-block:4px}
+#guardRadio .grScene span{color:#c5dfff;font-size:15px}
+#guardRadio dl{padding:3px 12px}
+#guardRadio dl div{display:flex;align-items:center;justify-content:space-between;min-height:39px}
+#guardRadio dl div+div{border-top:1px solid #8193aa66;color:var(--muted)}
+#guardRadio dd{font-size:17px;font-weight:600}
+#guardRadio dl div:first-child dt,#guardRadio .grCall b{color:var(--accent)}
+#guardRadio .grCall{min-height:126px;background:var(--panel)}
+#guardRadio .grCall p{margin-top:6px;font-size:18px;line-height:1.32}
+#guardRadio nav{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+#guardRadio nav button{height:48px;border-radius:14px;background:var(--panel);color:var(--ink);font-weight:650}
+#guardRadio [data-radio=latest]{background:#1464c9;color:white}
+#guardRadio button:enabled:hover{box-shadow:inset 0 0 0 2px #62baff}
+#guardRadio button:disabled{opacity:.55}
+#page #guardRadio button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#guardRadio small{grid-column:1/-1;text-align:center;color:var(--muted);font-size:15px}
+#guardRadio .grIdle{text-align:center;padding-top:17px}
+#guardRadio .grIdle p{color:var(--muted);margin:7px 0 14px;line-height:1.4}
+#guardRadio.tuning .grDial>div{height:154px;background:repeating-linear-gradient(90deg,#4596bb26 0 1px,transparent 1px 31px),repeating-linear-gradient(#4596bb26 0 1px,transparent 1px 30px);position:relative}
+#guardRadio.tuning .grDial>div:after{content:"";position:absolute;inset:50% 0 auto;height:1px;background:#9ccdff73}
+#guardRadio .grBands{position:relative;grid-column:1/-1;text-align:center;color:#ebf6ff}
+#guardRadio .grBands:before{content:"";position:absolute;left:var(--position,12.5%);top:0;width:3px;height:21px;background:#ffcb5a;box-shadow:0 0 9px #ffd060}
+#guardRadio .grBands div{height:66px;padding:14px 0 0;justify-content:space-around;background:repeating-linear-gradient(90deg,#81bad0 0 1px,transparent 1px 9px) top left/100% 10px no-repeat}
+#guardRadio .grBands small{color:#adcbdf;font-weight:700;font-size:13px}
+#guardRadio .grBands small.tuned{color:#ffdc7b}
+#guardRadio .grBands strong{font-size:23px;display:block;margin-bottom:7px}
+@media(prefers-reduced-motion:no-preference){
+ #guardRadio.tuning .grDial i{animation:scanBand var(--period) ease-in-out infinite alternate}
+ #guardRadio .grBands:before{transition:left 1.2s ease-in-out}
+ @keyframes scanBand{0%{transform:scaleY(.35);opacity:.6}46%{transform:scaleY(1.95)}72%{transform:scaleY(.75)}100%{transform:scaleY(1.1)}}
+}
 .threadName{display:flex;align-items:center;gap:12px;justify-content:space-between}
 .threadName button{color:var(--accent);border-radius:12px;background:var(--panel);padding:8px 10px;font-size:14px;font-weight:640}
 #cheerHistory{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}

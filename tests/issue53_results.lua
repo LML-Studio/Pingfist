@@ -53,6 +53,19 @@ local function check(name,scenario)
         card.killingBlows,card.deaths=k,d
         g.fire("UPDATE_BATTLEFIELD_SCORE")
     end
+    function g.checkRadio(total,source)
+        assert(#F.db.inbox.cheers==0 and F:Unread("cheer")==0 and #F.db.partner.milestones==0)
+        local unread=F:Unread()
+        F:Open("radio")
+        assert(F.app=="radio" and F:Unread()==unread and #ui.sends==0)
+        local labels={}
+        for i=1,F.pool.Text.used do
+            local t=F.pool.Text[i]
+            if t:IsVisible() then labels[t:GetText()]=true end
+        end
+        assert(labels["1 of "..total.."   /   This session"],"Wrong number of scanner reports")
+        assert(labels["Killing blow  /  "..source] and labels["Arathi Basin"])
+    end
     function g.zone()
         g.fire("PLAYER_LEAVING_WORLD")
         g.advance(3)
@@ -118,16 +131,16 @@ check("A witnessed death vetoes a flawless picture across same-match zoning",fun
         "A contradictory zero after a loading screen granted a flawless picture")
 end)
 
-check("A lagging scorecard across same-match zoning cannot repeat a fan milestone",function(g)
-    local cheers=g.P.Phone.db.inbox.cheers
+check("A lagging scorecard across same-match zoning cannot repeat a radio report",function(g)
     g.score(0,0)
     for i=1,5 do g.fire("PARTY_KILL",g.UnitGUID("player"),"Player-2-"..i) end
-    assert(#cheers==5 and cheers[5].total==5)
+    assert(g.P.matchKills==5 and g.P.Phone:Unread()==0)
+    g.checkRadio(5,"Direct")
     g.zone()
     g.score(5,0)
     g.advance(1.1)
     g.finish(5,0)
-    assert(#cheers==5,"A delayed card paid five personal K.O.s twice")
+    g.checkRadio(5,"Direct")
 end)
 
 check("A known match start keeps the standing baseline through a loading screen",function(g)
@@ -147,7 +160,8 @@ check("One amended card, one private reaction, no identity in the local check",f
     g.advance(1.1)
     local history=g.finish(4,1,5)
     assert(#history==1 and history[1].k==5 and history[1].photo>=6 and history[1].photo<=8)
-    assert(#F.db.inbox.cheers==5 and F.db.inbox.cheers[5].total==5)
+    g.checkRadio(5,"Final score")
+    assert(g.P.db.ledger.rows[1].k==5 and F:Unread("partner6")==1)
     assert(t.received==1 and t.k==5 and t.d==1)
     local function inspect(tab)
         for k,v in pairs(tab) do

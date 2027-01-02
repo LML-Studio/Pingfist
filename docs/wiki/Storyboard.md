@@ -15,12 +15,12 @@ These links describe the matching browser build. The hosted copy may still show 
 1. Open [PvP Stats](https://lml-studio.github.io/iPeel/phone/#stats). In the studio, try **PvP Stats sample → Login · no games today**. Check Results, then choose Session. Compare **Login · shorter Forever record**. Use a map filter and tap a win or loss.
 2. Open [Trends](https://lml-studio.github.io/iPeel/phone/#trends). Select **All**, **iPeel** and **K.O.**. Compare a zero with a missing reading and tap a column. Change the metric and return.
 3. Open [the full tablet](https://lml-studio.github.io/iPeel/phone/#tablet). Compare Overview, Session, Records, Reputations and PvP Rank. Use the fingerprint or Escape to return.
-4. In [ClamCents](https://lml-studio.github.io/iPeel/phone/#bank), compare Crew rows with zero and missing amounts. In [Daily Crit](https://lml-studio.github.io/iPeel/phone/#news), compare WoW Forever and Troll News. Real wallet persistence and any booking with another player need separate Forever checks.
+4. In [ClamCents](https://lml-studio.github.io/iPeel/phone/#bank), compare Crew rows with zero and missing amounts. In [Daily Crit](https://lml-studio.github.io/iPeel/phone/#news), compare WoW Forever and Tavern Talk. Real wallet persistence and any booking with another player need separate Forever checks.
 
 ## Try the Apps update
 
 1. Open [Apps](https://lml-studio.github.io/iPeel/phone/#apps) or the older `#media` bookmark. For the shortcut, turn on **Preview no signal** and choose **Call → Call a taxi**. Turn the preview off again to practice team calls.
-2. In [Taxi](https://lml-studio.github.io/iPeel/phone/#taxi), pick a destination and review the fare. **Book mock ride** stays on the page. Cancel it, then offer a ride and review the sample listing before you confirm. [DoughDash](https://lml-studio.github.io/iPeel/phone/#doughdash) shows a sample menu only. [In-game listings](Taxi-and-DoughDash.md) can reach other players.
+2. In [Taxi](https://lml-studio.github.io/iPeel/phone/#taxi), pick a destination and review the fare. **Request summon** opens a quote. **Confirm** books a practice ride. Cancel it, then offer a ride and review the sample listing before you confirm. [DoughDash](https://lml-studio.github.io/iPeel/phone/#doughdash) lets you pick a kitchen, review the cart and try a price change, withdrawal or cancellation without sending an order. [In-game listings](Taxi-and-DoughDash.md) can reach other players.
 3. In [EQuestFax](https://lml-studio.github.io/iPeel/phone/#equestfax), open a faction file, read the score explanation and compare **Battlegrounds** with the [in-game guide](EQuestFax.md).
 4. Open [SpotiFight](https://lml-studio.github.io/iPeel/phone/#spotifight). Compare the square with the top switch. The browser has no WoW zone soundtrack or shared Music controls.
 

@@ -21,12 +21,16 @@ const handsetLayout=(()=>{
  const save=()=>{try{localStorage.setItem(key,JSON.stringify(value))}catch{}};
  function fit(){
   if(mode==='off')return;
+  // Fit the top card and the optional right-hand timer rail at the same
+  // scale as the case. Drag travel is limited by their outer edges.
   const stage=el('stage'),h=mode==='dock'?410:820,p=value[mode];
-  const ratio=Math.max(.1,Math.min(1.14,(stage.clientWidth-44)/430,(stage.clientHeight-8)/h))*scaleFor(p);
-  const width=430*ratio,height=h*ratio;
+  const rail=el('picks').hidden?0:78,headroom=84;
+  const ratio=Math.max(.1,Math.min(1.14,(stage.clientWidth-40)/(430+rail),(stage.clientHeight-8)/(h+headroom)))*scaleFor(p);
+  const width=(430+rail)*ratio,height=(h+headroom)*ratio;
   const dx=Math.max(0,(stage.clientWidth-width-40)/2),dy=Math.max(0,(stage.clientHeight-height-8)/2);
   const frame=el('fit');
   frame.style.cssText='width:'+width+'px;height:'+height+'px;transform:translate('+dx*p.x+'px,'+dy*(p.y-(mode==='dock'?1:0))+'px)';
+  phone.style.top=headroom*ratio+'px';
   phone.style.transform='scale('+ratio+')';
   return {dx,dy};
  }

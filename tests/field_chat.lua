@@ -43,6 +43,54 @@ fire("PLAYER_ENTERING_WORLD")
 advance(6)
 assert(#calls==0 and #ui.sends==0 and drafts==0,"Unexpected send at initialization")
 local F=P.Phone
+local function hint(b,text,left,right)
+    local sent=#calls
+    local available=P:Budget()
+    GameTooltip.lines={}
+    b:run("OnEnter")
+    assert(GameTooltip:IsShown() and GameTooltip:IsOwned(b),"Missing hint")
+    assert(GameTooltip:GetText()==text,GameTooltip:GetText().." / "..tostring(text))
+    for i,term in ipairs({left,right}) do
+        local line=GameTooltip.lines[i] or ""
+        assert(line:find(term,1,true),line.." missing "..term)
+    end
+    if not right then assert(#GameTooltip.lines==1,"Unexpected second route") end
+    b:run("OnLeave")
+    assert(not GameTooltip:IsShown() and #calls==sent and P:Budget()==available,"Hover spent a call")
+end
+local expectedIcons={
+    heal="Spell_Holy_FlashHeal",mana="INV_Potion_76",dispel="Spell_Holy_Purify",
+    magic="Spell_Holy_DispelMagic",curse="Spell_Nature_RemoveCurse",poison="Spell_Nature_NullifyPoison_02",
+    disease="Spell_Nature_NullifyDisease",purge="Spell_Nature_Purge",defend="Ability_Warrior_DefensiveStance",
+    guard="Spell_Holy_PowerWordShield",offense="Ability_Warrior_Charge",
+}
+local function labelled(b,minimum,seen)
+    local label=b.caption
+    local text=label:GetText()
+    assert(text~="" and label.fs>=minimum,text.." / "..tostring(label.fs))
+    assert(label.align=="CENTER" and -label.point[5]+label.height<=b.height)
+    local art
+    for _,f in ipairs(ui.frames) do
+        if f.kind=="Texture" and f:IsVisible() and f.layer=="ARTWORK" and f.point
+            and (f.parent==b or f.parent==F.body and b.parent==F.body) then
+            local x,y=f.point[4],-f.point[5]
+            if f.parent~=b then x,y=x-b.point[4],y+b.point[5] end
+            if x>=0 and y>=0 and x+f.width<=b.width and y+f.height<=b.height then
+                assert(not art and f.file and f.file:find("Interface\\Icons\\",1,true)==1,text)
+                assert(f.width==f.height and math.abs(x+f.width/2-b.width/2)<.1,text)
+                assert(y+f.height<=-label.point[5],text.." overlaps icon")
+                art=f.file
+            end
+        end
+    end
+    assert(art,text)
+    if seen then
+        assert(not seen[art] and not seen[text],"Ambiguous key "..text)
+        seen[art],seen[text]=true,true
+    end
+    local expected=expectedIcons[b.quickId]
+    if expected then assert(art=="Interface\\Icons\\"..expected,art) end
+end
 local sendBoardCall=P.SendBoardCall
 local accepted
 function P:SendBoardCall(...)
@@ -270,6 +318,7 @@ local function macro(b,expected)
         local line=b:GetAttribute("macrotext"..j)
         assert(line==slash.." "..expected,"Wrong macro for "..expected..", got "..tostring(line))
     end
+    hint(b,expected,"Left click   /bg","Right click   /rw")
 end
 local function checkDeck(map)
     local parent=CreateFrame("Frame",nil,F.root)
@@ -306,13 +355,44 @@ local function checkDeck(map)
     end
     deck:Show()
     combat=true
+    for id,tab in pairs(tabs) do
+        labelled(tab,12)
+        assert(tab.point[4]+tab.width<=376 and -tab.point[5]+tab.height<=-pages[first].point[5],id)
+        tab:run("OnEnter")
+        assert(GameTooltip:IsOwned(tab) and GameTooltip:GetText()~="")
+        tab:run("OnLeave")
+    end
     siteKeys(first)
     navigate(tabs.map)
     siteKeys("map")
+    navigate(tabs.support)
+    page("support")
+    assert(#pages.support.keys==12)
+    local seen={}
+    for _,b in ipairs(pages.support.keys) do
+        assert(b.quickId and b.point[4]+b.width<=376 and -b.point[5]+b.height<=535)
+        labelled(b,18,seen)
+        macro(b,assert(P:QuickCallText(b.quickId)))
+    end
+    for _,id in ipairs({"guard","mid","help","clear","attack","defend"}) do
+        if tabs[id] then
+            navigate(tabs[id])
+            page(id)
+            local p=pages[id]
+            for i,b in ipairs(p.keys) do
+                local text=p.orders and P:QuickCallText(p.orders[i]) or P:FormatMessage(P:MessageTemplate(id),P:CallLocation(map,i))
+                macro(b,text)
+            end
+        end
+    end
     navigate(tabs[first])
     siteKeys(first)
     if first=="inc" then
         for i,site in ipairs(sites) do
+            local number=pages.inc.numbers[i]
+            number:run("OnEnter")
+            assert(GameTooltip:IsOwned(number) and GameTooltip.lines[#GameTooltip.lines]=="Choose a count")
+            number:run("OnLeave")
             navigate(pages.inc.numbers[i])
             page("count")
             local groups={"1","2-3","4-5","6-8","9-12","13-15"}
@@ -464,14 +544,18 @@ for _,theme in ipairs({"Lake","Light","Dusk","Lagoon"}) do
     assert(F.app=="media" and F.case.file==wallpaper and not F.bar:IsShown(),theme)
     assert(control("Taxi") and control("DoughDash") and control("KekTok") and control("SpotiFight"))
     F:Key("PREV")
-    assert(F.current==7,"Wallpaper entered the keyboard order")
-    F:Blur()
+    assert(F.current==8 and F.pool.Button[F.current]==control("Guard Radio"),"Wallpaper entered the keyboard order")
+    F:Key("USE")
+    assert(F.app=="radio" and F.bar.title:GetText()=="Guard Radio")
+    ui.press(F.backKey)
+    assert(F.app=="media" and F.case.file==wallpaper)
     local areas=0
     for i=1,F.pool.Button.used do
         if F.pool.Button[i].folderDismiss then areas=areas+1 end
     end
     assert(areas==4)
-    ui.press(F.pool.Button[8])
+    assert(F.pool.Button[9].folderDismiss and F.pool.Button.used==12)
+    ui.press(F.pool.Button[9])
     assert(F.app=="home" and F.case.file==wallpaper)
     ui.press(control("Call"))
     assert(F.app=="call" and not F.fieldDeck)
@@ -536,3 +620,156 @@ assert(F.fieldDeck and F.fieldDeck:IsVisible() and F.fieldMap=="DS")
 macro(F.fieldDeck.pages.inc.keys[3],"Incoming Camp")
 assert(#calls==initial and #ui.sends==0 and drafts==0)
 print("PASS No held hail or stale send across combat entry. The protected Call deck attaches automatically")
+
+fire("PLAYER_LEAVING_WORLD")
+live=false
+fire("PLAYER_ENTERING_WORLD")
+advance(6)
+groups,leader,assistant,locked,response={},nil,false,false,nil
+F:Open("call")
+local function icon(name)
+    local found,seen={},{}
+    for i=1,F.pool.Button.used do
+        local b=F.pool.Button[i]
+        if b.quickId then
+            assert(not found[b.quickId] and P:QuickCallText(b.quickId))
+            -- The fixture estimates width in bytes. Accented strings need
+            -- the separate real-font check, not an ASCII size threshold.
+            labelled(b,P.uiLocale=="enUS" and 15 or 11,seen)
+            found[b.quickId]=b
+            assert(-b.point[5]+b.height<=580 and b.point[4]+b.width<=376)
+        end
+    end
+    local n=0
+    for _ in pairs(found) do n=n+1 end
+    assert(n==24)
+    assert(found[name],name)
+    return found[name]
+end
+assert(control("Call a taxi") and not P:QuickChannel())
+hint(icon("mana"),"I am low on mana.","Join a group to send calls.")
+local function preview(id)
+    for i=1,F.pool.Button.used do
+        F:Key("NEXT")
+        if F.current and F.pool.Button[F.current].quickId==id then
+            local lines=F.pool.Text
+            for k=1,lines.used do
+                if lines[k]:IsVisible() and lines[k]:GetText()==P:QuickCallText(id) then return end
+            end
+            error("missing keyboard preview")
+        end
+    end
+    error("missing key")
+end
+preview("mana")
+F:Blur()
+assert(#calls==initial)
+ui.press(icon("mana"))
+assert(#calls==initial)
+local baseline=#calls
+local function grouped(channel,label,target)
+    groups=channel
+    fire("GROUP_ROSTER_UPDATE")
+    advance(6)
+    local total=#calls
+    local key=icon(label)
+    hint(key,P:QuickCallText(label),"Left click   "..({PARTY="Party",RAID="Raid",INSTANCE_CHAT="Instance"})[target])
+    key:run("OnMouseDown","LeftButton")
+    assert(#calls==total)
+    key:run("OnMouseUp","LeftButton")
+    key:run("OnClick","LeftButton")
+    key:run("OnClick","LeftButton")
+    assert(#calls==total+1 and calls[#calls].channel==target,label)
+end
+grouped({[home]="party"},"heal","PARTY")
+preview("magic")
+F:Blur()
+assert(#calls==initial+1)
+assert(calls[#calls].text==P:MessageTemplate("heal"))
+leader,assistant=home,true
+grouped({[home]="raid"},"dispel","RAID")
+assert(calls[#calls].text==P:MessageTemplate("dispel"))
+grouped({[instance]="party",[home]="raid"},"backup","INSTANCE_CHAT")
+assert(calls[#calls].text=="I need backup!")
+ui.press(icon("retreat"))
+assert(calls[#calls].text=="Fall back and regroup!" and #calls==baseline+4)
+ui.press(icon("heal"))
+assert(#calls==baseline+4,"live group calls must share the two-call budget")
+advance(6)
+local heldQuick=icon("dispel")
+heldQuick:run("OnMouseDown","LeftButton")
+groups={[home]="raid"}
+heldQuick:run("OnMouseUp","LeftButton")
+heldQuick:run("OnClick","LeftButton")
+fire("GROUP_ROSTER_UPDATE")
+locked=true
+hint(icon("heal"),P:QuickCallText("heal"),"Chat is unavailable.")
+ui.press(icon("heal"))
+locked=false
+ui.press(icon("heal"),"RightButton")
+assert(#calls==baseline+4 and #ui.sends==0 and drafts==0,"stale or forbidden quick call")
+response=false
+ui.press(icon("dispel"))
+assert(#calls==baseline+5 and calls[#calls].channel=="RAID" and drafts==0)
+groups={}
+fire("GROUP_ROSTER_UPDATE")
+assert(not P:QuickChannel() and not P:SendQuickCall("dispel","RAID",P:MessageTemplate("dispel")))
+assert(#calls==baseline+5)
+response=nil
+local fast={"mana","heal","dispel","magic","poison","curse","disease","purge","enrage","bleed",
+    "inc","backup","clear","retreat","regroup","attack","defend","hold","cap","guard","mid","push","offense","intercept"}
+for _,id in ipairs(fast) do
+    grouped({[home]="party"},id,"PARTY")
+    assert(calls[#calls].text==P:QuickCallText(id) and P.PlainCallText(calls[#calls].text))
+end
+assert(calls[baseline+6].text=="I am low on mana.")
+print("PASS group quick calls, visible channel, real budget, no warning, duplicate, retry or solo fallback")
+
+-- Match the aliases on the actual secure key, even if the client changes
+-- its preferred command or the message template changes after construction.
+SLASH_INSTANCE_CHAT1,SLASH_INSTANCE_CHAT2,SLASH_RAID_WARNING1="/i",nil,"/ar"
+P.db.language="frFR"
+P:InitLanguage()
+F:Refresh()
+local last=#calls
+-- The fixture also logs root changes on unprotected combat entry. Only
+-- changes during this hover exercise are relevant to the protected keys.
+local beforeHover=#violations
+assert(icon("heal").caption:GetText()=="Soin" and icon("guard").caption:GetText()=="Protéger")
+hint(icon("mana"),"Il me reste peu de mana.","Clic gauche   Groupe")
+preview("dispel")
+F:Blur()
+local french=F:BuildFieldDeck("AB",F.root)
+french:Reset("support")
+french:Show()
+local heal=french.pages.support.keys[1]
+local original=P:QuickCallText("heal")
+assert(heal.caption:GetText()=="Soin" and french.tabs.map.caption:GetText()=="Carte")
+SLASH_INSTANCE_CHAT2,SLASH_RAID_WARNING1="/bg","/rw"
+assert(P:SetMessage("heal","Un soin ici, merci !"))
+combat=true
+hint(heal,original,"Clic gauche   /i","Clic droit   /ar")
+combat=false
+french:UpdateMessages()
+hint(heal,"Un soin ici, merci !","Clic gauche   /bg","Clic droit   /rw")
+french:Hide()
+for _,code in ipairs(P.uiLanguages) do
+    P.db.language=code
+    P:InitLanguage()
+    F:Refresh()
+    local n,labels=0,{}
+    for i=1,F.pool.Button.used do
+        local b=F.pool.Button[i]
+        if b.quickId then
+            local text=b.caption:GetText()
+            assert(text~="" and not labels[text],code.." / "..text)
+            labels[text]=true
+            n=n+1
+            hint(b,P:QuickCallText(b.quickId),P.L("Party"))
+        end
+    end
+    assert(n==24,code)
+end
+assert(#calls==last and #ui.sends==0,"Unexpected hover traffic")
+assert(#violations==beforeHover,table.concat(violations,", ",beforeHover+1))
+print("PASS labelled native buttons, 12 locales, exact tooltips, protected alias and wording snapshots")

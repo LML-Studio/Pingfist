@@ -117,8 +117,16 @@ F:Thread("team")
 assert(find("Teammate") and find("Hold this base") and not find("HiddenName"))
 F:Team("SecondName","Stay here",false)
 assert(#F.db.inbox.battles==2 and #F.db.inbox.battles[2].rows==2)
-F:Credit(22)
-assert(#F.db.inbox.cheers==20 and not F.db.inbox.cheers[20].sender)
+F:Credit(22,false,22)
+assert(#F.db.inbox.cheers==0 and F:Unread("cheer")==0)
+-- Read a legacy save with more than twenty entries and discard sender data.
+for i=1,22 do
+    F.db.inbox.cheers[i]={avatar=1+i%3,at=now-22+i,line=i,sender="Fixture"}
+end
+reload(F)
+local legacy=F.db.inbox.cheers
+assert(#legacy==20 and legacy[1].line==3 and legacy[20].line==22)
+assert(legacy[20].avatar==2 and not legacy[20].sender and F:Unread("cheer")==0)
 field(nil)
 -- Legacy partner history migrates into named conversations. Never swipe
 -- from one person's photo into a different conversation.

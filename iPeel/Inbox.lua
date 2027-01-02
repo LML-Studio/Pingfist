@@ -4,7 +4,7 @@ local F=P.Phone
 local races={"Human","Dwarf","Night Elf","Gnome","Orc","Undead","Tauren","Troll"}
 local raceIndex={Human=1,Dwarf=2,NightElf=3,Gnome=4,Orc=5,Scourge=6,Undead=6,Tauren=7,Troll=8}
 local senders={"Alden","Mira","Bram","Hildi","Thalen","Selene","Dex","Tilly","Drog","Kora","Silas","Vera","Hanu","Muna","Zalo","Zina"}
-local team,cheers,bag={},{},{}
+local team,cheers={},{}
 local photo,history,partner
 local fanArchive={}
 local albumPage,origin=1,"messages"
@@ -104,41 +104,9 @@ local function paragraph(x,y,w,h,text,size,mine)
     if t.SetNonSpaceWrap then t:SetNonSpaceWrap(true) end
     return t
 end
--- The roster contributes portrait types, never player names or GUIDs.
--- Supporters have their own names and no link to the whisper transport.
+-- Retain the original senders for old, read-only Fan club threads.
 local fans={"Pip Finch","Nell Vale","Tarn Brass","Winnie Flint","Fenn Oak","Lua Bloom","Bolt Mox","Penny Zip",
     "Rok Iron","Rika Ash","Mort Gray","Vee Cinder","Horn Reed","Mika Dawn","Zim Echo","Nala Moon"}
-local crowd,previousFan={},nil
-local function sampleCrowd()
-    local count=F:Read(GetNumGroupMembers,LE_PARTY_CATEGORY_INSTANCE)
-    if not integer(count,1,40) then return end
-    for i=1,count do
-        local unit="raid"..i
-        if not crowd[i] and F:Read(UnitIsUnit,"player",unit)==false and F:Read(UnitIsFriend,"player",unit)==true then
-            local _,race=F:Read(UnitRace,unit)
-            local sex=F:Read(UnitSex,unit)
-            if raceIndex[race] and integer(sex,2,3) then crowd[i]=(raceIndex[race]-1)*2+sex-1 end
-        end
-    end
-end
-local function fanPool(excluded)
-    local pool,seen={},{}
-    for i=1,40 do
-        local id=crowd[i]
-        if id and id~=excluded and not seen[id] then
-            seen[id]=true
-            pool[#pool+1]=id
-        end
-    end
-    if #pool==0 then for id=1,#fans do if id~=excluded then pool[#pool+1]=id end end end
-    return pool
-end
-local function fan(pool)
-    local i=math.random(#pool)
-    if pool[i]==previousFan then i=i%#pool+1 end
-    previousFan=pool[i]
-    return previousFan
-end
 local function cheerText(row)
     return row.photo and H.reward(row) or C.cheer(row)
 end
@@ -194,15 +162,6 @@ local function trimFans(id)
     local cap=20
     for _,r in ipairs(cheers) do if r.avatar==id then cap=cap-1 end end
     while #older>cap do table.remove(older,1) end
-end
-local function fanPost(row)
-    local old=#cheers>=20 and cheers[1]
-    if old then
-        fanArchive[old.avatar]=fanArchive[old.avatar] or {}
-        push(fanArchive[old.avatar],old)
-    end
-    push(cheers,row)
-    trimFans(row.avatar)
 end
 local function cleanFan(row)
     if type(row)~="table" or not integer(row.at,1,4294967295) or not integer(row.line,1,#P.cheers) then return end
@@ -289,8 +248,6 @@ local function beginField(code)
     local start=code and matchStart(at)
     local recent=battles[#battles]
     field,team=nil,{}
-    crowd,previousFan={},nil
-    if code then sampleCrowd() end
     if not code or not P.mapNames[code] then return end
     if start and recent and recent.start and recent.code==code and math.abs(start-recent.start)<=2 then
         field=recent
@@ -304,14 +261,13 @@ local function remember()
     if not field.start then field.start=matchStart(clock()) end
     if battles[#battles]~=field then push(battles,field) capArchive() end
 end
--- A milestone can arrive while a reply is being typed. Preserve its draft
--- and caret through the same pooled-control refresh as a local chat answer.
-local function refreshPartner(self)
-    local edit=self.partnerEdit
+-- Keep the draft and caret while rebuilding the active conversation.
+local function refreshEditor(self,key)
+    local edit=self[key]
     local focus=edit and edit:HasFocus()
     local cursor=focus and self:Read(edit.GetCursorPosition,edit)
     self:Refresh()
-    local box=self.partnerEdit
+    local box=self[key]
     if focus and box and box:IsVisible() then
         local onFocus=box:GetScript("OnEditFocusGained")
         box:SetScript("OnEditFocusGained",nil)
@@ -322,11 +278,17 @@ local function refreshPartner(self)
         box:SetCursorPosition(integer(cursor,0,tail) and cursor or tail)
     end
 end
+function F:ResumeMessages()
+    if view then view.resuming=true end
+    if self.thread=="partner" then refreshEditor(self,"partnerEdit")
+    elseif self.thread=="team" then refreshEditor(self,"teamEdit")
+    else self:Refresh() end
+end
 local function refreshInbox(kind)
     if F.app~="messages" then return end
     if not F.thread then F:Refresh()
     elseif F.thread==kind then
-        if kind=="partner" then refreshPartner(F)
+        if kind=="partner" then refreshEditor(F,"partnerEdit")
         elseif kind=="team" and F.teamEdit and F.teamEdit:HasFocus() then F.teamPending=true
         else F:Refresh() end
     end
@@ -373,56 +335,40 @@ local function partnerItems(filter)
     if filter then while #rows>20 do table.remove(rows,1) end end
     return rows
 end
-local function notifyPartner(row,restore)
+local function visiblePartnerRow(row)
     local kind="partner"..row.id
     -- A separate guide and album share the same twenty places in a chat.
     if #history+#partner.milestones+#partner.guide.rows+#(C.pickupRows or {})+#(turns[row.id] or {})>20 then
         local visible={}
         for _,item in ipairs(partnerItems(row.id)) do visible[item]=true end
         F:RemoveNotes(function(n) return n.kind==kind and not visible[n.row] end)
-        if not visible[row] then return end
+        return visible[row]
     end
+    return true
+end
+local function notifyPartner(row,restore)
+    if not visiblePartnerRow(row) then return end
     local text=row.tip and C.preview(row) or phrase(row)
-    return F:Notify(kind,senders[row.id],text,"messages",row.pickup~=nil,row,restore)
+    return F:Notify("partner"..row.id,senders[row.id],text,"messages",row.pickup~=nil,row,restore)
 end
 function F:Credit(n,cold,finalTotal)
     if not self.active or P.demo or not integer(n,1,500) then return end
     if not cold then self.life=(self.life or 0)+n end
-    if self.db.cheers~=false then
-        sampleCrowd()
-        local identity=who()
-        local voice=partner.enabled and C.voice(identity) or nil
-        -- A selected partner owns the whole milestone, including its thread.
-        -- Keep ordinary cheers and unconfigured or muted profiles with fans.
-        local chosen=partner.enabled and (partner.race or partner.gender) and identity
-        local pool=fanPool(identity)
-        local stamp=clock()
-        local delivered
-        for i=1,n do
-            self.collectNotes=i~=n
-            local total=(finalTotal or P.matchKills or 0)-n+i
-            local milestone=total>0 and total%5==0
-            if milestone and chosen then
-                if stamp then
-                    local row={id=chosen,voice=voice,ended=stamp,total=total,photo=pickFrame(partner.milestones,12)}
-                    push(partner.milestones,row)
-                    notifyPartner(row)
-                    delivered=true
-                end
-            else
-                if #bag==0 then for j=1,#P.cheers do bag[j]=j end end
-                local index=math.random(#bag)
-                if #bag>1 and bag[index]==self.lastLine then index=index%#bag+1 end
-                self.lastLine=table.remove(bag,index)
-                local id=fan(pool)
-                local row={line=self.lastLine,at=stamp,voice=voice,avatar=id}
-                if milestone then row.id,row.total,row.photo=id,total,pickFrame(cheers,12) end
-                fanPost(row)
-                self:Notify("cheer",fans[id],cheerText(row),"messages",i~=n,row)
+    -- The chosen partner keeps private milestone photos. Never generate
+    -- supporters, sample the group or queue a message notification for a KO.
+    local total=finalTotal or P.matchKills
+    if self.db.cheers~=false and partner.enabled and (partner.race or partner.gender)
+        and integer(total,n,9999) and math.floor(total/5)>math.floor((total-n)/5) then
+        local id,stamp=who(),clock()
+        if id and stamp then
+            local first=5*(math.floor((total-n)/5)+1)
+            for k=first,total,5 do
+                push(partner.milestones,{id=id,voice=C.voice(id),ended=stamp,total=k,photo=pickFrame(partner.milestones,12)})
             end
+            visiblePartnerRow(partner.milestones[#partner.milestones])
+            capArchive()
+            if not self.thread or self.thread=="partner" and selectedId==id then refreshInbox("partner") end
         end
-        capArchive()
-        refreshInbox(delivered and self.thread=="partner" and selectedId==chosen and "partner" or "cheer")
     end
     self:UpdateHome()
 end
@@ -491,7 +437,6 @@ function F:NewField(code)
     self.final,self.life=nil,0
     local old=field
     beginField(code)
-    bag={}
     self.draft,self.teamPending=nil,nil
     self:RemoveNotes(function(n) return n.kind=="cheer" or n.kind=="team" end)
     if not code and old then C.restore() end
@@ -508,8 +453,11 @@ function F:NewField(code)
                 if old and #old.rows>0 and self.db.inbox.save then self.thread,selected="archive",old
                 else self.thread,selected,scroll=nil,nil,0 end
             end
+            -- The team changed. Never transfer its previous editor to a new field.
+            self:Refresh()
+        else
+            self:ResumeMessages()
         end
-        self:Refresh()
     end
     self:UpdateHome(true)
 end
@@ -659,8 +607,8 @@ F:Register("partner",function(self)
         partner.voice=partner.voice==1 and 2 or not partner.voice and 1 or nil
     end)
     option(4,"Match & queue tips",partner.guide.tips and "On" or "Off",C.quiet)
-    option(5,"K.O. cheers",self.db.cheers==false and "Off" or "On",function() self.db.cheers=self.db.cheers==false end)
-    self:Text(13,463,350,40,"Personality changes only future texts and cheers.",14,self.dim,"CENTER")
+    option(5,"Milestone photos",self.db.cheers==false and "Off" or "On",function() self.db.cheers=self.db.cheers==false end)
+    self:Text(13,463,350,40,"Choose a portrait for a quiet photo every five K.O.s.",14,self.dim,"CENTER",true)
     chip(10,512,356,49,"View thread",function() self:Thread("partner",id) end,blue,"ffffff")
     chip(10,571,356,48,"Clear partner history",function() self:Open("confirmClear") end,card,pink,16)
 end)
@@ -819,7 +767,7 @@ F:Register("eraseCallHistory",function()
     clearAction("Delete team calls","Clear every archived and current team conversation, including your draft? Your PvP Stats stay intact.",function() clearCalls(false) end)
 end)
 F:Register("eraseCheers",function()
-    clearAction("Delete cheers","Clear all local K.O. cheers? This keeps your scores and settings.",function()
+    clearAction("Delete cheers","Delete archived Fan club messages and partner milestone photos? Your scores and settings stay intact.",function()
         cheers,fanArchive={},{}
         F.db.inbox.cheers,F.db.inbox.fanArchive=cheers,fanArchive
         partner.milestones={}
@@ -846,12 +794,12 @@ F:Register("inboxSettings",function(self)
     self:Text(14,368,348,36,"On this phone",21)
     self:Text(14,410,348,64,"Quick replies stay here. Custom partner texts clear when you sign out.",16,self.dim)
     self:Button(12,485,352,49,"Clear K.O. cheers",function() self:Open("eraseCheers") end)
-    self:Button(12,546,352,49,"Partner and cheers settings",function() self:Open("partner") end)
+    self:Button(12,546,352,49,"Partner settings",function() self:Open("partner") end)
 end)
 local function previewRow(kind,id,r)
     if not r then
         if kind=="team" then return "Write to your team or make a call." end
-        return id and "A message after your next result." or "Get a cheer for each K.O."
+        return id and "A message after your next result." or ""
     end
     if kind=="partner" then return phrase(r) end
     if kind=="cheer" then return cheerText(r) end
@@ -1306,7 +1254,10 @@ local function threadCanvas(rows,key,height)
     focusRow=nil
     local pos=anchor or view and not view.bottom and view.position or nil
     pane:finish(y,pos,function(api,p,gesture)
+        -- Rebuilding a conversation is not a gesture on adjacent unread cards.
+        local resuming=view and view.resuming
         view={position=p,bottom=p>=api.max}
+        if resuming and not gesture then return end
         local function seen(row)
             local bound=positions[row]
             if not bound then return false end
@@ -1373,7 +1324,9 @@ local function renderThread(self)
         local changed=e:GetScript("OnTextChanged")
         e:SetScript("OnTextChanged",function(s,user)
             changed(s,user)
-            if user then self.draft=s:GetText() end
+            if user and screen==self.generation and epoch==self.teamGeneration and owner==field then
+                self.draft=s:GetText()
+            end
         end)
         e.fill:SetTexture(art.."Pill.tga")
         self.sendKey=chip(290,580,81,47,"Send",function() submit(e:GetText()) end,blue,"ffffff")

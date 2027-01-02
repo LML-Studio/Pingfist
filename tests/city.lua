@@ -49,7 +49,7 @@ local function at(x,y)
     for i=1,F.pool.Button.used do
         local b=F.pool.Button[i]
         local left,top=b.point[4],-b.point[5]
-        if b:IsVisible() and x>=left and x<left+b:GetWidth() and y>=top and y<top+b:GetHeight() then
+        if b:GetParent()==F.body and b:IsVisible() and x>=left and x<left+b:GetWidth() and y>=top and y<top+b:GetHeight() then
             assert(not found,"Overlapping buttons on "..F.app)
             found=b
         end
@@ -60,10 +60,10 @@ end
 local function home()
     assert(F.app=="home" and F.mode=="awake" and F.unreadLayer.layer:IsVisible())
     local t=F.homeData
-    assert(t.music.generation==F.generation and t.pickups[1] and t.pickups[2])
-    assert(#t.rows==1 and t.rows[1].open==at(120,35))
+    assert(t.music.generation==F.generation and not t.pickups and t.music.open==at(120,35))
+    assert(#t.rows==1 and t.rows[1].open:GetParent()==F.noticeLayer)
     for i,name in ipairs({"Previous","Play","Pause","Next"}) do
-        assert(at(68+(i-1)*80,157)==t.music[name],name)
+        assert(at(65+(i-1)*82,125)==t.music[name],name)
     end
 end
 home()
@@ -72,6 +72,8 @@ assert(F.focusBase:IsVisible() and F.focusRing:IsVisible())
 assert(F.focusBase:GetHeight()>F.focusRing:GetHeight() and F.focusBase:GetWidth()>F.focusRing:GetWidth())
 F:Blur()
 assert(not F.focusBase:IsShown() and not F.focusRing:IsShown())
+-- The first greeting may wait for the phone's startup sequence.
+F:Team("Lookout","Watching the bridge.")
 local row=F.homeData.rows[1]
 local unread=F:Unread()
 row.open:run("OnMouseDown","LeftButton")
@@ -150,7 +152,7 @@ ui.press(F.homeData.music.open)
 assert(F.app=="music")
 F:Dock()
 wait(200)
-assert(F.mode=="dock" and not F.homeData.music and not F.unreadLayer.layer:IsVisible())
+assert(F.mode=="dock" and F.homeData.music.open==at(120,35) and not F.unreadLayer.layer:IsVisible())
 assert(queries==sent and not S.errorCount and #ui.sends==0)
 -- Exercise the narrow window before any periodic roster check can run.
 local wire=assert(P.Craft.Wire)

@@ -4,14 +4,15 @@ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const {chromium}=require('playwright-core');
 const root=path.resolve(__dirname,'..');
-const clips=vm.runInNewContext(fs.readFileSync(path.join(root,'storyboard/phone/wartalk-art.js'),'utf8')+'\nwarArt.clips');
+const clips=vm.runInNewContext(['films','wartalk-art'].map(n=>fs.readFileSync(path.join(root,'storyboard/phone/'+n+'.js'),'utf8')).join('\n')+'\n[...featuredFilms,...warArt.clips]');
 const native=fs.readFileSync(path.join(root,'iPeel/WarTalk.lua'),'utf8');
-assert.equal(clips.length,20);
-assert.deepEqual(Array.from(clips.slice(0,4),c=>c.seconds),[6,6,6,6]);
-assert.equal(new Set(clips.slice(4).map(item=>item.seconds)).size,16);
+assert.equal(clips.length,23);
+assert.deepEqual(Array.from(clips.slice(0,3),c=>c.name),['CaptainVolley','GearFever','NightGrind']);
+assert.deepEqual(Array.from(clips.slice(0,7),c=>c.seconds),[6,6,6,6,6,6,6]);
+assert.equal(new Set(clips.slice(7).map(item=>item.seconds)).size,16);
 for(const item of clips){
  for(const key of ['name','line','reply','place','poster','seconds'])assert(native.includes(key+'='+JSON.stringify(item[key])));
- for(const [id,...keys] of item.tracks){
+ for(const [id,...keys] of item.tracks||[]){
   assert(id>=0&&id<64&&Number.isInteger(id));
   let prev=-Infinity;
   for(const [at,x,y,size,alpha=1] of keys){
@@ -34,10 +35,18 @@ async function test(browser,build){
   if(process.env.WARTALK_PROOF)await find('#handset').screenshot({path:path.resolve(process.env.WARTALK_PROOF,'war-'+build+'-'+name+'.png')});
  };
  try{
-  const url=pathToFileURL(path.join(root,'storyboard/dist',build,'phone/index.html')).href;
+  const base=path.join(root,'storyboard/dist',build);
+  // A Pages canvas and its sprite sheets share one origin. file:// assets
+  // are opaque origins and prevent comparison of the actual frame pixels.
+  if(build==='web')await page.route('**/*',route=>{
+   const u=new URL(route.request().url()),file=path.resolve(base,'.'+u.pathname);
+   if(u.origin!=='https://ipeel.test'||!file.startsWith(base+path.sep)||!fs.existsSync(file))return route.abort();
+   return route.fulfill({path:file});
+  });
+  const url=build==='web'?'https://ipeel.test/phone/index.html':pathToFileURL(path.join(base,'phone/index.html')).href;
   await page.goto(url+'#home');
   await click('#apps [data-app=media]');
-  assert.deepEqual(await find('.wtFolder [data-app] span').allTextContents(),['KekTok','SpotiFight','Taxi','DoughDash','BonkBay','ClamCents','Daily Crit']);
+  assert.deepEqual(await find('.wtFolder [data-app] span').allTextContents(),['KekTok','SpotiFight','Taxi','DoughDash','BonkBay','ClamCents','Daily Crit','Guard Radio']);
   await snap('folder');
   await click('.wtFolder [data-app=music]');
   assert.equal(await find('#title').textContent(),'SpotiFight');
@@ -134,7 +143,7 @@ async function test(browser,build){
    });
    const before=await pixels();
    scenes.add(before);
-   if(i<4){
+   if(i<7){
     if(reduced)await stage.press('Space');
     await page.waitForTimeout(350);
     assert(before!==await pixels(),clips[i].name+' did not animate');
@@ -148,7 +157,7 @@ async function test(browser,build){
    assert(await find('.wtComments').isHidden());
    await tap('next');
   }
-  assert.equal(scenes.size,20);
+  assert.equal(scenes.size,23);
   await locate(1);
   assert.equal(await page.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches),reduced);
   await page.emulateMedia({reducedMotion:reduced?'no-preference':'reduce'});
@@ -159,7 +168,7 @@ async function test(browser,build){
   await click('#done');
   assert.equal(await find('.wtFeed').count(),0);
   assert.deepEqual(errors,[]);
-  console.log('KekTok '+build+' passed. Twenty clips, playback, likes, follows, saved shelf, comments, wheel, swipe and keyboard.');
+  console.log('KekTok '+build+' passed. 23 clips, playback, likes, follows, saved shelf, comments, wheel, swipe and keyboard.');
  }finally{await page.close()}
 }
 (async()=>{

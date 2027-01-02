@@ -6,6 +6,18 @@
 
 The commit archive runs through [`ac8c565`](https://github.com/LML-Studio/iPeel/commit/ac8c5650cc078361db24bab2967072303222304f), the first **1.0.0-apps.2** revision. It covers all 32 [pull requests](https://github.com/LML-Studio/iPeel/pulls?q=is%3Apr+is%3Amerged) in that history. All 32 merged. Dates use UTC, by merge for a pull request and by commit for other changes. A commit link on its own identifies work outside a separate pull request. These dates track source changes. They do not establish a release date or a pass in Forever.
 
+## 2 January 2027 · Apps 3
+
+The [previous public build](https://github.com/LML-Studio/iPeel/commit/fb05da5c8534a2b5703a8da70741dcbf5e8e0f9e) had 830 files. The phone then gained music side keys, exterior unread alerts and pickup timers, a local radio, meal ordering by kitchen, an illustrated update tablet and five match stories. Two tablet spreads and six newspaper scenes took it to 838. Three films and two scanner sounds took it to 868. Those local builds shared the old version string.
+
+The player saw cabs appear without a second window and could open a fare on the map. The same trial found empty kitchens until the other window opened, hard-to-read Call symbols, the earlier humor desk and a missing edition. The [Apps 3 checklist](PLAYTEST.md#apps-3-in-town) repeats those paths. The new version separates the dismissal preference from the older builds. No saved matches or articles need to be reset.
+
+The map keeps the original road graph. A flat street treatment replaces relief in both themes. The second desk now leads with three new pieces in ten languages. Crime News uses the same saved outcomes. The browser edition has 23 shorts and local examples of the new menus. Its seller replies cannot validate the game network.
+
+### Parallel work checked
+
+The three branch tips left outside the main commit graph each have an identical Git tree in its history. The one-match review matches [the town revision](https://github.com/LML-Studio/iPeel/commit/4488c33), Pocket Studio matches [the tablet revision](https://github.com/LML-Studio/iPeel/commit/641e796) and First Glance matches [the unread revision](https://github.com/LML-Studio/iPeel/commit/74c0544). The original humor desk was still present in the working phone. The new stories are an editorial update.
+
 ## Same label, different phone
 
 **31 December 2026** · [`ac8c565`](https://github.com/LML-Studio/iPeel/commit/ac8c5650cc078361db24bab2967072303222304f) brought the outdoor atlas and taxi search, BonkBay, ClamCents, The Daily Crit, the SpotiFight widget, stacked message previews and personal pickup reminders to main. [The original cover](media/city/hero.png) shows the earlier newspaper. That kit had 804 files and 69 Lua modules.

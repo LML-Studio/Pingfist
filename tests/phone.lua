@@ -42,9 +42,9 @@ assert(P.Mobility.ready and P.Phone.apps.craft and P.Phone.apps.bank and P.Phone
 fire("PLAYER_ENTERING_WORLD")
 local F=P.Phone
 assert(F.active and F.root:IsVisible() and F.cover:IsVisible() and not P.board:IsShown())
-assert(F.db.scale==.714 and F.db.dockScale==.714 and F.woke and F.buzzAt)
+assert(F.db.scale==.714 and F.db.dockScale==.714 and not F.woke and not F.buzzAt)
 advance(3)
-assert(not F.buzzAt and not F.ripple:IsShown())
+assert(not F.buzzAt and not F.ripple)
 assert(F.app=="home" and not F.cover:IsVisible() and not P.guide:IsShown())
 advance(.4)
 capture("home")
@@ -69,12 +69,13 @@ for _,key in ipairs({"map","call","clock","match","contacts","photos","camera","
     capture(key)
     if key=="call" or key=="map" then
         assert(not F.radio and F.case:IsVisible() and not F:CanCall("inc"))
-        F:ArmQuick("heal") F:Quick("heal")
+        ui.press(F.volumeUp)
         assert(#ui.sends==0)
     end
 end
 F:Home()
-assert(F.homeData.rows[1].open:GetWidth()==F.homeData.rows[1].panel:GetWidth())
+local preview=F.homeData.rows[1]
+assert(preview.open:GetWidth()+preview.close:GetWidth()==preview.panel:GetWidth())
 ui.press(F.dragger)
 assert(not F.toast:IsShown() and F.homeData.hour:IsVisible())
 assert(P.db.locked)
@@ -164,8 +165,14 @@ score(10)
 advance(.4)
 capture("heat")
 assert(F.life==10 and F.homeData.energy==10)
-assert(#F.notes==10 and F.notes[1].row.avatar and F.notes[1].title~="Ally")
-assert(F.notes[5].row.photo>=12 and F.notes[10].row.photo<=16)
+assert(#F.notes==0 and #F.db.inbox.cheers==0 and #F.db.partner.milestones==0)
+F:Open("radio")
+local sawTotal=false
+for i=1,F.pool.Text.used do
+    if F.pool.Text[i]:GetText()=="1 of 10   /   This session" then sawTotal=true end
+end
+assert(F.app=="radio" and sawTotal and #ui.sends==0)
+F:Home()
 fire("PLAYER_DEAD")
 assert(F.life==0 and P.matchKills==10)
 finish()
@@ -229,7 +236,10 @@ F:Team("Captain","Wait!")
 x:run("OnMouseUp","LeftButton")
 x:run("OnClick","LeftButton")
 assert(F.notes[#F.notes].text=="Wait!")
-F:Key("NEXT") F:Key("NEXT")
+for i=1,F.pool.Button.used do
+    F:Key("NEXT")
+    if F.pool.Button[F.current]==x then break end
+end
 assert(F.pool.Button[F.current]==x)
 F:Team("Captain","North")
 F:Key("USE")

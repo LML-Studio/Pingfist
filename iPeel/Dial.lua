@@ -25,8 +25,7 @@ local actions={"inc","numbered","help","clear","attack","defend","hold","cap","m
 local warsong={"guard","efc"}
 local pairsWSG={12,15,13,16,1,11,14,17,2,10,3,9,4,8,5,7}
 local atMid={hold=true,cap=true,mid=true}
-local sideKeys={heal=true,dispel=true}
-local route,quick
+local route
 
 local function read(fn,...)
     if type(fn)~="function" then return end
@@ -39,7 +38,7 @@ end
 function F:CanCall(key,relay,incoming)
     if not self.active or not self.root or not self.root:IsVisible() or self.cover and self.cover:IsShown()
         or not P.db.hudEnabled or (relay or self.app=="messages") and not P.db.locked
-        or not (self.mode=="awake" or self.mode=="dock" and (sideKeys[key] or relay)) then
+        or not (self.mode=="awake" or self.mode=="dock" and relay) then
         return false,"Wake and lock iPeel to make calls."
     end
     if not activeField() then return false,"Join a supported battleground." end
@@ -85,6 +84,100 @@ end
 
 -- Live calls are part of the phone. Each visible key owns its click and
 -- artwork. The renderer's recycled buttons never sit over these actions.
+-- Call uses only client icons. The separate Map app keeps its own chart art.
+local quick={
+    {"heal","Heal","Spell_Holy_FlashHeal"},
+    {"mana","Mana","INV_Potion_76"},
+    {"dispel","Dispel","Spell_Holy_Purify"},
+    {"backup","Backup","INV_Misc_Horn_01"},
+    {"magic","Magic","Spell_Holy_DispelMagic"},
+    {"curse","Curse","Spell_Nature_RemoveCurse"},
+    {"poison","Poison","Spell_Nature_NullifyPoison_02"},
+    {"disease","Disease","Spell_Nature_NullifyDisease"},
+    {"bleed","Bleed","Ability_Gouge"},
+    {"purge","Purge","Spell_Nature_Purge"},
+    {"enrage","Enrage","Ability_Druid_Enrage"},
+    {"retreat","Retreat","Ability_Rogue_Sprint"},
+    {"inc","INC","INV_Misc_Spyglass_01"},
+    {"clear","Clear","Spell_Nature_Tranquility"},
+    {"attack","Attack","Ability_DualWield"},
+    {"defend","Defend","Ability_Warrior_DefensiveStance"},
+    {"hold","Hold flag","Spell_Nature_TimeStop"},
+    {"cap","Cap now","INV_BannerPVP_03"},
+    {"mid","Take mid","Ability_Marksmanship"},
+    {"regroup","Regroup","Ability_Warrior_RallyingCry"},
+    {"guard","Protect","Spell_Holy_PowerWordShield"},
+    {"push","Get flag","INV_BannerPVP_02"},
+    {"intercept","Intercept","Ability_Warrior_SavageBlow"},
+    {"offense","Charge","Ability_Warrior_Charge"},
+}
+local shortcuts={}
+for _,item in ipairs(quick) do shortcuts[item[1]]=item end
+local keyLabel=P.CallKeyLabel or P.L
+local tabLabels={inc="INC",map="Map",help="Help",clear="Clear",attack="Attack",defend="Defend",
+    mid="Mid",support="Team",efc="EFC",guard="Protect"}
+local extraIcons={map="INV_Misc_Map_01",help=shortcuts.backup[3],support=shortcuts.heal[3],
+    efc="Spell_Misc_WarsongFocus",opening="INV_Scroll_03",numbered=shortcuts.inc[3]}
+local landmarks={
+    AB={"Ability_Mount_RidingHorse","INV_Axe_01","Trade_BlackSmithing","Trade_Mining","INV_Misc_Food_Wheat_01"},
+    DS={"INV_Misc_Anchor","Achievement_BG_DefendXTowers_AV","Spell_Fire_Fire","INV_Misc_StoneTablet_01",shortcuts.mid[3]},
+}
+local function symbol(id)
+    return extraIcons[id] or shortcuts[id][3]
+end
+local function iconArt(pic,id)
+    if pic:SetTexture("Interface\\Icons\\"..id)==false then
+        pic:SetTexture("Interface\\Icons\\INV_Misc_QuestionMark")
+    end
+    pic:SetTexCoord(.055,.945,.055,.945)
+end
+local function keyCaption(b,text,y,h,size)
+    local inset=b:GetWidth()>=80 and 7 or 2
+    local f=P.at(b.caption,inset,y,b:GetWidth()-inset*2,h)
+    f:SetTextColor(P.rgb("ffffff"))
+    P.FitPhone(f,keyLabel(text),size,true,P.font)
+end
+local function dismiss(b)
+    if GameTooltip and F:Read(GameTooltip.IsOwned,GameTooltip,b) then GameTooltip:Hide() end
+end
+local function callTip(b,text,left,right)
+    if not GameTooltip then return end
+    GameTooltip:SetOwner(b,"ANCHOR_TOP")
+    GameTooltip:SetText(text or P.L("Chat is unavailable."),1,1,1,true)
+    if left then GameTooltip:AddLine(left,.57,.86,1,true) end
+    if right then GameTooltip:AddLine(right,1,.79,.49,true) end
+    GameTooltip:Show()
+end
+local channels={INSTANCE_CHAT="Instance",PARTY="Party",RAID="Raid",RAID_WARNING="Raid warning"}
+local function routeText(channel)
+    if not channels[channel] then return P.L("No instance channel.") end
+    return P.L("Left click").."   "..P.L(channels[channel])
+end
+-- Read the actual prepared macro. A count key changes with the selected site,
+-- and a secure page can retain old wording until the end of combat.
+local function macroHint(b)
+    local function command(n)
+        local line=read(b.GetAttribute,b,"macrotext"..n)
+        if type(line)=="string" then return line:match("^(%S+) (.+)$") end
+    end
+    local bg,text=command(1)
+    local rw,warning=command(2)
+    local left=bg and P.L("Left click").."   "..bg.."   "..P.L("Battleground") or P.L("Check the message.")
+    local right=rw and P.L("Right click").."   "..rw.."   "..P.L("Raid warning").."\n"..P.L("Raid permission required.")
+    callTip(b,text or warning,left,right)
+end
+local function quickHint(key,action,channel,shown,field)
+    key.quickId=action
+    key:SetScript("OnEnter",function(b)
+        local destination=field and P:CallDestination("text") or P:QuickChannel()
+        local where=routeText(channel)
+        if not channel then where=P.L("Join a group to send calls.")
+        elseif destination~=channel or shown~=P:QuickCallText(action) then where=P.L("Field changed. Choose again.")
+        elseif not P:IncomingMode() then where=P.L("Chat is unavailable.") end
+        callTip(b,shown,where)
+    end)
+    key:SetScript("OnLeave",dismiss)
+end
 local function fieldLabel(parent,x,y,w,h,text,size,tint,align)
     local label=P.at(parent:CreateFontString(nil,"OVERLAY","GameFontNormal"),x,y,w,h)
     label:SetJustifyH(align or "CENTER")
@@ -109,16 +202,15 @@ local function fieldKey(parent,x,y,w,h,caption,color,size,nav,glyph)
     if glyph then
         local s=math.min(40,h-12)
         local icon=P.at(b:CreateTexture(nil,"ARTWORK"),12,(h-s)/2,s,s)
-        icon:SetTexture(P.media.."Atlas\\Glyphs.tga")
-        local u,v=glyph%8/8,math.floor(glyph/8)/4
-        icon:SetTexCoord(u,u+1/8,v,v+1/4)
-        icon:SetVertexColor(P.rgb("c0e4ff"))
+        iconArt(icon,glyph)
         left=s+24
     end
     b.caption=fieldLabel(b,left,2,w-left-4,h-4,caption,size,nil,glyph and "LEFT")
     if nav then
         b:RegisterForClicks("LeftButtonUp")
     else
+        b:SetScript("OnEnter",macroHint)
+        b:SetScript("OnLeave",dismiss)
         b:RegisterForClicks("LeftButtonUp","RightButtonUp")
         b:SetAttribute("useOnKeyDown",false)
         b:SetAttribute("type1","macro")
@@ -179,8 +271,8 @@ end
 function F:BuildFieldDeck(map,parent)
     local nodes,chart=P.nodes[map],self.fieldSites[map]
     local warsong=map=="WSG"
-    local order=warsong and {"efc","map","guard"} or {"inc","map","help","clear","attack",map=="DS" and "mid" or "defend","count"}
-    local tabs=warsong and 3 or 6
+    local order=warsong and {"efc","map","guard","support"} or {"inc","map","help","clear","attack",map=="DS" and "mid" or "defend","support","count"}
+    local tabs=warsong and 4 or 7
     local deck=CreateFrame("Frame",nil,parent,"SecureHandlerBaseTemplate")
     deck:Hide()
     deck:SetSize(376,640)
@@ -190,13 +282,22 @@ function F:BuildFieldDeck(map,parent)
     deck.map,deck.pages,deck.tabs=map,{},{}
     deck:SetAttribute("total",#order)
     for pos,id in ipairs(order) do
-        local page=P.at(CreateFrame("Frame",nil,deck,"SecureHandlerBaseTemplate"),0,51,376,535)
+        local page=P.at(CreateFrame("Frame",nil,deck,"SecureHandlerBaseTemplate"),0,59,376,535)
         page.keys,page.numbers={},{}
         deck.pages[id]=page
         SecureHandlerSetFrameRef(deck,"page"..pos,page)
         if id~="count" then
             local width=372/tabs
-            local tab=fieldKey(deck,4+(pos-1)*width,1,width-4,44,P.L(id=="map" and "Map" or info[id][1]),"334464",15,true)
+            local tab=fieldKey(deck,4+(pos-1)*width,1,width-4,52,"","334464",15,true)
+            local icon=P.at(tab:CreateTexture(nil,"ARTWORK"),(width-32)/2,3,28,28)
+            iconArt(icon,symbol(id))
+            keyCaption(tab,tabLabels[id],31,19,warsong and 16 or 14)
+            local name=P.L(id=="support" and "Team calls" or id=="map" and "Map" or info[id][1])
+            local action=id=="map" and order[1] or id
+            tab:SetScript("OnEnter",function(b)
+                callTip(b,name,id=="support" and P.L("Choose details") or P.L(info[action][2]))
+            end)
+            tab:SetScript("OnLeave",dismiss)
             deck.tabs[id]=tab
             SecureHandlerSetFrameRef(tab,"deck",deck)
             SecureHandlerSetFrameRef(tab,"page",page)
@@ -204,8 +305,7 @@ function F:BuildFieldDeck(map,parent)
             local selected=page:CreateTexture(nil,"ARTWORK")
             P.at(selected,9+(pos-1)*width,-7,width-14,3)
             selected:SetColorTexture(P.rgb("a4ddff"))
-            local action=id=="map" and order[1] or id
-            fieldLabel(page,5,0,366,36,P.L(info[action][2]),18,"b6deff")
+            fieldLabel(page,5,0,366,36,id=="support" and name or P.L(info[action][2]),18,"b6deff")
         end
     end
     if not warsong then fieldCounts(deck,map,nodes) end
@@ -227,10 +327,24 @@ function F:BuildFieldDeck(map,parent)
     local cell=372/cols
     for _,id in ipairs(order) do
         local page=deck.pages[id]
-        if id=="guard" or id=="mid" then
+        if id=="support" then
+            for n=1,12 do
+                local item=quick[n]
+                local b=fieldKey(page,6+(n-1)%3*123,40+math.floor((n-1)/3)*122,117,115,"",n<=4 and "164955" or "263e61",16)
+                b.quickId=item[1]
+                iconArt(P.at(b:CreateTexture(nil,"ARTWORK"),22,8,73,73),item[3])
+                keyCaption(b,item[2],82,29,21)
+                page.keys[n]=b
+            end
+        elseif id=="guard" or id=="mid" then
             page.orders=id=="guard" and {"guard","push","intercept","offense"} or {"mid","hold","cap"}
-            for i in ipairs(page.orders) do
-                page.keys[i]=fieldKey(page,6,39+(i-1)*110,364,102,"","324975",18)
+            for i,key in ipairs(page.orders) do
+                local b=fieldKey(page,6,39+(i-1)*110,364,102,"","324975",18)
+                iconArt(P.at(b:CreateTexture(nil,"ARTWORK"),22,9,60,60),symbol(key))
+                local title=fieldLabel(b,3,70,98,25,"",17)
+                P.FitPhone(title,keyLabel(shortcuts[key][2]),17,true,P.font)
+                P.at(b.caption,106,5,248,92)
+                page.keys[i]=b
             end
         elseif id~="map" and id~="count" then
             for i,node in ipairs(nodes) do
@@ -240,11 +354,14 @@ function F:BuildFieldDeck(map,parent)
                 local w=cell-6-extra
                 local caption=dense and P.L(chart[i][4]) or self:SiteLabel(map,i)
                 local b=fieldKey(page,x,y,w,step-7,caption,i%2==0 and "29476b" or "314f77",
-                    dense and (warsong and 17 or 14) or 22,false,not dense and chart[i][3])
+                    dense and (warsong and 17 or 14) or 22,false,not dense and landmarks[map][i])
+                if map=="AV" then P.FitPhone(b.caption,caption,14,true,P.font) end
                 local text
                 if id=="inc" then
                     text="Incoming "..node.name
                     local pick=fieldKey(page,x+w+4,y,extra-4,step-7,"#","5e4b95",21,true)
+                    pick:SetScript("OnEnter",function(button) callTip(button,caption,P.L("Choose a count")) end)
+                    pick:SetScript("OnLeave",dismiss)
                     SecureHandlerSetFrameRef(pick,"count",deck.pages.count)
                     SecureHandlerSetFrameRef(pick,"inc",page)
                     pick:SetAttribute("site",i)
@@ -257,19 +374,25 @@ function F:BuildFieldDeck(map,parent)
             end
         end
     end
-    local footer=fieldLabel(deck,4,590,368,42,"L  /bg        R  /rw",17,"c6d7ef")
-    local opener=fieldKey(deck,225,590,145,42,P.L("Opening"),"354c7b",16)
+    local function alias(channel)
+        local line=P.FieldChatLine(channel,"OK")
+        return line and line:match("^%S+") or "?"
+    end
+    local routes=P.L("Left click").."  "..alias("INSTANCE_CHAT").."     "..P.L("Right click").."  "..alias("RAID_WARNING")
+    local footer=fieldLabel(deck,4,595,368,39,routes,16,"c6d7ef")
+    local opener=fieldKey(deck,225,595,145,39,P.L("Opening"),"354c7b",16)
     opener:Hide()
     function deck:UpdateOpening()
         local line=P.preparing and P.mapCode==map and P:Describe("opening")
         if line and P.FieldChatLine("INSTANCE_CHAT",line) then
             fieldAction(opener,line)
-            footer:SetSize(215,42)
+            footer:SetSize(215,39)
             opener:Show()
         else
-            footer:SetSize(368,42)
+            footer:SetSize(368,39)
             opener:Hide()
         end
+        P.FitPhone(footer,routes,16,true)
     end
     function deck:UpdateMessages()
         -- No player text is executed. The channel is fixed and every
@@ -281,7 +404,9 @@ function F:BuildFieldDeck(map,parent)
             return P:FormatMessage(P.defaultMessages[id],i and nodes[i].name,n)
         end
         for id,page in pairs(self.pages) do
-            if page.orders then
+            if id=="support" then
+                for n,b in ipairs(page.keys) do fieldAction(b,P:QuickCallText(quick[n][1])) end
+            elseif page.orders then
                 for i,key in ipairs(page.orders) do
                     local text=expand(key)
                     fieldAction(page.keys[i],text)
@@ -329,10 +454,9 @@ local function changed(r,instant)
 end
 function F:ResetRoutes()
     if route then P:CancelConfirm() end
-    route,quick=nil,nil
+    route=nil
 end
 function F:RoutesChanged(force)
-    if force then quick=nil end
     if not self.active or self.mode~="awake" or (self.app~="call" and self.app~="map") then return end
     if force or not route or changed(route) then
         self:ResetRoutes()
@@ -397,26 +521,6 @@ local function dispatch(key,index,count)
     local ownerKey=index and route.map~="WSG" and P:Control(index) or nil
     feedback(P:SendBoardCall(key,index,count,nil,ownerKey,F))
 end
-function F:ArmQuick(key)
-    quick=nil
-    if sideKeys[key] then
-        local allowed,why=self:CanCall(key)
-        quick={key=key,mode=self.mode,map=P.mapCode,side=P.horde,generation=P.callGeneration,
-            allowed=allowed,why=why,template=P:MessageTemplate(key)}
-    end
-end
-function F:Quick(key)
-    local press=quick
-    quick=nil
-    if not press or press.key~=key or press.mode~=self.mode or press.map~=P.mapCode or press.side~=P.horde
-        or press.generation~=P.callGeneration or press.template~=P:MessageTemplate(key) then return end
-    if not press.allowed then self:Toast(press.why) return end
-    local ok,text=P:SendBoardCall(key,nil,nil,nil,nil,self)
-    if self.TraceEvent then self:TraceEvent(ok and "sends" or "declined") end
-    if route then self:RoutesChanged(true) end
-    self:Toast(ok and ("SAY  /  "..text) or text or "Call unavailable.")
-end
-
 local function eligible(key,index)
     if key=="numbered" then key="inc" end
     for _,allowed in ipairs(P:Actions(index)) do
@@ -486,10 +590,32 @@ local function line(r,tip)
     end
     F:Text(8,187,360,34,"Team calls",26,"ffffff","CENTER")
     F:Text(8,223,360,38,tip,15,"fcf3ff","CENTER")
+    F:Box(14,12,74,76,"194659")
+    iconArt(F:Image(28,18,46,46,nil),symbol("support"))
+    local aid=F:RouteButton(r,14,12,74,76,"",function() r.aid=true F:Refresh() end,false)
+    keyCaption(aid,"Team",52,21,16)
+    aid:SetScript("OnEnter",function(b) callTip(b,P.L("Team calls"),P.L("Choose details")) end)
+    aid:SetScript("OnLeave",dismiss)
+    aid.quickId="support"
     local cancel=F:Button(300,13,63,58,"Cancel",function() F:Home() end,false,"ffffff",14)
     local endCap=F:Box(300,13,63,58,"d4244b")
     endCap:SetTexture(F.path.."DialFace.tga")
     cancel.shine:SetTexture(F.path.."DialFace.tga")
+end
+-- Unprotected fallback and the separate Map app route through P:Call.
+-- These buttons have a single destination and never use a right-click macro.
+local function routeHint(b,action,index,count)
+    local snapshot=route
+    b:SetScript("OnEnter",function()
+        if not snapshot or route~=snapshot then return end
+        if action=="numbered" then return callTip(b,F:SiteLabel(route.map,index),P.L("Choose a count")) end
+        if action=="inc" and not count then
+            return callTip(b,"Incoming "..P.nodes[route.map][index].name,routeText("INSTANCE_CHAT"))
+        end
+        local text,why=P:Describe(action,index,count)
+        callTip(b,text or why,text and routeText(P:CallDestination(action)))
+    end)
+    b:SetScript("OnLeave",dismiss)
 end
 local function menu(r)
     local list={}
@@ -533,22 +659,22 @@ local function menu(r)
         end
         local circle=F:Box(cx-diameter/2,y,diameter,diameter,row[4],phone and .86 or 1)
         circle:SetTexture(F.path.."DialFace.tga")
-        F:MapGlyph(cx-20,y+diameter/2-20,40,row[3],"ffffff")
+        if phone then
+            iconArt(F:Image(cx-20,y+diameter/2-20,40,40,nil),symbol(key))
+        else
+            F:MapGlyph(cx-20,y+diameter/2-20,40,row[3],"ffffff")
+        end
         F:Text(cx-step/2,y+diameter+4,step,31,row[1],small and 16 or 18,phone and "ffffff" or F.fg,"CENTER")
         local b=F:RouteButton(r,cx-step/2+3,y,step-6,diameter+39,"",function() choice(r,key) end,false,nil,nil,direct and (key=="inc" and "instant" or key))
         b.shine:ClearAllPoints()
         P.at(b.shine,(step-6-diameter)/2,0,diameter,diameter)
         b.shine:SetTexture(F.path.."DialFace.tga")
-        b:SetScript("OnEnter",function()
-            if GameTooltip then
-                GameTooltip:SetOwner(b,"ANCHOR_TOP")
-                GameTooltip:SetText(P.L(row[2]).."  /  "..P.L(direct and "Tap to call" or "Choose details"),1,1,1)
-                GameTooltip:Show()
-            end
-        end)
-        b:SetScript("OnLeave",function()
-            if GameTooltip and GameTooltip:IsOwned(b) then GameTooltip:Hide() end
-        end)
+        if direct then
+            routeHint(b,key,atMid[key] and 5 or r.source)
+        else
+            b:SetScript("OnEnter",function() callTip(b,P.L(row[2]),P.L("Choose details")) end)
+            b:SetScript("OnLeave",dismiss)
+        end
     end
     if list[1]=="opening" then
         local line=P:Describe("opening")
@@ -574,12 +700,14 @@ local function locations(r)
         if numbered then r.index=i redraw() else dispatch(r.action,i) end
     end
     if r.map=="WSG" then
-        F:RouteButton(r,10,127,356,44,"Midfield",function() selectSite(6) end,F.card,F.accent,18,r.action)
+        local mid=F:RouteButton(r,10,127,356,44,"Midfield",function() selectSite(6) end,F.card,F.accent,18,r.action)
+        routeHint(mid,r.action,6)
         for n,i in ipairs(pairsWSG) do
             local x=10+((n-1)%2)*181
             local y=175+math.floor((n-1)/2)*52
             local _,color=F:SiteBadge(r,i)
-            F:RouteButton(r,x,y,175,47,F:SiteLabel(r.map,i),function() selectSite(i) end,color,"ffffff",15,r.action)
+            local b=F:RouteButton(r,x,y,175,47,F:SiteLabel(r.map,i),function() selectSite(i) end,color,"ffffff",15,r.action)
+            routeHint(b,r.action,i)
         end
         return
     end
@@ -587,13 +715,14 @@ local function locations(r)
     for i,node in ipairs(P.nodes[r.map]) do
         if eligible(r.action,i) then
             local name,color,tag=F:SiteBadge(r,i)
+            local b
             if r.map=="AV" then
                 local x,y=10+n%3*120,125+math.floor(n/3)*66
                 F:Box(x,y,115,60,F.card)
                 F:Box(x+4,y+12,5,36,color)
                 local text=F:Text(x+12,y+2,99,56,node.name,14,F.fg,"CENTER")
                 text:SetWordWrap(true)
-                F:RouteButton(r,x,y,115,60,"",function() selectSite(i) end,false,nil,nil,terminal)
+                b=F:RouteButton(r,x,y,115,60,"",function() selectSite(i) end,false,nil,nil,terminal)
             else
                 local y=127+n*89
                 F:Box(10,y,356,81,F.card)
@@ -601,9 +730,10 @@ local function locations(r)
                 F:Text(22,y+23,35,35,tag,17,"ffffff","CENTER")
                 F:Text(68,y+13,260,29,node.name,20)
                 F:Text(68,y+42,260,23,name,15,F.dim)
-                F:MapGlyph(322,y+29,23,inc and 10 or 9,F.accent)
-                F:RouteButton(r,10,y,356,81,"",function() selectSite(i) end,false,nil,nil,terminal)
+                iconArt(F:Image(317,y+23,35,35,nil),landmarks[r.map][i])
+                b=F:RouteButton(r,10,y,356,81,"",function() selectSite(i) end,false,nil,nil,terminal)
             end
+            routeHint(b,r.action,i)
             n=n+1
         end
     end
@@ -622,6 +752,7 @@ local function counts(r)
         end,F.card,F.fg,columns==3 and 23 or 30,"inc")
         key.face:SetTexture(F.path.."DialFace.tga")
         key.shine:SetTexture(F.path.."DialFace.tga")
+        routeHint(key,"inc",index,label)
     end
 end
 local function canHail()
@@ -630,17 +761,64 @@ local function canHail()
     local inside,kind=F:Read(IsInInstance)
     return inside==false or inside==true and (kind=="party" or kind=="raid" or kind=="scenario")
 end
+local function quickPad(r,field)
+    local channel=field and "INSTANCE_CHAT" or P:QuickChannel()
+    local label=channels[channel]
+    F:Text(14,89,202,36,"Team calls",22,F.fg)
+    if label then
+        F:Box(222,92,142,30,F.card)
+        F:Text(226,92,134,30,label,16,F.accent,"CENTER")
+    end
+    local columns,step=field and 3 or 4,field and 112 or 75
+    local width=360/columns
+    for n=1,(field and 12 or #quick) do
+        local action,legend,icon=unpack(quick[n])
+        local x,y=11+(n-1)%columns*width,129+math.floor((n-1)/columns)*step
+        local shown=P:QuickCallText(action)
+        local tint=n<=4 and "164955" or n<=12 and "263957" or n<=20 and "313c61" or "49375a"
+        local w,h=width-6,step-6
+        F:Box(x,y,w,h,channel and tint or F.card)
+        local d=field and 68 or 40
+        local pic=F:Image(x+(w-d)/2,y+(field and 6 or 4),d,d,nil)
+        iconArt(pic,icon)
+        pic:SetAlpha(channel and 1 or .60)
+        local permitted
+        local key=F:RouteButton(r,x,y,w,h,"",function()
+            if not permitted or not field and not canHail() then
+                F:Toast(channel and "Chat is unavailable." or "Join a group to send calls.")
+                return
+            end
+            permitted=nil
+            local ok,why=P:SendQuickCall(action,channel,shown)
+            if ok then F:Sound("send") end
+            F:Toast(ok and shown or why,nil,true)
+        end,false)
+        keyCaption(key,legend,field and 74 or 45,field and 28 or 20,field and 20 or 17)
+        if not channel then key.caption:SetTextColor(P.rgb(F.dim)) end
+        quickHint(key,action,channel,shown,field)
+        local down=key.phoneDown
+        key.phoneDown=function(b,mouse)
+            permitted=channel and (field and F:CanCall("inc",false,true)
+                or not field and canHail() and P:QuickChannel()==channel) and P:IncomingMode()
+            down(b,mouse)
+        end
+    end
+    local hint=channel and "Tap a call to send it to your group." or "Join a group to send calls."
+    local footer=F:Text(16,580,344,48,hint,16,F.dim,"CENTER")
+    F.quickPreview=function(id)
+        P.FitPhone(footer,id and P:QuickCallText(id) or P.L(hint),16,true)
+    end
+end
 local function taxiLobby(r)
     F:Title("Call")
-    local art="Interface\\AddOns\\iPeel\\Apps\\Art\\"
-    F:Image(8,52,360,90,art.."routes.tga")
-    F:Image(133,99,110,110,art.."soulber.tga")
-    F:Text(16,225,344,48,"Taxi",32,F.fg,"CENTER",true)
-    F:Text(16,275,344,48,"Find a summon or offer one.",19,F.dim,"CENTER")
-    F:RouteButton(r,26,351,324,65,"Call a taxi",function()
+    F:Box(12,7,352,76,"ffcc36")
+    F:Image(22,15,60,60,"Interface\\AddOns\\iPeel\\Apps\\Art\\soulber.tga")
+    F:Text(94,12,254,36,"Call a taxi",23,"151b25","LEFT")
+    F:Text(94,46,254,30,"Find a summon or offer one.",15,"483500","LEFT")
+    F:RouteButton(r,12,7,352,76,"",function()
         if canHail() then F:Open("soulber") else F:RoutesChanged(true) end
-    end,"ffcc36","151b25",23)
-    F:Text(18,494,340,62,"Team calls appear in battlegrounds.",16,F.dim,"CENTER")
+    end,false)
+    quickPad(r,false)
 end
 function F:DialView()
     if route and changed(route) then self:ResetRoutes() end
@@ -682,6 +860,11 @@ function F:DialView()
         return
     end
     if map then return self:DrawAtlas(r) end
+    if r.aid then
+        self:Title("Team calls",function() r.aid=nil self:Refresh() end)
+        self:Icon("Radio",145,5,86)
+        return quickPad(r,true)
+    end
     if r.action and (r.index or r.source) then counts(r)
     elseif r.action then locations(r)
     else menu(r) end

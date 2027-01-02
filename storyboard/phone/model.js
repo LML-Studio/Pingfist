@@ -65,7 +65,7 @@ function field(){
  if(map===2)owners[4]=hasFlag?team:'N';
  return {map,team,hasFlag,owners,names:full[map],short:sites[map]};
 }
-// One session feed orders all three conversations. Dismissal never deletes history.
+// One session feed orders the team and private conversations. Dismissal never deletes history.
 let notices=[];
 function addNotice(kind,entry,read=false,restored=false){
  const note={id:++nextId,kind,entry,read,fresh:!read&&!restored};
@@ -107,7 +107,7 @@ function reset(fresh=true){
  }
  chatMap=map;
  ended=false;noSignal=false;romance.start();
- kudos.start(map);teamDraft='';
+ kudos.start(fresh?0:9);teamDraft='';
  chat=[];
  notices=notices.filter(n=>n.kind==='partner');
  receive('Kael',reports[map][1],94000);
@@ -115,8 +115,8 @@ function reset(fresh=true){
  total=fresh?0:9;streak=fresh?0:5;hasFlag=false;
  // The opening example starts mid-match. Its earlier deaths are unknown.
  deaths=fresh?0:undefined;
- // The opening sample is already in progress. It never replays notifications.
- deadlines=fresh?{}:{regen:Date.now()+30000,berserk:Date.now()+80000};
+ // No observed pickups until the user selects a sample event.
+ deadlines={};
 }
 function clock(t=Date.now()){
  return new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});

@@ -228,6 +228,7 @@ local function command(text)
     local cmd, extra = text:lower():match("^%s*(%S*)%s*(.-)%s*$")
     local phone=P.Phone
     if cmd == "" then P:Toggle()
+    elseif cmd=="whatsnew" and P.ShowWhatsNew then P:ShowWhatsNew()
     elseif cmd=="phone" then phone:Switch(true)
     elseif cmd=="compact" then phone:Switch(false)
     elseif phone.active and (cmd=="factions" or cmd=="equestfax") then phone:Open("reputation")
@@ -275,7 +276,7 @@ local function command(text)
     elseif cmd == "test" and (extra == "" or extra == "ab" or extra == "wsg" or extra == "ds" or extra == "av") then
         P:Preview(extra == "" and "AB" or extra:upper())
     elseif phone.active then
-        P:Print(slash .. "  phone | compact | messages | call | map | stats | match | camera | clock | apps | kektok | spotifight | taxi | doughdash | bonkbay | clamcents | dailycrit | equestfax | settings")
+        P:Print(slash .. "  phone | compact | whatsnew | messages | call | map | stats | match | camera | clock | apps | kektok | spotifight | taxi | doughdash | bonkbay | clamcents | dailycrit | radio | equestfax | settings")
     else
         P:Print(slash .. "  phone | compact | config | alert | messages | stats [demo] | index | pickups | opening | mix | guide | news | range | coverage | lock | unlock | reset | icon | ko | test [AB, WSG, DS, AV]")
     end

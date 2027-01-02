@@ -23,6 +23,7 @@ lua5.1 tests/wake.lua
 lua5.1 tests/heart.lua
 lua5.1 tests/heart-rewards.lua
 lua5.1 tests/partner_choice.lua
+lua5.1 tests/guard_radio.lua
 lua5.1 tests/wartalk.lua
 lua5.1 tests/music-engine.lua
 lua5.1 tests/music-ui.lua
@@ -59,13 +60,19 @@ lua5.1 tests/craft_wire.lua
 lua5.1 tests/discovery.lua
 lua5.1 tests/discovery_phone.lua
 lua5.1 tests/wuber_rider.lua
+lua5.1 tests/wuber_eats.lua
 lua5.1 tests/dispatch_locales.lua
 lua5.1 tests/equestfax.lua
 lua5.1 tests/field_chat.lua
+lua5.1 tests/early_search.lua
+lua5.1 tests/edition.lua
 lua5.1 tests/flicker.lua
 lua5.1 tests/music_login.lua
 lua5.1 tests/news.lua
 lua5.1 tests/pickups.lua
+lua5.1 tests/warsong_phone.lua
+lua5.1 tests/side_volume.lua
+lua5.1 tests/edge_notices.lua
 lua5.1 tests/pvpmark.lua
 lua5.1 tests/taxi.lua
 lua5.1 tests/widget-music.lua
@@ -139,7 +146,7 @@ The first two tests cover the original map. The handset checks cover both builds
 - The [wiki load order](docs/wiki/Architecture.md#load-order) must match the manifest exactly. Keep local translations in their owning modules. Check all twelve locale selections, the outgoing call language, two themes, reduced motion and keyboard focus. Leave imported text, player names and media tags alone.
 - Run the [edition checks](tools/news/build.py) with the approved input only. Review attribution and dates against primary sources before changing the paper. A format check cannot verify an article. Keep local articles and both personal libraries outside the shared build.
 - For screenshots, run the actual frame code under synthetic inputs. Record the source revision, example, language, theme and fallback assets. Caption the result as offline. Point to a full-size still for any animation. Verify small and desktop widths and follow enlarged images. Review sibling links and wiki media against [the wiki publisher](tools/README.md). Publication is separate.
-- [Release review](docs/wiki/Release-and-Credits.md) covers the 830-file, 69-module test target. The packager reads committed HEAD. Never use a ZIP built from an older commit to qualify local changes. The earlier 804-file build also says `1.0.0-apps.2`. Check that all 16 textures in `Media/Stats/` and ten added illustrations in `Media/News/` come from the intended revision. See [what changed under the same version](docs/HISTORY.md#same-label-different-phone).
+- [Release review](docs/wiki/Release-and-Credits.md) covers the 868-file, 69-module test target. The packager reads committed HEAD. Never use a ZIP built from an older commit to qualify local changes. The 804-file build and the last 868-file test both say Apps 2. Keep the Apps 3 manifest and Core version in sync. Check that all 16 textures in `Media/Stats/` and ten added illustrations in `Media/News/` come from the intended revision. See [what changed under the same version](docs/HISTORY.md#same-label-different-phone).
 
 ## Review expectations
 

@@ -15,7 +15,7 @@ end
 -- Shared launcher grid chrome. App pages use the same wallpaper, dock,
 -- status strip and gesture bar, with no extra navigation page in between.
 function F:DesktopDock(page,count,swipe,go)
-    self:Box(0,603,376,106,"43567a",.88)
+    self:Box(0,603,376,106,"6284ad",.42)
     for i=9,12 do
         local x=20+((i-1)%4)*92
         self:Icon(apps[i],x,614,59)
@@ -66,14 +66,7 @@ local function red(b,count)
     if count>0 then b.number:SetText(count) end
 end
 function F:ShowUnread()
-    local n=self:Unread()
-    red(self.desktopBadge,n)
-    if self.compactBadge then
-        local seen=self.homeData and self.mode=="dock" and n>0
-        self.compactBadge:SetShown(not not seen)
-        self.compactNumber:SetShown(not not seen)
-        if seen then self.compactNumber:SetText(n) end
-    end
+    red(self.desktopBadge,self:Unread())
 end
 local function sizeFlame(t,s)
     if t.size==s then return end
@@ -163,7 +156,7 @@ function F:AnimateHeat(now)
     if t.energy==0 and t.pct==t.goal then self.flame=nil t.tick=nil end
 end
 local function meter(t)
-    F:Image(6,182,364,148,F.path.."Ridge.tga")
+    F:Image(6,182,364,148,F.path.."Ridge.tga"):SetAlpha(.80)
     tall(26,195,106,25,"MATCH K.O.",18,"bed3ff")
     t.count=tall(24,214,102,76,"0",65)
     t.phase=tall(128,220,130,34,"",25)
@@ -209,10 +202,10 @@ local function sender(row,n)
         local x,y=((id-1)%4)/4,math.floor((id-1)/4)/4
         t:SetTexture(P.media.."Album\\romance.blp")
         t:SetTexCoord(x+.006,x+.244,y+.006,y+.244)
-        if F.body.CreateMaskTexture and t.AddMaskTexture and t.RemoveMaskTexture then
+        if F.noticeLayer.CreateMaskTexture and t.AddMaskTexture and t.RemoveMaskTexture then
             pcall(function()
-                local m=t.letterShape or F.body:CreateMaskTexture()
-                t.letterShape=m
+                local m=F.noticeLayer.shape or F.noticeLayer:CreateMaskTexture()
+                F.noticeLayer.shape=m
                 if m:SetTexture(P.media.."Letters\\Avatar.tga")==false then return end
                 m:ClearAllPoints()
                 m:SetAllPoints(t)
@@ -226,90 +219,168 @@ local function sender(row,n)
         t:SetTexCoord(0,1,0,1)
     end
 end
-local function preview(row,n,single)
-    if n~=row.note or row.single~=single then
-        local b=F.current and F.pool.Button[F.current]
-        if b and (b==row.open or b==row.close) then F:Blur() end
-        row.open.arm,row.close.arm=nil,nil
-        row.open.phoneMove(nil,0)
-        sender(row,n)
+function F:UpdateHome(notes)
+    if notes then
+        self:ShowUnread()
+        self:UpdateNotices()
     end
-    row.note,row.single=n,single
-    local show=n~=nil or row.y==5
-    for _,obj in ipairs(row.parts) do obj:SetShown(show) end
-    if not show then return end
-    local y=row.y
-    local unread=n and n.unread
-    local intro=n and n.guide and n.guide.tip=="hello"
-    local accent=intro and "ff80b3" or "57d6ff"
-    local h=single and 156 or 72
-    local face=single and 80 or 50
-    local left=single and 122 or 86
-    local top=y+(single and 25 or 5)
-    local file=F.path..(single and "Card" or "Row")..".tga"
-    for _,obj in ipairs({row.panel,row.open}) do P.at(obj,6,y,364,h) end
-    P.at(row.edge,4,y-2,368,h+4)
-    P.at(row.light,4,y-2,368,h+4)
-    row.open.shine:SetTexture(file)
-    row.close.shine:SetTexture(file)
-    row.panel:SetTexture(file)
-    row.edge:SetTexture(file)
-    row.light:SetTexture(file)
-    row.edge:SetVertexColor(P.rgb(accent))
-    row.edge:SetShown(not not unread)
+    if self.homeData then heat() end
+end
+-- Keep the banner on the case. App content can slide and fade independently.
+-- Borrow only the current desktop's pool entries to retain gesture and keyboard handling.
+local function messageRow()
+    local layer=F.noticeLayer
+    if not layer then
+        layer=P.at(CreateFrame("Frame",nil,F.root),55,-84,360,76)
+        layer:EnableMouse(false)
+        F.noticeLayer=layer
+        F.cover:HookScript("OnShow",function() layer:Hide() end)
+    end
+    layer:Hide()
+    local previous=F.messageParent
+    F.messageParent=layer
+    local row={stack={}}
+    for i=2,1,-1 do
+        local sheet=F:Image(12*i,6-i*3,360-24*i,54,F.path.."Row.tga","BACKGROUND",-i)
+        sheet:SetVertexColor(P.rgb(i==1 and "6786b3" or "344a72"))
+        row.stack[i]=sheet
+    end
+    row.edge=F:Box(0,6,360,70,"66d9ff",.92)
+    row.light=F:Box(0,6,360,70,"ffffff")
+    row.panel=F:Box(1,7,358,68,"102543",.98)
+    row.bloom=F:Image(6,9,64,64,F.path.."Spark.tga")
+    row.bloom:SetBlendMode("ADD")
     row.light:Hide()
     row.bloom:Hide()
-    row.panel:SetVertexColor(P.rgb(unread and (intro and "482044" or "143465") or "101e38"))
-    row.panel:SetAlpha(unread and 1 or .88)
-    P.at(row.photo,21,y+(single and 25 or 11),face,face)
-    P.at(row.title,left,top,(single and 319 or 262)-left,23)
-    P.at(row.text,left,top+24,334-left,single and 49 or 38)
-    P.at(row.time,single and 16 or 267,single and y+119 or y+7,single and 90 or 58,23)
-    P.at(row.dot,single and 87 or 59,y+(single and 25 or 9),15,15)
-    P.FitPhone(row.title,n and n.title or "Messages",17,n~=nil)
-    row.title:SetTextColor(P.rgb(unread and "ffffff" or "d7e5f9"))
-    local prompt=intro and unread and not single
-    P.FitPhone(row.text,prompt and "Tap to choose my portrait" or n and n.text or "Your inbox is quiet. For now.",15,n and not prompt)
-    row.text:SetTextColor(P.rgb(unread and "ffffff" or "b7c8e3"))
-    row.text:SetWordWrap(true)
-    row.time:SetText(n and n.stamp or "")
-    row.time:SetShown(n~=nil)
-    row.dot:SetShown(not not unread)
-    row.close:SetShown(n~=nil)
-    row.action:SetShown(single and n~=nil)
-    row.pill:SetShown(single and n~=nil)
-    if single and n then
-        row.pill:SetVertexColor(P.rgb(unread and accent or "304666"))
-        row.action:SetTextColor(P.rgb(unread and "141631" or "e0ecff"))
-        P.FitPhone(row.action,intro and unread and "Meet your partner" or n.kind=="match" and "Open Match" or "Read conversation",15)
+    row.photo=F:Icon("messages",12,16,50)
+    row.dot=F:Image(43,44,28,28,F.path.."Dot.tga","OVERLAY",-1)
+    row.dot:SetVertexColor(P.rgb("ed163d"))
+    row.number=F:Text(43,44,28,27,"",15,"ffffff","CENTER")
+    row.title=F:Text(78,11,176,22,"",17,"ffffff")
+    row.text=F:Text(78,33,236,37,"",15,"dbeaff")
+    row.time=F:Text(258,11,56,22,"",14,"b8cce7","RIGHT")
+    local function dismiss()
+        if row.note then F:DismissNote(row.note) end
     end
+    row.open=tap(1,7,316,68,function()
+        -- A failed secure dock transition must not read the card or change threads.
+        if F.mode=="dock" and F:FieldLocked() then
+            return F:Toast("Tap the side button to wake iPeel.")
+        end
+        if row.note and row.note.unread then F:Follow(row.note) end
+    end,function(dx,dy)
+        row.open.phoneMove(nil,0)
+        if math.abs(dx)<=math.abs(dy) then return end
+        if dx < -60 then dismiss()
+        elseif dx>60 and row.under then
+            row.previous=not row.previous
+            F:UpdateNotices()
+        end
+    end)
+    row.open.phoneMove=function(_,dx)
+        local a=P.db.reduce and 1 or math.max(.26,1+math.min(0,dx)/106)
+        for _,o in ipairs(row.fade) do o:SetAlpha(a) end
+    end
+    row.close=F:Button(317,7,42,68,"x",dismiss,false,"dbeaff",18,true)
+    row.fade={row.title,row.text,row.photo,row.time,row.dot,row.number}
+    F.messageParent=previous
+    return row
 end
-function F:UpdateHome(notes)
-    if notes then self:ShowUnread() end
-    local t=self.homeData
-    if not t then return end
-    if self.UpdatePickups then self:UpdatePickups() end
-    heat()
-    if not notes then return end
-    local recent=self:Previews()
-    local row=t.rows[1]
-    local newest=recent[#recent]
-    if newest~=row.newest or not recent[2] then row.previous=false end
+
+function F:HideNotices()
+    if self.noticeLayer then self.noticeLayer:Hide() end
+    local row=self.noticeRow
+    if row then
+        local t=row.photo
+        if t.letterMask then t:RemoveMaskTexture(t.letterMask) t.letterMask=nil end
+        row.note,row.newest,row.under=nil,nil,nil
+    end
+    self.noticeRow,self.arrival=nil,nil
+end
+
+-- Leave the actual message intact. Shorten the preview at UTF-8 boundaries
+-- before a long sender or body shrinks below a readable size.
+local function excerpt(label,text,size)
+    local function fits(s)
+        local actual,cut=P.FitPhone(label,s,size,true)
+        return actual>=14 and not cut
+    end
+    if fits(text) then return end
+    local ends={}
+    for pos in text:gmatch("()[^\128-\191]") do ends[#ends+1]=pos-1 end
+    local lo,hi=1,#ends
+    while lo<hi do
+        local i=math.ceil((lo+hi)/2)
+        if fits(text:sub(1,ends[i]).."…") then lo=i else hi=i-1 end
+    end
+    fits(text:sub(1,ends[lo]).."…")
+end
+
+-- History can include cards that the player has already opened. Only the
+-- pending queue belongs here. Keep Match available when Messages is quiet.
+function F:UpdateNotices()
+    if not self.active or self.mode=="off" or not self:IsDesktop() or self.cover:IsShown() then return end
+    local row=self.noticeRow or messageRow()
+    self.noticeRow=row
+    if self.homeData then
+        self.homeData.rows=self.homeData.rows or {}
+        self.homeData.rows[1]=row
+    end
+    local newest,older,other
+    for i=#self.notes,1,-1 do
+        local n=self.notes[i]
+        if n.unread then
+            if n.app=="messages" then
+                if newest then older=n break end
+                newest=n
+            elseif not other then other=n end
+        end
+    end
+    newest=newest or other
+    if newest~=row.newest or not older or row.note~=newest and row.note~=older then row.previous=false end
     row.newest=newest
-    row.under=recent[2] and recent[row.previous and 2 or 1] or nil
+    row.under=older and (row.previous and newest or older)
     for _,card in ipairs(row.stack) do card:SetShown(row.under~=nil) end
-    preview(row,row.previous and recent[1] or newest,self.mode=="dock")
+    local n=row.previous and older or newest
+    if n~=row.note then
+        local focused=self.current and self.pool.Button[self.current]
+        if focused==row.open or focused==row.close then self:Blur() end
+        row.open.arm,row.close.arm=nil,nil
+        row.open:SetScript("OnUpdate",nil)
+        row.open:SetAlpha(1)
+        row.close:SetAlpha(1)
+        row.open.phoneMove(nil,0)
+        row.note,self.arrival=n,nil
+        row.light:Hide()
+        row.bloom:Hide()
+        if n then
+            sender(row,n)
+            local intro=n.guide and n.guide.tip=="hello"
+            row.edge:SetVertexColor(P.rgb(intro and "ff8cbb" or "66d9ff"))
+            row.panel:SetVertexColor(P.rgb(intro and "43203f" or "102543"))
+            excerpt(row.title,n.title,17)
+            row.title:SetWordWrap(false)
+            excerpt(row.text,intro and P.L("Tap to choose my portrait") or n.text,15)
+            row.time:SetText(n.stamp)
+        end
+    end
+    local count=self:Unread()
+    row.dot:SetShown(count>0)
+    row.number:SetShown(count>0)
+    if count>0 then row.number:SetText(count) end
+    self.noticeLayer:SetShown(n~=nil)
 end
+
 -- Only a fresh delivery pulses. Redrawing or reopening never replays a ping.
 function F:Signal(note)
-    if not self.homeData or self.mode=="off" or P.db.reduce or self.cover:IsShown() then return end
+    if not self.noticeRow or self.noticeRow.note~=note or P.db.reduce or self.cover:IsShown() then return end
     self.arrival={note=note,since=GetTime(),length=note.guide and note.guide.tip=="hello" and 3.6 or 1.65}
     self:AnimateSignal(GetTime())
     self:Animate()
 end
 function F:AnimateSignal(now)
     local a=self.arrival
-    local row=self.homeData and self.homeData.rows[1]
+    local row=self.noticeRow
     local t=(now-a.since)/a.length
     if not row or row.note~=a.note or not a.note.unread or P.db.reduce or t>=1 or self.cover:IsShown() then
         self.arrival=nil
@@ -320,82 +391,25 @@ function F:AnimateSignal(now)
     local pulse=(.5+.5*math.cos(t*math.pi*(a.length>2 and 6 or 4)))*(1-t)
     row.light:SetAlpha(pulse)
     row.bloom:Show()
-    local size=(row.single and 113 or 61)+pulse*14
-    local x,y=row.single and 61 or 46,row.single and 70 or 45
-    P.at(row.bloom,x-size/2,y-size/2,size,size)
+    local size=58+pulse*10
+    P.at(row.bloom,37-size/2,41-size/2,size,size)
     row.bloom:SetAlpha(.87*pulse)
-end
-local function messageRow(y)
-    local row={y=y}
-    local dock=F.mode=="dock"
-    local base=dock and 156 or 72
-    local file=F.path..(dock and "Card" or "Row")..".tga"
-    row.stack={}
-    for i=2,1,-1 do
-        local sheet=F:Image(6+10*i,y+6*i,364-20*i,base,file,"BACKGROUND",-i)
-        sheet:SetVertexColor(P.rgb(i==1 and "39547b" or "263c60"))
-        row.stack[i]=sheet
-    end
-    row.edge=F:Box(4,y-2,368,84,"57d6ff")
-    row.light=F:Box(4,y-2,368,84,"ffffff")
-    row.bloom=F:Image(11,y,108,80,F.path.."Spark.tga")
-    row.bloom:SetBlendMode("ADD")
-    row.panel=F:Box(6,y,364,80,"101e38")
-    row.photo=F:Icon("messages",21,y+15,50)
-    row.dot=F:Image(60,y+10,15,15,F.path.."Dot.tga","OVERLAY",-1)
-    row.dot:SetVertexColor(P.rgb("ff2248"))
-    row.title=F:Text(86,y+6,200,24,"",17)
-    row.title:SetWordWrap(false)
-    row.text=F:Text(86,y+31,248,38,"",15)
-    row.time=F:Text(20,y+110,75,24,"",14,"c7d4f4","CENTER")
-    row.pill=F:Box(120,y+108,216,39,"304666")
-    row.action=F:Text(120,y+108,216,39,"",15,"ffffff","CENTER")
-    row.action:SetShadowOffset(0,0)
-    local function dismiss() if row.note then F:DismissNote(row.note) end end
-    row.open=tap(6,y,364,80,function()
-        if row.note then F:Follow(row.note)
-        elseif F.mode=="dock" then F:Home()
-        else F:Open("messages") end
-    end,function(dx,dy)
-        row.open.phoneMove(nil,0)
-        if math.abs(dx)<=math.abs(dy) then return end
-        if dx < -60 then dismiss()
-        elseif dx>60 and row.under then
-            row.previous=not row.previous
-            F:UpdateHome(true)
-        end
-    end)
-    row.open.phoneMove=function(_,dx)
-        if P.db.reduce then return end
-        local a=math.max(.26,1+math.min(0,dx)/106)
-        for _,o in ipairs(row.fade) do o:SetAlpha(a) end
-    end
-    row.close=F:Button(328,y+2,41,48,"x",dismiss,false,"dde7ff",16)
-    row.close:SetFrameLevel(row.open:GetFrameLevel()+1)
-    row.close.shine:ClearAllPoints()
-    row.close.shine:SetAllPoints(row.open)
-    row.fade={row.title,row.text,row.photo,row.action,row.time,row.dot}
-    row.parts={row.open,row.panel,row.edge,row.light,row.bloom,row.photo,row.title,row.text,
-               row.dot,row.time,row.action,row.pill,row.close}
-    return row
 end
 F:Register("home",function(self)
     local t={rows={},sparks={},hour=self.statusTime}
     self.homeData=t
-    t.rows[1]=messageRow(5)
-    if self.mode=="awake" and self.DrawMusicWidget then self:DrawMusicWidget(12,93,352,88) end
+    if self.DrawMusicWidget then self:DrawMusicWidget(6,10,364,152) end
     meter(t)
     if self.mode=="dock" then
         self:UpdateHome(true)
         return
     end
-    if self.DrawPickups then self:DrawPickups(12,346,352,46) end
     for i=1,8 do
-        local x,y=20+((i-1)%4)*92,406+math.floor((i-1)/4)*93
-        if apps[i]=="media" then self:Image(x,y,59,59,"Interface\\AddOns\\iPeel\\Apps\\Art\\folder.tga")
-        else self:Icon(apps[i],x,y,59) end
-        self:Text(x-16,y+60,91,24,names[i],14,"ffffff","CENTER")
-        tap(x-13,y-1,85,87,function() F:Open(apps[i]) end)
+        local x,y=16+((i-1)%4)*92,354+math.floor((i-1)/4)*116
+        if apps[i]=="media" then self:Image(x,y,66,66,"Interface\\AddOns\\iPeel\\Apps\\Art\\folder.tga")
+        else self:Icon(apps[i],x,y,66) end
+        self:Text(x-12,y+68,90,25,names[i],16,"ffffff","CENTER")
+        tap(x-10,y-3,86,98,function() F:Open(apps[i]) end)
     end
     self:DesktopDock(1,1+(self.addonPages or 1),switch,function() F:Open("launchers") end)
     self:UpdateHome(true)

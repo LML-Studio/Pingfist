@@ -273,12 +273,12 @@ assert(N.Offer({dest=unicode,price=12000,state="open"}))
 assert(sent[1].msg:find("D~1~"..unicode.."~",1,true)==1)
 assert(N.Offer(nil))
 wait(6)
--- An enabled, running Wuber owns its own route. The bridge contributes
--- recent rows without delegating uncancellable searches.
+-- An enabled, running Wuber owns its own route. Map reads fresh copies only,
+-- including on Retry. Only visible Taxi can request a search from its owner.
 F.app,F.mode="map","awake"
 local pings=0
 installed=true
-Wuber={db={},Ping=function() pings=pings+1 end}
+Wuber={db={},Ping=function() pings=pings+1 return true end}
 WuberAPI={Drivers=function() return {
     {addr="Rose",dest="Ratchet",price=12000,state="open",key="rose",heard=GetTime()},
     {addr="Rose",dest="Ratchet",price=12000,state="open",key="rose",heard=GetTime()},
@@ -309,4 +309,264 @@ combat=false
 wait(20)
 status(0,1,true,"busy")
 assert(not S.errorCount)
+-- Both compatibility screens operate a single setting. An older false
+-- value in either slot takes precedence until the user explicitly opts in.
+local function toggle(page)
+    local switch
+    local function capture(_,label,on,fn)
+        if label=="Shared offers (Taxi + food)" then
+            assert(not switch and on==S.WuberEnabled())
+            switch=fn
+        end
+    end
+    S.Renderer(page)(setmetatable({Toggle=capture},{__index=function() return function() end end}))
+    return assert(switch)
+end
+cfg.group,cfg.guild,cfg.follow,cfg.helper,cfg.remember=false,false,false,false,false
+assert(cfg.compat and not S.WuberEnabled() and not N.ActiveOffers().rose)
+assert(toggle("legacy")(true) and cfg.compat and S.prefs.bridge and N.ActiveOffers().rose)
+cfg.compat=false
+assert(not S.WuberEnabled() and not N.ActiveOffers().rose)
+F.app="soulber"
+sent={}
+assert(S.DiscoveryOpen("soulber") and queries()==1 and pings==0)
+wait(20)
+assert(toggle("network")(true) and S.WuberEnabled())
+assert(S.MealsBusy==nil)
+S.MealsBusy=function() return true end
+assert(not S.SetWuberEnabled(false) and S.WuberEnabled())
+S.MealsBusy=nil
+-- Map to Taxi inside the native window must not duplicate the native
+-- request, nor silently skip the first compatible search.
+sent={}
+F.app="map"
+assert(S.DiscoveryOpen("map") and pings==0 and queries()==1)
+S.DiscoveryClose()
+F.app="soulber"
+assert(S.DiscoveryOpen("soulber") and pings==1 and queries()==1)
+assert(not N.Find() and pings==1 and queries()==1)
+status(15,2,false)
+wait(15)
+assert(N.Find() and queries()==2 and pings==1,"native 15s and delegated 20s limits differ")
+wait(4)
+assert(not N.Find() and pings==1)
+wait(1)
+assert(N.Find() and pings==2 and queries()==2)
+wait(90)
+assert(pings==2 and queries()==2,"unexpected background search")
+assert(N.Find() and pings==3 and queries()==3)
+for _,v in ipairs(sent) do assert(v.prefix=="SOULBER" and v.route=="CHANNEL") end
+wait(20)
+-- A missing API, a failed Ping or an unavailable view must not trigger
+-- an iPeel fallback on the owner's channel.
+local function quiet()
+    assert(not S.DiscoveryOpen("soulber") and not N.Find())
+    assert(pings==3 and queries()==3)
+end
+F.mode="dock" quiet() F.mode="awake"
+F.active=false quiet() F.active=true
+F.entered=false quiet() F.entered=true
+F.cover:Show() quiet() F.cover:Hide()
+F.root:Hide() quiet() F.root:Show()
+combat=true quiet() combat=false
+live=true quiet() live=false
+C_ChatInfo.InChatMessagingLockdown=function() return true end
+quiet()
+C_ChatInfo.InChatMessagingLockdown=nil
+Wuber.RideActive=function() return true end
+quiet()
+Wuber.RideActive=nil
+local api,ping=WuberAPI,Wuber.Ping
+for _,mode in ipairs({"missing","partial","starting","unavailable","error"}) do
+    WuberAPI,Wuber.db,Wuber.Ping=api,{},ping
+    if mode=="missing" then WuberAPI=nil
+    elseif mode=="partial" then Wuber.Ping=nil
+    elseif mode=="starting" then Wuber.db=nil
+    elseif mode=="unavailable" then Wuber.Ping=function() pings=pings+1 return false,"offline" end
+    else Wuber.Ping=function() pings=pings+1 error("owner offline") end end
+    sent={}
+    local calls=pings
+    assert(N.Find() and queries()==1 and sent[1].prefix=="SOULBER")
+    assert(not N.Find())
+    wait(21)
+    local expected=(mode=="unavailable" or mode=="error") and 1 or 0
+    assert(pings==calls+expected and queries()==1,mode)
+end
+WuberAPI,Wuber.db,Wuber.Ping=api,{},ping
+-- The 2.9.28 opening round differs from Ping. The simulated owner alone
+-- records its opening clock, chooses contacts and holds channel ownership.
+do
+    local fallback=Wuber
+    local rounds,checks,lookups,opens,regular=0,0,0,0,0
+    local online,visible,recent=false,false,false
+    local clock={loginDone=true,lastOpen=-1000}
+    local scheduled=40
+    local function isShown() return visible end
+    local function onNetwork() return online end
+    local args,join
+    Wuber={db={},net={},VERSION="2.9.28",modules={["Net.Discovery"]={}},
+        UI={IsShown=isShown,Show=function() opens=opens+1 end},
+        Mod=function(name)
+            lookups=lookups+1
+            if name=="Net.Discovery" then return {round=clock} end
+        end,
+        OnNetwork=onNetwork,
+        CheckChannel=function(tryJoin) checks,join=checks+1,tryJoin return online end,
+        WhisperRound=function(...)
+            rounds,args=rounds+1,{...}
+            clock.lastOpen=GetTime()
+            return scheduled
+        end,
+        Ping=function() regular=regular+1 return true,recent and "recent" or nil end}
+    sent={}
+    F.app="map"
+    assert(S.DiscoveryOpen("map") and not S.WakeWuber("map"))
+    assert(rounds==0 and checks==0 and regular==0 and lookups==0)
+    wait(15)
+    F.app="soulber"
+    assert(S.DiscoveryOpen("soulber"))
+    assert(rounds==1 and checks==1 and join==true and regular==0 and queries()==2)
+    assert(#args==3 and args[1]=="full" and args[2]==false and args[3]==true)
+    assert(not N.Find() and S.DiscoveryStatus()==45)
+    wait(16)
+    assert(S.DiscoveryStatus()==29,"reported completion before the delegated round finished")
+    -- The food app can ask the same owner for a connection, never a ride
+    -- search. Both apps share the 10 s minimum between connection attempts.
+    F.app="doughdash"
+    S.DiscoveryClose()
+    local meal={}
+    S.MealQueryValid=function(id) return id==meal end
+    assert(S.WakeWuber("doughdash")==nil and checks==1)
+    S.MealQueryID=meal
+    F.cover:Show()
+    assert(S.WakeWuber("doughdash")==nil)
+    F.cover:Hide()
+    combat=true
+    assert(S.WakeWuber("doughdash")==nil)
+    combat=false
+    S.prefs.bridge=false
+    assert(S.WakeWuber("doughdash")==nil)
+    S.prefs.bridge=true
+    assert(not N.Find() and not S.WakeWuber("soulber") and checks==1)
+    assert(S.WakeWuber("doughdash")==false and checks==2)
+    assert(S.WakeWuber("doughdash")==false and checks==2)
+    assert(rounds==1 and regular==0 and queries()==2 and not S.DiscoveryStatus())
+    S.MealQueryID,S.MealQueryValid=nil,nil
+    F.app="soulber"
+    assert(S.DiscoveryOpen("soulber") and S.DiscoveryStatus()==29)
+    wait(29)
+    assert(select(4,S.DiscoveryStatus())=="partial" and queries()==3)
+    assert(N.Find() and regular==1 and checks==3 and rounds==1)
+    wait(15)
+    assert(select(4,S.DiscoveryStatus())=="partial","a successful offline whisper is not a channel search")
+    online,recent=true,true
+    wait(5)
+    assert(N.Find() and regular==2 and checks==3)
+    wait(15)
+    assert(select(4,S.DiscoveryStatus())=="partial","a recent question is not a fresh submission")
+    recent=false
+    wait(40)
+    assert(GetTime()-clock.lastOpen==120)
+    assert(S.DiscoveryOpen("soulber") and rounds==1 and regular==2)
+    wait(15)
+    scheduled=1
+    assert(S.DiscoveryOpen("soulber") and rounds==2 and regular==2 and checks==3)
+    wait(15)
+    assert(select(3,S.DiscoveryStatus()) and select(4,S.DiscoveryStatus())=="partial","a hidden owner may suppress Q")
+    visible=true
+    Wuber.AskingDrivers=function() return true end
+    assert(select(4,S.DiscoveryStatus())=="partial","pending introductions are not confirmed offers")
+    Wuber.AskingDrivers=nil
+    local readRows=api.Drivers
+    api.Drivers=function() error("provider unavailable") end
+    assert(select(4,S.DiscoveryStatus())=="partial" and not N.ActiveOffers().rose)
+    api.Drivers=readRows
+    assert(select(4,S.DiscoveryStatus())==nil and N.ActiveOffers().rose)
+    visible=false
+    -- Honor another window's clock independently of our own last call.
+    wait(110)
+    clock.lastOpen=GetTime()
+    assert(S.DiscoveryOpen("soulber") and rounds==2 and regular==2)
+    wait(125)
+    visible=true
+    assert(S.DiscoveryOpen("soulber") and rounds==2 and regular==2)
+    visible=false
+    wait(15)
+    scheduled=0
+    assert(S.DiscoveryOpen("soulber") and rounds==3 and regular==2)
+    wait(15)
+    assert(select(4,S.DiscoveryStatus())=="partial","a held round must not force a second Ping")
+    wait(106)
+    Wuber.net.cantSend=true
+    assert(S.DiscoveryOpen("soulber") and rounds==3 and regular==2)
+    Wuber.net.cantSend=false
+    wait(15)
+    local reads=lookups
+    Wuber.VERSION="other"
+    assert(S.DiscoveryOpen("soulber") and rounds==3 and regular==3 and lookups==reads)
+    wait(20)
+    Wuber.VERSION,Wuber.modules="2.9.28",{}
+    assert(S.DiscoveryOpen("soulber") and rounds==3 and regular==4 and lookups==reads)
+    wait(20)
+    -- A synchronous provider callback can invalidate the visible owner.
+    online=false
+    Wuber.CheckChannel=function() F.cover:Show() return true end
+    assert(S.DiscoveryOpen("soulber") and rounds==3 and regular==4)
+    assert(not S.DiscoveryStatus())
+    F.cover:Hide()
+    wait(20)
+    assert(opens==0 and Wuber.UI.IsShown==isShown and Wuber.OnNetwork==onNetwork)
+    for _,m in ipairs(sent) do assert(m.prefix=="SOULBER" and m.route=="CHANNEL") end
+    Wuber=fallback
+end
+sent={}
+local calls=pings
+assert(toggle("network")(false) and not cfg.compat and not S.prefs.bridge)
+assert(N.Find() and queries()==1 and pings==calls and not N.ActiveOffers().rose)
+wait(21)
+-- With no other owner, either saved opt-out still suppresses the direct
+-- transport, including late channel replies and auxiliary packets.
+Wuber,WuberAPI,installed=nil,nil,false
+cfg.compat=true
+assert(not S.WuberEnabled() and N.Find() and queries()==2)
+incoming("Lime",12000,111,"open",2,"WUBER","CHANNEL")
+assert(not N.drivers.lime and not N.WuberPost("E",nil,"e1","a","A"))
+wait(21)
+assert(toggle("legacy")(true))
+sent={}
+assert(S.DiscoveryOpen("soulber"))
+wait(3)
+assert(queries()==2 and sent[2].prefix=="WUBER")
+incoming("Lime",12000,112,"open",2,"WUBER","CHANNEL")
+assert(N.ActiveOffers().lime and toggle("legacy")(false) and not N.drivers.lime)
+assert(S.SetWuberEnabled(true))
+wait(21)
+assert(N.Find())
+wait(3)
+-- The food app owns the generation and visibility test. Recheck it on
+-- release after throttle, even when an identical search has since reopened.
+S.MealQueryValid=function(id) return id==S.MealQueryID end
+for _,old in ipairs({false,true}) do
+    local send=old and N.WuberPost or N.Post
+    local cmd=old and "E" or "EXE"
+    sent,code,S.MealQueryID={},3,1
+    assert(send(cmd,nil,"e1","a","A") and #sent==1)
+    S.MealQueryID=nil
+    code=0
+    wait(5)
+    assert(#sent==1,"a delayed food search escaped after close")
+    sent,code,S.MealQueryID={},3,2
+    assert(send(cmd,nil,"e1","a","A") and #sent==1)
+    S.MealQueryID=3
+    assert(send(cmd,nil,"e1","a","A"))
+    assert(send(cmd,nil,"e1","0","A"))
+    code=0
+    wait(5)
+    assert(#sent==3 and sent[2].msg==cmd.."~1~e1~a~A" and sent[3].msg==cmd.."~1~e1~0~A")
+    sent,code,S.MealQueryID={},3,4
+    assert(send(cmd,nil,"e1","0","A"))
+    code,S.MealQueryID=0,nil
+    wait(5)
+    assert(#sent==2,"a kitchen withdrawal was mistaken for a search")
+end
 print("PASS Taxi discovery, bounded channel and relay queries, privacy, cancellation, real offer counts, Wuber, tickets and listings")

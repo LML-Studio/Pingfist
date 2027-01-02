@@ -1,5 +1,5 @@
 // Local browser studies. The sample group and wallet live only in this view.
-// Only the packaged edition supplies news. Never inspect player files or open a network.
+// News comes from the packaged edition and the synthetic PvP ledger only.
 function shopsView(key){
  const root=document.createElement('section');
  root.className='cityShop';
@@ -37,75 +37,106 @@ function shopsView(key){
 // Like the phone, remember reading choices across visits, only until reload.
 const critSeen=new Set();
 let critLarge=false;
-function critEdition({root,art,control,tab,draw}){
- const desks={news:'WoW Forever',satire:'Troll News'};
- const bookmark={news:0,satire:0};
- let desk='news',page=0,current=null;
- const stories=()=>cityNews.stories.filter(item=>item.kind===desk);
- const rows=()=>stories().slice(page*3,page*3+3);
+// The demo has a full synthetic ledger, so every spot is a match report.
+// Keep these cuttings separate from the public edition and from practice KOs.
+function critReports(){
+ const cuts={
+  Wanted:({k})=>['Wanted for '+k+(k===1?' KO':' KOs'),
+   "You're still at large. The watch asks that you stop taking the wanted posters home to autograph them."],
+  Alarm:({d})=>['Town bell wants hazard pay',d>0?
+   'The clerk logged '+d+(d===1?' death':' deaths')+' in your file. Every time you came back, the watch rang the alarm all over again.':
+   'The watch rang the alarm when you arrived. The bell has filed a grievance and named you as a witness.'],
+  Hound:({d})=>['Watch hound picks you out of a lineup',d===0?
+   'No deaths on your record. The spirit healer sent out a search party to find out why.':
+   'You were cleared when the hound also identified a ham, a boot and the officer holding the ham.'],
+  Clue:({k})=>[k===0?'No killing blows, still a suspect':'Guards follow your trail in circles',
+   'The inspector found your footprints at the scene. Yours and his. He has asked himself to stay in town.'],
+  Witness:()=>['Key witness refuses to bleat',
+   'The only witness to your alleged crimes has been eating the evidence. The watch is running out of lawn.']
+ };
+ const used=new Set();
+ return pvpSample().rows(1).slice(-5).reverse().map(row=>{
+  const pick=row.k===0?'Clue':row.k>=5?'Wanted':row.d===0?'Hound':row.d>2?'Alarm':'Witness';
+  const scene=used.has(pick)?Object.keys(cuts).find(key=>!used.has(key)):pick;
+  used.add(scene);
+  const [title,punch]=cuts[scene](row);
+  const lead='Your side '+(row.win?'won':'lost')+' in '+maps[row.map]+' after '+row.minutes+'m 00s.';
+  return {id:'sample-'+row.i,kind:'pvp',art:'DailyCrit/'+scene,date:row.date,
+   title,credit:(row.win?'Victory':'Defeat')+' · '+maps[row.map],body:[lead,punch],
+   figures:{'Killing blows':row.k,Deaths:row.d,'Honorable kills':row.hk,Honor:row.honor,Reputation:row.rep,'Rank points':row.rp}};
+ });
+}
+function critEdition({root,art,control,find,tab,draw}){
+ const desks={news:'WoW Forever',satire:'Tavern Talk',pvp:'Crime News'};
+ const notes={news:'News updates with the add-on.',satire:'Our editor ate the sports page.',
+  pvp:'Five sample matches from PvP Stats. In Forever, your results replace the fictional stories as you play.'};
+ const bookmark={news:0,satire:0,pvp:0};
+ const page=el('page'),reports=critReports();
+ let desk=reports.length?'pvp':'news',current=null;
+ const stories=()=>desk==='pvp'?reports:cityNews.stories.filter(item=>item.kind===desk);
  const date=value=>'<time datetime="'+esc(value)+'">'+esc(value)+'</time>';
- const press=item=>'<small>'+(current===null?'':desks[desk]+' · ')+
-  (item.kind==='news'?esc(item.credit)+' · ':'')+date(item.date)+'</small>';
- const picture=item=>art('News/'+item.art,'critPhoto');
+ const press=item=>'<small>'+(item.kind==='pvp'?esc(item.credit)+(current===null?'':' · '+esc(item.date)):
+  (current===null?'':desks[desk]+' · ')+(item.kind==='news'?esc(item.credit)+' · ':'')+date(item.date))+'</small>';
+ const picture=item=>art(item.kind==='pvp'?item.art:'News/'+item.art,'critPhoto');
+ const mast='<header>'+art('News/Icon')+'<h2><img alt="The Daily Crit" src="'+esc(cityArt('News/Mast'))+'"></h2></header>';
  function front(focus){
   current=null;
-  el('title').innerHTML='Offline edition · '+date(cityNews.updated);
-  const pages=Math.ceil(stories().length/3);
-  const entries=rows();
-  const cards=entries.map((item,i)=>{
+  root.dataset.desk=desk;
+  el('title').innerHTML=desk==='pvp'?'Crime News · Sample matches':'Offline edition · '+date(cityNews.updated);
+  const cards=stories().map((item,i)=>{
    const status=critSeen.has(item.id)?'Read':'Unread';
    return control('article-'+i,picture(item)+'<small class="critStatus">'+status+'</small>'+
-    '<span>'+press(item)+'<strong>'+esc(item.title)+'</strong></span>'+symbol('next',20)+
-    (entries.length===1?'<span class="critExcerpt">'+esc(item.body[0])+'</span>':''),
+    '<span>'+press(item)+'<strong>'+esc(item.title)+'</strong></span>'+symbol('next',20),
     'critStory'+(status==='Read'?' critRead':''));
   }).join('');
-  const turns=pages>1?'<footer>'+control('previous','Previous','',page?'':'disabled')+
-   '<span aria-live="polite">'+(page+1)+' / '+pages+'</span>'+control('next','Next','',page+1<pages?'':'disabled')+'</footer>':'';
-  draw('front','<header>'+art('News/Icon')+'<h2><img alt="The Daily Crit" src="'+esc(cityArt('News/Mast'))+'"></h2></header>'+
-   '<nav aria-label="News desk">'+Object.keys(desks).map(id=>tab(id,desks[id],desk)).join('')+'</nav>'+
-   (cards||'<p>No stories in this edition.</p>')+
-   (turns||'<p class="critNote">'+(desk==='news'?'News updates with the add-on.':'Our editor ate the sports page.')+'</p>'),'Apps',focus);
+  draw('front','<div class="critDeck">'+mast+'<nav aria-label="News desk">'+
+   Object.keys(desks).map(id=>tab(id,desks[id],desk)).join('')+'</nav></div>'+
+   (cards||'<p>No stories in this edition.</p>')+'<p class="critNote">'+notes[desk]+'</p>','Apps');
+  if(!root.isConnected)return;
+  page.scrollTop=bookmark[desk];
+  const target=find(focus);
+  target?.focus({preventScroll:true});
+  if(target?.classList.contains('critStory'))target.scrollIntoView({block:'nearest'});
  }
  function read(index,focus){
   current=index;
-  const item=rows()[index];
+  const item=stories()[index];
   critSeen.add(item.id);
-  const position=page*3+index+1;
-  el('title').textContent='Daily Crit · '+position+'/'+stories().length;
+  el('title').textContent=desk==='pvp'?'Crime News · Sample match':desks[desk];
   const next=stories().length>1?control('another','Next'):'';
-  draw('article','<article tabindex="-1" class="'+(critLarge?'critLarge':'')+'">'+press(item)+
+  const score=item.figures?'<section class="critScore"><h3>Your scorecard</h3><dl>'+
+   Object.entries(item.figures).filter(([,v])=>Number.isFinite(v)).map(([label,value])=>
+    '<dt>'+label+'</dt><dd>'+value+'</dd>').join('')+'</dl></section>':'';
+  draw('article',mast+'<article tabindex="-1" class="'+(critLarge?'critLarge':'')+'">'+press(item)+
    (critLarge?'':picture(item))+'<h2>'+esc(item.title)+'</h2>'+
-   item.body.map(text=>'<p>'+esc(text)+'</p>').join('')+
-   '<footer>'+control('return','Headlines')+control('print',critLarge?'With art':'Larger text')+next+
-   '</footer></article>','',focus);
+   item.body.map(text=>'<p>'+esc(text)+'</p>').join('')+score+
+   '<footer>'+control('return','Headlines')+control('print',critLarge?'With art':'Larger text')+
+   control('up','Up')+control('down','Down')+next+'</footer></article>','');
+  const short=page.scrollHeight<=page.clientHeight;
+  find('up').hidden=find('down').hidden=short;
+  if(focus)find(focus)?.focus({preventScroll:true});
  }
- function turn(delta){
-  const last=Math.ceil(stories().length/3)-1;
-  page=Math.min(last,Math.max(0,page+delta));
-  front('article-0');
- }
- // Preserve normal page scrolling when enlarged text needs vertical space.
- let start,lastWheel=-Infinity;
+ // Native scrolling covers touch, wheel and keyboard. A mouse drag also
+ // scrolls, even if it crosses a headline and returns to the same pixel.
+ let drag=null,swiped=false;
  root.onpointerdown=e=>{
-  const card=e.target.closest('.critStory');
-  if(!card||!e.isPrimary||e.button)return;
-  start=e;
-  card.setPointerCapture(e.pointerId);
+  swiped=false;
+  if(e.pointerType!=='mouse'||e.button||!e.isPrimary||e.target.closest('footer,.critDeck'))return;
+  drag={y:e.clientY,top:page.scrollTop,id:e.pointerId};
  };
- root.onpointercancel=root.onlostpointercapture=()=>{start=null};
- root.onpointerup=e=>{
-  if(start?.pointerId!==e.pointerId)return;
-  const dx=e.clientX-start.clientX,dy=e.clientY-start.clientY;
-  start=null;
-  if(Math.abs(dx)>Math.max(32,Math.abs(dy)))turn(dx<0?1:-1);
+ root.onpointermove=e=>{
+  if(drag?.id!==e.pointerId||!(e.buttons&1))return;
+  const delta=drag.y-e.clientY;
+  if(!swiped&&Math.abs(delta)<6)return;
+  if(!swiped)root.setPointerCapture(e.pointerId);
+  swiped=true;
+  page.scrollTop=drag.top+delta*page.offsetHeight/page.getBoundingClientRect().height;
  };
- root.onwheel=e=>{
-  if(!e.target.closest('.critStory')||e.ctrlKey||!e.deltaY||stories().length<=3||
-   el('page').scrollHeight>el('page').clientHeight)return;
-  e.preventDefault();
-  if(e.timeStamp-lastWheel>180)turn(Math.sign(e.deltaY));
-  lastWheel=e.timeStamp;
- };
+ root.onpointerup=root.onpointercancel=root.onlostpointercapture=()=>{drag=null};
+ root.addEventListener('click',e=>{
+  if(swiped&&e.detail)e.stopImmediatePropagation();
+  swiped=false;
+ },true);
  root.goBack=()=>{
   if(current===null)return false;
   front('article-'+current);
@@ -113,15 +144,13 @@ function critEdition({root,art,control,tab,draw}){
  };
  front();
  return action=>{
-  if(Object.hasOwn(desks,action)){bookmark[desk]=page;desk=action;page=bookmark[desk];front(desk)}
+  if(current===null)bookmark[desk]=page.scrollTop;
+  if(Object.hasOwn(desks,action)){desk=action;front(desk)}
   else if(action.startsWith('article-'))read(Number(action.slice(8)));
   else if(action==='return')root.goBack();
   else if(action==='print'){critLarge=!critLarge;read(current,'print')}
-  else if(action==='another'){
-   const n=(page*3+current+1)%stories().length;
-   page=Math.floor(n/3);read(n%3);
-  }
-  else if(action==='previous'||action==='next')turn(action==='previous'?-1:1);
+  else if(action==='another')read((current+1)%stories().length);
+  else if(action==='up'||action==='down')page.scrollTop+=action==='down'?240:-240;
  };
 }
 

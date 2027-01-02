@@ -59,18 +59,67 @@ async function check(browser,build){
    });
    await tap(apps);
    assert.equal(await find('#title').textContent(),'Apps');
-   assert.deepEqual(await find('.wtFolder [data-app] span').allTextContents(),['KekTok','SpotiFight','Taxi','DoughDash','BonkBay','ClamCents','Daily Crit']);
+   assert.deepEqual(await find('.wtFolder [data-app] span').allTextContents(),['KekTok','SpotiFight','Taxi','DoughDash','BonkBay','ClamCents','Daily Crit','Guard Radio']);
    assert(await page.evaluate(()=>homeWall[0]===el('wall').firstChild&&getComputedStyle(el('wall')).filter===homeWall[1]&&
     getComputedStyle(el('wall'),'::after').background===homeWall[2]&&getComputedStyle(el('opened')).backgroundColor==='rgba(0, 0, 0, 0)'));
    await inspect('apps-'+theme);
    if(theme!=='Dusk')await back();
   }
   await tap('.wtFolder [data-app=doughdash]');
-  assert.match(await find('.dxReceipt').innerText(),/Conjured water.*35s/s);
+  assert.deepEqual(await find('.dxMage strong').allTextContents(),['Elowen','Pip','Mallow']);
+  assert.deepEqual(await find('.dxMage b').allTextContents(),['35s','25s','50s']);
+  assert.ok((await find('[data-dx=mage0]').innerText()).includes(origin));
+  assert.equal(await find('.dxProduct').count(),0);
   await inspect('doughdash');
   // Font metrics vary by host. Exercise the extra line even on narrow system fonts.
   const wrap=await page.addStyleTag({content:'.dispatch .dxSample{max-width:28ch;align-self:center;text-align:center}'});
   try{await inspect('doughdash-wrapped')}finally{await wrap.evaluate(el=>el.remove())}
+  await select('find');assert.match(await find('.dispatch h3').innerText(),/Found 3/);
+  await select('mage0');await inspect('menu');
+  assert.equal(await find('[data-dx=cart]').count(),0);
+  await checkFocus('[data-dx=add0]');
+  await page.keyboard.press('Enter');await select('add1');
+  await select('rank0');await inspect('ranks');await select('pick1');
+  await select('cart');await inspect('cart');
+  assert.match(await find('.dispatch').innerText(),/2 of 6.*Service fee · 35s/s);
+  await select('review');await inspect('confirm-food');
+  assert.match(await find('.dxReceipt').innerText(),/Elowen · 35s.*20 × Water R6.*20 × Food R7/s);
+  const oldOrder=await find('[data-dx=confirm]').elementHandle();
+  await select('raise');await oldOrder.evaluate(b=>b.click());
+  assert.match(await find('.dispatch').innerText(),/Service fee changed.*40s/s);
+  await select('cart');await select('menus');await select('mage1');await inspect('switch-mage');
+  await select('cancel');await checkFocus('[data-dx=mage1]');await select('cartTab');
+  assert.match(await find('.dispatch').innerText(),/2 of 6.*Elowen/s);
+  await select('empty');await select('cancel');await select('empty');await select('confirm');
+  for(const i of [0,0,0,0,1,1])await select('add'+i);
+  for(const i of [0,1])assert.ok(await find('[data-dx=add'+i+']').isDisabled());
+  await select('cart');await select('rank0');await select('pick1');
+  assert.equal(await find('[data-dx=review]').count(),0);
+  assert.match(await find('[role=alert]').innerText(),/remove extra stacks/);
+  await select('menus');await select('mage2');await select('confirm');
+  assert.deepEqual(await find('.dxProduct output').allTextContents(),['0','0']);
+  await select('add0');await select('cart');await inspect('shared-cart');
+  assert.match(await find('.dispatch').innerText(),/Ask about travel.*share your position/s);
+  assert.deepEqual(await find('.dxProduct strong').allTextContents(),['Conjured Water']);
+  await select('remove0');assert.match(await find('.dispatch').innerText(),/Your cart is empty/);
+  await select('menu');await select('add0');await select('cart');
+  await select('review');await select('withdraw');
+  assert.match(await find('.dispatch').innerText(),/Kitchen closed/);
+  await select('menus');assert.equal(await find('.dxMage').count(),2);
+  await select('mage1');await select('add1');await select('cart');await select('review');await select('confirm');
+  await inspect('mock-order');
+  for(const status of ['Preparing','On the way','Nearby','Ready to trade']){
+   await select('next');assert.equal(await find('.dispatch h2').innerText(),status);
+  }
+  await select('finish');assert.match(await find('.dispatch').innerText(),/Pip.*Mock delivery complete/s);
+  await select('menus');await select('options');await select('shared');await select('menus');
+  assert.deepEqual(await find('.dxMage strong').allTextContents(),['Elowen','Pip']);
+  await back();await tap(taxi);await select('rides');
+  assert.equal(await find('.dxRow').count(),2);
+  await select('info');assert.equal(await find('[data-dx=shared]').getAttribute('aria-pressed'),'false');
+  await select('shared');await back();await back();
+  await tap('.wtFolder [data-app=doughdash]');
+  assert.equal(await find('.dxMage').count(),3);
   await back();await checkFocus('.wtFolder [data-app=doughdash]');
   await tap(taxi);await inspect('roles');
   assert.deepEqual(await find('.dxRole strong').allTextContents(),['Need a ride?','Offer a ride']);
@@ -79,16 +128,22 @@ async function check(browser,build){
   assert.equal(await find('.dxRow').count(),3);
   assert.match(await find('[data-dx=stop0]').innerText(),/2 drivers.*From 2g/s);
   await inspect('destinations');
-  await select('stop2');await inspect('mountain');await back();await checkFocus('[data-dx=stop2]');
+  await select('stop2');await inspect('mountain');
+  await select('offer1');assert.match(await find('.dxService').innerText(),/2 ahead.*PvP/);
+  await back();await back();await checkFocus('[data-dx=stop2]');
   await select('stop0');
   assert.equal(await find('.dispatch h2').innerText(),destination);
   assert.deepEqual(await find('.dxRow strong').allTextContents(),['Theron','Nessa']);
   assert.deepEqual(await find('.dxRow b').allTextContents(),['2g','2g 50s']);
+  assert.match(await find('[data-dx=offer1]').innerText(),/Busy · 1 ahead/);
   await inspect('offers');
   await select('offer1');await inspect('quote');
   assert.equal(await find('.dxTicket b').innerText(),'2g 50s');
   await select('cancel');await checkFocus('[data-dx=offer1]');
   await select('offer0');await select('book');
+  await checkFocus('[data-dx=cancel]');
+  await inspect('confirm-ride');
+  await select('cancel');await select('book');await select('confirmRide');
   assert.equal(await find('.dxTicket b').innerText(),'2g');
   assert.equal(await find('.dispatch [role=status]').innerText(),'Mock ride booked');
   await inspect('booked');await select('info');await inspect('trip');
@@ -111,11 +166,11 @@ async function check(browser,build){
   assert.equal(await find('[data-dx=book]').count(),0);
   await select('review');
   assert.equal(await find('.dxTicket b').innerText(),'3g');
-  await select('book');await select('decline');await inspect('declined');
+  await select('book');await select('confirmRide');await select('decline');await inspect('declined');
   assert.equal(await find('.dispatch [role=status]').innerText(),'Ride declined');
   await select('endRide');
   await select('rides');await select('stop0');await select('offer1');await select('book');
-  await select('accept');await inspect('accepted');
+  await select('confirmRide');await select('accept');await inspect('accepted');
   assert.match(await find('.dxTicket').innerText(),/Nessa.*3g/s);
   await select('info');await select('rides');await select('arrive');await inspect('arrived');
   assert.equal(await find('.dispatch [role=status]').innerText(),'Arrived');
@@ -168,8 +223,41 @@ async function check(browser,build){
   for(const [hash,selector] of [['taxi','.dxRole'],['doughdash','.dxReceipt'],['media','.wtFolder'],['apps','.wtFolder'],['equestfax','.eqScore']]){
    await page.goto(url+'#'+hash);await find(selector).first().waitFor();await tap('#done');
   }
+  // Enter town once. Two staggered, mock-service checks can run while neither
+  // client app is open. Disabling them leaves manual discovery available.
+  const now=Date.now();
+  await page.clock.install({time:now});
+  await page.clock.pauseAt(now+60000);
+  await page.goto(url+'#home');
+  await page.reload();
+  if(compact)await page.selectOption('#team','H');
+  if(compact){
+   await tap(apps);await tap(taxi);await select('rides');await select('info');
+   assert.equal(await find('[data-dx=preload]').getAttribute('aria-pressed'),'true');
+   await select('preload');await tap('#done');
+  }
+  await page.selectOption('#field','town');
+  await page.clock.runFor(7100);
+  await tap(apps);await tap(taxi);
+  const loaded=async name=>assert.equal(await find('.dispatch').getAttribute('data-preloaded'),compact?null:name);
+  await loaded('rides');await inspect('town-taxi');
+  await select('map');await find('.streets').waitFor();await back();
+  await checkFocus('[data-dx=map]');
+  await select('rides');await inspect('town-rides');
+  await select('map');await find('.streets').waitFor();await back();
+  assert.equal(await find('.dispatch').getAttribute('data-view'),'rides');
+  await checkFocus('[data-dx=map]');
+  await back();await back();await tap('.wtFolder [data-app=doughdash]');
+  await loaded('mages');await inspect('town-kitchens');
+  assert.ok(await find('[data-dx=find]').isDisabled());
+  assert.equal(await find('.dxMage').count(),3);
+  await page.clock.fastForward(61000);
+  await select('find');assert.match(await find('.dispatch h3').innerText(),/Found 3/);
+  await select('mage2');await select('add0');await select('cart');await select('review');await select('confirm');
+  assert.match(await find('.dxReceipt').innerText(),/Mallow · 50s.*20 × Water R7/s);
+  await select('stop');assert.match(await find('.dispatch').innerText(),/Cancelled/);
   assert.deepEqual(faults,[]);
-  console.log('PASS '+build+' · Apps wallpaper, DoughDash menu, Taxi roles, fares, mock ride, shift, signal and Map return');
+  console.log('PASS '+build+' · Apps, DoughDash menus and orders, Taxi roles, quote confirmation, shift, Map return, simulated login checks and opt-out');
  }finally{await page.close()}
 }
 (async()=>{

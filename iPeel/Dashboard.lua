@@ -1480,7 +1480,11 @@ end
 -- even as the report changes scale. The top left stays pinned throughout.
 local function resizeGrip(l)
     local g=group(l.screen,1045,748,38,38)
-    g.tip="Drag to resize the report"
+    local function locked()
+        if l.placeId=="lobby" then return P.db.reportLocked end
+        return P.db[l.placeId].locked
+    end
+    g.tip=l.placeId=="lobby" and "Drag to resize the report" or "Drag to resize"
     if g.CreateLine then
         for i=0,2 do
             local stroke=g:CreateLine(nil,"OVERLAY")
@@ -1506,7 +1510,7 @@ local function resizeGrip(l)
     end)
     g:SetScript("OnLeave",leave)
     g:SetScript("OnMouseDown",function(_,key)
-        if P.db.reportLocked or key~="LeftButton" then return end
+        if locked() or key~="LeftButton" then return end
         local cx,cy=l:GetCenter()
         if not cx or not cy then return end
         local w,h=l:GetWidth(),l:GetHeight()
@@ -1520,14 +1524,14 @@ local function resizeGrip(l)
         leave()
         g:SetAlpha(1)
         g:SetScript("OnUpdate",function()
-            if P.db.reportLocked or (IsMouseButtonDown and not IsMouseButtonDown("LeftButton"))
+            if locked() or (IsMouseButtonDown and not IsMouseButtonDown("LeftButton"))
                 or W~=UIParent:GetWidth() or H~=UIParent:GetHeight() or unit~=UIParent:GetEffectiveScale() then stop() return end
             local u,v=GetCursorPosition()
             local delta=((u-x)*w-(v-y)*h)/(unit*(w*w+h*h))
             local scale=min(limit,max(.5,initial+delta))
             if math.abs(scale-previous)<.00001 then return end
             previous=scale
-            P.db.lobby.s=max(.5,scale)
+            P.db[l.placeId].s=max(.5,scale)
             P:Place(l,left+(w*scale-W)/2,top-(h*scale+H)/2,true)
         end)
     end)
@@ -1803,6 +1807,27 @@ local function tickets(l)
     value(l.note,demo and "DEMO    /    N/A = unavailable. Close, then use VIEW STATS for real results." or
         "This character   /   N/A = unavailable. Average wait is not a countdown.")
 end
+local function enterView(l,view,work)
+    if l.activeView then
+        l.activeView:SetAlpha(1)
+        l.activeView:SetScript("OnUpdate",nil)
+    end
+    l.activeView=view
+    if work then
+        local elapsed=0
+        local endAt=#work>0 and 1.1 or .25
+        local function step(v,dt)
+            elapsed=P.db.reduce and endAt or elapsed+dt
+            v:SetAlpha(1-.6*(1-min(1,elapsed/.25))^3)
+            local part=1-(1-min(1,elapsed/.55))^3
+            local sweep=min(1,max(0,(elapsed-.55)/.55))
+            for _,fn in ipairs(work) do fn(part,sweep) end
+            if elapsed>=endAt then v:SetScript("OnUpdate",nil) end
+        end
+        view:SetScript("OnUpdate",step)
+        step(view,0)
+    end
+end
 function P:DrawReport(animate)
     local l=self.lobby
     l.picker:Hide()
@@ -1814,25 +1839,7 @@ function P:DrawReport(animate)
     local work=l.animating
     l.animating=nil
     l.drawn,l.paintedKnown,l.paintedSide=l.page,self.teamKnown,self.horde
-    if l.activeView then
-        l.activeView:SetAlpha(1)
-        l.activeView:SetScript("OnUpdate",nil)
-    end
-    l.activeView=view
-    if work then
-        local elapsed=0
-        local endAt=#work>0 and 1.1 or .25
-        local function step(v,dt)
-            elapsed=self.db.reduce and endAt or elapsed+dt
-            v:SetAlpha(1-.6*(1-min(1,elapsed/.25))^3)
-            local part=1-(1-min(1,elapsed/.55))^3
-            local sweep=min(1,max(0,(elapsed-.55)/.55))
-            for _,fn in ipairs(work) do fn(part,sweep) end
-            if elapsed>=endAt then v:SetScript("OnUpdate",nil) end
-        end
-        view:SetScript("OnUpdate",step)
-        step(view,0)
-    end
+    enterView(l,view,work)
 end
 function P:RefreshLobby()
     local l=self.lobby
@@ -1944,10 +1951,9 @@ function P:ReportQueueState(queued,active,settingChanged)
     end
     if active and l:IsShown() then l:Hide() end
 end
-function P:InitLobby()
-    local l=self:Panel("lobby",1256,928,"iPeelLobby")
-    self.lobby=l
-    table.insert(UISpecialFrames,"iPeelLobby")
+local function newTablet(id,name)
+    local l=P:Panel(id,1256,928,name)
+    table.insert(UISpecialFrames,name)
     l:SetFrameStrata("DIALOG") l:SetFrameLevel(25)
     -- Place and resize the entire silhouette. Only the display and the
     -- fingerprint receive clicks. Loose wire and earbuds pass input through.
@@ -1957,6 +1963,11 @@ function P:InitLobby()
     l.buds=art(l,"Tablet\\Buds",820,0,290,71)
     l.screen=group(l,116,60,1094,790)
     l.screen:EnableMouse(true)
+    return l
+end
+function P:InitLobby()
+    local l=newTablet("lobby","iPeelLobby")
+    self.lobby=l
     l.views={}
     mast(l)
     resetView(l)
@@ -1993,4 +2004,198 @@ function P:InitLobby()
             if l.page=="board" or l.page=="rank" or l.page=="rep" then self:DrawReport() end
         end
     end)
+end
+
+-- What's New lives with the tablet so existing installations can reload
+-- this Lua file without discovering a new TOC entry.
+-- Editorial copy only. Keep four spreads, each with two headline lines
+-- and three short lines of body copy. A new P.version renews the notice.
+do
+    local apps="Interface\\AddOns\\iPeel\\Apps\\Art\\"
+    local edition={
+        {name="Taxi",tag="New routes",color="ffd665",icon=apps.."soulber",scene=apps.."taxiSpread",fallback=apps.."routes",
+            title={"Next stop,","the raid."},
+            copy={"Taxi checks for rides at login.","Tap a yellow cab on either map","to see the fare before you book."}},
+        {name="DoughDash",tag="New menus",color="ffbc79",icon=apps.."doughdash",scene=apps.."mealSpread",fallback=apps.."kitchen",
+            title={"Water for","twenty, please."},
+            copy={"Menus arrive as mages reply.","Choose a kitchen, check its stock","and confirm the price in DoughDash."}},
+        {name="Daily Crit",tag="New edition",color="ffc073",icon=P.media.."News\\Icon",scene=P.media.."News\\harbor",shade=true,
+            title={"Word on","the docks."},
+            copy={"Read Tavern Talk over breakfast.","Then check Crime News for your","last five battlegrounds."}},
+        {name="Call",tag="Team calls",color="75eddb",icon=P.media.."Phone\\Peel256",scene=P.media.."Phone\\Ridge",
+            title={"Out of mana?","One tap."},
+            copy={"Check the group and hover to read","the message. Try the support keys","in your next battleground."}},
+    }
+    local function showSpread(l,index)
+        local item=edition[index]
+        local v=l.hero
+        l.page=index
+        local ok,loaded=pcall(v.bg.SetTexture,v.bg,item.scene..".tga")
+        if (not ok or loaded==false) and item.fallback then v.bg:SetTexture(item.fallback..".tga") end
+        v.badge:SetShown(item.name=="Call")
+        v.shade:SetShown(item.shade==true)
+        v.fade:SetShown(item.shade==true and v.hasFade==true)
+        v.tag:SetTextColor(rgb(item.color))
+        P.Fit(v.tag,("%02d  /  %02d     %s"):format(index,#edition,item.tag:upper()),true)
+        for i,t in ipairs(v.head) do P.Fit(t,item.title[i],true) end
+        v.head[2]:SetTextColor(rgb(item.color))
+        for i,t in ipairs(v.lines) do P.Fit(t,item.copy[i],true) end
+        for i,b in ipairs(l.tabs) do
+            b:Select(i==index)
+            b.subtitle:SetTextColor(rgb(i==index and ink or dim))
+        end
+        enterView(l,v,not P.db.reduce and {} or nil)
+    end
+    local function stopInput(l)
+        l.handle:GetScript("OnDragStop")(l.handle)
+        l.resize:GetScript("OnMouseUp")(l.resize)
+    end
+    local function setLocked(l,value)
+        P.db.whatsNew.locked=value
+        if value then stopInput(l) end
+        l.handle:EnableMouse(not value)
+        l.handle:EnableMouseWheel(not value)
+        l.resize:EnableMouse(not value)
+        l.resize:SetShown(not value)
+        l.shrink:SetShown(not value)
+        l.grow:SetShown(not value)
+        P.tile(l.lock.glyph,icons,value and 13 or 14)
+        l.lock.tip=value and "Unlock to move or resize" or "Lock position and size"
+    end
+    local function blocked()
+        return InCombatLockdown() or P.invited or P.mapCode or P.activeBattlefield
+            or (P.lobby and (P.lobby:IsShown() or P.lobby.mini:IsShown()))
+            or (P.guide and P.guide:IsShown())
+    end
+    local function build()
+        local d=type(P.db.whatsNew)=="table" and P.db.whatsNew or {}
+        d.x,d.y=P.clamp(d.x,-.5,.5,0),P.clamp(d.y,-.5,.5,0)
+        d.s=P.clamp(d.s,.5,1.35,.9)
+        P.db.whatsNew=d
+        local l=newTablet("whatsNew","iPeelWhatsNew")
+        local s=l.screen
+        P.whatsNew=l
+        l.handle=group(s,26,15,734,76)
+        P:Grip(l,l.handle)
+        art(s,"Phone\\Peel64",35,26,58,58):SetVertexColor(rgb(gold))
+        label(s,"TEL'ABIM MOBILE",111,19,304,23,16,gold,"LEFT")
+        label(s,"What's new in iPeel",109,40,394,48,36,paper,"LEFT")
+        label(s,P.version,508,42,215,42,21,dim,"LEFT")
+        local function close() l:Hide() end
+        l.shrink=choice(s,792,32,46,44,"-","Smaller",function() P:SizePanel(l,-.08) end,29)
+        l.grow=choice(s,844,32,46,44,"+","Larger",function() P:SizePanel(l,.08) end,27)
+        l.lock=choice(s,896,32,46,44,"",nil,function() setLocked(l,not d.locked) end):Glyph(icons,13,25)
+        l.minimize=choice(s,970,32,46,44,"","Minimize",function() l.mini:Show() l:Hide() end):Glyph(icons,4,25)
+        l.close=choice(s,1022,32,46,44,"","Close",close):Glyph(icons,5,25)
+        local v=group(s,24,104,1046,408)
+        l.hero=v
+        v.bg=art(v,nil,0,0,1046,408,"BACKGROUND")
+        -- The newspaper photo has bright lanterns behind the headline.
+        v.shade=solid(v,0,0,478,408,"06142c",.90,"BORDER")
+        v.fade=solid(v,478,0,240,408,"ffffff",1,"BORDER")
+        if v.fade.SetGradient and CreateColor then
+            v.hasFade=pcall(function()
+                v.fade:SetGradient("HORIZONTAL",CreateColor(6/255,20/255,44/255,.90),CreateColor(6/255,20/255,44/255,0))
+            end)
+        end
+        v.badge=art(v,"Phone\\Peel256",710,81,218,218)
+        v.badge:SetVertexColor(rgb(gold))
+        v.tag=label(v,"",46,32,465,31,19,gold,"LEFT")
+        v.head,v.lines={},{}
+        for i=1,2 do v.head[i]=P.label(v,"",42,56+(i-1)*84,585,100,85,paper,"LEFT") end
+        for i=1,3 do v.lines[i]=label(v,"",46,253+(i-1)*36,529,35,24,paper,"LEFT") end
+        l.tabs={}
+        for i,item in ipairs(edition) do
+            local index=i
+            local b=choice(s,24+(i-1)*264,530,254,109,item.name,nil,function() showSpread(l,index) end,22)
+            at(b.title,94,45,148,39)
+            b.title:SetJustifyH("LEFT")
+            P.Fit(b.title,item.name,true)
+            art(b,nil,17,23,63,63):SetTexture(item.icon..".tga")
+            b.subtitle=label(b,item.tag,94,23,146,24,16,dim,"LEFT")
+            l.tabs[i]=b
+        end
+        solid(s,27,666,1040,2,"335476")
+        local function mark()
+            l.check.glyph:SetShown(l.suppress)
+            l.check:Tone(l.suppress and "236c6b" or "35526c")
+        end
+        l.check=button(s,32,690,444,58,"Don't show again for this version",
+            "Skip this edition on future logins and reloads",function() l.suppress=not l.suppress mark() end,tab,21)
+        at(l.check.skin,3,10,38,38)
+        l.check:Glyph("Moves",7,28,8)
+        at(l.check.title,54,0,388,58)
+        l.check.title:SetJustifyH("LEFT")
+        P.Fit(l.check.title,"Don't show again for this version",true)
+        l.mark=mark
+        label(s,"Reopen with /ipeel whatsnew",485,691,301,56,18,dim)
+        l.done=button(s,803,686,232,66,"Got it","Close",close,focus,24)
+        l.home=button(l,641,849,44,44,"","Close",close,"Tablet\\Home")
+        at(l.home.skin,3,3,38,38)
+        l.resize=resizeGrip(l)
+        setLocked(l,d.locked==true)
+        l.mini=button(UIParent,0,0,237,50,"What's new in iPeel","Restore",function() P:ShowWhatsNew() end,tab,18)
+        l.mini:Tone("152d47")
+        l.mini:SetFrameStrata("HIGH")
+        l.mini:ClearAllPoints()
+        l.mini:SetPoint("TOP",UIParent,"TOP",0,-42)
+        l.mini:Glyph("Phone\\Peel64",nil,28,11)
+        l.mini.glyph:SetVertexColor(rgb(gold))
+        at(l.mini.title,42,0,187,49)
+        l.mini:Hide()
+        local function interrupt()
+            l.mini:Hide()
+            if l:IsShown() then l.interrupted=true l:Hide() end
+        end
+        P.lobby:HookScript("OnShow",interrupt)
+        l:SetScript("OnHide",function()
+            stopInput(l)
+            v:SetScript("OnUpdate",nil)
+            v:SetAlpha(1)
+            if l.interrupted or l:IsShown() or l.mini:IsShown() then l.interrupted=nil return end
+            local db=PingfistWelcomeDB
+            db.releaseSeen=l.suppress and P.version or nil
+            db.releaseRepeat=not l.suppress and P.version or nil
+        end)
+        for _,event in ipairs({"PLAYER_REGEN_DISABLED","PLAYER_LEAVING_WORLD","PLAYER_LOGOUT",
+            "UPDATE_BATTLEFIELD_STATUS","DISPLAY_SIZE_CHANGED","UI_SCALE_CHANGED"}) do
+            l:RegisterEvent(event)
+        end
+        l:SetScript("OnEvent",function(_,event)
+            if not l:IsShown() and not l.mini:IsShown() then return end
+            if event=="DISPLAY_SIZE_CHANGED" or event=="UI_SCALE_CHANGED" then
+                stopInput(l)
+                P:Place(l)
+            elseif event~="UPDATE_BATTLEFIELD_STATUS" or blocked() or #P.queues>0 then interrupt() end
+        end)
+        return l
+    end
+    function P:ShowWhatsNew(automatic)
+        local db=PingfistWelcomeDB
+        local f=self.Phone
+        if type(db)~="table" or not self.db then return end
+        if automatic and (self.whatsNew or db.releaseSeen==self.version or not f.active
+            or not self.db.hudEnabled or f.mode=="off") then return end
+        if automatic and (f.dragging
+            or f.powerStart or not f.root:IsVisible() or f.cover:IsShown() or f.toast:IsShown()
+            or f.mode=="awake" and f.app~="home" or #self.queues>0 or self.config:IsShown()
+            or self.mixer and self.mixer:IsShown() or f:Read(IsInInstance)~=false) then return "busy" end
+        if blocked() then
+            if automatic then return "busy" end
+            self:Print("Close other tablets and leave combat or the battleground first.")
+            return
+        end
+        local l=self.whatsNew or build()
+        if l:IsShown() then l:Raise() return end
+        if not l.mini:IsShown() then
+            l.page=1
+            l.suppress=db.releaseSeen==self.version
+        end
+        l.mark()
+        l.mini:Hide()
+        self:Place(l)
+        l:Show()
+        l:Raise()
+        showSpread(l,l.page)
+    end
 end

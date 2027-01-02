@@ -193,6 +193,23 @@ P.RegisterTranslations{
     ['Language']={'Langue','Idioma','Язык','Sprache','语言','언어'},
     ['Automatic']={'Automatique','Automático','Автоматически','Automatisch','自动','자동'},
 
+    -- Quick calls use the player's chat language, independently of the phone.
+    ['I am low on mana.']={'Il me reste peu de mana.','Me queda poco maná.','У меня мало маны.','Ich habe kaum noch Mana.','我的法力值快用完了。','마나가 부족해요.'},
+    ['I need backup!']={'J’ai besoin de renforts !','¡Necesito refuerzos!','Мне нужна помощь!','Ich brauche Verstärkung!','我需要支援！','지원이 필요해요!'},
+    ['Fall back and regroup!']={'Repliez-vous et regroupez-vous !','¡Retroceded y reagrupaos!','Отступаем, собираемся вместе!','Zurück und sammeln!','撤退，重新集结！','후퇴 후 재집결!'},
+    ['Dispel magic on me, please!']={'Dissipez la magie sur moi, svp !','¡Disipad la magia que tengo, por favor!','Снимите с меня магию, пожалуйста!','Bitte Magie von mir bannen!','请帮我驱散魔法！','제 마법 효과를 해제해 주세요!'},
+    ['Remove my curse, please!']={'Levez ma malédiction, svp !','¡Quitadme la maldición, por favor!','Снимите с меня проклятие, пожалуйста!','Bitte meinen Fluch aufheben!','请帮我解除诅咒！','제 저주를 해제해 주세요!'},
+    ['Cure poison on me, please!']={'Soignez mon empoisonnement, svp !','¡Quitadme el veneno, por favor!','Снимите с меня яд, пожалуйста!','Bitte meine Vergiftung heilen!','请帮我解毒！','제 독을 해제해 주세요!'},
+    ['Cure disease on me, please!']={'Guérissez ma maladie, svp !','¡Curadme la enfermedad, por favor!','Исцелите меня от болезни, пожалуйста!','Bitte meine Krankheit heilen!','请帮我驱除疾病！','제 질병을 치료해 주세요!'},
+    ['I am bleeding. Help!']={'Je saigne, à l’aide !','¡Estoy sangrando! ¡Ayuda!','У меня кровотечение! Помогите!','Ich blute! Hilfe!','我在流血，快帮我！','출혈 중이에요! 도와주세요!'},
+    ['Purge their buffs!']={'Dissipez leurs améliorations !','¡Disipad sus beneficios!','Снимите с них усиления!','Entfernt ihre Stärkungszauber!','驱散敌方增益！','적의 강화 효과를 해제하세요!'},
+    ['Remove enrage!']={'Dissipez l’effet de rage !','¡Disipad el enfurecimiento!','Снимите исступление!','Entfernt den Wuteffekt!','驱散激怒效果！','격노 효과를 해제하세요!'},
+    ['Incoming!']={'Ennemis en approche !','¡Se acercan enemigos!','Враги на подходе!','Feinde im Anmarsch!','敌人来了！','적이 옵니다!'},
+    ['Area clear.']={'Zone sécurisée.','Zona despejada.','Всё чисто.','Gebiet gesichert.','附近安全。','주변에 적이 없습니다.'},
+    ['Attack my target!']={'Attaquez ma cible !','¡Atacad a mi objetivo!','Атакуйте мою цель!','Greift mein Ziel an!','攻击我的目标！','제 대상을 공격하세요!'},
+    ['Defend this position!']={'Défendez cette position !','¡Defended esta posición!','Удерживайте эту позицию!','Verteidigt diese Stellung!','守住这里！','이 위치를 사수하세요!'},
+    ['Group up!']={'Regroupez-vous !','¡Agrupaos!','Собираемся вместе!','Sammelt euch!','集合！','모이세요!'},
+
     -- Message editor
     ['MESSAGES']={'MESSAGES','MENSAJES','СООБЩЕНИЯ','NACHRICHTEN','消息','메시지'},
     ['Objectives']={'Objectifs','Objetivos','Точки','Ziele','目标','목표'},

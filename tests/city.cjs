@@ -2,13 +2,12 @@
 
 // Only the packaged phone, fictional samples and bundled audio in a fresh profile.
 const assert=require('node:assert/strict');
-const {readFileSync}=require('node:fs');
-const {resolve}=require('node:path');
-const {pathToFileURL}=require('node:url');
+const {readFileSync,statSync}=require('node:fs');
+const {resolve,sep}=require('node:path');
 const {chromium}=require('playwright-core');
 const portablePhone=require('./story-fixture.cjs');
 
-const folder=['wartalk','music','taxi','doughdash','craft','bank','news'];
+const folder=['wartalk','music','taxi','doughdash','craft','bank','news','radio'];
 const shop=id=>'.cityShop [data-shop-do="'+id+'"]';
 const widget=id=>'#musicWidget [data-mw="'+id+'"]';
 const launch=id=>'.wtFolder [data-app="'+id+'"]';
@@ -49,7 +48,7 @@ async function home(page){
  const at=s=>page.locator(s);
  await page.clock.runFor(1000);
  await at('#readTip').waitFor();
- await checkTargets(page,'#apps .application,#dock .application,#musicWidget button,#picks [data-pickup]');
+ await checkTargets(page,'#apps .application,#dock .application,#musicWidget button');
  await artwork(page,'#apps .icon-stats','Phone/stats');
  await at('#apps [data-app=stats]').press('Enter');
  assert.equal(await at('#title').textContent(),'PvP Stats');
@@ -107,7 +106,8 @@ async function home(page){
  await at('#alerts .alert [data-message]').first().press('Enter');
  await at('#reply input').waitFor();
  await at('#done').tap();
- assert.equal(await at('#alerts .alert.read').count(),2);
+ assert.equal(await at('#alerts .alert').count(),0);
+ assert.ok(await at('#alerts').isHidden());
  assert.ok(await at('#messageBadge').isHidden());
 }
 
@@ -159,10 +159,10 @@ async function pickups(page,go){
  const reminders=await at('#partnerThread [data-pickup]').evaluateAll(rows=>rows.map(n=>[n.dataset.pickup,n.dataset.remaining]));
  assert.deepEqual(reminders,[['regen','10'],['berserk','10'],['regen','0'],['berserk','0']]);
  await at('#done').tap();
- for(const [field,values] of [['0',['~0:30','~2:00']],['1',['~1:30','~1:30']]]){
+ for(const [field,values] of [['0',['~2:00','~0:30']],['1',['~1:30','~1:30']]]){
   await at('#field').selectOption(field);
   await at('#regen').tap();await at('#berserk').tap();
-  assert.deepEqual(await at('#picks button b').allTextContents(),values);
+  assert.deepEqual(await at('#picks [data-pickup] b').allTextContents(),values);
  }
  // Simultaneous Arathi deadlines share one pulse. The original Warsong
  // deadlines have already been invalidated by changing battlegrounds.
@@ -203,7 +203,7 @@ async function pickups(page,go){
  await scenario();
  await at('#reset').tap();
  await at('[href="#pickups"]').tap();
- assert.deepEqual(await at('#picks button b').allTextContents(),['~0:13','~0:18']);
+ assert.deepEqual(await at('#picks [data-pickup] b').allTextContents(),['~0:18','~0:13']);
  await at('#noSignal').check();
  assert.ok(await at('#regen').isDisabled()&&await at('#berserk').isDisabled());
  await at('#noSignal').uncheck();
@@ -378,7 +378,7 @@ async function shops(page,go){
 async function dailyCrit(page){
  const at=s=>page.locator(s),tap=id=>at(shop(id)).tap();
  const paper=name=>readFileSync(resolve(__dirname,'../tools/news',name),'utf8').replace(/^\uFEFF/,'').trim();
- const desks={news:'WoW Forever',satire:'Troll News'};
+ const desks={news:'WoW Forever',satire:'Tavern Talk'};
  const art=new Set();
  const picture=async(locator,item)=>{
   const result=await locator.locator('img.critPhoto').evaluate(async(img,id)=>{
@@ -388,38 +388,88 @@ async function dailyCrit(page){
   assert.deepEqual(result,[true,512,256],item.title);
  };
  const stamp=paper('updated.txt');
- assert.deepEqual(await at('.cityShop nav button').allTextContents(),Object.values(desks));
- assert.equal(await at(shop('news')).getAttribute('aria-pressed'),'true');
+ assert.deepEqual(await at('.cityShop nav button').allTextContents(),[...Object.values(desks),'Crime News']);
+ assert.equal(await at(shop('pvp')).getAttribute('aria-pressed'),'true');
  assert.doesNotMatch(await page.evaluate(()=>JSON.stringify(cityNews)),/https?:|www\.|"source"/i);
+ const body=at('#page'),offset=()=>body.evaluate(n=>n.scrollTop);
+ const article=at('.cityShop article');
+ const reports=await at('.critStory strong').allTextContents();
+ assert.equal(reports.length,5);
+ assert.equal(new Set(reports).size,5);
+ assert.ok(await body.evaluate(n=>n.scrollHeight>n.clientHeight));
+ assert.doesNotMatch(await at('.cityShop').innerText(),/Wowhead|Blizzard|https?:|www\./i);
+ const samples=await page.evaluate(()=>pvpSample().rows(1).slice(-5).reverse());
+ assert.equal(samples.length,5);
+ const cuts=['Wanted','Alarm','Witness','Hound','Clue'];
+ const lead=at('.critPhoto').first();
+ await lead.hover();
+ await page.mouse.wheel(0,140);
+ await page.waitForFunction(()=>document.getElementById('page').scrollTop>0,null,{polling:50});
+ await body.evaluate(n=>n.scrollTop=0);
+ const {x,y,width,height}=await lead.boundingBox();
+ await page.mouse.move(x+width/2,y+height*.8);
+ await page.mouse.down();
+ await page.mouse.move(x+width/2,y+height*.2,{steps:5});
+ assert.ok(await offset()>0);
+ await page.mouse.move(x+width/2,y+height*.8,{steps:4});
+ await page.mouse.up();
+ assert.equal(await article.count(),0);
+ for(let i=0;i<reports.length;i++){
+  const story=at('.critStory').nth(i),sample=samples[i];
+  await story.scrollIntoViewIfNeeded();
+  await story.press('Enter');
+  assert.equal(await article.locator('h2').textContent(),reports[i]);
+  assert.equal(await offset(),0);
+  assert.equal(await article.locator('small').innerText(),await page.evaluate(row=>
+   (row.win?'Victory':'Defeat')+' · '+maps[row.map]+' · '+row.date,sample));
+  assert.ok(await article.locator('.critPhoto').evaluate(async(img,key)=>{
+   await img.decode();
+   return img.naturalWidth===512&&img.src===new URL(cityArt('DailyCrit/'+key),document.baseURI).href;
+  },cuts[i]));
+  assert.deepEqual(await article.locator('dd').allTextContents(),
+   ['k','d','hk','honor','rep','rp'].map(k=>String(sample[k])));
+  if(!i){
+   await checkTargets(page,'.cityShop footer button');
+   await tap('down');
+   assert.ok(await offset()>0);
+   await tap('up');
+   assert.equal(await offset(),0);
+   await tap('print');
+   assert.equal(await article.locator('img').count(),0);
+   await tap('print');
+  }
+  await page.keyboard.press('Escape');
+  assert.ok(await story.evaluate(n=>n===document.activeElement));
+  assert.equal(await story.locator('.critStatus').innerText(),'Read');
+ }
+ assert.ok(await offset()>0);
+ await at('.critStory').last().tap();
+ await tap('another');
+ assert.equal(await article.locator('h2').textContent(),reports[0]);
+ await tap('return');
  for(const [desk,name] of Object.entries(desks)){
   const items=JSON.parse(paper('edition/'+desk+'.json')).sort((a,b)=>
    (b.date+(b.published||'')).localeCompare(a.date+(a.published||''))||a.id.localeCompare(b.id));
   const news=desk==='news';
-  assert.ok(news?items.length>=10:items.length===3);
+  assert.ok(news?items.length>=10:items.length===6);
   await tap(desk);
+  assert.equal(await at('#title time').innerText(),stamp);
+  assert.equal(await at('.critStory').count(),items.length);
+  assert.equal(await at(shop('next')).count(),0);
+  assert.doesNotMatch(await at('.cityShop').innerText(),/satire|fiction|https?:|www\./i);
+  assert.equal(await at('.cityShop a').count(),0);
+  await checkTargets(page,'.cityShop nav button');
   for(let i=0;i<items.length;i++){
-   const item=items[i],index=i%3,card=at('.critStory').nth(index);
+   const item=items[i],card=at('.critStory').nth(i);
    const credit=news?(item.source.startsWith('https://www.wowhead.com/forever/news/')?'Wowhead':'Blizzard')+' · ':'';
-   if(!index){
-    if(i)await tap('next');
-    assert.equal(await at('#title time').innerText(),stamp);
-    assert.equal(await at('.critStory').count(),Math.min(3,items.length-i));
-    assert.doesNotMatch(await at('.cityShop').innerText(),/satire|fiction|https?:|www\./i);
-    assert.equal(await at('.cityShop a').count(),0);
-    if(news){
-     assert.equal(await at(shop('previous')).isDisabled(),!i);
-     assert.equal(await at(shop('next')).isDisabled(),i+3>=items.length);
-    }
-    await checkTargets(page,'.cityShop button');
-   }
    assert.ok(!art.has(item.art),item.art);
    art.add(item.art);
    assert.equal(await card.locator('strong').innerText(),item.title);
    assert.equal(await card.locator('span small').innerText(),credit+item.date);
    assert.equal(await card.locator('.critStatus').innerText(),'Unread');
    await picture(card,item);
+   await card.scrollIntoViewIfNeeded();
    await card.press('Enter');
-   const article=at('.cityShop article');
    assert.equal(await article.locator('h2').innerText(),item.title);
    assert.equal(await article.locator('small').innerText(),name+' · '+credit+item.date);
    assert.deepEqual(await article.locator('p').allTextContents(),item.body);
@@ -439,31 +489,19 @@ async function dailyCrit(page){
   }
   await at('.critStory').last().tap();
   await tap('another');
-  assert.equal(await at('.cityShop article h2').innerText(),items[0].title);
+  assert.equal(await article.locator('h2').innerText(),items[0].title);
   await tap('return');
   assert.equal(await at(shop(desk)).getAttribute('aria-pressed'),'true');
  }
- await tap('news');await tap('next');
- const secondPage=await at('.critStory strong').allTextContents();
+ await tap('news');
+ await at('.critStory').last().scrollIntoViewIfNeeded();
+ const before=await offset();
+ assert.ok(before>0);
  await tap('satire');await tap('news');
- assert.deepEqual(await at('.critStory strong').allTextContents(),secondPage);
- await tap('previous');await at('.critStory').last().tap();await tap('another');await tap('return');
- assert.deepEqual(await at('.critStory strong').allTextContents(),secondPage);
+ assert.equal(await offset(),before);
  await page.keyboard.press('Escape');
  await at(launch('news')).press('Enter');
- assert.deepEqual(await at('.critStatus').allTextContents(),['Read','Read','Read']);
- const firstPage=await at('.critStory strong').allTextContents();
- const lead=at('.critPhoto').first();
- await lead.hover();
- await page.mouse.wheel(0,120);
- await at('.critStory strong').first().filter({hasText:secondPage[0]}).waitFor();
- assert.deepEqual(await at('.critStory strong').allTextContents(),secondPage);
- const {x,y,width,height}=await lead.boundingBox();
- await page.mouse.move(x+width*.25,y+height/2);
- await page.mouse.down();
- await page.mouse.move(x+width*.75,y+height/2,{steps:5});
- await page.mouse.up();
- assert.deepEqual(await at('.critStory strong').allTextContents(),firstPage);
+ assert.deepEqual(await at('.critStatus').allTextContents(),reports.map(()=>'Read'));
 }
 
 async function maps(page,go){
@@ -483,14 +521,23 @@ async function maps(page,go){
  assert.equal(await at('.streets [data-stop]:visible').count(),1);
  await page.clock.runFor(3000);
  assert.equal(await at('.streets [data-stop]:visible').count(),3);
- await checkTargets(page,'.streets button');
+ await checkTargets(page,'.streets button:visible');
+ const snap=async name=>{
+  if(process.env.IPEEL_STREET_PROOF)await at('#handset').screenshot({path:resolve(process.env.IPEEL_STREET_PROOF,(await at('#glass').getAttribute('data-theme'))+'-'+name+'.png')});
+ };
+ await snap('world');
  const focus=async(key,scale)=>{
   await at('[data-street='+key+']').press('Enter');
   assert.equal(await at('[data-street=fit]').innerText(),scale+'%');
   return sheet.evaluate(img=>img.style.transform);
  };
- assert.notEqual(await focus('west',190),await focus('east',190));
+ const west=await focus('west',190);
+ assert.ok(await at('.streetLabels').getByText('Teldrassil').isVisible());
+ await snap('west');
+ assert.notEqual(west,await focus('east',190));
+ await snap('east');
  await focus('locate',400);
+ await snap('local');
  await focus('world',100);
  await at('[data-street=plus]').tap();
  assert.notEqual(await at('[data-street=fit]').textContent(),'100%');
@@ -523,10 +570,23 @@ async function maps(page,go){
  await scan('stopped');
  assert.ok(await at('[data-street=search]').isEnabled());
  assert.match(await at('.streetInfo').innerText(),/5 offers/);
+ await at('[data-stop="1"]').click({button:'right'});
+ await at('.dispatch[data-view=routes]').waitFor();
+ await at('[data-dx=trace]').tap();
+ assert.ok(await at('.streetLine line').isVisible());
+ await snap('line');await checkTargets(page,'.streets button:visible');
+ await at('[data-street=clear]').tap();
+ assert.ok(await at('.streetLine line').isHidden());
  await at('[data-stop="1"]').tap();
- await at('[data-dx=offer0]').tap();await at('[data-dx=withdraw]').tap();
+ await at('.dispatch[data-view=quote]').waitFor();
+ assert.match(await at('.dxTicket').innerText(),/Fenn.*1g 50s/s);
+ await snap('quote');await checkTargets(page,'.dispatch button');
+ await at('[data-dx=book]').tap();
+ const stale=await at('[data-dx=confirmRide]').elementHandle();
+ await at('[data-dx=withdraw]').tap();
+ await stale.evaluate(b=>b.click());
+ assert.equal(await at('[data-dx=confirmRide]').count(),0);
  await at('[data-dx=cancel]').tap();
- await page.keyboard.press('Escape');
  assert.ok(await at('[data-stop="1"]').isHidden());
  assert.match(await at('.streetInfo').innerText(),/4 offers/);
  await at('[data-stop="0"]').tap();
@@ -540,6 +600,7 @@ async function maps(page,go){
  await at('[data-dx=offer0]').tap();
  assert.match(await at('.dispatch').innerText(),/Demo only/);
  await at('[data-dx=book]').tap();
+ await at('[data-dx=confirmRide]').tap();
  await at('.dispatch[data-view=ride]').waitFor();
  await at('#done').tap();
  await at('#dock [data-app=map]').tap();
@@ -614,7 +675,7 @@ async function kektok(page,go,reduced){
  const {frames,wraps,blank}=await stats.jsonValue();
  assert.ok(frames>=70&&wraps>=1,'KekTok loop did not advance');
  assert.equal(blank,0);
- for(const [key,clip] of [['ArrowUp',20],['ArrowDown',1],['ArrowDown',2]]){
+ for(const [key,clip] of [['ArrowUp',23],['ArrowDown',1],['ArrowDown',2]]){
   await stage.press(key);
   assert.equal(await page.locator('.wtFeed').getAttribute('data-short'),String(clip));
   const fills=await page.locator('.wtFeed>canvas').evaluate(c=>{
@@ -637,13 +698,21 @@ async function run(browser,build){
  page.setDefaultNavigationTimeout(60000);
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
- await page.route(/^https?:/,route=>{errors.push('Unexpected network request');return route.abort()});
+ // Reproduce the shared origin of the site and its film sheets so the canvas
+ // stays readable. Serve only built local files and reject all other requests.
+ const base=resolve(__dirname,'../storyboard/dist',build);
+ await page.route(/^https?:/,route=>{
+  const url=new URL(route.request().url()),file=resolve(base,'.'+url.pathname);
+  if(!reduced&&url.origin==='https://ipeel.test'&&file.startsWith(base+sep)&&statSync(file,{throwIfNoEntry:false})?.isFile())
+   return route.fulfill({path:file});
+  errors.push('Unexpected network request');return route.abort();
+ });
  page.on('requestfailed',r=>{
   if(r.resourceType()!=='media'||r.failure()?.errorText!=='net::ERR_ABORTED')errors.push(r.resourceType()+' '+r.failure()?.errorText);
  });
  try{
-  const file=resolve(__dirname,'../storyboard/dist',build,'phone/index.html');
-  const url=reduced?await portablePhone(page,file):pathToFileURL(file).href;
+  const file=resolve(base,'phone/index.html');
+  const url=reduced?await portablePhone(page,file):'https://ipeel.test/phone/index.html';
   const now=new Date('2027-01-15T13:05:00');
   await page.clock.install({time:now});
   await page.clock.pauseAt(new Date(+now+60000));

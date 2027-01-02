@@ -10,7 +10,8 @@ const sharp = require.main === module ? require('sharp') : null
 const appDir = path.resolve(__dirname, '../iPeel/Apps/Art')
 const proofDir = path.resolve(__dirname, '../design/apps')
 const check = process.argv[2] === '--check'
-if (require.main === module) assert(process.argv.length === (check ? 3 : 2), 'Usage: node tools/apps-art.cjs [--check]')
+const tabletOnly = process.argv[2] === '--tablet'
+if (require.main === module) assert(process.argv.length === (check || tabletOnly ? 3 : 2), 'Usage: node tools/apps-art.cjs [--check|--tablet]')
 
 const rect = (x, y, w, h, r, fill, extra = '') =>
   `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" ${extra}/>`
@@ -313,8 +314,20 @@ const assets = [
   ...Object.entries(controls).map(([key,d])=>({key,body:line('white',7.4,d),width:64,height:64,mask:true})),
 ]
 
-async function render({body,width,height,banner,mask}) {
-  const source = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${banner ? '352 96' : '100 100'}"
+// The tablet is 1046 by 408 in UI units. Recompose the vector layers at
+// that aspect ratio. The left half is reserved for live type, not a logo.
+function spread(key, scene, haze) {
+  const cut = '<clipPath id="tablet"><rect width="246" height="96" rx="6"/></clipPath>'
+  const veil = gradient('veil', [[0,haze],[.44,haze,.98],[.56,haze,.79],[.76,haze,0]], 'x2="1" y2="0"')
+  const body = '<defs>'+cut+veil+'</defs><g clip-path="url(#tablet)">'+
+    rect(0,0,246,96,0,haze)+group('translate(-72 0)',scene)+rect(0,0,246,96,0,ink('veil'))+
+    group('translate(2 4)',repeat(28,i=>dot((i*43+7)%120,(i*37+8)%87,.2+(i%3)*.12,ivory)),'opacity=".17"')+'</g>'
+  return {key,body,width:1024,height:512,tablet:true}
+}
+assets.push(spread('taxiSpread',routes(),'#0b1b4d'),spread('mealSpread',kitchen(),'#461331'))
+
+async function render({body,width,height,banner,mask,tablet}) {
+  const source = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${tablet ? '246 96' : banner ? '352 96' : '100 100'}"
     width="${width*4}" height="${height*4}" preserveAspectRatio="none"
     stroke-linecap="round" stroke-linejoin="round"><defs>${defs}</defs>${body}</svg>`
   const rgba = await sharp(Buffer.from(source)).resize(width,height,{kernel:'linear'}).ensureAlpha().raw().toBuffer()
@@ -383,6 +396,10 @@ function emit(file,bytes) {
 }
 
 async function main() {
+  if (tabletOnly) {
+    for (const asset of assets.filter(a=>a.tablet)) emit(path.join(appDir,asset.key+'.tga'),await render(asset))
+    return
+  }
   if (!check) {
     fs.mkdirSync(appDir,{recursive:true})
     fs.mkdirSync(proofDir,{recursive:true})

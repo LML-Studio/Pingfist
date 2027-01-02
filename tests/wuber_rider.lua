@@ -127,7 +127,7 @@ for _,m in ipairs(sent) do
 end
 local notices=0
 S.On("DRIVER",function() notices=notices+1 end)
-deliver(driver,beacon(510),"CHANNEL",7)
+deliver(driver,beacon(510,{[13]=0,[28]=1}),"CHANNEL",7)
 local initial=assert(N.ActiveOffers()[key])
 assert(initial.price==18000 and initial.dest=="Stormwind City" and initial.name==driver)
 assert(initial.seats==2 and initial.queue==1 and initial.state=="open" and initial.summoner==caster)
@@ -217,6 +217,7 @@ book()
 local ride=assert(N.ride)
 local id=ride.id
 assert(#id==6 and id:match("^[A-Za-z]+$") and ride.state=="requesting")
+assert(not S.SetWuberEnabled(false) and S.WuberEnabled() and N.ride==ride,"lost an active native ticket")
 local req=sent[1]
 assert(req.prefix=="WUBER" and req.to==driver and req.route=="WHISPER")
 assert(req.text:match("^R~1~"..id.."~Stormwind City~18000~0~0~") and count("R",id)==1)
@@ -338,10 +339,12 @@ local pings,requests,cancels,ends=0,0,0,0
 local listeners={}
 local terminal={declined=true,cancelled=true,done=true}
 local ids={"Garden","Petals","Spring"}
-local offer={addr=driver,key=key,price=18000,dest="Stormwind City",state="open",seats=2,via="WHISPER",heard=GetTime()}
+local offer={addr=driver,key=key,price=18000,dest="Stormwind City",state="open",seats=2,via="WHISPER",heard=GetTime(),
+    faction="A",ruleset="EU-PvE",mapID=1453,x=.625,y=.711,queue=2,avgSummon=65,summoner=caster,
+    service="Broom service",danger=1,dangerAt=GetTime()-10,note="South gate",guildHouse=true}
 local rows={offer,offer}
 WuberAPI={version=3,Drivers=function() return rows end}
-Wuber={db={},Ping=function() pings=pings+1 end,
+Wuber={db={},API=WuberAPI,Ping=function() pings=pings+1 return true end,
     Listen=function(event,fn) listeners[event]=fn end,
     RideActive=function() return Wuber.ride and not terminal[Wuber.ride.state] or false end,
     RequestRide=function(k)
@@ -361,11 +364,56 @@ sent,loaded={},true
 fire("ADDON_LOADED","Wuber")
 assert(listeners.DRIVERS and listeners.RIDE,"late owner did not update the open phone")
 assert(S.DiscoveryOpen("soulber"))
-assert(count("Q")==0 and pings==0)
+assert(count("Q")==0 and pings==1 and not N.Find() and pings==1)
 deliver("Oak",beacon(700))
 assert(not N.drivers.oak and select(2,S.DiscoveryStatus())==1)
 local selected=assert(N.ActiveOffers()[key])
 assert(selected.bridge and selected.name==driver)
+assert(N.Status():find("1 driver",1,true),"status excludes the imported driver")
+assert(selected.queue==2 and selected.map==1453 and selected.x==.625 and selected.y==.711)
+offer.queue,offer.ahead=0,1
+assert(N.ActiveOffers()[key].queue==1,"rider ahead missing when the open queue reads zero")
+offer.queue,offer.ahead=2,nil
+assert(selected.avgSummon==65 and selected.summoner==caster and selected.guildHouse and selected.service=="Broom service")
+local stale={}
+for k,v in pairs(selected) do stale[k]=v end
+stale.ownerKey="other"
+assert(not S.WorldQuote(stale) and requests==0)
+assert(S.WorldQuote(selected))
+local _,details=draw("details")
+assert(details:find("nearby PvP",1,true) and details:find("South gate",1,true))
+local beforeDanger=quote(selected)
+offer.danger=2
+beforeDanger()
+assert(requests==0 and not S.OldTrip(),"a stronger PvP warning needs a new review")
+offer.danger=1
+for _,case in ipairs({{"told",true},{"faction","H"},{"ruleset","EU-PvP"},{"state","paused"},{"price",4999},
+    {"heard",GetTime()+1},{"queue",secret},{"service",secret},{"danger",secret}}) do
+    local original=offer[case[1]]
+    offer[case[1]]=case[2]
+    assert(not N.ActiveOffers()[key] and not S.OldRequest(selected) and requests==0,case[1])
+    offer[case[1]]=original
+end
+-- Wuber uses Lua byte lowercase, while Forever can supply a localized
+-- strlower for iPeel. Preserve Wuber's original key at the API boundary.
+do
+    local oldLower,oldRequest=strlower,Wuber.RequestRide
+    strlower=function(name) return (name:gsub("É","é"):gsub("[A-Z]",string.lower)) end
+    local sample={addr="Écume-Salée-CAMWOWEU4Realm7PvE",key="Écume salée",ruleset="EU-PvE",price=18000,
+        dest="Stormwind City",state="open",via="CHANNEL",chanPlace=1,chanAt=GetTime()-151,heard=GetTime()-151}
+    rows={sample,sample}
+    local view=assert(N.ActiveOffers()["écume salée"])
+    local requested
+    Wuber.RequestRide=function(k) requested=k return nil,"gone" end
+    assert(not S.OldRequest(view) and requested==sample.key)
+    sample.chanPlace=nil
+    assert(not next(N.ActiveOffers()),"historical channel exceeded 150 seconds")
+    sample.whisperAt=GetTime()-200
+    assert(N.ActiveOffers()[view.key],"direct lifetime discarded by a channel refresh")
+    sample.whisperAt=GetTime()-661
+    assert(not next(N.ActiveOffers()))
+    strlower,Wuber.RequestRide,rows=oldLower,oldRequest,{offer,offer}
+end
 offer.heard=GetTime()-661
 assert(not S.OldRequest(selected) and requests==0,"stale bridge row booked")
 offer.heard,offer.seats=GetTime(),0
@@ -377,6 +425,13 @@ local cancelRide=Wuber.CancelRide
 Wuber.CancelRide=nil
 assert(not S.OldRequest(selected) and requests==0,"partial owner accepted an unmanageable booking")
 Wuber.CancelRide=cancelRide
+Wuber.net={cantSend=true}
+assert(not S.OldRequest(selected) and requests==0,"unavailable owner created a ticket")
+Wuber.net=nil
+local savedLock=C_ChatInfo.InChatMessagingLockdown
+C_ChatInfo.InChatMessagingLockdown=function() return true end
+assert(not S.OldRequest(selected) and requests==0,"owner booking during chat lockdown")
+C_ChatInfo.InChatMessagingLockdown=savedLock
 local requestRide=Wuber.RequestRide
 Wuber.RequestRide=function() return nil,"gone" end
 assert(not S.OldRequest(selected) and not N.ride and not S.OldTrip())
@@ -386,9 +441,12 @@ Wuber.RequestRide=requestRide
 local reserve=quote(selected)
 reserve()
 assert(requests==1 and not N.ride and S.OldTrip().id=="Garden")
+assert(S.SetWuberEnabled(false) and not N.ActiveOffers()[key] and S.OldTrip().id=="Garden")
+assert(not N.Find() and pings==1,"search delegated during a ride")
 Wuber.ride.state="declined"
 listeners.RIDE(Wuber.ride)
 assert(not S.OldTrip() and select(2,draw("track")):find("Driver declined",1,true))
+assert(S.SetWuberEnabled(true) and N.ActiveOffers()[key])
 quote(selected)()
 assert(requests==2 and S.OldTrip().id=="Petals" and not S.OldResult())
 Wuber.ride.state="accepted"
@@ -415,9 +473,52 @@ assert(ends==0 and S.OldTrip())
 assert(confirm)()
 assert(ends==1 and cancels==1 and not S.OldTrip())
 assert(select(2,draw("track")):find("Trip complete",1,true))
+-- Cold Taxi initially sees one confirmed driver. The owner's delayed
+-- contacts must refresh the visible list even after the native 15 s window.
+do
+    wait(21)
+    page="ride"
+    local paints,rounds,shows=0,0,0
+    local paint=S.Paint
+    local clock={loginDone=true,lastOpen=-1000}
+    S.Paint=function() paints=paints+1 end
+    Wuber.VERSION,Wuber.modules="2.9.28",{["Net.Discovery"]={}}
+    Wuber.Mod=function(name) if name=="Net.Discovery" then return {round=clock} end end
+    Wuber.UI={IsShown=function() return false end,Show=function() shows=shows+1 end}
+    Wuber.CheckChannel=function() return false end
+    Wuber.WhisperRound=function(scope,force,opening)
+        if scope=="full" and force==false and opening==true then rounds=rounds+1 end
+        clock.lastOpen=GetTime()
+        return 24
+    end
+    assert(S.DiscoveryOpen("soulber") and rounds==1 and pings==1)
+    local left,number=S.DiscoveryStatus()
+    assert(left==29 and number==1)
+    wait(21)
+    local other={addr="Alder Tree",key="alder tree",price=21500,dest="Darnassus",state="open",
+        seats=2,via="WHISPER",heard=GetTime(),whisperAt=GetTime(),faction="A",ruleset="EU-PvE"}
+    local hint={addr="Elm Tree",key="elm tree",price=21000,dest="Darnassus",state="open",
+        seats=2,via="CHANNEL",heard=GetTime(),told=true}
+    rows={offer,other,other,hint}
+    local prior=paints
+    listeners.DRIVERS(other)
+    wait(1)
+    left,number=S.DiscoveryStatus()
+    assert(paints>prior and left==7 and number==2)
+    local late=assert(N.ActiveOffers()[other.key])
+    assert(late.price==21500 and late.dest=="Darnassus" and late.bridge and not N.ActiveOffers()[hint.key])
+    wait(7)
+    assert(select(4,S.DiscoveryStatus())=="partial")
+    rows={offer}
+    listeners.DRIVERS(nil,other.key)
+    wait(1)
+    assert(select(2,S.DiscoveryStatus())==1 and not S.OldRequest(late))
+    assert(rounds==1 and shows==0 and requests==3 and pings==1)
+    S.Paint=paint
+end
 S.prefs.bridge=false
 assert(not N.ActiveOffers()[key] and not S.OldRequest(selected))
 wait(20)
 for _,m in ipairs(sent) do assert(m.prefix=="SOULBER" and m.text:match("^Q~1~")) end
-assert(pings==0 and clicks==1 and trades==0 and #wow.sends==0 and not S.errorCount)
+assert(pings==1 and clicks==1 and trades==0 and #wow.sends==0 and not S.errorCount)
 print("PASS Wuber rider, discovery, updates, ownership, booking, late replies, summon, arrival and cancellation")

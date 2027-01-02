@@ -1,6 +1,7 @@
 -- Simulated visible phone and installed file order. All traffic stays in memory.
 local ui=dofile("tests/alpha/wow.lua")
 local queries,throttle={},false
+local food={}
 function GetServerTime() return 1800000000+math.floor(GetTime()) end
 function UnitName(unit) if unit=="player" then return "Scout" end end
 function UnitFullName(u) return UnitName(u),"Test" end
@@ -18,6 +19,11 @@ C_ChatInfo={
     RegisterAddonMessagePrefix=function() return true end,
     SendAddonMessage=function(prefix,msg,route)
         if prefix=="SOULBER" or prefix=="WUBER" then
+            if msg==(prefix=="SOULBER" and "EXE~1~e1~a~A" or "E~1~e1~a~A") then
+                assert(route=="CHANNEL")
+                food[#food+1]=prefix
+                return throttle and 3 or 0
+            end
             assert(msg:match("^Q~1~") and route=="CHANNEL","unexpected discovery side effect")
             queries[#queries+1]=prefix
             return throttle and 3 or 0
@@ -45,12 +51,19 @@ end
 fire("PLAYER_LOGIN")
 fire("PLAYER_ENTERING_WORLD")
 wait(4)
-assert(S.ready and S.IsTownMap() and #queries==0 and not S.DiscoveryStatus())
+assert(S.ready and S.IsTownMap() and #queries==0 and #food==0 and not S.DiscoveryStatus())
+P:AppCommand("soulber","legacy")
+wait(2)
+assert(S.Current()=="legacy" and #queries==0 and #food==0 and not S.DiscoveryStatus())
+P:AppCommand("soulber","network")
+wait(2)
+assert(S.Current()=="network" and #queries==0 and #food==0 and not S.DiscoveryStatus())
 for _,app in ipairs({"call","doughdash","home"}) do
     F:Open(app)
     wait(.3)
     assert(#queries==0 and not S.DiscoveryStatus(),app)
 end
+assert(#food==2 and food[1]=="SOULBER" and food[2]=="WUBER")
 local function opened(app)
     queries={}
     F:Open(app)
@@ -66,6 +79,16 @@ F:Refresh()
 wait(16)
 assert(S.Current()=="stops" and #queries==2)
 assert(caption(S.WorldL("Search complete").."   /   "..S.WorldL("Offers %d"):format(0)))
+-- A long destination list uses the same vertical viewport, not a pager.
+S.Go("places")
+local pane=assert(F.messageScroll,"missing long list")
+assert(pane.max>0 and pane.position==0)
+pane:move(pane.max,true)
+local endAt=pane.max
+S.Go("saved")
+S.Back()
+assert(S.Current()=="places" and F.messageScroll.position==endAt)
+S.Back()
 S.Back()
 wait(4)
 assert(#queries==2 and S.Current()=="ride")

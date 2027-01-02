@@ -244,5 +244,7 @@ function S.WorldPoint(row)
         return u,v,false
     end
     local cx,cy=project(a.map,a.x,a.y)
-    if cx then return cx,cy,true end
+    -- The native map uses the resolved zone coordinates, never the pixels of
+    -- the illustrated phone atlas. Keep approximations out of the ticket.
+    if cx then return cx,cy,true,a.map,a.x,a.y end
 end

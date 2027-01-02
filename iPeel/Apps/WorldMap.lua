@@ -28,6 +28,7 @@ local function updateProgress()
     elseif reason=="unavailable" then line=L("Search unavailable")
     elseif reason=="cooldown" then line=L("Retry in %ds"):format(wait)
     elseif not done then line=L("Searching %ds"):format(remaining)
+    elseif reason=="partial" then line=L("Limited search")
     else line=L("Search complete") end
     if t.scope then
         line=line.."   /   "..L(t.scope):format(t.count,t.total)
@@ -84,22 +85,27 @@ local function before(a,b)
     if a.price~=b.price then return a.price<b.price end
     return a.name<b.name
 end
+-- Shared read-only snapshots. Keep the sender's quote separate from the
+-- display point, especially for city aliases without live coordinates.
 local function offers()
     local list,expires={},math.huge
     if S.ready then
         for _,d in pairs(S.Net.ActiveOffers()) do
             expires=min(expires,S.Net.OfferExpiry(d))
-            local u,v,area=S.WorldPoint(d)
+            local u,v,area,id,x,y=S.WorldPoint(d)
             list[#list+1]={name=d.name,dest=d.dest,price=d.price,key=d.key,source=d.source,
-                bridge=d.bridge,map=d.map,x=d.x,y=d.y,state=d.state,u=u,v=v,area=area}
+                bridge=d.bridge,ownerKey=d.ownerKey,map=d.map,x=d.x,y=d.y,state=d.state,
+                u=u,v=v,area=area,spotMap=id or d.map,spotX=x or d.x,spotY=y or d.y,queue=d.queue}
         end
     end
     table.sort(list,before)
     return list,expires
 end
+S.MapOffers=offers
 local function matches(a,b)
     return a and b and a.name==b.name and a.key==b.key and a.price==b.price and a.dest==b.dest
-        and a.source==b.source and a.bridge==b.bridge and a.map==b.map and a.x==b.x and a.y==b.y and a.state==b.state
+        and a.source==b.source and a.bridge==b.bridge and a.ownerKey==b.ownerKey
+        and a.map==b.map and a.x==b.x and a.y==b.y and a.state==b.state
 end
 local function changed(a,b)
     if #a~=#b then return true end
@@ -111,7 +117,7 @@ local function review(d)
     if not S.WorldQuote(d) then
         F:Refresh()
         F:Toast(L("Offer changed. Check again."),nil,true)
-    end
+    elseif view.native then S.FrontOnMap() end
 end
 local function closeList()
     view.list,view.page=nil,nil
@@ -122,6 +128,25 @@ local function selectOffers(items)
     if items and #items==1 then return review(items[1]) end
     view.list,view.page=items or true,1
     F:Refresh()
+end
+-- A Blizzard pin opens only the offers pressed by the player. A moved,
+-- replaced or withdrawn offer cannot turn a release into a different ride.
+function S.OpenMapOffers(items)
+    if not F.active or not P.db.hudEnabled or S.Busy() or not S.IsTownMap()
+        or not S.ready or not S.prefs or S.prefs.pins==false or #items==0 then return end
+    local current=S.Net.ActiveOffers()
+    for _,d in ipairs(items) do
+        if not S.SameWorldOffer(current[d.key],d) then
+            S.Note(L("Offer changed. Check again."))
+            return
+        end
+    end
+    F:ResetWorldMap()
+    view.native=true
+    if #items>1 then view.list,view.page=items,1 end
+    if not F:OpenTaxiPins() then return end
+    if #items==1 then review(items[1]) end
+    return true
 end
 local function pointType(d)
     return L(not d.u and "No map point" or d.area and "Approximate area" or "Reported spot")
@@ -242,8 +267,10 @@ end
 local function chart(all)
     local z=view.zoom
     local scale=size*z/extent
-    local light=F.db.theme=="Light"
-    local labelColor,land=light and "163342" or "faf8e9",light and "fafffb" or "102237"
+    -- Match the street atlas in the storyboard. Lake and Lagoon keep the
+    -- light street sheet even when the phone case itself uses dark ink.
+    local light=F.db.theme~="Dusk"
+    local labelColor,land=light and "2c445c" or "f4faff",light and "ffffff" or "102237"
     local ocean=F:Image(0,top,size,size,art..(light and "Day" or "Night")..".tga","ARTWORK",-2)
     local layers,occupied={},{}
     local function crop(x,y)
@@ -411,7 +438,7 @@ local function chart(all)
                 if rank>1 and dotFree then
                     reserve(x-4,y-4,8,8)
                     local dot=F:Image(x-4,top+y-4,8,8,S.Icon("dot"),"ARTWORK",2)
-                    dot:SetVertexColor(P.rgb(labelColor))
+                    dot:SetVertexColor(P.rgb(light and "276eb1" or "9ed6ff"))
                     layer(dot,x-4,y-4,8,8)
                 end
             else label:Hide() end
@@ -422,6 +449,7 @@ end
 
 function F:DrawWorldMap()
     if not view then self:ResetWorldMap() end
+    if view.native then S.FrontOnMap() end
     self:StartTaxiDiscovery()
     local all,expires=offers()
     lastDraw={generation=self.generation,rows=all,expires=expires}
@@ -457,7 +485,9 @@ function F:DrawWorldMap()
         self:Text(63,544,287,68,L("Taxi unavailable"),17,self.dim,"CENTER",true)
     end
 end
-S.On("DRIVERS",function() dirty=true end)
+local function stale() dirty=true end
+S.On("DRIVERS",stale)
+S.On("LEGACYDRIVERS",stale)
 S.On("SECOND",function()
     local drawn=lastDraw
     if not drawn or drawn.generation~=F.generation or not visible() then return end

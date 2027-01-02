@@ -15,6 +15,11 @@ local function launch(options,quiet,reduce,fighting)
     f:Register("home",function() end)
     function f:UpdateHome() end
     f:Start()
+    assert(not f.woke and not f.buzzAt and not f.ripple)
+    env.fire("PLAYER_ENTERING_WORLD")
+    env.advance(6.24)
+    assert(not f.woke and not f.buzzAt)
+    env.advance(.01)
     setfenv(1,getfenv(0))
     return f,ui.audio,env.advance
 end

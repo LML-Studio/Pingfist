@@ -66,7 +66,7 @@ async function run(browser,build){
   await page.reload();
   await page.clock.fastForward(182000);
   assert.equal(await find('#alerts .unread[data-kind=partner]').count(),0,'No duplicate alert after a reload');
-  assert.equal(await find('#tipNote.read').count(),1,'Read preview restored quietly');
+  assert.equal(await find('#tipNote').count(),0,'Read previews stay in Messages');
   await tap(events('queue'));
   assert.equal(await focus(),'readTip');
   assert.equal(await find('#opened').isVisible(),false,'Never force open the report');

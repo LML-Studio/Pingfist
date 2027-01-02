@@ -16,13 +16,16 @@
  <div id="stage">
  <div id="fit">
  <div id="handset">
-  <button class="side" id="heal" title="Request a heal" aria-label="Heal me"></button>
-  <button class="side" id="dispel" title="Request a dispel" aria-label="Dispel me"></button>
+  <div id="alerts" aria-label="Unread messages" role="region" aria-live="polite" hidden></div>
+  <div id="picks" role="group" aria-label="Personal pickup estimates" hidden></div>
+  <div id="pickupTip" role="tooltip" hidden></div>
+  <button class="side" id="volumeUp" aria-label="Music volume up">+</button>
+  <button class="side" id="volumeDown" aria-label="Music volume down">-</button>
   <button class="side" id="power" title="Dock or wake. Hold 3 seconds to close." aria-label="Dock or wake. Hold 3 seconds to close."></button>
   <div id="glass"><div id="wall"></div>
-   <div id="head"><button id="layoutLock" aria-label="Unlock layout"></button><button id="server" title="Region and realm type"></button>
-    <span id="lens"><time id="clock"></time></span>
-    <span id="dockUnread" hidden></span><div id="bars"></div>
+   <div id="head"><button id="layoutLock" aria-label="Unlock layout"></button><button id="server"><time id="clock"></time></button>
+    <span id="lens" aria-hidden="true"></span>
+    <div id="bars"></div>
    </div>
    <div id="desktops">
     <div id="home"></div>
@@ -38,6 +41,7 @@
    </div>
    <nav id="dock" aria-label="Quick apps"></nav>
    <button id="gesture" aria-label="Home or dock"><span></span></button>
+   <output id="level" aria-live="polite" hidden></output>
    <button type="button" id="banner" role="status" hidden></button>
   </div>
  </div></div>

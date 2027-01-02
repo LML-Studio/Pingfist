@@ -137,6 +137,10 @@ local function finish(message,saved)
         F:Refresh()
     end
 end
+function F:ResumeCamera()
+    -- A pending capture owns its recovery and redraw until finish releases it.
+    if not shot and current() then self:Refresh() end
+end
 function F:CancelCamera()
     if not shot then return end
     -- After the request the game owns the file write. Navigation must still

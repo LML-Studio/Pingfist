@@ -1,5 +1,6 @@
 /* The outer phone navigation owns the field name and the single chevron. */
 .dialApp{
+ position:relative;
  --dcRule:color-mix(in srgb,var(--ink) 10%,transparent);
  --dcGlass:color-mix(in srgb,var(--panel) 94%,var(--accent));
  display:flex;flex-direction:column;width:100%;height:533px;padding:0 14px 9px;
@@ -160,3 +161,63 @@
 #noSignal:checked{background:#8462be}
 #noSignal:checked:before{transform:translateX(18px)}
 #noSignal:focus-visible{outline:3px solid #56bfff;outline-offset:3px}
+
+/* Browser-only rehearsal. Keep a stable preview below every key, including
+   for touch and keyboard users. The occupied area never covers another key. */
+.dialApp .dcAid{
+ position:absolute;left:14px;top:10px;width:74px;height:76px;
+ flex-direction:column;gap:3px;border-radius:19px;background:#144654;
+ box-shadow:inset 0 0 0 1px #a3fff459,0 5px 12px #2a234650;
+}
+.dialApp .dcAid b{font-size:15px}
+.dialApp .dcAction .dcIcon{background:linear-gradient(150deg,#334972,#192640)}
+.dialApp .dcAction[data-direct] .dcIcon{background:linear-gradient(145deg,#185852,#123d45)}
+.dcPad{
+ flex:1;min-height:0;display:grid;gap:7px;
+ grid-template-rows:70px 38px minmax(0,1fr) 71px;
+}
+.dcPad.dcField{grid-template-rows:52px minmax(0,1fr) 81px}
+.dcPad .dcTaxi{
+ width:100%;min-height:0;height:100%;margin:0;justify-content:start;
+ padding:0 17px;gap:17px;box-shadow:inset 0 0 0 1px #88581024;
+}
+.dcPad .dcTaxi svg:last-child{position:absolute;right:17px}
+.dcPadTop{display:flex;align-items:center;justify-content:space-between;padding-inline:3px}
+.dcPadTop b{font-size:22px;letter-spacing:-.65px}
+.dcPadTop>span,.dcPadTop button{
+ padding:6px 17px;background:var(--dcGlass);color:var(--accent);
+ font-size:16px;font-weight:700;border-radius:14px;
+}
+.dcPadTop button{padding:0 15px 0 9px;height:43px;gap:4px}
+.dcGrid{
+ display:grid;gap:6px;min-height:0;
+ grid-template:repeat(6,minmax(0,1fr))/repeat(4,minmax(0,1fr));
+}
+.dcField .dcGrid{grid-template:repeat(4,minmax(0,1fr))/repeat(3,minmax(0,1fr))}
+.dcGrid button{
+ --key:#293b60;flex-direction:column;gap:2px;border-radius:16px;
+ background:linear-gradient(155deg,color-mix(in srgb,var(--key) 92%,white),var(--key) 64%);
+ box-shadow:inset 0 0 0 1px #ffffff1c,0 1px 3px #0b123c20;
+ color:#fff;
+}
+.dcGrid button:nth-child(-n+4){--key:#154652}
+.dcGrid button:nth-child(n+13){--key:#353c61}
+.dcGrid button:nth-child(n+21){--key:#50375b}
+.dcGrid button[aria-disabled=true]{--key:#384865}
+.dcGrid button[aria-disabled=true] svg{opacity:.7}
+.dcGrid button b{font-size:15px;line-height:1.1;letter-spacing:-.35px;font-weight:650}
+.dcGrid svg{filter:drop-shadow(0 2px 2px #020c2659)}
+.dcField .dcGrid button{gap:8px;border-radius:21px}
+.dcField .dcGrid b{font-size:19px}
+.dcPreview{
+ display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;
+ text-align:center;padding:0 4px;color:var(--ink);font-size:15px;line-height:1.18;
+}
+.dcPreview b{font-size:14px;color:var(--accent)}
+.dcPreview span{overflow:auto;max-height:51px;overflow-wrap:anywhere}
+.dcPreview.dcChosen{border-radius:16px;background:var(--dcGlass)}
+.dcGrid button:is(:focus-visible,:hover),.dialApp .dcAid:hover{
+ background:var(--key,#144654);box-shadow:inset 0 0 0 2px #99e3ff;
+}
+.dcGrid button:focus-visible{outline-offset:-5px;outline-color:#fff}
+.dcGrid button:active{filter:brightness(1.25)}

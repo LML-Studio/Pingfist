@@ -22,6 +22,7 @@ const phoneSounds=(()=>{
  // Length, initial resonance, glide, grit, amplitude, damping, rebound.
  // Irregular pitch falls and short filtered noise create a mechanical sound.
  const types={
+  static:[2.2,0,0,1,.067,0,0],
   key:[.031,935,-440,.35,.14,6,0],
   tap:[.047,814,-480,.33,.25,6,0],
   back:[.065,650,-450,.17,.24,5,0],
@@ -55,7 +56,8 @@ const phoneSounds=(()=>{
     smooth+=(white-smooth)*(kind==='swipe'?0.23:0.55);
     phase+=Math.PI*2/rate*(hz+slide*(1-Math.exp(-4*u)));
     const body=.78*Math.sin(phase)+.22*Math.sin(phase*2.37);
-    samples[first+i]+=amp*strength*envelope*((1-noise)*body+noise*smooth);
+    const level=kind==='static' ? .36+.23*Math.sin(6*t)**2+.41*Math.sin(13*t)**22:1;
+    samples[first+i]+=amp*strength*envelope*((1-noise)*body+noise*smooth)*level;
    }
   };
   strike(0,1);
@@ -105,8 +107,10 @@ const phoneSounds=(()=>{
   }
   return true;
  }
+ let scanner;
  function play(kind,device=buzzDevice){
   try{
+   if(kind==='static'&&(document.hidden||!device?.isConnected||device!==document.getElementById('guardRadio')))return;
    if(kind==='buzz'&&(document.hidden||!device?.isConnected||device!==buzzDevice))return;
    if(!connect())return;
    if(context.state!=='running'){
@@ -124,6 +128,7 @@ const phoneSounds=(()=>{
    active.add(voice);
    voice.onended=()=>{active.delete(voice);voice.disconnect()};
    if(kind==='alarm')ringSource=voice;
+   if(kind==='static'){hush(scanner);scanner=voice}
    if(kind==='buzz')buzzSource=voice;
    if(kind==='buzz'&&device===document.getElementById('handset'))voice.start(0,0,.18);
    else voice.start();
@@ -191,7 +196,7 @@ const phoneSounds=(()=>{
    if(!node||!inside(node)||node.closest('#soundPanel')||node.disabled)return;
    // Mode and launcher changes are observed below, including a long press
    // where browsers synthesize a click on the newly opened sheet.
-   if(node.matches('#power,#launcher,#pageOne,#pageTwo,[data-launcher]'))return;
+   if(node.matches('#volumeUp,#volumeDown,#power,#launcher,#pageOne,#pageTwo,[data-launcher]'))return;
    if(node.matches('#gesture')&&document.getElementById('desktops')?.hidden===false)return;
    if(node.closest('.lxSheet')&&e.defaultPrevented)return;
    if(node.closest('.lxSheet')){
@@ -200,7 +205,6 @@ const phoneSounds=(()=>{
     return;
    }
    if(node.matches('#shoot'))cue('tap');
-   else if(node.matches('#heal,#dispel'))cue('hardware');
    else if(node.matches('#back,#done,#gesture,#capture,[data-tp=stop],[data-back],[data-cancel],[data-social=pass],.dismiss,.atlasLeave'))cue('back');
    else if(node.matches('[data-social=send],[data-social=invite],[data-social=like],[data-count],.atlasSend,#ally,#reply button,.soSend'))cue('dispatch');
    else if(node.matches('[role=switch],[aria-pressed],[data-theme],.atlasLayer'))cue('toggle');
@@ -243,6 +247,7 @@ const phoneSounds=(()=>{
   });
  }
  return {init,settings,ring,stopRing,notify:()=>cue('message'),shutter:()=>cue('shutter'),
+  scan:root=>play('static',root),stopScan(){hush(scanner);scanner=null},
   buzz(device){buzzDevice=device;cue('buzz')},
   pickup(device){buzzDevice=device;play('buzz',device)},stopBuzz};
 })();

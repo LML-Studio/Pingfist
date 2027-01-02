@@ -1,6 +1,6 @@
 local _, P = ...
 P.media = "Interface\\AddOns\\iPeel\\Media\\"
-P.version = "1.0.0-apps.2"
+P.version = "1.0.0-apps.3"
 P.mapNames = { AB="Arathi Basin", WSG="Warsong Gulch", DS="Darkspear Islands", AV="Alterac Valley" }
 P.order = { "WSG", "AB", "DS", "AV" }
 P.ink = { paper="fff5df", dark="160925", gold="ffdf28", ice="5ee6ff", rose="ff7cbb", mint="88ffd7", dim="d1bcdf" }
@@ -307,7 +307,8 @@ function P:SizePanel(f,step)
     local hi=k and 1.8 or 1.35
     local span=f:GetWidth()+(f.placeId=="board" and 52 or 0)
     local visible=math.min(hi,(UIParent:GetWidth()-8)/span,(UIParent:GetHeight()-8)/f:GetHeight())
-    d.s=clamp(f:GetScale()+step,k and .45 or f.placeId=="lobby" and .5 or .75,visible,1)
+    local tablet=f.placeId=="lobby" or f.placeId=="whatsNew"
+    d.s=clamp(f:GetScale()+step,k and .45 or tablet and .5 or .75,visible,1)
     self:Place(f)
 end
 local function cursor()
@@ -318,6 +319,7 @@ end
 function P:Grip(f,bar,always)
     local function unlocked()
         if f.placeId=="lobby" then return not P.db.reportLocked end
+        if f.placeId=="whatsNew" then return not P.db.whatsNew.locked end
         return always or not P.db.locked
     end
     bar:EnableMouse(true)

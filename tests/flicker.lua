@@ -69,14 +69,16 @@ local function progress()
     end
     error("no progress fill")
 end
-local function page(n,i) return P.media..string.format("KekTok\\K%02d_%02d.tga",n,i) end
+local films={5,6,7,1,2,3,4}
+local function page(n,i) return P.media..string.format("KekTok\\K%02d_%02d.tga",films[n],i) end
 local function image(n,cold)
     assert(not unsafe and regions<=2,"rebound a visible image or grew the page pool")
     local seen
     for b in pairs(tracked) do
         if b.file then
             local clip,sheet=identify(b.file)
-            assert(clip==n and b:GetParent()==F.body and b:GetDrawLayer()=="BACKGROUND","stale or raised background")
+            assert((sheet and films[n]==clip or not sheet and not films[n] and clip==n-3)
+                and b:GetParent()==F.body and b:GetDrawLayer()=="BACKGROUND","stale or raised background")
             if b:IsVisible() and b:GetAlpha()>0 then
                 assert(not seen and not blocked[b.file] and GetTime()>=b.available,"unready or competing images")
                 assert(b.width==376 and b.height>0 and b.height<=640)
@@ -182,27 +184,27 @@ blocked[page(2,1)]=nil
 step(2,1)
 assert(settled(2)==0)
 local stale,callback=button(0,54),running()
-for i=3,5 do tap(306,562) assert(not image(i,true)) end
+for i=3,8 do tap(306,562) assert(not image(i,true)) end
 local fresh=running()
 callback(stale,1)
-assert(running()==fresh and not image(5,true))
+assert(running()==fresh and not image(8,true))
 tap(306,352)
-step(5,4,true)
-image(5)
+step(8,4,true)
+image(8)
 idle()
 F:Back()
 assert(running())
 
 -- Move far enough to exercise every actor backdrop, then sample a full loop
 -- of each film. The startup and the single prefetch account for two writes.
-for n=5,20 do
-    if n>5 then step(n,4,true) end
+for n=8,23 do
+    if n>8 then step(n,4,true) end
     local count=writes
     step(n,130)
     assert(writes==count and running())
     tap(306,562)
 end
-for n=1,4 do
+for n=1,#films do
     local count=writes
     step(n,4,true)
     local seen={}
@@ -219,15 +221,16 @@ end
 P.db.reduce=true
 F:RefreshMotion()
 local count=writes
-for n=4,1,-1 do
+for n=#films,1,-1 do
     tap(306,508)
     assert(not running() and not image(n,true))
     step(n,4,true)
     local frame=settled(n)
     idle()
-    assert(settled(n)==frame and frame>=32 and frame<=39,"poster moved")
+    if n==3 then assert(frame==48,"jump poster") else assert(frame>=32 and frame<=39,"middle poster") end
+    assert(settled(n)==frame,"poster moved")
 end
-assert(writes-count==4,"reduced motion loaded speculative sheets")
+assert(writes-count==#films,"reduced motion loaded speculative sheets")
 blocked[page(2,5)]=true
 tap(306,562)
 step(2,64,true)
@@ -265,4 +268,4 @@ F:Off()
 idle()
 for b in pairs(tracked) do assert(not b.file and not b:IsShown()) end
 assert(regions==2 and #ui.sends==0)
-print("KekTok delayed loads passed. Two reusable regions, 20 clips, loop boundaries, stalled reads, reactions and cleanup.")
+print("KekTok delayed loads passed. Two reusable regions, 23 clips, loop boundaries, stalled reads, reactions and cleanup.")

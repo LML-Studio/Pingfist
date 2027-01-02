@@ -2,11 +2,11 @@
 
 Welcome to Tel'Abim Mobile. Our five gnomes are on standby. Please stop asking if that counts as 5G.
 
-**1.0.0-apps.2 · WoW Forever test candidate** · [Install or upgrade](Installation.md) · [Recover your phone](Troubleshooting.md) · [Private browser rehearsal](https://lml-studio.github.io/iPeel/phone/#home)
+**1.0.0-apps.3 · WoW Forever test candidate** · [Install or upgrade](Installation.md) · [Recover your phone](Troubleshooting.md) · [Private browser rehearsal](https://lml-studio.github.io/iPeel/phone/#home)
 
 Type `/ipeel phone`. Open **Clock → Timer**. If a timer is running or paused, save this exercise for later. Otherwise, enter `00:05` and press **Start**. Dock your phone with a short press of the power button. Look for a dismissible alert five seconds later. This won't contact anyone.
 
-**Opening Map in the open world or Taxi can start a real driver search. DoughDash can join add-on channels too.** Check [BonkBay](BonkBay.md) before sharing work or requesting an offer. Check [what you share](Taxi-and-DoughDash.md#what-you-share) before you try **Call → Call a taxi** in town. In a supported battleground, **Call** shows the live location keys. A left click can send immediately. A right click requests a raid warning if authorized.
+**Opening Map in the open world or Taxi can start a real driver search. DoughDash can ask mages for menus.** Check [BonkBay](BonkBay.md) before sharing work or requesting an offer. Check [what you share](Taxi-and-DoughDash.md#what-you-share) before you try **Call → Call a taxi** in town. In a supported battleground, **Call** shows the live location keys. A left click can send immediately. A right click requests a raid warning if authorized.
 
 [![Three phones under the lanterns of Tel'Abim. Wrong continent? We know a guy.](../media/city/hero.png)](https://github.com/LML-Studio/iPeel/blob/main/docs/CITY.md)
 
@@ -23,7 +23,7 @@ Type `/ipeel phone`. Open **Clock → Timer**. If a timer is running or paused, 
 | Explore Kalimdor, Teldrassil and the Eastern Kingdoms, then check a fare | [Street map](Street-Map.md) |
 | Find an enchant or offer to fit spurs | [BonkBay](BonkBay.md) |
 | Check where your last gold piece went | [ClamCents](ClamCents.md) |
-| Read a dated story or catch Troll News | [The Daily Crit](Daily-Crit.md) |
+| Read a dated story or catch Tavern Talk | [The Daily Crit](Daily-Crit.md) |
 | Rehearse a grouped warning at Blacksmith without contacting a player | [First call](First-Call.md) |
 | Check the next action, channel or count limit | [Controls and channels](Controls.md) · [48 locations](Battlegrounds.md) |
 | Reply to a fictional partner, revisit a cheer or find a bonus photo | [Messages and the Fan club](Messages.md) |

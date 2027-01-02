@@ -32,7 +32,7 @@ local function image(size)
     return found
 end
 local function homeButton()
-    local tile=assert(image(59),"Missing PvP Stats launcher")
+    local tile=assert(image(66),"Missing PvP Stats launcher")
     local found
     for i=1,F.pool.Button.used do
         local b=F.pool.Button[i]
@@ -60,9 +60,9 @@ end
 F:Home()
 F:RemoveNotes(function() return true end)
 F:Notify("cheer","Fan","Nice save!","messages",true,{})
-assert(image(50) and image(59))
+assert(image(50) and image(66))
 F:Dock()
-assert(image(80) and not image(59),"The dock only needs the cheer image")
+assert(image(50) and not image(66),"The dock only needs the cheer image")
 F:Home()
 F:Key("REPORT")
 assert(F.app=="stats" and #ui.sends==0)

@@ -4,7 +4,7 @@
 #head.unlocked:active{cursor:grabbing}
 #layoutLock{display:grid;place-items:center;width:29px;height:30px;border-radius:50%}
 #layoutLock:hover,#layoutLock[aria-pressed=true]{color:#ffe08b;background:#09163575}
-#server{margin-right:auto;font-size:13px}
+#server{margin-right:auto;margin-left:10px;padding-inline:6px;min-width:70px}
 #stage[data-mode=dock] #fit{clip-path:inset(-15px -24px 0)}
 #glass[data-current]:not([data-current=""]) #dock{display:none}
 #opened{height:708px}
@@ -22,7 +22,7 @@
 #library .launcherPage .launcherGrid{padding-top:34px;grid-auto-rows:110px;row-gap:26px}
 #library .lxName{font-size:14px;line-height:17px;letter-spacing:-.3px}
 #library .lxIcon{width:63px;height:63px;border-radius:17px}
-#alerts .alert:has(button:hover),#empty:hover{filter:brightness(1.16)}
+#alerts .alert:has(button:hover){filter:brightness(1.16)}
 #inbox{padding:10px 14px 20px}
 #inbox h2{font-weight:730;font-size:30px;letter-spacing:-1px;margin:5px 2px 16px}
 #inbox h3{font-size:18px;margin:24px 5px 10px}

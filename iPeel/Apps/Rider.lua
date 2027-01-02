@@ -128,7 +128,8 @@ local function selectRow(d,fromMap)
 end
 function S.SameWorldOffer(d,snapshot)
     return d and N.ActiveOffer(d) and d.key==snapshot.key and d.name==snapshot.name and d.source==snapshot.source
-        and d.bridge==snapshot.bridge and d.dest==snapshot.dest and d.price==snapshot.price
+        and d.bridge==snapshot.bridge and d.ownerKey==snapshot.ownerKey
+        and d.dest==snapshot.dest and d.price==snapshot.price
         and d.state==snapshot.state and d.map==snapshot.map and d.x==snapshot.x and d.y==snapshot.y
 end
 -- Use an immutable snapshot from the press. Never substitute a different
@@ -260,6 +261,9 @@ local function bookRide(offer)
     local snapshot=chosen and chosen.snapshot
     local risk=danger(offer)
     local terms=cost==0 and " for free?" or " for "..coin(cost).."? Pay only in the game trade window."
+    if bridge then
+        terms=" for "..coin(cost).."? Wuber may use credit, end a bounty and join or leave a group. Pay in the trade window."
+    end
     S.Confirm("Request a summon to "..dest.." from "..nick(name)..terms,function()
         local d=collect()[key(name)]
         if snapshot and (not S.IsTownMap() or not S.SameWorldOffer(d,snapshot)) then
@@ -358,6 +362,9 @@ S.Page("stops",function(ui)
         ui:Banner(P.L("Where to?"),P.L("From %s"):format(origin()),"map")
     end
     ui:Pair(P.L("Find drivers"),refreshList,P.L("Search & sort"),go("riderTools"),"primary")
+    if S.IsTownMap() and not S.Busy() then
+        ui:Row(P.L("Map"),P.L("See driver locations"),S.OpenTaxiMap,P.L("Open"),"map")
+    end
     if limited then
         local detail=search~="" and search or "Price, favourites or availability"
         ui:Row(clearLabel,detail,resetSearch,P.L("Clear"),"close")
@@ -725,8 +732,7 @@ S.Page("track",function(ui)
     S.TripStatus(ui,r)
     if r.message then ui:Text(r.message) end
     if r.bridge then
-        ui:Text("Use the game's prompts for invites and summons. Pay only in the trade window.")
-        ui:Action("Open trip controls",function() if current(r.id,r.name) then S.OldShow("Ride") end end,"primary")
+        ui:Text("Automatic group settings apply. Verify the summon and pay only in the trade window.")
     elseif r.state=="requesting" then
         if (r.remaining or 0)>0 then
             ui:Text(r.remaining..(r.remaining==1 and " more driver" or " more drivers").." to try if needed.")

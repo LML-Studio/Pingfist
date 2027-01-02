@@ -35,7 +35,7 @@ class PublicEdition(unittest.TestCase):
             (384297, "21", "09:00:00"),
         ]
         self.assertEqual(len(news), len(expected))
-        self.assertEqual(len(jokes), 3)
+        self.assertEqual(len(jokes), 6)
         evidence = (SCRIPT.parent / "README.md").read_text(encoding="utf-8")
         for story, (number, day, clock) in zip(news, expected):
             self.assertEqual(story["id"], f"wowhead-{number}")
@@ -44,7 +44,7 @@ class PublicEdition(unittest.TestCase):
             self.assertEqual(story["date"], f"2026-12-{day}")
             self.assertEqual(story["published"], clock)
             self.assertEqual(API["validate"](story), "Wowhead")
-        self.assertEqual([story["art"] for story in jokes], ["sheep", "fish", "chest"])
+        self.assertEqual([story["art"] for story in jokes], ["gate", "forge", "harbor", "sheep", "fish", "chest"])
         self.assertTrue(all(story["kind"] == "satire" and "source" not in story for story in jokes))
         textures = set()
         for story in news + jokes:
@@ -54,7 +54,7 @@ class PublicEdition(unittest.TestCase):
             self.assertEqual(len(data), 18 + 512 * 256 * 4)
             self.assertEqual(data[12:18], bytes([0, 2, 0, 1, 32, 8]))
             textures.add(hashlib.sha256(data).hexdigest())
-        self.assertEqual(len(textures), 13)
+        self.assertEqual(len(textures), 16)
 
 
 class Edition(unittest.TestCase):

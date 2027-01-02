@@ -87,7 +87,7 @@ function musicView(){
  const automatic='<button data-sf="auto" aria-label="Automatic music">Automatic music<span></span></button>';
  function settingsPage(){
   return '<label class="sfLevel">Demo volume <b></b><input type="range" min="0" max="100" step="5" data-sf="volume" aria-label="Demo volume"></label>'+
-   '<p>Only this demo changes. Forever asks before changing WoW’s shared Music volume.</p>'+
+   '<p>The side keys and this slider change only this tab. In Forever, the side keys adjust WoW’s shared Music volume.</p>'+
    automatic+
    '<p class="sfAutoHint"></p>'+
    Object.entries(kinds).map(([key,mix])=>'<button data-sf="mix" data-kind="'+mix.id+'" data-mix="'+key+'">'+icon(mix.icon,22)+'<b>'+mix.label+'</b><small>'+mix.caption+'</small><span></span></button>').join('')+

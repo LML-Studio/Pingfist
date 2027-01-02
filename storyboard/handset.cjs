@@ -47,6 +47,17 @@ function cityImages(dist,web,edition){
   }
  }
  add('Phone','stats');
+ add('Phone','Ridge',512,256);
+ add('Phone','Key',64);
+ add('Phone','Peel256',256);
+ add('KekTok','Creators',512,128);
+ for(const id of [5,6,7]){
+  const bytes=fs.readFileSync(path.join(__dirname,'phone/films/'+id+'.webp'));
+  if(bytes.toString('ascii',8,12)!=='WEBP')throw Error('Missing KekTok film '+id);
+  const name='city-KekTok-'+id+'.webp';
+  if(web)fs.writeFileSync(path.join(folder,name),bytes);
+  art['KekTok/'+id]=web?'../art/'+name:'data:image/webp;base64,'+bytes.toString('base64');
+ }
  add('Stats','Arena',512,256);
  add('Stats','Ribbon',512,128);
  add('Tablet','Aurora',512,128);
@@ -55,6 +66,12 @@ function cityImages(dist,web,edition){
  add('Craft','BonkBay Enchant Smith Find Stall');
  add('Craft','Clink Deal Nap',256);
  add('Craft','Backdrop',512,256);
+ // Parallel native work may not have supplied its art on an older checkout.
+ // Use the public illustrated map samples in that case.
+ for(const [scene,fallback] of Object.entries({Wanted:'WSG6',Alarm:'AB3',Hound:'AV10',Clue:'DS1',Witness:'Backdrop'})){
+  if(fs.existsSync(path.join(__dirname,'../iPeel/Media/DailyCrit',scene+'.tga')))add('DailyCrit',scene,512,256);
+  else art['DailyCrit/'+scene]=fallback==='Backdrop'?art['Craft/Backdrop']:art['Atlas/'+fallback];
+ }
  add('News','Icon');
  add('News','Mast',512,128);
  add('News',critArt.filter(name=>edition.stories.some(story=>story.art===name)).join(' '),512,256);
@@ -120,12 +137,11 @@ function partnerVoices(){
  const lua=fs.readFileSync(path.join(__dirname,'../iPeel/Courtship.lua'),'utf8');
  function extract(index){
   const intro=lua.split('    ['+index+']={')[1]?.split(/\r?\n    }/)[0];
-  const cheers=lua.split('voices['+index+'].cheers={')[1]?.split(/\r?\n}/)[0];
   const strings=src=>Array.from(src.matchAll(/"(?:\\.|[^"\\])*"/g),m=>JSON.parse(m[0]));
-  if(!intro||!cheers)throw Error('Missing personality '+index);
+  if(!intro)throw Error('Missing personality '+index);
   const groups={};
-  for(const [key,size] of Object.entries({hello:1,welcome:3,match:4,queue:6,results:80,cheers:60})){
-   const values=strings(key==='cheers'?cheers:intro.split('        '+key+'=')[1].split(/\r?\n        \w+=/)[0]);
+  for(const [key,size] of Object.entries({hello:1,welcome:3,match:4,queue:6,results:80})){
+   const values=strings(intro.split('        '+key+'=')[1].split(/\r?\n        \w+=/)[0]);
    if(new Set(values).size!==size||values.length!==size)throw Error('Invalid personality '+index+' '+key);
    groups[key]=values;
   }
@@ -195,7 +211,11 @@ module.exports=function(dist,web,include){
   wanted:phoneImage('Media/EQuestFax/Wanted'),note:phoneImage('Media/EQuestFax/Note',512,256),
   files:phoneImage('Media/EQuestFax/Files',512,1024)
  };
- const css=['screen','dial','atlas','social','launchers','identity','partner-art','feedback','timepiece','cheers','romance','album','device','migration','review','standing','tablet','stats','wartalk','dispatch','music','pocket','city','streets','shops'].map(name=>file(name+'.css')).join('\n');
+ for(const [scene,fallback] of [['mealSpread','kitchen'],['taxiSpread','routes']]){
+  appArt[scene]=fs.existsSync(path.join(__dirname,'../iPeel/Apps/Art',scene+'.tga'))?
+   phoneImage('Apps/Art/'+scene,1024,512):appArt[fallback];
+ }
+ const css=['screen','dial','atlas','social','launchers','identity','partner-art','feedback','timepiece','cheers','romance','album','device','migration','review','standing','tablet','stats','wartalk','dispatch','music','pocket','city','streets','shops','updates'].map(name=>file(name+'.css')).join('\n');
  const manifest=fs.readFileSync(path.join(__dirname,'../iPeel/iPeel.toc'),'utf8');
  const version=manifest.match(/^## Version:[ \t]*([a-zA-Z0-9.+-]+)[ \t]*\r?$/m);
  if(!version)throw Error('Missing or invalid iPeel manifest version');
@@ -205,7 +225,7 @@ module.exports=function(dist,web,include){
   'const musicIcon='+JSON.stringify(musicIcon)+';\nconst musicAssets='+JSON.stringify(musicPreviews(dir,web))+';\n'+
   'const appArt='+JSON.stringify(appArt)+';\n'+
   'const cityImages='+JSON.stringify(cityImages(dist,web,edition))+';\nconst cityNews='+JSON.stringify(edition).replaceAll('<','\\u003c')+';\n'+
-  ['icons','wall','dial','scenic','atlas','social','proposals','world','identity','cheers','album','romance','model','launchers','desktop','feedback','timepiece','wartalk-art','kektok-scenes','wartalk','dispatch','music-player','music','city','streets','shops','apps','migration','review','standing','tablet','stats','pocket','shell'].map(name=>name==='pocket'?file('pocket.js').replace('/* voice bank */{}',()=>JSON.stringify(partnerVoices()).replaceAll('<','\\u003c')):file(name+'.js')).join('\n;\n');
+  ['icons','wall','dial','scenic','atlas','social','proposals','world','identity','cheers','album','romance','model','launchers','desktop','feedback','timepiece','wartalk-art','kektok-scenes','films','wartalk','dispatch','music-player','music','city','streets','shops','apps','migration','review','standing','tablet','stats','pocket','updates','shell'].map(name=>name==='pocket'?file('pocket.js').replace('/* voice bank */{}',()=>JSON.stringify(partnerVoices()).replaceAll('<','\\u003c')):file(name+'.js')).join('\n;\n');
  const html=file('index.html').replace('/* style */',()=>art(css)).replace('/* run */',()=>js);
  fs.writeFileSync(path.join(dir,'index.html'),html);
 };

@@ -89,7 +89,8 @@ quiet("town and side keys",function()
     assert(not F.radio and F.case:IsVisible() and not find("Blacksmith"))
     F:Open("call")
     assert(not find("INC") and not F:CanCall("inc"))
-    for _,key in ipairs({"heal","dispel"}) do F:ArmQuick(key) F:Quick(key) end
+    ui.press(F.volumeUp)
+    ui.press(F.volumeDown)
 end)
 enter("AB",3)
 assert(not F.radio and F.case:IsVisible() and not P.board:IsVisible())
@@ -111,7 +112,7 @@ end
 assert(#ui.sends==n+2 and ui.sends[n+1]=="INSTANCE_CHAT:Blacksmith - 2-3 incoming!")
 assert(ui.sends[n+1]==ui.sends[n+2] and packets==p+2 and P:Budget()==0)
 F:Dock()
-F:ArmQuick("heal") F:Quick("heal")
+ui.press(F.volumeUp)
 assert(#ui.sends==n+2 and packets==p+2)
 combat=false
 fire("PLAYER_REGEN_ENABLED")

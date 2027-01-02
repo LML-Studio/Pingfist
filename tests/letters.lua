@@ -219,8 +219,13 @@ tap("Personality")
 assert(C.voice(9)==2)
 shot("personalities")
 local old=latest()
-F:Credit(1)
-assert(F.db.inbox.cheers[1].voice==2)
+-- A legacy fan keeps the recorded voice even after the player changes it.
+local archived={avatar=3,voice=2,line=6,at=now-1}
+F.db.inbox.cheers[1]=archived
+local signals=F:Unread()
+F:Credit(1,false,1)
+assert(#F.db.inbox.cheers==1 and F.db.inbox.cheers[1]==archived and F:Unread()==signals)
+assert(C.cheer(archived)==C.voices[2].cheers[6])
 P.db.ledger=P.db.ledger or {}
 P.db.ledger.rows={}
 for i,k in ipairs({0,1,4,5,9,10,11}) do
@@ -240,6 +245,7 @@ tap("Personality")
 assert(C.voice(9)==1)
 reload(F)
 assert(F.db.partner.history[7].voice==2 and F.db.inbox.cheers[1].voice==2 and latest().voice==1)
+assert(C.cheer(F.db.inbox.cheers[1])==C.voices[2].cheers[6])
 F:Home()
 F.notes={}
 F.db.partner={enabled=false}

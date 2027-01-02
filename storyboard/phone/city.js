@@ -7,14 +7,17 @@ function musicWidget(){
  const commands={previous:'Previous',play:'Play',pause:'Pause',next:'Next'};
  const mixes={OpenWorld:'Open World',Dungeon:'Dungeon',Boss:'Boss',Fanfare:'Fanfare'};
  const get=key=>root.querySelector('[data-mw="'+key+'"]');
- root.innerHTML='<button data-mw="open">'+symbol('music',36)+'<span><b></b><small></small></span>'+symbol('next',19)+'</button>'+
-  Object.entries(commands).map(([key,name])=>'<button data-mw="'+key+'" aria-label="'+name+'" title="'+name+'">'+musicGlyph(key,22)+'</button>').join('');
+ root.innerHTML='<button data-mw="open">'+symbol('music',54)+'<span><b></b><small></small></span>'+symbol('next',19)+'</button>'+
+  Object.entries(commands).map(([key,name])=>'<button data-mw="'+key+'" aria-label="'+name+'" title="'+name+'">'+musicGlyph(key,30)+'</button>').join('');
  const open=get('open'),play=get('play');
  root.onclick=event=>{
   const button=event.target.closest('button');
-  if(!event.isTrusted||!button||button.disabled||app||mode!=='open'||isLibrary())return;
+  if(!event.isTrusted||!button||button.disabled||app||mode==='off'||activeDemo||isLibrary())return;
   const action=button.dataset.mw;
-  if(action==='open'||action==='play'&&play.dataset.launch==='true')openApp('music');
+  if(action==='open'||action==='play'&&play.dataset.launch==='true'){
+   if(mode==='dock')change('open');
+   openApp('music');
+  }
   else if(action==='play')player.play();
   else if(action==='pause')player.stop();
   else if(action==='next')player.next();
@@ -47,6 +50,44 @@ function musicWidget(){
  });
 }
 
+// Both keys control only the existing tab player. A drag, interrupted press,
+// changed phone posture or right click never changes the mix or sends a call.
+function volumeKeys(){
+ const level=el('level');
+ let hide;
+ for(const [id,delta] of [['volumeUp',5],['volumeDown',-5]]){
+  const key=el(id);
+  let arm;
+  const cancel=()=>{arm=null};
+  key.onpointerdown=e=>{
+   arm=e.isPrimary&&!e.button?{x:e.clientX,y:e.clientY,id:e.pointerId,mode,app}:null;
+  };
+  key.onpointermove=e=>{
+   if(arm&&Math.hypot(e.clientX-arm.x,e.clientY-arm.y)>8)cancel();
+  };
+  // A tap also fires pointerleave after release, before the synthetic click.
+  key.onpointerleave=e=>{if(e.buttons&1)cancel()};
+  key.onpointercancel=key.onblur=cancel;
+  window.addEventListener('blur',cancel);
+  key.onclick=e=>{
+   const ready=arm;
+   cancel();
+   if(mode==='off'||activeDemo||e.button||!e.isTrusted)return;
+   if(e.detail&&(!ready||ready.mode!==mode||ready.app!==app||e.pointerId>0&&ready.id!==e.pointerId||
+      Math.hypot(e.clientX-ready.x,e.clientY-ready.y)>8))return;
+   musicPlayer.setVolume(musicPlayer.state().volume+delta);
+   level.textContent='Music  '+musicPlayer.state().volume+'%';
+   level.hidden=false;
+   clearTimeout(hide);
+   hide=setTimeout(()=>level.hidden=true,1500);
+  };
+  musicPlayer.subscribe(s=>{
+   const hint='Music volume '+(delta>0?'up':'down')+' · '+s.volume+'%';
+   if(key.title!==hint){key.title=hint;key.setAttribute('aria-label',hint)}
+  });
+ }
+}
+
 // Independently observed estimates. A hidden tab never replays missed texts.
 // Background tabs, powered-off phones and changing fields retire the callbacks.
 const pickupPreview=(()=>{
@@ -62,12 +103,16 @@ const pickupPreview=(()=>{
   tip=el('pickupTip');
   bar=el('picks');
   bar.dataset.buzz='0';
-  for(const [key,buff] of Object.entries(buffs)){
-   const cell=cells[key]=document.createElement('button');
+  for(const key of ['berserk','regen']){
+   const buff=buffs[key];
+   const cell=cells[key]=document.createElement('span');
+   cell.tabIndex=0;
+   cell.setAttribute('role','img');
+   cell.hidden=true;
    cell.dataset.pickup=key;
    // The same compact glyphs as the add-on fallback, without client-only spell art.
    const region=[buff.tile%4*64,Math.floor(buff.tile/4)*64,64,64].join(' ');
-   cell.innerHTML='<svg width="32" height="32" viewBox="'+region+'" aria-hidden="true"><image width="256" height="256" href="'+appArt.moves+'"/></svg>'+buff.title+'<b></b>';
+   cell.innerHTML='<svg width="46" height="46" viewBox="'+region+'" aria-hidden="true"><image width="256" height="256" href="'+appArt.moves+'"/></svg><b></b>';
    const show=()=>{
     tip.textContent=buff.title+' · '+buff.effect+' '+(map===3||town||ended?'No estimate here.':
      'Your pickup starts a ~'+(map===1?90:buff.span)+' s estimate. '+(map===1?'The next buff is random. ':'')+'Check the spot at zero.');
@@ -84,16 +129,25 @@ const pickupPreview=(()=>{
   window.addEventListener('pagehide',cancel);
  }
  function refresh(){
+  if(!bar)return;
+  let any=false;
   for(const [key,cell] of Object.entries(cells)){
    const seconds=Math.max(0,Math.ceil(((deadlines[key]||0)-Date.now())/1000));
-   const label=seconds?'~'+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'):'Off';
+   cell.hidden=!seconds||!hasSignal()||map===3||mode==='off';
+   if(cell.hidden){
+    if(cell.hasAttribute('aria-describedby'))cell.onblur();
+    cell.querySelector('b').textContent='';
+    continue;
+   }
+   any=true;
+   const label='~'+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
    const value=cell.querySelector('b');
    if(value.textContent===label)continue;
    value.textContent=label;
-   cell.classList.toggle('idle',!seconds);
    cell.classList.toggle('soon',seconds>0&&seconds<=10);
-   cell.setAttribute('aria-label',buffs[key].title+(seconds?', about '+seconds+' seconds':', unknown'));
+   cell.setAttribute('aria-label',buffs[key].title+', about '+seconds+' seconds');
   }
+  if(bar.hidden===any){bar.hidden=!any;layout()}
  }
  function clear(key){
   const job=jobs[key];

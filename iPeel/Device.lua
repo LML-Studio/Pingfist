@@ -78,6 +78,7 @@ function P:Reset()
 end
 F:Init(function(self)
     local frame=CreateFrame("Frame")
+    local suspended
     frame:RegisterEvent("PLAYER_ENTERING_WORLD")
     frame:RegisterEvent("PLAYER_LEAVING_WORLD")
     frame:SetScript("OnEvent",function(_,event)
@@ -87,19 +88,32 @@ F:Init(function(self)
         if not F.active then return end
         if event=="PLAYER_ENTERING_WORLD" then
             F:Deliver()
+            -- Delivery or a field transition may already have rebuilt the controls.
+            local stale=suspended==F.generation
+            suspended=nil
+            if F.mode~="awake" or not F.root:IsShown() or F.cover:IsShown() then return end
             -- A loading screen invalidates timers and touch handlers. Redraw
             -- the visible page without requesting another Taxi search.
             local redraw=F.app=="wartalk" or F.app=="soulber" or F.app=="doughdash"
                 or F.app=="home" or F.app=="map" or F.app=="music"
                 or F.app=="bank" or F.app=="news" or F.app=="craft"
-            if redraw and F.mode=="awake" and F.root:IsShown() and not F.cover:IsShown() then
-                F:Refresh()
+            if redraw or (stale and F.app=="radio") then F:Refresh()
+            elseif stale and F.app=="messages" and F.messageScroll then F:ResumeMessages()
+            elseif stale and F.app=="camera" then F:ResumeCamera()
             end
         else
             if F.SuspendApps then F:SuspendApps() end
             if F.app=="wartalk" then F:InterruptKekTap() end
             F:ResetRoutes()
-            F.generation=F.generation+1
+            if F.app=="radio" then
+                -- Radio tracks the selected report across consecutive draws.
+                -- Cancel the press now and let the return draw advance its generation.
+                F:Interrupt()
+            else
+                F:Blur()
+                F.generation=F.generation+1
+            end
+            suspended=F.generation
             F.powerStart=nil
             if F.dragging then F.root:StopMovingOrSizing() F.dragging=nil F:Place() end
         end

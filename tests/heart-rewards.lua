@@ -47,7 +47,7 @@ local function login(saved,phase,k,d)
     g.PingfistDB=copy(saved or {phone={startup=false,partner={guide={state="done",tips=false}}}})
     g.phase,g.live,g.epoch=phase or 0,phase~=nil,1800000000
     g.card={guid=me,faction=1,killingBlows=k,deaths=d}
-    g.roster={}
+    g.roster,g.rosterReads={},0
     function g.GetServerTime() return g.epoch+math.floor(g.GetTime()) end
     function g.issecretvalue(v) return v==secret end
     function g.canaccessvalue(v) return v~=blocked end
@@ -59,7 +59,11 @@ local function login(saved,phase,k,d)
     function g.GetCurrentRegion() return 1 end
     function g.GetNormalizedRealmName() return "Training" end
     function g.GetNumGroupMembers() return #g.roster end
-    local function slot(unit) return g.roster[tonumber(unit:match("^raid(%d+)$"))] or {} end
+    local function slot(unit)
+        local i=tonumber(unit:match("^raid(%d+)$"))
+        if i then g.rosterReads=g.rosterReads+1 end
+        return g.roster[i] or {}
+    end
     function g.UnitIsUnit(a,b) return a==b or slot(b).self==true end
     function g.UnitIsFriend(_,unit) return slot(unit).friend end
     function g.UnitRace(unit)
@@ -153,7 +157,22 @@ local function login(saved,phase,k,d)
     g.F=F
     return g
 end
+local function withPartner(id,inbox)
+    return login({phone={startup=false,inbox=inbox,partner={race=math.ceil(id/2),gender=2-id%2,
+        guide={state="done",tips=false}}}})
+end
 local function milestones(g,expected)
+    local totals={}
+    for _,r in ipairs(g.F.db.partner.milestones) do
+        assert(r.photo>=12 and r.photo<=16 and not r.avatar and names[r.id] and r.total%5==0)
+        assert(g.F.heart.reward(r):find(tostring(r.total),1,true))
+        totals[#totals+1]=r.total
+    end
+    local got=table.concat(totals,",")
+    assert(got==expected,"Expected ["..expected.."], got ["..got.."]")
+    assert(g.F:Unread("cheer")==0 and not g.F.collectNotes)
+end
+local function archivedMilestones(g,expected)
     local rows=g.F.db.inbox.cheers
     local totals={}
     for _,r in ipairs(rows) do
@@ -247,7 +266,7 @@ check("16 adult cast IDs, portrait cells, names, paths and retained voices",func
 end)
 
 check("personal credit across deaths, duplicate sources, batch and next field",function()
-    local g=login()
+    local g=withPartner(6)
     local F=g.F
     g.enter()
     g.fire("PARTY_KILL",other,"Player-2-1")
@@ -264,7 +283,7 @@ check("personal credit across deaths, duplicate sources, batch and next field",f
     g.hit(5)
     g.score(5,1)
     g.advance(1.1)
-    assert(g.P.matchKills==5 and F.life==1 and #F.db.inbox.cheers==5)
+    assert(g.P.matchKills==5 and F.life==1 and #F.db.inbox.cheers==0)
     milestones(g,"5")
     g.score(9,1)
     g.advance(1.1)
@@ -279,7 +298,7 @@ check("personal credit across deaths, duplicate sources, batch and next field",f
     g.advance(1.1)
     g.score(15,2)
     g.advance(1.1)
-    assert(#F.db.inbox.cheers==20 and g.P.matchKills==20)
+    assert(#F.db.inbox.cheers==0 and g.P.matchKills==20 and F:Unread()==0 and #F:Previews()==0)
     milestones(g,"5,10,15,20")
     g.score(20,2)
     g.complete()
@@ -290,28 +309,30 @@ check("personal credit across deaths, duplicate sources, batch and next field",f
     assert(F.life==0 and g.P.matchKills==0)
     g.score(5,0)
     g.advance(1.1)
-    milestones(g,"10,15,20,5")
+    milestones(g,"5,10,15,20,5")
     g.private()
 end)
 
-check("field roster, stale slots, partner exclusion and a fresh line deck",function()
-    local g=login()
+check("no roster sampling, archived fan pictures and no fallback for automatic portraits",function()
+    local g=login({phone={startup=false,partner={guide={state="done",tips=false}},
+        inbox={cheers={{avatar=3,line=2,voice=2,at=100,id=3,total=5,photo=12}},
+            fanArchive={[3]={{avatar=3,line=1,voice=2,at=95}}}}}})
     local F=g.F
-    g.math.random=function(n) assert(n>=1) return 1 end
     g.roster={{friend=true,race="Human",sex=2,self=true},{friend=false,race="Orc",sex=3},
         {friend=true,race="NightElf",sex=3},{friend=true,race=secret,sex=2},
         {friend=blocked,race="Troll",sex=3},{friend=true,race="Dwarf",sex=2}}
     g.enter()
     for i=1,5 do g.hit(i) end
     local rows=F.db.inbox.cheers
-    local first=rows[1].line
-    for i=1,5 do assert(rows[i].avatar==3 and rows[i].voice==2) end
-    assert(last(F:Previews()).row==rows[5])
+    local fan=rows[1]
+    assert(#rows==1 and fan.avatar==3 and fan.voice==2 and fan.line==2)
+    assert(#F:Previews()==0 and F:Unread()==0)
+    milestones(g,"")
+    archivedMilestones(g,"5")
     publicOnly(F:Previews())
     g.roster[6]={friend=true,race="Troll",sex=3}
     g.hit(6)
-    assert(last(rows).avatar==3 and last(rows).line~=first)
-    local fan=rows[5]
+    assert(last(rows)==fan and g.rosterReads==0)
     F:Thread("cheer",3,fan)
     assert(not F.partnerEdit and not F.teamEdit and F.bar.title:GetText()~="PrivateRoster")
     local photo
@@ -328,20 +349,25 @@ check("field roster, stale slots, partner exclusion and a fresh line deck",funct
     assert(#F.db.partner.history==0,"Early exit produced a result")
     g.enter()
     g.hit(1)
-    assert(last(rows).avatar==16 and last(rows).line==first,"Stale roster or line pool")
+    assert(last(rows)==fan and #rows==1 and g.rosterReads==0)
     g.roster={}
     g.exit()
     g.enter()
-    for i=1,5 do
-        g.hit(i)
-        local id=last(rows).avatar
-        assert(names[id] and id~=6)
-    end
+    for i=1,5 do g.hit(i) end
+    assert(#rows==1 and rows[1]==fan and g.rosterReads==0 and #F:Previews()==0)
+    milestones(g,"")
+    local restored=login(g.P.db)
+    archivedMilestones(restored,"5")
+    local archive=restored.F.db.inbox.fanArchive[3]
+    assert(#archive==1 and archive[1].line==1 and archive[1].at==95)
+    restored.private()
     g.private()
 end)
 
-check("all 16 fan appearances, distinct names and selected milestone partners",function()
-    local g=login()
+check("all 16 archived fan identities stay distinct from selected quiet partners",function()
+    local saved={}
+    for id=1,16 do saved[id]={avatar=id,line=id,at=id,voice=2} end
+    local g=withPartner(1,{cheers=saved})
     local F=g.F
     local titles={}
     for id=1,16 do
@@ -351,23 +377,24 @@ check("all 16 fan appearances, distinct names and selected milestone partners",f
         g.enter()
         g.score(4,0)
         g.advance(1.1)
-        local note=last(F:Previews())
-        assert(note.row.avatar==id and not note.row.total and not note.row.photo)
-        assert(note.title~=names[id] and not titles[note.title])
-        titles[note.title]=id
+        assert(#F:Previews()==0 and F:Unread()==0 and #F.db.partner.milestones==id-1)
+        local fan=F.db.inbox.cheers[id]
+        assert(fan.avatar==id and not fan.total and not fan.photo)
+        F:Thread("cheer",id,fan)
+        local title=F.bar.title:GetText()
+        assert(F.thread=="cheer" and title~=names[id] and not titles[title])
+        titles[title]=id
         publicOnly(F:Previews())
-        F:Follow(note)
-        assert(F.thread=="cheer" and F.bar.title:GetText()==note.title)
         F:Home()
         g.score(5,0)
         g.advance(1.1)
-        local milestone=last(F:Previews())
-        assert(milestone.kind=="partner"..partner and milestone.title==names[partner])
-        assert(milestone.row.id==partner and milestone.row.total==5 and not milestone.row.avatar)
-        assert(milestone.row.photo>=12 and milestone.row.photo<=16)
+        local milestone=last(F.db.partner.milestones)
+        assert(#F:Previews()==0 and F:Unread()==0 and #F.db.partner.milestones==id)
+        assert(milestone.id==partner and milestone.total==5 and not milestone.avatar)
+        assert(milestone.photo>=12 and milestone.photo<=16 and g.rosterReads==0)
         publicOnly(F:Previews())
-        F:Follow(milestone)
-        assert(F.thread=="partner" and F.bar.title:GetText()==milestone.title)
+        F:Thread("partner",partner,milestone)
+        assert(F.thread=="partner" and F.bar.title:GetText()==names[partner])
         F:Home()
         g.exit()
     end
@@ -376,59 +403,54 @@ check("all 16 fan appearances, distinct names and selected milestone partners",f
     g.roster={{friend=true,race="Dwarf",sex=2},{friend=true,race="Dwarf",sex=2},
         {friend=true,race="Human",sex=2}}
     g.enter()
-    local previous
     for i=1,9 do
         g.hit(i)
-        local note=last(F:Previews())
-        if i==5 then
-            assert(note.kind=="partner6" and note.title==names[6])
-        else
-            local id=note.row.avatar
-            assert((id==1 or id==3) and id~=previous and titles[note.title]==id,"Wrong fan or repeated portrait")
-            previous=id
-        end
+        assert(#F:Previews()==0 and #F.db.inbox.cheers==16 and g.rosterReads==0)
+        assert(#F.db.partner.milestones==(i>=5 and 17 or 16))
     end
+    assert(last(F.db.partner.milestones).id==6)
     g.private()
 end)
 
-check("five milestone scenes rotate, even when the fan never changes",function()
-    local g=login()
+check("five quiet milestone scenes rotate for the selected partner",function()
+    local g=withPartner(8)
     g.roster={{friend=true,race="Gnome",sex=3}}
     g.enter()
     local seen={}
     for i=1,25 do
         g.hit(i)
-        local r=last(g.F.db.inbox.cheers)
+        local r=last(g.F.db.partner.milestones)
+        assert(#g.F.db.inbox.cheers==0 and #g.F:Previews()==0 and #g.F.db.partner.milestones==math.floor(i/5))
         if i%5==0 then
             assert(r.total==i and r.id==8 and r.photo>=12 and r.photo<=16 and not seen[r.photo])
             seen[r.photo]=true
-        else assert(not r.photo) end
+        end
     end
-    milestones(g,"10,15,20,25")
+    milestones(g,"5,10,15,20,25")
     g.private()
 end)
 
 check("reload into nine is silent, ten is paid once",function()
-    local g=login()
+    local g=withPartner(6)
     g.enter()
     g.score(9,1)
     g.advance(1.1)
     milestones(g,"5")
     g=login(g.P.db,3,9,1)
-    assert(g.P.matchKills==9 and #g.F.db.inbox.cheers==9 and g.F:Unread("cheer")==0)
+    assert(g.P.matchKills==9 and #g.F.db.inbox.cheers==0 and g.F:Unread()==0)
     g.score(10,1)
     g.hit(10)
     g.score(10,1)
     g.advance(1.1)
     milestones(g,"5,10")
-    assert(#g.F.db.inbox.cheers==10)
+    assert(#g.F.db.inbox.cheers==0 and #g.F:Previews()==0)
     g.complete()
     g.exit()
     g.private()
 end)
 
 check("the fifth hit on the buzzer survives immediate completion",function()
-    local g=login()
+    local g=withPartner(6)
     g.enter()
     for i=1,4 do g.hit(i) end
     g.score(5,0)
@@ -443,7 +465,7 @@ check("the fifth hit on the buzzer survives immediate completion",function()
 end)
 
 check("a late final card crosses two milestones exactly once",function()
-    local g=login()
+    local g=withPartner(6)
     g.enter()
     g.score(4,0)
     g.advance(1.1)
@@ -515,7 +537,7 @@ check("a final death remains evidence even when the kill count arrives later",fu
 end)
 
 check("a complete pair arriving late can still verify flawless",function()
-    local g=login()
+    local g=withPartner(6)
     g.enter()
     g.score(10,0)
     g.complete()
@@ -567,7 +589,7 @@ check("suppressed, wrong-player, wrong-side and unavailable scores",function()
 end)
 
 local function pending()
-    local g=login()
+    local g=withPartner(6)
     g.enter()
     g.score(11,0)
     g.advance(1.1)
@@ -784,11 +806,16 @@ check("malformed saves cannot promote a picture or reassign its sender",function
     ordinary(p.history[1],9)
     flawless(p.history[2])
     g.private()
-    milestones(g,"5")
+    archivedMilestones(g,"5")
 end)
 
 check("500-credit stress, bounded history, no idle fan sampling or frame growth",function()
-    local g=login()
+    local recent,older={},{}
+    for i=1,20 do
+        recent[i]={avatar=1,at=100+i,line=i}
+        older[i]={avatar=2,at=i,line=i}
+    end
+    local g=withPartner(6,{cheers=recent,fanArchive={[2]=older}})
     local F=g.F
     g.enter()
     local reads,updates,signals=0,0,0
@@ -800,18 +827,23 @@ check("500-credit stress, bounded history, no idle fan sampling or frame growth"
     g.P.matchKills=500
     F:Credit(500)
     print("500 credits | UnitRace",reads,"UpdateHome",updates,"Signal",signals,"audio",#g.ui.audio-before)
-    assert(reads<=1 and updates<=3 and signals==1,"Repeated work inside the credit batch")
-    assert(#g.ui.audio-before==1 and #F.db.inbox.cheers==20 and #F.notes<=20)
-    milestones(g,"485,490,495,500")
+    assert(reads==0 and g.rosterReads==0 and updates<=3 and signals==0,"Repeated work inside the credit batch")
+    assert(#g.ui.audio==before and #F.db.inbox.cheers==20 and #F.notes==0 and #F:Previews()==0)
+    local expected={}
+    for k=405,500,5 do expected[#expected+1]=k end
+    milestones(g,table.concat(expected,","))
     local function retained(inbox)
         local counts,archived={},0
-        for _,r in ipairs(inbox.cheers) do counts[r.avatar]=(counts[r.avatar] or 0)+1 end
+        for i,r in ipairs(inbox.cheers) do
+            assert(r.avatar==1 and r.line==i and r.at==100+i)
+            counts[r.avatar]=(counts[r.avatar] or 0)+1
+        end
         for id,rows in pairs(inbox.fanArchive) do
             assert(names[id] and #rows+(counts[id] or 0)<=20)
-            for _,row in ipairs(rows) do assert(row.avatar==id) end
+            for i,row in ipairs(rows) do assert(id==2 and row.avatar==id and row.line==i and row.at==i) end
             archived=archived+#rows
         end
-        assert(archived>0)
+        assert(#inbox.cheers==20 and archived==20)
         return archived
     end
     local count=retained(F.db.inbox)

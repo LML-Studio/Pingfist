@@ -1,7 +1,6 @@
 -- Keep the animations off the login path. Load once on the first visit.
 local clips
-local function loadClips()
-    if clips then return end
+local function loadOriginals()
 -- BEGIN CLIPS
 clips={
     {name="FlipWhisk",place="Butterbell Inn",line="Perfect landing. Wrong plate.",reply="The hat counts as a plate.",seconds=6,poster=48,tracks={
@@ -319,6 +318,31 @@ local tags={"#TavernTok","#GoblinGarage","#AskAnAlchemist","#CityWatch","#AirMai
     "#GhostWalk","#PortalPets","#DruidLife","#FlightPath","#Engineering","#GoneFishing",
     "#EscortQuest","#Blacksmithing","#RollNeed","#SporeClub","#RaidBreakfast","#SnowDay","#MailRoom","#TelAbim"}
 local likes={1842,7123,4118,9352,502,6510,1240,871,220,974,8310,203,1544,801,991,1510,332,612,1934,129}
+-- Feed position is independent of the numbered film pages, scenery and portraits.
+-- The original twenty entries stay in their generator's order, after the premieres.
+local function loadClips()
+    if clips then return end
+    loadOriginals()
+    local archive=clips
+    clips={
+        {film=5,avatar=0,seconds=6,poster=50,name="CaptainVolley",place="Booty Bay",
+            line="Who swapped my football for a cannonball?",reply="That went straight through the net.",
+            tag="#DeckLeague",likes=3841,chatter={"The referee just jumped ship.","Is the plank in play?"}},
+        {film=6,avatar=1,seconds=6,poster=50,name="GearFever",place="Tinker Town",
+            line="Chat rolled need on my heart.",reply="Is it soulbound yet?",
+            tag="#HeartOfGold",likes=8724,chatter={"Our tank wants to know if it stacks.","That sparkle just pulled the boss."}},
+        {film=7,avatar=2,seconds=6,poster=67,name="NightGrind",place="Gadgetzan",
+            line="Four wheels. One rail. No hearthstone.",reply="Who enchanted those wheels?",
+            tag="#MidnightGrind",likes=6935,chatter={"The stairs were right there.","That landing needs a slow replay."}},
+    }
+    local films={FlipWhisk=1,TorqueTink=2,VialViolet=3,BarrelDash=4}
+    for i,clip in ipairs(archive) do
+        clip.film=films[clip.name]
+        if clip.film then clip.mark=11+clip.film else clip.scenery=i end
+        clip.chatter,clip.tag,clip.likes=chatter[i],tags[i],likes[i]
+        clips[#clips+1]=clip
+    end
+end
 local pages={}
 local function filmPage(slot,page)
     local key=(slot-1)*9+page
@@ -337,6 +361,326 @@ function F:EnterKekTok()
     self:ResetKekMotion()
 end
 
+-- Guard Radio shares the phone's app registry and control pool. This log is
+-- session-only. It contains no player names, unit tokens, GUIDs or chat rows.
+local function guardBadge(x,y)
+    local face=F:Icon("App",x,y,70)
+    face:SetVertexColor(P.rgb("102344"))
+    for i,c in ipairs({"ff445f","49bdff"}) do
+        local light=F:Image(x+8+(i-1)*28,y+8,26,7,F.path.."Pill.tga","ARTWORK",1)
+        light:SetVertexColor(P.rgb(c))
+    end
+    F:Image(x+10,y+16,50,50,P.media.."Stats\\Honor.tga","ARTWORK",2)
+end
+
+do
+    local reports,limit={},32
+    local serial,selected,generation,dirty=0
+    local classes={DRUID="Druid",HUNTER="Hunter",MAGE="Mage",PALADIN="Paladin",PRIEST="Priest",
+        ROGUE="Rogue",SHAMAN="Shaman",WARLOCK="Warlock",WARRIOR="Warrior"}
+    local fieldLines={
+        WSG="Warsong patrol, book the suspect for grand theft life. The flag gets its own lawyer.",
+        AB="Basin patrol, another unlawful eviction. A graveyard does not count as new housing.",
+        DS="Island patrol, charge the suspect with piracy. No, a parrot is not required.",
+        AV="Valley patrol, file this one as a cold case. Bring a shovel and two coats.",
+    }
+    local lines={
+        "All units, one count of grand theft life. Send the spirit healer a coffee.",
+        "Book the suspect for a hit and run. If they walk back, make it a hit and stroll.",
+        "Dispatch to all guards, one unlawful soul removal. Check the lost and found.",
+        "One more express trip to the graveyard. Check the suspect for a taxi permit.",
+        "All units, a health bar has gone missing. Last seen getting shorter.",
+        "Put out a warrant for disturbing the peace. Yes, even in a battleground.",
+        "One count of reckless adventuring. Fine payable in gold, silver or apologies.",
+        "Patrol, take a statement from the ghost. Bring someone who speaks Spirit.",
+        "Send backup. One more customer for the spirit healer and no tip in sight.",
+        "Watch for the suspect. We need a sketch before the next gear upgrade.",
+        "One count of illegal fast travel. The passenger did not request a graveyard.",
+        "Guards, open a case for aggravated PvP. Please stop rolling on the evidence.",
+    }
+    local function levelOf(n)
+        if type(n)=="number" and n>=1 and n<=60 and n==math.floor(n) then return n end
+    end
+    local function describe(class,level)
+        if level then return "Level "..level..(class and " "..class or "") end
+        return class
+    end
+    local function player()
+        local _,class=F:Read(UnitClass,"player")
+        return describe(classes[class],levelOf(F:Read(UnitLevel,"player")))
+    end
+    local function stamp()
+        local s=F:Read(date,"%H:%M")
+        if type(s)=="string" and s:match("^%d%d:%d%d$") then return s end
+    end
+    function F:RecordGuardKO(match,code,n,source,class,level,single)
+        if not P.mapNames[code] or not fieldLines[code] then return end
+        local victim=describe(classes[class],levelOf(level))
+        if n<=match.floor then
+            -- Never guess which victim belongs to which slot in a batch.
+            -- Only one outstanding credit can accept a late direct detail.
+            if source=="Direct" and n==match.floor and match.pending then
+                match.pending.source,match.pending.victim="Direct",victim
+                match.pending,dirty=nil,true
+            end
+            return
+        end
+        local at,suspect=stamp(),player()
+        -- Advance every serial, even if a large correction rolls older
+        -- reports out of the buffer. Work per update stays bounded.
+        local first=math.max(match.floor+1,n-limit+1)
+        serial=serial+first-match.floor-1
+        for _=first,n do
+            serial=serial+1
+            local slot=(serial-1)%(#lines+1)
+            local line=lines[slot] or fieldLines[code]
+            table.insert(reports,1,{code=code,serial=serial,at=at,
+                suspect=suspect,victim=victim,line=line,source=source,received=GetTime()})
+            if #reports>limit then table.remove(reports) end
+        end
+        match.floor=n
+        match.pending=single and reports[1] or nil
+        dirty=true
+    end
+
+    local function text(x,y,w,h,value,size,color,align)
+        return F:Text(x,y,w,h,value,size,color,align,true)
+    end
+    -- The dial is decorative. It follows no chat or game radio channels.
+    local driver,signal,loading,absent,logout
+    local handle,level,expires,nextCue,unavailable=nil,nil,0,0,false
+    local function visible()
+        return F.active and F.mode=="awake" and F.app=="radio" and P.db.hudEnabled
+            and F.body:IsVisible() and not F.cover:IsShown() and not (loading or absent or logout)
+    end
+    local function quiet()
+        local id=handle
+        handle,level,nextCue=nil,nil,0
+        if id and GetTime()<expires then
+            local ok,result=pcall(StopSound,id)
+            if not ok or (issecretvalue and issecretvalue(result))
+                or (canaccessvalue and not canaccessvalue(result)) or result==false then unavailable=true end
+        end
+    end
+    local function static(now)
+        local volume=F.db.audio
+        if not P.db.sound or volume==0 or unavailable or
+            type(PlaySoundFile)~="function" or type(StopSound)~="function" then
+            if handle then quiet() end
+            return
+        end
+        if handle and level~=volume then quiet() end
+        if unavailable or now<nextCue then return end
+        -- Short, gently gated bursts. No sound callbacks or timers survive the view.
+        local file=F.path..(volume==1 and "StaticSoft.ogg" or "Static.ogg")
+        local played,id=F:Read(PlaySoundFile,file,"SFX")
+        if played==false then nextCue=now+5 return end
+        if played~=true or type(id)~="number" or id<1 or id%1~=0 then
+            unavailable=true
+            return
+        end
+        handle,level,expires,nextCue=id,volume,now+2.2,now+2.35+.39*(1+math.sin(now*3.7))
+    end
+    local function mark(x,y,w,h,color,alpha,z)
+        local image=F:Image(x,y,w,h,F.path.."Pill.tga","ARTWORK",z)
+        image:SetVertexColor(P.rgb(color))
+        image:SetAlpha(alpha)
+        return image
+    end
+    local function paint(t)
+        local s=signal
+        local compact=s.row~=nil
+        local p=.5-.5*math.cos(t*.74)
+        local peak=p*40
+        local burst=compact and not selected and math.max(0,1-(GetTime()-s.row.received)/1.35) or 0
+        if P.db.reduce then burst=0 end
+        for i=0,40 do
+            local a=math.max(0,1-math.abs(peak-i)/8)
+            local noise=.5+.29*math.sin(i*2.4+t*7)+.21*math.cos(i*1.13-t*11)
+            local echo=.5+.5*math.sin(i*.41-t*2)
+            local gain=.12+.26*echo+.48*a+.14*burst
+            local h=4+math.floor((compact and 45 or 144)*gain*(.36+.64*noise))
+            s.bars[i]:SetSize(4,h)
+            s.bars[i]:SetAlpha(.62+.18*noise+.2*a)
+            if not compact then
+                local halo=math.min(150,h+12+30*a)
+                s.halo[i]:SetSize(8,halo)
+                s.halo[i]:SetAlpha(.07+.19*a)
+            end
+        end
+        s.led:SetAlpha(.76+.24*math.sin(t*3.1))
+        if not compact then
+            local station=math.min(4,1+math.floor(4*p))
+            local x=28+math.floor(320*p)
+            P.at(s.glass,x-9,285,18,40)
+            P.at(s.needle,x-2,285,4,40)
+            if station~=s.station then
+                s.station=station
+                P.FitPhone(s.name,P.mapNames[P.order[station]],24,true)
+                for i=1,4 do s.labels[i]:SetTextColor(P.rgb(i==station and "ffd47a" or "91afcf")) end
+            end
+        end
+    end
+    local function suspend()
+        driver:SetScript("OnUpdate",nil)
+        quiet()
+    end
+    local function sweep(frame,dt)
+        frame.elapsed=frame.elapsed+dt
+        if frame.elapsed<.08 then return end
+        frame.elapsed=0
+        if not visible() then suspend() return end
+        if P.db.reduce then frame:SetScript("OnUpdate",nil) paint(0) return end
+        paint(GetTime()-frame.start)
+    end
+    local function tune(now)
+        if not visible() then
+            if handle or driver:GetScript("OnUpdate") then suspend() end
+            return
+        end
+        if P.db.reduce then
+            if driver:GetScript("OnUpdate") then driver:SetScript("OnUpdate",nil) paint(0) end
+        elseif not driver:GetScript("OnUpdate") then
+            driver.elapsed=0
+            driver:SetScript("OnUpdate",sweep)
+        end
+        static(now)
+    end
+    local events={"PLAYER_LEAVING_WORLD","PLAYER_ENTERING_WORLD","PLAYER_LOGOUT",
+        "LOADING_SCREEN_ENABLED","LOADING_SCREEN_DISABLED"}
+    local function radio(row)
+        if not driver then
+            -- Keep the lifetime marker independent of UIParent. It still gets
+            -- OnHide if the pool is cleared during a hidden loading screen.
+            driver=P.at(CreateFrame("Frame",nil,F.body),0,0,1,1)
+            local lifetime=CreateFrame("Frame")
+            F.pool.GuardRadio={driver,lifetime}
+            driver:SetScript("OnEvent",function(_,event)
+                if event=="PLAYER_LOGOUT" then logout=true
+                elseif event=="PLAYER_LEAVING_WORLD" then absent=true
+                elseif event=="PLAYER_ENTERING_WORLD" then absent=false
+                else loading=event=="LOADING_SCREEN_ENABLED" end
+                if not visible() then suspend() end
+            end)
+            driver:SetScript("OnHide",function()
+                driver:SetScript("OnUpdate",nil)
+                if not visible() then quiet() end
+            end)
+            lifetime:SetScript("OnHide",function()
+                if F.app~="radio" or F.mode~="awake" then
+                    suspend()
+                    for _,name in ipairs(events) do pcall(driver.UnregisterEvent,driver,name) end
+                    signal,loading,absent=nil,nil,nil
+                end
+            end)
+            F.root:HookScript("OnHide",suspend)
+            F.cover:HookScript("OnShow",suspend)
+        end
+        if not signal then
+            driver.start=GetTime()
+            for _,name in ipairs(events) do pcall(driver.RegisterEvent,driver,name) end
+        end
+        F.pool.GuardRadio.used=2
+        F.pool.GuardRadio[2]:Show()
+        driver:Show()
+        local s={bars={},halo={},row=row,labels={}}
+        signal=s
+        F:Box(8,86,360,row and 94 or 340,"091c32",.98)
+        s.led=mark(25,104,10,10,"5af3dc",1)
+        text(44,94,157,28,row and (selected and "PLAYBACK" or "LAST DISPATCH") or "STANDBY",15,"82e4ff")
+        text(205,94,143,28,row and ("#"..row.serial..(row.at and "   "..row.at or "")) or "AZEROTH",15,"fff1c4","RIGHT")
+        if not row then
+            for i=0,4 do mark(28,138+36*i,320,1,"4b97c5",.33,-2) end
+            for i=0,8 do mark(28+i*40,138,1,144,"4b97c5",.26,-2) end
+            for i=0,40 do
+                local h=i%10==0 and 24 or i%5==0 and 16 or 8
+                mark(27+i*8,314-h,2,h,"a8d9ec",.68)
+            end
+            s.glass=mark(0,285,18,40,"ffc25c",.21,1)
+            s.needle=mark(0,285,4,40,"ffca68",1,2)
+            for i=1,4 do
+                s.labels[i]=text(28+(i-1)*80,321,80,29,"CH 0"..i,15,"91afcf","CENTER")
+            end
+            s.name=text(20,359,336,43,"",24,"effaff","CENTER")
+            text(12,452,352,43,"All quiet on the air",26,F.fg,"CENTER")
+            text(31,499,314,67,"Your next personal killing blow in a battleground opens a case.",17,F.dim,"CENTER")
+            text(9,589,358,36,"Only you can see these reports.",15,F.dim,"CENTER")
+        end
+        -- Anchor once so the bars only change dimensions and opacity per sample.
+        local function bar(i,width,tint,alpha,z)
+            local b=mark(0,0,width,4,tint,alpha,z)
+            b:ClearAllPoints()
+            b:SetPoint("CENTER",F.body,"TOPLEFT",28+8*i,row and -145 or -210)
+            return b
+        end
+        for i=0,40 do
+            local tint=i<19 and "ff6787" or i<22 and "ffdb92" or "56deff"
+            if not row then s.halo[i]=bar(i,8,tint,.14,-1) end
+            s.bars[i]=bar(i,4,tint,1)
+        end
+        paint(P.db.reduce and 0 or GetTime()-driver.start)
+        tune(GetTime())
+    end
+    local function index()
+        if selected then
+            for i,row in ipairs(reports) do if row==selected then return i end end
+            selected=nil
+        end
+        return 1
+    end
+    local function control(x,label,to,enabled,primary)
+        -- A KO can arrive between painting the controls and releasing one.
+        local target=reports[to]
+        local b=F:Button(x,551,112,50,label,function()
+            selected=not primary and target~=reports[1] and target or nil
+            F:Refresh()
+        end,
+            primary and "1464c9" or F.card,primary and "ffffff" or F.fg,16,true)
+        if not enabled then
+            b:Disable()
+            b.face:SetVertexColor(P.rgb(F.card))
+            b:SetAlpha(.82)
+            b.caption:SetTextColor(P.rgb(F.dim))
+        end
+        return b
+    end
+    F:Register("radio",function(self)
+        if generation~=self.generation-1 then selected=nil end
+        generation,dirty=self.generation,nil
+        self:Title("Guard Radio",function() selected=nil self:Open("media") end,true)
+        guardBadge(12,5)
+        text(94,7,266,36,"Police Scanner",26)
+        text(94,40,272,30,"Tel'Abim Mobile",17,self.dim)
+        local i=index()
+        local row=reports[i]
+        radio(row)
+        if not row then return end
+
+        self:Box(8,189,360,126,"162c4f")
+        self:Image(246,198,108,108,P.media..row.code..".tga")
+        text(25,201,212,24,"CRIME SCENE",15,"ffce65")
+        text(25,224,217,46,P.mapNames[row.code],25,"ffffff")
+        text(25,271,218,28,"Killing blow  /  "..row.source,15,"c5dfff")
+        text(18,327,110,29,"WANTED",15,self.accent)
+        text(128,325,230,33,row.suspect and "You, "..row.suspect or "You",18,self.fg,"RIGHT")
+        self:Box(19,363,338,1,self.dim,.32)
+        text(18,369,110,29,"VICTIM",15,self.dim)
+        text(128,367,230,33,row.victim or "Unidentified",18,self.fg,"RIGHT")
+        self:Box(8,407,360,130,self.card)
+        text(23,414,325,26,"GUARD DISPATCH",15,self.accent)
+        text(23,439,328,88,row.line,18,self.fg)
+        control(10,"Older",i+1,i<#reports)
+        control(132,"Latest",1,i>1,true)
+        control(254,"Newer",i-1,i>1)
+        text(10,604,356,32,i.." of "..#reports.."   /   This session",15,self.dim,"CENTER")
+    end)
+    -- One redraw for a burst, without opening the app or stealing a draft.
+    F:Tick(function(self,now)
+        if not signal or self.app~="radio" then return end
+        if dirty and visible() then self:Refresh() else tune(now) end
+    end)
+end
+
 local folderApps={
     {"wartalk","KekTok"}, {"music","SpotiFight"},
     {"soulber","Taxi","Interface\\AddOns\\iPeel\\Apps\\Art\\soulber.tga"},
@@ -344,6 +688,7 @@ local folderApps={
     {"craft","BonkBay",P.media.."Craft\\BonkBay.tga"},
     {"bank","ClamCents",P.media.."Bank\\Icon.tga"},
     {"news","Daily Crit",P.media.."News\\Icon.tga"},
+    {"radio","Guard Radio",guardBadge},
 }
 F:Register("media",function(self)
     self:Title("Apps",nil,true)
@@ -353,7 +698,8 @@ F:Register("media",function(self)
     for i,tile in ipairs(folderApps) do
         local name,label,file=tile[1],tile[2],tile[3]
         local x,y=27+((i-1)%3)*108,180+math.floor((i-1)/3)*115
-        if file then self:Image(x+18,y+5,70,70,file)
+        if type(file)=="function" then file(x+18,y+5)
+        elseif file then self:Image(x+18,y+5,70,70,file)
         else self:Icon(name,x+18,y+5,70) end
         self:Text(x,y+77,106,26,label,16,self.fg,"CENTER",true)
         self:Button(x,y,106,106,"",function() self:Open(name) end,false)
@@ -460,14 +806,21 @@ local function mark(id,x,y,size,color,level)
     return p
 end
 local function portrait(index,x,y,size)
-    local id=0
-    for _,track in ipairs(clips[index].tracks) do
-        if track[1]<16 then id=track[1] break end
-    end
+    local clip=clips[index]
     mark(8,x,y,size,"ffffff",2)
     mark(8,x+2,y+2,size-4,"252034",3)
-    if index<=4 then mark(11+index,x+2,y+2,size-4,nil,4)
-    else sprite(id,x+4,y+4,size-8) end
+    if clip.avatar then
+        local face=F:Image(x+2,y+2,size-4,size-4,art.."Creators.tga","ARTWORK",4)
+        face:SetTexCoord(clip.avatar/4,(clip.avatar+1)/4,0,1)
+    elseif clip.mark then
+        mark(clip.mark,x+2,y+2,size-4,nil,4)
+    else
+        local id=0
+        for _,track in ipairs(clip.tracks) do
+            if track[1]<16 then id=track[1] break end
+        end
+        sprite(id,x+4,y+4,size-8)
+    end
 end
 local function tab(x,w,label,collection)
     local active=filter==collection
@@ -507,7 +860,7 @@ local function panel(clip)
     end)
     mark(7,326,246,25)
     tap(310,232,60,51,function() showComments(false) end)
-    local words={clip.reply,chatter[here][1],chatter[here][2]}
+    local words={clip.reply,clip.chatter[1],clip.chatter[2]}
     for n=1,3 do
         local index=(here+n-1)%#clips+1
         local y=292+(n-1)*96
@@ -600,12 +953,12 @@ F:Register("wartalk",function(self)
     local clip=clips[here]
     local still=P.db.reduce and not override
     self:Title("KekTok",function() self:Open("media") end)
-    local film=here<=4
+    local film=clip.film
     -- Texture page changes and sprite Show calls can reorder equal-layer regions.
     -- Keep the scenery below the cast, the veil at zero and all controls above.
     screen()
     local playing=not (paused or still or comments or self.entered==false)
-    local scenery=not film and path..string.format("%02d.tga",here)
+    local scenery=clip.scenery and path..string.format("%02d.tga",clip.scenery)
     local actors={}
     if not film then
         for i,keys in ipairs(clip.tracks) do
@@ -627,7 +980,7 @@ F:Register("wartalk",function(self)
         mark(8,328,245,24,following[here] and aqua or coral,5)
         mark(following[here] and 6 or 5,331,248,18,following[here] and "151227" or "ffffff")
         tap(306,205,69,68,function() toggle(following) end)
-        action(280,0,liked[here] and "Liked" or tostring(likes[here]),liked[here],coral,function() toggle(liked) end)
+        action(280,0,liked[here] and "Liked" or tostring(clip.likes),liked[here],coral,function() toggle(liked) end)
         action(352,1,"3",false,nil,function() showComments(true) end)
         action(424,2,saved[here] and "Saved" or "Save",saved[here],"ffd650",function() toggle(saved) end)
         for n=0,1 do
@@ -641,7 +994,7 @@ F:Register("wartalk",function(self)
         mark(9,15,479,18,aqua)
         ink(37,475,258,26,clip.place.."   /   "..clip.seconds.."s",15,"e4e2eb")
         ink(16,503,282,61,clip.line,18)
-        ink(16,565,280,27,tags[here],16,aqua)
+        ink(16,565,280,27,clip.tag,16,aqua)
         tap(6,442,292,153,function() showComments(true) end)
         ink(15,598,291,24,still and "Still frame   /   Tap to play" or
             paused and "Paused   /   Tap to play" or "Tap to pause  /  Double-tap to like  /  Swipe",14,"d4d9f1")
@@ -664,7 +1017,7 @@ F:Register("wartalk",function(self)
         local frame=film and math.min(71,math.floor(t*72/100))
         local page=film and math.floor(frame/8)+1 or 0
         if current~=page then
-            local file=scenery or filmPage(here,page)
+            local file=scenery or filmPage(film,page)
             if front.kekFile~=file then
                 prepare(file)
                 if not ready() then return false end
@@ -688,7 +1041,7 @@ F:Register("wartalk",function(self)
             front:SetAlpha(1)
             spare:SetAlpha(0)
             if cover then cover:Hide() cover=nil end
-            if playing and film then prepare(filmPage(here,page%9+1)) end
+            if playing and film then prepare(filmPage(film,page%9+1)) end
         end
         if progress then progress:SetWidth(math.max(1,t*3.48)) end
         seconds=time

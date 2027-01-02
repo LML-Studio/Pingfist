@@ -95,7 +95,7 @@ const pocket=(()=>{
  function check(){
   if(!prefs.enabled||app||mode!=='open'||el('studio').dataset.tab!=='home'||
     isLibrary()||document.hidden||el('devicePreview')||el('alerts').querySelector('.unread[data-kind=partner]')||
-    el('koText')&&!el('koText').hidden||document.querySelector('dialog[open]'))return;
+    document.querySelector('dialog[open]'))return;
   if(!state.known)record('hello');
   else if(state.tips&&state.due&&Date.now()>=state.due)record('match');
  }
@@ -196,7 +196,7 @@ const pocket=(()=>{
    b.disabled=!prefs.enabled||b.dataset.tip!=='hello'&&!state.tips;
   }
   el('tipDemos').querySelector('small').textContent=!prefs.enabled?'Turn on partner texts in Settings to start a conversation.':
-    'Choose Hello, pick a portrait, then type or tap Aa. Tap + for ready-to-send replies. '+(prefs.cheers?'Fans send a photo every 5 K.O.s. ':'')+
+    'Choose Hello, pick a portrait, then type or tap Aa. Tap + for ready-to-send replies. '+(prefs.cheers?'Check the partner album every 5 K.O.s. ':'')+
     'For a private photo, start a new game, score 11 or more without dying and end the match.';
  }
  function panel(){
@@ -214,5 +214,5 @@ const pocket=(()=>{
   };
  }
  return {deck,voice,latest,read,saveGuide,clear,changes,guide,settings,panel,check,gallery,skip,waiting,rows:()=>state.rows,
-    temporary:()=>temporary,cheers:fallback=>prefs.enabled?deck[voice()].cheers:fallback};
+    temporary:()=>temporary};
 })();

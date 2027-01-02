@@ -18,7 +18,7 @@
 | Missing in-phone keys | Open **Call** on the phone in a supported battleground. If you entered in combat, the game can delay button setup until combat ends. The layout lock does not control sending. |
 | No line in team chat | Left-click one useful location in **Call**. Right-click asks for a raid warning and needs the appropriate role. Check the battleground chat tab with a teammate. No automatic retry. |
 | Taxi or DoughDash unavailable | Disable the standalone Soulber preview and restart Forever. Check **Apps** for the yellow cab and red D. If another add-on owns `/taxi`, try `/ipeel taxi` or `/ipeelui taxi`. [Installation](Installation.md) |
-| No destinations or kitchens | Check **More → Network**, clear filters and try **Find drivers**. For food, check **Listen for food orders and listings**, then **Find mages**. A quiet board is possible. |
+| No destinations or kitchens | Clear filters and check **More → Network**. [Shared offers](Taxi-and-DoughDash.md#compatible-drivers) start on. Check for a previous opt-out or a channel mismatch. Try **Find drivers** or **Find mages** after the cooldown. Check **DoughDash → Options**. Keep the app open while it checks the connection. [A wider driver search](Taxi-and-DoughDash.md#compatible-drivers) can take 45 seconds. A quiet board is possible. |
 | Go live unavailable | Check the reason below the button, the detected location, warlock, Soul Shards and nearby crew. Finish an active search or ride. Leave combat and instances. [Driver guide](Taxi-and-DoughDash.md#offer-a-ride) |
 | Ticket or receipt looks wrong | Check the partner, items, wallet and earlier trades directly in WoW before trying again. A receipt can be incomplete. |
 | Faction missing from EQuestFax | Check the native reputation list and expand relevant groups yourself. Reopen [the report](EQuestFax.md). Unreadable standings stay out of the score. |
@@ -39,7 +39,8 @@
 | Imported songs missing | Restart Forever after the [closed-client import](SpotiFight.md#bring-your-own-tracks). Look under Tracks. Keep your personal files private. |
 | Labels or calls in an unexpected language | Run `/reload` after saving drafts. Compare [Current language and Chat templates](Controls.md#language-and-call-wording). Missing labels or unsupported fonts can fall back to English. |
 | Partner won't reply | Open the current **Sweetheart** thread with partner texts enabled and finish the portrait choice. Fan club threads are read-only. [Message guide](Messages.md). |
-| Missing special photo | Check the final personal total, confirmed deaths and partner setting. Ten K.O.s qualify for a milestone picture with cheers on. Check the selected partner's thread with texts on, or the Fan club with texts off or both portrait choices automatic. A flawless finish requires 11 or more. |
+| Missing special photo | Check the chosen portrait, partner texts and milestone photos. Look for the tenth K.O. in your partner's thread or album. A flawless finish requires 11 or more and zero confirmed deaths. Old Fan club threads receive no new entries. |
+| No report on Guard Radio | Open [Apps → Guard Radio](Guard-Radio.md). Compare your personal killing blows with the scoreboard. Assists, a score already on the board when you joined and missing data do not generate new cases. |
 | Photo missing | Open **Photos > Import help**. Reload cannot import a file. Check the game's Screenshots folder. Photos lists confirmations separately. Use the [offline import](https://github.com/LML-Studio/iPeel/blob/main/docs/INSTALL.md#private-camera-roll) to add actual thumbnails. |
 | Queue report or final score seems wrong | Compare the [report](Queue.md) with native statistics and the final scoreboard. Include missing readings in the test result. |
 

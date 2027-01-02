@@ -5,186 +5,122 @@ const {resolve}=require('node:path');
 const {pathToFileURL}=require('node:url');
 const portablePhone=require('./story-fixture.cjs');
 const {chromium}=require('playwright-core');
-// The supporter at each portrait index has a stage name, independent of player data.
-const fans=['Pip Finch','Nell Vale','Tarn Brass','Winnie Flint','Fenn Oak','Lua Bloom','Bolt Mox','Penny Zip',
- 'Rok Iron','Rika Ash','Mort Gray','Vee Cinder','Horn Reed','Mika Dawn','Zim Echo','Nala Moon'];
+// The scanner is a session log. It never becomes a message, a sound cue,
+// a player identity, or a saved match record.
 async function run(browser,build){
  const page=await browser.newPage({viewport:{width:1366,height:930},hasTouch:true,reducedMotion:'reduce'});
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  page.on('requestfailed',r=>errors.push(r.resourceType()));
- page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push('unexpected network request')});
- page.setDefaultTimeout(5000);
- await page.clock.install({time:new Date('2026-06-28T13:05:10')});
- const file=resolve('storyboard/dist',build,'phone/index.html');
- await page.goto((build==='offline'?await portablePhone(page,file):pathToFileURL(file).href)+'#home');
- await page.locator('#readTip').waitFor();
- const click=sel=>page.locator(sel).click();
- const alerts=()=>page.locator('#alerts .msg').allTextContents();
- const items=page.locator('#koThread article');
+ await page.route(/^https?:/,route=>{errors.push('Unexpected network request');return route.abort()});
+ page.setDefaultTimeout(10000);
+ const at=sel=>page.locator(sel),click=sel=>at(sel).click();
  const inbox=()=>click('#dock [data-app=messages]');
- const bursts=n=>page.evaluate(n=>Array.from({length:n},()=>{
-  document.querySelector('#kill').click();
-  const {from,cell,line,ko,photo}=kudos.latest();
-  return {from,cell,line,ko,photo};
- }),n);
- const shown=()=>items.evaluateAll(rr=>rr.map(r=>Number(r.dataset.ko)));
- const fan=cell=>page.locator('#inbox .fan[data-cell="'+cell+'"]');
- await page.selectOption('#field','0');
- await click('#reset');
- const prior=await alerts();
- const [first]=await bursts(1);
- const card=await page.locator('#alerts [data-kind=cheer]').innerText();
- assert.match(card,/K\.O\. 1/);
- assert.ok(card.includes(fans[first.cell]));
- assert.doesNotMatch(card,/Simulated|Announcer|fiction/i);
- await click('#alerts [data-kind=cheer] [data-message]');
- assert.equal(await items.count(),1);
- assert.equal(await page.locator('#reply').count(),0);
- await click('#ally');
- assert.equal(await items.count(),1);
- await click('#back');await click('#openTeam');
- assert.equal(await page.locator('#feed>div').count(),3);
- await click('#done');
- await click('#reset');
- assert.deepEqual(await alerts(),prior);
- await inbox();
- assert.equal(await fan(first.cell).count(),1,'Fan history survives a new match');
- await click('#openTeam');await page.fill('#reply input','Unsaved call');
- const [second]=await bursts(1);
- await page.locator('#koText').tap();
- assert.ok((await items.last().innerText()).includes(second.line));
- await click('#returnTeam');await click('#openTeam');
- assert.equal(await page.inputValue('#reply input'),'Unsaved call');
- await click('#back');await click('#openCheers');
- await click('#back');await click('#openTeam');
- assert.equal(await page.inputValue('#reply input'),'Unsaved call');
- await click('#done');await click('#reset');
- await inbox();
- await click('#openTeam');assert.equal(await page.inputValue('#reply input'),'');
- await click('#done');
- // A death at four must not postpone the fifth K.O. photo.
- await page.reload();
- await click('#reset');
- await bursts(4);
- await click('#death');
- const [award,next]=await bursts(2);
- assert.equal(award.ko,5);
- assert.ok(award.photo>=12&&award.photo<=16);
- assert.equal(next.photo,undefined);
- // Choose the older of the two cards, leaving the newest one unread.
- const cheer=page.locator('#alerts [data-kind=cheer] [data-message]:visible');
- assert.equal(await cheer.count(),1);
- await cheer.press('ArrowRight');
- await cheer.tap();
- assert.deepEqual(await shown(),[5]);
- const photo=page.locator('#koThread .partnerSelfie');
- const id=await page.evaluate(cell=>romance.profiles[cell].name.toLowerCase(),award.cell)+'-'+award.photo;
- assert.equal(await photo.locator('img').getAttribute('data-shot'),id);
- await photo.tap();
- const full=page.locator('#partnerViewer .albumFrame img');
- assert.equal(await full.getAttribute('data-shot'),id);
- assert.equal(await full.evaluate(async img=>{await img.decode();return img.naturalWidth===img.naturalHeight}),true);
- await page.keyboard.press('Escape');
- await click('#back');
- assert.equal(await fan(award.cell).getAttribute('data-unread'),'0');
- assert.equal(await fan(next.cell).getAttribute('data-unread'),'1');
- assert.equal(await page.locator('#inbox .fan').count(),6);
- assert.doesNotMatch(await page.locator('#inbox').innerText(),/Simulated|Announcer|fiction/i);
- await click('#openCheers');
- assert.deepEqual(await shown(),[6]);
- assert.equal(await photo.count(),0);
- await click('#done');
- const visited=new Set();
- for(let field=0;field<4;field++){
-  await page.reload();
-  if(field===3){
-   // Keep both portrait controls automatic for the full fan-deck test.
-   await click('#apps [data-app=settings]');
-   await page.selectOption('#playerRace','Human');
+ const radio=async()=>{await click('#apps [data-app=media]');await click('.wtFolder [data-app=radio]')};
+ const nav=key=>at('#guardRadio [data-radio='+key+']');
+ const field=()=>at('.grScene h3').textContent();
+ const numbers=()=>at('.grDial span').textContent().then(s=>s.split(/\s/)[0]);
+ const tally=()=>at('#guardRadio nav small').textContent();
+ const score=n=>at('#kill').evaluate((button,n)=>{while(n--)button.click()},n);
+ const alerts=()=>page.evaluate(()=>notices.map(n=>[n.kind,n.id,n.read,n.dismissed]));
+ const capture=async name=>{
+  if(process.env.IPEEL_CHEERS_PROOF)await at('#fit').screenshot({path:resolve(process.env.IPEEL_CHEERS_PROOF,build+'-'+name+'.png')});
+ };
+ const fits=async()=>{
+  await at('#guardRadio img').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
+  assert.equal(await at('#page').evaluate(p=>p.scrollHeight<=p.clientHeight&&p.scrollWidth<=p.clientWidth),true);
+ };
+ try{
+  await page.clock.install({time:new Date('2027-01-15T13:05:10')});
+  const file=resolve('storyboard/dist',build,'phone/index.html');
+  await page.goto((build==='offline'?await portablePhone(page,file):pathToFileURL(file).href)+'#home');
+  await at('#readTip').waitFor();
+  await radio();
+  assert.equal(await at('.grDial b').innerText(),'STANDBY','Opening mid-match never invents older cases');
+  assert.equal(await at('.grIdle figure').count(),0);
+  assert.equal(await at('.grBands small').count(),4);
+  assert.doesNotMatch(await at('#guardRadio header').innerText(),/local simulation/i);
+  assert.equal(await at('#guardRadio nav').isVisible(),false);
+  await fits();await capture('standby');
+  const initial=await alerts();
+  await click('#kill');
+  assert.equal(await numbers(),'#1');
+  assert.match(await at('.grScene span').innerText(),/Killing blow 10 \/ Direct/);
+  assert.deepEqual(await alerts(),initial);
+  assert.equal(await at('.grDial i').count(),41);
+  assert.equal(await at('#guardRadio.receiving').count(),0);
+  assert.equal(await nav('older').isDisabled(),true);
+  assert.equal(await nav('latest').isDisabled(),true);
+  await fits();await capture('dispatch');
+  await click('#death');
+  assert.equal(await numbers(),'#1','Death does not add a report');
+  await click('#boost');
+  assert.equal(await numbers(),'#4');
+  assert.equal(await tally(),'1 of 4 / This session');
+  assert.equal(await at('.grCase dd').last().innerText(),'Unidentified');
+  await nav('older').tap();
+  assert.equal(await numbers(),'#3');
+  assert.equal(await at('.grDial b').innerText(),'PLAYBACK');
+  await click('#kill');
+  assert.equal(await numbers(),'#3','New dispatches do not interrupt playback');
+  assert.equal(await tally(),'3 of 5 / This session');
+  await nav('newer').press('Enter');
+  assert.equal(await numbers(),'#4');
+  await nav('latest').click();
+  assert.equal(await numbers(),'#5');
+  assert.equal(await nav('newer').isDisabled(),true);
+  assert.deepEqual(await alerts(),initial);
+  assert.equal(await page.evaluate(()=>localStorage.getItem('ipeel.phone.milestones.v1')),null);
+  await page.keyboard.press('Escape');
+  assert.equal(await at('.wtFolder [data-app=radio]').evaluate(node=>node===document.activeElement),true);
+  await click('#done');await inbox();await click('#openTeam');
+  await page.fill('#reply input','Unsaved call');
+  const before=await alerts();
+  await score(5);
+  assert.equal(await page.inputValue('#reply input'),'Unsaved call');
+  assert.equal(await at('#feed>div').count(),2);
+  assert.deepEqual(await alerts(),before);
+  assert.equal(await at('#koText,#partnerPeek,[data-kind=cheer]').count(),0);
+  await click('#back');
+  assert.equal(await at('#inbox .fan').count(),0);
+  await click('#done');
+  const maps=['Warsong Gulch','Arathi Basin','Darkspear Islands','Alterac Valley'];
+  for(const [i,name] of maps.entries()){
+   await page.selectOption('#field',String(i));
+   await click('#reset');
+   const initial=await alerts();
+   await score(1);await radio();
+   assert.equal(await field(),name);
+   assert.equal(await numbers(),'#'+(11+i));
+   assert.match(await at('.grScene span').innerText(),/Killing blow 1 /);
+   assert.deepEqual(await alerts(),initial);
+   await fits();
    await click('#done');
   }
-  await page.selectOption('#field',String(field));
-  await click('#reset');
-  if(field===0)for(let i=0;i<5;i++)await click('#reset');
-  const initial=await page.evaluate(()=>chat.map(m=>m.text));
-  const partner=await page.evaluate(()=>romance.sender().cell);
-  // 21 rounds of 15 supporters overflow every contact on the first field.
-  const rows=await bursts(field===0?315:61);
-  await click('#death');
-  assert.deepEqual(await alerts(),rows.slice(-2).reverse().map(m=>m.line));
-  assert.deepEqual(await page.evaluate(()=>chat.map(m=>m.text)),initial);
-  const cells=rows.map(m=>m.cell);
-  for(let i=0;i+15<=rows.length;i+=15)assert.equal(new Set(cells.slice(i,i+15)).size,15);
-  const rewards=rows.filter(m=>m.ko%5===0).map(m=>m.photo);
-  for(let i=0;i+5<=rewards.length;i+=5)assert.equal(new Set(rewards.slice(i,i+5)).size,5);
-  assert.equal(new Set(rows.slice(0,60).map(m=>m.line)).size,60);
-  for(const [i,m] of rows.entries()){
-   assert.equal(m.ko,i+1);
-   assert.ok(fans[m.cell]&&fans[m.cell]===m.from);
-   visited.add(m.cell);
-   assert.notEqual(m.cell,partner);
-   if(m.ko%5===0)assert.ok(Number.isInteger(m.photo)&&m.photo>=12&&m.photo<=16);
-   else assert.equal(m.photo,undefined);
-   if(i)assert.notEqual(m.cell,rows[i-1].cell);
-  }
-  await inbox();
-  assert.equal(await page.locator('#inbox .fan').count(),15);
-  if(field===0)assert.equal(await page.locator('#inbox .letter').count(),20,'Older battles make way for new conversations');
-  const latest=rows.at(-1).cell;
-  assert.equal(await page.locator('#openCheers').getAttribute('data-cell'),String(latest));
-  await click('#openCheers');
-  const own=rows.filter(m=>m.cell===latest).slice(-20);
-  assert.deepEqual(await shown(),own.map(m=>m.ko));
-  assert.deepEqual(await items.locator('p').allTextContents(),own.map(m=>m.line));
-  assert.equal(await photo.count(),own.filter(m=>m.photo!==undefined).length);
-  await click('#returnTeam');await click('#openTeam');
-  assert.equal(await page.locator('#feed>div').count(),2);
-  await click('#done');
-  await click('#reset');
-  await inbox();
-  await fan(latest).click();
-  assert.deepEqual(await shown(),own.map(m=>m.ko));
-  await click('#done');
- }
- assert.equal(visited.size,16);
- // Three distinct notifications for three rapid events. No replays after reset.
- await page.reload();
- await click('#reset');
- await inbox();
- await bursts(3);
- const note=page.locator('#koText');
- assert.match(await note.innerText(),/K.O. 1/);
- await page.clock.fastForward(870);
- assert.match(await note.innerText(),/K.O. 2/);
- await page.clock.fastForward(1600);
- assert.match(await note.innerText(),/K.O. 3/);
- await click('#reset');await page.clock.fastForward(5000);
- assert.equal(await note.isVisible(),false);
- await click('#power');await click('#kill');
- assert.equal(await page.locator('#alerts [data-kind=cheer]').isVisible(),true);
- assert.equal(await note.isVisible(),false);
- await click('#power');
- await inbox();
- await click('#openCheers');
- assert.equal((await shown()).at(-1),1);
- await page.reload();
- await inbox();
- assert.equal(await page.locator('#inbox .fan').count(),0,'Supporters stay in this session only');
- await click('#done');
- await click('#apps [data-app=settings]');
- await page.uncheck('#partnerCheers');
- await page.reload();
- await click('#reset');
- await click('#boost');await click('#boost');
- assert.equal(await page.locator('.ko strong').textContent(),'5');
- assert.equal(await page.locator('#alerts [data-kind=cheer]').count(),0);
- await inbox();
- assert.equal(await page.locator('#inbox .fan').count(),0);
- assert.equal(await page.locator('#openPartner').count(),1,'Muting supporters keeps partner texts enabled');
- assert.deepEqual(errors,[]);
- console.log('PASS '+build+' · per-fan threads, four fields, fifth K.O. photos across deaths, targeted badges, bursts and session privacy');
- await page.close();
+  await click('#power');await click('#kill');await click('#power');await radio();
+  assert.equal(await numbers(),'#15');
+  await nav('older').click();
+  await score(33);
+  assert.equal(await numbers(),'#48','An expired selection returns to the latest case');
+  assert.equal(await tally(),'1 of 32 / This session');
+  await at('#guardRadio').evaluate(root=>{
+   const button=root.querySelector('[data-radio=older]');
+   for(let i=0;i<33;i++)button.click();
+  });
+  assert.equal(await tally(),'32 of 32 / This session');
+  assert.equal(await numbers(),'#17');
+  assert.equal(await nav('older').isDisabled(),true);
+  await nav('latest').click();
+  await click('#endMatch');
+  await at('#kill').dispatchEvent('click');
+  assert.equal(await numbers(),'#48');
+  assert.equal(await page.evaluate(()=>JSON.stringify(localStorage).includes('grand theft life')),false);
+  await page.reload();await radio();
+  assert.equal(await at('.grDial b').innerText(),'STANDBY');
+  assert.equal(await at('.grCase .grScene').count(),0);
+  assert.deepEqual(errors,[]);
+  console.log('PASS '+build+' · Guard Radio, 4 fields, playback, burst and session cap, no fan messages or draft changes');
+ }finally{await page.close()}
 }
 async function chosenPortrait(browser,build){
  const page=await browser.newPage({hasTouch:true,reducedMotion:'reduce',
@@ -248,9 +184,14 @@ async function chosenPortrait(browser,build){
   await tap('#done');await tap('#reset');
   await boost(4);await tap('#death');await boost(1);
   const preview=at('#partnerAlert');
-  assert.match(await preview.innerText(),/Mira/);await portrait(preview);
+  const openPhotos=async()=>{
+   assert.equal(await preview.count(),0,'The fifth K.O. must not announce a new message');
+   await tap('#dock [data-app=messages]');
+   assert.equal(await at('#openPartner').getAttribute('data-unread'),'0');
+   await tap('#openPartner');
+  };
   await capture('home');
-  await preview.tap();
+  await openPhotos();
   assert.equal(await at('#pickContact b').innerText(),'Mira ♥');
   await inspect(5);
   const draft=at('#loveInput');
@@ -261,7 +202,7 @@ async function chosenPortrait(browser,build){
   await inspect(10);
   await tap('#done');
   for(const ko of [15,20,25]){
-   await boost(5);await preview.tap();await inspect(ko);
+   await boost(5);await openPhotos();await inspect(ko);
    if(ko===20)await capture('thread');
    await tap('#done');
   }
@@ -286,18 +227,18 @@ async function chosenPortrait(browser,build){
   await tap('#done');await settings();
   await at('#partnerRace').selectOption('Orc');await at('#partnerGender').selectOption('Auto');
   await tap('#done');await tap('#reset');await boost(5);
-  assert.match(await preview.innerText(),/Drog/);
   const six=await milestones();
   assert.deepEqual(six.slice(0,5),five);
   assert.notEqual(six.at(-1).photo,five.at(-1).photo);
-  await preview.tap();await tap('#returnTeam');await tap('#partner-1');
+  await openPhotos();
+  assert.match(await at('#pickContact b').innerText(),/Drog/);
+  await tap('#returnTeam');await tap('#partner-1');
   assert.equal(await at('#partnerThread [data-milestone]').count(),5);
   await tap('#done');await settings();await at('#partnerEnabled').uncheck();
   await tap('#done');await tap('#reset');await boost(5);
   assert.deepEqual(await milestones(),six);
-  await tap('#alerts [data-kind=cheer]:visible [data-message]');
-  assert.equal(await at('#koThread .squarePhoto').count(),1);
-  await tap('#done');await settings();await at('#partnerEnabled').check();
+  assert.equal(await at('#alerts [data-kind=cheer],#partnerAlert').count(),0);
+  await settings();await at('#partnerEnabled').check();
   await at('#partnerCheers').uncheck();await tap('#done');
   await tap('#reset');await boost(5);
   assert.deepEqual(await milestones(),six);
@@ -317,7 +258,9 @@ async function chosenPortrait(browser,build){
   await settings();await tap('#partnerClear');await tap('#partnerConfirm');
   assert.deepEqual(await milestones(),[]);assert.deepEqual(await results(),[]);
   await tap('#done');await tap('#dock [data-app=messages]');
-  assert.equal(await at('#inbox .fan').count(),4,'Deleting partner history keeps fan messages');
+  assert.equal(await at('#inbox .fan').count(),0);
+  await tap('#done');await tap('#apps [data-app=media]');await tap('.wtFolder [data-app=radio]');
+  assert.equal(await at('#guardRadio nav small').innerText(),'1 of 32 / This session','Partner history and Guard Radio remain independent');
   assert.equal(await page.evaluate(()=>JSON.stringify(localStorage).includes('Still typing')),false);
   assert.equal(await page.evaluate(()=>chat.some(m=>m.from==='You')),false);
   // Discard damaged rows. Never use a stored sender name, line or image URL.
@@ -331,7 +274,7 @@ async function chosenPortrait(browser,build){
   assert.equal(await photos.first().getAttribute('data-shot'),'mira-'+five[0].photo);
   assert.equal(await at('#partnerRoll button span').first().innerText(),'Mira');
   assert.deepEqual(errors,[]);
-  console.log('PASS '+build+' · partner milestones, sender and album, drafts, reload, automatic fallback, muting and separate retention');
+  console.log('PASS '+build+' · quiet partner milestones, sender and album, drafts, reload, muting and separate retention');
  }finally{await page.close()}
 }
 (async()=>{

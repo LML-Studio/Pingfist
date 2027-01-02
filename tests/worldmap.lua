@@ -116,7 +116,7 @@ P.db.reduce=true
 assert(S.ready and #wire==0)
 F:Key("INDEX")
 assert(F.app=="map" and S.DiscoveryStatus()==15 and #wire==2)
-for _,theme in ipairs({"Light","Lake"}) do
+for _,theme in ipairs({"Light","Dusk","Lagoon","Lake"}) do
     F.db.theme=theme
     for _,locale in ipairs(P.uiLanguages) do
         P.db.language=locale
@@ -124,7 +124,8 @@ for _,theme in ipairs({"Light","Lake"}) do
         F:Refresh()
         assert(find(S.WorldL("Azeroth")) and find(S.WorldL("Kalimdor")) and find(S.WorldL("Eastern Kingdoms")))
         assert(find(S.WorldL("My location")) and find(S.WorldL("All offers")))
-        assert(texture().file:find(theme=="Light" and "Day.tga" or "Night.tga"))
+        local expected=theme=="Dusk" and "Night.tga" or "Day.tga"
+        assert(texture().file==P.media.."WorldMap\\"..expected,theme)
         assert(#markers()==0,"no placeholder drivers")
         if locale=="enUS" then assert(text("Darnassus") and text("Teldrassil")) end
         shot("atlas-"..theme.."-"..locale)
@@ -201,7 +202,7 @@ local function counts(s)
     for t in pool("Text") do if t.text:find(s,1,true) then return true end end
 end
 assert(counts("Mapped 5/6"))
-for _,theme in ipairs({"Light","Lake"}) do
+for _,theme in ipairs({"Light","Dusk","Lagoon","Lake"}) do
     F.db.theme=theme
     F:Refresh()
     shot("drivers-"..theme)
@@ -346,4 +347,222 @@ IsMouseButtonDown=mouseState
 F:Home()
 wait(18)
 assert(not S.DiscoveryStatus() and #wire==seenWire and not S.Net.ride)
-print("PASS world map, 12 locales, two themes, pan, wheel, player guards, real routes, unlocated and stale offers, keyboard, PvP")
+-- Late Blizzard load. The native overlay consumes the same validated quotes
+-- as the atlas, without initiating a search or replacing the map's scripts.
+local map=CreateFrame("Frame","WorldMapFrame",UIParent)
+function F.root:GetFrameStrata() return self.strata end
+map:Hide()
+map.ScrollContainer=CreateFrame("Frame",nil,map)
+map.ScrollContainer:SetSize(900,600)
+local canvas=CreateFrame("Frame",nil,map.ScrollContainer)
+canvas:SetSize(900,600)
+local mapID,shown=1455,0
+function map:GetCanvas() return canvas end
+function map:GetMapID() return mapID end
+function map:OnMapChanged() end
+map:SetScript("OnShow",function() shown=shown+1 end)
+local function nativePins()
+    local pins={}
+    for _,b in ipairs(ui.frames) do
+        if b.kind=="Button" and b.icon and b.icon.file==P.media.."WorldMap\\Cab.tga" and b:IsVisible() then
+            pins[#pins+1]=b
+        end
+    end
+    table.sort(pins,function(a,b) return a.point[4]<b.point[4] end)
+    return pins
+end
+local function refresh()
+    S.Emit("DRIVERS")
+    wait(.3)
+    return nativePins()
+end
+local function quiet()
+    assert(not S.Net.ride and not S.DiscoveryStatus() and #wire==seenWire and #ui.sends==0 and not S.errorCount)
+end
+S.Net.drivers={}
+local a=offer("Apricot","Ironforge",1455,.25,.6,12000)
+local b=offer("Blueberry","Ironforge",1455,.75,.3,15000)
+offer("Cherry","Ironforge",1455,.50,.50).seats=0
+offer("Plum","Ironforge",1455,.50,.50).state="paused"
+offer("Drift","Ironforge",1453,.45,.52)
+offer("Berry","Unrecognized",1455,.50,.34)
+offer("Lemon","Ironforge",1455,.1,.34).seen=GetTime()-151
+fire("ADDON_LOADED","Blizzard_WorldMap")
+map:Show()
+wait(.3)
+local pins=nativePins()
+assert(shown==1 and #pins==2 and pins[1].point[4]==225 and pins[2].point[4]==675)
+assert(not pins[1].bg:IsShown() and pins[1].total==1)
+P.db.language="frFR"
+P:InitLanguage()
+a.queue=2
+pins=refresh()
+S.prefs.private=true
+GameTooltip.lines={}
+pins[1]:run("OnEnter")
+assert(GameTooltip:IsOwned(pins[1]) and not table.concat(GameTooltip.lines):find("Apricot"))
+assert(table.concat(GameTooltip.lines):find("2 en attente") and table.concat(GameTooltip.lines):find("Clic droit"))
+pins[1]:run("OnLeave")
+assert(not GameTooltip:IsShown())
+S.prefs.private=false
+P.db.language="enUS"
+P:InitLanguage()
+local last=F.app
+pins[1]:run("OnMouseDown","LeftButton")
+a.price=18000
+pins[1]:run("OnClick","LeftButton")
+assert(F.app==last,"expired quote did not open")
+pins=refresh()
+ui.press(pins[1])
+assert(S.Current()=="details" and text("Ironforge") and text("1g 80s") and map:IsVisible())
+assert(F.root.strata=="FULLSCREEN_DIALOG")
+quiet()
+tap("Request summon for 1g 80s")
+a.x=.35
+tap("Confirm")
+wait(.3)
+quiet()
+F:Back()
+assert(F.app=="map")
+F:Home()
+local c=offer("Coral","Ironforge",1455,.36,.6,10000)
+pins=refresh()
+assert(#pins==2 and pins[1].total==2 and pins[1].bg:IsShown())
+ui.press(pins[1])
+assert(F.app=="map" and text("1g") and text("1g 80s") and not text("1g 50s"))
+quiet()
+F:Home()
+last=F.app
+pins[2]:run("OnMouseDown","LeftButton")
+combat=true
+S.Emit("PLAYER_REGEN_DISABLED")
+ui.press(pins[2])
+assert(F.app==last)
+combat=false
+pins[2]:run("OnClick","LeftButton")
+assert(F.app==last)
+S.Emit("PLAYER_REGEN_ENABLED")
+ui.press(pins[2],"RightButton")
+assert(S.Current()=="mapMenu" and F.root.strata=="FULLSCREEN_DIALOG")
+quiet()
+map:Hide()
+assert(F.root.strata=="HIGH" and #nativePins()==0)
+F:Home()
+map:Show()
+wait(.3)
+pins=nativePins()
+pins[2]:run("OnMouseDown","LeftButton")
+canvas:SetSize(1800,1200)
+pins[2]:run("OnClick","LeftButton")
+assert(F.app==last,"stale geometry")
+canvas:SetSize(900,600)
+pins[2]:run("OnMouseDown","LeftButton")
+mapID=1453
+pins[2]:run("OnClick","LeftButton")
+assert(F.app==last)
+map:OnMapChanged()
+wait(.3)
+assert(#nativePins()==0)
+mapID=1415
+function C_Map.GetMapRectOnMap(from,to)
+    if from==1455 and to==1415 then return .1,.5,.1,.6 end
+end
+map:OnMapChanged()
+wait(.3)
+pins=nativePins()
+assert(#pins==2 and math.abs(pins[2].point[4]-360)<.01,"city projected to continent")
+C_Map.GetMapRectOnMap=nil
+function CreateVector2D(x,y) return {x=x,y=y} end
+function C_Map.GetWorldPosFromMapPos(id,p) return 0,p end
+function C_Map.GetMapPosFromWorldPos(region,p,id) return id,{x=p.x*.6,y=p.y} end
+pins=refresh()
+assert(#pins==2 and math.abs(pins[2].point[4]-405)<.01,"world vector")
+function C_Map.GetMapPosFromWorldPos(region,p,id) return 1453,p end
+assert(#refresh()==0,"wrong target map")
+C_Map.GetMapPosFromWorldPos=nil
+mapID=1455
+assert(#refresh()==2)
+S.SetPins(false)
+assert(#nativePins()==0)
+S.SetPins(true)
+assert(#nativePins()==2)
+function canvas:IsProtected() return true end
+assert(#refresh()==0)
+canvas.IsProtected=nil
+function canvas:IsForbidden() return true end
+assert(#refresh()==0)
+canvas.IsForbidden=nil
+local approx=offer("Iris","Forgefer")
+pins=refresh()
+local located=false
+for _,p in ipairs(pins) do
+    for _,g in ipairs(p.group) do
+        if g.place=="Forgefer" then
+            located=true
+            assert(g.approx and g.list[1].spotMap==1455 and not g.list[1].map)
+            assert(not approx.map and not approx.x and not approx.y,"approximation must not rewrite the quote")
+        end
+    end
+end
+assert(located,"localized destination projected to the same city")
+S.Net.drivers.iris=nil
+map.GetCanvas=nil
+map.ScrollContainer.Child=canvas
+mapID=1455
+assert(#refresh()==2,"scroll child fallback")
+P.db.hudEnabled=false
+assert(#refresh()==0)
+P.db.hudEnabled=true
+live=true
+assert(#refresh()==0,"no native pins in a field")
+live=false
+assert(#refresh()==2)
+map:Hide()
+assert(#nativePins()==0)
+-- A Wuber owner is a read-only double. Duplicate owner rows merge, and
+-- there is no owner method call until the player confirms a valid quote.
+S.Net.drivers={}
+local owner={addr="Hazel",key="hazel",price=23500,dest="Ironforge",state="open",seats=2,
+    via="WHISPER",heard=GetTime(),mapID=1455,x=.25,y=.42,faction="A"}
+local requests=0
+local function blocked() requests=requests+1 end
+local listeners={}
+Wuber={db={},API={Drivers=function() return {owner,owner} end},Ping=blocked,RequestRide=blocked,
+    Listen=function(k,fn) listeners[k]=fn end}
+function C_AddOns.IsAddOnLoaded(name) return name=="Wuber",name=="Wuber" end
+fire("ADDON_LOADED","Wuber")
+map:Show()
+pins=refresh()
+assert(#pins==1 and pins[1].total==1 and shown==3)
+pins[1]:run("OnMouseDown","LeftButton")
+owner.key="Hazel"
+pins[1]:run("OnClick","LeftButton")
+assert(F.app==last and requests==0)
+owner.key="hazel"
+pins=refresh()
+ui.press(pins[1])
+assert(S.Current()=="details" and text("2g 35s") and requests==0)
+quiet()
+F:Back()
+assert(F.app=="map" and #markers()==1,"bridge available on both maps")
+F:Home()
+offer("Hazel","Ironforge",1455,.81,.45,13000)
+pins=refresh()
+assert(#pins==1 and pins[1].total==1 and pins[1].point[4]>720,"native ownership wins once")
+S.Net.drivers.hazel=nil
+owner.via="CHANNEL"
+owner.heard=GetTime()-149.5
+pins=refresh()
+assert(#pins==1)
+wait(1.5)
+assert(#nativePins()==0,"owner expires without a notification")
+owner.heard=GetTime()
+listeners.DRIVERS()
+wait(.3)
+assert(#nativePins()==1)
+S.SetWuberEnabled(false)
+wait(1.3)
+assert(#nativePins()==0 and requests==0)
+map:Hide()
+quiet()
+print("PASS phone and Blizzard maps, 12 locales, two themes, native and Wuber pins, clustering, quote guards, pan, zoom, keyboard, PvP")

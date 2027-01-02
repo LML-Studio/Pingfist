@@ -17,7 +17,7 @@ async function run(browser,build){
  page.setDefaultTimeout(7000);
  const find=s=>page.locator(s),tap=s=>find(s).tap(),text=s=>find(s).textContent();
  const count=async(n,dock=false,scenario='message count')=>{
-  const badge=find(dock?'#dockUnread':'#messageBadge');
+  const badge=find(dock?'#alerts .alert:first-child .messageCount':'#messageBadge');
   assert.equal(await badge.isVisible(),n>0,build+' '+scenario+' · '+await badge.count()+' badge elements · '+failures.join(', '));
   assert.equal(await badge.textContent(),n?String(n):'',build+' '+scenario);
  };
@@ -32,13 +32,13 @@ async function run(browser,build){
   const result=await page.evaluate(()=>{
    const fit=el('fit').getBoundingClientRect(),clock=el('clock').getBoundingClientRect();
    const cards=[...el('alerts').children].filter(node=>!node.hidden).map(node=>node.getBoundingClientRect());
-   const heat=el('heat').getBoundingClientRect();
+   const heat=el('heat').getBoundingClientRect(),music=el('musicWidget').getBoundingClientRect();
    const targets=[...el('head').children,...el('alerts').querySelectorAll('button'),el('heat')];
    const inside=targets.every(node=>{
     const r=node.getBoundingClientRect();
     return !r.width||r.left>=fit.left&&r.right<=fit.right&&r.top>=fit.top&&r.bottom<=fit.bottom;
    });
-   return {inside,scroll:document.body.scrollWidth>innerWidth,ordered:clock.bottom<=cards[0].top&&cards.at(-1).bottom<heat.top};
+   return {inside,scroll:document.body.scrollWidth>innerWidth,ordered:cards.length===1&&cards[0].bottom<clock.top&&clock.bottom<music.top&&music.bottom<heat.top};
   });
   assert.deepEqual(result,{inside:true,scroll:false,ordered:true});
  };
@@ -67,10 +67,10 @@ async function run(browser,build){
   assert.equal(await find('#choosePortrait').isVisible(),true);
   await tap('#done');
   await count(2);
-  assert.equal(await find('#tipNote.read').count(),1);
+  assert.equal(await find('#tipNote').count(),0);
   await proof('read');
   await page.reload();
-  assert.equal(await find('#tipNote.read').count(),1);
+  assert.equal(await find('#tipNote').count(),0);
   assert.equal(await find('#tipNote.arrival').count(),0);
   await tap('#pageTwo');
   await count(2);
@@ -79,25 +79,23 @@ async function run(browser,build){
   assert.equal(await find('#openTeam').getAttribute('data-unread'),'2');
   await tap('#done');
   await count(2);
-  await find('#readTip').press('ArrowRight');
+  await find('#alerts [data-message]:visible').press('ArrowRight');
   await count(2);
-  await tap('#alerts [data-kind=team] [data-message]');
+  await tap('#alerts [data-kind=team] [data-message]:visible');
   await find('#reply input').fill('Private test');
   await find('#reply input').press('Enter');
   await tap('#done');
   await count(0);
-  assert.equal(await find('#alerts .alert.read').count(),2);
+  assert.equal(await find('#alerts').isHidden(),true);
   assert.doesNotMatch(await text('#alerts'),/Private test/);
-  await find('#alerts [data-message]:visible').press('ArrowRight');
-  await tap('#hideTip');
+  await tap('#ally');
+  await tap('#alerts .dismiss');
+  await count(0);
   await tap('#banner.undo');
-  assert.equal(await find('#tipNote.read').count(),1);
-  await tap('#hideTip');
-  await find('.dismiss').first().press('Enter');
-  assert.equal(await find('#alerts .alert').count(),1);
-  assert.equal(await find('.alert:only-child .readAction').isVisible(),true);
-  await tap('.dismiss');
-  assert.equal(await find('#alerts>button#empty:only-child').count(),1);
+  await count(1);
+  await find('#alerts .dismiss').press('Enter');
+  assert.equal(await find('#alerts .alert').count(),0);
+  assert.equal(await find('#alerts').isHidden(),true);
   await page.clock.fastForward(2300);
   await proof('quiet');
   await tap('#ally');
@@ -119,7 +117,7 @@ async function run(browser,build){
    assert.equal(await text('.ko small'),n+' this life');
    assert.equal(await find('.flames').count(),Number(n>=5));
    assert.equal(await find('.meter i').count()>0,n>=5);
-   await count(n+2);
+   await count(2);
   }
   const animated=await find('#heat').evaluate(n=>n.getAnimations({subtree:true}).length);
   assert.equal(animated>0,!mobile);
@@ -129,23 +127,18 @@ async function run(browser,build){
   assert.equal(await text('.ko strong'),'10');
   assert.equal(await text('.ko small'),'0 this life');
   assert.equal(await find('.flames,.meter i').count(),0);
-  // Ten different supporters. Reading one photo leaves the other nine unread.
-  await find('#alerts [data-kind=cheer] [data-message]').first().press('Enter');
-  assert.equal(await find('#koThread article').count(),1);
-  assert.equal(await find('#koThread article[data-ko="10"] .partnerSelfie').count(),1);
-  await tap('#returnTeam');
-  assert.equal(await find('#inbox .fan').count(),10);
-  assert.equal(await find('#inbox .fan.unread').count(),9);
-  assert.equal(await find('#openCheers').getAttribute('data-unread'),'0');
+  // Guard Radio keeps dispatches separate from the inbox.
+  await tap('#dock [data-app=messages]');
+  assert.equal(await find('#inbox .fan,#openCheers').count(),0);
   await tap('#done');
-  await count(11);
+  await count(2);
   await tap('#endMatch');
   assert.match(await text('#heat'),/Final/);
-  await count(12);
+  await count(3);
   await tap('#partnerAlert');
   assert.equal(await find('#partnerThread article[data-ko="10"]').count(),1);
   await tap('#done');
-  await count(11);
+  await count(2);
   await page.reload();
   assert.equal(await find('#readTip').count(),0,'Dismissed invitation must stay dismissed');
   // Beta 3 stored the unanswered portrait invitation without a read flag.
@@ -170,15 +163,14 @@ async function run(browser,build){
   await tap('#readTip');
   await page.reload();
   await count(2);
-  assert.equal(await find('#tipNote.read:not(.arrival)').count(),1);
+  assert.equal(await find('#tipNote').count(),0);
   for(const kind of ['match','queue'])await tap('#tipDemos [data-tip="'+kind+'"]');
   await count(4);
   await tap('#readTip');
   await tap('#done');
   await count(3);
   assert.equal(await find('#alerts .unread[data-kind=partner]').count(),1);
-  await find('#alerts [data-message]:visible').press('ArrowRight');
-  await tap('#alerts .unread [data-message]');
+  await tap('#alerts .unread[data-kind=partner] [data-message]');
   await tap('#done');
   await count(2);
   for(const args of [[['hello','queue']],[['match']],[['hello'],{},true],[['hello'],{enabled:false}],

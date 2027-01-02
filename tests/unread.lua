@@ -100,7 +100,14 @@ F:Home()
 F:Follow(cards[1])
 assert(F.app=="home" and #F:Previews()==0 and F:Unread()==0)
 -- A non-message alert and the player's own team request cannot increase
--- the Messages badge. Received calls and cheers are separate threads.
+-- the Messages badge. Legacy supporters have their own read-only threads.
+F.db.inbox.cheers={{at=now-2,avatar=1,line=1},{at=now-1,avatar=2,line=2}}
+reload(F)
+assert(#F.db.inbox.cheers==2 and F:Unread()==0 and #F:Previews()==0)
+local function historicalCard(i,title)
+    local row=F.db.inbox.cheers[i]
+    return F:Notify("cheer",title,F.letters.cheer(row),"messages",true,row)
+end
 local alert=F:Notify("match","You matched!","Open Match.","match")
 assert(F:Unread()==0 and #F.notes==1)
 P.mapCode="AB"
@@ -111,7 +118,12 @@ F:Team("Ally","Watch Farm")
 F:Team("Ally","Need help")
 local calls=F:Previews()
 assert(F:Unread()==2 and F:Unread("team")==2 and calls[2].text=="Need help")
-F:Credit(2)
+-- Simulate two pending cards from the old build, independently of combat.
+local pip=historicalCard(1,"Pip Finch")
+local nell=historicalCard(2,"Nell Vale")
+local before=signals
+F:Credit(2,false,2)
+assert(signals==before and #F.db.inbox.cheers==2 and F:Previews()[2]==nell)
 assert(F:Unread()==4 and F:Unread("cheer")==2)
 conversation("Arathi Basin",2)
 assert(F:Unread()==2 and not calls[1].unread and not calls[2].unread)
@@ -122,13 +134,10 @@ F.teamEdit:ClearFocus()
 advance(1)
 assert(F:Unread()==2 and find("Wait"))
 assert(not find("Announcer"))
-while F:Unread("cheer")>0 do
-    local latest=F.notes[#F.notes]
-    assert(latest.kind=="cheer" and latest.row.avatar)
-    local count=F:Unread("cheer",function(r) return r.avatar==latest.row.avatar end)
-    conversation(latest.title,count)
-    assert(not latest.unread)
-end
+conversation(nell.title,1)
+assert(not nell.unread and pip.unread and F:Unread("cheer")==1)
+conversation(pip.title,1)
+assert(not pip.unread)
 assert(F:Unread()==0 and #F.notes==1)
 F:Home()
 local recent=F:Previews()
@@ -146,15 +155,28 @@ F:DismissNote(alert)
 F:Home()
 -- A retained card always has a retained source. Expired callbacks and
 -- previews removed by deletion cannot open a different conversation.
-F:Credit(1)
+P.mapCode="AB"
+F:NewField("AB")
+F:Team("Ally","First call")
 local old=F:Previews()[1]
-F:Credit(23)
+for i=1,23 do F:Team("Ally","Call "..i) end
+assert(old.text=="First call" and not old.unread and F:Unread("team")==20)
 assert(F:Unread()==20 and #F:Previews()==2)
 F:Follow(old)
 assert(F.app=="home" and F:Unread()==20)
+F:Open("eraseCallHistory")
+ui.press(button("Delete team calls"))
+assert(F:Unread()==0 and #F:Previews()==0)
+local archived=historicalCard(1,"Pip Finch")
+assert(F:Unread("cheer")==1)
 F:Open("eraseCheers")
 ui.press(button("Delete cheers"))
 assert(F:Unread()==0 and #F:Previews()==0)
+F:NewField(nil)
+P.mapCode=nil
+F:Home()
+F:Follow(archived)
+assert(F.app=="home" and not archived.unread and #F.db.inbox.cheers==0)
 -- A restored guide outside the shared twenty-message limit cannot leave a
 -- badge for a card the player can no longer reach.
 F.db.partner={race=3,gender=2,history={},guide={state="done",rows={

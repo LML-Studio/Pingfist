@@ -4,6 +4,7 @@ local X=S.Extra
 local int,read,put=X.Whole,X.Ask,X.Put
 local floor,min,max=math.floor,math.min,math.max
 local M,active,shop,feedback,watch,kitchen,rankKind,rankPage,lastOrder
+local Bridge={}
 local sellers,incoming,dead,replies,silent={}, {}, {}, {}, {}
 local working,misses,nextBeacon,nextAsk,nextBuy,requestLog=false,0,0,0,0,{}
 local listing,paused,lastBeacon,requesters=nil,nil,-60,{}
@@ -25,7 +26,7 @@ local function title()
     return rank
 end
 local function draw()
-    X.Draw("eats","pantry","menu","cart","delivery","feedback","conjure","foodranks","foodstock","foodhistory")
+    X.Draw("eats","foodsettings","pantry","menu","cart","delivery","feedback","conjure","foodranks","foodstock","foodhistory")
 end
 local function go(page) return function() S.Go(page) end end
 local function image(kind) return S.Icon(kind=="w" and "water" or "bread") end
@@ -44,7 +45,7 @@ local function stacks(n) return n..(n==1 and " stack" or " stacks") end
 local function count(c) return c and c.w.n+c.f.n or 0 end
 local stages={a="Preparing",r="On the way",n="Nearby",h="Ready to trade"}
 function S.FoodStatus()
-    if active then return 0,active.accepted and "Track" or "Waiting","delivery" end
+    if active then return 0,active.unknown and "Check order" or active.accepted and "Track" or "Waiting","delivery" end
     if next(incoming) then return 0,"New order","delivery" end
     local n=count(shop)
     return n,n>0 and stacks(n) or "Cart","cart"
@@ -60,7 +61,7 @@ local function item(id)
         local name=S.Clean(read(C_Item and (C_Item.GetItemNameByID or C_Item.GetItemInfo) or GetItemInfo,id),64)
         if name~="" then names[id]=name end
     end
-    return names[id] or "Conjured "..menu[v.kind].kind:lower().." "..v.rank
+    return names[id] or "Conjured "..menu[v.kind].kind
 end
 local function required(id)
     local row=byID[id]
@@ -122,7 +123,11 @@ end
 -- capped at the trade limit. A separate mask identifies conjurable ranks.
 local function capacity(seller,k,id)
     if not seller then return MAX_STACKS end
-    if id==k then return seller[k]=="r" and MAX_STACKS or 0 end
+    if id==k then
+        if seller[k]=="r" then return MAX_STACKS end
+        if seller.old and seller[k.."Max"]==0 then return min(MAX_STACKS,floor(tonumber(seller[k])/STACK)) end
+        return 0
+    end
     local row=byID[id]
     if not row or row.kind~=k then return 0 end
     local r=row.rank
@@ -138,11 +143,23 @@ end
 local function ranks(seller,kind)
     local lev=level()
     local choices={}
+    if seller and seller.old then
+        if seller[kind]~="r" and tonumber(seller[kind])<STACK and (seller[kind.."Max"] or 0)==0 then return choices end
+        -- A zero rank with advertised stock is a generic, unranked request.
+        if seller[kind.."Max"]==0 then return {kind} end
+        if seller.bridge and seller.choices then
+            for _,id in ipairs(seller.choices[kind]) do
+                if lev and required(id)<=lev and capacity(seller,kind,id)>0 then choices[#choices+1]=id end
+            end
+            if #choices==0 and seller[kind]=="r" and not seller[kind.."Max"] then choices[1]=kind end
+            return choices
+        end
+    end
     for r=7,1,-1 do
         local id=menu[kind].items[r]
         if lev and required(id)<=lev and capacity(seller,kind,id)>0 then choices[#choices+1]=id end
     end
-    if seller and seller[kind]=="r" and not seller[kind.."Stock"] then choices={kind} end
+    if seller and seller[kind]=="r" and not seller[kind.."Max"] and not seller[kind.."Stock"] then choices={kind} end
     if #choices==0 and seller and seller[kind]=="r" then choices[1]=kind end
     return choices
 end
@@ -156,7 +173,7 @@ local function available(seller,k,id)
         if n>0 then return n.." ready" end
         return bit(seller[k.."Spells"],row.rank) and "To order" or "Sold out"
     end
-    return bit(seller[k.."Bits"],row.rank) and "1+ ready" or "Ask mage"
+    return bit(seller[k.."Bits"],row.rank) and "1+ ready" or seller[k.."Max"] and "To order" or "Ask mage"
 end
 local function claim()
     local code=S.Net.RealmCode and S.Net.RealmCode() or ""
@@ -173,6 +190,15 @@ local function pauseReason()
     if read(IsInInstance) then return "In an instance" end
     if read(UnitIsDeadOrGhost,"player") then return "Waiting to revive" end
     if not myMap() then return "Waiting for a zone" end
+end
+-- Throttle or a late channel join can outlive a kitchen's stock and route.
+function S.KitchenAllowed(f,old)
+    if not working or paused or active or not M.enabled or pauseReason() or not f or f[3]~=X.Team()
+        or M.fee~=tonumber(f[6]) or myMap()~=tonumber(f[7]) or old and M.fee==0 then return false end
+    local w,wr,wb,ws,wc=inventory("w")
+    local food,fr,fb,fs,fc=inventory("f")
+    return w==f[4] and food==f[5] and wr..fr==f[9] and wb==tonumber(f[10]) and fb==tonumber(f[11])
+        and (old or mode()==f[14] and ws==f[15] and fs==f[16] and wc==tonumber(f[17]) and fc==tonumber(f[18]))
 end
 local function beacon(on)
     local faction=X.Team()
@@ -198,17 +224,273 @@ local function beacon(on)
     nextBeacon=S.Now()+((own or old) and 60 or 12)
     return own or old
 end
-local function ask()
-    if not M.enabled or working or active then return end
-    if not X.Team() then S.Note("Your faction is unavailable.") return end
-    if S.Now()<nextAsk then S.Note("Next search in "..X.TTL(nextAsk-S.Now())) return end
-    if X.Public("E","e1","a",X.Team()) then
-        nextAsk=S.Now()+60
-        draw()
-    else S.Note("Search could not be sent. Check Network.") end
+-- Wuber owns its ticket IDs, cache and channel while it is loaded.
+-- A buyer open or a one-time login sample may ask. A list read never does.
+local listener,expireAt,checkingUntil,waiting,preloaded
+local nextOwner=0
+local function stopOwner()
+    local old=waiting
+    waiting=nil
+    if old then S.EndFoodListen(old) end
 end
+local function provider()
+    if not M or not M.enabled or not S.WuberEnabled() then return end
+    local w=S.Plain(S.Legacy())
+    if type(w)~="table" or type(S.Plain(w.db))~="table" then return end
+    local e=S.Plain(w.Eats)
+    if type(e)~="table" or (e.IsOn and read(e.IsOn)~=true) then return end
+    return e,w
+end
+local function listen(w)
+    if listener==w or type(w.Listen)~="function" then return end
+    if pcall(w.Listen,"EATS",function(event)
+        event=S.Plain(event)
+        if listener~=w then return end
+        if event=="off" and waiting and waiting.owner==w then stopOwner() end
+        if active and active.bridge and (event=="order" or event=="accepted" or event=="ended" or event=="off"
+            or event=="track" or event=="delivered") then
+            -- PlaceOrder and delivery can fire before the owner's call has returned.
+            local o=active
+            if not o.pending then
+                o.pending=true
+                C_Timer.After(0,function()
+                    o.pending=nil
+                    if active==o then S.Guard(Bridge.sync,o) end
+                end)
+            end
+        end
+        if M.enabled and S.WuberEnabled() and (event=="couriers" or event=="off" or event=="on") then
+            X.Draw("eats","menu","cart","foodranks")
+        end
+    end) then
+        listener=w
+        read(w.Listen,"NETWORK",function()
+            if listener==w and S.WuberEnabled() then X.Draw("eats") end
+        end)
+    end
+end
+S.On("ADDON_LOADED",function(name)
+    if S.Plain(name)=="Wuber" and M and M.enabled and S.WuberEnabled() then X.Draw("eats","menu","cart") end
+end)
+function S.MealsBusy()
+    return working or (active and active.old) or false
+end
+function S.MealQueryValid(id)
+    local locked=C_ChatInfo and C_ChatInfo.InChatMessagingLockdown
+    if not id then return false end
+    if id.startup then
+        if preloaded~=id or not S.PreloadValid(id.startup) then return false end
+    elseif S.MealQueryID~=id or S.Current()~="eats" then return false end
+    return M and M.enabled and not working and not active
+        and P.db.hudEnabled and S.IsTownMap() and read(IsInInstance)==false
+        and not S.Busy() and (not locked or read(locked)==false) and X.Team()==id.team
+end
+local function stopQuery()
+    S.MealQueryID,preloaded,checkingUntil=nil,nil,nil
+    stopOwner()
+end
+S.On("PLAYER_REGEN_DISABLED",stopQuery)
+S.On("PLAYER_LEAVING_WORLD",stopQuery)
+S.On("PLAYER_LOGOUT",stopQuery)
+S.On("SHAREDOFF",stopOwner)
+local function askable(e)
+    if not e or type(e.AskMages)~="function" or e.CardState and read(e.CardState)~="on"
+        or read(e.IsMage)==true or read(e.Delivering)==true then return false end
+    local order=read(e.MyOrder)
+    return type(order)~="table" or (order.state~="waiting" and order.state~="accepted")
+end
+local function queryLive(q)
+    return waiting==q and not q.ended and S.Now()<q.untilAt and S.WuberEnabled()
+        and q.owner==S.Legacy() and S.OwnerCanSend(q.owner) and S.MealQueryValid(q.id)
+end
+local function listening(q)
+    if not queryLive(q) then return false end
+    local e,w=provider()
+    if not e or e~=q.eats or not askable(e) then return false end
+    if not q.why then return true end
+    -- External background listening is also subject to the player's
+    -- notification choices. Never manufacture a low-health or UI state.
+    local db=w.db
+    return w.loggedIn==true and w.VERSION=="2.9.28" and read(q.off)==false
+        and db.eatsCard~=false and db.eatsOff~=true and not (db.eatsOffers==false and db.eatsMark==false)
+        and read(e.IsMage)==false and read(e.Delivering)==false and read(e.CardState)=="on"
+        and read(IsInRaid)==false and (not UnitIsDeadOrGhost or read(UnitIsDeadOrGhost,"player")==false)
+        and (not q.listening or e.Listening==q.listening)
+end
+local function checkConnection(now)
+    local q=waiting
+    if not q then return end
+    if not queryLive(q) then stopOwner() return end
+    local w=q.owner
+    if not q.eats then
+        -- The optional owner can finish login after the native query.
+        -- Wait for that same instance only, leaving native offers usable.
+        local eats=S.Plain(w.Eats)
+        if type(S.Plain(w.db))~="table" or type(eats)~="table" or w.loggedIn==false
+            or (eats.Listening and w.loggedIn~=true) then return end
+        local e=read(provider)
+        if not askable(e) then stopOwner() return end
+        q.eats=e
+        listen(w)
+        local mode=read(S.BeginFoodListen,q,listening)
+        if not mode or not listening(q) then stopOwner() return end
+        if S.WakeWuber then S.WakeWuber(q.id.startup and "startup" or "doughdash",q) end
+    end
+    if not listening(q) then stopOwner() return end
+    if q.accepted or now<q.nextTry then return end
+    if q.why then
+        local ok,reason=pcall(q.why)
+        if not ok or reason~=nil then stopOwner() return end
+    end
+    -- A channel number alone does not imply a successful join. Wuber
+    -- processes the game's acknowledgement and any rejection itself.
+    if (q.why or w.OnNetwork) and read(w.OnNetwork)~=true then return end
+    q.nextTry=now+2
+    local accepted=read(q.eats.AskMages)
+    if accepted==true then
+        nextOwner,checkingUntil=now+60,now+15
+        q.accepted=true
+        if not q.listening then stopOwner() end
+        X.Draw("eats")
+    elseif accepted~=false or not q.listening then
+        -- An exception or an unknown return is never a retry signal.
+        nextOwner=now+60
+        stopOwner()
+    end
+end
+function S.FoodDiscovery(auto,job)
+    local now=S.Now()
+    if not job and preloaded then
+        -- Native navigation clears the visible token. Transfer the
+        -- existing sample so delayed attempts stop when this view closes.
+        if S.MealQueryValid(preloaded) and S.Current()=="eats" then
+            S.MealQueryID=preloaded
+            preloaded.startup=nil
+        end
+        preloaded=nil
+    end
+    if waiting and not queryLive(waiting) then stopOwner() end
+    local w=S.WuberEnabled() and read(S.Legacy)
+    local askShared=w and now>=nextOwner
+    if waiting or (now<nextAsk and (job or not askShared)) then
+        if not auto then S.Note("Next search in "..X.TTL((w and min(nextAsk,nextOwner) or nextAsk)-now)) end
+        return
+    end
+    local id={team=X.Team(),startup=job}
+    preloaded=job and id or nil
+    S.MealQueryID=id
+    if not id.team or not S.MealQueryValid(id) then
+        S.MealQueryID,preloaded=nil,nil
+        if not auto then S.Note("Search outside instances and combat with chat available.") end
+        return
+    end
+    if job then S.Net.Connect() end
+    local sent=now>=nextAsk and X.Public("E","e1","a",id.team)
+    if sent then nextAsk,checkingUntil=now+60,now+15 end
+    if askShared then
+        -- A pending join or a rejected ask must not spin on repeated
+        -- openings. Only an accepted ask starts its full minute here.
+        nextOwner=now+20
+        waiting={id=id,owner=w,untilAt=now+20,nextTry=now}
+        checkConnection(now)
+        if waiting and not waiting.accepted then checkingUntil=waiting.untilAt end
+    end
+    if not auto then
+        if not sent and not waiting and not (checkingUntil and now<checkingUntil) then
+            S.Note("No search confirmed. Check Network.")
+        end
+        draw()
+    end
+end
+local function ask() S.FoodDiscovery(false) end
 local function live(v)
-    return v and S.Now()-v.at<150 and not blocked(v.name) and compatible(v.claim)
+    return v and (not v.old or S.WuberEnabled()) and S.Now()-v.at<150 and not blocked(v.name) and compatible(v.claim)
+end
+local function stocked(v)
+    for _,k in ipairs(kinds) do
+        if v[k]=="r" or tonumber(v[k])>=STACK or (v[k.."Max"] or 0)>0 then return true end
+    end
+    return false
+end
+local fields={"key","name","map","at","age","fee","rank","water","food","maxWater","maxFood",
+    "readyWater","readyFood","faction","ruleset"}
+local function courier(w,list,index,now)
+    local c=S.Plain(list[index])
+    if type(c)~="table" then return end
+    for _,field in ipairs(fields) do
+        local value=c[field]
+        if (issecretvalue and issecretvalue(value)) or (canaccessvalue and not canaccessvalue(value)) then return end
+    end
+    if not S.Net.BridgeMatch(c.name,c.key,c.faction,c.ruleset) or blocked(c.name)
+        or (w.IsHidden and read(w.IsHidden,c.key)~=false) then return end
+    local at=S.Num(c.at)
+    if c.at==nil and S.Num(c.age) then at=now-S.Num(c.age) end
+    if not at or at<0 or at>now or now-at>=150 then return end
+    local fee,rank,map=int(c.fee,1,99999999),int(c.rank or 0,0,6),int(c.map or 0,0,99999)
+    if not fee or not rank or not map then return end
+    local v={name=c.name,key=S.Key(c.name),ownerKey=c.key,fee=fee,rank=rank,map=map,at=at,old=true,bridge=true}
+    for _,k in ipairs(kinds) do
+        local suffix=k=="w" and "Water" or "Food"
+        local n,top,bits=c[suffix:lower()],c["max"..suffix],c["ready"..suffix]
+        if n~="r" and not int(n,0,999) or top~=nil and not int(top,0,7)
+            or bits~=nil and not int(bits,0,127) then return end
+        v[k],v[k.."Max"],v[k.."Bits"]=tostring(n),tonumber(top),tonumber(bits)
+    end
+    if not stocked(v) then return end
+    return v
+end
+-- Compute choices for the selected menu only, with a fresh copy of the
+-- public fields. Wuber knows the rank flags and the client item levels.
+local function rankChoices(v)
+    local e=provider()
+    if not e or type(e.RankChoices)~="function" then return end
+    local lv=level()
+    local theirs=int(read(e.MyLevel),1,99)
+    v.choices={w={},f={}}
+    if not lv then return end
+    lv=min(lv,theirs or lv)
+    for _,k in ipairs(kinds) do
+        local offers=read(e.RankChoices,k=="w" and "water" or "food",lv,
+            {maxWater=v.wMax,maxFood=v.fMax,readyWater=v.wBits,readyFood=v.fBits})
+        if type(offers)=="table" then
+            local seen={}
+            for i=1,min(#offers,7) do
+                local choice=S.Plain(offers[i])
+                if type(choice)=="table" then
+                    local id=int(S.Plain(choice.id),1,999999)
+                    local row=byID[id]
+                    if row and row.kind==k and not seen[id] and int(S.Plain(choice.minLevel),1,lv)
+                        and row.rank==S.Num(choice.rank) then
+                        seen[id]=true
+                        table.insert(v.choices[k],id)
+                    end
+                end
+            end
+        end
+    end
+end
+local function offers()
+    local out,now={},S.Now()
+    expireAt=nil
+    if not M.enabled then return out end
+    local loaded=S.Legacy()
+    for key,v in pairs(sellers) do
+        if (not v.old or not loaded) and live(v) then out[key]=v end
+    end
+    local e,w=read(provider)
+    if not e then return out end
+    listen(w)
+    local rows=read(e.OpenCouriers or e.Couriers)
+    if type(rows)=="table" then
+        for i=1,min(#rows,50) do
+            local v=read(courier,w,rows,i,now)
+            if v and not out[v.key] then
+                out[v.key]=v
+                expireAt=min(expireAt or math.huge,v.at+150)
+            end
+        end
+    end
+    return out
 end
 function X.inbox.E(name,key,f,direct,old)
     if not M or not M.enabled or f[1]~="e1" or f[3]~=X.Team() then return end
@@ -241,11 +523,23 @@ function X.inbox.E(name,key,f,direct,old)
             v[k.."Stock"],v[k.."Spells"]=stock,spells
         end
     end
-    put(sellers,key,v,50)
+    if old and not stocked(v) then sellers[key]=nil else put(sellers,key,v,50) end
     draw()
 end
 
+local consent=0
 local function send(o,verb,...)
+    if o.bridge then return false end
+    if verb=="o" or verb=="a" or verb=="w" or verb=="m" then
+        local packet={order=o,id=o.id,name=o.name,old=o.old,verb=verb,consent=consent,initial=true,
+            position=verb=="w" or verb=="m" and select(2,...)~="",stage=o.stage}
+        if verb=="o" or verb=="a" then o.pending=packet end
+        local ok=S.Net.PostMeal(packet,...)
+        packet.initial=nil
+        if not ok and o.pending==packet then o.pending=nil end
+        return ok
+    end
+    if verb=="x" and o.buyer and o.pending then return false end
     return X.Wire("O",o.name,o.old,verb,"e1",o.id,...)
 end
 local function explain(rows)
@@ -291,7 +585,7 @@ local function close(o,msg,source)
         local detail="Quoted "..S.Gold(o.fee).." / "..source.." / "..explain(o.rows)
         S.Record(o.buyer and "Food received" or "Food delivered",o.name,location(o.map),o.paid,detail)
     end
-    put(dead,o.key..":"..o.id,S.Now(),100)
+    if not o.bridge then put(dead,o.key..":"..o.id,S.Now(),100) end
     active,watch=nil,nil
     if working then nextBeacon=S.Now()+5 end
     S.Note(msg)
@@ -382,7 +676,7 @@ local function accept(o)
     incoming[o.key]=nil
     for _,other in pairs(incoming) do dismiss(other,"b") end
     beacon(false)
-    start(o)
+    if o.pending then active=o else start(o) end
     S.Go("delivery")
 end
 -- Stage-only messages contain no coordinates. Coalesce quick changes separately
@@ -481,7 +775,8 @@ function X.inbox.O(name,key,f,direct,old)
         return
     end
     local o=active
-    if not o or o.id~=id or o.key~=key or o.old~=old or S.Now()>=o.due then return end
+    if not o or o.bridge or o.id~=id or o.key~=key or o.old~=old or S.Now()>=o.due then return end
+    if o.pending and op~="x" then return end
     if op=="x" then close(o,cancelReasons[f[4]]..".")
     elseif not o.accepted then
         if op=="a" and optional(f[4],0,2) then
@@ -555,7 +850,7 @@ local function prove()
 end
 S.On("TRADE_SHOW",function()
     watch=nil
-    if active and active.accepted then
+    if active and not active.bridge and active.accepted then
         if S.Key(S.Unit("NPC"))~=active.key then
             S.Note("Check the trade partner. Expected "..display(active.name)..".")
             return
@@ -636,14 +931,24 @@ local function kitchenTick(now)
     if next(incoming) then X.Draw("pantry","eats") end
 end
 S.On("SECOND",function()
-    if not M or not M.enabled then return end
+    if not M or not M.enabled then
+        if waiting then stopQuery() end
+        return
+    end
     local now=S.Now()
-    if active then
+    if preloaded and not S.MealQueryValid(preloaded) then
+        if S.MealQueryID==preloaded then S.MealQueryID=nil end
+        preloaded=nil
+    end
+    checkConnection(now)
+    if active and active.bridge then
+        if now>=active.pollAt then Bridge.sync(active) end
+    elseif active then
         if watch and watch.closed then prove() end
         if watch and (now-watch.at>300 or watch.closed and now-watch.closed>4) then watch=nil end
         if active and active.received and not watch then receipt(active) end
     end
-    if active then
+    if active and not active.bridge then
         if now>=active.due then
             if not active.accepted then
                 put(silent,active.key,now,5)
@@ -655,18 +960,150 @@ S.On("SECOND",function()
     end
     if working and not active then kitchenTick(now) end
     if feedback and feedback.reviewUntil<=now then feedback=nil draw() end
-    if nextAsk>0 and now>=nextAsk then nextAsk=0 X.Draw("eats") end
+    if checkingUntil and now>=checkingUntil then checkingUntil=nil X.Draw("eats") end
+    if expireAt and now>=expireAt then expireAt=nil X.Draw("eats","menu","cart","foodranks") end
     for k,v in pairs(sellers) do if now-v.at>=150 then sellers[k]=nil draw() end end
 end)
 
--- A buyer can plan quantities before anyone lists a kitchen. Keep the requested
--- rank when changing mages, even when that rank must be replaced or removed.
+-- Keep only an identity and quote for tickets that the other addon owns.
+-- Never re-create a ticket from an unrelated latest order or advance it
+-- through our own timers, trade events, invites or position transmitter.
+local outcomes={declined="Mage declined",busy="Mage busy",stock="Out of stock",noanswer="No answer",
+    cancelled="Cancelled locally",mcancel="Mage cancelled",off="Service closed",gone="Mage unavailable",
+    reach="Mage cannot reach you",handover="Order handed over",timeout="Order expired",
+    delivered="Delivery reported. Check the trade and payment."}
+local errors={off="Service closed",combat="Leave combat first",mage="Choose a current mage",
+    rows="Check the ranks and stacks",live="Finish your other order first",wait="Please wait before ordering again",
+    limit="Order limit reached",zone="Your zone is unavailable",fee="The service fee changed",send="Order could not be sent"}
+local function ownerTicket(o)
+    local w=S.Plain(S.Legacy())
+    local e=w and S.Plain(w.Eats)
+    if type(e)~="table" or e~=o.provider or not o.id or not o.at then return end
+    local t=read(e.Order,o.id)
+    if type(t)~="table" or S.Plain(t.id)~=o.id or S.Plain(t.role)~="buyer"
+        or S.Plain(t.mage)~=o.ownerKey or S.Key(t.mageName)~=o.key or S.Num(t.fee)~=o.fee
+        or S.Num(t.map)~=o.map or S.Num(t.at)~=o.at or type(S.Plain(t.rows))~="table"
+        or #t.rows~=#o.rows then return end
+    for i,r in ipairs(o.rows) do
+        local line=S.Plain(t.rows[i])
+        if type(line)~="table" or S.Plain(line.item)~=r.id or S.Num(line.stacks)~=r.n then return end
+    end
+    return S.Plain(t.state),e
+end
+function Bridge.sync(o)
+    if active~=o then return end
+    o.pollAt=S.Now()+2
+    local state,e=read(ownerTicket,o)
+    if outcomes[state] then
+        if state=="delivered" then
+            shop=nil
+            if type(e.Rate)=="function" and read(e.Seen,o.id) and not read(e.Rated,o.id) then
+                o.reviewUntil=S.Now()+600
+                feedback=o
+            end
+        end
+        close(o,outcomes[state])
+        return
+    end
+    local unknown=state~="waiting" and state~="accepted"
+    local accepted=state=="accepted"
+    local track=accepted and read(e.TrackOf,o.id)
+    local peer=type(track)=="table" and S.Plain(track.peer)
+    local age=type(peer)=="table" and S.Num(peer.age)
+    local stage=age and age>=0 and age<=120 and S.Plain(peer.stage)
+    if not stages[stage] then stage="a" end
+    if o.unknown~=unknown or o.accepted~=accepted or o.stage~=stage then
+        o.unknown,o.accepted,o.stage=unknown,accepted,stage
+        draw()
+    end
+end
+local function bridgeAction(o,received)
+    if active~=o or S.Busy() or S.Current()~="delivery" then return end
+    local state,e=read(ownerTicket,o)
+    if state~="accepted" and (received or state~="waiting") then Bridge.sync(o) return end
+    local fn=e.CancelOrder
+    if received then fn=e.GotIt end
+    if read(fn,o.id)~=true then S.Note("Action unconfirmed. Check the current ticket.") end
+    Bridge.sync(o)
+end
+local function ticketHeader(ui,o)
+    ui:Banner(display(o.name),S.Gold(o.fee).."  /  "..location(o.map),"kitchen")
+    if not o.unknown then
+        ui:MealSteps(o.accepted and (({r=3,n=4,h=4})[o.stage] or 2) or 1)
+    end
+    ui:Title(explain(o.rows))
+end
+function Bridge.delivery(ui,o)
+    ticketHeader(ui,o)
+    if o.unknown then
+        ui:Text("Order unverified. Check Wuber Eats before trying again.")
+        ui:Action("Stop local tracking",function()
+            S.Confirm("This will not cancel any order. Have you checked the original ticket?",function()
+                if active~=o then return end
+                Bridge.sync(o)
+                if active==o and o.unknown then close(o,"Local tracking stopped.") end
+            end)
+        end)
+        return
+    end
+    local label=({a="Accepted",r="On the way",n="Nearby",h="Close by"})[o.stage]
+    ui:Text((o.accepted and label or "Waiting for a reply").."  /  "..location(o.map))
+    if o.accepted then
+        ui:Text("Check the mage, ranks, stacks and amount in the trade window.")
+        if type(o.provider.GotIt)=="function" then
+            ui:Action("Confirm I received the order",function()
+                S.Confirm("Confirm receipt from "..display(o.name).."?",function() bridgeAction(o,true) end)
+            end)
+        end
+    end
+    ui:Action("Cancel delivery",function()
+        S.Confirm("Cancel the order from "..display(o.name).."?",function() bridgeAction(o,false) end)
+    end,"danger")
+end
+local function orderOwner()
+    local e,w=read(provider)
+    if w and not S.OwnerCanSend(w) then return nil,"Messages unavailable." end
+    if not e or type(e.PlaceOrder)~="function" or type(e.Order)~="function"
+        or type(e.MyOrder)~="function" or type(e.CancelOrder)~="function" then return nil,"Order controls unavailable." end
+    local t=read(e.MyOrder)
+    if type(t)=="table" and (S.Plain(t.state)=="waiting" or S.Plain(t.state)=="accepted") then
+        return nil,"Finish your other order first."
+    end
+    return e
+end
+function Bridge.place(o,providerAtReview)
+    local e,why=orderOwner()
+    if not e or e~=providerAtReview then S.Note(why or "Order controls changed.") return end
+    local rows={}
+    for i,r in ipairs(o.rows) do rows[i]={item=r.id,stacks=r.n} end
+    -- The owner fires EATS/order synchronously before returning its ID.
+    -- Lock the cart first. A thrown call may already have sent a request.
+    o.bridge,o.provider,o.unknown,o.pollAt=true,e,true,S.Now()+2
+    active=o
+    local ok,id,reason=pcall(e.PlaceOrder,o.ownerKey,rows,o.fee)
+    id,reason=S.Plain(id),S.Plain(reason)
+    if ok and not id and errors[reason] then
+        active=nil
+        S.Note(errors[reason])
+        draw()
+        return
+    end
+    if ok and type(id)=="string" and #id==6 and id:match("^%w+$") then
+        local ticket=read(e.Order,id)
+        o.id=id
+        o.at=type(ticket)=="table" and S.Num(ticket.at) or nil
+    end
+    Bridge.sync(o)
+    S.Go("delivery")
+end
+
+-- A cart belongs to one mage. Selecting a different offer cannot silently
+-- transfer an order or keep a rank the new mage does not sell.
 local function selectMenu(mage)
     local c={mage=mage}
     for _,k in ipairs(kinds) do
         local ids=ranks(mage,k)
-        local line=shop and shop[k]
-        c[k]={id=line and line.n>0 and line.id or ids[1],n=line and line.n or 0}
+        c[k]={id=ids[1],n=0}
     end
     shop=c
     return c
@@ -681,17 +1118,23 @@ end
 local function latest(c)
     local v=c.mage
     if not v then return end
-    local current=sellers[v.key]
+    local current=offers()[v.key]
     if not live(current) then return nil,"This kitchen is offline. Choose another mage." end
-    if not live(v) or current.old~=v.old or current.name~=v.name or current.claim~=v.claim or current.map~=v.map
-        or current.fee~=v.fee or current.mode~=v.mode then
+    if current.ownerKey~=v.ownerKey or current.old~=v.old or current.name~=v.name or current.claim~=v.claim or current.map~=v.map
+        or current.fee~=v.fee or current.mode~=v.mode or current.bridge~=v.bridge then
         return nil,"The offer changed. Review the current menu."
     end
+    if current.bridge then rankChoices(current) end
     return current
 end
 local function review(c)
     local mage,reason=latest(c)
     if not mage then return nil,reason or "Choose a mage to get a price." end
+    local e
+    if mage.bridge then
+        e,reason=orderOwner()
+        if not e then return nil,reason end
+    end
     local map=myMap()
     if not map then return nil,"Your zone is unavailable." end
     if not level() then return nil,"Waiting for your character level." end
@@ -707,12 +1150,50 @@ local function review(c)
     end
     local wallet=S.Num(read(GetMoney))
     if wallet and wallet<mage.fee then return nil,"You need "..S.Gold(mage.fee-wallet).." more." end
-    return {map=map,items=table.concat(rows,","),mage=mage,track=M.track,level=level()}
+    return {map=map,items=table.concat(rows,","),mage=mage,track=M.track,level=level(),provider=e}
+end
+-- Revalidate the same ticket at submission, including each delayed retry.
+-- Terminal receipts and cancellations have their own lifecycle.
+function S.MealAllowed(packet)
+    local o,verb=packet.order,packet.verb
+    if not M.enabled or o.bridge or active~=o and not packet.initial or blocked(o.name)
+        or o.id~=packet.id or o.name~=packet.name or o.old~=packet.old or S.Now()>=o.due then return false end
+    local locked=C_ChatInfo and C_ChatInfo.InChatMessagingLockdown
+    if locked and read(locked)~=false then return false end
+    if verb=="o" or verb=="a" then
+        if o.pending~=packet or o.accepted or S.Busy() then return false end
+        if verb=="a" then
+            return working and not paused and not pauseReason() and mode()==o.mode and M.fee==o.fee
+                and myMap()==o.origin and prepared(o)
+        end
+        if not o.buyer or working or not shop then return false end
+        local check=review(shop)
+        return check and check.mage.key==o.key and check.mage.name==o.name and check.mage.old==o.old
+            and check.mage.fee==o.fee and check.mage.map==o.origin and check.mage.mode==o.mode
+            and check.items==o.items and check.level==o.level and check.map==o.map and check.track==o.track
+            and (read(IsResting) and "1" or "0")==o.rest
+    end
+    return o.accepted and not o.pending and o.stage==packet.stage and
+        (not packet.position or M.track and consent==packet.consent)
+end
+function S.MealProcessed(packet,submitted)
+    local o=packet.order
+    if o.pending~=packet then return end
+    o.pending=nil
+    if active~=o then return end
+    if not submitted then
+        close(o,o.buyer and "Order not sent. Review the current menu." or "Acceptance not sent. Check your kitchen.")
+    elseif not o.buyer then start(o)
+    else draw() end
 end
 local function place(c,quote)
-    if active or not M.enabled or working or S.Busy() or c~=shop then S.Note("Check your order and leave combat first.") return end
+    local locked=C_ChatInfo and C_ChatInfo.InChatMessagingLockdown
+    if active or not M.enabled or working or S.Busy() or c~=shop or S.Current()~="cart" or locked and read(locked)~=false then
+        S.Note("Check your order and leave combat first.") return
+    end
     local checked,why=review(c)
-    if not checked or checked.map~=quote.map or checked.items~=quote.items or checked.level~=quote.level or checked.track~=quote.track then
+    if not checked or checked.map~=quote.map or checked.items~=quote.items or checked.level~=quote.level
+        or checked.track~=quote.track or checked.provider~=quote.provider then
         S.Note(why or "Order details changed. Review your cart.")
         draw()
         return
@@ -726,7 +1207,13 @@ local function place(c,quote)
     local o={id=id,name=mage.name,key=mage.key,old=mage.old,buyer=true,fee=mage.fee,map=checked.map,origin=mage.map,
         mode=mage.mode,locked=mage.mode~=nil,level=checked.level,rows=decode(items),due=now+45}
     if not o.rows then return end
+    if mage.bridge then
+        o.id,o.ownerKey=nil,mage.ownerKey
+        Bridge.place(o,quote.provider)
+        return
+    end
     local message={tostring(o.map),items,tostring(o.level),read(IsResting) and "1" or "0"}
+    o.items,o.track,o.rest=items,checked.track,message[4]
     if not o.old then message[5]=tostring(o.fee) end
     if o.locked then message[6],message[7]=o.mode,tostring(o.origin) end
     if not send(o,"o",unpack(message)) then S.Note("Order could not be sent.") return end
@@ -739,7 +1226,7 @@ local function products(ui,c,mage,page)
         local ids=ranks(mage,k)
         if line.id and line.n==0 and not stockFits(mage,k,line) then line.id=nil end
         if not line.id then line.id=ids[1] end
-        if line.id then
+        if line.id and (page~="cart" or line.n>0) then
             local row=byID[line.id]
             local info=row and "R"..row.rank.."  /  Lv "..required(line.id).."  /  " or ""
             local fits=stockFits(mage,k,line)
@@ -757,8 +1244,6 @@ local function products(ui,c,mage,page)
             end
             ui:Product(image(k),item(line.id),info,line.n,function() change(-1) end,function() change(1) end,
                 (#ids>1 or not fits) and choose or nil)
-        else
-            ui:Row(menu[k].kind,level() and "No usable ranks offered" or "Waiting for your level",nil,nil,image(k))
         end
     end
 end
@@ -788,40 +1273,69 @@ end
 local function browse(ui,cart)
     if active then ui:Action("Track order",go("delivery"),"primary") return end
     if working then ui:Action("Manage kitchen",go("pantry")) return end
-    local c=shop or selectMenu(nil)
+    local c=shop
+    if not c then
+        ui:Title("Your cart is empty")
+        ui:Text("Choose a mage to see their menu and prices.")
+        ui:Action("Choose a mage",go("eats"),"primary")
+        return
+    end
     local v,why=latest(c)
     local m=c.mage
     local map,zone=myMap()
     if cart then
         ui:Title("Your cart  /  "..count(c).." of 6 stacks")
-        if m then ui:Text(display(m.name).."  /  "..routeLabel(m)) end
-    elseif m then
-        ui:Banner(display(m.name),location(m.map,m.zone).."  /  "..titles[m.rank+1],"kitchen")
+        ui:Text(display(m.name).."  /  "..routeLabel(m))
+    else
+        local rank=m.old and "Rank "..m.rank or titles[m.rank+1]
+        ui:Banner(display(m.name),location(m.map,m.zone).."  /  "..rank,"kitchen")
         ui:Text(route(m.mode).."  /  "..S.Gold(m.fee).." per order")
-    else ui:Title("Plan your order") end
+    end
     if why then
         ui:Text(why)
-        ui:Pair("Choose mage",go("eats"),"Keep items",function() selectMenu(nil) S.Refresh() end)
+        ui:Action("Choose a mage",go("eats"))
         return
     end
+    if v.old and not cart then
+        local function amountLabel(n) return n=="r" and "on request" or n end
+        ui:Text("In stock  /  Water "..amountLabel(v.w).."  /  Food "..amountLabel(v.f))
+    end
     products(ui,c,v,cart and "cart" or "menu")
-    ui:Text("20 items per stack. One service fee covers up to six stacks.")
-    if not v then
-        ui:Action("Choose a mage",go("eats"),"primary")
-    elseif not cart then
-        ui:Action("View cart  /  "..stacks(count(c)),go("cart"),"primary")
+    if cart and count(c)==0 then
+        ui:Text("Your cart is empty. Add stacks from this mage's menu.")
+        ui:Action("Back to menu",go("menu"),"primary")
+        return
+    elseif not c.w.id and not c.f.id then
+        ui:Text(level() and "No usable ranks offered for your level." or "Waiting for your level.")
+    else
+        ui:Text("20 per stack. One fee for up to 6 stacks.")
+    end
+    if not cart then
+        if count(c)>0 then ui:Action("View cart  /  "..stacks(count(c)),go("cart"),"primary") end
         ui:Action("Other mages",go("eats"))
     else
         local quote,reason=review(c)
         ui:Title("Service fee  /  "..S.Gold(v.fee))
-        ui:Text("Deliver to "..location(map,zone)..". "..(M.track and "Share location after acceptance." or "Live location off. Arrange a meeting point."))
-        if not v.mode then ui:Text("Older client. Confirm the fee and route in a whisper before trading.") end
+        if v.bridge then
+            ui:Text("Deliver to "..location(map,zone)..". Wuber sends zone, level and rest status. After acceptance it shares position and may join or leave a group.")
+        else
+            ui:Text("Deliver to "..location(map,zone)..". "..(M.track and "Share location after acceptance." or "Live location off. Arrange a meeting point."))
+        end
+        if not v.mode then ui:Text("Confirm the fee and route with the mage before trading.") end
         if quote then
-            local label=v.mode and "Order for " or "Request at "
+            local label=(v.mode or v.bridge) and "Order for " or "Request at "
             ui:Action(label..S.Gold(v.fee),function()
                 local items=decode(quote.items)
                 if not items then S.Note("Check item ranks and quantities.") return end
                 local summary=explain(items)..". Order "..stacks(count(c)).." from "..display(v.name).." to "..location(quote.map,zone).." for "..S.Gold(v.fee).."?"
+                if v.bridge then
+                    local compact={}
+                    for i,r in ipairs(items) do
+                        local row=byID[r.id]
+                        compact[i]=r.n.."x "..(row and menu[row.kind].kind.." R"..row.rank or item(r.id))
+                    end
+                    summary=display(v.name).." / "..table.concat(compact,", ").." / "..S.Gold(v.fee)..". Wuber shares zone, level, rest and, if accepted, position. May join or leave a group. Order?"
+                end
                 S.Confirm(summary,function() place(c,quote) end)
             end,"primary")
         else ui:Text(reason) end
@@ -829,7 +1343,7 @@ local function browse(ui,cart)
     end
     if cart and count(c)>0 then
         ui:Action("Empty cart",function()
-            S.Confirm("Remove all stacks?",function() if not active and shop==c then shop=nil S.Refresh() end end)
+            S.Confirm("Remove all stacks?",function() if not active and shop==c then selectMenu(c.mage) S.Go("menu") end end)
         end,"danger")
     end
 end
@@ -837,6 +1351,7 @@ S.Page("menu",function(ui) browse(ui,false) end)
 S.Page("cart",function(ui) browse(ui,true) end)
 local function share(ui)
     ui:Toggle("Share position after acceptance",M.track,function(v)
+        if not v then consent=consent+1 end
         M.track=v
         draw()
     end)
@@ -1071,6 +1586,7 @@ local function tradeControls(ui,o)
 end
 S.Page("delivery",function(ui)
     local o=active
+    if o and o.bridge then Bridge.delivery(ui,o) return end
     if not o then
         if next(incoming) then ui:Title("Incoming orders") orders(ui) return end
         if lastOrder then
@@ -1083,8 +1599,11 @@ S.Page("delivery",function(ui)
         ui:Action("Back to DoughDash",go("eats"))
         return
     end
-    ui:Title(display(o.name).."  /  "..S.Gold(o.fee))
-    ui:Text(explain(o.rows))
+    if o.buyer then ticketHeader(ui,o)
+    else
+        ui:Title(display(o.name).."  /  "..S.Gold(o.fee))
+        ui:Text(explain(o.rows))
+    end
     ui:Text("To "..location(o.map).."  /  "..route(o.mode))
     if o.accepted then
         ui:Text(stages[o.stage].."  /  "..X.TTL(o.due-S.Now()).." remaining")
@@ -1119,6 +1638,7 @@ S.Page("delivery",function(ui)
             ui:Action("Cannot reach buyer",function() S.Confirm("Release this order?",function() cancel(o,"r") end) end)
         end
         share(ui)
+    elseif o.pending then ui:Text(o.buyer and "Sending order..." or "Sending acceptance...")
     else ui:Text("Waiting for an answer  /  "..X.TTL(o.due-S.Now())) end
     ui:Action("Cancel delivery",function() S.Confirm("Cancel this delivery?",function() cancel(o,"c") end) end,"danger")
 end)
@@ -1129,6 +1649,14 @@ S.Page("feedback",function(ui)
     for i=5,1,-1 do
         ui:Action(i.." / 5",function()
             if feedback~=o or S.Now()>=o.reviewUntil or blocked(o.name) then return end
+            if o.bridge then
+                local state,e=read(ownerTicket,o)
+                local current,w=read(provider)
+                if state=="delivered" and e==current and S.OwnerCanSend(w) and read(e.Seen,o.id) and not read(e.Rated,o.id)
+                    and read(e.Rate,o.id,i,nil)==true then feedback=nil S.Back()
+                else S.Note("Rating unavailable. Check the original ticket.") end
+                return
+            end
             if send(o,"t",tostring(i),"0") then feedback=nil S.Back() else S.Note("Rating could not be sent.") end
         end)
     end
@@ -1138,43 +1666,56 @@ local function stockLabel(v)
     for _,k in ipairs(kinds) do
         local top=v[k.."Max"]
         if top and top>0 then parts[#parts+1]=menu[k].kind.." R"..top
-        elseif v[k]=="r" or not top and v[k]~="0" then parts[#parts+1]=menu[k].kind end
+        elseif v[k]=="r" or tonumber(v[k])>=STACK then parts[#parts+1]=menu[k].kind end
     end
     return #parts==0 and "Check availability" or table.concat(parts," + ")
 end
+local function openMenu(v)
+    if active or working or S.Current()~="eats" then return end
+    local selected,why=latest({mage=v})
+    if not selected then S.Note(why) draw() return end
+    if shop and shop.mage.key==selected.key and latest(shop) then
+        S.Go("menu")
+        return
+    end
+    local previous=shop
+    local function choose()
+        if active or working or shop~=previous or S.Current()~="eats" then return end
+        local current,reason=latest({mage=selected})
+        if not current then S.Note(reason) draw() return end
+        selectMenu(current)
+        S.Go("menu")
+    end
+    if count(previous)>0 then
+        S.Confirm("Clear the current cart and start a new order with "..display(selected.name).."?",choose)
+    else choose() end
+end
 local function sellersList(ui,map)
     local matches={}
-    for _,v in pairs(sellers) do
-        if live(v) then matches[#matches+1]=v end
-    end
+    for _,v in pairs(offers()) do matches[#matches+1]=v end
     table.sort(matches,function(a,b)
+        if (a.map==map)~=(b.map==map) then return a.map==map end
         local remoteA,remoteB=a.mode=="L" and a.map~=map,b.mode=="L" and b.map~=map
         if remoteA~=remoteB then return remoteB end
         if a.fee~=b.fee then return a.fee<b.fee end
         return a.name<b.name
     end)
     if #matches==0 then
-        ui:Title("Plan a delivery")
-        ui:Text("No kitchens listed yet. Pick your stacks now and choose a mage later.")
-        local c=shop
-        if not c or c.mage then c=selectMenu(nil) end
-        products(ui,c,nil,"eats")
-        if count(shop)>0 then ui:Action("View cart  /  "..stacks(count(shop)),go("cart"),"primary") end
-    else
-        ui:Title("Open kitchens  /  "..#matches)
-        for _,v in ipairs(matches) do
-            local details=stockLabel(v).."  /  "..(v.mode=="L" and "Local only" or v.mode=="A" and "Any zone" or "Ask about travel")
-            ui:Merchant(display(v.name),location(v.map,v.zone),details,S.Gold(v.fee),function()
-                if not live(v) or active or working then S.Note("Choose a current listing.") return end
-                selectMenu(v)
-                S.Go("menu")
-            end,v.mode=="A")
-        end
+        ui:Title(checkingUntil and S.MealQueryID and "Checking for kitchens" or "No mages listed")
+        ui:Text("Open kitchens appear here. Choose a mage to see available ranks and build your cart.")
+        return
+    end
+    ui:Title("Open kitchens  /  "..#matches)
+    for _,v in ipairs(matches) do
+        local details=stockLabel(v).."  /  "..(v.mode=="L" and "Local only" or v.mode=="A" and "Any zone" or "Ask about travel")
+        ui:Merchant(display(v.name),location(v.map,v.zone),details,S.Gold(v.fee),function() openMenu(v) end,v.mode=="A")
     end
 end
 local function settings(ui)
     if M.enabled then share(ui) end
     ui:Toggle("Listen for food orders and listings",M.enabled,function(v)
+        if not v and active and active.bridge then S.Note("Finish your order first.") return end
+        if not v then stopQuery() end
         if not v and (active or working) then
             local order=active
             S.Confirm("Cancel orders and close the kitchen?",function()
@@ -1191,21 +1732,33 @@ local function settings(ui)
             draw()
         end
     end)
+    ui:Toggle("Shared offers (Taxi + food)",S.WuberEnabled(),S.SetWuberEnabled)
 end
+S.Page("foodsettings",function(ui)
+    ui:Title("DoughDash options")
+    settings(ui)
+    ui:Text("Position sharing here applies to iPeel deliveries. Wuber handles its own orders and group settings.")
+    ui:Pair("Inventory",go("foodstock"),"Order history",go("foodhistory"))
+    ui:Action("Back to mages",go("eats"),"primary")
+end)
 S.Page("eats",function(ui)
     local map,zone=myMap()
     local mage=X.Class()=="MAGE"
-    ui:Banner("DoughDash",location(map,zone).."  /  Level "..(level() or "?"),"kitchen")
+    ui:Banner("Mage delivery",location(map,zone).."  /  Level "..(level() or "?"),"kitchen")
     if active then
-        ui:Row(display(active.name),active.accepted and stages[active.stage] or "Waiting for a reply",go("delivery"),"Track",S.Icon("pin"))
+        local status=active.unknown and "Check order" or active.accepted and stages[active.stage] or "Waiting for a reply"
+        if active.bridge and active.stage=="h" then status="Close by" end
+        ui:Row(display(active.name),status,go("delivery"),"Track",S.Icon("pin"))
     end
     orders(ui)
     if feedback then ui:Action("Rate "..display(feedback.name),go("feedback")) end
     if not working and not active and M.enabled then
-        ui:Pair(nextAsk>S.Now() and "Searching" or "Find mages",ask,mage and "My kitchen" or "Inventory",go(mage and "pantry" or "foodstock"),"primary")
+        ui:Pair("Find mages",ask,"Options",go("foodsettings"),"primary")
         if X.Count(silent)>=3 then ui:Text("Several mages did not answer. Check your connection.") end
         sellersList(ui,map)
     elseif mage then ui:Row("My kitchen",kitchenState(),go("pantry"),S.Gold(M.fee),S.Icon("meal")) end
-    if mage or working or active or not M.enabled then ui:Pair("Inventory",go("foodstock"),"Order history",go("foodhistory")) end
-    settings(ui)
+    if working or active or not M.enabled then
+        if not M.enabled then ui:Text("DoughDash is off. Enable listings in Options.") end
+        ui:Pair("Inventory",go("foodstock"),"Options",go("foodsettings"))
+    end
 end)

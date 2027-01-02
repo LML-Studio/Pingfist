@@ -1,7 +1,7 @@
 const phone=el('handset'),glass=el('glass');
 // Keep the original media key, bookmarks and slash aliases for the Apps folder.
 const appRoutes={media:'#apps',wartalk:'#kektok',music:'#spotifight',taxi:'#taxi',doughdash:'#doughdash',reputation:'#equestfax',
- craft:'#craft',bank:'#bank',news:'#news',map:'#map',stats:'#stats'};
+ craft:'#craft',bank:'#bank',news:'#news',radio:'#radio',map:'#map',stats:'#stats'};
 function linkedApp(hash){
  const route=hash.toLowerCase();
  if(route==='#trends'||route==='#tablet')return 'stats';
@@ -25,6 +25,7 @@ function clockTick(){
  const now=new Date();
  const stamp=clock();
  if(el('clock').textContent!==stamp)el('clock').textContent=stamp;
+ pickupPreview.refresh();
  if(mode!=='open'||app||isLibrary())return;
  const face=el('apps')?.querySelector('.icon-clock');
  if(face){
@@ -33,7 +34,6 @@ function clockTick(){
    face.querySelector('[data-clock-'+unit+']').setAttribute('transform','rotate('+degree+' 12 12)');
   }
  }
- pickupPreview.refresh();
 }
 function heat(){
  const level=tier(),len=Math.min(100,streak*20);
@@ -55,11 +55,12 @@ function messageBadges(){
  const unread=notices.filter(n=>!n.read&&!n.dismissed);
  const count=unread.length;
  const label='Messages'+(count?', '+count+' unread':'');
- const badge=el('messageBadge'),compact=el('dockUnread');
- badge.hidden=compact.hidden=!count;
- badge.textContent=compact.lastChild.textContent=count?String(count):'';
+ const badge=el('messageBadge');
+ badge.hidden=!count;
+ badge.textContent=count?String(count):'';
  badge.parentNode.setAttribute('aria-label',label);
- compact.setAttribute('aria-label',label);
+ el('alerts').setAttribute('aria-label',label);
+ for(const bubble of el('alerts').querySelectorAll('.messageCount'))bubble.textContent=badge.textContent;
  for(const row of document.querySelectorAll('#inbox [data-kind]')){
   const {kind,cell}=row.dataset;
   const pending=unread.filter(n=>n.kind===kind&&(cell===undefined||n.entry.cell===Number(cell))).length;
@@ -72,7 +73,6 @@ function messageBadges(){
 function cardText(n){
  const m=n.entry;
  if(n.kind==='team')return {name:m.from,text:m.text,icon:'messages'};
- if(n.kind==='cheer')return {name:m.from,text:m.line,portrait:m,tag:'K.O. '+m.ko};
  if(!m.kind)return {name:m.name+' ♥',text:m.text,portrait:m,tag:m.deaths===0?'Flawless':'Sweetheart'};
  const p=pocket.read(m);
  const text=m.kind==='hello'?'Tap to choose my portrait':m.kind==='welcome'?'My first selfie for you!':m.kind==='match'?'About that Match app…':'Stats date?';
@@ -83,14 +83,15 @@ function alertCard(n,first){
  const {name,text,icon,portrait,tag}=cardText(n);
  const guide=entry.kind,hello=guide==='hello';
  const node=document.createElement('div');
- node.className='alert '+(n.read?'read':'unread')+(hello?' welcome':'');
+ node.className='alert unread'+(hello?' welcome':'');
  node.dataset.kind=kind;
  if(first)node.id=guide?'tipNote':'partnerNote';
  const dismissLabel=guide?'Dismiss private text':kind==='partner'?'Dismiss partner notification':'Dismiss '+name;
  node.innerHTML='<button data-message="'+id+'"'+(first?' id="'+(guide?'readTip':'partnerAlert')+'"':'')+'>'+
    (portrait?romance.portrait(portrait):'<i class="noteIcon">'+symbol(icon,25)+'</i>')+
-   '<span><b>'+esc(name)+(tag?'<small>'+esc(tag)+'</small>':'')+'<time>'+clock(entry.time)+'</time></b>'+
-   '<span class="msg">'+esc(text)+'</span><span class="readAction">'+(hello&&!n.read?'Meet your partner':'Read conversation')+'</span></span></button>'+
+   '<i class="messageCount" aria-hidden="true">'+el('messageBadge').textContent+'</i>'+
+   '<span><b><span>'+esc(name)+'</span><time>'+clock(entry.time)+'</time></b>'+
+   '<span class="msg">'+esc(text)+'</span></span></button>'+
    '<button class="dismiss" '+(first&&guide?'id="hideTip" ':'')+'aria-label="'+esc(dismissLabel)+'">'+symbol('cross',16)+'</button>';
  const row=node.firstChild;
  row.setAttribute('aria-label',(n.read?'Read':'Unread')+', '+name+', '+(tag?tag+', ':'')+text);
@@ -100,7 +101,7 @@ function alertCard(n,first){
  }
  n.fresh=false;
  function dismiss(){
-  if(!node.isConnected)return;
+  if(!node.isConnected||node.hidden||app||activeDemo||mode==='off')return;
   const focused=node.contains(document.activeElement);
   n.dismissed=true;
   if(guide)pocket.saveGuide(n,true);
@@ -122,14 +123,16 @@ function alertCard(n,first){
   };
  }
  node.lastChild.onclick=dismiss;
- let x=null,y,d=0;
+ let x=null,y,d=0,pressMode,dragged=false;
  row.onpointerdown=e=>{
   if(e.button||!e.isPrimary)return;
-  x=e.clientX;y=e.clientY;d=0;row.setPointerCapture(e.pointerId);
+  x=e.clientX;y=e.clientY;d=0;pressMode=mode;dragged=false;
+  row.setPointerCapture(e.pointerId);
  };
  row.onpointermove=e=>{
   if(x===null||!row.hasPointerCapture(e.pointerId))return;
   d=e.clientX-x;
+  if(Math.hypot(d,e.clientY-y)>=6)dragged=true;
   if(!reducedMotion())node.style.transform='translateX('+Math.min(d,32)+'px)';
  };
  row.onpointercancel=row.onlostpointercapture=()=>{x=null;node.style.transform=''};
@@ -137,7 +140,8 @@ function alertCard(n,first){
   if(x===null)return;
   d=e.clientX-x;
   x=null;node.style.transform='';
-  if(Math.abs(d)<=Math.abs(e.clientY-y))return;
+  if(Math.hypot(d,e.clientY-y)>=6)dragged=true;
+  if(pressMode!==mode||Math.abs(d)<=Math.abs(e.clientY-y))return;
   if(d< -node.getBoundingClientRect().width*.2)dismiss();
   if(d>node.getBoundingClientRect().width*.2)flipPreview();
  };
@@ -147,12 +151,11 @@ function alertCard(n,first){
   }
  };
  row.onclick=e=>{
-  if(!node.isConnected||Math.abs(d)>=6&&e.detail)return;
+  if(!node.isConnected||node.hidden||app||activeDemo||mode==='off'||e.detail&&(dragged||pressMode!==mode))return;
   if(mode==='dock')change('open');
   if(kind==='partner'){romance.open(entry);return}
   openApp('messages',null,false);
-  if(kind==='cheer')kudos.open(entry);
-  else{openTeam();el('returnTeam').focus({preventScroll:true})}
+  openTeam();el('returnTeam').focus({preventScroll:true});
  };
  return node;
 }
@@ -166,17 +169,19 @@ function flipPreview(){
 }
 function notifications(){
  messageBadges();
- const active=notices.filter(n=>!n.dismissed).slice(-2).reverse();
+ const active=notices.filter(n=>!n.read&&!n.dismissed).slice(-2).reverse();
  const list=el('alerts'),signature=active.map(n=>n.id+'-'+n.read).join('/');
+ list.hidden=!active.length||!!app||mode==='off';
  if(signature===list.dataset.signature)return;
  const focused=list.contains(document.activeElement)?document.activeElement:null;
- // Reading the older conversation keeps it on top until a new text arrives.
+ // Keep a selected preview in front until a new message arrives.
  const newest=active[0]?.id,front=list.firstChild?.firstChild?.dataset?.message;
  if(active.length===2&&list.dataset.newest===String(newest)&&front===String(active[1].id))active.reverse();
  list.dataset.newest=String(newest);
  list.dataset.signature=signature;
  if(!active.length){
-  list.innerHTML='<button id="empty" data-app="messages">'+symbol('messages',24)+' Your inbox is quiet. For now.</button>';
+  list.replaceChildren();
+  if(focused&&!app)(mode==='dock'?el('fit'):el('dock').querySelector('[data-app=messages]')).focus({preventScroll:true});
   return;
  }
  const partner=active.find(n=>n.kind==='partner'&&!n.entry.kind);
@@ -198,17 +203,17 @@ function notifications(){
  }
 }
 function updateHome(){
- el('server').textContent=region+' · '+realm;
+ el('server').title=region+' · '+realm+' · Set region and realm type';
  clockTick();heat();notifications();
 }
 function setup(){
- el('home').innerHTML='<div id="alerts" aria-label="Recent messages" role="region" aria-live="polite"></div><section id="musicWidget" aria-label="SpotiFight"></section><button id="heat" data-app="stats"></button><div id="picks" role="group" aria-label="Personal pickup estimates"></div><div id="pickupTip" role="tooltip" hidden></div><nav id="apps" aria-label="Applications">'+
+ el('home').innerHTML='<section id="musicWidget" aria-label="SpotiFight"></section><button id="heat" data-app="stats"></button><nav id="apps" aria-label="Applications">'+
  ['stats','reputation','match','contacts','photos','clock','media','settings'].map(tile).join('')+'</nav>';
+ el('heat').style.setProperty('--ridge','url("'+cityArt('Phone/Ridge')+'")');
  pickupPreview.init();
  musicWidget();
  el('dock').innerHTML=['call','messages','map','camera'].map(tile).join('');
  el('dock').querySelector('[data-app=messages]').insertAdjacentHTML('beforeend','<b id="messageBadge" class="messageCount" hidden></b>');
- el('dockUnread').innerHTML=symbol('messages',20)+'<b class="messageCount"></b>';
  el('bars').innerHTML='<svg width="79" height="16" viewBox="0 0 79 16" fill="currentColor" aria-hidden="true"><g class="cellLost"><circle cx="10" cy="8" r="8" fill="#35172f"/><path fill="none" stroke="#fff" stroke-width="1.5" d="M5 10v1m3-3v3m4-6v4m3-5v4"/><path stroke="#ff6374" stroke-width="2" stroke-linecap="round" d="M5 3l10 10"/></g><path class="cellBars" d="M1 14V10h3v4zm5 0V8h3v6zm5 0V5h3v9zm5 0V2h3v12z"/><path d="M25 6Q34-2 43 6L41 8Q34 2 27 8ZM28 9Q34 4 40 9L38 11Q34 8 30 11ZM31 12Q34 9 37 12L34 15Z"/><rect x="50" y="2" width="24" height="12" rx="3" fill="none" stroke="currentColor"/><rect x="52" y="4" width="18" height="8" rx="1"/><path d="M76 6v4q4-2 0-4"/></svg>';
  const stopMusic=el('stopMusic');
  stopMusic.onclick=()=>musicPlayer.stop();
@@ -217,8 +222,7 @@ function setup(){
   if(stopMusic.hidden===active)stopMusic.hidden=!active;
  });
  el('back').innerHTML=symbol('back');
- el('heal').innerHTML=symbol('heal',16);el('dispel').innerHTML=symbol('dispel',16);el('power').innerHTML=symbol('power',15);
- el('heal').onclick=()=>send('heal');el('dispel').onclick=()=>send('dispel');
+ volumeKeys();el('power').innerHTML=symbol('power',15);
  glass.onclick=e=>{const b=e.target.closest('button[data-app]');if(b&&glass.contains(b))openApp(b.dataset.app)};
  el('page').onclick=e=>{if(app==='media'&&e.target===el('page'))openApp('')};
  el('back').onclick=back;el('done').onclick=()=>openApp('');
@@ -241,6 +245,7 @@ function setup(){
   const command=match?.[1];
   // Trends and the full tablet are bookmarks, not game slash commands.
   const shortcut=Object.hasOwn(appRoutes,command)?command:!['trends','tablet'].includes(command)&&linkedApp('#'+command);
+  if(command==='whatsnew'){input.value='';change('open');openUpdates(el('gesture'));return}
   if(!match||(command&&command!=='phone'&&!shortcut)){input.select();return}
   input.value='';
   if(shortcut){change('open');openApp(shortcut)}
@@ -265,7 +270,7 @@ function setup(){
  power.onclick=e=>{if(e.detail===0&&!pressed&&mode!=='off')toggle()};
  window.addEventListener('blur',stop);
  el('fit').addEventListener('click',e=>{
-  if(mode!=='dock'||e.target.closest('.side,#head,[data-message],.dismiss'))return;
+  if(mode!=='dock'||e.target.closest('.side,#head,#alerts,#picks,#musicWidget'))return;
   e.stopPropagation();change('open');
  },true);
  window.addEventListener('keydown',e=>{
@@ -303,12 +308,11 @@ function syncSignal(){
  bars.classList.toggle('noSignal',noSignal);
  bars.setAttribute('role','img');
  bars.setAttribute('aria-label',noSignal?'No signal':'Full signal');
- el('heal').disabled=el('dispel').disabled=!signal;
  el('noSignal').checked=noSignal;
  el('noSignal').disabled=ended||town;
  el('callHint').hidden=!signal;
  el('signalHint').hidden=signal;
- el('signalHint').textContent=town?'Open Map to find a taxi. Pick a battleground to try team calls.':ended?'Try Call a taxi, or choose New game to restore team calls.':'Try Call a taxi. Turn off Preview no signal to make team calls again.';
+ el('signalHint').textContent=town?'Set Party size to 2 or more, then open Call to try the 24 team shortcuts. Open Map for a taxi.':ended?'Try Call a taxi, or choose New game to restore team calls.':'Try Call a taxi. Turn off Preview no signal to make team calls again.';
 }
 function syncMatch(){
  syncSignal();
@@ -329,11 +333,12 @@ function panel(){
  '<label class="signalPreview">Preview no signal<input id="noSignal" type="checkbox" role="switch"></label>'+
  (town?'<label class="held"><input id="emptyTaxi" type="checkbox" '+(emptyTaxi?'checked':'')+'> No sample drivers</label>':'');
  el('guide').innerHTML=heading('01','Try both routes')+
- '<button data-demo="call">'+symbol('call')+'<span><b>Call</b>'+(town?'Find a summon':'Choose an action first')+'</span>'+symbol('next',18)+'</button>'+
+ '<button data-demo="call">'+symbol('call')+'<span><b>Call</b>'+(town?'Team calls and taxis':'Choose an action first')+'</span>'+symbol('next',18)+'</button>'+
  '<button data-demo="map">'+symbol('map')+'<span><b>Map</b>'+(town?'Explore Azeroth':'Start with a location')+'</span>'+symbol('next',18)+'</button><p id="callHint">'+
  ['Report the enemy carrier at North tunnel. Protect sends immediately.','Try INC, Blacksmith, then 2-3. The last tap sends the call.','Try Midfield with and without the flag.','Try INC at Icewing Bunker. Use the list to find all 21 locations.'][map]+'</p><p id="signalHint" role="status" hidden></p>';
  if(nameIndex===peelIndex){
-  el('guide').insertAdjacentHTML('beforeend','<div class="deviceTours"><button id="runIntro">Power on</button><button id="flipPhone">View back</button><button id="unlockPhone">Peel to unlock</button></div>');
+  el('guide').insertAdjacentHTML('beforeend','<button id="showUpdates">'+symbol('news',20)+'What&#39;s new</button><div class="deviceTours"><button id="runIntro">Power on</button><button id="flipPhone">View back</button><button id="unlockPhone">Peel to unlock</button></div>');
+  el('showUpdates').onclick=e=>openUpdates(e.currentTarget);
   el('runIntro').onclick=e=>startup(e.currentTarget);
   el('flipPhone').onclick=e=>previewDevice('back',e.currentTarget);
   el('unlockPhone').onclick=e=>previewDevice('peel',e.currentTarget);
@@ -346,11 +351,12 @@ function panel(){
  button('endMatch','flag','End match')+
  '<div class="mediaLinks"><a href="#kektok">'+symbol('wartalk',20)+'KekTok</a><a href="#spotifight">'+symbol('music',24)+'SpotiFight</a>'+
  '<a href="#world">'+symbol('map',20)+'Town map</a><a href="#pickups">'+symbol('regen',20)+'Buff alerts</a>'+
+ '<a href="#radio">'+symbol('radio',20)+'Guard Radio</a><a href="#news">'+symbol('news',20)+'Daily Crit</a>'+
  '<a href="#trends">'+symbol('stats',20)+'PvP trends</a><a href="#tablet">'+symbol('regalia',20)+'Full report</a></div>'+
  choice('statsSample','PvP Stats sample',['Playing · 6 this session','Login · no games today','Login · shorter Forever record'],['active','login','short'],['active','login','short'].indexOf(statsSample))+
  heading('03','Match region')+duo(choice('region','Region',['NA','EU'],['NA','EU'],region==='NA'?0:1),choice('realm','Realm type',['PvP','PvE','RP-PvP'],['PvP','PvE','RP-PvP'],['PvP','PvE','RP-PvP'].indexOf(realm)))+
  choice('sampleApps','Sample add-ons',['12','24','27'],[12,24,27],[12,24,27].indexOf(sampleApps))+
- '<p>Swipe a message right to swap previews or left to dismiss. Swipe the wallpaper left for add-ons. Unlock at the top to move or resize the phone.</p>'+duo(button('sleep','moon','Dock phone'),button('reset','restart','New game'))+'<p>Hold power for 3 seconds to close.</p>';
+ '<p>Tap a message above the phone to read it. Swipe right to switch or left to dismiss. The side keys adjust music. Swipe left on Home for add-ons.</p>'+duo(button('sleep','moon','Dock phone'),button('reset','restart','New game'))+'<p>Hold power for 3 seconds to close.</p>';
  pocket.panel();
  syncPower();syncMatch();
  const refresh=()=>{if(mode==='open')openApp('',null,false);updateHome();panel()};
@@ -390,7 +396,12 @@ function panel(){
   const i=chat.length%2;
   receive(i?'Vesper':'Kael',reports[map][i?0:1]);updateHome();
   if(app==='messages')paintThread(true);
-  else if(app||isLibrary())toast(chat.at(-1).from+' · '+chat.at(-1).text);
+  else if(app){
+   toast(chat.at(-1).from+' · '+chat.at(-1).text);
+   const banner=el('banner');
+   banner.removeAttribute('role');banner.tabIndex=0;
+   banner.onclick=()=>{openApp('messages',null,false);openTeam();el('returnTeam').focus({preventScroll:true})};
+  }
  };
  el('sleep').onclick=()=>change(mode==='open'?'dock':'open');
  el('reset').onclick=()=>{selectField(map);refresh()};
@@ -432,7 +443,8 @@ function route(){
  const intro=location.hash==='#ipeel';
  const shortcut=linkedApp(location.hash);
  const pickups=location.hash==='#pickups';
- if(tab==='build'||intro||shortcut||!location.hash||location.hash==='#home'||pickups)nameIndex=peelIndex;
+ const updates=['#updates','#whatsnew'].includes(location.hash.toLowerCase());
+ if(tab==='build'||intro||updates||shortcut||!location.hash||location.hash==='#home'||pickups)nameIndex=peelIndex;
  el('launcher').innerHTML=nameCard(nameIndex);
  paintStudioMark();
  el('studio').dataset.tab=tab;
@@ -441,9 +453,12 @@ function route(){
    if(location.hash.toLowerCase()==='#world')selectField('town');
    else if(town||ended||noSignal)selectField(map);
   }
-  if(pickups)selectField(2);
+  if(pickups)selectField(0);
   panel();
-  if(pickups){
+  if(updates){
+   if(mode!=='open')change('open');
+   history.replaceState(null,'','#home');openUpdates(el('showUpdates'));
+  }else if(pickups){
    change('open');
    pickupPreview.observe('regen',13);
    pickupPreview.observe('berserk',18);
@@ -473,7 +488,7 @@ function route(){
   const archive=tab==='archive';
   context.innerHTML='<div class="eyebrow">iPeel / '+(archive?'Archive':'Direction')+'</div><h1>'+(archive?'140 studies':'One phone')+'</h1><p>'+(archive?'Revisit the options that led here. Older controls and visual rules belong to those studies.':'Start with an action or a location. The same call reaches the same team thread.')+'</p>';
   guide.innerHTML=archive?['01 · Controls / 1 to 30','02 · Shapes / 31 to 80','03 · Devices / 81 to 100','04 · Realism / 101 to 120','05 · Widgets / 121 to 140'].map((name,i)=>'<a href="../playbook/index.html#'+[1,31,81,101,125][i]+'">'+name+symbol('next',17)+'</a>').join(''):
-   '<h3>Kept</h3><p>Personal pickup timers from study 125. Heal and Dispel on the left edge. A home screen built for recent calls.</p><h3>Retired here</h3><p>Nearby pressure, the portrait, Focus, heading, automatic invites and the extra send step.</p>';
+   '<h3>Kept</h3><p>Personal pickup estimates sit beside the phone. Music keys sit on the left. Unread messages appear above Home.</p><h3>Retired here</h3><p>Nearby pressure, the portrait, Focus, heading, automatic invites and the extra send step.</p>';
   lab.innerHTML=archive?heading('01','Earlier field guide')+'<p>The original canvas, maps and queue dashboard are preserved for comparison.</p><a href="../index.html#AB" class="jump">Original storyboard '+symbol('next',18)+'</a>':
    heading('01','Playable here')+'<p>Compare Call and Map in Messages. Start a new game for a clean score. Try eleven K.O.s without a death, then end the match to see a private reply. Swipe left on Home for add-ons.</p><a href="#apps" class="jump">'+symbol('media',24)+'Open Apps</a>'+heading('02','Requires Forever')+'<p>Real chat, invitations, screenshots, add-on actions and combat events need the game. The browser only plays bundled tracks. Your imports and WoW volume stay private.</p>';
   if(!archive)guide.innerHTML+='<h3>Tel&#39;Abim Mobile</h3><p>The gold case carries a Tel&#39;Abim banana with a single curved cut in its peel. Choose a portrait and personality in Settings to meet a fictional partner by private text.</p><a href="#ipeel">Replay startup '+symbol('next',17)+'</a><a href="#build">Explore the build plan '+symbol('next',17)+'</a><a href="#names-world">Revisit the names '+symbol('next',17)+'</a>';
@@ -503,7 +518,6 @@ for(const link of document.querySelectorAll('#mast a[href="#home"]')){
 window.addEventListener('hashchange',route);
 setup();
 phoneSounds.init();
-kudos.init();
 initTimepiece();
 // A plain entry plays a short cold start. Direct links bypass it. Never gate a wake or a live alert.
 if(!location.hash&&showStartup&&!reducedMotion()&&!document.querySelector('dialog[open]'))previewDevice('boot',el('gesture'),false,peelLock);

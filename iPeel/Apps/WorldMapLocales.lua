@@ -4,6 +4,10 @@ local _,P=...
 local S=P.Mobility
 local col={frFR=1,esES=2,esMX=2,ruRU=3,deDE=4,zhCN=5,koKR=6,itIT=7,ptBR=8,zhTW=9}
 local labels={
+    ["%d waiting"]={"%d en attente","%d en espera","В очереди %d","%d warten","%d 人排队","대기 %d명","%d in attesa","%d na fila","%d 人排隊"},
+    ["And %d more"]={"Et %d de plus","Y %d más","И ещё %d","Und %d weitere","另有 %d 人","외 %d명","E altri %d","E mais %d","另有 %d 人"},
+    ["Right-click for routes"]={"Clic droit pour les trajets","Clic derecho para ver rutas","ПКМ для просмотра маршрутов","Rechtsklick für Routen","右键查看路线","우클릭으로 경로 확인","Clic destro per i percorsi","Clique direito para ver rotas","右鍵查看路線"},
+    ["Limited search"]={"Recherche partielle","Búsqueda parcial","Частичный поиск","Eingeschränkte Suche","部分搜索","제한된 검색","Ricerca parziale","Busca parcial","部分搜尋"},
     ["Search off"]={"Recherche inactive","Búsqueda inactiva","Поиск выключен","Suche aus","未搜索","검색 꺼짐","Ricerca disattivata","Busca inativa","未搜尋"},
     ["Search stopped"]={"Recherche arrêtée","Búsqueda detenida","Поиск остановлен","Suche gestoppt","搜索已停止","검색 중단","Ricerca interrotta","Busca interrompida","搜尋已停止"},
     ["Search unavailable"]={"Recherche indisponible","Búsqueda no disponible","Поиск недоступен","Suche nicht verfügbar","无法搜索","검색 불가","Ricerca non disponibile","Busca indisponível","無法搜尋"},

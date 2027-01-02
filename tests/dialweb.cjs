@@ -22,8 +22,10 @@ async function calls(page,build){
  const sent=()=>page.evaluate(()=>chat.filter(m=>m.from==='You').map(m=>m.text));
  const size=async expected=>{
   await page.waitForFunction(scale=>{
-   const s=el('stage'),w=Math.min(1.14,(s.clientWidth-44)/430,(s.clientHeight-8)/(mode==='dock'?410:820));
-   return Math.abs(el('fit').getBoundingClientRect().width-430*w*scale)<.1;
+   const s=el('stage'),width=el('picks').hidden?430:508,height=(mode==='dock'?410:820)+84;
+   const ratio=Math.min(1.14,(s.clientWidth-40)/width,(s.clientHeight-8)/height);
+   const frame=el('fit').getBoundingClientRect();
+   return Math.abs(frame.width-width*ratio*scale)<.1&&Math.abs(frame.height-height*ratio*scale)<.1;
   },expected);
  };
  await page.goto(url(build)+'#home');
@@ -33,6 +35,63 @@ async function calls(page,build){
  await page.setViewportSize(mobile?small:large);
  await size(mobile?1:.85);
  await find('#readTip').waitFor();
+ const keys=find('.dcGrid [data-quick]');
+ const preview=find('#callPreview');
+ const inspect=async count=>{
+  assert.equal(await keys.count(),count);
+  await find('#fit').scrollIntoViewIfNeeded();
+  const checked=await keys.evaluateAll(buttons=>{
+   const page=document.getElementById('page'),bounds=page.getBoundingClientRect();
+   const unique=new Set(),problems=[];
+   for(const button of buttons){
+    const r=button.getBoundingClientRect(),label=button.querySelector('b'),art=button.querySelector('svg');
+    if(!art||!label||!button.title.includes('\n')||label.getBoundingClientRect().top<art.getBoundingClientRect().bottom-1||
+       button.scrollHeight>button.clientHeight+1||button.scrollWidth>button.clientWidth+1||
+       r.left<bounds.left-1||r.right>bounds.right+1||r.bottom>bounds.bottom+1||
+       !button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))problems.push(button.dataset.quick);
+    unique.add(art.innerHTML);
+   }
+   if(page.scrollHeight>page.clientHeight+1||page.scrollWidth>page.clientWidth+1)problems.push('overflow');
+   return [unique.size,problems];
+  });
+  assert.deepEqual(checked,[count,[]]);
+ };
+ await page.selectOption('#field','town');
+ await tap('#dock [data-app=call]');
+ await inspect(24);
+ assert.equal(await find('.dcGrid [aria-disabled=true]').count(),24);
+ await find('[data-quick=heal]').hover();
+ assert.match(await preview.textContent(),/Solo .*No group.*Could I get a heal/);
+ await capture(page,'solo');
+ const old=await find('[data-quick=mana]').elementHandle();
+ await page.mouse.move(1,1);
+ await page.selectOption('#group','3');
+ await tap('#dock [data-app=call]');
+ await inspect(24);
+ const beforeStale=await preview.innerText();
+ await old.evaluate(n=>n.click());
+ assert.equal(await preview.innerText(),beforeStale);
+ assert.doesNotMatch(beforeStale,/Simulated/);
+ assert.deepEqual(await keys.locator('b').allTextContents(),[
+  'Heal','Mana','Dispel','Backup','Magic','Curse','Poison','Disease','Bleed','Purge','Enrage','Retreat',
+  'INC','Clear','Attack','Defend','Hold flag','Cap now','Take mid','Regroup','Protect','Get flag','Intercept','Charge'
+ ]);
+ await find('[data-quick=heal]').focus();
+ await page.keyboard.press('ArrowRight');
+ assert.match(await preview.textContent(),/^PartyI am low on mana\.$/);
+ await page.keyboard.press('ArrowDown');
+ assert.match(await preview.textContent(),/Remove my curse/);
+ await page.keyboard.press('Enter');
+ assert.match(await preview.textContent(),/^Simulated .*Party/);
+ await find('[data-quick=guard]').hover();
+ assert.match(await preview.textContent(),/Protect our flag carrier!/);
+ assert.equal(await find('[data-quick=guard]').getAttribute('title'),'Protect our flag carrier!\nParty');
+ await capture(page,'party');
+ await tap('[data-quick=offense]');
+ assert.match(await preview.textContent(),/^Simulated .*PartyGo offense together!/);
+ await page.keyboard.press('Escape');
+ assert(await find('#home').isVisible());
+ assert.deepEqual(await sent(),[]);
  for(const [field,name,cell,now] of [[0,'Thalen',4,['protect']],[1,'Tilly',7,[]],[2,'Kora',9,['Hold','Cap Now']],[3,'Bram',2,[]]]){
   await page.selectOption('#field',String(field));
   if(field===2){
@@ -65,6 +124,17 @@ async function calls(page,build){
     p.scrollHeight===p.clientHeight&&[...p.querySelectorAll('button')].every(fits);
   }),name+' portrait and hit areas');
   await capture(page,field===1?'after':name);
+  await tap('[data-aid]');
+  await inspect(12);
+  assert.match(await find('[data-quick=mana]').getAttribute('title'),/^I am low on mana\.\nLeft click +\/bg .*Right click +\/rw/);
+  await tap('[data-quick=magic]');
+  assert.match(await preview.textContent(),/^Simulated .*\/bgDispel magic on me, please!/);
+  await find('[data-quick=poison]').click({button:'right'});
+  assert.match(await preview.textContent(),/^Simulated .*\/rwCure poison on me, please!/);
+  if(field===1)await capture(page,'support');
+  if(field%2)await tap('[data-leave]');else await page.keyboard.press('Escape');
+  assert(await find('.dcOperator').isVisible());
+  assert.deepEqual(await sent(),[]);
   await tap('.dcHang');
  }
  await page.selectOption('#field','1');
@@ -80,7 +150,7 @@ async function calls(page,build){
  assert.equal(await find('#bars .cellBars').isVisible(),false);
  assert.equal(await find('#bars .cellLost').isVisible(),true);
  assert.equal(await find('#bars rect:visible').count(),2);
- assert.equal(await find('#heal:disabled,#dispel:disabled').count(),2);
+ assert.equal(await find('#volumeUp:enabled,#volumeDown:enabled').count(),2);
  assert.equal(await find('[data-action],[data-count],[data-location]').count(),0);
  await capture(page,'offline');
  await page.keyboard.press('Escape');
@@ -97,7 +167,7 @@ async function calls(page,build){
  await find('#noSignal').uncheck();
  assert(await find('#bars .cellBars').isVisible());
  assert.equal(await find('#bars .cellLost').isVisible(),false);
- assert(await find('#heal').isEnabled());
+ assert(await find('#volumeUp').isEnabled());
  await page.evaluate(()=>window.oldCount.click());
  assert.deepEqual(await sent(),[]);
  assert(await find('.dcOperator').isVisible());
@@ -224,7 +294,7 @@ async function startup(page,build){
    await startup(page,build);
    assert.deepEqual(errors,[]);
    await page.close();
-   console.log('PASS '+build+' · 4 operators, signal loss and recovery, stale counts, sizing, double buzz, mute and reduced motion');
+   console.log('PASS '+build+' · 24 party keys, 12 support keys, 4 operators, signal loss and recovery, stale counts, sizing, double buzz, mute and reduced motion');
   }
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

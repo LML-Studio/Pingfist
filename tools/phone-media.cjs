@@ -75,7 +75,8 @@ for(const size of [64,256])fs.copyFileSync(path.join(root,'design/ipeel/Peel'+si
   await p.evaluate(()=>previewDevice('back',null,false));
   await capture('Back','#handset',512,1024,20);
   if(backOnly)return;
-  for(const [name,w,h,r,bg] of [['Card',256,128,22,'white'],['Row',256,64,14,'white'],['Pill',128,64,31,'white'],['App',128,128,31,'white'],['Dot',64,64,32,'white'],['Spark',64,64,32,'radial-gradient(white 5%, #ffffffaa 20%, transparent 70%)'],['Rail',512,16,8,'linear-gradient(90deg,#ff4644,#ff8b2d,#ffe87c)']]){
+  require('./phone-masks.cjs')();
+  for(const [name,w,h,r,bg] of [['Dot',64,64,32,'white'],['Spark',64,64,32,'radial-gradient(white 5%, #ffffffaa 20%, transparent 70%)'],['Rail',512,16,8,'linear-gradient(90deg,#ff4644,#ff8b2d,#ffe87c)']]){
    await p.evaluate(({w,h,r,bg,name})=>{
     const node=document.querySelector('#export');node.replaceChildren();
     Object.assign(node.style,{top:'900px',left:'20px',width:w+'px',height:h+'px',borderRadius:r+'px',background:bg,overflow:'hidden'});

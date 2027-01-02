@@ -13,7 +13,7 @@ local cfg, active, readyAt, nextJoin, scanAt = {}, false, 0, 0, 0
 local queue, tokens, refilled, retryAt = {}, 4, 0, 0
 local counts = {received=0, submitted=0, blocked=0, dropped=0, retried=0}
 local outError, onDrop, offer, lastAd, advertiseAt
-local scan
+local scan,startup
 local scanSeconds=15
 local function oldBusy()
     return S.OldBusy and S.OldBusy()
@@ -25,15 +25,18 @@ local function call(fn,...)
         if ok then return S.Plain(x) end
     end
 end
--- Search belongs to one visible app. A repaint, resumed connection or timer
--- never starts a new round. Check again at the wire, including after throttle.
-local function foreground(owner)
+-- Interactive searches belong to one visible app. The single login sample
+-- below has a separate lifetime and no group, contact or directory queries.
+local function shown(owner)
     local f=P.Phone
-    return (owner=="soulber" or owner=="map") and S.ready and f and f.app==owner
+    return S.ready and f and f.app==owner
         and f.active and f.entered~=false and f.mode=="awake" and P.db.hudEnabled
         and f.root and call(f.root.IsVisible,f.root)==true
         and f.cover and call(f.cover.IsShown,f.cover)==false
         and call(S.IsTownMap)==true and (owner~="map" or call(IsInInstance)==false)
+end
+local function foreground(owner)
+    return (owner=="soulber" or owner=="map") and shown(owner)
 end
 local function available()
     local locked=C_ChatInfo and C_ChatInfo.InChatMessagingLockdown
@@ -69,6 +72,16 @@ local function side()
     local f = call(UnitFactionGroup,"player")
     return f == "Horde" and "H" or f == "Alliance" and "A" or ""
 end
+function S.PreloadValid(job)
+    if not job or job~=startup or S.Now()>=job.untilAt or cfg.preload==false then return false end
+    local f=P.Phone
+    if not S.ready or not P.db.hudEnabled or not f or not f.active or f.entered~=true
+        or (f.mode~="awake" and f.mode~="dock") or not f.cover or call(f.cover.IsShown,f.cover)~=false
+        or P.invited or P.activeBattlefield or call(IsInInstance)~=false or call(S.IsTownMap)~=true
+        or side()=="" or (job.team and side()~=job.team) or not available() then return false end
+    local page=S.Current()
+    return page~="network" and page~="legacy" and page~="foodsettings"
+end
 local function cap(t,limit)
     local n,old,age = 0,nil,math.huge
     for key,row in pairs(t) do
@@ -82,8 +95,12 @@ end
 local function legacy()
     return (S.Legacy and S.Legacy()) or type(_G.Wuber) == "table"
 end
+-- Either historical opt-out applies whichever addon owns the transport.
+function S.WuberEnabled()
+    return cfg.compat~=false and S.prefs~=nil and S.prefs.bridge~=false
+end
 local function allowed(source)
-    return active and (source == HOME or (source == OTHER and cfg.compat and not legacy()))
+    return active and (source == HOME or (source == OTHER and S.WuberEnabled() and not legacy()))
 end
 local function transport(source)
     return allowed(source) and lanes[source].registered
@@ -218,6 +235,7 @@ end
 local function drop(m,reason)
     counts.dropped=counts.dropped+1
     outError=reason
+    if m.meal then call(S.MealProcessed,m.meal,false) end
     if m.listing and m.listing==offer then
         offer.sentBy[m.source]=nil
         offer.failed=true
@@ -240,7 +258,11 @@ local function trySend(m,now)
     if S.Plain(b)~=nil then res=S.Plain(b) end
     if ok and (res==nil or res==true or res==0) then
         counts.submitted=counts.submitted+1
-        if m.scan and m.kind=="Q" then m.scan.submitted=true end
+        if m.meal then call(S.MealProcessed,m.meal,true) end
+        if m.scan and m.kind=="Q" then
+            m.scan.submitted=true
+            m.scan[m.source]=true
+        end
         lanes[m.source].sent=now
         if m.listing and m.listing==offer then
             offer.sentBy[m.source]={at=now,channel=target,accepted=res~=nil}
@@ -276,13 +298,19 @@ local function flush()
     local i=1
     while i<=#queue do
         local m=queue[i]
-        if now>=m.untilAt or not transport(m.source) or not relay.eligible(m) then
+        if now>=m.untilAt or not transport(m.source) or not relay.eligible(m)
+            or (m.mealQuery and call(S.MealQueryValid,m.mealQuery)~=true) then
             table.remove(queue,i)
             m.failed=true
             drop(m,"Message expired")
         elseif tokens<1 or retryAt>now then break
         else
-            local status=trySend(m,now)
+            local stale=m.meal and call(S.MealAllowed,m.meal)~=true
+            if m.kitchen=="1" then
+                local _,fields=decode(m.text)
+                if call(S.KitchenAllowed,fields,m.source==OTHER)~=true then stale=true end
+            end
+            local status=stale and "failed" or trySend(m,now)
             if status=="skip" then i=i+1
             else
                 tokens=tokens-1
@@ -290,14 +318,14 @@ local function flush()
                 table.remove(queue,i)
                 if status=="failed" then
                     m.failed=true
-                    drop(m,"WoW refused a message")
+                    drop(m,stale and "Delivery changed" or "WoW refused a message")
                 end
             end
         end
     end
     flushing=false
 end
-local function send(source,kind,target,route,prio,...)
+local function submit(ticket,meal,source,kind,target,route,prio,...)
     if not transport(source) or (target~=nil and not address(target)) then return false end
     local text=encode(kind,...)
     if not text then return false end
@@ -307,19 +335,22 @@ local function send(source,kind,target,route,prio,...)
     -- A throttled directory response may outlive the screen that allowed it.
     -- Driver shifts have their own permission and continue independently.
     local searchReply=not offer and (kind=="K" or kind=="RX" or kind=="M")
-    local item={source=source,kind=kind,addr=target,route=route,text=text,priority=prio,tries=0,
+    local flag=(kind=="E" or kind=="EXE") and select(2,...)
+    local item={source=source,kind=kind,addr=target,route=route,text=text,priority=prio,tries=0,meal=meal,
+        kitchen=(flag=="1" or flag=="0") and flag or nil,
+        mealQuery=(kind=="E" or kind=="EXE") and select(2,...)=="a" and S.MealQueryID or nil,
         listing=kind=="D" and route=="CHANNEL" and offer or nil,
-        scan=(kind=="Q" or searchReply) and scan or nil,
+        scan=(kind=="Q" or searchReply) and ticket or nil,
         generation=relay.generation(),directory=kind=="Q" and (source==HOME and select("#",...)>7 or select(5,...)=="l"),
         untilAt=now+(route=="CHANNEL" and 18 or 12)}
     for i=#queue,1,-1 do
         local old=queue[i]
         if old.source==source and old.addr==target and old.route==route then
-            if old.text==text and now<old.untilAt then
+            if old.text==text and not meal and old.mealQuery==item.mealQuery and now<old.untilAt then
                 old.listing=item.listing
                 return true
             end
-            if ad and (old.kind=="D" or old.kind=="X") then table.remove(queue,i) end
+            if ad and (old.kind=="D" or old.kind=="X") or item.kitchen and old.kitchen then table.remove(queue,i) end
         end
     end
     if #queue>=40 then
@@ -331,6 +362,12 @@ local function send(source,kind,target,route,prio,...)
     table.insert(queue,at,item)
     flush()
     return not item.failed
+end
+local function send(...) return submit(scan,nil,...) end
+function N.PostMeal(meal,...)
+    local o=meal.order
+    if not o.name or o.bridge then return false end
+    return submit(nil,meal,o.old and OTHER or HOME,o.old and "O" or "EXO",o.name,"WHISPER",2,meal.verb,"e1",o.id,...)
 end
 local aux={E=true,O=true,W=true,H=true,G=true,F=true,V=true,J=true}
 local publicAux={E=true,H=true,W=true}
@@ -367,7 +404,8 @@ local function ownWorld(theirs)
     return here=="" or here==theirs
 end
 function N.BridgeMatch(name,key,faction,world)
-    if address(name)~=key then return false end
+    local owner=address(name)
+    if not owner or owner~=address(key) then return false end
     if faction and faction~="" and side()~="" and faction~=side() then return false end
     if not world or world=="" then return true end
     local code=type(world)=="string" and (world:match("^[A-J]$") or realmCode(world))
@@ -576,6 +614,7 @@ local function recordDriver(source,name,key,fields,route,closed)
         danger=tonumber(risk) or 0,dangerAt=now-(integer(elapsed,0,3600) or 0),showPass=fields[19]=="1",
         avgSummon=integer(fields[21],20,900),onCall=fields[24]=="1",guildHouse=fields[31]=="1",
         share=fields[16]=="1",world=world,ahead=integer(fields[28],1,2),hour=fields[33]=="1"}
+    if d.state=="open" and d.ahead then d.queue=last(d.queue,d.ahead) end
     if d.x==nil or d.y==nil then d.x,d.y=nil,nil end
     if source==OTHER then
         if currentRow and currentRow.source==source then
@@ -615,7 +654,7 @@ local function fresh(d,showFull)
 end
 function N.ActiveOffer(d)
     if not fresh(d) or not address(d.name) or S.IsBlocked and S.IsBlocked(d.name) then return false end
-    if d.bridge then return d.source==OTHER and S.prefs.bridge~=false and not not S.Legacy() end
+    if d.bridge then return d.source==OTHER and S.WuberEnabled() and not not S.Legacy() end
     return transport(d.source)==true
 end
 function N.Listings(showFull)
@@ -627,8 +666,9 @@ function N.Listings(showFull)
         if key~=me and (d.source==HOME and home or d.source==OTHER and other) and d.key==key
             and fresh(d,showFull) and not (S.IsBlocked and S.IsBlocked(d.name,key)) then out[key]=d end
     end
-    if S.ready and S.Legacy() and S.prefs.bridge~=false then
-        S.ImportListings(out)
+    if S.ready and S.WuberEnabled() and S.Legacy() then
+        local complete=S.ImportListings(out)
+        if scan and scan.owner=="soulber" then scan.catalog=complete==true end
         for key,d in pairs(out) do
             -- A live native quote has priority even when its last seat
             -- just filled. Ignore stale rows from a previous channel owner.
@@ -643,7 +683,8 @@ function N.ActiveOffers() return N.Listings(false) end
 local function finish(reason)
     if not scan or scan.done then return end
     scan.done=true
-    scan.reason=reason or not scan.submitted and "unavailable" or nil
+    local limited=scan.owner=="soulber" and (not scan[HOME] or S.WuberEnabled() and not scan[OTHER])
+    scan.reason=reason or not scan.submitted and "unavailable" or limited and "partial" or nil
     -- Leave the shared transport, driver advertisements and every ticket
     -- untouched. A stale query must not escape on a subsequent app open.
     for i=#queue,1,-1 do
@@ -673,8 +714,23 @@ function S.DiscoveryStatus()
     for _ in pairs(N.ActiveOffers()) do n=n+1 end
     -- GetTime is fractional. Crossing a floating-point boundary while adding
     -- the deadline must not show a spurious sixteenth second on first paint.
-    local remaining=first(scanSeconds,last(0,math.ceil(scan.untilAt-S.Now())))
+    local now=S.Now()
+    local remaining=first(scanSeconds,last(0,math.ceil(scan.untilAt-now)))
     local reason=scan.reason
+    -- The owner can pace its own questions beyond our 15 s send window.
+    -- Observe late replies without extending the native query or its queue.
+    if scan.watchUntil and now<scan.watchUntil and (not reason or reason=="partial")
+        and S.WuberEnabled() and available() then
+        return last(remaining,math.ceil(scan.watchUntil-now)),n,false
+    end
+    if scan.done and not reason and scan.owner=="soulber" and S.WuberEnabled() and legacy() then
+        local w=call(S.Legacy)
+        -- Ping and WhisperRound report work accepted, not channel delivery.
+        -- A hidden owner can suppress public questions even when connected.
+        local ui=w and S.Plain(w.UI)
+        if not scan.catalog or not w or call(S.Plain(w.AskingDrivers))==true
+            or type(ui)=="table" and call(S.Plain(ui.IsShown))~=true then reason="partial" end
+    end
     if reason=="cooldown" and remaining==0 then reason="ready" end
     return scan.done and 0 or remaining,n,scan.done,reason,reason=="cooldown" and remaining or nil
 end
@@ -687,8 +743,11 @@ local function directCheck()
     if not discovering() or scan.owner~="soulber" then beginScan("soulber") end
     return true
 end
-local function ask(source,target,route,round)
-    if not transport(source) or not discovering() then return false end
+local function ask(source,target,route,round,sample)
+    if not transport(source) then return false end
+    if sample then
+        if target or route or round or not S.PreloadValid(startup) or sample~=startup.taxi then return false end
+    elseif not discovering() then return false end
     local now=S.Now()
     if now-windowStart>=60 then windowStart,questions=now,0 end
     if target then
@@ -715,9 +774,9 @@ local function ask(source,target,route,round)
     if source==OTHER and not target and not route and cfg.channel~=0 then
         local id=""
         for i=1,4 do id=id..string.char(math.random(65,90)) end
-        return send(source,"Q",nil,nil,4,"","","","","","","Soulber",id)
+        return submit(sample or scan,nil,source,"Q",nil,nil,4,"","","","","","","Soulber",id)
     end
-    return send(source,"Q",target,route,4,heard,"","","","","","Soulber")
+    return submit(sample or scan,nil,source,"Q",target,route,4,heard,"","","","","","Soulber")
 end
 function N.Ask(target)
     if not address(target) or (S.IsBlocked and S.IsBlocked(target)) then return false,"Choose a different character" end
@@ -804,10 +863,99 @@ local function helperLane()
         if name and name:lower()==entry.live:lower() then return slot,name end
     end
 end
+-- Wuber owns its channels, including all slot, role and reconnect decisions.
+-- Recheck its connection for a visible request or the single login sample.
+local lastWake=-math.huge
+local function canWake(owner,w)
+    if type(w)~="table" or type(S.Plain(w.db))~="table" or not S.WuberEnabled()
+        or side()=="" or not available() then return false end
+    if owner=="startup" then
+        if not S.PreloadValid(startup) then return false end
+    elseif not shown(owner) then return false end
+    local net=S.Plain(w.net)
+    if type(net)=="table" and S.Plain(net.cantSend) then return false end
+    return owner=="startup" or owner=="soulber" or (owner=="doughdash" and S.MealQueryID~=nil
+        and call(S.MealQueryValid,S.MealQueryID)==true)
+end
+function S.WakeWuber(owner,foodListener)
+    if owner~="soulber" and owner~="doughdash" and owner~="startup" then return end
+    local w=call(S.Legacy)
+    if not canWake(owner,w) then return end
+    local api=S.Plain(w.API) or S.Plain(WuberAPI)
+    local online=call(type(api)=="table" and S.Plain(api.IsOnNetwork) or S.Plain(w.OnNetwork))
+    local check=S.Plain(w.CheckChannel)
+    local now=S.Now()
+    -- The five-second Taxi sample may have checked an idle owner with
+    -- no channel role. A newly registered food listener can now ask it
+    -- to re-evaluate. The owner's own join throttle remains authoritative.
+    local newRole=foodListener and foodListener.owner==w and foodListener.listening
+        and not foodListener.ended and (owner=="startup" or owner=="doughdash")
+    if online~=true and type(check)=="function" and (newRole or now-lastWake>=10) and canWake(owner,w) then
+        lastWake=now
+        online=call(check,true)
+    end
+    if type(online)=="boolean" then return online end
+end
+-- A Ping already starts its own forced round before testing its channel.
+-- Delegate once per Taxi gesture. If its own login round is not ready,
+-- keep the intent only until this visible Taxi scan closes or expires.
+local lastPing,lastOpen,watchUntil=-math.huge,-math.huge,0
+local function ping(owner,now,manual,pending)
+    if owner~="soulber" or now-lastPing<20 or now<watchUntil or not S.WuberEnabled() then return false end
+    local reader,fn,w=S.Read(S.LegacyReader)
+    if not reader or not canWake(owner,w) then return false end
+    if pending and pending~=w then return false end
+    local opening,handled,state
+    if not manual then
+        opening,handled,state=S.Read(S.LegacyOpening,w,now)
+        if now-lastOpen<=120 then return false end
+        if state=="starting" then return false,nil,w end
+        if handled or pending and not opening then return false end
+    end
+    if not opening and type(fn)~="function" then return false end
+    local online=S.WakeWuber(owner)
+    if w~=call(S.Legacy) or not canWake(owner,w) then return false end
+    lastPing=now
+    if opening then
+        lastOpen=now
+        local count=integer(call(opening,"full",false,true),1,40)
+        if not count then return false end
+        -- One planned whisper per second, plus time to receive the last reply.
+        watchUntil=now+count+5
+        return true,online==true
+    end
+    local accepted,why=S.Read(fn)
+    return accepted==true,online==true and why~="recent"
+end
+local function noteOwner(currentScan,online)
+    currentScan.submitted=true
+    currentScan[OTHER]=online
+    currentScan.watchUntil=watchUntil
+end
 local function find(owner,manual)
     if not foreground(owner) then return false,P.L("Messages unavailable") end
     local now=S.Now()
+    if startup then
+        startup.rideDone=true
+        local sample=startup.taxi
+        if sample and not scan and now<sample.untilAt and S.PreloadValid(startup) then
+            -- Adopt even a throttled channel question. Leave it subject to
+            -- the same close, combat and session checks as a visible search.
+            scan,scanAt=sample,now
+            scan.owner=owner
+        end
+        startup.taxi=nil
+    end
     if now-findAt<scanSeconds then
+        -- Entering Taxi from Map may share the native cooldown. Map never
+        -- asked the other owner. Only an eligible Taxi gesture can do so.
+        local accepted,online,pending=ping(owner,now,manual)
+        if (accepted or pending) and foreground(owner) then
+            if not scan or scan.owner~=owner or scan.done then beginScan(owner) end
+            scan.pending=pending
+            if accepted then noteOwner(scan,online) end
+            return true
+        end
         if not scan or scan.owner~=owner then
             beginScan(owner)
             scan.untilAt=findAt+scanSeconds
@@ -820,8 +968,7 @@ local function find(owner,manual)
     N.Connect()
     register(HOME)
     register(OTHER)
-    -- Opening an app asks the enabled channels once. Only the deliberate
-    -- Find action also reaches remembered people, helpers or directories.
+    -- Only Find follows iPeel's remembered people, helpers or directories.
     local round=manual and relay.start() or nil
     local sent=false
     for _,p in ipairs({HOME,OTHER}) do
@@ -844,13 +991,23 @@ local function find(owner,manual)
         rotation=rotation+5
     end
     if manual then
-        -- The standalone Wuber Ping can schedule its own whisper round,
-        -- which iPeel cannot cancel. Its bridge contributes read-only rows.
         relay.reach(round)
         helperLeads()
     end
+    if sent then findAt=now end
+    local currentScan=scan
+    if currentScan and not currentScan.done then
+        local accepted,online,pending=ping(owner,now,manual)
+        currentScan.pending=pending
+        if accepted then
+            noteOwner(currentScan,online)
+            sent=true
+        elseif owner=="soulber" and now<watchUntil then
+            currentScan.watchUntil=watchUntil
+        end
+    end
+    if not sent and currentScan and currentScan.pending then return true end
     if not sent then finish("unavailable") return false,P.L("Messages unavailable") end
-    findAt=now
     return sent
 end
 function S.DiscoveryOpen(owner)
@@ -1435,7 +1592,7 @@ local function restore()
     local d=cfg.pending
     cfg.pending=nil
     if type(d)~="table" or not validID(d.id) or not address(d.name) or not d.saved then return end
-    if d.source~=HOME and (d.source~=OTHER or not cfg.compat or legacy()) then return end
+    if d.source~=HOME and (d.source~=OTHER or not S.WuberEnabled() or legacy()) then return end
     local at=integer(d.saved,0,S.Time())
     if not at or S.Time()-at>600 or blocked(S.Key(d.name),d.name) then return end
     if d.state~="accepted" and d.state~="queued" and d.state~="summoning" and d.state~="arrived" then return end
@@ -1506,11 +1663,25 @@ local function prune(now)
     end
 end
 local checkAt=0
+-- An expired background sample must not trigger a join before flush drops it.
+local function needsChannel(now)
+    for _,item in ipairs(queue) do
+        if item.route=="CHANNEL" and now<item.untilAt and transport(item.source)
+            and (item.kind~="Q" or relay.eligible(item))
+            and (not item.mealQuery or call(S.MealQueryValid,item.mealQuery)==true) then return true end
+    end
+end
 S.On("SECOND",function(now)
     updateScan()
     if not active then return end
     now=S.Num(now) or S.Now()
-    if now>=scanAt and (scan and not scan.done or offer or N.ride or #queue>0
+    local currentScan=scan
+    if currentScan and not currentScan.done and currentScan.pending then
+        local accepted,online,pending=ping(currentScan.owner,now,false,currentScan.pending)
+        currentScan.pending=pending
+        if accepted then noteOwner(currentScan,online) end
+    end
+    if now>=scanAt and (scan and not scan.done or offer or N.ride or needsChannel(now)
         or S.Visible() and (P.Phone.app=="doughdash" or S.Current()=="network")) then
         look(HOME,now)
         look(OTHER,now)
@@ -1533,7 +1704,7 @@ end)
 S.On("READY",function()
     if type(S.db.network)~="table" then S.db.network={} end
     cfg=S.db.network
-    for _,k in ipairs({"compat","remember","directory","group"}) do cfg[k]=cfg[k]~=false end
+    for _,k in ipairs({"compat","remember","directory","group","preload"}) do cfg[k]=cfg[k]~=false end
     for _,k in ipairs({"guild","follow","share","helper","fallback","readAds"}) do cfg[k]=cfg[k]==true end
     cfg.channel=integer(cfg.channel,0,#words*3) or 1
     cfg.world=integer(cfg.world,0,#routes) or 0
@@ -1545,7 +1716,7 @@ S.On("RESUME",function()
     if N.ride then N.Connect() end
 end)
 
--- Let the rest of iPeel run without occupying either travel channel.
+-- Joining is shared by explicit opens, restored rides and startup discovery.
 function N.Connect()
     if active or not S.ready then return end
     active=true
@@ -1555,11 +1726,55 @@ function N.Connect()
     look(OTHER,readyAt)
 end
 
+-- PLAYER_ENTERING_WORLD includes the initial-login and UI-reload flags.
+-- No speculative search on ordinary zone changes or unknown event data.
+-- Reuse the service clock. One channel sample per service, staggered so
+-- the second lane can join and a slow login cannot send a burst at once.
+do
+    local entered
+    S.On("PLAYER_ENTERING_WORLD",function(initial,reload)
+        if entered then return end
+        entered=true
+        if cfg.preload==false or (S.Plain(initial)~=true and S.Plain(reload)~=true) then return end
+        local now=S.Now()
+        startup={at=now+5,untilAt=now+28}
+    end)
+    local function cancel()
+        if startup and startup.taxi and not startup.taxi.submitted then findAt=-1000 end
+        startup=nil
+    end
+    S.On("PLAYER_LEAVING_WORLD",cancel)
+    S.On("PLAYER_LOGOUT",cancel)
+    S.On("PLAYER_REGEN_DISABLED",cancel)
+    S.On("SECOND",function(now)
+        local job=startup
+        if not job or now<job.at then return end
+        if not S.PreloadValid(job) then cancel() return end
+        if not job.mealAt then
+            job.team,job.mealAt=side(),now+2
+            if not job.rideDone and not scan and now-findAt>=scanSeconds then
+                N.Connect()
+                local ticket={untilAt=now+scanSeconds,done=false}
+                job.taxi=ticket
+                local own=ask(HOME,nil,nil,nil,ticket)
+                local shared=ask(OTHER,nil,nil,nil,ticket)
+                if own or shared then findAt=now else job.taxi=nil end
+                -- Wuber already runs its own login round. Do not start a
+                -- second whisper round or consume the visible opening budget.
+                S.WakeWuber("startup")
+            end
+        elseif not job.mealDone and now>=job.mealAt then
+            job.mealDone=true
+            if S.FoodDiscovery then S.FoodDiscovery(true,job) end
+        end
+    end)
+end
+
 -- Diagnostics and deliberate routing choices.
 local function statusLine(source)
     local l=lanes[source]
     if not allowed(source) then
-        if source==OTHER and legacy() then return "Managed by Wuber" end
+        if source==OTHER and S.WuberEnabled() and legacy() then return "Managed by Wuber" end
         return "Off"
     end
     if not l.registered then return P.L("Messages unavailable") end
@@ -1594,12 +1809,15 @@ function N.Listing()
 end
 function N.Status()
     if not active then return P.L("Connecting") end
-    if not transport(HOME) then return P.L("Messages unavailable") end
-    local n=0
-    for _,d in pairs(N.drivers) do if current(d) then n=n+1 end end
+    local n,managed=0,false
+    for _,d in pairs(N.Listings(true)) do
+        n=n+1
+        if d.bridge then managed=true end
+    end
+    if not transport(HOME) and n==0 then return P.L("Messages unavailable") end
     local channels=lanes[HOME].number or (transport(OTHER) and lanes[OTHER].number)
     local status=offer and N.Listing() or S.Driver.Active() and S.Driver.Status()
-    if not channels and not status then return n==0 and P.L("Waiting for channel") or P.L("%d by whisper"):format(n) end
+    if not channels and not status and not managed then return n==0 and P.L("Waiting for channel") or P.L("%d by whisper"):format(n) end
     return (n==1 and P.L("1 driver") or P.L("%d drivers"):format(n)).." • "..S.ShiftLabel(status or "Listening")
 end
 local function swap()
@@ -1607,13 +1825,32 @@ local function swap()
     if legacy() then S.Note("Wuber handles this channel.") return false end
     return true
 end
-local function change(name,v)
-    if name=="compat" then
-        if not swap() then return end
-        release(lanes[OTHER])
+function S.SetWuberEnabled(v)
+    if not S.ready or type(v)~="boolean" or S.Busy() then return false end
+    if N.ride or offer or later or S.Driver.Active() or (S.MealsBusy and S.MealsBusy()) then
+        S.Note("Finish your ride, order or shift first.")
+        return false
+    end
+    cfg.compat,S.prefs.bridge=v,v
+    if legacy() then lanes[OTHER].own=nil end
+    release(lanes[OTHER])
+    if not v then
+        if scan then scan.pending=nil end
+        S.Emit("SHAREDOFF")
+        for i=#queue,1,-1 do
+            if queue[i].source==OTHER then table.remove(queue,i) end
+        end
+        for k,d in pairs(N.drivers) do
+            if d.source==OTHER then remove(k,OTHER) end
+        end
         relay.clear()
-        scanAt=0
-    elseif name=="directory" and offer then
+    end
+    scanAt=0
+    S.Refresh()
+    return true
+end
+local function change(name,v)
+    if name=="directory" and offer then
         advertiseAt=last(S.Now(),(lastAd or 0)+5)
     elseif name=="remember" and not v then
         cfg.contacts={}
@@ -1656,6 +1893,7 @@ S.Page("network",function(ui)
         S.Note(ok and "Checking availability" or msg)
     end,64)
     ui:Title("Reach")
+    toggle(ui,"preload","Check rides and mages at login")
     toggle(ui,"group","Search my party or raid")
     toggle(ui,"guild","Search my guild")
     toggle(ui,"remember","Remember public drivers for 14 days")
@@ -1664,11 +1902,11 @@ S.Page("network",function(ui)
     toggle(ui,"share","Share drivers and channel reports")
     ui:Text("Only the driver's own reply can add a listing. A search can send private addon messages to remembered contacts.")
     ui:Title("Wuber compatibility")
+    ui:Toggle("Shared offers (Taxi + food)",S.WuberEnabled(),S.SetWuberEnabled)
     if legacy() then
-        ui:Text("Wuber is running. Taxi leaves its channels alone.")
+        ui:Text("With compatibility on, opening Taxi or using Find lets Wuber search its channel and contacts.")
     else
-        toggle(ui,"compat","Use Wuber messages")
-        if cfg.compat then
+        if S.WuberEnabled() then
             ui:Text("Use the same channel as other players. WuberNet serves older clients.")
             ui:Pair("Previous channel",function() rotate(-1) end,"Next channel",function() rotate(1) end)
             toggle(ui,"fallback","Try another channel if unavailable")
@@ -2137,7 +2375,9 @@ local function sharedList(to,token)
 end
 function relay.eligible(m)
     if m.kind=="Q" then
-        if m.scan~=scan or not discovering() then return false end
+        if startup and m.scan and m.scan==startup.taxi then
+            if not S.PreloadValid(startup) or S.Now()>=m.scan.untilAt or m.route~="CHANNEL" then return false end
+        elseif m.scan~=scan or not discovering() then return false end
     elseif m.kind=="D" then
         if not offer or m.listing and m.listing~=offer or not S.Driver.CanAdvertise(offer) then return false end
     elseif m.kind=="R" then

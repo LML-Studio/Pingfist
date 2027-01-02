@@ -1,12 +1,12 @@
 # A night in town with iPeel
 
-**1.0.0-apps.2 · WoW Forever test build** · [Install or upgrade](INSTALL.md) · [Full field guide](wiki/Home.md) · [Test card](PLAYTEST.md#city-checks) · [Earlier builds](HISTORY.md)
+**1.0.0-apps.3 · WoW Forever test build** · [Install or upgrade](INSTALL.md) · [Full field guide](wiki/Home.md) · [Test card](PLAYTEST.md#city-checks) · [Earlier builds](HISTORY.md)
 
 [![A Tel’Abim evening with the five-section PvP tablet and a phone showing the new chart.](media/scoreboard.png)](#the-big-screen)
 
 Your invitation says “meet outside.” Your tank is in Ironforge. Your healer is in Stranglethorn. The raid starts in five minutes. Let's spend five seconds agreeing on what “outside” means.
 
-[Clock](#five-seconds) · [Privacy](#who-can-hear-me) · [Home](#home) · [Apps](#seven-apps) · [Map](#three-offers-two-pins) · [Crafting](#bring-the-dust) · [Wallet](#follow-the-copper) · [Paper](#the-evening-edition) · [PvP](#back-to-the-field) · [The tablet](#the-big-screen)
+[Clock](#five-seconds) · [Privacy](#who-can-hear-me) · [Home](#home) · [Apps](#eight-apps) · [Map](#three-offers-two-pins) · [Crafting](#bring-the-dust) · [Wallet](#follow-the-copper) · [Paper](#the-evening-edition) · [PvP](#back-to-the-field) · [The tablet](#the-big-screen)
 
 *Every screen in this tour comes from the add-on's Lua layouts with synthetic events. Tap to enlarge. Names, group activity, balances, offers and scores are examples. Phone fonts and native masks can look different in Forever. The pickup icons show the packaged fallback. A still image cannot establish sound, delivery or smooth playback.*
 
@@ -30,7 +30,7 @@ No one receives a test message. [If the phone is missing](wiki/Troubleshooting.m
 | Gesture | Who is involved |
 | --- | --- |
 | Read the paper, check the wallet, set a timer or talk to a fictional partner | Just this phone. Account saves can contain character names and balances. Keep them private. |
-| Open **Map** outdoors or **Taxi** | A short search can reach other add-ons. **Find drivers** can reach remembered contacts too. Opening DoughDash can join channels. [Check sharing first](wiki/Taxi-and-DoughDash.md#what-you-share). |
+| Open **Map** outdoors, **Taxi** or **DoughDash** | Opening can start a search for real drivers or kitchens. With Wuber running, Taxi can also ask it to check its contacts. [Check sharing first](wiki/Taxi-and-DoughDash.md#what-you-share). |
 | Open **BonkBay** | Browsing alone is private. **Ask group** or opening a stall can reach eligible group members. **Join market** offers a separate, temporary channel with its own consent screen. A stall can stay open while docked. |
 | Turn on Match, whisper a contact or tap Invite | Each has a different audience. [Check the three actions](wiki/Controls.md#match-and-contacts) separately. |
 | Tap a field key in **Call** | The last required press can send immediately. [Check the channel](wiki/Controls.md#who-hears-a-call) before tapping. |
@@ -39,7 +39,7 @@ For a completely private trip, try the [matching browser study](wiki/Storyboard.
 
 ## Home
 
-Compare the [previous Home](media/dispatch/home.png) with the new one. The latest card gets the top row and the band gets the next. With two previews, **swipe right** to swap the front card. The badge stays at four in the example. Looking is free. Tap a message to read it, or swipe left to dismiss its preview. The thread remains in [Messages](media/city/messages.png).
+The pictures here show [earlier layouts](media/dispatch/home.png). On Forever, SpotiFight leads Home above the K.O. meter. A new text sits just above the case. With two unread previews, **swipe right** to switch between them. Tap one to open it and clear its alert, or swipe left to dismiss the preview. The thread remains in [Messages](media/city/messages.png).
 
 <p align="center">
   <a href="media/city/stack.png"><img src="media/city/stack.png" width="246" alt="Four unread messages with the latest call on top."></a>
@@ -47,7 +47,7 @@ Compare the [previous Home](media/dispatch/home.png) with the new one. The lates
   <a href="media/city/docked.png"><img src="media/city/docked.png" width="246" alt="Short phone with the unread number beside the clock."></a>
 </p>
 
-The right side button folds the phone. The **power icon inside SpotiFight** turns music on or off. Confusing the two is how the drummer got locked in the luggage compartment.
+Tap the right side button to fold the phone. The player and unread previews stay within reach. Use the two left buttons to change [WoW Music volume](wiki/SpotiFight.md#shared-volume). The **power icon inside SpotiFight** turns automatic music on or off.
 
 <p align="center">
   <a href="media/city/home-light.png"><img src="media/city/home-light.png" width="246" alt="Music off on the Home player."></a>
@@ -57,9 +57,9 @@ The right side button folds the phone. The **power icon inside SpotiFight** turn
 
 [Automatic music starts off](media/city/music-off.png). Turn it on in Library to let the player follow your next login. Pause on Home holds the same temporary silence as Stop in Library. Play starts a track for your current mix. [Check sound and shared volume](wiki/SpotiFight.md).
 
-## Seven apps
+## Eight apps
 
-Open `/ipeel apps` or tap **Apps** on Home. Try the top row for KekTok, SpotiFight or Taxi. The middle row has DoughDash, BonkBay and ClamCents. **Daily Crit** gets the bottom row to itself. The printer insisted.
+Open `/ipeel apps` or tap **Apps** on Home. Try the top row for KekTok, SpotiFight or Taxi. The middle row has DoughDash, BonkBay and ClamCents. **Daily Crit** shares the bottom row with [Guard Radio](wiki/Guard-Radio.md). The earlier screenshots below predate the scanner.
 
 <p align="center">
   <a href="media/city/apps.png"><img src="media/city/apps.png" width="274" alt="Seven app icons over the Lagoon wallpaper."></a>
@@ -132,19 +132,19 @@ A price quote does not touch the wallet. This separate session shows three quest
 
 ## The evening edition
 
-Check the date above **WoW Forever** for the edition and the date beside Wowhead for the story. Ten reports fill four pages. **Troll News** keeps all three jokes together. If you're unsure which advice to follow, remember which editor eats the lawn.
+Check the date above **WoW Forever** for the edition and the date beside Wowhead for the story. Scroll continuously through ten reports. **Tavern Talk** starts with three new dispatches from the gate, forge and harbor. If you're unsure which advice to follow, remember which editor eats the lawn.
 
 <p align="center">
   <a href="media/city/news.png"><img src="media/city/news.png" width="246" alt="The Daily Crit front page with the WoW Forever desk selected."></a>
   <a href="media/city/news-large.png"><img src="media/city/news-large.png" width="246" alt="The chili story in larger type without artwork."></a>
-  <a href="media/city/satire.png"><img src="media/city/satire.png" width="246" alt="Troll News with the sheep story first."></a>
+  <a href="media/city/satire.png"><img src="media/city/satire.png" width="246" alt="Earlier humor desk before the new Tavern Talk stories."></a>
 </p>
 
 [Day edition](media/city/news-light.png) · [With illustrations](media/city/news-story.png) · [The sheep's side](media/city/satire-story.png) · [Prepare a local edition](wiki/Daily-Crit.md#for-editors)
 
 ## Back to the field
 
-[Map changes with the field](media/city/battleground.png). Try [a private call rehearsal](wiki/First-Call.md) before using the real keys. If your character picks up a recognized Restoration or Berserking buff, hover over the Home icon. The timer is an estimate. Arathi can give you a different buff next time.
+[Map changes with the field](media/city/battleground.png). Try [a private call rehearsal](wiki/First-Call.md) before using the real keys. If your character picks up a recognized Restoration or Berserking buff, look above the right power button for its countdown. The example below shows the earlier layout. The timer is an estimate. Arathi can give you a different buff next time.
 
 <p align="center">
   <a href="media/city/pickups.png"><img src="media/city/pickups.png" width="246" alt="A local reminder with about ten seconds left on Restoration."></a>
@@ -154,7 +154,7 @@ Check the date above **WoW Forever** for the edition and the date beside Wowhead
 
 The second reminder can buzz once. These time-sensitive hints can disappear when the match changes. [Check the timing](PLAYTEST.md#in-a-supported-battleground). The crossed blades beside EQuestFax open [PvP Stats](wiki/Queue.md).
 
-**The streak broke. The camera didn't.** A player called Pearl picked Mira as a fictional partner. These characters are separate from the wallet example. Leave texts and cheers enabled. Compare the portrait on [Home after five](media/dispatch2/mira-5.png) with [the attachment after ten](media/dispatch2/mira-thread-10.png). At fifteen and twenty, check that [the same partner](wiki/Messages.md#did-dying-at-four-ruin-my-photo) still gets photo duty.
+**The streak broke. The camera didn't.** A player called Pearl picked Mira as a fictional partner. These characters are separate from the wallet example. Leave partner texts and milestone photos enabled. Compare the chosen portrait with [the attachment after ten](media/dispatch2/mira-thread-10.png). At fifteen and twenty, check that [the same partner](wiki/Messages.md#did-dying-at-four-ruin-my-photo) still gets photo duty.
 
 ## The big screen
 

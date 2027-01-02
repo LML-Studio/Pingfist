@@ -19,20 +19,20 @@ function buildReview(context,guide,lab){
     'In Darkspear, find all five locations even if control is unknown. Leave the match and check that the keys disappear.']
   },{
    id:'messages',title:'Team messages',icon:'messages',
-   tryIt:'Return Home and try Ally call. Swipe right or use the arrow keys to bring the other preview forward. Open a card and check its read state on Home. Swipe left to dismiss. The call stays in Messages.',
+   tryIt:'Return Home and try Ally call. Swipe right or use the arrow keys to bring the other preview forward. Tap a card above the phone to read it, or swipe left to dismiss. The call stays in Messages.',
    actions:[['home','Home'],['messages','Messages']],
-   gap:'In Forever, Heal and Dispel use SAY. Team messages use instance chat. A local receipt records the attempt. Check delivery on another client.',
+   gap:'Side keys adjust music. Team messages in Forever use instance chat. A local receipt records the attempt. Check delivery on another client.',
    checks:['With a willing teammate, compare one outbound call with one received alert. Reject echoes and unrelated senders.',
     'Check that a new alert preserves a draft and the scroll position. Dismissing it must keep the line.',
     'Verify that silent mode and blocked calls produce no extra sends. Keep private reactions out of team chat.']
   },{
    id:'heat',title:'K.O.s & pickups',icon:'bolt',
-   tryIt:'On the Phone tab, start a new game. Use Next tier to reach five and ten. Try Death, then Regen and Berserking. Buff alerts runs a short example with reminders at ten seconds and zero.',
+   tryIt:'On the Phone tab, start a new game. Use Next tier to reach five and ten. Visit Guard Radio for each dispatch. Try Death, then Buff alerts to see Warsong timers beside the phone.',
    actions:[['home','Home'],['messages','Messages']],
-   gap:'Heat resets on death. With partner texts and K.O. cheers on, every five personal K.O.s in one match earn a photo from your chosen partner, even across deaths. Pickup clocks estimate respawns from your own pickups.',
+   gap:'Heat resets on death. Every five K.O.s in one game, a chosen partner can add a milestone photo without a notification. Pickup clocks estimate respawns from your own pickups.',
    checks:['Join late and compare delayed combat events with the scoreboard. Do not replay earlier kills or double-count one credit.',
     'Fill heat at five and peak at ten. Death clears the streak only. Start a second match at zero.',
-    'Time personal pickups against actual respawns. For every new K.O., show one private simulation and exclude self and opponents.']
+    'Time personal pickups against actual respawns. Check for one fictional dispatch per new K.O. and no extra texts.']
   },{
    id:'partner',title:'Partner texts',icon:'match',
    tryIt:'Open Partner texts in Settings. Replay Hello and pick a portrait. Send a suggestion, type a reply and tap a picture. Compare the two voices, then try Match and Queue tips.',
@@ -59,7 +59,7 @@ function buildReview(context,guide,lab){
     'Stop a ringing alarm while docked. Check one sound per gesture, visual alerts while muted and no changes to global volume.']
   },{
    id:'media',title:'KekTok & SpotiFight',icon:'music',
-   tryIt:'Swipe through 20 shorts in KekTok and watch one loop. In SpotiFight, turn on Automatic music, try Simulate login and Simulate combat in Settings, then control the mix from Home. Turn off Automatic music when done.',
+   tryIt:'Swipe through 23 shorts in KekTok and watch one loop. In SpotiFight, turn on Automatic music, try Simulate login and Simulate combat in Settings, then control the mix from Home. Turn off Automatic music when done.',
    actions:[['wartalk','KekTok'],['music','SpotiFight']],
    gap:'The demo plays three bundled tracks. Dungeon shares the Open World track until you import your own in Forever. SpotiFight replaces the game score by default. Its volume control shares the Music channel with WoW and other add-ons.',
    checks:['Open KekTok, check the side controls before touching them and watch the cat move between portals in clip 8.',
@@ -67,7 +67,7 @@ function buildReview(context,guide,lab){
     'Cancel a shared volume change and verify the original setting. Stop SpotiFight and check that other audio keeps playing.']
   },{
    id:'dispatch',title:'Taxi & DoughDash',icon:'taxi',
-   tryIt:'On the Phone tab, choose Town map and tap a pin to compare fares. In Taxi, choose Need a ride? to book a mock ride. Cancel it and try Offer a ride.',
+   tryIt:'On the Phone tab, choose Town map and tap a pin to compare fares. Try a shared Taxi offer. In DoughDash, pick a mage, add water and food, then review your cart and the service fee.',
    actions:[['taxi','Taxi'],['doughdash','DoughDash']],
    gap:'All locations, fares and menus here are examples. Nothing leaves this page. In Forever, use consenting players for requests and offers.',
    checks:['Compare destinations and fares. Recheck a changed quote before booking.',
@@ -108,7 +108,7 @@ function buildReview(context,guide,lab){
   }
  ];
  context.innerHTML='<div class="eyebrow">iPeel · Tel&#39;Abim Mobile</div><h1>Build plan</h1>'+
-  '<p>iPeel '+esc(nativeVersion)+' opens the phone by default in Forever. This demo uses sample data and the earlier battleground dial. Open Apps for BonkBay, ClamCents and The Daily Crit.</p>';
+  '<p>iPeel '+esc(nativeVersion)+' opens the phone by default in Forever. This demo uses sample data and keeps team calls on the phone. Open Apps for BonkBay, ClamCents and The Daily Crit.</p>';
  guide.innerHTML='<label class="buildPicker">Choose a feature<select id="buildSelect"></select></label>'+
   '<div class="buildList" role="group" aria-label="Choose a feature"></div>';
  const list=guide.querySelector('.buildList'),select=guide.querySelector('#buildSelect');

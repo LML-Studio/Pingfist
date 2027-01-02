@@ -215,7 +215,9 @@ local function write(key,value)
     writing=true
     local ok,result=pcall(set,key,tostring(value))
     writing=false
-    return ok and readable(result) and result~=false and matches(cvar(key),value)
+    if not ok or not readable(result) or result==false then return false end
+    local actual=cvar(key)
+    return matches(actual,value),actual
 end
 local function borrow(key,value)
     local before=observe(key)
@@ -237,7 +239,7 @@ local function restore(key)
     borrowed[key]=nil
     return true
 end
-local muteStatus,muteChecked
+local muteStatus,muteChecked,rockerLevel
 local function muted()
     muteStatus=cvar(volumeKey)==0 or cvar(channelKey)==0
         or cvar("Sound_EnableAllSound")==0 or cvar("Sound_MasterVolume")==0
@@ -665,7 +667,39 @@ function M:SetVolume(percent,confirmed)
         return change(false,"Volume unavailable")
     end
     if not borrow(volumeKey,percent/100) then return change(false,"Volume unavailable") end
+    rockerLevel=nil
     return volumeChanged()
+end
+-- The phone rocker edits WoW Music directly, even with SpotiFight off.
+-- A confirmed press supersedes only the app's temporary volume adjustment.
+-- Leave its channel lease, playback, pending queue and all other sliders alone.
+local function volumeWritable()
+    local info=C_CVar and C_CVar.GetCVarInfo
+    if not info then return true end
+    local ok,_,_,_,_,locked,secure,readOnly=pcall(info,volumeKey)
+    return ok and readable(locked) and locked==false and readable(secure) and secure==false
+        and readable(readOnly) and readOnly==false
+end
+function M:StepVolume(direction)
+    local unavailable="Volume unavailable"
+    if not number(direction) or (direction~=1 and direction~=-1) or writing
+        or not entered or not accessible() or (P.Phone.mode~="awake" and P.Phone.mode~="dock") then
+        return nil,unavailable
+    end
+    if otherPlayer() then return nil,"SMBHUD is playing" end
+    local before=observe(volumeKey)
+    if not number(before) or before<0 or before>1 then return nil,unavailable end
+    local target=math.max(0,math.min(1,before+direction*.05))
+    if target==before then return math.floor(before*100+.5) end
+    if not volumeWritable() then return nil,unavailable end
+    local ok,actual=write(volumeKey,target)
+    if not ok then return nil,unavailable end
+    borrowed[volumeKey]=nil
+    rockerLevel=actual
+    muteChecked=nil
+    if problem=="Volume unavailable" or problem=="Music is muted" and not muted() then problem=nil end
+    if self.onChange then self.onChange() end
+    return math.floor(actual*100+.5)
 end
 function M:ChannelOff()
     return cvar(channelKey)==0
@@ -752,6 +786,12 @@ events:SetScript("OnEvent",function(self,event,value)
     elseif event=="CVAR_UPDATE" then
         if not writing and readable(value) and type(value)=="string" and soundKeys[value:lower()]
             and M:Prefs().enabled then
+            -- A delayed echo of a rocker press, especially at zero, must
+            -- not turn that volume adjustment into a transport command.
+            if rockerLevel and value:lower()=="sound_musicvolume" then
+                if matches(cvar(volumeKey),rockerLevel) then return end
+                rockerLevel=nil
+            end
             if borrowed[channelKey] then observe(channelKey) end
             if borrowed[volumeKey] then observe(volumeKey) end
             if entered and accessible() then volumeChanged() end

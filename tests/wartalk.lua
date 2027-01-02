@@ -142,13 +142,32 @@ local function released()
         assert(not obj:IsShown() and not obj.file and not obj:GetScript("OnUpdate"),"clip stayed active")
     end
 end
+local films={5,6,7,1,2,3,4}
+local authors={"CaptainVolley","GearFever","NightGrind","FlipWhisk","TorqueTink","VialViolet","BarrelDash",
+    "AirMail","WhelpDesk","GraveMistake","PortalPaws","Oakward","FlightFee","FuseIssues","BearEssentials",
+    "EscortService","HammerTime","RollModel","CapClub","RaidBrunch","SnowRefund","InboxFull","PeelDealer"}
+local function creator(x,y,slot)
+    for i=1,F.pool.Image.used do
+        local o=F.pool.Image[i]
+        if o:IsVisible() and o.file==P.media.."KekTok\\Creators.tga" and o.point[4]==x and -o.point[5]==y then
+            assert(o.tc[1]==slot/4 and o.tc[2]==(slot+1)/4 and o.tc[3]==0 and o.tc[4]==1)
+            assert(o.width==o.height and o.sublevel==4)
+            return
+        end
+    end
+    error("wrong creator portrait "..slot)
+end
 local function check(short)
-    assert(F.app=="wartalk" and has(short.." / 20"),"wrong short "..short)
+    assert(F.app=="wartalk" and has(short.." / 23"),"wrong short "..short)
+    assert(has("@"..authors[short]),"author and source order diverged")
+    if short<=3 then creator(317,207,short-1) end
+    if short==4 then assert(has("Perfect landing. Wrong plate.") and has("#TavernTok") and has("1842")) end
+    if short==23 then assert(has("#TelAbim") and has("129")) end
     overlays()
-    if short<=4 then
-        assert(base().file:find(P.media..string.format("KekTok\\K%02d_",short),1,true)==1)
+    if films[short] then
+        assert(base().file:find(P.media..string.format("KekTok\\K%02d_",films[short]),1,true)==1)
     else
-        assert(base().file==P.media..string.format("WarTalk\\%02d.tga",short))
+        assert(base().file==P.media..string.format("WarTalk\\%02d.tga",short-3))
     end
 end
 local function playing()
@@ -166,7 +185,7 @@ end
 local function frame(short)
     local b=base()
     local page=tonumber(b.file:match("_(%d%d)%.tga$"))
-    assert(page and page>=1 and page<=9 and b.file==P.media..string.format("KekTok\\K%02d_%02d.tga",short,page))
+    assert(page and page>=1 and page<=9 and b.file==P.media..string.format("KekTok\\K%02d_%02d.tga",films[short],page))
     local l,r,t,bottom=unpack(b.tc)
     local col,row=(l*1024-10)/256,(t*1024-56)/512
     assert(col%1==0 and col>=0 and col<4 and row%1==0 and row>=0 and row<2,"overlapping film cells")
@@ -203,7 +222,8 @@ assert(F.app=="media")
 launch("KekTok")
 check(1)
 assert(F.bar.title:GetText()=="KekTok" and has("For You") and has("Following") and has("Saved"))
-assert(has("@FlipWhisk") and has("Perfect landing. Wrong plate."))
+assert(has("@CaptainVolley") and has("Who swapped my football for a cannonball?"))
+assert(has("#DeckLeague") and has("3841"))
 assert(frame(1)==0)
 moving(1)
 shot("kektok-first")
@@ -311,7 +331,10 @@ local function comments(x,y,back)
     tap(x,y)
     old:run("OnMouseUp","LeftButton")
     old:run("OnClick","LeftButton")
-    assert(has("3 comments") and has("The hat counts as a plate."))
+    assert(has("3 comments") and has("That went straight through the net.") and has("Is the plank in play?"))
+    assert(has("@GearFever") and has("@NightGrind") and has("@FlipWhisk"))
+    creator(18,295,1)
+    creator(18,391,2)
     overlays(true)
     assert(not find(0,54) and not old:GetScript("OnUpdate"),"stage active under comments")
     local audio=#ui.audio
@@ -353,6 +376,7 @@ moving(1)
 local before=#ui.audio
 stage():run("OnMouseWheel",-1)
 check(2)
+assert(has("Chat rolled need on my heart.") and has("#HeartOfGold") and has("8724"))
 assert(not has("Liked"))
 stage():run("OnMouseWheel",1)
 check(1)
@@ -373,6 +397,7 @@ stage():run("OnMouseWheel",-1)
 stale:run("OnMouseUp","LeftButton")
 stale:run("OnClick","LeftButton")
 check(3)
+assert(has("Four wheels. One rail. No hearthstone.") and has("#MidnightGrind") and has("6935"))
 assert(not has("Liked"))
 tap(306,508)
 check(2)
@@ -423,7 +448,7 @@ local function bounds()
     end
 end
 local function loop()
-    for n=1,20 do
+    for n=1,#authors do
         check(n)
         playing()
         local seen,count,previous,wrap={},0,nil,nil
@@ -433,7 +458,7 @@ local function loop()
             bounds()
             overlays()
             if step>5 then
-                if n==8 then
+                if authors[n]=="PortalPaws" then
                     -- Ignore the avatar, portal glows and tiny transition sprites.
                     for i=1,F.pool.Image.used do
                         local o=F.pool.Image[i]
@@ -444,17 +469,17 @@ local function loop()
                         end
                     end
                 end
-                local pos=n<=4 and frame(n) or scene()
+                local pos=films[n] and frame(n) or scene()
                 if not seen[pos] then seen[pos]=true count=count+1 end
-                if n<=4 and previous and previous~=pos then
+                if films[n] and previous and previous~=pos then
                     assert((previous+1)%72==pos,"film skipped or reversed a frame")
                     if pos==0 then wrap=step end
                 end
                 previous=pos
             end
-            if step==59 and (n<=4 or n==20) then shot("wartalk-"..n) end
+            if step==59 and (films[n] or n==#authors) then shot("wartalk-"..n) end
         end
-        if n==8 then
+        if authors[n]=="PortalPaws" then
             assert(left and right,"PortalPaws never crossed between portals")
             -- Reuse the scenery, actors and action icons across applications.
             F:Home()
@@ -463,7 +488,7 @@ local function loop()
             check(n)
             playing()
         end
-        if n<=4 then
+        if films[n] then
             assert(count==72,"short "..n.." did not play all 72 frames")
             assert(wrap and math.abs(wrap*.05-6)<.11,"film did not loop at six seconds")
         else assert(count>20,"no sustained actor motion in short "..n) end
@@ -473,7 +498,7 @@ local function loop()
 end
 local quiet=#ui.audio
 loop()
-assert(#ui.audio==quiet+20,"playback must be silent")
+assert(#ui.audio==quiet+#authors,"playback must be silent")
 local high=#ui.frames
 loop()
 assert(#ui.frames==high,"frame count grew on second pass")
@@ -580,4 +605,4 @@ assert(not F.cover.track:IsShown() and F.cover.mark:GetAlpha()==1)
 advance(.6)
 ui.press(F.cover)
 assert(F.app=="home" and not F.cover:IsShown() and not F.fade)
-print("KekTok passed. Four 72-frame films, sixteen animated scenes, layers, reactions, overlays, motion, lifecycle and privacy.")
+print("KekTok passed. Seven 72-frame films, sixteen animated scenes, portraits, layers, reactions, overlays, motion, lifecycle and privacy.")

@@ -1,4 +1,4 @@
--- A female gnome picks Mira while a male gnome is the only friendly fan.
+-- A female gnome picks Mira. A friendly male gnome must never become a fan.
 -- Use a fresh manifest and synthetic character data on every login.
 local function last(rows) return rows[#rows] end
 local function login(saved,k)
@@ -49,11 +49,15 @@ local function login(saved,k)
         g.fire("PVP_MATCH_ACTIVE")
     end
     function g.score(n)
+        local preview,unread=last(F:Previews()),F:Unread()
+        local count=#F.db.inbox.cheers
         card.killingBlows=n
         g.fire("UPDATE_BATTLEFIELD_SCORE")
         g.advance(1.1)
         assert(#ui.sends==0)
-        return last(F:Previews())
+        assert(last(F:Previews())==preview and F:Unread()==unread,"A KO created an alert")
+        assert(#F.db.inbox.cheers==count and F:Unread("cheer")==0,"Unexpected Fan club text")
+        return last(F.db.partner.milestones)
     end
     function g.leave(complete)
         if complete then
@@ -69,17 +73,21 @@ local function login(saved,k)
 end
 local function mira(g,n)
     local F=g.F
-    local note=g.score(n)
-    assert(note.title=="Mira" and note.kind=="partner2","Wrong milestone sender at "..n..": "..note.title)
-    local r=note.row
+    local r=assert(g.score(n),"Missing milestone at "..n)
     assert(r.id==2 and not r.avatar and r.voice==2 and r.total==n and r.photo>=12 and r.photo<=16)
-    assert(note.text==F.heart.reward(r) and note.text:find(tostring(n),1,true))
-    local home=F.homeData.rows[1]
-    assert(home.note==note and home.photo.file==g.P.media.."Album\\romance.blp")
-    local tc=home.photo.tc
+    F:Thread("partner",r.id,r)
+    assert(F.thread=="partner" and F.bar.title:GetText()=="Mira" and F:Unread("partner2")==0)
+    local reward=F.heart.reward(r)
+    local found
+    for i=1,F.pool.Text.used do
+        local text=F.pool.Text[i]
+        if text:IsVisible() and text:GetText()==reward then found=true end
+    end
+    assert(found and reward:find(tostring(n),1,true))
+    local portrait=F.pool.Image[F.pool.Image.used]
+    assert(portrait.file==g.P.media.."Album\\romance.blp" and portrait:IsVisible())
+    local tc=portrait.tc
     assert(tc[1]>.25 and tc[2]<.5 and tc[3]>0 and tc[4]<.25)
-    F:Follow(note)
-    assert(F.thread=="partner" and F.bar.title:GetText()=="Mira" and not note.unread)
     local pic
     for i=1,F.pool.Button.used do
         local b=F.pool.Button[i]
@@ -105,21 +113,21 @@ local p=a.F.db.partner
 assert(p.race==1 and p.gender==2 and last(p.guide.rows).id==2)
 a.F:Home()
 a.enter()
-local fan=a.score(4)
-assert(fan.kind=="cheer" and fan.row.avatar==7 and not fan.row.photo)
+assert(not a.score(4) and #a.F.db.inbox.cheers==0)
 a.fire("PLAYER_DEAD")
 a.fire("PLAYER_ALIVE")
 local five=mira(a,5)
-assert(#p.milestones==1 and #a.F.db.inbox.cheers==4)
+assert(#p.milestones==1 and #a.F.db.inbox.cheers==0)
 a.score(5)
 a.score(9)
 assert(#p.milestones==1)
 
 local b=login({phone={startup=false,partner={race=5,gender=1,voice=2}}})
 b.enter()
-local other=b.score(5)
-assert(other.kind=="partner9" and other.title=="Drog" and other.row.voice==2)
-b.F:Follow(other)
+local other=assert(b.score(5))
+assert(other.id==9 and other.voice==2 and other.total==5)
+b.F:Thread("partner",other.id,other)
+assert(b.F.bar.title:GetText()=="Drog")
 local box=b.F.partnerEdit
 box:SetFocus()
 box:SetText("Still typing")
@@ -150,7 +158,7 @@ a.F:Thread("partner")
 assert(a.F.bar.title:GetText()=="Drog")
 a.F:Home()
 a.enter()
-assert(a.score(5).title=="Drog")
+assert(a.score(5).id==9)
 assert(p.milestones[5].id==2 and p.milestones[6].id==9 and p.history[1].id==2)
 a.leave(false)
 a.F:Open("eraseCheers")
@@ -163,16 +171,17 @@ for _,setting in ipairs({{race=1,title="Alden"}, {gender=2,title="Tilly"}, {race
     g.enter()
     if setting.race then g.UnitRace=nil end
     if setting.gender then g.UnitSex=nil end
-    assert(g.score(5).title==setting.title)
+    local r=assert(g.score(5))
+    g.F:Thread("partner",r.id,r)
+    assert(g.F.bar.title:GetText()==setting.title)
     g.leave(false)
 end
 
--- Automatic supporters remain available without a selection or with texts muted.
+-- Missing, invalid and muted partner settings never fall back to fans.
 for _,profile in ipairs({{}, {race=false,gender=88}, {race=1,gender=2,enabled=false}}) do
     local g=login({phone={startup=false,partner=profile}})
     g.enter()
-    local n=g.score(5)
-    assert(n.kind=="cheer" and n.row.total==5 and n.row.avatar and #g.F.db.partner.milestones==0)
+    assert(not g.score(5) and #g.F.db.partner.milestones==0 and #g.F.db.inbox.cheers==0)
     g.leave(false)
 end
 local c=login({phone={startup=false,partner={race=1,gender=2,milestones={
@@ -188,5 +197,7 @@ c.score(110)
 assert(#c.F.db.partner.milestones==20 and last(c.F.db.partner.milestones).total==110)
 c.F:Open("confirmClear")
 c.tap("Delete partner texts")
-assert(#c.F.db.partner.milestones==0 and #c.F.db.inbox.cheers==20)
+assert(#c.F.db.partner.milestones==0 and #c.F.db.inbox.cheers==1)
+local saved=c.F.db.inbox.cheers[1]
+assert(saved.avatar==7 and saved.total==5 and saved.photo==12 and saved.line==1)
 print("PASS chosen partner, milestones, portrait, photos, reload, retention and independent characters")

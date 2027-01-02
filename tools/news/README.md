@@ -1,8 +1,10 @@
 # The Daily Crit
 
-The paper works offline. **WoW Forever** carries ten reports with individual publication dates and Wowhead credit. **Troll News** is the humor page. It keeps three original jokes in their own section. Opening a story never reads a character, checks a website, sends chat or publishes a submission.
+The paper works offline. **WoW Forever** carries ten dated reports with Wowhead credit. **Tavern Talk** has six illustrated jokes. **Crime News** builds five case files from this character's saved match history and fills any empty slots with labeled fiction. The reader sends nothing to other players or websites.
 
-Open **Apps > Daily Crit** or use `/ipeel dailycrit` in phone mode. The date beside **Offline edition** shows when the editor checked the issue. Select a headline to mark it **Read**. **Larger text** trades the illustration for space. **With art** brings it back. **Next** cycles through that section. **Headlines** or Back returns to the page with the current story. Switch sections to revisit the last page of each. Back from the index returns to Apps and resets page positions. Read marks and the print size choice last until a UI reload. The phone's Previous, Next, Use and Back bindings also work.
+Open **Apps > Daily Crit** or use `/ipeel dailycrit` in phone mode. The date beside **Offline edition** shows when the editor checked the bundled issue. Select a headline to mark it **Read**. **Larger text** trades the illustration for space. **With art** brings it back. **Next** cycles through that section. **Headlines** or Back restores your place in the list. Each desk keeps its scroll position until you return to Apps. Read marks and print size last until a UI reload. The phone's Previous, Next, Use and Back bindings also work.
+
+The [reader](../../iPeel/Apps/News.lua) owns the PvP desk and selects six original watch illustrations from `Media/DailyCrit/`. It reads up to five valid results in reverse insertion order from the existing per-character ledger. Never add these results or a player's data to the edition JSON. The [player guide](../../docs/wiki/Daily-Crit.md#why-am-i-wanted) explains the labels and the difference between a measured zero and an absent figure.
 
 ## Add a personal story
 
@@ -37,7 +39,7 @@ It rebuilds [NewsEdition.lua](../../iPeel/Apps/NewsEdition.lua) and prints its S
 ## Refresh the public edition
 
 1. Choose a cutoff and compare the [Wowhead Forever index](https://www.wowhead.com/forever/news) with its [public RSS feed](https://www.wowhead.com/news/rss/forever). Filter on **Forever**. Even this feed includes general WoW stories. Follow each original article and check the scope, timing and any corrections. Separate a player's observation from a confirmed change. Mark temporary events with their original dates.
-2. Write short original summaries in English and review translations. Update [news.json](edition/news.json) with the canonical articles and feed times, and [updated.txt](updated.txt) with the date you checked the issue. Keep the three jokes in [satire.json](edition/satire.json) under the internal key `satire`. Only the publisher name and story date travel to the reader. The source links and timestamps stay here.
+2. Write short original summaries in English and review translations. Update [news.json](edition/news.json) with the canonical articles and feed times, and [updated.txt](updated.txt) with the date you checked the issue. Keep the six jokes in [satire.json](edition/satire.json) under the internal key `satire`. Only the publisher name and story date travel to the reader. The source links and timestamps stay here.
 3. Run `python -B tools/news/build.py --public` from the repository root. Review the generated text and art. Update the reviewed digest in [kit.py](../kit.py), the snapshot expectations in [news_build.py](../../tests/news_build.py) and [news.lua](../../tests/news.lua), and the source table below. Update matching browser tests and player screenshots. Run the checks below. The builder has no network access.
 
 ### Edition checked on 2027-01-01
@@ -61,7 +63,7 @@ Blizzard also specified [base damage for the mage adjustments](https://us.forums
 
 ### Format
 
-Each JSON file is a nonempty array. Files can sit directly under `edition/` or one directory below it. The compiler accepts up to 48 articles total, 256 KiB per file and 2 MiB across all inputs. Stories sort by descending date and publication time, then ascending id. Each desk displays three headlines per page. Turn pages with the buttons, swipe across a story or use the mouse wheel over a headline.
+Each JSON file is a nonempty array. Files can sit directly under `edition/` or one directory below it. The compiler accepts up to 48 articles total, 256 KiB per file and 2 MiB across all inputs. Stories sort by descending date and publication time, then ascending id. Each desk uses a continuous vertical list. Use the wheel or drag vertically over a headline or long article.
 
 | Field | Rule |
 | --- | --- |
@@ -84,7 +86,7 @@ python -B tests/news_build.py
 lua5.1 tests/news.lua
 ```
 
-The reader fixture runs the phone and manifest with synthetic player data. It expects the public edition with ten reports and three jokes. It also simulates personal pages and a missing issue. Check the final kit in Forever, especially the font fallback, keyboard selection, large print, swipes, Back, combat interruption and both themes.
+The reader fixture runs the phone and manifest with synthetic player data. It expects the public edition with ten reports and six jokes. It also simulates personal pages and a missing issue. Check the final kit in Forever, especially the font fallback, keyboard selection, large print, swipes, Back, combat interruption and both themes.
 
 [art.cjs](art.cjs) contains the original vector illustrations, hand lettering and launcher. Rebuild art separately with `node tools/news/art.cjs` or verify it with `node tools/news/art.cjs --check`. Use Sharp 0.35.5 on the Node module path.
 

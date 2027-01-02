@@ -1,11 +1,16 @@
 -- Two native routes in the existing phone. Screens only borrow iPeel's controls.
 local _,P=...
 local F,S=P.Phone,P.Mobility
-local food={eats=true,pantry=true,menu=true,cart=true,delivery=true,feedback=true,conjure=true,
+local food={eats=true,foodsettings=true,pantry=true,menu=true,cart=true,delivery=true,feedback=true,conjure=true,
     foodranks=true,foodstock=true,foodhistory=true}
 local roots={soulber="ride",doughdash="eats"}
 local names={soulber="Taxi",doughdash="DoughDash"}
 local page,part,stack,dialog,wanted,editing=nil,1,{}
+local scrollOffset,scrollPane=0,nil
+local function continuous()
+    return F.app=="doughdash" or F.app=="soulber" and
+        (page=="stops" or page=="place" or page=="saved" or page=="places" or page=="riderTools" or page=="details")
+end
 local pendingSearch,openingQuote,returnToMap,resumeMap
 local drafts={}
 local function owner(id) return food[id] and "doughdash" or "soulber" end
@@ -17,26 +22,33 @@ function S.Current() if S.Visible() then return page end end
 -- Layout, redraw, wake and loading-screen callbacks have no search intent.
 function F:StopTaxiDiscovery()
     pendingSearch=nil
+    S.MealQueryID=nil
     if S.DiscoveryClose and S.ready then S.DiscoveryClose() end
 end
 function F:StartTaxiDiscovery()
     local requested=pendingSearch
     pendingSearch=nil
-    if requested and requested==self.app and S.ready and S.DiscoveryOpen then
-        S.Guard(S.DiscoveryOpen,requested)
+    if requested and requested==self.app and S.ready then
+        if requested=="doughdash" then
+            if S.Current()=="eats" and not dialog and S.FoodDiscovery then S.Guard(S.FoodDiscovery,true) end
+        elseif S.DiscoveryOpen then S.Guard(S.DiscoveryOpen,requested) end
     end
 end
 function F:RouteApps(name)
     self:StopTaxiDiscovery()
     if name=="map" and not resumeMap and self.ResetWorldMap then self:ResetWorldMap() end
-    if (name=="soulber" or name=="map") and not openingQuote and not resumeMap then pendingSearch=name end
+    -- Direct compatibility settings must be safe to visit before discovery.
+    local preferences=name=="soulber" and (wanted=="legacy" or wanted=="network" or wanted=="mapMenu")
+    if (name=="soulber" or name=="map") and not preferences and not openingQuote and not resumeMap then pendingSearch=name end
+    if name=="doughdash" and (not wanted or wanted=="eats") then pendingSearch=name end
     returnToMap=openingQuote and name=="soulber"
     if not roots[name] and not roots[self.app] then return end
     if roots[name] and S.ready then
         if name=="soulber" then S.travelOpened=true end
-        S.Guard(S.Net.Connect)
+        if wanted~="legacy" and wanted~="mapMenu" then S.Guard(S.Net.Connect) end
     end
     drafts={}
+    scrollOffset=0
     self.resumeCast=nil
     page,part,stack,dialog,editing=wanted or roots[name],1,{},nil,nil
     if name=="soulber" and page~="ride" and not returnToMap then stack[1]={key="ride",part=1} end
@@ -61,6 +73,16 @@ function S.Open(id,fromMap)
     wanted,openingQuote=nil,nil
 end
 function S.Close() if S.Visible() then F:Open("media") end end
+function F:OpenTaxiPins()
+    if not S.ready or not S.IsTownMap() or S.Busy() or not self.active or not P.db.hudEnabled then return false end
+    resumeMap=true
+    local ok=pcall(self.Open,self,"map")
+    resumeMap=nil
+    return ok and self.app=="map" and self.mode=="awake" and not self.cover:IsShown()
+end
+function S.OpenTaxiMap()
+    if S.Visible() and F.app=="soulber" and S.IsTownMap() and not S.Busy() then F:Open("map") end
+end
 local function visit(id,reset)
     if not S.Renderer(id) then S.Note("This screen is unavailable.") return end
     if not S.Visible() or owner(id)~=F.app then S.Open(id) return end
@@ -72,6 +94,7 @@ local function visit(id,reset)
         if F.app=="soulber" then
             for i=#stack,1,-1 do
                 if stack[i].key==id then
+                    scrollOffset=stack[i].offset or 0
                     for j=#stack,i,-1 do stack[j]=nil end
                     drafts={}
                     page,part,dialog,editing=id,1,nil,nil
@@ -81,8 +104,10 @@ local function visit(id,reset)
             end
         end
         if #stack>=16 then table.remove(stack,2) end
-        stack[#stack+1]={key=page,part=part}
+        stack[#stack+1]={key=page,part=part,offset=scrollOffset}
     end
+    if id=="eats" then pendingSearch="doughdash" end
+    scrollOffset=0
     drafts={}
     page,part,dialog,editing=id,1,nil,nil
     F:Refresh()
@@ -99,6 +124,7 @@ function S.Back()
     end
     if not previous then F:Open(F.taxiFromCall and "call" or "media") return end
     drafts={}
+    scrollOffset=previous.offset or 0
     page,part,editing=previous.key,previous.part,nil
     F:Refresh()
 end
@@ -154,7 +180,7 @@ function P:AppCommand(app,arg)
     if cmd=="close" then S.Close()
     elseif cmd=="status" then S.Note(S.Net.Status())
     elseif app=="doughdash" then
-        local id=aliases[cmd] or cmd
+        local id=cmd=="settings" and "foodsettings" or aliases[cmd] or cmd
         S.Open(food[id] and id or "eats")
     elseif cmd=="find" then S.Search(query)
     elseif cmd=="week" then S.OpenWeek()
@@ -197,7 +223,7 @@ S.Page("more",function(ui)
     ui:Toggle("Sound for trip updates",S.prefs.sound==true,function(v) S.prefs.sound=v end)
     S.TravelPreferences(ui)
     ui:Title("Compatibility")
-    ui:Row("Wuber",S.Legacy() and "Original add-on enabled" or "Independent mode",function() S.Go("legacy") end,"Details","portal")
+    ui:Row("Shared offers (Taxi + food)",P.L(S.WuberEnabled() and "Enabled" or "Disabled"),function() S.Go("legacy") end,"Details","portal")
     ui:Text("iPeel "..S.version.."   /   "..(S.errorCount or 0).." local errors this session.")
     ui:Action("Clear trip history",function()
         S.Confirm("Remove this character's trip log? Food orders and the shift ledger will stay.",function()
@@ -346,6 +372,7 @@ function ui:Product(icon,t,s,n,minus,plus,rank)
     local r=add("product",87,t,s,rank,n,icon)
     r.minus,r.plus=minus,plus
 end
+function ui:MealSteps(step) add("deliverySteps",57,step) end
 
 local asphalt,yellow="191a1d","ffcf36"
 local ink,dim,card,secondary,primary,accent,tint,subtle,good,bad,onPrimary
@@ -396,6 +423,8 @@ local function swipe(dx,dy)
     if math.max(math.abs(dx),math.abs(dy))<35 then return end
     if math.abs(dx)>math.abs(dy) then turn(dx<0 and 1 or -1) else turn(dy>0 and 1 or -1) end
 end
+-- Make the phone cancel a dragged press on a fixed tab or confirmation.
+local function ignoreSwipe() end
 local function callback(fn,editor)
     local gen=F.generation
     return function()
@@ -413,6 +442,11 @@ end
 local function button(x,y,w,h,label,fn,bg,fg,size,editor)
     if not fn then return end
     local b=F:Button(x,y,w,h,label,callback(fn,editor),bg,fg,size or 16,true)
+    if scrollPane then
+        scrollPane:touch(b,y,h)
+        return b
+    end
+    if continuous() or dialog then return F:Swipe(b,ignoreSwipe) end
     F:Swipe(b,swipe)
     if total>1 and not dialog then
         b:EnableMouseWheel(true)
@@ -430,16 +464,18 @@ local function checks(x,y,c,n)
         square:SetTexCoord(.25,.75,.25,.75)
     end
 end
-local function taxiChoice(y,driver,title,detail,fn)
+local function taxiChoice(y,driver,title,detail,fn,compact)
     local bg,fg=driver and asphalt or yellow,driver and yellow or asphalt
-    F:Box(12,y,352,282,bg)
+    local height=compact and 238 or 282
+    F:Box(12,y,352,height,bg)
     checks(46,y+46,fg,6)
     checks(276,y+46,fg,6)
     local path=driver and S.Icon("soulber") or F.path.."map.tga"
-    F:Image(117,y+28,142,142,path)
-    text(38,y+177,300,42,title,32,fg,"CENTER")
-    text(38,y+220,300,38,detail,17,driver and "ffefcd" or "483500","CENTER")
-    local b=button(12,y,352,282,"",fn,false)
+    local side=compact and 118 or 142
+    F:Image((376-side)/2,y+(compact and 16 or 28),side,side,path)
+    text(38,y+height-105,300,42,title,32,fg,"CENTER")
+    text(38,y+height-62,300,38,detail,17,driver and "ffefcd" or "483500","CENTER")
+    local b=button(12,y,352,height,"",fn,false)
     b.shine:SetTexture(F.path.."App.tga")
 end
 local function meter(r,y)
@@ -492,14 +528,27 @@ function F:FocusAppField()
     local at=0
     for i=1,fields.used do if fields[i]:HasFocus() then at=i break end end
     self:Blur()
-    fields[at%fields.used+1]:SetFocus()
+    local target=fields[at%fields.used+1]
+    if continuous() and self.messageScroll and target.messageY then
+        self.messageScroll:move(target.messageY-24,true)
+    end
+    target:SetFocus()
     return true
 end
 local function showRow(r,y)
     local k,h=r.kind,r.h-6
     if k=="choices" then
-        taxiChoice(52,false,P.L("Need a ride?"),r.t,r.fn)
-        taxiChoice(346,true,P.L("Offer a ride"),r.s,r.drive)
+        local map=S.IsTownMap() and not S.Busy()
+        taxiChoice(52,false,P.L("Need a ride?"),r.t,r.fn,map)
+        taxiChoice(map and 390 or 346,true,P.L("Offer a ride"),r.s,r.drive,map)
+        if map then
+            F:Box(12,300,352,80,card)
+            F:Image(25,311,58,58,P.media.."WorldMap\\Cab.tga")
+            text(96,307,235,32,P.L("Map"),22,ink)
+            text(96,340,235,26,P.L("See driver locations"),15,dim)
+            F:MapGlyph(329,328,22,9,accent)
+            button(12,300,352,80,"",S.OpenTaxiMap,false)
+        end
     elseif k=="meter" then
         meter(r,y)
     elseif k=="station" then
@@ -540,6 +589,14 @@ local function showRow(r,y)
             if generation==F.generation then F:Refresh() end
         end
         local e=F:Input(12,y+23,275,39,drafts[r.t] or r.s,r.max,submit,"")
+        if scrollPane then
+            e.messageY,e.messageH=y+23,39
+            local pane,gained=scrollPane,e:GetScript("OnEditFocusGained")
+            e:SetScript("OnEditFocusGained",function(self)
+                if gained then gained(self) end
+                if y<pane.position or y+h>pane.position+pane.height then pane:move(y,true) end
+            end)
+        end
         if drafts[r.t] then editing=e end
         e:SetScript("OnTabPressed",function() F:FocusAppField() end)
         local changed=e:GetScript("OnTextChanged")
@@ -573,7 +630,8 @@ local function showRow(r,y)
         text(302,y,54,h,F.app=="soulber" and P.L(r.edge) or r.edge,15,r.edge=="On" and good or dim,"CENTER")
         button(12,y,352,h,"",r.fn,false)
     elseif k=="secure" then
-        local enabled=arm(r,y,h)
+        -- The independently anchored secure button must never follow a moving pane.
+        local enabled=not scrollPane and arm(r,y,h)
         F:Box(12,y,352,h,enabled and primary or secondary)
         text(20,y,336,h,enabled and r.t or "Cast from your spellbook",16,enabled and onPrimary or ink,"CENTER")
     elseif k=="merchant" then
@@ -585,6 +643,12 @@ local function showRow(r,y)
         if r.free then text(246,y+27,108,22,"No travel fee",14,good,"RIGHT") end
         text(24,y+51,328,32,r.details,14,dim)
         button(12,y,352,h,"",r.fn,false)
+    elseif k=="deliverySteps" then
+        for i,label in ipairs({"Sent","Accepted","En route","Nearby"}) do
+            local x=12+(i-1)*89
+            F:Box(x,y+6,85,6,i<=r.t and accent or secondary)
+            text(x,y+16,85,23,label,14,i<=r.t and ink or dim,"CENTER")
+        end
     elseif k=="product" then
         F:Box(12,y,352,h,card)
         image(r.icon,16,y+13,49)
@@ -616,13 +680,110 @@ local function showRow(r,y)
         text(x,y+3,350-x-w,23,r.t,16)
         text(x,y+25,350-x,25,r.s,14,dim)
         if w>0 then text(354-w,y+3,w,23,edge,15,accent,"RIGHT") end
-        button(12,y,352,h,"",r.fn,false)
+        if scrollPane and not r.fn then
+            -- A read-only stock or history entry can be brought to the top
+            -- by keyboard or mouse, even when there are no other controls.
+            local pane=scrollPane
+            local b=F:Button(12,y,352,h,"",function() pane:move(y,true) end,false)
+            pane:touch(b,y,h)
+        else
+            button(12,y,352,h,"",r.fn,false)
+        end
     end
+end
+-- The inbox owns the phone's clipped canvas, drag tracking, keyboard reveal
+-- and whole-control fallback. Only the content moves. The tab bar, modal
+-- dialogs and the short, securely anchored Conjure screen stay on the body.
+local function drawList(offset)
+    local y=6+(offset or 0)
+    for _,r in ipairs(rows) do
+        showRow(r,y)
+        y=y+r.h
+    end
+end
+local function scrollList(offset)
+    local height,content=574-offset,6
+    for _,r in ipairs(rows) do content=content+r.h end
+    if content<=height then
+        scrollOffset=0
+        drawList(offset)
+        return
+    end
+    local pane=F:BeginMessages(offset,height)
+    local surface,goal,slide,first,last
+    local function stop()
+        goal=nil
+        if surface and surface:GetScript("OnUpdate")==slide then surface:SetScript("OnUpdate",nil) end
+    end
+    local move,touch=pane.move,pane.touch
+    function pane:move(value,gesture)
+        if F.generation~=self.generation or not S.Visible() then return end
+        if gesture then stop() end
+        -- Keep an unsaved fee and its Apply button within reach.
+        if editing and editing.messageY then
+            local top=editing.messageY
+            value=math.max(top+editing.messageH-height,math.min(top-23,value))
+        end
+        return move(self,value,gesture)
+    end
+    slide=function(_,elapsed)
+        if not goal or F.current or F.dragging or F.messageScroll~=pane or not S.Visible() then stop() return end
+        local delta=goal-pane.position
+        local step=math.min(1,elapsed*16)
+        if math.abs(delta)<=2 or step==1 then pane:move(goal) stop()
+        elseif not pane:move(pane.position+(delta<0 and -1 or 1)*math.max(1,math.abs(delta)*step)) then stop() end
+    end
+    local function wheel(_,delta)
+        if delta==0 or F.messageScroll~=pane or not S.Visible() or S.Read(IsMouseButtonDown,"LeftButton") then return end
+        F:Blur()
+        goal=math.max(0,math.min(pane.max,(goal or pane.position)-delta*72))
+        if P.db.reduce then pane:move(goal,true) return end
+        surface:SetScript("OnUpdate",slide)
+        slide(surface,1/60)
+    end
+    function pane:touch(b,top,h)
+        touch(self,b,top,h)
+        if b.fn then first,last=first or b,b end
+        local down,drag,tap=b.phoneDown,b.phoneMove,b.fn
+        local origin,moved
+        b.phoneDown=function()
+            stop()
+            origin,moved=self.position,false
+            down()
+        end
+        -- A pan is still a pan after a reversal or at the edge of a list.
+        -- A keyboard activation calls phoneDown too and starts a fresh tap.
+        b.phoneMove=function(button,dx,dy)
+            if dx*dx+dy*dy>=64 then moved=true end
+            if moved and math.abs(dy)<=8 then self:move(origin,true) else drag(button,dx,dy) end
+        end
+        if tap then b.fn=function(...) if not moved then return tap(...) end end end
+        b.panDistance=8
+        b:SetScript("OnMouseWheel",wheel)
+    end
+    scrollPane=pane
+    local ok,problem=pcall(drawList)
+    scrollPane,F.messageParent=nil,nil
+    if not ok then error(problem) end
+    pane:finish(content,scrollOffset,function(_,position) scrollOffset=position end)
+    -- Include the introductory text and last order detail in a keyboard pass.
+    if first and first~=last and first.messageY+first.messageH<=height then
+        first.messageReveal=function() pane:move(0,true) end
+    end
+    if last and last.messageY>=pane.max then
+        last.messageReveal=function() pane:move(pane.max,true) end
+    end
+    -- Below the clipped controls, catch wheel/drag on text and gaps. Reuse a
+    -- pooled button so leaving this app also stops any unfinished easing.
+    surface=F:Button(0,offset,376,height,"",nil,false)
+    surface.shine:SetAlpha(0)
+    pane:touch(surface,0,height)
+    surface.messageReveal=nil
 end
 local travel={{"stops","Rides","pin"},{"drive","Drive","soulber"},{"more","More","more"}}
 local groups={track="stops",places="stops",saved="stops",details="stops",place="stops",queue="drive",ledger="drive",
     crew="drive",stations="drive",ticket="drive",driverTools="drive",service="drive",riderTools="stops",driverInfo="stops",network="more",guide="more",
-    history="more",passport="more",services="more",foodstock="pantry",conjure="pantry",menu="eats",feedback="foodhistory"}
+    history="more",passport="more",services="more",foodstock="pantry",conjure="pantry",menu="eats",foodsettings="eats",feedback="foodhistory"}
 local function footer()
     local tabs=travel
     if F.app=="doughdash" then
@@ -658,18 +819,20 @@ local function render()
         return
     end
     colours()
-    if F.app=="soulber" then F:StartTaxiDiscovery() end
+    if F.app=="doughdash" and page~="eats" then S.MealQueryID=nil end
+    F:StartTaxiDiscovery()
     if dialog then
         local current=dialog
         F:Box(12,90,352,392,card)
         image(F.app,155,112,66)
         text(27,185,322,190,current.text,17,ink,"CENTER")
-        button(26,402,156,50,F.app=="soulber" and P.L("Cancel") or "Cancel",S.Back,secondary,ink)
-        button(194,402,156,50,F.app=="soulber" and P.L("Confirm") or "Confirm",function()
+        button(36,380,146,50,F.app=="soulber" and P.L("Cancel") or "Cancel",S.Back,secondary,ink)
+        button(194,380,146,50,F.app=="soulber" and P.L("Confirm") or "Confirm",function()
             if dialog~=current or S.Busy() then return end
             dialog=nil
             if page=="drive" then drafts={} end
             S.Guard(current.accept)
+            if not dialog and S.Visible() then S.Refresh() end
         end,primary,onPrimary)
         return
     end
@@ -683,6 +846,11 @@ local function render()
     rows={}
     S.Guard(S.Renderer(page),ui)
     if #rows==0 then ui:Text("No entries yet.") end
+    if continuous() and F.BeginMessages then
+        scrollList(offset)
+        footer()
+        return
+    end
     local starts,used={1},0
     for i,r in ipairs(rows) do
         local need=r.h

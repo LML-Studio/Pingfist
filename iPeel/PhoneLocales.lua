@@ -2,6 +2,21 @@ local _,P=...
 -- English UI copy is the key. Chat templates and map aliases stay in their own tables.
 -- Extra compact columns follow itIT, ptBR and zhTW.
 P.extraStrings={
+    ["I am low on mana."]={"Mi resta poco mana.","Estou com pouca mana.","我的法力快用完了。"},
+    ["I need backup!"]={"Mi servono rinforzi!","Preciso de reforços!","我需要支援！"},
+    ["Fall back and regroup!"]={"Ritirata, raggruppiamoci!","Recuem e se reagrupem!","撤退，重新集結！"},
+    ["Dispel magic on me, please!"]={"Dissipate la magia su di me, per favore!","Dissipem a magia em mim, por favor!","請幫我驅散魔法！"},
+    ["Remove my curse, please!"]={"Toglietemi la maledizione, per favore!","Removam minha maldição, por favor!","請幫我解除詛咒！"},
+    ["Cure poison on me, please!"]={"Curatemi dal veleno, per favore!","Removam o veneno de mim, por favor!","請幫我解毒！"},
+    ["Cure disease on me, please!"]={"Curatemi dalla malattia, per favore!","Curem minha doença, por favor!","請幫我驅除疾病！"},
+    ["I am bleeding. Help!"]={"Sto sanguinando! Aiuto!","Estou sangrando! Socorro!","我在流血，快幫我！"},
+    ["Purge their buffs!"]={"Dissipate i loro benefici!","Removam os efeitos positivos deles!","驅散敵方增益！"},
+    ["Remove enrage!"]={"Dissipate la furia!","Removam o efeito de enfurecimento!","驅散狂怒效果！"},
+    ["Incoming!"]={"Nemici in arrivo!","Inimigos chegando!","敵人來了！"},
+    ["Area clear."]={"Zona libera.","Área livre.","附近安全。"},
+    ["Attack my target!"]={"Attaccate il mio bersaglio!","Ataquem meu alvo!","攻擊我的目標！"},
+    ["Defend this position!"]={"Difendete questa posizione!","Defendam esta posição!","守住這裡！"},
+    ["Group up!"]={"Raggruppiamoci!","Juntem-se!","集合！"},
     ["SCREEN EDGE"]={"BORDO SCHERMO","BORDA DA TELA","螢幕邊緣"},
     ["Slide the tab along the edge."]={"Trascina la linguetta lungo il bordo.","Arraste a aba pela borda.","沿著螢幕邊緣拖曳分頁。"},
     ["YOUR WORDS"]={"PAROLE TUE","DO SEU JEITO","自訂喊話"},
@@ -718,7 +733,54 @@ P.extraStrings={
 }
 
 -- Phone columns follow frFR, esES, ruRU, deDE, zhCN, koKR, itIT, ptBR and zhTW.
+-- Short legends for the 84px call keys and the narrower battleground tabs.
+-- These must not abbreviate the corresponding editor labels or change chat.
+local keyLegends={
+    -- frFR, esES, ruRU, deDE, zhCN, koKR, itIT, ptBR, zhTW
+    ["Heal"]={"Soin","Cura","Лечение","Heilen","治疗","치유","Cura","Cura","治療"},
+    ["Mana"]={"Mana","Maná","Мана","Mana","法力","마나","Mana","Mana","法力"},
+    ["Dispel"]={"Dissiper","Disipar","Снять","Bannen","驱散","해제","Dissolvi","Dissipar","驅散"},
+    ["Backup"]={"Renforts","Apoyo","Помощь","Hilfe","支援","지원","Aiuto","Apoio","支援"},
+    ["Magic"]={"Magie","Magia","Магия","Magie","魔法","마법","Magia","Magia","魔法"},
+    ["Curse"]={"Malédiction","Maldición","Прокл.","Fluch","诅咒","저주","Maleficio","Maldição","詛咒"},
+    ["Poison"]={"Poison","Veneno","Яд","Gift","中毒","독","Veleno","Veneno","中毒"},
+    ["Disease"]={"Maladie","Enfermedad","Болезнь","Krankheit","疾病","질병","Malattia","Doença","疾病"},
+    ["Bleed"]={"Saignement","Sangrado","Кровь","Blutung","流血","출혈","Sangue","Sangrar","流血"},
+    ["Purge"]={"Purge","Purgar","Очищение","Reinigen","净化","정화","Purga","Expurgar","淨化"},
+    ["Enrage"]={"Rage","Enfurecer","Ярость","Wut","激怒","격노","Furia","Fúria","狂怒"},
+    ["Retreat"]={"Repli","Retirada","Отход","Rückzug","撤退","후퇴","Ritirata","Recuar","撤退"},
+    ["INC"]={"INC","INC","ИНК","INC","来敌","접근","INC","INC","來敵"},
+    ["Clear"]={"Libre","Libre","Чисто","Sicher","安全","안전","Libero","Livre","安全"},
+    ["Attack"]={"Attaque","Ataque","Атака","Angriff","进攻","공격","Attacco","Ataque","進攻"},
+    ["Defend"]={"Défense","Defensa","Защита","Abwehr","防守","방어","Difesa","Defesa","防守"},
+    ["Hold flag"]={"Attendre","Esperar","Ждать","Warten","等交旗","대기","Aspetta","Esperar","等交旗"},
+    ["Cap now"]={"Capturer","Capturar","Сдать","Abgeben","快交旗","반납","Cattura","Capturar","快交旗"},
+    ["Take mid"]={"Centre","Centro","Центр","Mitte","抢中场","중앙","Centro","Centro","搶中場"},
+    ["Regroup"]={"Rallier","Reunirse","Сбор","Sammeln","集合","집결","Raduno","Agrupar","集合"},
+    ["Protect"]={"Protéger","Proteger","Прикрыть","Schützen","护旗","호위","Proteggi","Proteger","護旗"},
+    ["Get flag"]={"Drapeau","Bandera","Флаг","Flagge","夺旗","깃발","Bandiera","Bandeira","奪旗"},
+    ["Intercept"]={"Intercepter","Interceptar","Перехват","Abfangen","拦截","차단","Intercetta","Interceptar","攔截"},
+    ["Charge"]={"Charge","Carga","Вперёд","Sturm","冲锋","돌격","Carica","Investida","衝鋒"},
+    ["Help"]={"Aide","Ayuda","SOS","Hilfe","求援","도움","Aiuto","Ajuda","求援"},
+    ["Mid"]={"Milieu","Medio","Центр","Mitte","中场","중앙","Centro","Meio","中場"},
+    ["Team"]={"Équipe","Equipo","Отряд","Team","队伍","팀","Gruppo","Equipe","隊伍"},
+    ["EFC"]={"Porteur enn.","Portador","Их флаг.","Gegner","敌旗手","적 기수","Nemico","Inimigo","敵方旗手"},
+}
+local keyColumn={}
+for i,code in ipairs(P.uiLanguages) do keyColumn[code]=i-1 end
+keyColumn.esMX=keyColumn.esES
+function P.CallKeyLabel(english)
+    local row=keyLegends[english]
+    if not row then return P.L(english) end
+    return row[keyColumn[P.uiLocale]] or english
+end
+
 P.phoneStrings={
+    ["Left click"]={"Clic gauche","Clic izquierdo","Левая кнопка","Linksklick","左键","왼쪽 클릭","Clic sinistro","Clique esquerdo","左鍵"},
+    ["Right click"]={"Clic droit","Clic derecho","Правая кнопка","Rechtsklick","右键","오른쪽 클릭","Clic destro","Clique direito","右鍵"},
+    ["Battleground"]={"Champ de bataille","Campo de batalla","Поле боя","Schlachtfeld","战场","전장","Campo di battaglia","Campo de batalha","戰場"},
+    ["Choose a count"]={"Choisir le nombre","Elegir cantidad","Выбрать число","Anzahl wählen","选择人数","인원 선택","Scegli il numero","Escolher quantidade","選擇人數"},
+    ["Raid permission required."]={"Droits de raid requis.","Requiere permiso de banda.","Нужны права в рейде.","Schlachtzugsrechte erforderlich.","需要团队权限。","공격대 권한이 필요합니다.","Richiede permessi di incursione.","Requer permissão de raide.","需要團隊權限。"},
     ["Your face is on every tavern wall. The bounty is entirely imaginary."]={"Ton portrait est dans toutes les tavernes. La prime, elle, est fictive.","Tu cara adorna todas las tabernas. La recompensa es imaginaria.","Твой портрет в каждой таверне. Награда за голову выдумана.","Dein Gesicht hängt in jeder Taverne. Das Kopfgeld ist erfunden.","每家酒馆都贴着你的画像。赏金是编的。","모든 선술집에 얼굴이 걸렸어요. 현상금은 상상에 맡기세요.","La tua faccia è in ogni taverna. La taglia è di fantasia.","Seu rosto está em toda taverna. A recompensa é imaginária.","每家旅店都貼著你的畫像。懸賞金是編的。"},
     ["Collections sent a second notice. This one came with an axe."]={"Deuxième rappel des huissiers. Cette fois, il y avait une hache.","Segundo aviso de cobro. Esta vez venía con un hacha.","Второе письмо от коллекторов. К нему приложен топор.","Die zweite Mahnung ist da. Diesmal mit Axt.","第二封催款函到了。这回还附送一把斧头。","두 번째 독촉장이 왔어요. 이번엔 도끼도 같이 왔네요.","Secondo sollecito di pagamento. Stavolta con un’ascia.","Segundo aviso de cobrança. Desta vez veio com um machado.","第二封催款信到了。這次還附了一把斧頭。"},
     ["Your tab is under review. The innkeeper has stopped smiling."]={"L’aubergiste examine ton ardoise. Son sourire a disparu.","El tabernero revisa tu cuenta. Ya no sonríe.","Трактирщик проверяет твой счёт. Улыбка уже исчезла.","Der Wirt prüft deine Rechnung. Er lächelt nicht mehr.","老板在查你的欠账。他已经笑不出来了。","여관 주인이 외상 장부를 보더니 웃음을 거뒀어요.","L’oste controlla il tuo conto. Non sorride più.","O taberneiro está conferindo sua conta. O sorriso sumiu.","老闆正在查你的賒帳。他已經笑不出來了。"},
@@ -785,6 +847,7 @@ P.phoneStrings={
     ["Need a ride?"]={"Besoin d’un taxi ?","¿Necesitas un taxi?","Нужно такси?","Brauchst du ein Taxi?","要搭车吗？","택시가 필요하세요?","Ti serve un taxi?","Precisa de táxi?","需要搭車嗎？"},
     ["Offer a ride"]={"Proposer une course","Ofrecer un viaje","Предложить поездку","Fahrt anbieten","提供接送","운행하기","Offri un passaggio","Oferecer corrida","提供接送"},
     ["Browse destinations and fares"]={"Voir les destinations et les tarifs","Consulta destinos y tarifas","Посмотреть маршруты и цены","Ziele und Preise ansehen","查看目的地和车费","목적지와 요금 보기","Vedi mete e tariffe","Ver destinos e tarifas","查看目的地和車資"},
+    ["See driver locations"]={"Localiser les chauffeurs","Ver a los conductores","Где водители","Fahrer anzeigen","查看司机位置","기사 위치 보기","Trova i conducenti","Localizar motoristas","查看司機位置"},
     ["Set a fare for your location"]={"Fixe le tarif pour venir jusqu’à toi","Fija el precio del viaje hasta tu ubicación","Укажи цену поездки к тебе","Preis für Fahrten zu dir festlegen","设置前往你所在位置的车费","현재 위치까지의 요금 설정","Fissa la tariffa per raggiungerti","Defina a tarifa até sua localização","設定前往你所在位置的車資"},
     ["Follow your search"]={"Suivre la recherche","Seguir la búsqueda","Ход поиска","Suche verfolgen","查看搜索进度","검색 현황 보기","Segui la ricerca","Acompanhar busca","查看搜尋進度"},
     ["1 rider waiting"]={"1 passager en attente","1 pasajero en espera","Ожидает 1 пассажир","1 Fahrgast wartet","1 人等车","승객 1명 대기 중","1 passeggero in attesa","1 passageiro esperando","1 人候車"},
@@ -910,6 +973,11 @@ P.phoneStrings={
     ["All"]={"Tout","Todos","Все","Alle","全部","전체","Tutti","Tudo","全部"},
     ["Calls will refresh after combat."]={"Appels disponibles à la fin du combat.","Los avisos volverán tras el combate.","Вызовы станут доступны после боя.","Rufe sind nach dem Kampf verfügbar.","战斗结束后将刷新呼叫。","전투 종료 후 호출이 갱신됩니다.","I richiami torneranno dopo il combattimento.","As chamadas voltarão após o combate.","戰鬥結束後將重新整理呼叫。"},
     ["Call a taxi"]={"Appeler un taxi","Pedir un taxi","Вызвать такси","Taxi rufen","叫车","택시 부르기","Chiama un taxi","Chamar táxi","叫車"},
+    ["Fall back"]={"Repli","Retirada","Отступить","Rückzug","撤退","후퇴","Ritirata","Recuar","撤退"},
+    ["Join a group to send calls."]={"Rejoignez un groupe pour envoyer un appel.","Únete a un grupo para enviar avisos.","Вступите в группу, чтобы отправлять сигналы.","Tritt für Rufe einer Gruppe bei.","加入队伍后即可发送呼叫。","파티에 참여하면 요청을 보낼 수 있습니다.","Unisciti a un gruppo per inviare richiami.","Entre em um grupo para enviar chamadas.","加入隊伍後即可傳送呼叫。"},
+    ["Instance"]={"Instance","Estancia","Подземелье","Instanz","副本","인스턴스","Istanza","Instância","副本"},
+    ["Raid"]={"Raid","Banda","Рейд","Schlachtzug","团队","공격대","Incursione","Raide","團隊"},
+    ["Tap a call to send it to your group."]={"Touchez un appel pour l’envoyer au groupe.","Toca un aviso para enviarlo al grupo.","Нажмите, чтобы отправить сигнал группе.","Tippe auf einen Ruf, um ihn an die Gruppe zu senden.","点击呼叫即可发送到队伍。","요청을 누르면 파티에 전송됩니다.","Tocca un richiamo per inviarlo al gruppo.","Toque em uma chamada para enviá-la ao grupo.","點選呼叫即可傳送至隊伍。"},
     ["Find a summon or offer one."]={"Faites-vous invoquer ou proposez vos services.","Busca u ofrece una invocación.","Найдите или предложите призыв.","Beschwörung suchen oder anbieten.","寻找或提供召唤服务。","소환을 요청하거나 제공하세요.","Chiedi o offri un'evocazione.","Peça ou ofereça uma evocação.","尋找或提供召喚服務。"},
     ["Team calls appear in battlegrounds."]={"Les appels d’équipe apparaissent en champ de bataille.","Los avisos de equipo aparecen en los campos de batalla.","Оповещения команды доступны на полях боя.","Teamrufe gibt es auf Schlachtfeldern.","进入战场后可使用团队呼叫。","전장에서 팀 호출을 사용할 수 있습니다.","I richiami di squadra sono disponibili nei campi di battaglia.","Chamadas da equipe aparecem nos campos de batalha.","進入戰場後可使用團隊呼叫。"},
     ["Incoming enemies"]={"Ennemis en approche","Enemigos en camino","Враги на подходе","Gegner im Anmarsch","来敌","적 접근","Nemici in arrivo","Inimigos a caminho","來敵"},

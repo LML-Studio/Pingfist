@@ -40,7 +40,7 @@ local function client(db,initial)
     env.advance(1)
     local F=P.Phone
     if F.db.compact then F:Switch(true) env.advance(1) end
-    assert(F.DrawPickups and F.homeData and F.homeData.pickups,"Integrate Pickups.lua and awake Home")
+    assert(F.UpdatePickups and F.homeData and not F.homeData.pickups and not F.pickupCells,"No idle pickup controls")
     env.ui,env.F,env.C=ui,F,F.letters
     function env.enter(code,phase)
         env.fire("PLAYER_LEAVING_WORLD")
@@ -77,62 +77,27 @@ local function assertBuzz(before,soft)
     local stopped=e.stops[#e.stops]
     assert(stopped and stopped.handle==#ui.audio and stopped.fade==155,"Use only the first vibration")
 end
--- Two independently focusable hit areas. Neither covers its neighbour or
--- steals gestures from the launcher. The tooltip retires with the pool slot.
+-- The case carries only active estimates. Power remains outside both cells.
 local function geometry()
-    local cells=assert(F.homeData.pickups)
+    local cells=assert(F.pickupCells)
     for k,c in ipairs(cells) do
-        local x=k==1 and 192 or 12
-        assert(c.button.point[4]==x and c.button.point[5]==-346)
-        assert(c.button.width==172 and c.button.height==46)
-        for _,v in ipairs({c.icon,c.name,c.value}) do
-            assert(v.point[4]>=x and v.point[4]+v.width<=x+172)
-            assert(-v.point[5]>=346 and -v.point[5]+v.height<=392)
-        end
-        c.button:run("OnEnter")
-        assert(e.GameTooltip:IsOwned(c.button) and e.GameTooltip:GetText()==c.name:GetText())
-        local tip=e.GameTooltip.lines[#e.GameTooltip.lines]
-        assert(tip and #tip>30)
-        c.button:run("OnLeave")
-        assert(not e.GameTooltip:IsShown() and not c.button:GetScript("OnHide"))
+        assert(c:GetParent()==F.root and c:IsVisible() and not c.mouse)
+        assert(c.point[4]>=455 and c.point[4]+c.width<=518)
+        assert(-c.point[5]+c.height<-F.power.point[5])
+        assert(c.icon.width==46 and c.value.width>=c.icon.width)
+        assert(not c:GetScript("OnClick") and not c:GetScript("OnMouseDown"))
+        c:run("OnEnter")
+        assert(e.GameTooltip:IsOwned(c))
+        c.title=e.GameTooltip:GetText()
+        assert(#e.GameTooltip.lines[#e.GameTooltip.lines]>25)
+        c:run("OnLeave")
+        assert(not e.GameTooltip:IsShown())
     end
+    assert(-cells[2].point[5]+cells[2].height<-cells[1].point[5])
     return cells
 end
-local cells=geometry()
-assert(cells[1].icon.file==136012 and cells[2].icon.file==134062)
-assert(cells[1].name.text=="Berserking" and cells[2].name.text=="Restoration")
-assert(cells[1].value.text=="Off" and cells[2].value.text=="Off")
-for k,c in ipairs(cells) do
-    ui.press(c.button)
-    assert(F.toast:IsShown() and F.toast.caption:GetText():find(k==1 and "30%%" or "mana"))
-end
-cells[2].button:run("OnEnter")
-F:Open("settings")
-assert(not e.GameTooltip:IsShown() and not cells[2].button:GetScript("OnHide"))
-F:Home()
-local spell=e.C_Spell
-e.C_Spell={GetSpellTexture=function(id) if id==23505 then error("not public") end return e.secret end}
-F:Refresh()
-cells=geometry()
-assert(cells[1].icon.file==P.media.."Moves.tga" and cells[2].icon.file==P.media.."Moves.tga")
+local cells
 e.shot("idle")
-e.C_Spell=nil
-F:Refresh()
-assert(geometry()[1].icon.file==P.media.."Moves.tga")
-e.C_Spell=spell
-F:Refresh()
-for i=1,F.pool.Button.used do
-    F:Key("NEXT")
-    if F.pool.Button[F.current]==F.homeData.pickups[1].button then break end
-end
-assert(F.current and F.pool.Button[F.current]==F.homeData.pickups[1].button)
-F:Key("USE")
-assert(F.toast.caption:GetText():find("120"))
-F.homeData.pickups[2].button.swipe(-66,0)
-assert(F.app=="launchers")
-F:Home()
-print("PASS two Home cells, client icons, safe fallback, hover, keyboard, swipe and pooled cleanup")
-
 e.enter("WSG",2)
 e.gain(23505,1)
 e.phase=3
@@ -150,7 +115,10 @@ local before=#ui.audio
 e.gain(23505,7)
 e.gain(23493,8)
 F:UpdateHome()
-cells=F.homeData.pickups
+cells=geometry()
+assert(cells[1].icon.file==136012 and cells[2].icon.file==134062)
+assert(cells[1].icon.blend=="ADD" and cells[2].icon.blend=="ADD")
+assert(cells[1].title=="Berserking" and cells[2].title=="Restoration")
 assert(cells[1].value.text=="~2:00" and cells[2].value.text=="~0:30")
 e.advance(6)
 e.fire("UNIT_AURA","player",{removedAuraInstanceIDs={8}})
@@ -171,7 +139,7 @@ assert(F.app=="messages" and F.thread=="partner" and visible(warning.text) and F
 F:Back()
 F:Home()
 F:Dock()
-assert(F.mode=="dock" and not F.homeData.pickups)
+assert(F.mode=="dock" and not F.homeData.pickups and geometry()==cells)
 for i=1,6 do e.advance(.25) F:Refresh() end
 assert(#C.pickupRows==1 and #ui.audio==before)
 e.dead=false
@@ -185,7 +153,7 @@ F:Follow(zero)
 assert(F.app=="messages" and visible(zero.text) and visible(warning.text))
 F:Home()
 e.advance(.3)
-assert(F.homeData.pickups[2].value.text=="Off" and F.homeData.pickups[1].value.text=="~1:30")
+assert(not F.pickupCells[2]:IsShown() and F.pickupCells[1].value.text=="~1:30")
 assertBuzz(before)
 e.advance(11)
 assert(not latest())
@@ -210,7 +178,7 @@ e.advance(20)
 assert(latest())
 e.fire("PLAYER_ENTERING_WORLD")
 e.advance(10)
-assert(#C.pickupRows==0 and not latest() and F.homeData.pickups[2].value.text=="Off")
+assert(#C.pickupRows==0 and not latest() and not F.pickupCells[2]:IsShown())
 e.gain(1286344,13)
 e.advance(28)
 assert(not latest(),"no very late ten second warning")
@@ -258,7 +226,7 @@ reload.C_UnitAuras={GetPlayerAuraBySpellID=function(id)
 end}
 reload.fire("UNIT_AURA","player",{isFullUpdate=true})
 reload.advance(18.5)
-assert(reload.F.homeData.pickups[2].value.text=="Off" and #reload.C.pickupRows==0,"Pre-login aura")
+assert(not reload.F.pickupCells and #reload.C.pickupRows==0,"Pre-login aura")
 reload.advance(71.5)
 assert(not reload.P.personalPickups.slots[1].start and #reload.C.pickupRows==0 and reload.F:Unread()==0)
 reload.quiet()
@@ -305,7 +273,7 @@ e.combat=false
 e.enter("AV")
 e.gain(24379,22)
 e.advance(20)
-assert(not latest() and F.homeData.pickups[2].value.text=="Off")
+assert(not latest() and not F.pickupCells[2]:IsShown())
 e.enter("WSG")
 e.gain(23493,23)
 e.phase=e.secret
@@ -386,17 +354,19 @@ for i,locale in ipairs(P.uiLanguages) do
     F.db.theme=i%2==0 and "Light" or "Lake"
     e.enter("DS")
     F:Home()
-    local pair=geometry()
-    assert(pair[1].name.text~="" and pair[2].name.text~="")
-    if locale~="enGB" and locale~="enUS" then assert(pair[2].name.text~="Restoration") end
     e.gain(1286344,60+i)
     e.gain(1286304,80+i)
+    local pair=geometry()
+    assert(pair[1].icon.file==P.media.."Moves.tga" and pair[2].icon.file==P.media.."Moves.tga")
+    assert(pair[1].icon.blend=="BLEND" and pair[2].icon.blend=="BLEND")
+    assert(pair[1].title~="" and pair[2].title~="")
+    if locale~="enGB" and locale~="enUS" then assert(pair[2].title~="Restoration") end
     e.advance(20)
     local n=assert(latest())
-    assert(n.text:find(pair[2].name.text,1,true) and n.text:find("10"))
+    assert(n.text:find(pair[2].title,1,true) and n.text:find("10"))
     e.shot("pair-"..locale)
     e.advance(10)
-    assert(latest()~=n and latest().text:find(pair[2].name.text,1,true))
+    assert(latest()~=n and latest().text:find(pair[2].title,1,true))
 end
 e.enter(nil,0)
 e.quiet()

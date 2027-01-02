@@ -2,11 +2,19 @@
 
 Your raid is at the entrance. You're in Ironforge. The good news is that the mage has water. The bad news is that the mage is standing next to you.
 
-**Before you open Taxi or the outdoor Map**, both can start a short search for real drivers. Opening DoughDash can join channels too. Check [what you share](Taxi-and-DoughDash.md#what-you-share) first. For a private rehearsal use [the storyboard](Storyboard.md).
+**By default, the phone can ask real players' add-ons for offers after login or `/reload`.** Opening Taxi, the outdoor Map or DoughDash can also start a search. Check [the first search](#the-first-search) and [what you share](#what-you-share). For a private rehearsal use [the storyboard](Storyboard.md).
 
 **In town, open Call → Call a taxi.** Or open **Apps → Taxi** on Home. Pick the yellow cab for a summon and the red **D** for **DoughDash**. The [Apps folder](../media/city/apps.png) opens over your wallpaper.
 
-The [street map](Street-Map.md) lets you start with a place. A driver can have an offer on the board without enough location data for a pin. All pictures here use fictional listings rendered offline.
+The [street map](Street-Map.md) lets you start with a place. In town outside combat, tap **Map** on the opening screen of Taxi or just below **Find drivers** in **Need a ride?**. The [WoW world map](Street-Map.md#cabs-on-the-wow-world-map) can show the same offers as yellow cabs. A driver can have an offer on the board without enough location data for a pin. All pictures here use fictional listings rendered offline.
+
+## The first search
+
+The phone checks for drivers about **five seconds** after you enter the world and looks for mages about **two seconds later**. It does this once per login or UI reload, including when the phone is docked. Crossing a zone boundary doesn't repeat it. To skip future checks, open `/ipeel taxi network` or **Taxi → More → Network**. Under **Reach**, turn off **Check rides and mages at login**. You can still search from either app.
+
+The check needs an active phone in the open world with add-on messaging available. Combat, an instance, a battleground invitation, a locked screen or a service already in use can prevent it. An interrupted check can leave either list empty. Open the app when you're free to search again.
+
+The early check asks on service channels. It sends no listing, booking, order or ordinary chat line. It skips iPeel's group, guild, directory and remembered-driver searches. If WUber is running, iPeel can check its connection and ask for kitchens. WUber manages its own login activity. Opening Taxi or DoughDash shows current replies and reuses a recent request where possible. Each service can refresh when its timer permits.
 
 ## Need a ride?
 
@@ -21,17 +29,21 @@ The [street map](Street-Map.md) lets you start with a place. A driver can have a
 
 ### Compatible drivers
 
+Shared offers are on by default in both apps. You can turn off **Shared offers (Taxi + food)** in **Taxi → More → Network** or under **DoughDash → Options**. The shortcuts `/ipeel taxi legacy` and `/ipeel doughdash settings` open these preferences directly without starting a new search. Either earlier opt-out still applies. This switch controls iPeel's use of the compatible network. The login check for iPeel offers has its own switch. Neither setting disables another add-on.
+
 One warlock can show up on two networks. You still see one fare under **Need a ride?**. Look for the seller's name, destination and queue. A helper can cast the summon. Verify the caster in WoW before you accept. A busy driver can have a queue, while a full or paused service cannot take your request.
 
-- **Taxi on its own.** With compatibility enabled, Taxi listens for Wuber offers on the selected channel and can receive a private add-on reply. Your phone never needs to post a travel request in public chat. A search cannot see every driver on every channel. A cached fare can outlive a driver's price guarantee. Check the reply before travelling.
-- **Both add-ons running.** Taxi reads the direct listings Wuber shares locally. It leaves that network and its bookings to Wuber. You can follow the ticket here, cancel before arrival or end the trip afterwards. **Open trip controls** opens the other add-on. Its own settings and messaging rules apply.
+- **Taxi on its own.** With compatibility enabled, Taxi listens for WUber offers on the selected channel and can receive a private add-on reply. Your phone never needs to post a travel request in public chat. A search cannot see every driver on every channel. A cached fare can outlive a driver's price guarantee. Check the reply before travelling.
+- **Both add-ons running.** Leave WUber's window closed. Taxi can check the connection and request a wider contact search. If WUber is still starting, keep Taxi open while the search is active. A long round can contact up to 40 people, about one per second, with up to five more seconds for replies. You can use a current offer while the rest arrive. Reopening repeatedly won't restart the wider round within two minutes.
+- **Find drivers** asks for a shorter check. Taxi spaces its own searches by 15 seconds and its WUber contact searches by at least 20 seconds. An extended round still underway can delay another check. **Limited search** means at least one route was unavailable or unconfirmed. Check **More → Network** for channel status. Taxi reads direct offers and updates from WUber. Both maps can show them without asking WUber for another contact search.
+- **Compatible booking.** You can follow the ticket here, cancel before arrival or end the trip afterwards. When WUber handles a booking, its own settings and messaging rules apply. Check the current ticket before trying again.
 - **No reply?** For an individual booking handled by Taxi, the same request can go out once more after eight seconds. The request times out at 40 seconds. Before trying again, check for a late invitation. Cancelling ends local tracking. A ritual already in progress can still produce a prompt. Decline it in WoW if you no longer want to go.
 
 [Compare two simulated listings](../media/dispatch2/mixed-offers.png) and [open the Stormwind quote](../media/dispatch2/mixed-quote.png). One driver announced the same trip through several paths. Look for a single **1g 80s** fare and **one ahead**. The phone shows the trip without a separate network badge. The rider has yet to press Request.
 
-Compatibility targets Wuber 2.9.28. The offline tests use simulated traffic. A real driver and rider still need to verify delivery in Forever.
+Compatibility targets WUber 2.9.28. The offline tests use simulated traffic. A real driver and rider still need to verify delivery in Forever.
 
-[![Taxi gives you two choices, Need a ride? and Offer a ride.](../media/dispatch/taxi.png)](../media/dispatch/taxi.png)
+[![Earlier Taxi layout with Need a ride? and Offer a ride. The current phone also offers Map in town.](../media/dispatch/taxi.png)](../media/dispatch/taxi.png)
 
 ## Offer a ride
 
@@ -46,7 +58,7 @@ If the price, map or location changes during confirmation, check the new terms b
 
 ## More than a meter
 
-Choose either tile first. The bottom of the phone then offers **Rides**, **Drive** and [More](../media/dispatch/menu.png). **Drive** can show a queue count. Use **Next** and **Previous** on longer screens. The phone arrow retraces your steps.
+Choose **Need a ride?** or **Offer a ride** first. The bottom of the phone then offers **Rides**, **Drive** and [More](../media/dispatch/menu.png). **Drive** can show a queue count. Scroll through destinations and quotes. Some tools still use **Next** and **Previous**. The phone arrow retraces your steps.
 
 - **Rides** lists offers. Open [Search & sort](../media/dispatch/search.png) for **Sort & filter**, **Saved** or **Flight planner** to compare options. A driver might have excellent reviews. A gryphon has excellent availability.
 - **Drive** has **Preferences** and **Driver tools** for crew, leads and earnings. The optional **Taxi - Cast the visible summoning ritual** binding acts on the visible ritual control. Check the ticket and target first.
@@ -54,21 +66,33 @@ Choose either tile first. The bottom of the phone then offers **Rides**, **Drive
 
 ## DoughDash
 
-Open **Apps → DoughDash** or `/ipeel doughdash`. Tap **Find mages**. Compare [open kitchens](../media/dispatch/doughdash.png), zone, travel terms and service fee. If nobody is listed, you can plan quantities and pick a mage later.
+Open **Apps → DoughDash** or `/ipeel doughdash`. The buyer screen shows current kitchen replies, including any received after login. In the open world it checks again when eligible. Once a minute has passed since the last search, tap **Find mages** to retry. Scroll to compare [open kitchens](../media/dispatch/doughdash.png), zone, travel terms and service fee. Select a mage before choosing items.
+
+**Leave WUber closed.** With WUber 2.9.28 loaded, keep its food card enabled and leave at least one of its food offer or mage indicator options on. DoughDash can listen for up to 20 seconds, even at full health and mana. This works during the first search and on the buyer screen. You can browse current kitchens while you wait. A channel refusal, combat, a raid, playing a mage or an order in progress can prevent a shared search.
+
+The phone temporarily adds the buyer's request to WUber's background listening check. WUber still controls the connection, requests and replies. Its window stays as you left it. The phone removes its listener when the check ends. Leaving the buyer screen cancels its pending check, including a login check you picked up by opening it. Other versions may show fewer kitchens. A successful request means the add-on accepted it for sending. Only a kitchen's reply puts it on the list.
+
+**One list for both networks.** Nearby kitchens appear first. An iPeel menu takes priority when a mage appears twice. A listing expires after 150 seconds without a fresh report. If a mage reports only an area and a fee, check travel with them. A ready rank means at least one stack was available at the last report.
+
+**Your cart belongs to one mage.** Switching kitchens asks before clearing a filled cart. Confirm the mage, ranks, quantities, fee and [sharing](#what-you-share). For a WUber kitchen, the phone passes that selection and maximum fee to WUber. You can track and cancel the ticket from the phone. If its identity cannot be verified, check the original order before retrying. Stopping local tracking does not cancel an order.
+
+**Order from the selected kitchen**
 
 1. Choose a kitchen. In [the menu](../media/dispatch/order.png), tap **Choose rank** for a usable rank. You can order one rank of water and one rank of food. Use **+** and **-** for up to six stacks total, 20 items each.
 2. Tap **View cart**. One fee covers the whole order. In [this example](../media/dispatch/cart.png), 20 waters and 20 loaves cost **50 silver total**. Check the delivery zone, fee and sharing choice before confirming. Older clients may require a whisper to agree on travel and price.
 3. Watch for acceptance and arrange a meeting point. Check the actual items, ranks, quantities, gold and character in the trade window. Check your bags and wallet if the receipt is unclear. A manual receipt can leave the payment **Unverified**.
 
-**Playing a mage?** Open [My kitchen](../media/dispatch/kitchen.png) or `/ipeel doughdash kitchen`. Set the fee in **silver**. Leave travel off for local orders or choose **Travel anywhere at no extra cost**. Check stock, tap **Open kitchen** and confirm. Free offers appear only to iPeel clients. You handle one delivery at a time. After two missed orders the kitchen closes. **Advertise once in Say** sends a visible local chat line.
+**Still sending?** On a phone-managed order, the client can briefly throttle requests. If the offer, route, stock or permission changes, the phone checks again before retrying. Closing a pending order prevents its delayed submission. Turning off location sharing drops pending position updates. Messages already delivered cannot be recalled. WUber manages its own queue for orders it owns.
+
+**Playing a mage?** Open [Kitchen](../media/dispatch/kitchen.png) or `/ipeel doughdash kitchen`. Set the fee in **silver**. Leave travel off for local orders or choose **Travel anywhere at no extra cost**. Check stock, tap **Open kitchen** and confirm. Free offers appear only to iPeel clients. You handle one delivery at a time. After two missed orders the kitchen closes. **Advertise once in Say** sends a visible local chat line.
 
 ## What you share
 
-- **Discovery.** Leaving a search ends its active probes. Closing the screen can leave the connection open. Existing tickets and driver shifts have their own controls. **Network** controls group and guild searches. Group searches start on, guild searches off. Searches can contact remembered drivers privately. By default iPeel remembers public drivers for up to 14 days and lets other drivers share your listing. **Share observed fares on request** controls flight price sharing separately.
+- **Discovery.** Leaving a visible search stops iPeel's pending checks for that screen. The [login check](#the-first-search) runs separately. The connection can stay open. With both add-ons running, WUber can contact its own directory and check players privately. Its work can continue after you close the phone. Existing tickets and driver shifts have their own controls. **Network** controls group and guild searches. Group searches start on, guild searches off. **Find drivers** can contact remembered drivers privately. By default iPeel remembers public drivers for up to 14 days and lets other drivers share your listing. **Share observed fares on request** controls flight price sharing separately.
 - **Taxi.** An offer can include your zone, available coordinates, fare, waiting count, service text and assigned caster. Keep personal details out of the listing. **Hide names in ride listings** changes your display only. Review crew permissions before sharing ticket details.
-- **DoughDash.** A kitchen publishes its area and fee. An order includes items, delivery area, character level and resting status. **Share position after acceptance** starts off and controls coordinate updates. Delivery status can still change with sharing off. WoW can still show group members on the map. The delivery switch has no effect on Taxi listings.
+- **DoughDash.** A kitchen publishes its area and fee. An order includes items, delivery area, character level and resting status. **Share position after acceptance** starts off for orders managed by iPeel. For orders handled by WUber Eats, even when ordered from DoughDash, WUber shares available coordinates after acceptance. Its own settings can allow automatic group entry and departure. Delivery status can still change with sharing off. WoW can still show group members on the map. The delivery switch has no effect on Taxi listings.
 - **History.** The last 300 activity entries can include names and amounts. **Clear trip history** leaves food orders and the shift ledger intact. Keep saves, receipts and chat private.
 
-Disable the standalone **Soulber** add-on before using the two embedded services. The older `/ipeel soulber` command still opens Taxi. Wuber is optional. If a shortcut belongs to another add-on, use [the command card](Controls.md#command-card) or the [Apps folder](Media.md#apps).
+Disable the standalone **Soulber** add-on before using the two embedded services. The older `/ipeel soulber` command still opens Taxi. WUber is optional. If a shortcut belongs to another add-on, use [the command card](Controls.md#command-card) or the [Apps folder](Media.md#apps).
 
 [Installation](Installation.md) · [Troubleshooting](Troubleshooting.md) · [Field checks](Validation.md#apps-preview) · [Home](Home.md)

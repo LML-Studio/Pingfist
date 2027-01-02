@@ -12,10 +12,15 @@ local function near(a,b)
     assert(a and math.abs(a-b)<.01,tostring(a).." differs from "..tostring(b))
 end
 local function verify(row,x,y,approx)
-    local u,v,coarse=S.WorldPoint(row)
+    local u,v,coarse,map,px,py=S.WorldPoint(row)
     near(u,x)
     near(v,y)
     assert(coarse==approx)
+    if approx then
+        local ox,oy=S.WorldPoint({map=map,x=px,y=py})
+        near(ox,u)
+        near(oy,v)
+    else assert(not map and not px and not py) end
 end
 local function skip(row)
     assert(S.WorldPoint(row)==nil,"unexpected location")

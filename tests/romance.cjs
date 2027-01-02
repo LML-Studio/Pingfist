@@ -171,7 +171,7 @@ async function run(browser,build){
   await messages();
   await click('#openPartner');
   assert.equal(await find('#choosePortrait').isVisible(),true);
-  assert.equal(await find('#tipNote.read').count(),1,'Read the first greeting before any match result (#84)');
+  assert.equal(await find('#tipNote').count(),0,'The greeting clears after opening the thread (#84)');
   assert.equal(await items.count(),0,'The starting score must not generate a text');
   await click('#partnerSettings');
   assert.equal(await find('#partnerEnabled').isChecked(),true);
@@ -233,8 +233,7 @@ async function run(browser,build){
    }
    await score(ko);
    const milestone=ko===5||ko===10;
-   assert.equal(await find('#partnerAlert').isVisible(),milestone,'Only a chosen milestone can precede a result');
-   if(milestone)await portrait(find('#partnerAlert'),...partner);
+   assert.equal(await find('#partnerAlert').count(),0,'Milestone photos stay silent');
    if(ko===4)await click('#pageTwo');
    if(ko===11){
     await messages();
@@ -250,7 +249,7 @@ async function run(browser,build){
    assert.deepEqual(await teamLines(),prior,'Private texts stay out of team chat');
    assert.equal(await find('#alerts .alert').first().getAttribute('data-kind'),'partner');
    if(ko===4){
-    assert.equal(await find('#partnerPeek').isVisible(),true);
+    assert.equal(await find('#partnerPeek').count(),0,'The exterior notice is the only preview on the launchers page');
     await click('#pageOne');
     assert.equal(await find('#partnerPeek').isVisible(),false,'Only the Home alert should remain');
    }
@@ -281,14 +280,11 @@ async function run(browser,build){
    }
    assert.deepEqual(await feed(),prior,'No team sends');
    await click('#back');
-   if(ko){
-    await click('#openCheers');
-    assert.equal(await find('#koThread article').last().getAttribute('data-ko'),String(milestone?ko-1:ko),'Latest fan opens separately');
-   }else assert.equal(await find('#inbox .fan').count(),0);
+   assert.equal(await find('#inbox .fan').count(),0);
    await click('#done');
   }
 
-  // Remove the separate cheers archive. The result archive must remain intact
+  // Remove the separate milestone archive. The result archive must remain intact
   // and can still fill all twenty places in the current conversation.
   await settings();
   await click('#clearCheers');await click('#cheerConfirm');

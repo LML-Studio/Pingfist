@@ -696,6 +696,54 @@ local function attempt(text,channel,instant)
     return true
 end
 
+-- Quick calls use the explicit group destination. No fallback to Say or raid warnings.
+function P:QuickChannel()
+    local categories=Enum and Enum.PartyCategory
+    local instance=LE_PARTY_CATEGORY_INSTANCE or categories and categories.Instance
+    local home=LE_PARTY_CATEGORY_HOME or categories and categories.Home
+    if self.demo or self.mapCode or not instance or not home then return end
+    local joined=read(IsInGroup,instance)
+    if joined==true then return "INSTANCE_CHAT" end
+    if joined~=false or read(IsInGroup,home)~=true then return end
+    local raid=read(IsInRaid,home)
+    if raid==true then return "RAID" end
+    if raid==false then return "PARTY" end
+end
+local requests={
+    mana="I am low on mana.", backup="I need backup!", retreat="Fall back and regroup!",
+    magic="Dispel magic on me, please!", curse="Remove my curse, please!",
+    poison="Cure poison on me, please!", disease="Cure disease on me, please!",
+    bleed="I am bleeding. Help!", purge="Purge their buffs!", enrage="Remove enrage!",
+    inc="Incoming!", clear="Area clear.", attack="Attack my target!", defend="Defend this position!",
+    regroup="Group up!",
+}
+local mobile={heal=true,dispel=true,hold=true,cap=true,mid=true,guard=true,push=true,
+    intercept=true,offense=true}
+function P:QuickCallText(action)
+    if mobile[action] then return message(action) end
+    if requests[action] then return (P.CallL or L)(requests[action]) end
+end
+function P:SendQuickCall(action,destination,shown)
+    local phone=self.Phone
+    local field=self.mapCode and self.nodes[self.mapCode] and phone and not phone.fieldDeck
+        and not self.demo and self:LiveMap()==self.mapCode and phone:CanCall("inc",false,true)
+    local current=field and teamChannel("text") or self:QuickChannel()
+    if not destination or destination~=current or not self:IncomingMode()
+        or not phone or phone.app~="call" or not phone.active or phone.mode~="awake" or not self.db.hudEnabled
+        or not phone.root:IsVisible() or phone.cover:IsShown() or phone.entered==false
+        or not field and (not self.Mobility or not self.Mobility.IsTownMap or not self.Mobility.IsTownMap()) then
+        return false,L("Chat is unavailable.")
+    end
+    local text=self:QuickCallText(action)
+    if not text or text~=shown or not self.PlainCallText or not self.PlainCallText(text)
+        or #text>255 or text:find("[{}|]") then return false,L("Check the message.") end
+    -- Town is a preview for the PvP board. These are real sends and consume real slots.
+    local now=GetTime()
+    while live[1] and now>=live[1] do table.remove(live,1) end
+    if #live>=2 then return false,L("Ready in %.1fs"):format(live[1]-now) end
+    return attempt(text,destination)
+end
+
 -- Render and dispatch check the same conditions. This never consumes a slot.
 function P:TeamTextAvailability()
     local allowed,why=self.Phone:CanCall("inc")
@@ -778,11 +826,15 @@ function P:InitCalls()
     for event in pairs(system) do pcall(frame.RegisterEvent, frame, event) end
     for _,event in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_LEAVING_WORLD", "PVP_MATCH_ACTIVE",
         "PVP_MATCH_COMPLETE", "AREA_POIS_UPDATED", "UPDATE_UI_WIDGET", "UPDATE_ALL_UI_WIDGETS",
-        "PVP_MATCH_STATE_CHANGED", "LOADING_SCREEN_DISABLED", "ADDON_ACTION_BLOCKED", "ADDON_ACTION_FORBIDDEN" }) do
+        "PVP_MATCH_STATE_CHANGED", "LOADING_SCREEN_DISABLED", "GROUP_ROSTER_UPDATE", "ADDON_ACTION_BLOCKED", "ADDON_ACTION_FORBIDDEN" }) do
         pcall(frame.RegisterEvent, frame, event)
     end
     frame:SetScript("OnEvent", function(_, event, value, name)
-        if event=="ADDON_ACTION_BLOCKED" or event=="ADDON_ACTION_FORBIDDEN" then
+        if event=="GROUP_ROSTER_UPDATE" then
+            local phone=P.Phone
+            if phone and phone.app=="call" and not P.mapCode and phone.RoutesChanged then phone:RoutesChanged(true) end
+            return
+        elseif event=="ADDON_ACTION_BLOCKED" or event=="ADDON_ACTION_FORBIDDEN" then
             if sending and readable(value) and value=="iPeel" and readable(name) and type(name)=="string"
                 and (name:find("SendChatMessage",1,true) or name:find("RunMacroText",1,true)) then denied=true end
             return

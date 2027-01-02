@@ -190,7 +190,7 @@ const romance=(()=>{
  function rewardRow(cell,ko,time,photo,voice){
   return {...profiles[cell],milestone:true,ko,time,photo,voice,text:score(ko)+'! '+heart.rewards[photo-12]};
  }
- function milestone(ko,quiet){
+ function milestone(ko){
   if(!prefs.enabled||prefs.partnerRace==='Auto'&&prefs.partnerGender==='Auto')return false;
   restore();
   // A reload preserves the current run of unique bonus pictures.
@@ -207,7 +207,11 @@ const romance=(()=>{
    notices=notices.filter(n=>n.entry!==expired);
   }
   save(milestoneKey,milestones.map(({cell,ko,time,photo,voice})=>({cell,ko,time,photo,voice})));
-  deliver(row,quiet);
+  // Match the private album in Forever. The open conversation can refresh
+  // without a notification, sound, badge, or interruption to the draft.
+  prune(row.cell);
+  if(storyChat.viewing('partner',row.cell))storyChat.paint('partner',rows(row.cell));
+  if(el('inbox'))thread();
   return true;
  }
  function clearMilestones(){
@@ -271,8 +275,7 @@ const romance=(()=>{
   if(here)storyChat.paint('partner',rows(m.cell));
   if(el('inbox'))thread();
   notifications();
-  if(!quiet&&!here&&mode==='open'&&(app||isLibrary())&&!el('partnerViewer')){
-   kudos.hide();
+  if(!quiet&&!here&&mode==='open'&&app&&!el('partnerViewer')){
    hide();
    const peek=document.createElement('button');
    peek.entry=m;
@@ -522,19 +525,19 @@ const romance=(()=>{
    select('partnerRace','Partner race')+select('partnerGender','Partner gender')+'</div>'+
    '<p>Auto picks your race and the opposite gender. Change either one for future texts.</p>'+
    `<button id="partnerAlbumPreview">${symbol('photos',20)} Preview album ${symbol('next',16)}</button>`+
-   '<label class="partnerToggle">K.O. cheers<input type="checkbox" id="partnerCheers" '+(prefs.cheers?'checked':'')+'></label>'+
+   '<label class="partnerToggle">Milestone photos<input type="checkbox" id="partnerCheers" '+(prefs.cheers?'checked':'')+'></label>'+
    '<p id="milestoneHint"></p><div id="cheerHistory"></div><div id="partnerHistory"></div><small role="status"></small>';
   pocket.settings(panel);
   restore();controls(panel);
   const cheerHistory=panel.querySelector('#cheerHistory');
   function manageCheers(confirm=false){
-   cheerHistory.innerHTML=confirm?'<span>Remove fan messages and milestone photos?</span><button id="cheerCancel">Cancel</button><button id="cheerConfirm">Delete</button>':
-    '<button id="clearCheers">Delete K.O. cheers</button>';
+   cheerHistory.innerHTML=confirm?'<span>Remove milestone photos?</span><button id="cheerCancel">Cancel</button><button id="cheerConfirm">Delete</button>':
+    '<button id="clearCheers">Delete milestone photos</button>';
    if(confirm){
     const cancel=cheerHistory.querySelector('#cheerCancel');
     cancel.onclick=()=>{manageCheers();el('clearCheers').focus()};
     cheerHistory.querySelector('#cheerConfirm').onclick=()=>{
-     kudos.clear();manageCheers();controls(panel);el('clearCheers').focus();toast('K.O. cheers deleted');
+     clearMilestones();manageCheers();controls(panel);el('clearCheers').focus();toast('Milestone photos deleted');
     };
     cancel.focus();
    }else cheerHistory.querySelector('#clearCheers').onclick=()=>manageCheers(true);
@@ -545,9 +548,9 @@ const romance=(()=>{
   function update(){
    const m=sender();
    const partner=prefs.enabled&&(prefs.partnerRace!=='Auto'||prefs.partnerGender!=='Auto');
-   panel.querySelector('#milestoneHint').textContent=!prefs.cheers?'K.O. cheers and milestone photos are off.':
-    partner?m.name+' sends a photo every five K.O.s. Find it in Photos → Partner album.':
-    'The Fan club sends milestone photos. Choose a portrait and enable partner texts to get them from your sweetheart.';
+   panel.querySelector('#milestoneHint').textContent=!prefs.cheers?'Milestone photos are off.':
+    partner?m.name+' adds a photo every five K.O.s without an alert. Find it in Photos → Partner album.':
+    'Choose a portrait and enable partner texts to collect a photo every five K.O.s.';
    panel.querySelector('#partnerPreview').innerHTML=portrait(m)+'<div><strong>'+m.name+' <span>♥</span></strong> · '+m.race+' · '+m.gender+
     '<small>'+(prefs.enabled?pocket.voice()+' voice · Sweetheart':'Partner texts are off')+'</small></div>';
    panel.querySelector('#editPortrait').childNodes[1].textContent=prefs.enabled?'Choose a portrait':'Pick a portrait and enable texts';
@@ -560,7 +563,6 @@ const romance=(()=>{
     if(!checked)hide();
    }else if(id==='partnerCheers'){
     prefs.cheers=checked;
-    if(!checked)kudos.hide();
    }else if(choices[id]?.includes(value))prefs[id]=value;
    savePreferences();
    pocket.changes(id);
@@ -574,12 +576,12 @@ const romance=(()=>{
   return {...entry,image:portrait(entry)};
  }
  return {start:hide,finish,milestone,clearMilestones,album,reminder,retirePickups,hide,hidePeek,open,settings,summary,showSettings,sender,prefs,profiles,portrait,savePreferences,
-  composer,recent,prune,reward:photo=>heart.rewards[photo-12]};
+  composer,recent,prune};
 })();
 
 // The index, notifications and detached photos all resolve to the same local contact.
 const storyChat=(()=>{
- const feedFor=kind=>el(kind==='partner'?'partnerThread':'koThread');
+ const feedFor=kind=>kind==='partner'&&el('partnerThread');
  const viewing=(kind,cell)=>mode==='open'&&app==='messages'&&feedFor(kind)?.dataset.cell===String(cell);
  const atBottom=feed=>!el('partnerViewer')&&feed.scrollHeight-feed.scrollTop-feed.clientHeight<16;
  function paint(kind,items,target,force=false){
@@ -646,19 +648,18 @@ const storyChat=(()=>{
   };
  }
  function open(kind,person,items,entry){
-  const partner=kind==='partner',cell=person.cell,name=person.from||person.name;
-  kudos.hide();romance.hide();
+  const cell=person.cell,name=person.name;
+  romance.hide();
   if(app!=='messages')openApp('messages',null,false);
   const target=items.includes(entry)?entry:notices.findLast(n=>n.kind===kind&&!n.read&&!n.dismissed&&items.includes(n.entry))?.entry;
   if(target)readNotices(kind,target);
   const page=el('page');
   page.innerHTML='<div class="thread storyThread"><div class="threadName">'+
    '<button id="returnTeam">Messages</button>'+
-   (partner?'<button id="pickContact" aria-label="Change portrait for '+name+'">'+romance.portrait(person)+'<b>'+name+' ♥</b><small>On this phone</small></button>'+
-    '<button id="partnerSettings" aria-label="Partner settings">'+symbol('settings',22)+'</button>':
-    '<div class="fanName">'+romance.portrait(person)+'<b>'+esc(name)+'</b></div><small>Fan club</small>')+'</div>'+
-   '<div class="storyFeed" id="'+(partner?'partnerThread':'koThread')+'" data-cell="'+cell+'" role="log" aria-label="Messages with '+esc(name)+'" tabindex="0"></div>'+
-   (partner?'<div id="partnerFoot"></div>':'')+'</div>';
+   '<button id="pickContact" aria-label="Change portrait for '+name+'">'+romance.portrait(person)+'<b>'+name+' ♥</b><small>On this phone</small></button>'+
+   '<button id="partnerSettings" aria-label="Partner settings">'+symbol('settings',22)+'</button></div>'+
+   '<div class="storyFeed" id="partnerThread" data-cell="'+cell+'" role="log" aria-label="Messages with '+esc(name)+'" tabindex="0"></div>'+
+   '<div id="partnerFoot"></div></div>';
   page.scrollTop=0;
   el('returnTeam').onclick=()=>{
    if(el('loveDrawer')){el('moreReplies').click();return}
@@ -666,11 +667,9 @@ const storyChat=(()=>{
    const row=page.querySelector('[data-kind="'+kind+'"][data-cell="'+cell+'"]')||el('openTeam');
    row.focus();
   };
-  if(partner){
-   el('partnerSettings').onclick=romance.showSettings;
-   el('pickContact').onclick=()=>pocket.gallery(false,cell);
-   romance.composer(cell);
-  }
+  el('partnerSettings').onclick=romance.showSettings;
+  el('pickContact').onclick=()=>pocket.gallery(false,cell);
+  romance.composer(cell);
   paint(kind,items,target,true);
   el('returnTeam').focus({preventScroll:true});
  }

@@ -3,7 +3,7 @@ function cityArt(name){
  if(!Object.hasOwn(cityImages,name))throw Error('Unknown city artwork '+name);
  return cityImages[name];
 }
-Object.assign(appArt,{stats:cityArt('Phone/stats'),craft:cityArt('Craft/BonkBay'),bank:cityArt('Bank/Icon'),news:cityArt('News/Icon')});
+Object.assign(appArt,{stats:cityArt('Phone/stats'),craft:cityArt('Craft/BonkBay'),radio:cityArt('Stats/Honor'),bank:cityArt('Bank/Icon'),news:cityArt('News/Icon')});
 function symbol(name,size=24){
  if(Object.hasOwn(appArt,name))return '<img width="'+size+'" height="'+size+'" alt="" src="'+appArt[name]+'">';
  const icons={
@@ -40,7 +40,7 @@ function symbol(name,size=24){
  };
  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[name]+'</svg>';
 }
-const appLabels={contacts:'Contacts',match:'Match',stats:'PvP Stats',reputation:'EQuestFax',photos:'Photos',settings:'Settings',media:'Apps',wartalk:'KekTok',music:'SpotiFight',taxi:'Taxi',doughdash:'DoughDash',craft:'BonkBay',bank:'ClamCents',news:'Daily Crit',clock:'Clock',map:'Map',call:'Call',camera:'Camera',messages:'Messages'};
+const appLabels={contacts:'Contacts',match:'Match',stats:'PvP Stats',reputation:'EQuestFax',photos:'Photos',settings:'Settings',media:'Apps',wartalk:'KekTok',music:'SpotiFight',taxi:'Taxi',doughdash:'DoughDash',craft:'BonkBay',bank:'ClamCents',news:'Daily Crit',radio:'Guard Radio',clock:'Clock',map:'Map',call:'Call',camera:'Camera',messages:'Messages'};
 function tile(key){
  return '<button type="button" class="application" data-app="'+key+'"><i class="icon icon-'+key+'">'+symbol(key,key==='map'?59:key==='clock'?54:42)+'</i><span>'+appLabels[key]+'</span></button>';
 }

@@ -1,9 +1,26 @@
 # iPeel changelog
 
+## 1.0.0-apps.3 · Meet me at the gate
+
+**Forever test build** · 868 files · [Install](docs/INSTALL.md) · [Try the phone in your browser](https://lml-studio.github.io/iPeel/phone/)
+
+- **DoughDash** asks for menus even when a rider has full health and mana. With Wuber 2.9.28 asleep, the phone can briefly listen for offers without opening a second window. Sellers still have to answer.
+- **Street Map** trades mountain shading for pale blocks, white streets, yellow arterials and small parks. Tap a cab for a quote before booking.
+- **Call** labels the game icons. Hover to see the destination and the words your group will hear.
+- **Tavern Talk** opens with a guard waving himself through his own checkpoint. Three new pieces lead the original three. **Crime News** keeps the last five recorded battlegrounds in view.
+- **[What's new](docs/wiki/Whats-New.md)** returns after a quiet login or reload. Only a checked box hides the current version. Updating brings the tablet back.
+- **[The browser phone](storyboard/README.md)** includes both street themes, the new edition, the scanner and the three newest KekTok shorts. Its calls and orders remain local examples.
+
 ## 1.0.0-apps.2 · The morning after a very good night
 
-**Test update under review.** The version label is unchanged. The updated kit has **830 files**. The [first Apps 2 revision](https://github.com/LML-Studio/iPeel/commit/ac8c5650cc078361db24bab2967072303222304f) had 804. [Identify your build and keep your media](docs/INSTALL.md#keep-your-local-files).
+**Previous local test.** These changes kept the Apps 2 label. The updated kit targets **868 files**. The 838-file revision predates the three films and the scanner sound. The preceding 830-file revision lacks the six Daily Crit scenes and two tablet illustrations. The [first Apps 2 revision](https://github.com/LML-Studio/iPeel/commit/ac8c5650cc078361db24bab2967072303222304f) had 804. [Identify your build and keep your media](docs/INSTALL.md#keep-your-local-files).
 
+- **The first round is on us.** Taxi and DoughDash check for offers shortly after login or reload. The [Network switch](docs/wiki/Taxi-and-DoughDash.md#the-first-search) controls this check. Find yellow cabs on both maps, inspect fares and confirm before booking. Neither search needs an external window.
+- **Team calls.** Check the group beside the icon grid, hover to read the message and tap once. A support tab joins the four field layouts.
+- **On the air.** The police scanner sweeps across four stations. Its static follows phone audio and Sound Effects. Messages sit a little higher above the phone. CaptainVolley, GearFever and NightGrind lead the 23-clip feed.
+- **A cleaner [Home](docs/wiki/Controls.md).** Change music volume with the two side keys. Read new messages above the case and follow your own Warsong pickups next to Power. See [what's new](docs/wiki/Whats-New.md) on the tablet after loading.
+- **Pick a mage first.** Open [DoughDash](docs/wiki/Taxi-and-DoughDash.md#doughdash), scroll through kitchens, then choose ranks and stacks from a single menu. Read the fee and location notice before you send an order.
+- **The watch is listening.** Local [Guard Radio](docs/wiki/Guard-Radio.md) replaces automatic fan texts for killing blows. [Daily Crit](docs/wiki/Daily-Crit.md) scrolls through all three desks. Your last five recorded matches replace fictional PvP News stories one at a time.
 - **Your record wakes up with you.** [PvP Stats](docs/wiki/Queue.md#at-login) can open on saved results or available Forever totals. Choose **Session** to see what happened this time around. The four illustrated tabs share their colors and symbols with [the five-section tablet](docs/CITY.md#the-big-screen).
 - **Zero is a score.** Follow **Trends → All → iPeel → K.O.** The [scaled bars](docs/media/scoreboard/history-gaps.png) show a measured zero on the baseline. A question mark means missing data. The tablet leaves a gap in the line.
 - **One ride per driver.** [Taxi](docs/wiki/Taxi-and-DoughDash.md#compatible-drivers) can show a compatible Wuber 2.9.28 driver and hand off a booking without a second listing or network badge. Check the actual price, queue and invitation with the driver before traveling.

@@ -38,10 +38,6 @@ function thread(){
    time:m.time||0,body:m.text?(m.mine?'You · ':'')+m.text:'Say hello or choose a portrait',
    style:'romantic',kind:'partner',active,open:()=>romance.open(null,m.cell)};
  });
- for(const [i,m] of kudos.recent().entries()){
-  stories.push({id:i?'fan-'+m.cell:'openCheers',cell:m.cell,avatar:romance.portrait(m),name:m.from,
-   time:m.time,body:m.line,style:'fan',kind:'cheer',open:()=>kudos.open(null,m.cell)});
- }
  for(const row of stories)row.unread=notices.some(n=>n.kind===row.kind&&n.entry.cell===row.cell&&!n.read&&!n.dismissed);
  stories.sort((a,b)=>Number(!!b.active)-Number(!!a.active)||Number(b.unread)-Number(a.unread)||b.time-a.time);
  // Player contacts have their own route. Only the local characters use the story composer.
@@ -56,7 +52,7 @@ function thread(){
   rows.map(r=>'<button id="'+esc(r.id)+'" class="letter '+r.style+'"'+
    (r.kind?' data-kind="'+r.kind+'"':'')+(r.cell!==undefined?' data-cell="'+r.cell+'"':'')+'>'+r.avatar+
    '<span><b>'+esc(r.name)+'</b><time>'+esc(r.stamp||(r.time?when(r.time):''))+'</time>'+
-   '<small>'+(r.style==='fan'?'<em>Fan club</em> ':'')+esc(r.body)+'</small></span>'+symbol('next',16)+'</button>').join('')+
+   '<small>'+esc(r.body)+'</small></span>'+symbol('next',16)+'</button>').join('')+
   '</div></section>';
  rows.forEach(r=>el(r.id).onclick=r.open);
  messageBadges();
@@ -99,7 +95,7 @@ function settings(){
  const page=el('page');
  page.innerHTML='<div class="pane options"><h3>Wallpaper & appearance</h3><div class="optionsRow">'+themes.map(t=>'<button data-theme="'+t+'" aria-pressed="'+(theme===t)+'"><i></i>'+t+'</button>').join('')+'</div>'+
  '<div id="soundPanel"></div><h3>Call wording</h3><form id="editor"><select aria-label="Choose call">'+Object.keys(wording).map(k=>'<option value="'+k+'">'+({efc:'Enemy flag carrier',protect:'Protect',heal:'Heal',dispel:'Dispel'}[k]||k)+'</option>').join('')+'</select><textarea maxlength="120" rows="2" aria-label="Custom text"></textarea><small></small><div><button type="button" id="restore">Original</button><button class="solid">Save text</button></div></form>'+
- '<label class="transport">Wuber on page two (demo)<input id="transport" type="checkbox" '+(transport?'checked':'')+'></label><p>Themes and wording stay in this browser. Side keys request healing and dispels. Hold power for three seconds to close.</p></div>';
+ '<label class="transport">Wuber on page two (demo)<input id="transport" type="checkbox" '+(transport?'checked':'')+'></label><p>Themes and wording stay in this browser. Side keys change the music volume in this tab. Hold power for three seconds to close.</p></div>';
  page.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{theme=b.dataset.theme;applyTheme();save();page.querySelectorAll('[data-theme]').forEach(choice=>choice.setAttribute('aria-pressed',String(choice===b)))});
  el('soundPanel').append(phoneSounds.settings());
  el('soundPanel').after(romance.settings());
@@ -242,7 +238,7 @@ function photos(i=0){
  });
  partnerAlbum.install(page);
 }
-const folderApps=['wartalk','music','taxi','doughdash','craft','bank','news'];
+const folderApps=['wartalk','music','taxi','doughdash','craft','bank','news','radio'];
 function appBack(label){
  el('back').innerHTML=symbol('back')+(label||'');
  el('back').setAttribute('aria-label',label?'Back to '+label:'Back');
@@ -277,6 +273,7 @@ function openApp(key,spot=null,moveFocus=true){
   page.innerHTML='<nav class="wtFolder" aria-label="Apps">'+folderApps.map(tile).join('')+'</nav>';
  }
  if(key==='wartalk')page.append(warTalkView());
+ if(key==='radio')kudos.mount(page);
  if(['craft','bank','news'].includes(key))page.append(shopsView(key));
  if(key==='taxi'||key==='doughdash'){
   const returnToCall=previous==='call'?()=>openApp('call',hasSignal()?null:callSpot):null;
@@ -308,7 +305,7 @@ function openApp(key,spot=null,moveFocus=true){
  if(moveFocus&&key){
   const tile=key==='media'&&page.querySelector('[data-app="'+(folderApps.includes(previous)?previous:'wartalk')+'"]');
   const first=page.querySelector('[data-action],.dcOffline .dcTaxi,.atlasViewport,.streetViewport,.cityShop button,.social [data-social=enable],.wtStage,[data-sf=home],.dispatch button,.standing button,.insights button,#openTeam,#reply input');
-  (tile||first||el('done')).focus({preventScroll:true});
+  (tile||first||el('guardRadio')||el('done')).focus({preventScroll:true});
  }
  if(!key&&moveFocus)(previous==='media'?el('apps').querySelector('[data-app=media]'):el('gesture')).focus({preventScroll:true});
 }

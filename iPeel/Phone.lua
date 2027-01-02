@@ -158,6 +158,7 @@ local function setupButton(b,x,y,w,h,text,fn,bg,fg,size,raw)
     at(b.caption,3,0,w-6,h)
     label(b.caption,text,size or 16,fg,"CENTER",raw)
     b.fn,b.swipe,b.phoneMove,b.phoneDown,b.arm=fn,nil,nil,nil,nil
+    b.quickId=nil
     b.phoneKey,b.phoneRight,b.panDistance,b.folderDismiss=nil,nil,nil,nil
     b:Enable()
     b:EnableMouseWheel(false)
@@ -211,6 +212,7 @@ function F:Input(x,y,w,h,text,max,fn,hint)
 end
 function F:Blur()
     self.current,self.selectedAt=nil,nil
+    if self.quickPreview then self.quickPreview() end
     if self.focusRing then self.focusRing:Hide() end
     if self.focusBase then self.focusBase:Hide() end
 end
@@ -221,13 +223,14 @@ local function clear()
     if F.hold then F.hold:Hide() end
     F.messageParent,F.messageScroll=nil,nil
     F.generation=F.generation+1
+    F.quickPreview=nil
     F:Blur()
     F.writing=nil
     F.slide=nil
     F.focusRing:Hide()
     F.homeData,F.flame,F.desktopBadge,F.arrival=nil,nil,nil,nil
     if F.unreadLayer then F.unreadLayer.layer:Hide() end
-    if F.compactBadge then F.compactBadge:Hide() F.compactNumber:Hide() end
+    if F.HideNotices then F:HideNotices() end
     for kind,p in pairs(F.pool) do
         for i=1,p.used do
             local obj=p[i]
@@ -339,7 +342,7 @@ function F:Notify(kind,title,text,app,quiet,row,restore)
     if restore or self.mode=="off" then return n end
     if self.Signal then self:Signal(n) end
     if not quiet then self:Sound("recv") end
-    if self.app~="home" then
+    if not self:IsDesktop() then
         n.open=function() self:Follow(n) end
         self:Toast(title.."   "..text,n.open,true)
     end
@@ -359,7 +362,12 @@ function F:Follow(n)
         end
     end
 end
-function F:Home() self:Open("home") end
+function F:Home()
+    self:Open("home")
+    if self.pendingEdition and self.app=="home" and P.ShowWhatsNew then
+        self.pendingEdition=P:ShowWhatsNew(true)=="busy" or nil
+    end
+end
 function F:IsDesktop()
     return self.app=="home" or self.app=="launchers"
 end
@@ -368,18 +376,25 @@ end
 function F:FieldLocked()
     return self.fieldDeck and InCombatLockdown()
 end
+-- Reserve the same space for the notification and pickup edges before combat.
+-- Receiving either one must never move the phone or its secure controls.
+local above,right=86,48
+local function fitScale(dock)
+    return math.min((UIParent:GetHeight()-8)/((dock and 400 or 820)+above),
+        (UIParent:GetWidth()-8)/(470+right),1.1)
+end
 local function geometry(dock)
     local height=dock and 400 or 820
     local w,h=UIParent:GetWidth(),UIParent:GetHeight()
     local t=F.db
-    local scale=math.max(.2,math.min((h-14)/height,(w-8)/470,dock and t.dockScale or t.scale))
-    local dx=math.max(0,w/2/scale-238)
-    local dy=math.max(0,h/2/scale-412)
-    local x=math.max(-dx,math.min(dx,(dock and t.dockX or t.x)*w/scale))
+    local scale=math.max(.2,math.min(fitScale(dock),dock and t.dockScale or t.scale))
+    local dx=w/2/scale-238
+    local dy=h/2/scale-412
+    local x=math.max(-dx,math.min(dx-right,(dock and t.dockX or t.x)*w/scale))
     if dock then
-        return {"BOTTOM",x,math.max(0,math.min(h/scale-height,t.dockY*h/scale))},scale
+        return {"BOTTOM",x,math.max(0,math.min(h/scale-height-above,t.dockY*h/scale))},scale
     end
-    return {"CENTER",x,math.max(-dy,math.min(dy,t.y*h/scale))},scale
+    return {"CENTER",x,math.max(-dy,math.min(dy-above,t.y*h/scale))},scale
 end
 local function savePositions(nav)
     for _,mode in ipairs({"awake","dock"}) do
@@ -555,8 +570,7 @@ local function draw()
     F.grip.mark:SetVertexColor(rgb(F.fg))
     if not F:FieldLocked() then F.root:EnableMouseWheel(not P.db.locked) end
     F.dragger:EnableMouseWheel(not P.db.locked)
-    F.status:SetTextColor(rgb(F.fg))
-    F.statusTime:SetTextColor(1,1,1) -- Permanent black camera island in every case.
+    F.statusTime:SetTextColor(rgb(F.fg))
     F.back=nil
     F.bar.title:SetTextColor(rgb(F.fg))
     at(F.body,47,home and 60 or 100,376,home and 751 or 640)
@@ -578,6 +592,8 @@ function F:Refresh()
         self.body:SetAlpha(1)
     end
     draw()
+    if self.UpdateNotices and self.app=="launchers" then self:UpdateNotices() end
+    if self.UpdatePickups then self:UpdatePickups() end
 end
 -- The mixer and advanced settings can overlay a running app. Repaint only
 -- screens whose controls change with motion, leaving other editors alone.
@@ -658,6 +674,8 @@ function F:Off()
     -- Docking keeps the session. Switching to compact passes through Off.
     local wire=P.Craft and P.Craft.Wire
     if wire and wire.active then wire.Stop() end
+    if self.cancelWake then self.cancelWake() end
+    self.pendingEdition=nil
     self:EndBuzz()
     if self.social and self.social.visible then self.social.Hide() end
     if self.app=="camera" then self:CancelCamera() end
@@ -708,8 +726,7 @@ function F:Resize(delta)
     if self:FieldLocked() then self:Toast("Move or resize after combat.") return end
     local k=self.mode=="dock" and "dockScale" or "scale"
     local t=self.db
-    local h=self.mode=="dock" and 400 or 820
-    local fit=math.min(1.1,(UIParent:GetWidth()-8)/470,(UIParent:GetHeight()-14)/h)
+    local fit=fitScale(self.mode=="dock")
     t[k]=math.max(.55,math.min(fit,math.min(fit,t[k])+(delta>0 and .05 or -.05)))
     self:Place()
 end
@@ -761,6 +778,7 @@ function F:Key(key)
         local canReveal=b.messageReveal and not b.messageHidden and b:GetParent():IsVisible()
         if not b.folderDismiss and (b:IsVisible() or canReveal) and b:IsEnabled() and b.fn then
             self.selectedAt=GetTime()
+            if self.quickPreview then self.quickPreview(b.quickId) end
             if b.messageReveal then b.messageReveal() end
             self.focusRing:ClearAllPoints()
             self.focusRing:SetPoint("BOTTOMLEFT",b,"BOTTOMLEFT",2,0)
@@ -776,6 +794,64 @@ function F:Key(key)
 end
 local function button(parent,...)
     return setupButton(CreateFrame("Button",nil,parent),...)
+end
+-- The two keys are part of the case, independent of app controls and chat.
+-- A completed press changes Music once. No sound cue, repeat or queued retry.
+local function showLevel(b,value,why)
+    if not GameTooltip then return end
+    GameTooltip:SetOwner(b,"ANCHOR_LEFT")
+    GameTooltip:SetText(P.L("WoW music volume").."  "..b.sign,1,.94,.77)
+    if value and P.music.ChannelOff and P.music:ChannelOff() then
+        GameTooltip:AddLine(P.L("WoW music is off"),1,.79,.40,true)
+    end
+    GameTooltip:AddLine(value and value.."%" or P.L(why or "Volume unavailable"),1,1,1,true)
+    GameTooltip:Show()
+end
+local function releaseVolume(b)
+    b.arm=nil
+    b.press:Hide()
+    b:SetAlpha(1)
+    if GameTooltip and F:Read(GameTooltip.IsOwned,GameTooltip,b) then GameTooltip:Hide() end
+end
+local function volumeKey(r,top,step)
+    local b=button(r,0,top,32,80,"",nil,false)
+    b.sign=step>0 and "+" or "-"
+    -- Sample the clean metal just above the old engraving. Leave the
+    -- original rounded ends and specular highlight in the case artwork.
+    local cap=P.art(b,"Phone\\Lake",12,28,14,24,"BACKGROUND")
+    cap:SetTexCoord(12/470,26/470,174/820,182/820)
+    b.shine:SetAlpha(.32)
+    at(b.shine,12,8,13,63)
+    b.shine:SetTexture(path.."App.tga")
+    b.press=P.art(b,"Phone\\App",12,8,13,63,"ARTWORK")
+    b.press:SetVertexColor(.20,.11,.03)
+    b.press:SetAlpha(.58)
+    b.press:Hide()
+    -- Keep the metal cap opaque throughout the press.
+    b.phoneDown=function(key) key:SetAlpha(1) key.press:Show() end
+    b:HookScript("OnMouseUp",function(key) key.press:Hide() end)
+    local function stroke(x,y,w,h)
+        local mark=at(b:CreateTexture(nil,"OVERLAY"),x,y,w,h)
+        mark:SetColorTexture(1,.98,.87)
+    end
+    stroke(14,39,10,2)
+    if step>0 then stroke(18,35,2,10) end
+    b:SetScript("OnEnter",function(key)
+        showLevel(key,P.music and P.music.Volume and P.music:Volume())
+    end)
+    b:SetScript("OnLeave",releaseVolume)
+    b:SetScript("OnHide",releaseVolume)
+    b:SetScript("OnClick",function(key,mouse)
+        local held=key.arm
+        key.arm=nil
+        if mouse~="LeftButton" or key.phoneKey~=mouse or held~=F.generation or key.gesture~=F.gesture
+            or not key:IsVisible() or not F.active or F.mode=="off" or F.cover:IsShown()
+            or F.dragging or not P.db.hudEnabled or moved(key,delta(key)) then return end
+        local value,why
+        if P.music and P.music.StepVolume then value,why=P.music:StepVolume(step) end
+        showLevel(key,value,why)
+    end)
+    return b
 end
 local function initControls(r)
     F.case=P.art(r,"Phone\\Lake",0,0,470,820,"BACKGROUND")
@@ -799,18 +875,8 @@ local function initControls(r)
     F.toast=button(r,55,68,360,56,"",nil,"0f3058","ffffff",15)
     F.toast:Hide()
     F.toast:SetFrameLevel(r:GetFrameLevel()+28)
-    F.status=P.label(r,"",78,23,97,28,14,"ffffff")
-    F.statusTime=P.label(r,date("%H:%M"),184,22,78,30,18,"ffffff")
-    -- The case already carries four signal bars. Battleground state belongs in Call.
-    F.compactBadge=P.art(r,"Phone\\Dot",295,24,25,25,"OVERLAY")
-    F.compactBadge:SetVertexColor(rgb("ed163d"))
-    F.compactNumber=P.label(r,"",295,23,25,26,15,"ffffff")
-    F.compactBadge:Hide()
-    F.compactNumber:Hide()
-    local name=F:Read(GetRealmName) or ""
-    local region=({[1]="NA",[2]="KR",[3]="EU",[4]="TW",[5]="CN"})[F:Read(GetCurrentRegion)]
-    local rule=name:upper():match("RP.?PVP") and "RP PvP" or name:upper():match("PVP") and "PvP" or name:upper():match("PVE") and "PvE"
-    F.status:SetText((region and region.." / " or "")..(rule or (name~="" and name or "iPeel")))
+    -- All cases carry the camera island and battery in the artwork.
+    F.statusTime=P.label(r,date("%H:%M"),80,21,77,31,21,"ffffff")
     local dragger=button(r,79,16,342,43,"",function()
         if F.mode=="dock" and P.db.locked then F:Home() end
     end,false)
@@ -874,14 +940,8 @@ local function initControls(r)
         end
         F.arm=nil
     end)
-    for i,key in ipairs({"heal","dispel"}) do
-        local b=button(r,0,155+(i-1)*89,28,80,"",function() F:Quick(key) end,false)
-        b.shine:SetAlpha(.04)
-        b.phoneDown=function() F:ArmQuick(key) end
-        b.tip=i==1 and "Heal me" or "Dispel me"
-        b:SetScript("OnEnter",function() P:Tip(b) end)
-        b:SetScript("OnLeave",function() if GameTooltip then GameTooltip:Hide() end end)
-    end
+    F.volumeUp=volumeKey(r,155,1)
+    F.volumeDown=volumeKey(r,239,-1)
     local power=button(r,442,209,28,104,"",function()
         if F.mode=="dock" then F:Home() else F:Dock() end
     end,false)
@@ -1018,7 +1078,8 @@ local function pulse(r)
     end
 end
 function F:WakeBuzz()
-    if self.woke or not self.rest or InCombatLockdown() or not self.root:IsVisible() then return end
+    if self.woke or self.dragging or self.powerStart or not self.rest or InCombatLockdown()
+        or not self.active or self.mode=="off" or not self.root:IsVisible() then return end
     self.woke=true
     self:Sound("buzz")
     if P.db.reduce then return end
@@ -1031,6 +1092,93 @@ function F:WakeBuzz()
     end
     self.ripple,self.buzzAt=r,GetTime()
     r:SetScript("OnUpdate",pulse)
+end
+-- Login can precede the visible world by many seconds. On clients that
+-- signal the loading screen, take the later of entry and screen dismissal.
+-- No recurring timer and no new wake on a subsequent zone transition.
+do
+    -- Catch a loading screen that starts before PLAYER_LOGIN. The first
+    -- world entry also retires this listener for compact or powered-off UI.
+    local events=CreateFrame("Frame")
+    local entered,loading,job
+    local function stop()
+        local old=job
+        job=nil
+        if old and old.timer then old.timer:Cancel() end
+        F.introAt=math.huge
+    end
+    local function finish()
+        stop()
+        F.introAt,F.cancelWake=nil,nil
+        events:SetScript("OnEvent",nil)
+        for _,name in ipairs({"PLAYER_ENTERING_WORLD","PLAYER_LEAVING_WORLD","PLAYER_LOGOUT",
+            "LOADING_SCREEN_ENABLED","LOADING_SCREEN_DISABLED"}) do
+            pcall(events.UnregisterEvent,events,name)
+        end
+    end
+    local function later(seconds,fn)
+        local token={}
+        job=token
+        local function run()
+            if job~=token then return end
+            job=nil
+            fn()
+        end
+        if C_Timer.NewTimer then token.timer=C_Timer.NewTimer(seconds,run)
+        else C_Timer.After(seconds,run) end
+    end
+    local retries=0
+    local function edition()
+        if P:ShowWhatsNew(true)=="busy" then
+            if retries<15 then
+                retries=retries+1
+                later(4,edition)
+                return
+            end
+            F.pendingEdition=true
+        end
+        finish()
+    end
+    local function wake()
+        if not F.active or not P.db.hudEnabled or F.mode=="off" then finish() return end
+        if not InCombatLockdown() and not P.invited and not P.mapCode and not P.activeBattlefield then
+            F:WakeBuzz()
+        end
+        if not P.ShowWhatsNew then finish() return end
+        -- Give the first greeting its own moment before opening the tablet.
+        later(4.25,edition)
+    end
+    F.cancelWake=finish
+    F.introAt=math.huge
+    events:RegisterEvent("PLAYER_ENTERING_WORLD")
+    events:RegisterEvent("PLAYER_LEAVING_WORLD")
+    events:RegisterEvent("PLAYER_LOGOUT")
+    if pcall(events.RegisterEvent,events,"LOADING_SCREEN_DISABLED") then
+        pcall(events.RegisterEvent,events,"LOADING_SCREEN_ENABLED")
+    end
+    events:SetScript("OnEvent",function(_,event)
+        if event=="PLAYER_LOGOUT" then finish() F.introAt=math.huge return end
+        if event=="PLAYER_LEAVING_WORLD" then
+            entered=false
+            if not loading then loading=nil end
+        elseif event=="PLAYER_ENTERING_WORLD" then
+            if not F.active or F.mode=="off" or not P.db or not P.db.hudEnabled then finish() return end
+            if entered then return end
+            entered=true
+        elseif event=="LOADING_SCREEN_ENABLED" then loading=true
+        else
+            if loading==false then return end
+            loading=false
+        end
+        stop()
+        if entered and not loading then
+            if F.woke and P.ShowWhatsNew then later(4.25,edition)
+            else
+                F.introAt=GetTime()+5
+                later(6.25,wake)
+            end
+        end
+    end)
 end
 function F:Start()
     local db=P.db
@@ -1074,6 +1222,5 @@ function F:Start()
         if t.docked then self:Dock()
         elseif db.reduce or InCombatLockdown() or t.startup==false then self:Home()
         else self:Boot() end
-        self:WakeBuzz()
     end
 end

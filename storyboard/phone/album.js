@@ -92,7 +92,7 @@ const partnerAlbum=(()=>{
   const view=document.createElement('section');
   view.id='partnerViewer';
   view.setAttribute('role','dialog');
-  view.setAttribute('aria-label',preview?'Preview album':items[index].from?'Fan photos':'Partner photos');
+  view.setAttribute('aria-label',preview?'Preview album':'Partner photos');
   view.innerHTML='<header><button id="albumClose" aria-label="Close photo">'+symbol('back',24)+'</button>'+
    '<div><strong></strong><small></small></div><span></span></header>'+
    '<div class="albumFrame"></div><footer><button id="albumPrev" aria-label="Previous photo">'+symbol('back',24)+'</button>'+
@@ -116,7 +116,7 @@ const partnerAlbum=(()=>{
    view.querySelector('footer strong').textContent=title;
    view.querySelector('footer [role=status]').setAttribute('aria-label',author+', photo '+(index+1)+' of '+items.length+', '+title);
    view.querySelector('footer small').textContent=preview?bands[Math.floor(index/3)]+' · Preview':
-    m.kind?'Profile photo':m.key||m.custom?'Shared with you':(m.from?'Fan club':m.milestone?'Milestone':m.deaths===0?'Flawless':m.field)+' · '+m.ko+(m.ko===1?' K.O.':' K.O.s');
+    m.kind?'Profile photo':m.key||m.custom?'Shared with you':(m.milestone?'Milestone':m.deaths===0?'Flawless':m.field)+' · '+m.ko+(m.ko===1?' K.O.':' K.O.s');
    frame.replaceChildren(image);
    if(m.photo!==undefined)image.src=partnerAssets[id(m)];
    const focused=document.activeElement;

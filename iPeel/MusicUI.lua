@@ -484,7 +484,7 @@ end
 -- Home owns this small slice of the shared pool. Never redraw the phone
 -- on a track change or lend a widget callback to the next screen.
 local function liveWidget(view)
-    return view and F.active and F.app=="home" and F.mode=="awake"
+    return view and F.active and F.app=="home" and (F.mode=="awake" or F.mode=="dock")
         and F.homeData and F.homeData.music==view and F.generation==view.generation
         and F.body:IsVisible() and not F.cover:IsShown()
 end
@@ -530,8 +530,8 @@ local function updateWidget(view)
         color=night[state.kind]
     elseif not mix then status=L(state.kind).."  /  "..L("Off")
     else status=L("Choose a track") end
-    fit(view.title,track and track.title or "SpotiFight",view.width,21)
-    fit(view.status,status,view.width,16)
+    fit(view.title,track and track.title or "SpotiFight",view.width,24)
+    fit(view.status,status,view.width,17)
     view.status:SetTextColor(P.rgb(color or F.dim))
     local hint="SpotiFight\n"..status
     if track then hint=hint.."\n"..track.title.."\n"..track.artist end
@@ -562,15 +562,15 @@ local function widgetAction(view,name)
     else M:Auto() end
 end
 function F:DrawMusicWidget(x,y,w,h)
-    if self.app~="home" or self.mode~="awake" or not self.homeData or not self.apps.music
-        or w<352 or h<88 then return false end
-    local view={generation=self.generation,width=w-96}
+    if self.app~="home" or self.mode=="off" or not self.homeData or not self.apps.music
+        or w<352 or h<148 then return false end
+    local view={generation=self.generation,width=w-124}
     self.homeData.music=view
-    self:Box(x,y,w,h,"101e38",.97)
-    self:Icon("music",x+12,y+4,36)
-    view.title=self:Text(x+56,y+1,view.width,24,"",21,self.fg,nil,true)
-    view.status=self:Text(x+56,y+24,view.width,19,"",16,self.dim,nil,true)
-    local arrow=self:Icon("Chevron",x+w-32,y+13,18)
+    self:Box(x,y,w,h,"0b1b32",.80)
+    self:Icon("music",x+16,y+12,54)
+    view.title=self:Text(x+82,y+10,view.width,30,"",24,self.fg,nil,true)
+    view.status=self:Text(x+82,y+41,view.width,23,"",17,self.dim,nil,true)
+    local arrow=self:Icon("Chevron",x+w-34,y+29,20)
     arrow:SetTexCoord(1,0,0,1)
     arrow:SetVertexColor(P.rgb(self.dim))
     local function target(name,left,top,width,height)
@@ -578,9 +578,10 @@ function F:DrawMusicWidget(x,y,w,h)
         view[name]=self:Swipe(b,swipe)
         return b
     end
-    target("open",x+6,y+2,w-12,40)
+    target("open",x+6,y+4,w-12,70)
+    accent(x+18,y+76,w-36,1,"96c3e4"):SetAlpha(.32)
     for i,name in ipairs({"Previous","Play","Pause","Next"}) do
-        local b=target(name,x+w/2-22+(i-2.5)*80,y+h-46,44,44)
+        local b=target(name,x+w/2-28+(i-2.5)*82,y+h-65,56,56)
         b.face:Show()
         b.shine:SetTexture(self.path.."Dot.tga")
         b.shine:SetAlpha(.2)
@@ -589,10 +590,10 @@ function F:DrawMusicWidget(x,y,w,h)
             b.face:SetVertexColor(P.rgb("36E27B"))
             -- Parent the bars to the press surface. The shared Image pool
             -- restores their parent and layer when a different app draws.
-            for _,left in ipairs({15,24}) do
-                local bar=accent(0,0,5,16,"10192B")
+            for _,left in ipairs({19,31}) do
+                local bar=accent(0,0,6,22,"10192B")
                 bar:SetParent(b)
-                P.at(bar,left,14,5,16)
+                P.at(bar,left,17,6,22)
             end
             tip(b,L("Pause").."\n"..L("Play starts a new track in the current mix."))
         else

@@ -13,13 +13,19 @@ PREFIX = "iPeel/"
 MEDIA = PREFIX + "Media/"
 PUBLIC_CUE = "tools/assets/Knockout.ogg"
 CUE_DIGEST = "13c1d986864a48755568692c3388329dd7eaba4177cf4b4fc10aa5ba0b8c78d9"
-SOUNDS_DIGEST = "0afa1b51411ca803e199c929aebe13c3d5d4056250270ab3561a19104b4a8988"
+SOUNDS_DIGEST = "9a2a399bfb8cd9a8ba54bc8c73e8ab6fbfa6b8258627f661f87720f8785ab50b"
 FONT_DIGEST = "e476562ec9c1e16cf16475895b511f08c804f438cc9a9f80a44ea50a0eeb5b65"
 MUSIC_ICON_DIGEST = "47ec189355cf6ef1c72f26cbb631e941dff5efaf6389b442f6934232de4f90d5"
 # Only the approved public edition may ship. Player editions stay local.
-NEWS_DIGEST = "717e04911ef5b56621ab6b15f666677f2f3946415b61868585a7f9ff27a0d1dd"
+NEWS_DIGEST = "fec11de4b0b25c91981f44f27237ad3ba1576c522450426983e1490eb035e311"
 # Reviewed public art. A matching filename and geometry alone cannot establish provenance.
 CITY_ART = {
+    "DailyCrit/Alarm.tga": (512, 256, "ec946266866cbf91d58904435d57d83b6f57b726f56a207aa91f3dfcd110a5f2"),
+    "DailyCrit/Clue.tga": (512, 256, "535398a9ab7cbb100ee180fc6aebc6a20357be3e63e5224b21e2b488ef9b91b2"),
+    "DailyCrit/Hound.tga": (512, 256, "15b1eaa8207d22a476396072af413b32a3de99774a8b713156e4e694118d7c0a"),
+    "DailyCrit/Seal.tga": (512, 256, "857211cd1eb20f58e3c0fd52549404857997fa32d4dd82fe78732408afc60c0b"),
+    "DailyCrit/Wanted.tga": (512, 256, "65362d72b97e885387bd6932fc1808b3b31e78b74636d33cc4c601e6432aa338"),
+    "DailyCrit/Witness.tga": (512, 256, "cfe603e1db104990d5175b508b62eb93c54126e8c9c752b85a1a5cafda0de26e"),
     "Bank/Activity.tga": (64, 64, "8749c487ebfaa411a09b597188a9df2a299f806b36bf908ebf50d28969213a3d"),
     "Bank/Coin.tga": (64, 64, "f92d25413052f9a641d581624cd936c4846879ce418c5f611444fe94693cf73c"),
     "Bank/Crew.tga": (64, 64, "4c1a3c314c3786729391542a61a547be8316e8778eaf9b8ee90b52217b7d9ff5"),
@@ -85,8 +91,8 @@ CITY_ART = {
     "Stats/Trends.tga": (64, 64, "1f03e5748e51b0802fa16e258d7b851752c743f0a63575f3df147556347d4f30"),
     "Stats/Trophy.tga": (64, 64, "4cb9bdd2eb0d97b880de5069d26617120b07d60d6c4b236e50dc07984a95cfe1"),
     "WorldMap/Cab.tga": (128, 128, "191c6fea74e186434fa7735ba9c3aa65ee0a1453af63c725cc7b3f18fef29f20"),
-    "WorldMap/Day.tga": (2048, 2048, "c759456dbbe210e2d6afe60927253379e4334291e9cf796989ede29585ac16d4"),
-    "WorldMap/Night.tga": (2048, 2048, "a6ccd378c15aadb4d3ec0c3b5b106c9ddeaf9386fea4d69e66036ef37d18d90d"),
+    "WorldMap/Day.tga": (2048, 2048, "bb3c2fff657083760e34a67f731a3bf179637762b9d573ae4812de12ccefe121"),
+    "WorldMap/Night.tga": (2048, 2048, "57d67dd993ffc9c52582a74ad2ab00ed748dedbc425ab4ee310b16f94e35077d"),
 }
 # Never accept a personal recording just because it has a bundled filename.
 MUSIC = {
@@ -117,9 +123,10 @@ APP_ART = {f"{name}.tga": (64, 64) for name in (
 APP_ART.update({f"{name}.tga": (128, 128) for name in ("doughdash", "folder", "soulber", "tile")})
 APP_ART.update({f"{name}.tga": (512, 128) for name in ("routes", "kitchen", "counter")})
 APP_ART["button.tga"] = (256, 64)
+APP_ART.update({f"{name}Spread.tga": (1024, 512) for name in ("taxi", "meal")})
 SOUNDS = [name + suffix + ".ogg"
           for name in "Blocked Call Cleanse Mend Shield TapA TapB TapC Focus Double Surge Buzz".split()
-          for suffix in ("", "Soft")] + ["KOSoft.ogg"]
+          for suffix in ("", "Soft")] + ["KOSoft.ogg", "Phone/Static.ogg", "Phone/StaticSoft.ogg"]
 REPLACEMENTS = {
     "Warhorn": "Shield", "Charge": "Call", "touch": "TapA", "incmsg": "Focus",
     "sentmsg": "Mend", "camerashutter": "TapC",
@@ -143,15 +150,14 @@ def textures():
     sizes = {
         (64, 64): "Logo Phone/Dot Phone/Key Phone/Peel64 Phone/Spark Phone/Chevron Phone/Locked Phone/Unlocked "
                   "Phone/sfPrevious Phone/sfPlay Phone/sfStop Phone/sfNext Phone/sfPower",
-        (128, 64): "Phone/Pill",
-        (128, 128): "ABA ABH AVA AVH DSA DSH WSGA WSGH Phone/App EQuestFax/Mark EQuestFax/Laurel EQuestFax/Wanted",
-        (256, 64): "DashSelected DashTab Plate Phone/Row",
-        (256, 128): "Alive Hot Key Sky Phone/Card",
+        (128, 128): "ABA ABH AVA AVH DSA DSH WSGA WSGH EQuestFax/Mark EQuestFax/Laurel EQuestFax/Wanted",
+        (256, 64): "DashSelected DashTab Plate",
+        (256, 128): "Alive Hot Key Sky",
         (256, 256): "DashGlyphs DashRing Keys Moves Sites Phone/Peel256",
         (512, 16): "DashGauge Phone/Rail",
-        (512, 128): "Call DashFlash Portrait",
-        (512, 256): "KO0 KO1 KO2 Atlas/Glyphs EQuestFax/Note",
-        (512, 512): "AB AV DashPane DS Edge Heat WSG Phone/DialFace",
+        (512, 128): "Call DashFlash Portrait Phone/Row",
+        (512, 256): "KO0 KO1 KO2 Atlas/Glyphs EQuestFax/Note Phone/Card Phone/Pill",
+        (512, 512): "AB AV DashPane DS Edge Heat WSG Phone/DialFace Phone/App",
         (512, 1024): "Speech EQuestFax/Files Phone/Back Phone/Boot Phone/Dusk Phone/Lagoon Phone/Lake Phone/Light Phone/Lock Phone/Night",
         (1024, 512): "DashHeroes",
         (1024, 1024): "DashFrame DashSlices",
@@ -178,7 +184,8 @@ def textures():
     })
     result.update({f"WarTalk/{index:02d}.tga": (256,512) for index in range(1,21)})
     result.update({f"KekTok/K{slot:02d}_{page:02d}.tga": (1024,1024)
-                   for slot in range(1,5) for page in range(1,10)})
+                   for slot in range(1,8) for page in range(1,10)})
+    result["KekTok/Creators.tga"]=(512,128)
     result.update({"KekTok/Veil.tga": (128,256), "KekTok/Marks.tga": (512,512),
                    "KekTok/Sheet.tga": (256,256)})
     result.update({"WarTalk/Cast.tga": (1024,1024), "WarTalk/Props.tga": (1024,1024),
@@ -197,7 +204,7 @@ def inventory():
     files.update(MEDIA + name for name in [*TGA, *ALBUM, *SOUNDS, *MUSIC, "BarlowCondensed-Bold.ttf", "BarlowCondensed-OFL.txt"])
     files.update(PREFIX + "Apps/Art/" + name for name in APP_ART)
     files.update(PREFIX + "Apps/" + name for name in ("LICENSE", "NOTICE.txt"))
-    require(len(files) == len({name.casefold() for name in files}) == 817, "Review file inventory")
+    require(len(files) == len({name.casefold() for name in files}) == 855, "Review file inventory")
     return files
 
 
@@ -324,7 +331,7 @@ def public_kit(sources):
     for slot, original in REPLACEMENTS.items():
         for suffix in (".ogg", "Soft.ogg"):
             contents[MEDIA + slot + suffix] = sources[MEDIA + original + suffix]
-    require(len(contents) == len({name.casefold() for name in contents}) == 830, "Review public kit")
+    require(len(contents) == len({name.casefold() for name in contents}) == 868, "Review public kit")
     require(sum(map(len,contents.values())) < 1_000_000_000, "Runtime exceeds the 1 GB budget")
     return version, contents
 
@@ -353,7 +360,7 @@ def build():
     import json
     sizes = {group: sum(len(data) for name,data in contents.items() if name.startswith(MEDIA+group+"/"))
              for group in ("Album", "Match", "WarTalk", "KekTok", "Music", "Phone", "EQuestFax", "MatchUI",
-                           "Tablet", "Atlas", "Bank", "Craft", "News", "WorldMap")}
+                           "Tablet", "Atlas", "Bank", "Craft", "News", "DailyCrit", "WorldMap")}
     report = dict(revision=sha, version=version, runtimeBytes=sum(map(len,contents.values())),
                   archiveBytes=dest.stat().st_size, limitBytes=1_000_000_000, mediaGroups=sizes)
     dest.with_suffix(".sizes.json").write_text(json.dumps(report, indent=2)+"\n", encoding="utf8")

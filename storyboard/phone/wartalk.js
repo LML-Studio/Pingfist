@@ -1,9 +1,10 @@
 // KekTok. Reactions stay in this tab. Comments are part of the fictional cast.
 const warTalkView=(()=>{
- const {clips}=warArt;
+ const clips=[...featuredFilms,...warArt.clips],first=featuredFilms.length;
  const liked=new Set(),saved=new Set(),following=new Set();
  let index=0,shelf=null;
  const replies=[
+  ...featuredFilms.map(item=>item.chatter),
   ["Finally, a chef with a well-rounded hat.","I ordered the short stack."],
   ["That exhaust just purred at me.","My mount has the same warranty."],
   ["Does it work on repair bills?","Blink twice if you can read this."],
@@ -25,10 +26,10 @@ const warTalkView=(()=>{
   ["Have you tried opening another ticket?","I got promoted to parcel 846."],
   ["My charger just sprouted leaves.","Is it ripe for an upgrade yet?"]
  ];
- const tags=["#TavernTok","#GoblinGarage","#AskAnAlchemist","#CityWatch","#AirMail","#DragonChef",
+ const tags=[...featuredFilms.map(item=>item.tag),"#TavernTok","#GoblinGarage","#AskAnAlchemist","#CityWatch","#AirMail","#DragonChef",
     "#GhostWalk","#PortalPets","#DruidLife","#FlightPath","#Engineering","#GoneFishing",
     "#EscortQuest","#Blacksmithing","#RollNeed","#SporeClub","#RaidBreakfast","#SnowDay","#MailRoom","#TelAbim"];
- const likes=[1842,7123,4118,9352,502,6510,1240,871,220,974,8310,203,1544,801,991,1510,332,612,1934,129];
+ const likes=[...featuredFilms.map(item=>item.likes),1842,7123,4118,9352,502,6510,1240,871,220,974,8310,203,1544,801,991,1510,332,612,1934,129];
  const images={
   heart:'<path fill="currentColor" d="M12 21C-8 9 6 -2 12 6C18 -2 32 9 12 21Z"/>',
   reply:'<path fill="currentColor" fill-rule="evenodd" d="M12 2C5.8 2 1 5.8 1 11s4.8 9 11 9h1l5 2-.5-3.2C21 17 23 14 23 11c0-5.2-4.8-9-11-9ZM6 10h2v2H6ZM11 10h2v2h-2ZM16 10h2v2h-2Z"/>',
@@ -72,10 +73,42 @@ const warTalkView=(()=>{
     get(key).querySelector('span').textContent=active?on:off;
    }
   }
+  const sheets=new Map(),portraits=new Image();
+  portraits.src=cityArt('KekTok/Creators');
+  function portrait(node,i){
+   const ctx=node.getContext('2d');
+   if(i>=first){delete node.dataset.face;paint.avatar(ctx,i-first);return}
+   ctx.clearRect(0,0,112,112);
+   const reveal=()=>{
+    if(root.isConnected&&node.isConnected&&node.dataset.face===String(i)&&portraits.naturalWidth)
+     ctx.drawImage(portraits,i*128,0,128,128,0,0,112,112);
+   };
+   node.dataset.face=String(i);
+   if(portraits.complete&&portraits.naturalWidth)ctx.drawImage(portraits,i*128,0,128,128,0,0,112,112);
+   else portraits.addEventListener('load',reveal,{once:true});
+  }
   function draw(){
    const phase=elapsed/(clips[index].seconds*1000)%1;
    progress.value=phase*100;
-   paint(g,index,phase*100);
+   if(index>=first){paint(g,index-first,phase*100);return}
+   const item=clips[index];
+   let sheet=sheets.get(index);
+   if(!sheet){
+    const n=index;
+    sheet=new Image();
+    sheets.set(n,sheet);
+    sheet.onload=()=>{if(root.isConnected&&n===index)draw()};
+    sheet.src=cityArt('KekTok/'+item.id);
+   }
+   if(sheet.naturalWidth!==1880||sheet.naturalHeight!==3600){
+    const bg=g.createLinearGradient(0,0,canvas.width,canvas.height);
+    bg.addColorStop(0,'#312058');bg.addColorStop(1,'#071635');
+    g.fillStyle=bg;g.fillRect(0,0,canvas.width,canvas.height);
+    g.fillStyle='#ffffff';g.font='bold 34px sans-serif';g.fillText('@'+item.name,50,475);
+    return;
+   }
+   const pos=Math.floor(phase*72);
+   g.drawImage(sheet,(pos%8)*235,Math.floor(pos/8)*400,235,400,0,0,canvas.width,canvas.height);
   }
   function tick(now){
    if(!root.isConnected)return;
@@ -102,7 +135,7 @@ const warTalkView=(()=>{
    index=i;
    const item=clips[index],info=root.querySelector('.wtInfo');
    root.dataset.short=String(index+1);
-   paint.avatar(root.querySelector('.wtRail canvas').getContext('2d'),index);
+   portrait(root.querySelector('.wtRail canvas'),index);
    info.querySelector('strong').textContent='@'+item.name;
    info.querySelector('span').textContent=item.line;
    info.querySelector('b').textContent=item.place+' \u00b7 '+item.seconds+'s';
@@ -147,7 +180,7 @@ const warTalkView=(()=>{
      const author=(index+1+n)%clips.length;
      const row=document.createElement('li');
      row.innerHTML=avatar+'<strong></strong><span></span>';
-     paint.avatar(row.querySelector('canvas').getContext('2d'),author);
+     portrait(row.querySelector('canvas'),author);
      row.querySelector('strong').textContent='@'+clips[author].name;
      row.querySelector('span').textContent=line;
      list.append(row);
@@ -206,6 +239,8 @@ const warTalkView=(()=>{
   const resetMotion=()=>select(index);
   motion.addEventListener('change',resetMotion);
   root.dispose=()=>{
+   for(const sheet of sheets.values())sheet.onload=null;
+   sheets.clear();
    motion.removeEventListener('change',resetMotion);
    cancelTap();clearTimeout(burstTimer);cancelAnimationFrame(frame);
   };

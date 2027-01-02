@@ -16,7 +16,7 @@ Open **Apps → SpotiFight** or type `/ipeel music` in phone mode. The player fi
 
 Leave **Automatic music** on and sign back in. With a playable mix and WoW audio enabled, listen for the appropriate track without opening Library. A fresh profile stays off. If another music player owns the soundtrack, check that player first.
 
-The [Home widget](../media/city/home.png) sits under the latest message. Use **Previous**, **Play**, **Pause** and **Next** without leaving Home. Tap the song area to open SpotiFight. **Pause** gives the same temporary silence as **Stop** in the full player. Play picks up the mix for your current situation. It cannot seek to an exact second. If automatic playback is off, open Library to opt in. A title or timer alone cannot tell you whether WoW played the track. [Login sound report](https://github.com/LML-Studio/iPeel/issues/89)
+The player sits at the top of Home, even when docked. Use **Previous**, **Play**, **Pause** and **Next** without leaving Home. Tap the song area to open SpotiFight. **Pause** gives the same temporary silence as **Stop** in the full player. Play starts the current mix again. It cannot seek to an exact second. Open Library to opt in if automatic playback is off. A title or timer alone cannot tell you whether WoW played the track. [Earlier layout](../media/city/home.png) · [Login sound report](https://github.com/LML-Studio/iPeel/issues/89)
 
 ## Stop or turn off?
 
@@ -55,6 +55,8 @@ After an automatic fanfare, the player picks the mix for your location before re
 Open **Settings → Audio**. [Mix with WoW](../media/dispatch/audio.png) starts off. The band takes over the soundtrack while playing. Switch mixing on to hear both. Switching restarts the track. **Stop** asks for silence in either mode.
 
 **WoW's Music controls also affect other add-ons.** Check the existing values before you change them.
+
+The **+** and **-** buttons on the left edge change WoW Music immediately in five-point steps from 0 to 100%. The level applies to both SpotiFight playback modes, even while docked. It stays set after you turn SpotiFight off. These buttons leave the Music switch, master volume, effects and playback alone. Hover for the level or a warning. Stop an active SMBHUD music player first.
 
 - If WoW Music is off, turn on SpotiFight and choose **Audio → Enable WoW Music**. Review the volume. **Apply** enables the shared channel at that level. **Cancel** leaves it alone.
 - In **Settings** or **Audio**, **+** and **-** propose a change of five percentage points. [Review the old and proposed levels](../media/dispatch/volume.png). Choose **Cancel** or **Apply**. If the level changed elsewhere, check it again.

@@ -5,13 +5,13 @@
 | Thread | Where your words go |
 | --- | --- |
 | Your partner's name | Only to the local reply system. No player, guild or online service receives your text. |
-| Fan club | Local, read-only cheers from fictional supporters. |
+| Fan club | Archived local cheers. New personal killing blows go to [Guard Radio](Guard-Radio.md). |
 | Battleground | The current field can send live team text. A previous field is a record. |
 | A player from Match or Contacts | Quick phrases and **Send** request real WoW whispers. **Invite** is separate. [Profile sharing and contacts](Controls.md#match-and-contacts) |
 
 ## One card, many texts
 
-Look at [the stack on Home](../media/city/stack.png). The front card previews a message. Swipe right to switch between the two latest previews without reading them. Swipe left to dismiss the visible one. The red number over **Messages** counts unread items, including ones behind that card. Dock the phone to find the count beside the clock. Open the message to read it. Dismissing a preview removes that notification from the count and leaves the thread available. [The badge report](https://github.com/LML-Studio/iPeel/issues/91) covers the number hiding behind the icon. The second row on Home now belongs to [SpotiFight](SpotiFight.md#on-home).
+The latest unread text sits just above the phone on Home and launcher pages, including docked Home. The red number counts unread texts, including any behind it. Swipe right to switch between the newest two without reading them. Tap one to open its conversation and clear the alert. If combat blocks waking the dock, use the power key first. Swipe left or tap **×** to dismiss just that preview and keep the conversation. The badge on **Messages** shows the same unread count. [Earlier layout](../media/city/stack.png) · [Badge report](https://github.com/LML-Studio/iPeel/issues/91)
 
 **“Ten seconds” is an estimate.** Your fictional partner can remind you about a personal [Restoration or Berserking pickup](Battlegrounds.md#personal-pickups) shortly before the estimate expires and again at zero. Both hints are temporary. In Arathi the next buff at the spot can be different. Only the second reminder calls for a buzz. Phone audio and motion preferences still apply. This stays on your phone. A teammate gets no warning, and the game might have given that pickup to somebody else.
 
@@ -30,7 +30,7 @@ For the dinner in the cover image, choose Selene and the Feminine writing style.
 
 No. The match total and this life's heat are different counters.
 
-| Example with texts and cheers on | What to look for |
+| Example with texts and milestone photos on | What to look for |
 | --- | --- |
 | Four personal K.O.s, a death, then one more | Five for the match. Your chosen partner sends a picture. Heat starts over and shows one. |
 | Ten for the match, zero deaths | A second milestone picture. The regular top photo range is open. |
@@ -40,17 +40,17 @@ No. The match total and this life's heat are different counters.
 
 At **5, 10, 15, 20 and every five personal K.O.s after that**, check your chosen partner's thread and **Photos → Partner album**. The name, portrait and selfie belong to the same person. Changing partners affects future messages. Old pictures keep their original sender.
 
-[Choose Mira](../media/dispatch2/mira-choice.png), then compare [the fifth K.O. on Home](../media/dispatch2/mira-5.png) with [the thread after ten](../media/dispatch2/mira-thread-10.png). The same fictional partner appears in the card, thread and attachment. At fifteen and twenty, check the sender and open each photo. If you change the portrait, compare a new milestone with the saved ones.
+[Choose Mira](../media/dispatch2/mira-choice.png) and check [the thread after ten](../media/dispatch2/mira-thread-10.png). Open each photo to compare its sender with your selection. These pictures arrive quietly in the thread and album. They never add a K.O. alert to Home.
 
-The Fan club still cheers individual K.O.s. If you left both portrait choices on automatic, or switched off partner texts, the Fan club also handles the milestone pictures. Turning off K.O. cheers stops those milestones. The crowd can borrow a friendly character's appearance. Its names and messages are fictional. Nobody in your group sent a picture.
+Leaving both portrait choices on automatic or turning partner texts off stops new milestone photos. The old K.O. cheers preference now controls **Milestone photos**. Fan club messages and pictures from earlier versions remain readable. The phone no longer samples allies for supporters.
 
-Each of 16 identities has 12 regular pictures, five new milestone shots and five new flawless finishes. That's **160 new square pictures**. The fan shots live in Fan club threads. Look in **Photos → Partner album** for your partner's retained pictures.
+Each of 16 identities has 12 regular pictures, five new milestone shots and five new flawless finishes. That's **160 new square pictures**. Earlier fan shots stay in archived threads. Look in **Photos → Partner album** for your partner's retained pictures.
 
 ## What survives logout?
 
 - Each character keeps recent preset exchanges, up to 20 partner milestones, 20 match results and 20 cheers per fictional supporter. A conversation shows at most 20 entries. New entries can displace old ones. Clearing partner history or deleting K.O. cheers also removes the partner milestones.
 - Custom partner text and the reply it triggers are session-only. A reload or logout ends that session. iPeel also keeps real direct chats in memory only. WoW and other add-ons can have their own logs.
 - Saved team history can contain words you sent. Review **Messages → History** to turn it off or clear calls and cheers separately. Keep private details out of team messages.
-- **Settings → Partner texts** has separate controls for partner texts, Match and queue tips, and K.O. cheers. Muting leaves history in place. **Clear partner history** asks first. Cancel to keep your letters.
+- **Settings → Partner texts** has separate controls for partner texts, Match and queue tips, and milestone photos. Muting leaves history in place. **Clear partner history** asks first. Cancel to keep your letters.
 
 [Home and heat](Arcade-and-Layout.md) · [Real players](Controls.md#match-and-contacts) · [Camera and Media](Media.md) · [Pocket guide](Home.md)

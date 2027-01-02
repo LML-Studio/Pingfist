@@ -10,17 +10,21 @@
 
 [Phone keys](../media/apps/AB.png) · [Map shortcut](../media/apps/AB-map.png) · [Enemy counts](../media/apps/blacksmith-count.png)
 
+## Try support calls privately
+
+Choose **Town · Azeroth** in the browser studio. Set **Party size** to 2 or more and open **Call**. Hover over **Mana**, or use the arrow keys to reach it. The preview below the grid shows the group and the words “I am low on mana.” Try **Heal** and **Dispel**. Each selection stays in this preview. Choose a battleground and open **Call → Team** beside the operator to try the twelve support keys. Right-click one to preview a raid warning. Escape returns to the orders.
+
 ## Check the game safely
 
 [![The phone opens on Arathi Basin locations. The number key beside Blacksmith opens six groups.](../media/apps/incoming.png)](../media/apps/blacksmith-count.png)
 
-*The picture shows the phone controls rendered offline. A teammate can confirm what reached the channel.*
+*The picture shows an earlier offline layout. The current keys have short captions. A teammate can confirm what reached the channel.*
 
-In town, type `/ipeel phone` and open **Call**. Look for [Call a taxi](../media/dispatch/call.png). There are no live battlefield keys here. Leave the shortcut alone for a private check. [Taxi](Taxi-and-DoughDash.md) and the outdoor [Map](Street-Map.md) can start a real driver search. Skip both for this exercise. Full bars alone never enable a tactical call. Open **Settings → Call wording** to inspect the templates. Editing text alone cannot request chat.
+In town, type `/ipeel phone` and open **Call**. Look for [Call a taxi](../media/dispatch/call.png). **Team calls** can send directly if you have a group. Hover without clicking to check a phrase. The [login search](Taxi-and-DoughDash.md#the-first-search) can already have asked for offers. [Taxi](Taxi-and-DoughDash.md) and the outdoor [Map](Street-Map.md) can start a real driver search. Skip both for this exercise. Full bars alone never enable a tactical call. Open **Settings → Call wording** to inspect the templates. Editing text alone cannot request chat.
 
 During a live Arathi match, check the field, faction, phase, location and count. Use **one** route when the warning is useful to consenting teammates. **The last tap can send immediately.**
 
-**Open Call and left-click Blacksmith inside the phone.** WoW runs the [battleground macro](Controls.md#who-hears-a-call). Right-click only for a raid warning when authorized.
+**Open Call and hover over Blacksmith inside the phone.** Check the text and the two routes. Left-click to run the [battleground macro](Controls.md#who-hears-a-call). Right-click only for a raid warning when authorized.
 
 To include a count, click **#** beside Blacksmith instead, then **2-3**. The default English message is **Blacksmith - 2-3 incoming!** You can back out before picking a group. For a one-click pin, use **Call → Map → Blacksmith**. No draft or confirmation is required. Ask a teammate to confirm the channel and that they saw exactly one line.
 

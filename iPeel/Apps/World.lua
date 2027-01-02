@@ -8,16 +8,51 @@ local dirty=true
 local openAPI,focus,menu,scheduled
 local hooked={}
 local function on() return S.prefs and S.prefs.pins~=false end
+local function worldEnabled()
+    return on() and S.ready and P.db and P.db.hudEnabled and P.Phone.active and S.IsTownMap()
+end
+local function available(f)
+    f=plain(f)
+    if type(f)~="table" and type(f)~="userdata" then return end
+    if f.IsForbidden and read(f.IsForbidden,f)~=false then return end
+    return f
+end
 local function controller()
     local styles=Enum and Enum.InputDeviceInterfaceType
     return styles and styles.Gamepad~=nil and C_InputInterfaceStyle
         and read(C_InputInterfaceStyle.GetCurrentStyle)==styles.Gamepad
 end
 local function visible(f)
-    return f and read(f.IsVisible or f.IsShown,f)==true
+    return available(f) and read(f.IsVisible or f.IsShown,f)==true
 end
 local function activeMap()
     if visible(WorldMapFrame) then return WorldMapFrame end
+end
+local function canvas(map)
+    local sc=map and available(map.ScrollContainer)
+    if map and plain(map.ScrollContainer) and not sc then return end
+    local host=map and read(map.GetCanvas,map)
+    if not host and sc then host=plain(sc.Child) or read(sc.GetScrollChild,sc) end
+    if not available(host) or host.IsProtected and read(host.IsProtected,host)~=false then return end
+    return host,sc
+end
+-- Only the phone moves above a full-screen native map. Leave the game's
+-- map open, and give the phone its normal strata back as soon as it closes.
+local lifted
+function S.FrontOnMap()
+    local root=P.Phone.root
+    if S.Busy() or not activeMap() or not visible(root) then return end
+    local previous=read(root.GetFrameStrata,root)
+    if previous=="FULLSCREEN_DIALOG" then return end
+    lifted=previous or "HIGH"
+    root:SetFrameStrata("FULLSCREEN_DIALOG")
+    root:Raise()
+end
+local function lowerPhone()
+    if not lifted or S.Busy() then return end
+    local root=P.Phone.root
+    if available(root) and read(root.GetFrameStrata,root)=="FULLSCREEN_DIALOG" then root:SetFrameStrata(lifted) end
+    lifted=nil
 end
 local function activeTaxi()
     if visible(TaxiFrame) then return TaxiFrame end
@@ -50,6 +85,7 @@ local function worldPoint(id,x,y)
 end
 local function makeProjector(id,width,height,layer)
     local region=worldPoint(id,.5,.5)
+    local boxes={}
     return function(from,x,y)
         if not num(from) or not unit(x) or not unit(y) then return end
         local u,v
@@ -61,8 +97,19 @@ local function makeProjector(id,width,height,layer)
             local r,pt=worldPoint(from,x,y)
             if r and (not region or r==region) and pt then
                 local a,b=read(C_Map.GetMapPosFromWorldPos,r,pt,id)
-                u,v=xy(b)
-                if not u then u,v=xy(a) end
+                if num(a)==id then u,v=xy(b)
+                elseif not num(a) then u,v=xy(a) end
+            end
+            -- Some city/continent pairs have no world-vector conversion.
+            -- Only accept a complete child rectangle inside the shown map.
+            if not u and C_Map.GetMapRectOnMap then
+                if boxes[from]==nil then
+                    local l,r,t,b=read(C_Map.GetMapRectOnMap,from,id)
+                    boxes[from]=unit(l) and unit(r) and unit(t) and unit(b) and l<r and t<b
+                        and (r-l<1 or b-t<1) and {l,r-l,t,b-t} or false
+                end
+                local q=boxes[from]
+                if q then u,v=q[1]+q[2]*x,q[3]+q[4]*y end
             end
         end
         u,v=num(u),num(v)
@@ -74,9 +121,9 @@ local function cheapest(a,b)
     if a.price~=b.price then return a.price<b.price end
     return a.name<b.name
 end
-local function groups()
+local function groups(rows)
     local sets={}
-    for _,r in pairs(S.Offers()) do
+    for _,r in pairs(rows or S.Offers()) do
         if r.dest and r.dest~="" and r.name and num(r.price) and r.state~="closed" then
             local g=sets[r.dest] or {place=r.dest,list={}}
             g.list[#g.list+1]=r
@@ -100,65 +147,87 @@ local function groups()
     return out,sets
 end
 local function tipOff(b)
-    if GameTooltip and GameTooltip.IsOwned and GameTooltip:IsOwned(b) then GameTooltip:Hide() end
+    if available(GameTooltip) and read(GameTooltip.IsOwned,GameTooltip,b) then GameTooltip:Hide() end
 end
 local function tip(b)
     local t=GameTooltip
-    if not t or not b.group then return end
+    if not available(t) or not b.group or S.Busy() then return end
+    if not b.taxi and not worldEnabled() then return end
     t:SetOwner(b,"ANCHOR_RIGHT")
     local shown=0
     t:SetText("Taxi",1,.8,.22)
     for _,g in ipairs(b.group) do
-        t:AddLine(g.place..(g.approx and "  /  Area centre" or ""),.88,.81,1)
+        t:AddLine(g.place..(g.approx and "  /  "..S.WorldL("Approximate area") or ""),.88,.81,1)
         for _,d in ipairs(g.list) do
             if shown>=6 then break end
-            local label=S.Nick(d.name).."  /  "..(d.state or "Unknown")
-            if num(d.queue) and d.queue>0 then label=label.."  /  "..d.queue.." waiting" end
-            t:AddDoubleLine(label,S.Gold(d.price),1,1,1,1,.8,.45)
+            local label=S.Nick(d.name).."  /  "..S.WorldL(d.state=="open" and "Available" or "Busy")
+            if num(d.queue) and d.queue>0 then label=label.."  /  "..S.WorldL("%d waiting"):format(d.queue) end
+            if t.AddDoubleLine then t:AddDoubleLine(label,S.Gold(d.price),1,1,1,1,.8,.45)
+            else t:AddLine(label.."  /  "..S.Gold(d.price),1,1,1) end
             shown=shown+1
         end
         if shown>=6 then break end
     end
-    if b.total>shown then t:AddLine("And "..(b.total-shown).." more",.8,.8,.9) end
+    if b.total>shown then t:AddLine(S.WorldL("And %d more"):format(b.total-shown),.8,.8,.9) end
     if b.taxi then t:AddLine(b.taxi,.8,.8,.9) end
-    t:AddLine(#b.group==1 and "Click to compare. Right-click for routes." or "Click to choose a destination.",.55,1,.85)
+    local hint
+    if b.taxi then hint=#b.group==1 and "Click to compare. Right-click for routes." or "Click to choose a destination."
+    else hint=S.WorldL(b.total==1 and "Review quote" or "Choose an offer") end
+    t:AddLine(hint,.55,1,.85)
+    if not b.taxi then t:AddLine(S.WorldL("Right-click for routes"),.72,.85,1) end
     t:Show()
 end
 local function clicked(b,button)
-    if not on() or not b.group or not b.token or b.token~=b.signature or not visible(b) or S.Busy() or controller() then return end
+    local token=b.token
     b.token=nil
+    if not on() or not b.group or not token or token~=b.signature or not visible(b) or S.Busy() or controller() then return end
+    if not b.taxi then
+        local map=activeMap()
+        if not worldEnabled() or not map or canvas(map)~=world.canvas or number(map,"GetMapID")~=world.map
+            or number(world.canvas,"GetWidth")~=world.width or number(world.canvas,"GetHeight")~=world.height then return end
+        if button~="RightButton" then
+            local snapshots={}
+            for _,g in ipairs(b.group) do snapshots[#snapshots+1]=g.list[1] end
+            if S.OpenMapOffers(snapshots) then tipOff(b) end
+            return
+        end
+    end
     local _,latest=groups()
-    local places={}
+    local places,seen={},{}
     for _,g in ipairs(b.group) do
-        if latest[g.place] then places[#places+1]=g.place end
+        if latest[g.place] and not seen[g.place] then places[#places+1]=g.place seen[g.place]=true end
     end
     if #places==0 then S.Note("These offers are no longer available.") return end
     if #places==1 and button~="RightButton" then S.SelectPlace(places[1]) return end
     menu=places
     S.Open("mapMenu")
+    if not b.taxi and S.Current()=="mapMenu" then S.FrontOnMap() end
 end
 local function button(parent,flight)
     local b=CreateFrame("Button",nil,parent)
     b:RegisterForClicks("LeftButtonUp","RightButtonUp")
     local bg=b:CreateTexture(nil,"BACKGROUND")
-    bg:SetAllPoints(b)
-    bg:SetTexture(S.Icon(flight and "button" or "tile"))
+    bg:SetTexture(S.Icon(flight and "button" or "dot"))
     local icon=b:CreateTexture(nil,"ARTWORK")
-    icon:SetTexture(S.Icon("portal"))
+    icon:SetTexture(flight and S.Icon("portal") or P.media.."WorldMap\\Cab.tga")
     local label=b:CreateFontString(nil,"OVERLAY","GameFontNormalSmall")
     label:SetTextColor(.99,.92,.7)
     label:SetShadowColor(0,0,0,1)
     label:SetShadowOffset(1,-1)
     if flight then
+        bg:SetAllPoints(b)
         b:SetSize(76,20)
         icon:SetPoint("LEFT",b,"LEFT",3,0)
         icon:SetSize(14,14)
         label:SetPoint("CENTER",b,"CENTER",8,0)
     else
-        b:SetSize(26,26)
-        icon:SetSize(20,20)
+        b:SetSize(36,36)
+        icon:SetSize(36,36)
         icon:SetPoint("CENTER")
-        label:SetPoint("BOTTOMRIGHT",b,"BOTTOMRIGHT",3,-1)
+        bg:SetDrawLayer("ARTWORK",1)
+        bg:SetSize(22,22)
+        bg:SetPoint("CENTER",b,"TOPRIGHT",-4,-5)
+        label:SetPoint("CENTER",bg,"CENTER",0,0)
     end
     b.icon,b.label,b.bg=icon,label,bg
     b:SetScript("OnEnter",function(self) S.Guard(tip,self) end)
@@ -166,7 +235,7 @@ local function button(parent,flight)
     if controller() then
         b:EnableMouse(false)
     else
-        b:SetScript("OnMouseDown",function(self) self.token=self.signature end)
+        b:SetScript("OnMouseDown",function(self) self.token=not S.Busy() and self.signature or nil end)
         b:SetScript("OnClick",function(self,key) S.Guard(clicked,self,key) end)
     end
     b:SetScript("OnHide",function(self) self.token=nil tipOff(self) end)
@@ -210,6 +279,11 @@ local function paint(l,n,bundle,x,y,flight)
     for _,g in ipairs(bundle) do
         count=count+#g.list
         parts[#parts+1]=g.place
+        if not flight then
+            local d=g.list[1]
+            parts[#parts+1]=table.concat({d.name,d.key,d.ownerKey or "",d.source,d.state,d.price,
+                d.map or "",d.x or "",d.y or "",d.spotMap,d.spotX,d.spotY},"\t")
+        end
         if not first or cheapest(g.list[1],first) then first=g.list[1] end
     end
     local sig=table.concat(parts,"\n")
@@ -220,15 +294,19 @@ local function paint(l,n,bundle,x,y,flight)
     b:SetScale(l.ratio)
     b:SetPoint("CENTER",l.holder,"TOPLEFT",x/l.ratio,-y/l.ratio)
     b.bg:SetVertexColor(.12,.095,.23,1)
-    if first.state=="open" then b.icon:SetVertexColor(.46,.98,.78)
-    else b.icon:SetVertexColor(.98,.71,.38) end
     if flight then
+        if first.state=="open" then b.icon:SetVertexColor(.46,.98,.78)
+        else b.icon:SetVertexColor(.98,.71,.38) end
         local price=first.price
         b.label:SetText(price>=10000 and ("%.1fg"):format(price/10000) or S.Gold(price))
         b.label:SetWidth(56)
-    else b.label:SetText(count>1 and (count>99 and "99+" or count) or "") end
+    else
+        b.bg:SetShown(count>1)
+        b.icon:SetAlpha(first.state=="open" and 1 or .78)
+        b.label:SetText(count>1 and (count>99 and "99+" or count) or "")
+    end
     b:Show()
-    if GameTooltip and GameTooltip.IsOwned and GameTooltip:IsOwned(b) then S.Guard(tip,b) end
+    if available(GameTooltip) and read(GameTooltip.IsOwned,GameTooltip,b) then S.Guard(tip,b) end
 end
 local function rect(frame)
     if not visible(frame) then return end
@@ -294,8 +372,7 @@ local function trace(index,project,left,top,right,bottom)
     for i=used+1,#world.dots do world.dots[i]:Hide() end
 end
 local function showWorld(map,list,index)
-    local sc=map and map.ScrollContainer
-    local host=sc and (sc.Child or read(sc.GetScrollChild,sc))
+    local host,sc=canvas(map)
     local id=number(map,"GetMapID")
     local w,h=number(host,"GetWidth"),number(host,"GetHeight")
     if not host or not id or not w or not h or w<1 or h<1 then clear(world) return end
@@ -305,12 +382,18 @@ local function showWorld(map,list,index)
     local project=makeProjector(id,w,h,a)
     local left,top,right,bottom=bounds(host,sc,w,h)
     world.canvas,world.map,world.width,world.height=host,id,w,h
+    world.private,world.sharing=S.prefs.private,S.WuberEnabled()
     world.left,world.top,world.right,world.bottom=left,top,right,bottom
     local bundles={}
-    local radius=27*world.ratio
-    for _,g in ipairs(list) do
-        local x,y=project(g.map,g.x,g.y)
+    local radius=44*world.ratio
+    -- Group by actual position, not by destination. Two separate corners
+    -- of the same city may have different drivers and different fares.
+    for _,d in ipairs(list) do
+        local x,y
+        if d.u then x,y=project(d.spotMap,d.spotX,d.spotY) end
         if x and x>=left and x<=right and y>=top and y<=bottom then
+            y=max(top+18*world.ratio,y-14*world.ratio)
+            local g={place=d.dest,approx=d.area,list={d}}
             local chosen
             for _,p in ipairs(bundles) do
                 if abs(p.x-x)<radius and abs(p.y-y)<radius then chosen=p break end
@@ -407,9 +490,13 @@ local function redraw()
     dirty=false
     local a,b=activeMap(),activeTaxi()
     if not on() or not (a or b) then clear(world) clear(taxi) return end
-    local list,index=groups()
-    if a then showWorld(a,list,index) else clear(world) end
-    if b then showTaxi(b,list) else clear(taxi) end
+    if a and worldEnabled() then
+        local rows,expiry=S.MapOffers()
+        world.expires=expiry
+        local _,index=groups(rows)
+        showWorld(a,rows,index)
+    else clear(world) end
+    if b then showTaxi(b,groups()) else clear(taxi) end
 end
 local function update()
     dirty=true
@@ -513,13 +600,14 @@ local function attach()
         read(a.RegisterCallback,world,"OpenMap_StitchedChanged",update)
     end
     for _,key in ipairs({"WorldMapFrame","TaxiFrame","FlightMapFrame"}) do
-        local f=plain(_G[key])
+        local f=available(_G[key])
         if f and not hooked[f] and f.HookScript then
             hooked[f]=true
             read(f.HookScript,f,"OnShow",update)
             read(f.HookScript,f,"OnSizeChanged",update)
             read(f.HookScript,f,"OnHide",function()
                 if not S.Busy() then S.Guard(clear,f==WorldMapFrame and world or taxi) end
+                if f==WorldMapFrame then lowerPhone() end
                 dirty=true
             end)
             if f==WorldMapFrame and type(f.OnMapChanged)=="function" and type(hooksecurefunc)=="function" then
@@ -533,17 +621,29 @@ S.On("READY",attach)
 S.On("ADDON_LOADED",function(name)
     if name=="OpenMap" or name=="Blizzard_WorldMap" or name=="Blizzard_FlightMap" then attach() end
 end)
-S.On("PLAYER_REGEN_ENABLED",function() if dirty then redraw() end end)
-for _,event in ipairs({"DRIVERS","RIDE","TAXIMAP_OPENED","TAXIMAP_CLOSED"}) do S.On(event,update) end
+S.On("PLAYER_REGEN_DISABLED",function()
+    -- Invalidate gestures only. Do not touch map frames in combat.
+    dirty=true
+    for i=1,world.used do world.pins[i].token=nil end
+    for i=1,taxi.used do taxi.pins[i].token=nil end
+end)
+S.On("PLAYER_REGEN_ENABLED",function()
+    if not activeMap() then lowerPhone() end
+    if dirty then redraw() end
+end)
+for _,event in ipairs({"DRIVERS","LEGACYDRIVERS","RIDE","TAXIMAP_OPENED","TAXIMAP_CLOSED"}) do S.On(event,update) end
 S.On("SECOND",function()
     if scheduled or not on() or S.Busy() then return end
     local map=activeMap()
     if not map and not activeTaxi() then return end
+    if map and not worldEnabled() then clear(world) map=nil end
+    if not map and not activeTaxi() then return end
     idle=idle+1
-    if dirty or idle>=5 or (map and (focus or S.Net.ride or (S.OldTrip and S.OldTrip()))) then redraw() return end
+    if dirty or idle>=5 or (map and (world.private~=S.prefs.private or world.sharing~=S.WuberEnabled()
+        or S.Now()>=(world.expires or 0) or focus or S.Net.ride
+        or (S.OldTrip and S.OldTrip()))) then redraw() return end
     if not map then return end
-    local sc=map.ScrollContainer
-    local host=sc and (sc.Child or read(sc.GetScrollChild,sc))
+    local host,sc=canvas(map)
     local w,h=number(host,"GetWidth"),number(host,"GetHeight")
     if not host or host~=world.canvas or number(map,"GetMapID")~=world.map or w~=world.width or h~=world.height then
         redraw()

@@ -718,6 +718,11 @@ do
     -- exclude the similarly named racial and potion. No locale-dependent match.
     local ids={[23505]=1,[24378]=1,[1286304]=1,[23493]=2,[24379]=2,[1286344]=2}
     local spans={120,30}
+    function P:PickupEstimate(k)
+        -- Return estimates carried forward from the field guide. These are
+        -- independent of the active aura duration. Arathi rolls a new type.
+        return self.mapCode=="AB" and 90 or spans[k]
+    end
     local function public(v)
         if issecretvalue and issecretvalue(v) then return nil end
         if canaccessvalue and not canaccessvalue(v) then return nil end
@@ -781,7 +786,7 @@ do
         if type(aura)~="table" then return end
         local spell=public(aura.spellId)
         local k=ids[spell]
-        if not k or not allowed(spell) or P:MatchPhase()~=3 then return end
+        if not k or not allowed(spell) or P:MatchPhase()~=3 or P:LiveMap()~=f.code then return end
         local slot=f.slots[k]
         local now=GetTime()
         local duration,expiry=public(aura.duration),public(aura.expirationTime)
@@ -793,19 +798,19 @@ do
         if duration and expiry then
             start=math.min(now,expiry-duration)
             if start<f.since-1 then return end
-        elseif added and type(instance)=="number" and instance>0 and instance~=slot.instance then
+        elseif added and type(instance)=="number" and instance>0 and instance<1e12 and instance%1==0
+            and instance~=slot.instance then
             start=now
         end
         if not start or slot.start and start<=slot.start+.5 then return end
-        -- Arathi rotates the pickup at each base. Only the timer is estimated.
-        slot.instance,slot.start,slot.ends=instance,start,start+(f.code=="AB" and 90 or spans[k])
+        slot.instance,slot.start,slot.ends=instance,start,start+P:PickupEstimate(k)
         return true
     end
     local function readSpell(f,id)
         local api=C_UnitAuras
         if not api or not allowed(id) then return end
         local aura
-        if api.GetPlayerAuraBySpellID then aura=call(api.GetPlayerAuraBySpellID,id)
+        if type(api.GetPlayerAuraBySpellID)=="function" then aura=call(api.GetPlayerAuraBySpellID,id)
         else aura=call(api.GetUnitAuraBySpellID,"player",id) end
         if type(aura)=="table" and public(aura.spellId)==id then return observe(f,aura) end
     end
@@ -813,7 +818,8 @@ do
         -- A late scan may recover the original start from readable timestamps.
         -- Never restart an estimate from the moment of a full update.
         local changed
-        if refresh or public(info.isFullUpdate)==true then
+        if refresh or not info or public(info.isFullUpdate)==true then
+            f.nextRecovery=GetTime()+2
             for id in pairs(ids) do changed=readSpell(f,id) or changed end
         else
             local added=public(info.addedAuras)
@@ -822,11 +828,18 @@ do
             end
             local updated=public(info.updatedAuraInstanceIDs)
             local get=C_UnitAuras and C_UnitAuras.GetAuraDataByAuraInstanceID
+            local restricted=C_Secrets and C_Secrets.ShouldUnitAuraInstanceBeSecret
             if get and type(updated)=="table" then
                 for j=1,math.min(80,#updated) do
                     local key=public(updated[j])
-                    if type(key)=="number" and (key==f.slots[1].instance or key==f.slots[2].instance) then
-                        changed=observe(f,call(get,"player",key)) or changed
+                    -- The addition may have been unavailable. A later public
+                    -- update needs a matching identity and its original time.
+                    if type(key)=="number" and key>0 and key<1e12 and key%1==0
+                        and (not restricted or call(restricted,"player",key)==false) then
+                        local aura=call(get,"player",key)
+                        if type(aura)=="table" and public(aura.auraInstanceID)==key then
+                            changed=observe(f,aura) or changed
+                        end
                     end
                 end
             end
@@ -845,9 +858,27 @@ do
     local function event(f,name,unit,info)
         if name=="PLAYER_LEAVING_WORLD" then clear(f) return end
         if not f.code or f.code~=P.mapCode or P.phase~=3 or P.completed or P.preparing or P:IsPreview() then return end
-        if name=="UNIT_AURA" and (public(unit)~="player" or type(public(info))~="table") then return end
+        if name=="UNIT_AURA" then
+            if public(unit)~="player" then return end
+            info=public(info)
+            if type(info)~="table" then
+                if GetTime()<(f.nextRecovery or 0) then return end
+                info=nil
+            end
+        end
         local ok,changed=pcall(scan,f,info,name=="PLAYER_REGEN_ENABLED")
-        if ok and changed then render(f) end
+        if ok and changed then
+            render(f)
+            if P.Phone and P.Phone.UpdatePickups then P.Phone:UpdatePickups() end
+        end
+    end
+    -- Recover an entirely missed gain in Warsong using the existing phone
+    -- ticker. Six known spells, no roster scan or per-frame aura queries.
+    function P:RecoverWarsongPickups(now)
+        local f=self.personalPickups
+        if not f or f.code~="WSG" or not C_UnitAuras or now<(f.nextRecovery or 0) then return end
+        f.nextRecovery=now+2
+        if self:LiveMap()=="WSG" and self:MatchPhase()==3 then event(f,"RECOVER") end
     end
     local function init(h)
         local f=CreateFrame("Frame",nil,h)
@@ -899,5 +930,6 @@ do
         f:RegisterEvent("PLAYER_REGEN_ENABLED")
         if f.RegisterUnitEvent then f:RegisterUnitEvent("UNIT_AURA","player")
         else f:RegisterEvent("UNIT_AURA") end
+        if code=="WSG" then event(f,"RECOVER") end
     end
 end

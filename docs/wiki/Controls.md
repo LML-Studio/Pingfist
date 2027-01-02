@@ -14,17 +14,18 @@
 | --- | --- |
 | `/ipeel` | Dock or wake the phone |
 | `/ipeel phone` or `/ipeel compact` | Select the default phone or the earlier panel |
-| `/ipeel call` or `/ipeel map` | Open a [tactical route](Battlegrounds.md) in a supported field. In town **Call** offers **Call a taxi**. **Map** can start a [driver search](Street-Map.md) outside instances. |
+| `/ipeel call` or `/ipeel map` | Open a [tactical route](Battlegrounds.md) in a supported field. In town **Call** offers **Call a taxi** and **Team calls**. **Map** can start a [driver search](Street-Map.md) outside instances. |
 | `/ipeel messages` | Open the phone inbox. In compact mode this opens the template editor. |
 | `/ipeel match` or `/ipeel contacts` | Browse the corresponding phone app |
 | `/ipeel partner` | Choose a portrait and [reply to a fictional partner](Messages.md) |
-| `/ipeel apps` | Open the seven-tile folder for [BonkBay](BonkBay.md), [ClamCents](ClamCents.md), [Daily Crit](Daily-Crit.md) and [four other apps](Media.md#apps) in phone mode |
+| `/ipeel apps` | Open the eight-tile folder for [BonkBay](BonkBay.md), [ClamCents](ClamCents.md), [Daily Crit](Daily-Crit.md), [Guard Radio](Guard-Radio.md) and [four other apps](Media.md#apps) in phone mode |
+| `/ipeel radio` | Open the private [Guard Radio police scanner](Guard-Radio.md) in phone mode |
 | `/ipeel bonkbay` or `/ipeel craft` | Find a crafter or manage your [BonkBay stall](BonkBay.md) |
 | `/ipeel clamcents` or `/ipeel bank` | Check your [ClamCents wallet](ClamCents.md) |
 | `/ipeel dailycrit` or `/ipeel news` | Read [The Daily Crit](Daily-Crit.md) in phone mode. Compact mode keeps its earlier `news` command. |
 | `/ipeel taxi` or `/taxi` | Choose [Need a ride? or Offer a ride](Taxi-and-DoughDash.md). The older `/ipeel soulber` and `/soulber` aliases remain available where free. |
 | `/ipeel taxi drive` or `/ipeel taxi track` | Check your station or follow a booking. Use `/ipeel taxi network` to check the connection. |
-| `/ipeel doughdash` or `/ipeel doughdash kitchen` | [Order provisions or open a mage kitchen](Taxi-and-DoughDash.md#doughdash) |
+| `/ipeel doughdash`, `/ipeel doughdash settings` or `/ipeel doughdash kitchen` | [Order provisions or open a mage kitchen](Taxi-and-DoughDash.md#doughdash) |
 | `/ipeel media` or `/ipeel kektok` | Open Apps or go straight to [KekTok](Media.md). The old `/ipeel wartalk` command still works |
 | `/ipeel music` | Open [SpotiFight](SpotiFight.md). The alias `/ipeel spotifight` works too. Use **Automatic music** in Library to turn it on or off. |
 | `/ipeel clock` | Open the [timer, stopwatch and alarms](Arcade-and-Layout.md#local-tools) |
@@ -43,19 +44,24 @@ For keyboard review, bind **Next phone control**, **Previous phone control**, **
 
 ## Who hears a call?
 
+Each Call shortcut has a native icon and a short caption. Hover to read the full message and its destination. In town, **Next phone control** and **Previous phone control** preview the line at the bottom. Activating the selection can send immediately. In a battleground, the tooltip reads the commands already prepared on the key. Their aliases can differ by client language.
+
 | Live action | Intended route |
 | --- | --- |
 | Call, left click on a site | A native battleground macro, such as `/bg Incoming Farm` |
+| Call → Team calls, outside a battleground | Left-click one of 24 shortcuts for the indicated group. Instance chat takes priority over raid, then party. A solo player can inspect the phrases. Right-click sends nothing. |
+| Call → Team, in a supported battleground | The twelve support icons use the field keys. Left sends to battleground chat, right requests a raid warning on the native deck. WoW checks permission. |
 | Call, right click on a site | The same call via `/rw`. WoW checks raid warning permissions. |
 | Call → Map | Click a pin for the same immediate warning or carrier report. |
 | Call → # beside a site | Pick a count to send the configured message. The number is the final click. |
 | Call → Help, Clear, Attack or Defend | Choose one site. Left requests battleground chat, right requests a raid warning. |
 | Battleground Map app, outside Call | Use the illustrated chart to explore or pick a location first. Its tactical menu uses the original group routing. |
-| Heal or Dispel | Local Say. Speech bubbles depend on recipient settings. |
+| Left side **+** or **-** on the phone | [WoW Music only](SpotiFight.md#shared-volume), including while docked. No chat or team alert. |
+| Heal or Dispel in compact mode | Local Say. Speech bubbles depend on recipient settings. |
 | Check ClamCents or read Daily Crit | Local. Coin history can identify characters on this account. Keep it private. |
 | Join the BonkBay market | Members of the temporary `iPeelBonkBay` channel can see your character name and discovery requests. [Leave market](BonkBay.md#choose-who-hears-you) stops local activity. |
 | Ask a group or open a stall in BonkBay | By default, eligible party or raid members with compatible phones can exchange offers. Orders and replies go to the selected peer. [What leaves the phone](BonkBay.md) |
-| Open Taxi, outdoor Map or DoughDash | Can join add-on channels. Taxi and outdoor Map can look for drivers as soon as they open. Read [what you share](Taxi-and-DoughDash.md#what-you-share) before searching, ordering or listing a service. |
+| Login, UI reload, Taxi, outdoor Map or DoughDash | By default, the [early search](Taxi-and-DoughDash.md#the-first-search) can ask for real offers on add-on channels. Set **Check rides and mages at login** in `/ipeel taxi network` for future sessions. `/ipeel taxi legacy` controls shared offers separately. Read [what you share](Taxi-and-DoughDash.md#what-you-share) before searching, ordering or listing a service. |
 | Read EQuestFax, dismiss an alert, change a template or trigger a K.O. effect | Private interface |
 
 **During combat, open Call from the phone dock.** The native keys are prepared on battleground entry. The layout lock does not gate a call. Joining during combat can delay setup until combat ends. In Warsong, report an enemy carrier position or open Protect for team orders. Back, Home and the side power key take the keys off screen. Reopening Call starts on locations again.
