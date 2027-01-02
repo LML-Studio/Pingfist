@@ -26,6 +26,8 @@ local function shot(key)
     if dumpPhone then dumpPhone(key,ui.frames,F) end
 end
 step(3)
+assert(P.whatsNew:IsVisible() and #F.notes==0)
+ui.press(P.whatsNew.done)
 step(2)
 local function first() return F.homeData.rows[1] end
 local function under() return first().under end

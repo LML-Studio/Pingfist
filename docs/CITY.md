@@ -1,6 +1,6 @@
 # A night in town with iPeel
 
-**1.0.0-apps.3 · WoW Forever test build** · [Install or upgrade](INSTALL.md) · [Full field guide](wiki/Home.md) · [Test card](PLAYTEST.md#city-checks) · [Earlier builds](HISTORY.md)
+**1.0.0-apps.4 · WoW Forever test build** · [Install or upgrade](INSTALL.md) · [Full field guide](wiki/Home.md) · [Test card](PLAYTEST.md#city-checks) · [Earlier builds](HISTORY.md)
 
 [![A Tel’Abim evening with the five-section PvP tablet and a phone showing the new chart.](media/scoreboard.png)](#the-big-screen)
 

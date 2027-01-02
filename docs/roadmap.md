@@ -1,6 +1,6 @@
 # iPeel roadmap
 
-Test [1.0.0-apps.3](CITY.md) in **WoW Forever 1.60.1.71619**. Begin with the [field checklist](PLAYTEST.md). The [ongoing Forever review](https://github.com/LML-Studio/iPeel/issues/53) also covers earlier revisions. Give the 868-file build its own commit, kit digest and results. Keep the compact fallback available. The [handoff](HANDOFF.md) identifies the current sources.
+Test [1.0.0-apps.4](CITY.md) in **WoW Forever 1.60.1.71619**. Begin with the [field checklist](PLAYTEST.md). The [ongoing Forever review](https://github.com/LML-Studio/iPeel/issues/53) also covers earlier revisions. Give the 868-file build its own commit, kit digest and results. Keep the compact fallback available. The [handoff](HANDOFF.md) identifies the current sources.
 
 ## What changed from the storyboard
 

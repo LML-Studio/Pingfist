@@ -4,7 +4,7 @@
 ## Notes: Your phone for PvP calls, maps, taxis, trades, gold, news, music and messages. /ipeel
 ## Notes-frFR: Téléphone, appels PvP, cartes, taxis, métiers, or, actualités, musique et messages. /ipeel
 ## Author: LML Studio
-## Version: 1.0.0-apps.3
+## Version: 1.0.0-apps.4
 ## IconTexture: Interface\AddOns\iPeel\Media\Phone\Key.tga
 ## SavedVariables: PingfistWelcomeDB, iPeelBankDB
 ## SavedVariablesPerCharacter: PingfistDB

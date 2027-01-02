@@ -1,5 +1,13 @@
 # iPeel changelog
 
+## 1.0.0-apps.4 · A front page on arrival
+
+**Forever test build** · 868 files · [Test the update](docs/PLAYTEST.md#apps-4-in-town)
+
+- The [release tablet](docs/wiki/Whats-New.md) now opens shortly after entering the world, even on a docked phone or while waiting in a queue. The vibration keeps its own timing.
+- Leave the checkbox empty to see the tablet again on reload. Checking it hides only this version. After combat, return to the same page with your choice intact.
+- Call has a darker symbol on the selected tab. The shortcut reminder follows your available slash command.
+
 ## 1.0.0-apps.3 · Meet me at the gate
 
 **Forever test build** · 868 files · [Install](docs/INSTALL.md) · [Try the phone in your browser](https://lml-studio.github.io/iPeel/phone/)

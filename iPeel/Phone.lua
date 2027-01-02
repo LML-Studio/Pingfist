@@ -364,9 +364,7 @@ function F:Follow(n)
 end
 function F:Home()
     self:Open("home")
-    if self.pendingEdition and self.app=="home" and P.ShowWhatsNew then
-        self.pendingEdition=P:ShowWhatsNew(true)=="busy" or nil
-    end
+    if self.pendingEdition and self.app=="home" then self.pendingEdition() end
 end
 function F:IsDesktop()
     return self.app=="home" or self.app=="launchers"
@@ -675,6 +673,7 @@ function F:Off()
     local wire=P.Craft and P.Craft.Wire
     if wire and wire.active then wire.Stop() end
     if self.cancelWake then self.cancelWake() end
+    if self.cancelEdition then self.cancelEdition() end
     self.pendingEdition=nil
     self:EndBuzz()
     if self.social and self.social.visible then self.social.Hide() end
@@ -1127,26 +1126,12 @@ do
         if C_Timer.NewTimer then token.timer=C_Timer.NewTimer(seconds,run)
         else C_Timer.After(seconds,run) end
     end
-    local retries=0
-    local function edition()
-        if P:ShowWhatsNew(true)=="busy" then
-            if retries<15 then
-                retries=retries+1
-                later(4,edition)
-                return
-            end
-            F.pendingEdition=true
-        end
-        finish()
-    end
     local function wake()
         if not F.active or not P.db.hudEnabled or F.mode=="off" then finish() return end
         if not InCombatLockdown() and not P.invited and not P.mapCode and not P.activeBattlefield then
             F:WakeBuzz()
         end
-        if not P.ShowWhatsNew then finish() return end
-        -- Give the first greeting its own moment before opening the tablet.
-        later(4.25,edition)
+        finish()
     end
     F.cancelWake=finish
     F.introAt=math.huge
@@ -1172,11 +1157,8 @@ do
         end
         stop()
         if entered and not loading then
-            if F.woke and P.ShowWhatsNew then later(4.25,edition)
-            else
-                F.introAt=GetTime()+5
-                later(6.25,wake)
-            end
+            F.introAt=GetTime()+5
+            later(6.25,wake)
         end
     end)
 end
@@ -1219,6 +1201,7 @@ function F:Start()
     end)
     self:Place()
     if self.active and db.hudEnabled and not t.off then
+        if P.ScheduleEdition then P:ScheduleEdition() end
         if t.docked then self:Dock()
         elseif db.reduce or InCombatLockdown() or t.startup==false then self:Home()
         else self:Boot() end

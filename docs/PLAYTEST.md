@@ -1,8 +1,8 @@
 # iPeel field checklist
 
-## Apps 3 in town
+## Apps 4 in town
 
-1. On an account that hid Apps 2, reload and stay on Home for about 11 seconds. Dismiss [the tablet](wiki/Whats-New.md) without checking the box. Reload, check it this time and repeat. Only the third run should skip the tablet. Reopen with `/ipeel whatsnew`.
+1. On an account that hid Apps 3, reload in town with the phone docked. Look for the tablet about 1.25 seconds after world entry, before the phone buzz. Dismiss [the tablet](wiki/Whats-New.md) without checking the box. Reload, check it this time and repeat. Only the third run should skip the tablet. Reopen with `/ipeel whatsnew`.
 2. With a consenting mage offering food, stay at full health and mana. Keep Wuber 2.9.28 installed and its window closed. Compare the first menu with another search after returning Home. Repeat with shared offers off. Check stock and location without placing an order.
 3. Inspect both map themes, a taxi pin and its fare. Hover a labeled Call key and verify the exact destination and text. Use the browser preview for taps if your group has not agreed to a test.
 4. Scroll from the gate story to the last joke in Tavern Talk. Open Crime News and compare its five slots with the saved results.
@@ -37,11 +37,11 @@ lua5.1 tests/music-ui.lua
 lua5.1 tests/music.lua
 ```
 
-**1.0.0-apps.3 candidate for WoW Forever 1.60.1.71619** · [Install or upgrade](INSTALL.md) · [Native review #53](https://github.com/LML-Studio/iPeel/issues/53)
+**1.0.0-apps.4 candidate for WoW Forever 1.60.1.71619** · [Install or upgrade](INSTALL.md) · [Native review #53](https://github.com/LML-Studio/iPeel/issues/53)
 
 [Five seconds alone](#first-minute) · [PvP Stats](#solo-checks) · [Apps 2 checks](#city-checks) · [Two clients](#native-apps-preview) · [Live field](#live-battlegrounds) · [Older regressions](#regressions-to-replay)
 
-**Before login.** Check for Apps 3. Older kits can have the same file count. Compare the clean kit with its own digest before adding personal media. This revision targets 868 files and 69 Lua modules. The earlier 804-file kit lacks 16 PvP Stats textures and ten news illustrations. With all clients closed, [preserve your local files](INSTALL.md#keep-your-local-files). Keep each photo or music index paired with its own library. Check private cues separately. Restart Forever fully before checking new art.
+**Before login.** Check for Apps 4. Older kits can have the same file count. Compare the clean kit with its own digest before adding personal media. This revision targets 868 files and 69 Lua modules. The earlier 804-file kit lacks 16 PvP Stats textures and ten news illustrations. With all clients closed, [preserve your local files](INSTALL.md#keep-your-local-files). Keep each photo or music index paired with its own library. Check private cues separately. Restart Forever fully before checking new art.
 
 Record the full commit, test ZIP digest, actual client build, character setup (fresh or migrated), language, UI scale, theme, mode, combat state and steps. Give the expected and observed result separately. Mark a missed event **unobserved**. One field result applies only to that scenario. Share sanitized totals, never saves, names, mail, chat, prices tied to a real player or personal files.
 

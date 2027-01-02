@@ -5,7 +5,7 @@
 | Player observation | Decision | Check |
 | --- | --- | --- |
 | Full health and mana could leave a buyer without a listening role until a second window opened. | Let the compatible owner process a bounded menu request. Keep the player's sharing controls, the owner's rate limits and an explicit order. | [Cold start](wiki/Taxi-and-DoughDash.md#the-first-search) |
-| An older dismissal could hide a new edition under a reused label. | Give the edition its own version. Leave its checkbox clear by default. Retry on a quiet Home screen. | [Startup and suppression](../tests/edition.lua) |
+| An older dismissal could hide a new edition under a reused label. | Give the edition its own version. Leave its checkbox clear by default. Apps 4 starts the tablet on world entry even with the phone docked. Keep the page and checkbox across combat. | [Startup and suppression](../tests/edition.lua) |
 | A symbol could send an unexpected group call. | Use game icons with short captions. Preview the exact text and group before a tap. | [Controls](wiki/Controls.md) |
 | Relief competed with taxi pins. | Flatten the land, separate main roads and local streets by color and keep the same destination graph in both themes. | [Street Map](wiki/Street-Map.md) |
 | The same jokes led every issue. | Add three stories ahead of the originals, keep dated reporting separate and use the existing five saved matches for Crime News. | [Daily Crit](wiki/Daily-Crit.md) |

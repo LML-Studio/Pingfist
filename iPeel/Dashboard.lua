@@ -2042,6 +2042,7 @@ do
         for i,t in ipairs(v.lines) do P.Fit(t,item.copy[i],true) end
         for i,b in ipairs(l.tabs) do
             b:Select(i==index)
+            if edition[i].name=="Call" then b.picture:SetVertexColor(rgb(i==index and ink or gold)) end
             b.subtitle:SetTextColor(rgb(i==index and ink or dim))
         end
         enterView(l,v,not P.db.reduce and {} or nil)
@@ -2111,7 +2112,8 @@ do
             at(b.title,94,45,148,39)
             b.title:SetJustifyH("LEFT")
             P.Fit(b.title,item.name,true)
-            art(b,nil,17,23,63,63):SetTexture(item.icon..".tga")
+            b.picture=art(b,nil,17,23,63,63)
+            b.picture:SetTexture(item.icon..".tga")
             b.subtitle=label(b,item.tag,94,23,146,24,16,dim,"LEFT")
             l.tabs[i]=b
         end
@@ -2128,7 +2130,9 @@ do
         l.check.title:SetJustifyH("LEFT")
         P.Fit(l.check.title,"Don't show again for this version",true)
         l.mark=mark
-        label(s,"Reopen with /ipeel whatsnew",485,691,301,56,18,dim)
+        local hint=P.slash and ("Reopen with "..P.slash.." whatsnew") or "Tel'Abim Mobile"
+        l.hint=label(s,hint,485,691,301,56,18,dim)
+        P.Fit(l.hint,hint,true)
         l.done=button(s,803,686,232,66,"Got it","Close",close,focus,24)
         l.home=button(l,641,849,44,44,"","Close",close,"Tablet\\Home")
         at(l.home.skin,3,3,38,38)
@@ -2143,11 +2147,17 @@ do
         l.mini.glyph:SetVertexColor(rgb(gold))
         at(l.mini.title,42,0,187,49)
         l.mini:Hide()
-        local function interrupt()
+        local function interrupt(event)
+            if not l:IsShown() and not l.mini:IsShown() then return end
+            local mini=l.mini:IsShown()
             l.mini:Hide()
             if l:IsShown() then l.interrupted=true l:Hide() end
+            if event~="PLAYER_LOGOUT" then
+                l.resumeEdition=mini and "mini" or "full"
+                P:ScheduleEdition(event~="PLAYER_LEAVING_WORLD")
+            end
         end
-        P.lobby:HookScript("OnShow",interrupt)
+        P.lobby:HookScript("OnShow",function() interrupt("lobby") end)
         l:SetScript("OnHide",function()
             stopInput(l)
             v:SetScript("OnUpdate",nil)
@@ -2166,28 +2176,90 @@ do
             if event=="DISPLAY_SIZE_CHANGED" or event=="UI_SCALE_CHANGED" then
                 stopInput(l)
                 P:Place(l)
-            elseif event~="UPDATE_BATTLEFIELD_STATUS" or blocked() or #P.queues>0 then interrupt() end
+            elseif event~="UPDATE_BATTLEFIELD_STATUS" or blocked() then
+                interrupt(event)
+            end
         end)
         return l
+    end
+    -- The first visible world entry owns the edition. It does not depend on
+    -- the phone vibration or on a matching LOADING_SCREEN_DISABLED event.
+    function P:ScheduleEdition(inWorld)
+        local f=self.Phone
+        if f.cancelEdition then return end
+        local frame=CreateFrame("Frame")
+        local entered,job,attempts=false,nil,0
+        local function cancel()
+            local old=job
+            job=nil
+            if old and old.timer then old.timer:Cancel() end
+        end
+        local function finish()
+            cancel()
+            frame:SetScript("OnEvent",nil)
+            for _,name in ipairs({"PLAYER_ENTERING_WORLD","PLAYER_LEAVING_WORLD","PLAYER_LOGOUT",
+                "PLAYER_REGEN_ENABLED","UPDATE_BATTLEFIELD_STATUS"}) do frame:UnregisterEvent(name) end
+            f.cancelEdition,f.pendingEdition=nil,nil
+        end
+        local function schedule(delay)
+            if job or not entered then return end
+            local token={}
+            job=token
+            local function show()
+                if job~=token then return end
+                job=nil
+                if P:ShowWhatsNew(true)~="busy" then finish() return end
+                attempts=attempts+1
+                if attempts<16 then schedule(4)
+                else
+                    f.pendingEdition=function()
+                        if entered and not blocked() then schedule(.5) end
+                    end
+                end
+            end
+            if C_Timer.NewTimer then token.timer=C_Timer.NewTimer(delay,show)
+            else C_Timer.After(delay,show) end
+        end
+        f.cancelEdition=finish
+        for _,name in ipairs({"PLAYER_ENTERING_WORLD","PLAYER_LEAVING_WORLD","PLAYER_LOGOUT",
+            "PLAYER_REGEN_ENABLED","UPDATE_BATTLEFIELD_STATUS"}) do frame:RegisterEvent(name) end
+        frame:SetScript("OnEvent",function(_,event)
+            if event=="PLAYER_LOGOUT" then finish()
+            elseif event=="PLAYER_LEAVING_WORLD" then entered=false cancel()
+            elseif event=="PLAYER_ENTERING_WORLD" then
+                if not entered then entered=true schedule(1.25) end
+            elseif f.pendingEdition then f.pendingEdition()
+            elseif entered and event=="PLAYER_REGEN_ENABLED" and attempts>0 and not blocked() then
+                cancel()
+                schedule(.5)
+            end
+        end)
+        if inWorld then entered=true schedule(1.25) end
     end
     function P:ShowWhatsNew(automatic)
         local db=PingfistWelcomeDB
         local f=self.Phone
         if type(db)~="table" or not self.db then return end
-        if automatic and (self.whatsNew or db.releaseSeen==self.version or not f.active
+        if automatic and (self.whatsNew and not self.whatsNew.resumeEdition or db.releaseSeen==self.version or not f.active
             or not self.db.hudEnabled or f.mode=="off") then return end
-        if automatic and (f.dragging
-            or f.powerStart or not f.root:IsVisible() or f.cover:IsShown() or f.toast:IsShown()
-            or f.mode=="awake" and f.app~="home" or #self.queues>0 or self.config:IsShown()
-            or self.mixer and self.mixer:IsShown() or f:Read(IsInInstance)~=false) then return "busy" end
+        if automatic then
+            -- A queue is not an invitation. A docked phone, open app or toast
+            -- can stay exactly where it is under the independent tablet.
+            local _,kind=f:Read(IsInInstance)
+            if f.dragging or f.powerStart or not UIParent:IsVisible() or self.config:IsShown()
+                or self.mixer and self.mixer:IsShown() or kind=="pvp" or kind=="arena" then return "busy" end
+        end
         if blocked() then
             if automatic then return "busy" end
             self:Print("Close other tablets and leave combat or the battleground first.")
             return
         end
         local l=self.whatsNew or build()
+        local resume=l.resumeEdition
+        l.resumeEdition=nil
         if l:IsShown() then l:Raise() return end
-        if not l.mini:IsShown() then
+        if resume=="mini" and automatic then l.mini:Show() return end
+        if not resume and not l.mini:IsShown() then
             l.page=1
             l.suppress=db.releaseSeen==self.version
         end

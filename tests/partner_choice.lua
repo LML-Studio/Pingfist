@@ -32,6 +32,7 @@ local function login(saved,k)
     g.fire("PLAYER_LOGIN")
     g.fire("PLAYER_ENTERING_WORLD")
     g.advance(3)
+    if not g.live then ui.press(g.P.whatsNew.done) end
     local F=g.P.Phone
     g.F,g.ui=F,ui
     function g.tap(text)

@@ -2,7 +2,7 @@
 
 Welcome to Tel'Abim Mobile. Our five gnomes are on standby. Please stop asking if that counts as 5G.
 
-**1.0.0-apps.3 · WoW Forever test candidate** · [Install or upgrade](Installation.md) · [Recover your phone](Troubleshooting.md) · [Private browser rehearsal](https://lml-studio.github.io/iPeel/phone/#home)
+**1.0.0-apps.4 · WoW Forever test candidate** · [Install or upgrade](Installation.md) · [Recover your phone](Troubleshooting.md) · [Private browser rehearsal](https://lml-studio.github.io/iPeel/phone/#home)
 
 Type `/ipeel phone`. Open **Clock → Timer**. If a timer is running or paused, save this exercise for later. Otherwise, enter `00:05` and press **Start**. Dock your phone with a short press of the power button. Look for a dismissible alert five seconds later. This won't contact anyone.
 

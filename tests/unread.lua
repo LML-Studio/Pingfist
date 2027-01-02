@@ -56,6 +56,7 @@ end
 fire("PLAYER_LOGIN")
 fire("PLAYER_ENTERING_WORLD")
 advance(3)
+ui.press(P.whatsNew.close)
 advance(2)
 local hello=assert(F:Previews()[1])
 assert(signals==1 and hello.guide.tip=="hello" and F:Unread()==1)

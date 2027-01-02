@@ -194,10 +194,10 @@ def verify_client(client: Path) -> Path:
     ordinary(toc, 64 * 1024)
     lines = toc.read_text(encoding="utf-8-sig").splitlines()
     versions = [line.strip() for line in lines if re.match(r"^\s*##\s*version\s*:", line, re.I)]
-    require(versions in (["## Version: 1.0.0-rc.1"], ["## Version: 1.0.0-apps.1"], ["## Version: 1.0.0-apps.2"], ["## Version: 1.0.0-apps.3"]) and "## Interface: 16001" in lines
+    require(versions in (["## Version: 1.0.0-rc.1"], ["## Version: 1.0.0-apps.1"], ["## Version: 1.0.0-apps.2"], ["## Version: 1.0.0-apps.3"], ["## Version: 1.0.0-apps.4"]) and "## Interface: 16001" in lines
             and lines.count("LocalMusic.lua") == lines.count("Music.lua") == 1
             and lines.index("LocalMusic.lua") < lines.index("Music.lua"),
-            "Install iPeel 1.0.0-rc.1, 1.0.0-apps.1, 1.0.0-apps.2 or 1.0.0-apps.3 with SpotiFight for Forever first.")
+            "Install iPeel 1.0.0-rc.1, 1.0.0-apps.1, 1.0.0-apps.2, 1.0.0-apps.3 or 1.0.0-apps.4 with SpotiFight for Forever first.")
     ordinary(base / "Music.lua", 2 * 1024 * 1024)
     read_index(index_bytes(base))
     return base

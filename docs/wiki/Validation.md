@@ -1,6 +1,6 @@
 # Review checklist
 
-**iPeel 1.0.0-apps.3 test build for WoW Forever** · Start with [the private exercise](First-Call.md). Record the actual Forever build, full iPeel commit, clean kit digest, language and UI scale. This update has 868 files, including 69 Lua modules. The earlier 804-file kit uses the older Apps 2 label. Try light and dark themes, a small and a large phone, silent mode and reduced motion. Keep names, balances, private media, saves and logs out of reports.
+**iPeel 1.0.0-apps.4 test build for WoW Forever** · Start with [the private exercise](First-Call.md). Record the actual Forever build, full iPeel commit, clean kit digest, language and UI scale. This update has 868 files, including 69 Lua modules. The earlier 804-file kit uses the older Apps 2 label. Try light and dark themes, a small and a large phone, silent mode and reduced motion. Keep names, balances, private media, saves and logs out of reports.
 
 **Looking for a quiet test?** Keep Match hidden. Leave the BonkBay stall closed and skip **Ask group** and **Join market**. The default [login search](Taxi-and-DoughDash.md#the-first-search) can already have contacted add-ons. Opening Map in town or entering Taxi can start a real search. DoughDash can start a real search for mages. For a completely fictional trip, use the [browser rehearsal](Storyboard.md).
 

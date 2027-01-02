@@ -22,7 +22,7 @@ async function calls(page,build){
  const sent=()=>page.evaluate(()=>chat.filter(m=>m.from==='You').map(m=>m.text));
  const size=async expected=>{
   await page.waitForFunction(scale=>{
-   const s=el('stage'),width=el('picks').hidden?430:508,height=(mode==='dock'?410:820)+84;
+   const s=el('stage'),width=el('picks').hidden?430:508,height=(mode==='dock'?410:820)+90;
    const ratio=Math.min(1.14,(s.clientWidth-40)/width,(s.clientHeight-8)/height);
    const frame=el('fit').getBoundingClientRect();
    return Math.abs(frame.width-width*ratio*scale)<.1&&Math.abs(frame.height-height*ratio*scale)<.1;

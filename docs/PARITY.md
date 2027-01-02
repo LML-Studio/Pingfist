@@ -4,7 +4,7 @@ Use the [candidate scope and limits](roadmap.md) and [field checklist](PLAYTEST.
 
 | Feature | Source | Exercise |
 | --- | --- | --- |
-| [Update tablet](wiki/Whats-New.md) | [Edition](../iPeel/Dashboard.lua), [startup](../iPeel/Phone.lua) | [Eight login cases](../tests/edition.lua), [manual web preview](../tests/updates.cjs) |
+| [Update tablet](wiki/Whats-New.md) | [Edition](../iPeel/Dashboard.lua), [startup](../iPeel/Phone.lua) | [18 login and interruption cases](../tests/edition.lua), [manual web preview](../tests/updates.cjs) |
 | [DoughDash](wiki/Taxi-and-DoughDash.md) | [Menus](../iPeel/Apps/ExtrasMeals.lua), [compatible offers](../iPeel/Apps/Legacy.lua) | [Wuber at rest](../tests/wuber_eats.lua), [early search](../tests/early_search.lua), [browser](../tests/dispatch.cjs) |
 | [New Home](CITY.md#home) | [Layout](../iPeel/Home.lua), [badge](../iPeel/Phone.lua), [PvP Stats tile](../iPeel/Media/Phone/stats.tga) | [Phone integration](../tests/city.lua), [badge](../tests/unread.lua), [stack](../tests/glance.lua), [tile](../tests/pvpmark.lua), [browser](../tests/city.cjs) |
 | [Street map](wiki/Street-Map.md) | [Atlas](../iPeel/Apps/WorldMap.lua), [locations](../iPeel/Apps/WorldMapData.lua), [driver search](../iPeel/Apps/Network.lua) | [Geography](../tests/worldmap_data.lua), [map controls](../tests/worldmap.lua), [channel limits](../tests/discovery.lua), [visible phone](../tests/discovery_phone.lua) |
@@ -47,7 +47,7 @@ The following audit describes the compact alpha and historical studies. Its open
 
 ## Phone and native map
 
-This comparison records the earlier phone prototype. For Apps 3, use the [current browser guide](wiki/Storyboard.md#try-the-apps-update). The sections after this comparison track the map interface by revision. Use the [phone decisions](https://lml-studio.github.io/iPeel/phone/#direction) to review changes in scope, and the [archive](https://lml-studio.github.io/iPeel/phone/#archive) to compare the original maps and [140 studies](PLAYBOOK.md).
+This comparison records the earlier phone prototype. For Apps 4, use the [current browser guide](wiki/Storyboard.md#try-the-apps-update). The sections after this comparison track the map interface by revision. Use the [phone decisions](https://lml-studio.github.io/iPeel/phone/#direction) to review changes in scope, and the [archive](https://lml-studio.github.io/iPeel/phone/#archive) to compare the original maps and [140 studies](PLAYBOOK.md).
 
 | Question | Phone prototype | Forever alpha.12 reference |
 | --- | --- | --- |

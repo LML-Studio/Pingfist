@@ -1,6 +1,6 @@
 # Release criteria and credits
 
-**1.0.0-apps.3** is a WoW Forever test build. [This tour](https://github.com/LML-Studio/iPeel/blob/main/docs/CITY.md) covers the street map, driver discovery, BonkBay, ClamCents, Daily Crit, Home and playback changes. It extends the [RC1 candidate](https://github.com/LML-Studio/iPeel/blob/main/docs/RC1.md) with [Taxi and DoughDash](Taxi-and-DoughDash.md), [EQuestFax](EQuestFax.md), native Call keys and the [SpotiFight player](SpotiFight.md). The [developer kit](Installation.md) is intended for testing. The [browser storyboard](Storyboard.md) uses sample data. Pingfist [regression checks](https://github.com/LML-Studio/iPeel/blob/main/docs/qa.md) preserve the compact panel's history. The phone needs separate field evidence.
+**1.0.0-apps.4** is a WoW Forever test build. [This tour](https://github.com/LML-Studio/iPeel/blob/main/docs/CITY.md) covers the street map, driver discovery, BonkBay, ClamCents, Daily Crit, Home and playback changes. It extends the [RC1 candidate](https://github.com/LML-Studio/iPeel/blob/main/docs/RC1.md) with [Taxi and DoughDash](Taxi-and-DoughDash.md), [EQuestFax](EQuestFax.md), native Call keys and the [SpotiFight player](SpotiFight.md). The [developer kit](Installation.md) is intended for testing. The [browser storyboard](Storyboard.md) uses sample data. Pingfist [regression checks](https://github.com/LML-Studio/iPeel/blob/main/docs/qa.md) preserve the compact panel's history. The phone needs separate field evidence.
 
 ## Before accepting a candidate
 

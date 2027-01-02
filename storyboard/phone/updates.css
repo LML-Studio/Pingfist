@@ -49,6 +49,7 @@
 #peelUpdates nav button[aria-pressed=true]{background:#9af4e3;color:#0b1b35;box-shadow:none;text-decoration:underline;text-underline-offset:6px}
 #peelUpdates nav small{display:block;font-size:15px;margin-bottom:3px}
 #peelUpdates nav img{width:60px}
+#peelUpdates nav button[data-spread="3"][aria-pressed=true] img{filter:brightness(0) saturate(100%) invert(9%) sepia(42%) saturate(1538%) hue-rotate(177deg)}
 #peelUpdates footer{border-top:2px solid #365574;padding:16px 32px 10px 10px;color:#c2d4ed}
 #peelUpdates [data-update=done]{padding:12px 36px;background:linear-gradient(135deg,#ffe689,#ffcf61);color:#0b1b35;box-shadow:none;border-radius:15px;font-weight:750}
 #updatesMini{

@@ -43,7 +43,7 @@ class PublicKitTests(unittest.TestCase):
 
     def test_manifest_order_and_save_ownership(self):
         data = (kit.ROOT / "iPeel/iPeel.toc").read_bytes()
-        self.assertEqual(kit.validate_manifest(data), "1.0.0-apps.3")
+        self.assertEqual(kit.validate_manifest(data), "1.0.0-apps.4")
         for field, changed in (
             ("SavedVariables", data.replace(b", iPeelBankDB", b"")),
             ("SavedVariables", data.replace(b"iPeelBankDB", b"iPeelBankDB, PrivateDB")),
