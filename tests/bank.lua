@@ -313,6 +313,8 @@ assert(B.Summary(B.current,0).plus==0)
 local other=money
 money,guid=0,"Player-42-A001"
 login()
+assert(B.waiting and not B.current and select(2,B.Wallets())==other)
+step(1)
 local list,sum=B.Wallets()
 assert(sum==other and #list==2 and #B.current.log==0 and B.current.money==0)
 step(86400*3)

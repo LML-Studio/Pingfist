@@ -1,6 +1,21 @@
 # iPeel changelog
 
+## 1.0.0-apps.2 · The morning after a very good night
+
+**Test update under review.** The version label is unchanged. The updated kit has **830 files**. The [first Apps 2 revision](https://github.com/LML-Studio/iPeel/commit/ac8c5650cc078361db24bab2967072303222304f) had 804. [Identify your build and keep your media](docs/INSTALL.md#keep-your-local-files).
+
+- **Your record wakes up with you.** [PvP Stats](docs/wiki/Queue.md#at-login) can open on saved results or available Forever totals. Choose **Session** to see what happened this time around. The four illustrated tabs share their colors and symbols with [the five-section tablet](docs/CITY.md#the-big-screen).
+- **Zero is a score.** Follow **Trends → All → iPeel → K.O.** The [scaled bars](docs/media/scoreboard/history-gaps.png) show a measured zero on the baseline. A question mark means missing data. The tablet leaves a gap in the line.
+- **One ride per driver.** [Taxi](docs/wiki/Taxi-and-DoughDash.md#compatible-drivers) can show a compatible Wuber 2.9.28 driver and hand off a booking without a second listing or network badge. Check the actual price, queue and invitation with the driver before traveling.
+- **Same face, bigger celebration.** Choose a partner and enable partner texts and cheers. At 5, 10, 15 and 20 personal K.O.s, check the same name, portrait and [partner photos](docs/wiki/Messages.md#did-dying-at-four-ruin-my-photo). Death clears the streak while the match total continues.
+- **Your alts still have their gold.** [ClamCents](docs/wiki/ClamCents.md#after-switching-characters) keeps the last confirmed balance for each character. An empty purse reads **0c**. An unknown reading stays out of the total. Older doubtful debits remain marked for review.
+- **Ten reports, three suspect witnesses.** [The Daily Crit](docs/wiki/Daily-Crit.md) has ten illustrated Wowhead reports in **WoW Forever**. The three jokes live in **Troll News**. Look at the desk name to tell them apart. This edition travels with the add-on.
+
+[What changed in pictures](docs/CITY.md) · [Try it in Forever](docs/PLAYTEST.md) · [Earlier builds](docs/HISTORY.md)
+
 ## 1.0.0-apps.2 · Between queues
+
+**31 December 2026** · [`ac8c565`](https://github.com/LML-Studio/iPeel/commit/ac8c5650cc078361db24bab2967072303222304f) · The first 804-file revision used the earlier newspaper labels. The entry below describes that revision.
 
 **Forever test build in review.** [See the phone](docs/CITY.md) · [Install or upgrade](docs/INSTALL.md) · [Check it in Forever](docs/PLAYTEST.md#city-checks)
 

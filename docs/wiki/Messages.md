@@ -32,19 +32,23 @@ No. The match total and this life's heat are different counters.
 
 | Example with texts and cheers on | What to look for |
 | --- | --- |
-| Four personal K.O.s, a death, then one more | Five for the match. The fan sends a picture. Heat starts over and shows one. |
-| Ten for the match, zero deaths | Another fan picture at ten. The regular top photo range is open. |
+| Four personal K.O.s, a death, then one more | Five for the match. Your chosen partner sends a picture. Heat starts over and shows one. |
+| Ten for the match, zero deaths | A second milestone picture. The regular top photo range is open. |
 | Eleven or more and **zero confirmed deaths** | Leave the completed field for a special partner message and photo. Ten is one short. |
 | Eleven or more with a death or unknown death count | The normal result applies if the total is confirmed. Unknown deaths cannot qualify for the bonus. |
 | Unknown personal total or an early exit without a result | No invented score or consolation text. |
 
-Each newly credited personal finishing blow can earn a local cheer. Every fifth in that match carries a photo. The fictional name and portrait stay with the saved entry. Where possible, the crowd reflects friendly race and gender appearances. The names are invented. No teammate authored the lines or sent a picture.
+At **5, 10, 15, 20 and every five personal K.O.s after that**, check your chosen partner's thread and **Photos → Partner album**. The name, portrait and selfie belong to the same person. Changing partners affects future messages. Old pictures keep their original sender.
+
+[Choose Mira](../media/dispatch2/mira-choice.png), then compare [the fifth K.O. on Home](../media/dispatch2/mira-5.png) with [the thread after ten](../media/dispatch2/mira-thread-10.png). The same fictional partner appears in the card, thread and attachment. At fifteen and twenty, check the sender and open each photo. If you change the portrait, compare a new milestone with the saved ones.
+
+The Fan club still cheers individual K.O.s. If you left both portrait choices on automatic, or switched off partner texts, the Fan club also handles the milestone pictures. Turning off K.O. cheers stops those milestones. The crowd can borrow a friendly character's appearance. Its names and messages are fictional. Nobody in your group sent a picture.
 
 Each of 16 identities has 12 regular pictures, five new milestone shots and five new flawless finishes. That's **160 new square pictures**. The fan shots live in Fan club threads. Look in **Photos → Partner album** for your partner's retained pictures.
 
 ## What survives logout?
 
-- The character keeps recent preset exchanges, up to 20 match results and up to 20 cheers per fictional supporter. A conversation shows at most 20 entries. New entries can displace old ones.
+- Each character keeps recent preset exchanges, up to 20 partner milestones, 20 match results and 20 cheers per fictional supporter. A conversation shows at most 20 entries. New entries can displace old ones. Clearing partner history or deleting K.O. cheers also removes the partner milestones.
 - Custom partner text and the reply it triggers are session-only. A reload or logout ends that session. iPeel also keeps real direct chats in memory only. WoW and other add-ons can have their own logs.
 - Saved team history can contain words you sent. Review **Messages → History** to turn it off or clear calls and cheers separately. Keep private details out of team messages.
 - **Settings → Partner texts** has separate controls for partner texts, Match and queue tips, and K.O. cheers. Muting leaves history in place. **Clear partner history** asks first. Cancel to keep your letters.

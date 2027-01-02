@@ -14,6 +14,13 @@ For **iPeel in WoW Forever**, start with [one private minute](PLAYTEST.md#first-
 
 For example, the phone can show a fare, the rider can accept and a trade can still be cancelled. Record those three outcomes separately. If money or inventory is uncertain, inspect the game's own balances and items before taking another action. A useful failure report needs no purchase.
 
+## Compare like with like
+
+- **Package.** The earlier 804-file kit and this 830-file revision both say `1.0.0-apps.2`. Identify the clean archive by its digest and source revision. Check [personal media](INSTALL.md#keep-your-local-files) privately and separately. A successful extraction cannot establish how the game loads the files.
+- **[PvP Stats](wiki/Queue.md).** Record the field, filter, result source and period. Compare the phone and tablet with the same scorecards. A career total cannot establish a missing match, a K.O. value or a current session.
+- **[ClamCents](wiki/ClamCents.md#after-switching-characters).** In one account save, compare A, B and A again after login. Report whether the previous confirmed wallet remained, whether it counted in the total and whether a real zero was confirmed. Keep the amounts private.
+- **[Taxi](wiki/Taxi-and-DoughDash.md#compatible-drivers).** Record which add-on managed the rider's booking, the number of visible offers and the number of tickets. Use independent observations from both sides. A listing alone proves neither receipt nor travel.
+
 ## Where to put the result
 
 Use the existing reports for [#89 · silent login](https://github.com/LML-Studio/iPeel/issues/89), [#90 · a missing KekTok page](https://github.com/LML-Studio/iPeel/issues/90) and [#91 · the unread badge](https://github.com/LML-Studio/iPeel/issues/91). Include the case and revision in the field review. A successful request, a moving timer and a visible region in a mock each leave a different question for the player.

@@ -120,12 +120,16 @@ const cityArt=[
   ['Craft',128,128,'BonkBay Enchant Find Smith Stall'], ['Craft',256,256,'Clink Deal Nap'],
   ['Craft',512,256,'Backdrop'], ['News',128,128,'Icon'], ['News',512,128,'Mast'],
   ['News',128,256,'Paper'], ['News',512,256,'chest fish forge gate harbor press sheep'],
+  ['News',512,256,'bounty chili comet daggers haste lock moose orb tier venom'],
 ].flatMap(([dir,w,h,items])=>items.split(' ').map(id=>[dir+'/'+id,w,h]));
 const mediaFiles=cityArt.map(([id])=>'iPeel/Media/'+id+'.tga');
 assert.deepEqual([...names].filter(n=>/^iPeel\/Media\/(Bank|Craft|News|WorldMap)\//.test(n)).sort(),
   mediaFiles.sort(),'Unexpected or missing city artwork');
 for (const [id,w,h] of [
   ...cityArt, ['Phone/stats',128,128], ['Moves',256,256],
+  ['Stats/Arena',512,256], ['Stats/Ribbon',512,128],
+  ...['Results','Rank','Trends','Maps','Report','Session','History','Filter','Source','Trophy','Honor',
+    'Factions','Best','Settings'].map(id => ['Stats/'+id,64,64]),
   ...['sfPrevious','sfPlay','sfStop','sfNext','sfPower'].map(id => ['Phone/'+id,64,64]),
   ['Phone/reputation',128,128], ['EQuestFax/Mark',128,128], ['EQuestFax/Laurel',128,128],
   ['EQuestFax/Wanted',128,128], ['EQuestFax/Note',512,256], ['EQuestFax/Files',512,1024],
@@ -159,9 +163,11 @@ for (const file of publicOgg) {
 assert(!Array.from(names).some(name=>/^(?:iPeel|tools\/SpotiFight)\/.*\.(?:mp3|wav|flac|m4a|midi?|sf[23])$/i.test(name)),
        'Keep personal music inputs outside the checkout');
 const tests = new Set(['run','hud','calls','signals','regressions','surfaces','field','wow','ledger','dashboard','rank','character','edge','locales','messages','field7','arcade7','speech8','heat8','rally9','hud10','alerts10','tactics7','readings7','recovery'].map(f => 'tests/alpha/'+f+'.lua'));
+for(const part of ['partner_choice','wuber_rider'])tests.add('tests/'+part+'.lua');
+for(const part of ['controls','history','login','tablet','trends'])tests.add('tests/stats-'+part+'.lua');
 for(const part of ['dial','phone','utilities','social','inbox','insights','tablet','factions','letters','unread','glance','camera','heart','heart-rewards','comedy','wartalk','wake'])tests.add('tests/'+part+'.lua');
 for(const part of ['music','music-engine','music-ui','localization','field_chat','taxi','equestfax','dispatch_locales','issue53_field','issue53_results','issue53_consent','issue53_town'])tests.add('tests/'+part+'.lua');
-for(const part of ['bank','bank-ui','city','craft','craft_scan','craft_wire','discovery','discovery_phone',
+for(const part of ['bank','bank-ui','bank-persistence','city','craft','craft_scan','craft_wire','discovery','discovery_phone',
   'flicker','music_login','news','pickups','pvpmark','widget-music','worldmap','worldmap_data'])tests.add('tests/'+part+'.lua');
 assert(names.has('tests/city.cjs'),'Interactive city tests');
 const albums=Array.from(names).filter(name=>/^iPeel\/Media\/Album\/[a-z]+(?:-\d\d)?\.blp$/.test(name));

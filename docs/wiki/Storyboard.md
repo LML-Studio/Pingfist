@@ -8,6 +8,15 @@ For the Forever candidate, follow [Media and Camera](Media.md), [local conversat
 
 These bookmarks describe a matching build. A published phone may predate the changes. With that build, try [the street map](https://lml-studio.github.io/iPeel/phone/#world), [BonkBay](https://lml-studio.github.io/iPeel/phone/#craft), [ClamCents](https://lml-studio.github.io/iPeel/phone/#bank), [Daily Crit](https://lml-studio.github.io/iPeel/phone/#news) and [pickup reminders](https://lml-studio.github.io/iPeel/phone/#pickups). The sample driver, recipe, group, wallet and pickup clocks are fictional. No trade or chat reaches the game. [How the in-game versions differ](https://github.com/LML-Studio/iPeel/blob/main/docs/CITY.md)
 
+## Replay the scoreboard
+
+These links describe the matching browser build. The hosted copy may still show the previous phone. All characters, queues and scores here are examples. The browser uses a different sample from the [Lua gallery](Queue.md).
+
+1. Open [PvP Stats](https://lml-studio.github.io/iPeel/phone/#stats). In the studio, try **PvP Stats sample → Login · no games today**. Check Results, then choose Session. Compare **Login · shorter Forever record**. Use a map filter and tap a win or loss.
+2. Open [Trends](https://lml-studio.github.io/iPeel/phone/#trends). Select **All**, **iPeel** and **K.O.**. Compare a zero with a missing reading and tap a column. Change the metric and return.
+3. Open [the full tablet](https://lml-studio.github.io/iPeel/phone/#tablet). Compare Overview, Session, Records, Reputations and PvP Rank. Use the fingerprint or Escape to return.
+4. In [ClamCents](https://lml-studio.github.io/iPeel/phone/#bank), compare Crew rows with zero and missing amounts. In [Daily Crit](https://lml-studio.github.io/iPeel/phone/#news), compare WoW Forever and Troll News. Real wallet persistence and any booking with another player need separate Forever checks.
+
 ## Try the Apps update
 
 1. Open [Apps](https://lml-studio.github.io/iPeel/phone/#apps) or the older `#media` bookmark. For the shortcut, turn on **Preview no signal** and choose **Call → Call a taxi**. Turn the preview off again to practice team calls.
@@ -17,9 +26,9 @@ These bookmarks describe a matching build. A published phone may predate the cha
 
 ## First impressions
 
-[First text](../media/dispatch/home.png) · [After reading](../media/dispatch/read.png) · [Docked](../media/dispatch/docked.png) · [Ten this life](../media/dispatch/heat.png) · [Wired tablet](../media/native/tablet-overview.png)
+[First text](../media/dispatch/home.png) · [After reading](../media/dispatch/read.png) · [Docked](../media/dispatch/docked.png) · [Ten this life](../media/dispatch/heat.png) · [Tablet](../media/scoreboard/tablet-overview.png)
 
-The current reference puts time in the status strip, leaves a read message visible and gives the tablet a fingerprint button. The images above use offline Lua examples. The browser lets you practice with fictional data.
+The current reference puts time in the status strip, leaves a read message visible and gives the tablet a fingerprint button. The images above use offline Lua examples. The browser lets you practice with fictional data. Compare a matching browser build with the [four illustrated tabs](Queue.md), [zero and missing results](Queue.md#read-the-bars) and [five-section report](Queue.md#open-the-large-report). Only Forever can establish which statistics and bookings are available to your character.
 
 ## One phone, several Home pages
 

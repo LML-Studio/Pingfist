@@ -57,10 +57,14 @@ function S.Key(value)
     local base,r=n:match("^(.+)%-(.-)$")
     if base and r~="" then
         local own=S.Read(GetNormalizedRealmName) or S.Read(GetRealmName)
-        if type(own)=="string" and r:lower():gsub("%s","")==own:lower():gsub("%s","") then n=base end
+        -- Forever can include a different CAMWOW node on the very same
+        -- sender's channel and whisper messages. Keep the wire address intact
+        -- and normalize just the lookup key, including macro surnames.
+        local tail=r:lower():gsub("%s","")
+        if tail:match("^camwow%a*%d[%w]*$") or type(own)=="string" and tail==own:lower():gsub("%s","") then n=base end
     end
     if not n:find(" ",1,true) then
-        local first,last=n:match("^(.+)%-(%a[%a']*)$")
+        local first,last=n:match("^(.+)%-([%a\128-\255][%a\128-\255']*)$")
         if first and not last:lower():match("^camwow") then n=first.." "..last end
     end
     return (strlower or string.lower)(n)
@@ -97,7 +101,7 @@ function S.Location(allowFields)
 end
 function S.Icon(key) return "Interface\\AddOns\\"..addon.."\\Apps\\Art\\"..key..".tga" end
 -- The wire name also identifies existing tickets, channels and integrations.
-function S.SourceName(source) return source=="Soulber" and "Taxi" or source end
+function S.SourceName(source) return (source=="Soulber" or source=="Wuber") and "Taxi" or source end
 -- Keep state comparisons and the wire protocol in English. "Live" elsewhere
 -- in the phone is a recording indicator, not a confirmed taxi listing.
 function S.ShiftLabel(status)

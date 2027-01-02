@@ -39,7 +39,7 @@
 | Imported songs missing | Restart Forever after the [closed-client import](SpotiFight.md#bring-your-own-tracks). Look under Tracks. Keep your personal files private. |
 | Labels or calls in an unexpected language | Run `/reload` after saving drafts. Compare [Current language and Chat templates](Controls.md#language-and-call-wording). Missing labels or unsupported fonts can fall back to English. |
 | Partner won't reply | Open the current **Sweetheart** thread with partner texts enabled and finish the portrait choice. Fan club threads are read-only. [Message guide](Messages.md). |
-| Missing special photo | Check the final personal total, confirmed deaths and partner setting. Ten K.O.s qualify for a fan photo with cheers on. A flawless finish requires 11 or more. |
+| Missing special photo | Check the final personal total, confirmed deaths and partner setting. Ten K.O.s qualify for a milestone picture with cheers on. Check the selected partner's thread with texts on, or the Fan club with texts off or both portrait choices automatic. A flawless finish requires 11 or more. |
 | Photo missing | Open **Photos > Import help**. Reload cannot import a file. Check the game's Screenshots folder. Photos lists confirmations separately. Use the [offline import](https://github.com/LML-Studio/iPeel/blob/main/docs/INSTALL.md#private-camera-roll) to add actual thumbnails. |
 | Queue report or final score seems wrong | Compare the [report](Queue.md) with native statistics and the final scoreboard. Include missing readings in the test result. |
 

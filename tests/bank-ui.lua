@@ -30,13 +30,10 @@ local old=date
 function date(fmt,at) return old(fmt,at or t) end
 PingfistDB={reduce=true,language=language}
 for line in io.lines("iPeel/iPeel.toc") do
-    local filename=line:match("^(%w+%.lua)")
+    local filename=line:gsub("\\","/"):match("^([%w_/]+%.lua)%s*$")
     if filename=="LocalMusic.lua" then P.localMusic={}
     elseif filename=="LocalPhotos.lua" then P.localPhotos={}
     elseif filename then assert(loadfile("iPeel/"..filename))("iPeel",P) end
-end
-for _,name in ipairs({"BankLedger","BankLocales","Bank"}) do
-    assert(loadfile("iPeel/Apps/"..name..".lua"))("iPeel",P)
 end
 local B,F=P.Bank,P.Phone
 local prev={first=era(35),seen=era(1),money=coins,days={},log={}}
@@ -48,10 +45,15 @@ for i=1,30 do
 end
 iPeelBankDB={schema=1,wallets={[player]=prev}}
 for i,n in ipairs({"Barnacle","Quahog","Doubloon","Briny Banks","Seashell","Sand Dollar"}) do
-    local balance=math.floor(19324563/i)
+    local balance=i>=5 and 0 or math.floor(19324563/i)
     iPeelBankDB.wallets["Player-2-000"..i]={name=n,realm="Surfwatch",seen=era(i),first=era(i),money=balance,
         days={{at=era(i),money=balance,sources={}}}}
 end
+-- A real legacy zero and an indistinguishable logout or spend should
+-- look different. Leave the raw account record unchanged while viewing.
+local oldWallet=iPeelBankDB.wallets["Player-2-0006"]
+oldWallet.log={{at=oldWallet.seen,kind="Other",delta=-4400}}
+oldWallet.days[1].sources["-Other"]=-4400
 fire("PLAYER_LOGIN")
 fire("PLAYER_ENTERING_WORLD")
 advance(4)
@@ -93,7 +95,7 @@ local function delta(n)
     advance(2)
     advance(.25)
 end
-assert(B.current==prev and visible("ClamCents") and #ui.sends==0)
+assert(B.current==iPeelBankDB.wallets[player] and B.current.first==prev.first and visible("ClamCents") and #ui.sends==0)
 shot("first")
 fire("MERCHANT_SHOW")
 delta(-156020)
@@ -169,8 +171,17 @@ shot("readings")
 F:Back()
 press(252,578)
 shot("crew")
+assert(visible(B.L("Partial total").."  6/7") and visible(B.L("Log in to confirm")))
 press(252,525)
 shot("crew2")
+local _,_,copper=B.units()
+assert(visible(B.L("No data")) and visible("0"..copper))
+press(8,357)
+shot("legacy")
+assert(visible(B.L("Log in to confirm")) and visible(B.L("No data")))
+assert(visible(B.L("Other").." (?)") and visible(B.L("Money out").." (?)"))
+assert(oldWallet==iPeelBankDB.wallets["Player-2-0006"] and oldWallet.money==0)
+F:Back()
 press(8,195)
 shot("alt")
 assert(not find(130,160))

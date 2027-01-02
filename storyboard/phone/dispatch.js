@@ -5,11 +5,31 @@ const taxiDemo=(()=>{
  const duration=15000;
  function catalogue(team,empty=false){
   const horde=team==='H';
-  return {origin:horde?'Orgrimmar':'Ironforge',stops:empty?[]:[
-   {name:horde?'Undercity':'Stormwind City',offers:[['Theron',20000],['Nessa',25000]]},
-   {name:'Booty Bay',offers:[['Fenn',15000]]},
-   {name:'Blackrock Mountain',offers:[['Vexa',30000],['Corvin',35000]]}
-  ]};
+  const stops=empty?[]:[horde?'Undercity':'Stormwind City','Booty Bay','Blackrock Mountain'].map(name=>({name}));
+  // Simulate two independent lists. A direct fare wins over a duplicate,
+  // even when the other listing is cheaper. Keep the backup on withdrawal.
+  const direct=[['Theron',0,20000],['Vexa',2,30000]];
+  const shared=[['Theron',0,18000],['Nessa',0,25000],['Fenn',1,15000],['Corvin',2,35000]];
+  const listings=[...direct,...shared].map(([driver,stop,fare])=>({driver,stop,fare}));
+  function refresh(){
+   const visible=new Set();
+   for(const stop of stops)stop.offers=[];
+   for(const offer of listings){
+    if(visible.has(offer.driver)||!stops[offer.stop])continue;
+    visible.add(offer.driver);
+    stops[offer.stop].offers.push(offer);
+   }
+   for(const stop of stops)stop.offers.sort((a,b)=>a.fare-b.fare);
+  }
+  function update(offer,withdraw){
+   const i=listings.indexOf(offer);
+   if(i<0)return;
+   if(withdraw)listings.splice(i,1);
+   else listings[i]={...offer,fare:offer.fare+5000};
+   refresh();
+  }
+  refresh();
+  return {origin:horde?'Orgrimmar':'Ironforge',stops,update};
  }
  function coins(n){
   return [Math.floor(n/10000),Math.floor(n/100)%100,n%100].map((v,i)=>v?v+'gsc'[i]:'').filter(Boolean).join(' ');
@@ -58,7 +78,8 @@ function dispatchView(key,team,returnToCall,fromMap){
  const root=document.createElement('section');
  root.className='dispatch';
  root.setAttribute('aria-label',appLabels[key]+' demo');
- const {origin,stops}=taxiDemo.catalogue(team,key==='taxi'&&emptyTaxi),{coins}=taxiDemo;
+ const catalogue=fromMap?.catalogue||taxiDemo.catalogue(team,key==='taxi'&&emptyTaxi);
+ const {origin,stops}=catalogue,{coins}=taxiDemo;
  const backTo=fromMap?'Map':returnToCall?'Call':'Apps';
  const header=(icon,title,line)=>`<header>${symbol(icon,68)}<div><h2>${title}</h2><span>${line}</span></div></header>`;
  const action=(name,label,kind='')=>`<button type="button" data-dx="${name}" class="${kind}">${label}</button>`;
@@ -89,17 +110,20 @@ function dispatchView(key,team,returnToCall,fromMap){
   }
   return (amount.g||0)*10000+(amount.s||0)*100+(amount.c||0);
  }
- let view='roles',stop,offer,price=20000,quote,booked=false,live=false,paused=false,discovery;
+ let view='roles',stop,offer,price=20000,quote,booked='',live=false,paused=false,discovery;
+ const active=()=>stop.offers.find(item=>item.driver===offer.driver);
+ const count=()=>stops.reduce((n,s)=>n+s.offers.length,0);
  const start=!fromMap||fromMap.destination==='roles'?'roles':stops[fromMap.destination]?'offers':'rides';
  const mapExit=()=>fromMap&&(view==='roles'||start!=='roles'&&view==='rides'||view==='offers'&&start==='offers'&&stop===stops[fromMap.destination]);
  const scanLabel=()=>town?'<span class="dxSearch"></span>':'';
  const listing=()=>live?(paused?'Paused':'Live in demo')+' · '+coins(price):'Detected location · Off duty';
- const ticket=()=>`<div class="dxTicket"><div><span>From ${origin}</span><strong>${stop.name}</strong>Summon with ${offer[0]}</div><b>${coins(offer[1])}</b></div>`;
+ const ticket=()=>`<div class="dxTicket"><div><span>From ${origin}</span><strong>${stop.name}</strong>Summon with ${offer.driver}</div><b>${coins(offer.fare)}</b></div>`;
+ const simulation=(title,buttons)=>'<div class="dxDemo"><span>'+title+'</span>'+buttons+'</div>';
  const station=()=>header('taxi',origin,listing());
  const row=(id,name,detail,amount)=>action(id,`<span><strong>${name}</strong>${detail}</span><b>${amount}</b>${symbol('next',20)}`,'dxRow');
  const role=(id,icon,title,detail)=>action(id,`${symbol(icon,142)}<strong>${title}</strong><span>${detail}</span>`,'dxRole');
  function tabs(){
-  if(['roles','quote','confirm'].includes(view))return '';
+  if(['roles','quote','changed','confirm'].includes(view))return '';
   const active=view==='info'?'info':view==='live'||view==='drive'?'drive':'rides';
   const more='<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="20" cy="12" r="2"/></svg>';
   const tab=(id,icon,label)=>`<button data-dx="${id}" aria-pressed="${id===active}">${icon}${label}</button>`;
@@ -110,18 +134,28 @@ function dispatchView(key,team,returnToCall,fromMap){
    role('drive','taxi','Offer a ride',live?listing():'Set a fare for your location'),
   rides:()=>header('map','Where to?',scanLabel()||'From '+origin)+'<h3>Available destinations</h3>'+
    stops.map(({name,offers},i)=>{
+    if(!offers.length)return '';
     const many=offers.length>1;
-    return row('stop'+i,name,many?offers.length+' drivers · All open':'Open · '+offers[0][0],
-     (many?'From ':'')+coins(Math.min(...offers.map(([,fare])=>fare))));
-   }).join('')+sample(stops.length?'Sample offers. Choose a destination to compare fares.':'No drivers in this sample. Return Home to change the scenario.'),
+    return row('stop'+i,name,many?offers.length+' drivers · All open':'Open · '+offers[0].driver,
+     (many?'From ':'')+coins(offers[0].fare));
+   }).join('')+sample(count()?'Sample offers. Choose a destination to compare fares.':'No drivers in this sample. Return Home to change the scenario.'),
   offers:()=>header('map',stop.name,'From '+origin)+'<h3>Choose a driver</h3>'+
-   stop.offers.map(([driver,fare],i)=>row('offer'+i,driver,'Open · No queue',coins(fare))).join('')+
+   stop.offers.map(({driver,fare},i)=>row('offer'+i,driver,'Open · No queue',coins(fare))).join('')+
    sample('Select a sample driver to review the fare.'),
   quote:()=>'<h2>Review your ride</h2>'+ticket()+
    sample('Demo only. No request, invite or payment will be sent.')+
-   action('book','Book mock ride','dxPrimary')+action('cancel','Cancel'),
-  ride:()=>'<h2 role="status">Mock ride booked</h2>'+ticket()+
-   sample('This booking exists only in the demo. No driver was contacted.')+action('endRide','Cancel ride'),
+   action('book','Book mock ride','dxPrimary')+action('cancel','Cancel')+
+   simulation('Simulate a driver update',action('change','Raise by 50s')+action('withdraw','Withdraw offer')),
+  changed:()=>'<h2 role="status">'+(active()?'Fare changed':'Offer withdrawn')+'</h2>'+ticket()+
+   sample('This quote is no longer valid. No request was sent.')+
+   (active()?action('review','Review new fare · '+coins(active().fare),'dxPrimary'):'')+
+   action('cancel',stop.offers.length?'Compare drivers':'Other destinations'),
+  ride:()=>'<h2 role="status">'+({waiting:'Mock ride booked',accepted:'Ride accepted',arrived:'Arrived',declined:'Ride declined'})[booked]+'</h2>'+ticket()+
+   sample(({waiting:'Waiting for a reply.',accepted:'Wait for the summon.',arrived:'You reached your stop.',declined:'Choose another driver.'})[booked]+
+    ' Demo only. No driver was contacted.')+
+   action('endRide',booked==='arrived'?'End ride':booked==='declined'?'Dismiss':'Cancel ride')+
+   (booked==='waiting'?simulation('Simulate a driver reply',action('accept','Accept')+action('decline','Decline')):
+    booked==='accepted'?action('arrive','Simulate arrival','dxPrimary'):''),
   drive:()=>station()+
    `<div class="dxLabel"><label for="dxFare">Your fare</label>Type gold or coins</div>
     <div class="dxMeter">${action('less','- 50s')}
@@ -160,7 +194,10 @@ function dispatchView(key,team,returnToCall,fromMap){
    return !!returnToCall;
   }
   if(view==='confirm')draw('drive','publish');
-  else if(view==='quote')draw('offers','offer'+stop.offers.indexOf(offer));
+  else if(view==='quote'||view==='changed'){
+   if(stop.offers.length)draw('offers','offer'+Math.max(0,stop.offers.indexOf(active())));
+   else draw('rides');
+  }
   else if(view==='offers')draw('rides','stop'+stops.indexOf(stop));
   else draw('roles',view==='drive'||view==='live'?'drive':'rides');
   return true;
@@ -205,8 +242,20 @@ function dispatchView(key,team,returnToCall,fromMap){
   }else if(id.startsWith('offer')){
    offer=stop.offers[Number(id.slice(5))];draw('quote','cancel');
   }else if(id==='cancel')root.goBack();
-  else if(id==='book'){booked=true;draw('ride')}
-  else if(id==='endRide'){booked=false;draw('roles','rides')}
+  else if(id==='change'||id==='withdraw'){
+   catalogue.update(offer,id==='withdraw');
+   draw('changed','cancel');
+  }
+  else if(id==='review'&&active()){offer=active();draw('quote','cancel')}
+  else if(id==='book'){
+   if(active()!==offer){draw('changed','cancel');return}
+   booked='waiting';draw('ride');
+  }
+  else if((id==='accept'||id==='decline')&&booked==='waiting'){
+   booked=id==='accept'?'accepted':'declined';draw('ride');
+  }
+  else if(id==='arrive'&&booked==='accepted'){booked='arrived';draw('ride')}
+  else if(id==='endRide'){booked='';draw('roles','rides')}
   else if(id==='less'||id==='more')edit(id==='less'?-5000:5000);
   else if(id==='publish')edit(0,true);
   else if(id==='confirm'){price=quote;live=true;paused=false;draw('live')}
@@ -216,10 +265,9 @@ function dispatchView(key,team,returnToCall,fromMap){
  if(start==='offers')stop=stops[fromMap.destination];
  draw(start);
  if(town){
-  const count=stops.reduce((n,s)=>n+s.offers.length,0);
   discovery=taxiDemo.discover(root,(state,left)=>{
    const label=root.querySelector('.dxSearch');
-   if(label)label.textContent=(state==='active'?'Searching · '+left+'s':state==='done'?'Complete':origin)+' · '+count+' drivers';
+   if(label)label.textContent=(state==='active'?'Searching · '+left+'s':state==='done'?'Complete':origin)+' · '+count()+(count()===1?' driver':' drivers');
   },fromMap?.scan);
  }
  return root;

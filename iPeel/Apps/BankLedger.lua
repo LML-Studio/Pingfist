@@ -56,18 +56,24 @@ end
 local function key(v)
     return label(v) and v:match("^Player%-%d+%-%x+$")
 end
+-- Build views without rewriting other characters' saved tables. Only the
+-- owner of a confirmed reading publishes its view to the account save.
 local function recover(wallet)
-    if not plain(wallet) or not stamp(wallet.seen) or not valid(wallet.money) then return end
-    wallet.name=label(wallet.name)
-    wallet.realm=label(wallet.realm)
-    if not stamp(wallet.first) or wallet.first>wallet.seen then wallet.first=wallet.seen end
+    if not plain(wallet) then return end
+    local seen=stamp(wallet.seen) and wallet.seen or nil
+    local money=seen and valid(wallet.money) and wallet.money or nil
+    local historyEnd=seen
+    local first=stamp(wallet.first) and wallet.first or nil
     local days,log={},{}
     if plain(wallet.days) then
         for i=1,dayLimit do
             local old=wallet.days[i]
-            if plain(old) and stamp(old.at) and valid(old.money) and old.at<=wallet.seen then
+            if plain(old) and stamp(old.at) and valid(old.money) and (not seen or old.at<=seen) then
                 local summary=totals()
                 summary.at,summary.money=old.at,old.money
+                summary.zeroConfirmed=old.zeroConfirmed==true or nil
+                summary.uncertainZero=old.uncertainZero==true or nil
+                summary.uncertainDebit=old.uncertainDebit==true or nil
                 summary.overflow=old.overflow==true
                 if plain(old.sources) then
                     for _,k in ipairs(labels) do
@@ -81,19 +87,46 @@ local function recover(wallet)
             end
         end
     end
+    if (not seen or not money) and days[1] then
+        seen,money=days[1].at,days[1].money
+    end
+    -- Falling back to an older balance must not shorten the log. A
+    -- partial record may still have receipts even if it has no balance.
+    local latestReceipt
+    local closing={}
+    for _,d in ipairs(days) do
+        if d.money==0 and not d.zeroConfirmed then closing[d.at]=d end
+    end
     if plain(wallet.log) then
         for i=1,historyLimit do
             local entry=wallet.log[i]
-            if plain(entry) and stamp(entry.at) and entry.at<=wallet.seen and amount(entry.delta) then
+            if plain(entry) and stamp(entry.at) and (not historyEnd or entry.at<=historyEnd) and amount(entry.delta) then
                 local kind=label(entry.kind)
-                log[#log+1]={at=entry.at,delta=entry.delta,kind=accepted[kind] and kind or "Other"}
+                latestReceipt=math.max(latestReceipt or 0,entry.at)
+                local row={at=entry.at,delta=entry.delta,kind=accepted[kind] and kind or "Other",
+                    uncertainDebit=entry.uncertainDebit==true or nil}
+                log[#log+1]=row
+                -- Legacy logout could post a full Other debit at the last
+                -- observation. A real spend can look identical. Keep both
+                -- histories intact and require a new in-world balance.
+                local d=closing[entry.at]
+                if d then
+                    closing[entry.at]=nil
+                    if kind=="Other" and entry.delta<0 and (d.sources["-Other"] or 0)<=entry.delta then
+                        d.uncertainZero,d.uncertainDebit,row.uncertainDebit=true,true,true
+                    end
+                end
             end
         end
     end
-    wallet.days,wallet.log=days,log
-    return wallet
+    seen=seen or latestReceipt or first
+    if not seen then return end
+    if money==0 and days[1] and days[1].at==seen and days[1].uncertainZero then money=nil end
+    first=first and first<=seen and first or seen
+    return {name=label(wallet.name),realm=label(wallet.realm),first=first,seen=seen,
+        money=money,days=days,log=log}
 end
-local wallets,session,started,entered
+local wallets,account,session,started,entered,owner,closed
 local function open()
     if iPeelBankDB==nil then iPeelBankDB={schema=1,wallets={}} end
     local db=iPeelBankDB
@@ -103,24 +136,28 @@ local function open()
     for id,w in pairs(db.wallets) do
         if key(id) then wallets[id]=recover(w) end
     end
-    db.wallets=wallets
+    account=db
+    B.current,B.waiting,started,entered,owner,closed=nil,nil,nil,nil,nil,nil
     session=totals()
     session.samples={}
     session.count=0
 end
 function B.Wallets()
-    local list,total={},0
+    local list,total,known={},0,0
     for _,w in pairs(wallets or {}) do
         list[#list+1]=w
-        total=total+w.money
+        if w.money then total,known=total+w.money,known+1 end
     end
     table.sort(list,function(a,b)
         if a==b then return false end
         if a==B.current or b==B.current then return a==B.current end
-        if a.money==b.money then return (a.name or "")<(b.name or "") end
-        return a.money>b.money
+        if a.money==b.money then
+            if a.name==b.name then return (a.realm or "")<(b.realm or "") end
+            return (a.name or "")<(b.name or "")
+        end
+        return (a.money or -1)>(b.money or -1)
     end)
-    return list,valid(total) and #list>0 and total or nil
+    return list,valid(total) and known>0 and total or nil,known
 end
 local function snapshot(w,t,money)
     w.seen,w.money=t,money
@@ -131,22 +168,27 @@ local function snapshot(w,t,money)
         w.days[dayLimit+1]=nil
     end
     d.at,d.money=t,money
+    d.zeroConfirmed,d.uncertainZero=money==0 or nil,nil
     session.samples[#session.samples+1]={at=t,money=money}
     if #session.samples>12 then table.remove(session.samples,1) end
     B.dirty=true
     return d
 end
 function B.Summary(w,span)
-    if span==0 then return session,session.samples end
+    if span==0 then
+        session.missing=not started
+        return session,session.samples
+    end
     local total,points=totals(),{}
     local today=B.Today()
     local byDay={}
     for _,d in ipairs(w.days) do byDay[day(d.at)]=d end
     for n=today-span+1,today do
         local d=byDay[n]
-        points[#points+1]=d or {at=n*86400}
+        points[#points+1]=d and not d.uncertainZero and d or {at=n*86400}
         if d then
             total.observed=true
+            if d.uncertainDebit then total.uncertainDebit=true end
             if d.overflow then total.overflow=true end
             for id,delta in pairs(d.sources) do add(total,id:sub(2),delta) end
         end
@@ -244,7 +286,7 @@ local function wake()
     end
 end
 local function proof(kind,delta,receipt)
-    if not B.current or not amount(delta) then return end
+    if not started or not B.current or not amount(delta) then return end
     if receipt then
         local t=now()
         for _,old in ipairs(recent) do
@@ -256,20 +298,60 @@ local function proof(kind,delta,receipt)
     wake()
     proofs[#proofs+1]={kind=kind,delta=delta,clock=latest}
 end
-local function observe(final)
-    -- The loading screen can still expose a transient zero. The first
-    -- readable wallet in the world establishes the baseline, even on reload.
-    if not wallets or not entered then return end
+-- Never sample a departing character. Some clients can return zero while
+-- the GUID still resolves. Even a PLAYER_MONEY zero must survive a second
+-- in-world read on the same character, outside the dispatching frame.
+local observe
+local check,zero
+local confirmDelay=.75
+local function schedule(tries)
+    if check or not C_Timer then return end
+    local after=C_Timer.NewTimer or C_Timer.After
+    if type(after)~="function" then return end
+    local token={}
+    check=token
+    after(confirmDelay+.05,function()
+        if check~=token then return end
+        check=nil
+        observe(tries)
+    end)
+end
+local function unavailable(tries)
+    zero=nil
+    B.waiting,B.dirty=true,true
+    if tries and tries>0 then schedule(tries-1) end
+end
+observe=function(tries)
+    if not entered or closed or account~=iPeelBankDB then return end
+    if type(IsPlayerInWorld)=="function" and read(IsPlayerInWorld)~=true then
+        return unavailable(tries)
+    end
     local id=read(UnitGUID,"player")
+    if not key(id) or owner and owner~=id then return unavailable(tries) end
+    owner=id
+    B.current=wallets[id]
     local value=read(GetMoney)
     local t=epoch()
-    if not key(id) or not valid(value) or not t then
-        B.waiting,B.dirty=true,true
-        return
+    if not valid(value) or not t then return unavailable(tries) end
+    local w=B.current
+    if value==0 and (not started or w.money~=0) then
+        if not zero then
+            zero={clock=now(),at=t,context=vendor and "At vendor" or nil}
+            check=nil
+            schedule(0)
+        end
+        if now()-zero.clock<confirmDelay then
+            B.waiting,B.dirty=true,true
+            return
+        end
     end
-    if not B.current then
-        local w=wallets[id] or {first=t,log={},days={}}
-        wallets[id],B.current=w,w
+    local context=vendor and "At vendor" or nil
+    if value==0 and zero then t,context=zero.at,zero.context end
+    check,zero=nil,nil
+    if B.waiting then B.waiting=nil B.dirty=true end
+    if not started then
+        w=w or {first=t,log={},days={}}
+        wallets[id],B.current,account.wallets[id]=w,w,w
         local n=read(NameUtil and NameUtil.FormatUnitNameForDisplay,"player")
         if not label(n) then
             local first,last=read(UnitName,"player")
@@ -278,20 +360,15 @@ local function observe(final)
         end
         w.name=label(n) or w.name
         w.realm=label(read(GetRealmName)) or w.realm
-    end
-    if wallets[id]~=B.current then return end
-    local w=B.current
-    if B.waiting then B.waiting=nil B.dirty=true end
-    if not started then
         started=t
         snapshot(w,t,value)
     elseif value~=w.money then
         wake()
         local delta=value-w.money
         B.pending=true
-        changes[#changes+1]={at=t,clock=latest,summary=snapshot(w,t,value),delta=delta,context=vendor and "At vendor" or nil}
+        changes[#changes+1]={at=t,clock=latest,summary=snapshot(w,t,value),delta=delta,context=context}
         if not timer then settle() end
-    elseif final or day(w.seen)~=day(t) then
+    elseif day(w.seen)~=day(t) then
         snapshot(w,t,value)
     end
 end
@@ -452,24 +529,34 @@ local function finishTrade()
     end
 end
 local mailbox
+local hooked
 local function onEvent(_,event,a,b,c,...)
     if event=="PLAYER_LOGIN" then
-        if not wallets then
-            open()
-            if not wallets then return end
+        if wallets and not closed then return end
+        wallets=nil
+        open()
+        if not wallets then return end
+        recent,cursor={},0
+        if not hooked then
+            hooked=true
             attach("TakeInboxMoney",take)
             attach("AutoLootMailItem",take)
             attach("SendMail",sent)
         end
-        observe()
-    elseif not wallets then return
+    elseif not wallets or closed then return
+    elseif event=="PLAYER_LEAVING_WORLD" or event=="PLAYER_LOGOUT" then
+        entered,closed,check,zero=false,event=="PLAYER_LOGOUT",nil,nil
+        vendor,trade,loot,mailbox,inbox,attempts,outgoing,mailed=nil,nil,nil,nil,nil,nil,nil,nil
+        -- Only commit changes already observed, including an unsettled
+        -- receipt. GetMoney may now describe the character selection screen.
+        settle()
     elseif event=="PLAYER_ENTERING_WORLD" then
         entered=true
         vendor,trade,loot,mailbox,inbox,attempts,outgoing,mailed=nil,nil,nil,nil,nil,nil,nil,nil
-        observe()
-    elseif event=="PLAYER_MONEY" then observe()
+        observe(3)
+    elseif not entered then return
+    elseif event=="PLAYER_MONEY" then observe(2)
     elseif event=="PLAYER_REGEN_ENABLED" then B.Retry()
-    elseif event=="PLAYER_LOGOUT" then observe(true) settle()
     elseif event=="QUEST_TURNED_IN" and valid(a) and a>0 then proof("Quest",c,"q"..a)
     elseif event=="MERCHANT_SHOW" then vendor=true
     elseif event=="MERCHANT_CLOSED" then vendor=nil
@@ -524,7 +611,7 @@ end
 local frame=CreateFrame("Frame")
 frame:SetScript("OnEvent",onEvent)
 for _,event in ipairs({
-    "PLAYER_LOGIN","PLAYER_ENTERING_WORLD","PLAYER_LOGOUT","PLAYER_MONEY","PLAYER_REGEN_ENABLED",
+    "PLAYER_LOGIN","PLAYER_ENTERING_WORLD","PLAYER_LEAVING_WORLD","PLAYER_LOGOUT","PLAYER_MONEY","PLAYER_REGEN_ENABLED",
     "QUEST_TURNED_IN","MERCHANT_SHOW","MERCHANT_CLOSED","MAIL_SHOW","MAIL_CLOSED","MAIL_FAILED",
     "MAIL_INBOX_UPDATE","MAIL_SEND_SUCCESS","SEND_MAIL_MONEY_CHANGED","MAIL_SEND_INFO_UPDATE",
     "TRADE_SHOW","TRADE_REQUEST_CANCEL","TRADE_MONEY_CHANGED","TRADE_ACCEPT_UPDATE","TRADE_CLOSED",

@@ -133,7 +133,8 @@ const romance=(()=>{
    "Look up! That was the last of the fireworks budget."
   ]
  };
- const history=[],turns=profiles.map(()=>[]),drafts=new Map();
+ const history=[],milestones=[],turns=profiles.map(()=>[]),drafts=new Map();
+ const milestoneKey='ipeel.phone.milestones.v1';
  const historyKey='pingfist.phone.partner.history.v1',turnKey='ipeel.phone.turns.v1',limit=20;
  const tierOf=ko=>ko===0?'breakup':ko<5?'unimpressed':ko<=10?'impressed':'swooning';
  const score=n=>n+(n===1?' K.O.':' K.O.s');
@@ -156,6 +157,14 @@ const romance=(()=>{
  function restore(){
   if(loaded)return;
   loaded=true;
+  for(const row of load(milestoneKey).slice(-limit)){
+   if(!row)continue;
+   const {cell,ko,time,photo,voice}=row;
+   if(!Number.isInteger(cell)||!profiles[cell]||!Number.isInteger(ko)||ko<5||ko>9999||ko%5||
+    !validTime(time)||time>Date.now()+180000||!Number.isInteger(photo)||photo<12||photo>16||
+    !['Masculine','Feminine'].includes(voice))continue;
+   milestones.push(rewardRow(cell,ko,time,photo,voice));
+  }
   for(const row of load(historyKey).slice(-limit)){
    if(!row||!races.includes(row.race)||!genders.includes(row.gender)||!maps.includes(row.field))continue;
    const {race,gender,ko,field,time,text}=row;
@@ -178,10 +187,45 @@ const romance=(()=>{
  function persist(){
   save(historyKey,history.map(({race,gender,ko,field,time,text,photo,used,deaths})=>({race,gender,ko,field,time,text,photo,used,deaths})));
  }
+ function rewardRow(cell,ko,time,photo,voice){
+  return {...profiles[cell],milestone:true,ko,time,photo,voice,text:score(ko)+'! '+heart.rewards[photo-12]};
+ }
+ function milestone(ko,quiet){
+  if(!prefs.enabled||prefs.partnerRace==='Auto'&&prefs.partnerGender==='Auto')return false;
+  restore();
+  // A reload preserves the current run of unique bonus pictures.
+  const taken=new Set();
+  for(let i=milestones.length-1;i>=0;i--){
+   if(taken.has(milestones[i].photo))break;
+   taken.add(milestones[i].photo);
+  }
+  const choices=[12,13,14,15,16].filter(n=>taken.size===5?n!==milestones.at(-1).photo:!taken.has(n));
+  const row=rewardRow(sender().cell,ko,Date.now(),choose(choices),pocket.voice());
+  milestones.push(row);
+  if(milestones.length>limit){
+   const expired=milestones.shift();
+   notices=notices.filter(n=>n.entry!==expired);
+  }
+  save(milestoneKey,milestones.map(({cell,ko,time,photo,voice})=>({cell,ko,time,photo,voice})));
+  deliver(row,quiet);
+  return true;
+ }
+ function clearMilestones(){
+  milestones.length=0;
+  save(milestoneKey,[]);
+  notices=notices.filter(n=>!n.entry.milestone);
+  if(el('partnerPeek')?.entry?.milestone)hidePeek();
+  notifications();
+ }
+ function album(){
+  restore();
+  return [...milestones,...history,...turns.flat()].filter(m=>m.photo!==undefined)
+   .sort((a,b)=>a.time-b.time).slice(-limit);
+ }
  let pickupRows=[];
  function rows(cell){
   restore();
-  return [...history,...pocket.rows(),...turns[cell],...pickupRows].filter(m=>m.cell===cell).sort((a,b)=>a.time-b.time).slice(-limit);
+  return [...milestones,...history,...pocket.rows(),...turns[cell],...pickupRows].filter(m=>m.cell===cell).sort((a,b)=>a.time-b.time).slice(-limit);
  }
  function recent(){
   const result=[];
@@ -218,16 +262,17 @@ const romance=(()=>{
   clearTimeout(peekTimer);
   el('partnerPeek')?.remove();
  }
- function deliver(m){
+ function deliver(m,quiet=false){
   const here=storyChat.viewing('partner',m.cell);
   const visible=here&&storyChat.atBottom(el('partnerThread'))&&!el('loveDrawer');
   prune(m.cell);
   addNotice('partner',m,visible);
-  if(mode!=='off'&&!m.pickup)phoneSounds.notify();
+  if(mode!=='off'&&!m.pickup&&!quiet)phoneSounds.notify();
   if(here)storyChat.paint('partner',rows(m.cell));
   if(el('inbox'))thread();
   notifications();
-  if(!here&&mode==='open'&&(app||isLibrary())&&!el('partnerViewer')){
+  if(!quiet&&!here&&mode==='open'&&(app||isLibrary())&&!el('partnerViewer')){
+   kudos.hide();
    hide();
    const peek=document.createElement('button');
    peek.entry=m;
@@ -447,7 +492,7 @@ const romance=(()=>{
    el('partnerCancel').onclick=()=>{controls(panel);el('partnerClear').focus()};
    el('partnerConfirm').onclick=()=>{
     cancelReply();drafts.clear();turns.forEach(list=>list.length=0);
-    retirePickups();
+    retirePickups();clearMilestones();
     history.length=0;pocket.clear();hide();persist();save(turnKey,[]);
     controls(panel);
     el('editPortrait').focus();
@@ -456,7 +501,7 @@ const romance=(()=>{
    return;
   }
   foot.innerHTML='<span>'+(transient||pocket.temporary()?'Storage unavailable':history.length+' / '+limit+' results saved')+'</span>'+
-   (history.length||pocket.latest()||turns.some(list=>list.length)?'<button id="partnerClear">Clear history</button>':'');
+   (history.length||milestones.length||pocket.latest()||turns.some(list=>list.length)?'<button id="partnerClear">Clear history</button>':'');
   const clear=foot.querySelector('#partnerClear');
   if(clear)clear.onclick=()=>controls(panel,true);
  }
@@ -478,13 +523,31 @@ const romance=(()=>{
    '<p>Auto picks your race and the opposite gender. Change either one for future texts.</p>'+
    `<button id="partnerAlbumPreview">${symbol('photos',20)} Preview album ${symbol('next',16)}</button>`+
    '<label class="partnerToggle">K.O. cheers<input type="checkbox" id="partnerCheers" '+(prefs.cheers?'checked':'')+'></label>'+
-   '<div id="partnerHistory"></div><small role="status"></small>';
+   '<p id="milestoneHint"></p><div id="cheerHistory"></div><div id="partnerHistory"></div><small role="status"></small>';
   pocket.settings(panel);
   restore();controls(panel);
+  const cheerHistory=panel.querySelector('#cheerHistory');
+  function manageCheers(confirm=false){
+   cheerHistory.innerHTML=confirm?'<span>Remove fan messages and milestone photos?</span><button id="cheerCancel">Cancel</button><button id="cheerConfirm">Delete</button>':
+    '<button id="clearCheers">Delete K.O. cheers</button>';
+   if(confirm){
+    const cancel=cheerHistory.querySelector('#cheerCancel');
+    cancel.onclick=()=>{manageCheers();el('clearCheers').focus()};
+    cheerHistory.querySelector('#cheerConfirm').onclick=()=>{
+     kudos.clear();manageCheers();controls(panel);el('clearCheers').focus();toast('K.O. cheers deleted');
+    };
+    cancel.focus();
+   }else cheerHistory.querySelector('#clearCheers').onclick=()=>manageCheers(true);
+  }
+  manageCheers();
   const album=panel.querySelector('#partnerAlbumPreview');
   album.onclick=()=>partnerAlbum.preview(album,sender(),portrait);
   function update(){
    const m=sender();
+   const partner=prefs.enabled&&(prefs.partnerRace!=='Auto'||prefs.partnerGender!=='Auto');
+   panel.querySelector('#milestoneHint').textContent=!prefs.cheers?'K.O. cheers and milestone photos are off.':
+    partner?m.name+' sends a photo every five K.O.s. Find it in Photos → Partner album.':
+    'The Fan club sends milestone photos. Choose a portrait and enable partner texts to get them from your sweetheart.';
    panel.querySelector('#partnerPreview').innerHTML=portrait(m)+'<div><strong>'+m.name+' <span>♥</span></strong> · '+m.race+' · '+m.gender+
     '<small>'+(prefs.enabled?pocket.voice()+' voice · Sweetheart':'Partner texts are off')+'</small></div>';
    panel.querySelector('#editPortrait').childNodes[1].textContent=prefs.enabled?'Choose a portrait':'Pick a portrait and enable texts';
@@ -510,7 +573,7 @@ const romance=(()=>{
   const entry=history.at(-1)||sender();
   return {...entry,image:portrait(entry)};
  }
- return {start:hide,finish,reminder,retirePickups,hide,open,settings,summary,showSettings,sender,prefs,profiles,portrait,savePreferences,
+ return {start:hide,finish,milestone,clearMilestones,album,reminder,retirePickups,hide,hidePeek,open,settings,summary,showSettings,sender,prefs,profiles,portrait,savePreferences,
   composer,recent,prune,reward:photo=>heart.rewards[photo-12]};
 })();
 
@@ -541,11 +604,12 @@ const storyChat=(()=>{
    node.entry=row;
    if(row.kind)node.dataset.tip=row.kind;
    if(m.pickup){node.dataset.pickup=m.pickup;node.dataset.remaining=m.remaining}
+   if(m.milestone)node.dataset.milestone=m.ko;
    node.dataset.time=m.time;
    if(m.ko!==undefined)node.dataset.ko=m.ko;
    if(m.tier)node.dataset.tier=m.tier;
    const day=new Date(m.time).toLocaleDateString('en-US',{month:'short',day:'numeric'});
-   const stamp=m.field?m.field+' · '+m.ko+(m.ko===1?' K.O.':' K.O.s')+' · '+day:partner?day:'K.O. '+m.ko;
+   const stamp=m.field?m.field+' · '+m.ko+(m.ko===1?' K.O.':' K.O.s')+' · '+day:partner&&!m.milestone?day:'K.O. '+m.ko;
    const sender=m.mine?'You':m.from||m.name;
    node.className=m.mine?'out':'in';
    node.innerHTML='<time class="partnerScore">'+esc(stamp)+' · '+clock(m.time)+'</time>'+

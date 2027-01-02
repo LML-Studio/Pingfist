@@ -4,7 +4,13 @@
 
 [Player changelog](../CHANGELOG.md) · [Field guide](wiki/Home.md) · [Design decisions](decisions.md) · [What to test today](PLAYTEST.md)
 
-This archive ends at [`0dc4cf1`](https://github.com/LML-Studio/iPeel/commit/0dc4cf164c8e6d8ff4307deb22928ca4ab67d346), the **1.0.0-apps.1** follow-up. It covers all 32 [pull requests](https://github.com/LML-Studio/iPeel/pulls?q=is%3Apr+is%3Amerged) in that history. All 32 merged. Dates use UTC, by merge for a pull request and by commit for other changes. A commit link on its own identifies work outside a separate pull request. These dates track source changes. They do not establish a release date or a pass in Forever.
+The commit archive runs through [`ac8c565`](https://github.com/LML-Studio/iPeel/commit/ac8c5650cc078361db24bab2967072303222304f), the first **1.0.0-apps.2** revision. It covers all 32 [pull requests](https://github.com/LML-Studio/iPeel/pulls?q=is%3Apr+is%3Amerged) in that history. All 32 merged. Dates use UTC, by merge for a pull request and by commit for other changes. A commit link on its own identifies work outside a separate pull request. These dates track source changes. They do not establish a release date or a pass in Forever.
+
+## Same label, different phone
+
+**31 December 2026** · [`ac8c565`](https://github.com/LML-Studio/iPeel/commit/ac8c5650cc078361db24bab2967072303222304f) brought the outdoor atlas and taxi search, BonkBay, ClamCents, The Daily Crit, the SpotiFight widget, stacked message previews and personal pickup reminders to main. [The original cover](media/city/hero.png) shows the earlier newspaper. That kit had 804 files and 69 Lua modules.
+
+The [next test build](../CHANGELOG.md) keeps **1.0.0-apps.2** and all 69 modules. Sixteen PvP textures and ten newspaper illustrations bring the kit to **830 files**. Look for [four illustrated Stats tabs](wiki/Queue.md), the five-section report and **Troll News**. The same update revises Taxi compatibility, the selected partner's milestones and the wallet's handling of an uncertain balance. Identify a specific test by its source commit and kit digest. Native verification remains open.
 
 ## The long way to town
 

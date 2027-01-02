@@ -116,15 +116,16 @@
 .bonkDeal{display:flex;align-items:center;justify-content:center;gap:8px}
 .bonkDeal img{width:54px}
 
-/* An illustrated broadsheet. Keep satire and reporting on separate desks. */
+/* An illustrated broadsheet. Keep Troll News and reporting on separate desks. */
 #glass[data-current=news]{
  --shopInk:#131e33;--shopPaper:#fffaec;--shopCard:#f4e9cf;--shopDim:#595545;
- --shopActive:#155961;--shopAccent:#ac242e;--critRule:#18233a46;
+ --shopActive:#155961;--shopAccent:#ac242e;--critRule:#18233a46;--critPress:#006659;
 }
 #glass[data-current=news][data-theme=Dusk]{
  --shopInk:#fff8e2;--shopPaper:#172035;--shopCard:#27364f;--shopDim:#d5dbe4;
- --shopActive:#196f70;--shopAccent:#ff9f90;--critRule:#fff3db59;
+ --shopActive:#196f70;--shopAccent:#ff9f90;--critRule:#fff3db59;--critPress:#68e8d7;
 }
+#glass[data-current=news] #title{font-size:16px}
 .cityShop[data-shop=news]{gap:0}
 .cityShop[data-shop=news] header{justify-content:center;background:#172538;border-radius:12px;padding:4px 10px}
 .cityShop[data-shop=news] header>img{width:48px}
@@ -132,16 +133,19 @@
 .cityShop[data-shop=news] nav{margin:10px 0}
 .cityShop[data-shop=news] nav button{border-radius:8px;letter-spacing:.5px}
 .cityShop .critStory{
- display:flex;align-items:center;gap:12px;flex:1;padding:12px 0;border-top:1px solid var(--critRule);
- text-align:left;background:none;border-radius:0;
+ display:grid;grid-template-columns:108px 1fr 20px;grid-template-areas:"photo copy arrow" "status copy arrow";
+ align-items:center;align-content:center;gap:3px 9px;flex:1;padding:8px 0;border-top:1px solid var(--critRule);
+ text-align:left;background:none;border-radius:0;touch-action:pan-y pinch-zoom;
 }
-.critStory span{flex:1}
-.critStory small,.cityShop article small{display:block;font-weight:650;color:var(--shopAccent);margin-bottom:5px}
+.critStory span{grid-area:copy}
+.critStory small,.cityShop article small{display:block;font-weight:650;color:var(--critPress);margin-bottom:5px}
+.critStory .critStatus{grid-area:status;color:var(--shopAccent);text-align:center;margin:0}
+.critStory.critRead .critStatus{color:var(--shopDim)}
 .critStory strong,.cityShop article h2{font:700 20px/1.1 Georgia,serif;letter-spacing:-.4px;text-wrap:pretty}
-.critStory svg{color:var(--shopDim)}
+.critStory svg{grid-area:arrow;color:var(--shopDim)}
 .cityShop .critStory:enabled:hover{box-shadow:none;background:var(--shopCard)}
 .cityShop .critStory:enabled:hover strong{text-decoration:underline;text-underline-offset:3px}
-.critStory .critPhoto{width:128px;border-radius:7px}
+.critStory .critPhoto{grid-area:photo;width:100%;aspect-ratio:2;border-radius:7px;-webkit-user-drag:none}
 .cityShop article{display:flex;flex-direction:column;flex:1;gap:12px}
 .cityShop article:focus{outline:0}
 .cityShop article h2{font-size:26px}
@@ -153,12 +157,17 @@
 
 /* Front-page lead and pocket-size jump rows. */
 .cityShop[data-shop=news] nav+.critStory{
- display:grid;grid-template-columns:1fr 20px;gap:4px 8px;border:0;flex:none;padding:0 0 10px;
+ grid-template-columns:1fr auto 20px;grid-template-areas:"photo photo photo" "date status status" "headline headline arrow";
+ gap:4px 8px;border:0;flex:none;padding:0 0 10px;
 }
-.cityShop[data-shop=news] nav+.critStory img{grid-column:1/-1;width:100%;height:178px;object-fit:cover}
-.cityShop[data-shop=news] nav+.critStory strong{font-size:24px}
-.cityShop[data-shop=news] .critStory+.critStory{padding:8px 0;gap:9px}
-.cityShop[data-shop=news] .critStory+.critStory img{width:108px;height:74px;object-fit:cover}
+.cityShop[data-shop=news] nav+.critStory img{height:174px;object-fit:cover}
+.cityShop[data-shop=news] nav+.critStory span:not(.critExcerpt){display:contents}
+.cityShop[data-shop=news] nav+.critStory span small{grid-area:date;margin:0}
+.cityShop[data-shop=news] nav+.critStory .critStatus{text-align:right}
+.cityShop[data-shop=news] nav+.critStory strong{grid-area:headline;font-size:24px}
+.cityShop[data-shop=news] .critStory .critExcerpt{
+ grid-area:auto/1/auto/-1;font-size:19px;font-weight:500;line-height:1.4;margin-top:12px;padding-top:16px;border-top:1px solid var(--critRule);
+}
 .cityShop[data-shop=news] .critStory+.critStory strong{font-size:18px}
 .cityShop[data-shop=news] .critNote{font-size:14px;color:var(--shopDim);text-align:center;padding-top:8px;border-top:2px solid var(--critRule)}
 .cityShop[data-shop=news] article footer{gap:6px;font-size:15px}
@@ -183,7 +192,7 @@
 .cityShop[data-shop=bank] header>img{width:50px}
 .cityShop[data-shop=bank] header>div{flex:1}
 .cityShop .clamIcon{width:24px}
-#glass:not([data-theme=Dusk]) .cityShop :is(p,div,button:not([aria-pressed=true]))>.clamIcon{
+#glass:not([data-theme=Dusk]) .cityShop :is(p,div,.clamEmpty,button:not([aria-pressed=true]))>.clamIcon{
  filter:brightness(0) saturate(100%) invert(28%) sepia(40%) saturate(820%) hue-rotate(125deg);
 }
 .cityShop[data-shop=bank] .clamHelp{width:44px;color:var(--shopAccent);font-size:20px}
@@ -222,8 +231,10 @@
 .clamList p{min-height:46px;padding:6px 12px}
 .clamList :is(div,p):nth-child(odd){background:var(--shopCard);border-radius:12px}
 .cityShop[data-shop=bank] footer{gap:16px}
-.cityShop[data-shop=bank][data-view=characters]{gap:14px}
+.cityShop[data-shop=bank][data-view=characters]{gap:9px}
 .cityShop[data-shop=bank][data-view=characters] .clamPerson{min-height:63px}
+.cityShop .clamPerson[aria-current=true]{box-shadow:inset 4px 0 var(--shopAccent)}
+.cityShop .clamEmpty{display:flex;align-items:center;justify-content:center;gap:10px;min-height:82px;color:var(--shopDim)}
 .cityShop[data-shop=bank][data-view=help]{gap:22px;padding-top:12px}
 .cityShop[data-shop=bank][data-view=help] p{display:flex;gap:14px;align-items:center;line-height:1.4}
 .cityShop[data-shop=bank][data-view=help] img{width:32px}

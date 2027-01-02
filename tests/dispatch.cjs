@@ -26,6 +26,7 @@ async function check(browser,build){
  const origin=compact?'Orgrimmar':'Ironforge',destination=compact?'Undercity':'Stormwind City';
  const inspect=async name=>{
   await find('#stage').scrollIntoViewIfNeeded();
+  assert.doesNotMatch(await find('#page').innerText(),/wuber|soulber/i,'Keep transport names private');
   const issues=await find('#page').evaluate(async p=>{
    const issues=[],rect=p.getBoundingClientRect();
    if(p.scrollHeight>p.clientHeight+1||p.scrollWidth>p.clientWidth+1||document.body.scrollWidth>innerWidth)issues.push('Overflow');
@@ -81,6 +82,7 @@ async function check(browser,build){
   await select('stop2');await inspect('mountain');await back();await checkFocus('[data-dx=stop2]');
   await select('stop0');
   assert.equal(await find('.dispatch h2').innerText(),destination);
+  assert.deepEqual(await find('.dxRow strong').allTextContents(),['Theron','Nessa']);
   assert.deepEqual(await find('.dxRow b').allTextContents(),['2g','2g 50s']);
   await inspect('offers');
   await select('offer1');await inspect('quote');
@@ -92,6 +94,38 @@ async function check(browser,build){
   await inspect('booked');await select('info');await inspect('trip');
   assert.match(await find('.dxTicket').innerText(),/Theron/);
   await select('rides');await back();await select('rides');await select('endRide');
+  // A direct and a relayed listing can refer to the same character. The
+  // replacement is still a fresh quote, never a silent price substitution.
+  await select('rides');await select('stop0');await select('offer0');
+  const obsolete=await find('[data-dx=book]').elementHandle();
+  await select('withdraw');
+  await obsolete.evaluate(b=>b.click());
+  assert.equal(await find('[data-dx=book]').count(),0);
+  assert.equal(await find('.dxTicket b').innerText(),'2g');
+  assert.match(await find('[data-dx=review]').innerText(),/1g 80s/);
+  await inspect('updated');
+  await select('review');await select('cancel');
+  assert.deepEqual(await find('.dxRow strong').allTextContents(),['Theron','Nessa']);
+  assert.deepEqual(await find('.dxRow b').allTextContents(),['1g 80s','2g 50s']);
+  await select('offer1');await select('change');
+  assert.equal(await find('[data-dx=book]').count(),0);
+  await select('review');
+  assert.equal(await find('.dxTicket b').innerText(),'3g');
+  await select('book');await select('decline');await inspect('declined');
+  assert.equal(await find('.dispatch [role=status]').innerText(),'Ride declined');
+  await select('endRide');
+  await select('rides');await select('stop0');await select('offer1');await select('book');
+  await select('accept');await inspect('accepted');
+  assert.match(await find('.dxTicket').innerText(),/Nessa.*3g/s);
+  await select('info');await select('rides');await select('arrive');await inspect('arrived');
+  assert.equal(await find('.dispatch [role=status]').innerText(),'Arrived');
+  await select('endRide');
+  await select('rides');await select('stop1');await select('offer0');await select('withdraw');
+  await inspect('withdrawn');
+  assert.equal(await find('[data-dx=review],[data-dx=book]').count(),0);
+  await select('cancel');
+  assert.equal(await find('[data-dx=stop1]').count(),0);
+  await back();
   await back();await checkFocus(taxi);
   await tap('#done');await tap('#dock [data-app=call]');
   assert.equal(await find('.dcTaxi').count(),0);

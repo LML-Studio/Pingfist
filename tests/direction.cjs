@@ -36,6 +36,9 @@ async function exercise(browser,root){
   assert.equal(entry.status(),200);
   await page.waitForURL(root+'phone/index.html');
   await find('#clock').waitFor();
+  // Let the first portrait invitation arrive before measuring the unread
+  // badge. Otherwise that real notification can interrupt a two-swipe check.
+  await find('#readTip').waitFor();
   assert.equal(await find('#apps .application').count(),8);
   assert.equal(await find('#dock .application').count(),4);
   for(const [width,height] of [[320,640],[390,844],[740,850],[970,700],[1366,768],[1920,1080]]){
@@ -203,16 +206,81 @@ async function exercise(browser,root){
   await app('settings');await click('#transport');await click('#done');await click('#pageTwo');
   assert.equal(await find('[data-launcher=wuber]').count(),0);await click('#pageOne');
   for(const k of ['stats','reputation','photos']){await app(k);assert.ok((await read('#page')).trim());await click('#done')}
+  const chooseStats=async(key,value)=>{
+   await click('[data-picker='+key+']');
+   await click('[data-'+key+'="'+value+'"]');
+  };
+  const activeStats=key=>find('[data-picker='+key+']').getAttribute('data-active');
   await app('stats');
-  await click('[data-field="0"]');
-  assert.match(await read('.rankTile'),/9 battlegrounds.*6 wins \/ 3 losses/s);
-  await click('#ring');assert.match(await read('#ring'),/lost/);
-  await click('[data-field="2"]');assert.match(await read('.insights article'),/Arathi/);
-  await click('[data-next]');assert.match(await read('.rankTile'),/RP per game/);
-  await click('[data-report="2"]');await click('[data-source="0"]');await click('[data-metric="4"]');
-  assert.equal(await find('[data-round]').count(),2);
+  assert.equal(await activeStats('source'),'2');
+  assert.match(await read('.insights article'),/225 played/);
+  await chooseStats('field',0);
+  await click('#ring');assert.match(await read('#ring'),/lost/i);
+  const ring=await find('#ring').boundingBox();
+  await page.mouse.move(ring.x+ring.width*.8,ring.y+ring.height/2);await page.mouse.down();
+  await page.mouse.move(ring.x+ring.width*.2,ring.y+ring.height/2,{steps:4});await page.mouse.up();
+  assert.match(await read('#ring'),/Win rate/);
+  await click('[data-next]');assert.match(await read('.psPace'),/9 BGs.*6 W \/ 3 L/s);
+  await click('[data-compare]');await page.keyboard.press('Escape');await find('.psPace').waitFor();
+  await click('[data-compare]');await click('[data-scenario="1"]');
+  assert.match(await read('.psPace'),/Session pace · AB/);
+  await click('[data-report="0"]');
+  await chooseStats('field',2);assert.match(await read('.insights article'),/Arathi/);
+  await click('[data-next]');assert.match(await read('.psPair'),/RP \/ BG/);
+  await click('[data-report="2"]');await chooseStats('source',0);
+  for(const i of [3,4]){
+   await click('[data-metric="'+i+'"]');
+   assert.equal(await find('[data-round]').count(),2);
+  }
   await click('[data-report="3"]');await click('[data-maprow="0"]');
-  assert.equal(await find('[data-field="1"]').getAttribute('aria-pressed'),'true');
+  assert.equal(await activeStats('field'),'1');
+  await click('#done');
+  // A real zero is a measured game. Missing observations have no bar, and
+  // changing the metric preserves the selected match across a repaint.
+  await click('.mediaLinks [href="#trends"]');await find('.psPlot').waitFor();
+  assert.equal(await activeStats('field'),'0');assert.equal(await activeStats('source'),'1');
+  assert.equal(await find('[data-round]').count(),8);
+  assert.equal(await find('[data-round="2"] .psZero').count(),1);
+  assert.equal(await read('[data-round="2"] b'),'0');
+  assert.equal(await read('[data-round="3"] b'),'?');
+  assert.equal(await find('[data-round="3"] i').count(),0);
+  assert.deepEqual(await find('.psTick span').allTextContents(),['0','5','10','15']);
+  assert.deepEqual(await page.evaluate(()=>[pvpAxis([0,null]),pvpAxis([null])]),[{step:1,count:1,top:1},null]);
+  await click('[data-round="3"]');assert.equal(await read('[data-metric="0"] b'),'N/A');
+  await click('[data-metric="2"]');assert.equal(await read('[data-round="3"] b'),'162');
+  assert.equal(await find('[data-round="3"]').getAttribute('aria-pressed'),'true');
+  await click('[data-older]');assert.equal(await find('[data-round]').count(),2);
+  await click('[data-newer]');assert.equal(await find('[data-round]').count(),8);
+  await click('[data-picker=source]');assert.equal(await find('[data-source="2"]').count(),0);
+  await page.keyboard.press('Escape');await find('.psPlot').waitFor();
+  // At login both history sources survive independently. The larger
+  // coverage wins initially. It is never added to the other record.
+  await find('#statsSample').selectOption('short');await click('[data-report="0"]');
+  assert.equal(await activeStats('source'),'1');assert.match(await read('.insights article'),/10 played/);
+  await click('[data-other]');assert.match(await read('.insights article'),/5 played/);
+  await find('#statsSample').selectOption('login');await click('[data-report="0"]');
+  assert.equal(await activeStats('source'),'2');assert.match(await read('.insights article'),/225 played/);
+  await click('[data-other]');assert.match(await read('.insights article'),/10 played/);
+  const perf=await find('[data-details]').boundingBox();
+  await page.mouse.move(perf.x+45,perf.y+perf.height/2);await page.mouse.down();
+  await page.mouse.move(perf.x+130,perf.y+perf.height/2,{steps:4});await page.mouse.up();
+  assert.match(await read('[data-details]'),/Duration/);
+  await click('[data-details]');assert.match(await read('[data-details]'),/K\.O\./);
+  await click('[data-pick="2"]');assert.equal(await read('[data-metric="0"] b'),'0');
+  await chooseStats('source',0);await find('.psEmptyLog').waitFor();
+  await click('[data-report="0"]');await find('.psEmpty').waitFor();
+  await click('[data-report="3"]');assert.match(await read('.psObjectives'),/No finished games/);
+  assert.deepEqual(await find('.psObjectives .pvKpi b').allTextContents(),['N/A','N/A','N/A']);
+  await click('[data-report="2"]');await click('[data-totals]');
+  assert.equal(await activeStats('source'),'2');
+  await find('#statsSample').selectOption('active');
+  await click('[data-report="0"]');await click('.mediaLinks [href="#trends"]');
+  await find('.psPlot').waitFor();
+  await click('.mediaLinks [href="#tablet"]');await find('#peelTablet[open]').waitFor();
+  await click('[data-pt=shrink]');await find('#ptMini').waitFor();
+  await click('.mediaLinks [href="#tablet"]');await find('#peelTablet[open]').waitFor();
+  await page.keyboard.press('Escape');await find('#peelTablet').waitFor({state:'detached'});
+  assert.equal(new URL(page.url()).hash,'#stats');
   await click('#done');
   await app('media');await click('#page [data-app=music]');
   assert.equal(await read('#title'),'SpotiFight');
@@ -298,6 +366,13 @@ async function exercise(browser,root){
   }
   await tab('archive');assert.equal(await find('#guide a').count(),5);
   await tab('direction');assert.match(await read('#lab'),/Requires Forever/);
+  // A bookmark must also work when opened from the site root with no
+  // previous phone or dashboard instance mounted.
+  const linked=await context.newPage();
+  await linked.goto(root+'index.html#tablet',{waitUntil:'commit'});
+  await linked.waitForURL(root+'phone/index.html#tablet',{timeout:10000});
+  await linked.locator('#peelTablet[open]').waitFor({timeout:10000});
+  await linked.close();
   for(const request of failures){
    const reason=request.failure().errorText;
    if(request===entry.request()&&reason==='net::ERR_ABORTED')continue;

@@ -2,10 +2,12 @@
 -- ticks only refresh ticket labels. No report control performs a game action.
 local _, P = ...
 local at, art, rgb = P.at, P.art, P.rgb
-local gold, paper, mint, pink, dim, ink = "ffdc75","f7faff","55eed1","ff8c9e","b9cde4","0a1931"
-local blue="83ccff"
+local gold, paper, mint, pink, dim, ink = "ffcf69","f7faff","59e8cf","ff8881","c2d4ed","101c36"
+local blue="89ccff"
 local icons="Tablet\\Icons"
-local surface,tab,focus,aurora="Tablet\\Tile","Tablet\\Tab","Tablet\\Focus","Tablet\\Aurora"
+local surface,tab,focus="Tablet\\Tile","Tablet\\Tab","Tablet\\Focus"
+local statsArt="Stats\\"
+local ribbon=statsArt.."Ribbon"
 -- Keep the shared placement, translation and input contracts. The tablet
 -- uses the native phone body face instead of the compact board type.
 local function label(p,text,x,y,w,h,size,c,align)
@@ -27,7 +29,7 @@ local function button(p,x,y,w,h,txt,tip,fn,bg,size)
     function b:Tone(c)
         self.frameColor=c
         self.skin:SetVertexColor(rgb(c))
-        self.skin:SetAlpha(self.highlighted and .81 or 1)
+        self.skin:SetAlpha(self.highlighted and .83 or self.restAlpha or 1)
     end
     b:HookScript("OnEnter",function(s)
         if s.frameColor then s:Tone(s.frameColor) end
@@ -40,6 +42,22 @@ end
 local fmt, floor, min, max = string.format, math.floor, math.min, math.max
 local L=P.L
 local function phrase(key,...) return fmt(L(key),...) end
+local reportTerms={
+    enUS={"Return to phone","low first","high first","Rates use 50% when unknown. Tap a row for session pace."},
+    frFR={"Retour au téléphone","croissant","décroissant","Taux inconnu = 50 %. Touche une ligne pour le rythme de session."},
+    esES={"Volver al teléfono","ascendente","descendente","Sin datos se usa el 50 %. Toca una fila para ver el ritmo de sesión."},
+    ruRU={"К телефону","по возрастанию","по убыванию","Без данных берём 50%. Нажмите строку для темпа сессии."},
+    deDE={"Zum Telefon","aufsteigend","absteigend","Ohne Daten gelten 50 %. Tippe für das Sitzungstempo auf eine Zeile."},
+    zhCN={"返回手机","升序","降序","胜率未知时按 50% 计算。点击一行查看本次进度。"},
+    koKR={"휴대폰으로","오름차순","내림차순","정보가 없으면 50% 적용. 행을 눌러 이번 진행 속도를 확인하세요."},
+    itIT={"Torna al telefono","crescente","decrescente","Senza dati si usa il 50%. Tocca una riga per il ritmo di sessione."},
+    ptBR={"Voltar ao celular","crescente","decrescente","Sem dados, usa-se 50%. Toque na linha para ver o ritmo da sessão."},
+    zhTW={"返回手機","遞增","遞減","勝率未知時以 50% 計算。點選一列查看本次進度。"},
+}
+local function term(i)
+    local locale=P.uiLocale=="esMX" and "esES" or P.uiLocale
+    return (reportTerms[locale] or reportTerms.enUS)[i]
+end
 local maps, order = P.mapNames, P.order
 local ranks = {"Hated","Hostile","Unfriendly","Neutral","Friendly","Honored","Revered","Exalted"}
 local results = {[0]="Loss","Win","Draw"}
@@ -71,7 +89,8 @@ do
             local ok,quantity,skip,id=pcall(GetStatistic,category,index)
             if ok and readable(skip) and not skip then
                 id=integer(id)
-                if id then values[id]=integer(quantity) end
+                local count=integer(quantity)
+                if id and count then values[id]=count end
             end
         end
     end
@@ -84,12 +103,13 @@ do
         local values={}
         for _,category in ipairs({153,137,124,136}) do pcall(scan,category,values) end
         local snapshot={coverage=0}
-        local games,wins=0,0
+        local games,wins,entered,seen=0,0,0,0
         local totals={k=0,d=0,hk=0}
         for code,list in pairs(ids) do
             local a=outcomes(values[list[1]],values[list[2]])
             a.k,a.d,a.hk=values[list[3]],values[list[4]],values[list[5]]
             a.objectives={values[list[6]],values[list[7]],values[list[8]]}
+            if a.n then entered,seen=entered+a.n,seen+1 end
             if a.w then
                 snapshot.coverage=snapshot.coverage+1
                 games,wins=games+a.n,wins+a.w
@@ -100,8 +120,18 @@ do
             end
             snapshot[code]=a
         end
+        -- A paired subset has its own explicit scope. Do not present it
+        -- as all maps, infer missing wins, or add anything from the log.
+        if snapshot.coverage>0 then snapshot.known=outcomes(games,wins) end
         local all=outcomes(values[839],values[840])
-        if snapshot.coverage==4 then all=outcomes(games,wins) end
+        if snapshot.coverage==4 then
+            all=outcomes(games,wins)
+        else
+            -- Reject contradictory totals. Four participation counts can
+            -- still give a match count, independently of missing wins.
+            if not all.n or all.n<entered then all={n=seen==4 and entered or nil}
+            elseif all.w and (all.w<wins or all.l<games-wins) then all={n=all.n} end
+        end
         all.k,all.d,all.hk=totals.k,totals.d,totals.hk
         snapshot.all=all
         if snapshot.coverage>0 or all.n then return snapshot end
@@ -110,6 +140,16 @@ do
             if a.n or a.k or a.d or a.hk or next(a.objectives) then return snapshot end
         end
     end
+end
+
+-- Keep a partial reading visibly scoped in both comparison panels.
+local function characterSummary(l)
+    local t=l.native
+    local s=t and t[l.filter or "all"]
+    if not l.filter and t and not s.n and t.known then
+        return t.known,phrase("%d/4 maps",t.coverage),true
+    end
+    return s,l.filter or L("ALL BGs")
 end
 
 local function number(n)
@@ -151,6 +191,15 @@ end
 local function solid(p,x,y,w,h,c,a,layer)
     return color(art(p,nil,x,y,w,h,layer or "BACKGROUND"),c,a)
 end
+local function mark(p,name,x,y,size)
+    return art(p,statsArt..name,x,y,size,size)
+end
+local function band(p,x,y,w,h,tint,opacity,layer)
+    local t=art(p,tab,x,y,w,h,layer or "BORDER")
+    t:SetVertexColor(rgb(tint))
+    if opacity then t:SetAlpha(opacity) end
+    return t
+end
 local function glyph(p,id,x,y,w,h,tint,layer)
     local t=art(p,nil,x,y,w,h or w,layer)
     P.tile(t,icons,id)
@@ -176,9 +225,15 @@ local function pane(p,x,y,w,h)
     art(f,surface,0,0,w,h,"BACKGROUND")
     return f
 end
-local function heading(p,x,y,w,text)
-    solid(p,x,y+6,4,20,gold)
-    return label(p,text,x+14,y,w-14,32,21,paper,"LEFT")
+local function heading(p,x,y,w,text,symbol)
+    local offset,icon=14
+    if symbol then
+        icon=mark(p,symbol,x,y,32)
+        offset=40
+    else
+        solid(p,x,y+6,4,20,gold)
+    end
+    return label(p,text,x+offset,y,w-offset,32,20,paper,"LEFT"),icon
 end
 local function value(f,text,c)
     if f.baseSize and f.pfSize~=f.baseSize then
@@ -194,17 +249,20 @@ local function sized(p,x,y,w,h,size,c,align)
     return f
 end
 local function stat(p,x,y,w,h,title,c,size)
-    label(p,title,x,y+h-18,w,18,14,dim)
-    return sized(p,x,y,w,h-17,size or 34,c or paper)
+    local f=sized(p,x,y,w,h-17,size or 34,c or paper)
+    f.caption=label(p,title,x,y+h-18,w,18,14,dim)
+    return f
 end
 local function choice(p,x,y,w,h,txt,tip,fn,size)
     local b=button(p,x,y,w,h,txt,tip,fn,tab,size or 16)
-    local line=art(b,tab,2,2,w-4,h-4,"BORDER")
+    local line=band(b,2,2,w-4,h-4,ink)
+    local accent=solid(b,math.floor(w*.30),h-4,math.floor(w*.40),2,ink,.66,"ARTWORK")
     function b:Select(yes,row)
-        self:Tone(yes and (row and blue or gold) or row and "203b59" or "355471")
+        self:Tone(yes and (row and mint or "9af3de") or row and "1b3050" or "335476")
         self.title:SetTextColor(rgb(yes and not row and ink or paper))
         line:SetShown(not yes or row)
-        line:SetVertexColor(rgb(row and (yes and "224872" or "1b3250") or "243f60"))
+        line:SetVertexColor(rgb(row and (yes and "17425a" or "1b3050") or "1a3252"))
+        accent:SetShown(yes and not row)
     end
     b:Select(false)
     return b
@@ -217,8 +275,8 @@ local function motion(fn)
     fn(1,1)
 end
 local function strip(p,x,y,w,h)
-    solid(p,x,y,w,h,"385473")
-    local t=solid(p,x,y,w,h,mint,1,"ARTWORK")
+    band(p,x,y,w,h,"334d70")
+    local t=band(p,x,y,w,h,mint,1,"ARTWORK")
     local glint=solid(p,x,y,1,h,"fff9cd",.55,"OVERLAY")
     glint:Hide()
     return function(rep)
@@ -229,7 +287,6 @@ local function strip(p,x,y,w,h)
             motion(function(part,sweep)
                 local progress=k*part
                 t:SetWidth(max(1,w*progress))
-                t:SetTexCoord(0,progress,0,1)
                 local span=min(w*k*.24,33)
                 local show=sweep>0 and sweep<1 and span>6
                 glint:SetShown(show)
@@ -243,7 +300,7 @@ local function strip(p,x,y,w,h)
 end
 local function progress(p,x,y,w,h)
     local name=sized(p,x,y,w-159,22,18,paper,"LEFT")
-    local amount=label(p,"",x+w-159,y,159,22,15,dim,"RIGHT")
+    local amount=label(p,"",x+w-157,y,157,22,15,dim,"RIGHT")
     local fill=strip(p,x,y+30,w,h)
     return function(rep,code)
         value(name,rep.name or maps[code])
@@ -291,7 +348,7 @@ local function radar(p,x,y)
         end
         arcs[layer]=parts
     end
-    local center=sized(p,x+23,y+49,106,41,28,paper)
+    local center=sized(p,x+21,y+46,110,44,30,paper)
     label(p,"WIN RATE",x+24,y+88,104,18,13,mint)
     local function segment(i,n)
         for q=0,3 do
@@ -316,30 +373,33 @@ local function radar(p,x,y)
     end
 end
 local function comparison(p)
-    heading(p,18,15,152,"WIN RATE")
+    heading(p,17,15,156,"WIN RATE","Results")
     local function switch(localOnly)
         local l=P.lobby
         if not l.fake then
             l.useLocal=localOnly
-            if not localOnly then l.native=P:ReadCharacterStats() end
+            if not localOnly and not l.native then l.native=P:ReadCharacterStats() end
             P:DrawReport(true)
         end
     end
-    p.character=choice(p,177,16,101,32,"Forever","Character totals",function() switch(false) end)
-    p.localLog=choice(p,283,16,102,32,"iPeel","Tracked here",function() switch(true) end)
-    local all=choice(p,397,16,92,32,"All BGs","Clear map filter",function()
+    p.character=choice(p,178,14,101,35,"Forever","Character totals",function() switch(false) end)
+    p.localLog=choice(p,281,14,95,35,"iPeel","Tracked here",function() switch(true) end)
+    local all=choice(p,398,14,91,35,"All BGs","Clear map filter",function()
         local l=P.lobby
         l.filter,l.pick,l.scroll,l.goal,l.rep=nil,nil,0,nil,l.selected
         P:DrawReport()
     end)
     p.all=all
     local draw=radar(p,19,54)
-    local subtitle=label(p,"",188,64,303,22,15,dim,"LEFT")
-    local wins=stat(p,177,91,86,62,"WINS",mint,38)
-    local losses=stat(p,271,91,86,62,"LOSSES",pink,38)
-    local games=stat(p,366,91,94,62,"MATCHES",paper,38)
-    local foot=sized(p,188,158,304,23,16,dim,"LEFT")
-    label(p,"Draws count as losses",188,181,300,20,14,dim,"LEFT")
+    local subtitle=label(p,"",189,61,300,22,16,dim,"LEFT")
+    local wins=stat(p,181,85,92,66,"WINS",mint,41)
+    local losses=stat(p,282,85,92,66,"LOSSES",pink,41)
+    local games=stat(p,383,85,108,66,"MATCHES",paper,36)
+    solid(p,277,98,1,41,"4a6789",.6,"BORDER")
+    solid(p,379,98,1,41,"4a6789",.6,"BORDER")
+    local foot=sized(p,189,158,300,23,17,paper,"LEFT")
+    p.scope,p.games,p.wins,p.losses,p.summary=subtitle,games,wins,losses,foot
+    label(p,"Draws count as losses",189,182,300,20,14,dim,"LEFT")
     p.rows={}
     for i,key in ipairs(order) do
         local code=key
@@ -353,9 +413,9 @@ local function comparison(p)
         label(b,maps[code],55,3,176,22,16,paper,"LEFT")
         b.tally=sized(b,232,3,148,22,15,dim,"RIGHT")
         b.rate=sized(b,383,1,82,42,24,paper)
-        solid(b,56,30,322,7,"587292",1,"ARTWORK")
-        b.win=solid(b,56,30,1,7,mint,1,"ARTWORK")
-        b.loss=solid(b,56,30,1,7,pink,1,"ARTWORK")
+        solid(b,56,30,322,6,"425d80",1,"ARTWORK")
+        b.win=solid(b,56,30,1,6,mint,1,"ARTWORK")
+        b.loss=solid(b,56,30,1,6,pink,1,"ARTWORK")
     end
     return function(l,native)
         local function stats(code)
@@ -366,37 +426,44 @@ local function comparison(p)
         p.localLog:SetShown(not l.fake)
         p.character:Select(native)
         p.localLog:Select(not native)
-        local s=stats(l.filter)
+        local s,scope,partial=characterSummary(l)
+        if not native then s,scope,partial=l.data:Stats(l.filter),l.filter or L("ALL BGs"),false end
+        s=s or {}
         all:Select(not l.filter)
-        value(subtitle,(native and L("Character totals") or L("Tracked here")).."   /   "..(l.filter or L("ALL BGs")))
+        local source=partial and L("Forever") or L(native and "Character totals" or "Tracked here")
+        value(subtitle,source.."   /   "..scope,partial and gold or dim)
         draw(s.w and s or {n=0})
         value(wins,number(s.w)) value(losses,number(s.l)) value(games,number(s.n))
-        local line=phrase("%s KO    %s deaths    %s K/D",number(s.k),number(s.d),ratio(s))
+        local score=partial and l.native.all or s
+        local line=phrase("%s KO    %s deaths    %s K/D",number(score.k),number(score.d),ratio(score))
+        if partial then line=L("ALL BGs").."  /  "..line end
         if not native and s.n==0 then
             line=P.uiLocale=="enUS" and "No results yet. Ink budget intact." or "No results recorded yet"
         end
-        if native and not s.w then line="Incomplete counters" end
+        if native and not (score.k or score.d) then line="Incomplete counters" end
         value(foot,line)
         for code,b in pairs(p.rows) do
             local a=stats(code)
             hero(b.face,code)
             b:Select(l.filter==code,true)
-            value(b.tally,a.w and wl(a) or a.n and phrase("%s matches",number(a.n)) or "N/A")
+            local fallback=a.k and number(a.k).." "..L("KO") or a.d and number(a.d).." "..L("DEATHS")
+                or a.hk and number(a.hk).." "..L("HK") or L("N/A")
+            value(b.tally,a.w and wl(a) or a.n and phrase("%s matches",number(a.n)) or fallback)
             value(b.rate,a.w and pct(a) or "N/A")
             local w,d=a.w or 0,a.l or 0
             b.win:SetShown(w>0) b.loss:SetShown(d>0)
             if w>0 then motion(function(part) b.win:SetWidth(max(1,322*w*part/a.n-(d>0 and 2 or 0))) end) end
             if d>0 then
                 local width=max(1,322*d/a.n)
-                at(b.loss,378-width,30,width,7)
+                at(b.loss,378-width,30,width,6)
             end
-            b.tip=native and L(maps[code]).." / "..(a.n and phrase("%s matches",number(a.n)) or L("N/A"))
+            b.tip=native and L(maps[code]).." / "..(a.n and phrase("%s matches",number(a.n)) or fallback)
                 or phrase("%s   /   %d matches   /   %d scorecards",L(maps[code]),a.n,a.rated or 0)
         end
     end
 end
 local function reputationStrip(p)
-    glyph(p,2,28,19,44,44,gold)
+    mark(p,"Factions",21,15,57)
     local tier=label(p,"",85,14,108,20,14,dim,"LEFT")
     label(p,"EXALTED",85,32,98,36,22,gold,"LEFT")
     local track=progress(p,194,16,388,15)
@@ -418,19 +485,29 @@ end
 -- A missing observation breaks the path. The plotted time slots still have
 -- working hit areas, so a result can be inspected even without a scorecard.
 local function recent(p)
-    art(p,aurora,15,12,501,85)
-    glyph(p,1,29,29,49,49,blue)
-    local scope=label(p,"",92,24,218,19,14,paper,"LEFT")
-    local summary=sized(p,92,43,215,32,21,paper,"LEFT")
-    local kills=stat(p,307,24,52,55,"KO",paper,30)
-    local deaths=stat(p,361,24,56,55,"DEATHS",paper,30)
-    local kd=stat(p,420,24,86,55,"K/D",paper,30)
-    heading(p,18,108,274,"iPeel · RECENT FORM")
-    local info=label(p,"",299,110,210,28,15,dim,"RIGHT")
+    local banner=art(p,ribbon,14,12,502,85,"BORDER")
+    local symbol=mark(p,"Session",25,26,55)
+    local scope=label(p,"",89,24,168,19,15,dim,"LEFT")
+    local summary=sized(p,89,43,168,32,21,paper,"LEFT")
+    glyph(p,6,257,44,20,20,blue)
+    local first=stat(p,282,24,69,55,"KO",paper,30)
+    local second=stat(p,354,24,67,55,"DEATHS",paper,30)
+    local third=stat(p,424,24,83,55,"K/D",gold,30)
+    p.scope,p.summary=scope,summary
+    p.compare=button(p,14,12,502,85,"","",function(b)
+        local l=P.lobby
+        if b.source=="Forever" then l.useLocal=false
+        else l.page,l.history,l.scroll="session",b.source=="iPeel",0 end
+        P:DrawReport(true)
+    end,false)
+    p.compare:HookScript("OnEnter",function() banner:SetAlpha(.72) end)
+    p.compare:HookScript("OnLeave",function() banner:SetAlpha(1) end)
+    heading(p,18,104,274,"iPeel · "..L("RECENT FORM"),"Trends")
+    local info=label(p,"",296,106,213,28,15,dim,"RIGHT")
     p.metrics={}
     for i,field in ipairs(fields) do
         local index=i
-        p.metrics[i]=choice(p,21+(i-1)*98,150,93,32,field[2],phrase("Plot %s",L(field[1]=="rp" and "Rank points" or field[2])),function()
+        p.metrics[i]=choice(p,21+(i-1)*98,141,93,32,field[2],phrase("Plot %s",L(field[1]=="rp" and "Rank points" or field[2])),function()
             P.lobby.metric=index
             P:DrawReport(true)
         end)
@@ -442,11 +519,10 @@ local function recent(p)
         for j=0,37 do solid(p,55+j*12,y,6,1,"c0dffc",.29) end
     end
     local empty=label(p,"",40,205,450,52,19,dim)
-    solid(p,50,355,458,34,"091c33",.76,"BORDER")
-    solid(p,49,355,3,34,gold,1,"BORDER")
-    local pickLabel=label(p,"",63,356,193,32,17,gold,"LEFT")
-    local pickValue=label(p,"",260,356,236,32,17,paper,"RIGHT")
-    local mean=label(p,"",50,394,207,22,16,dim,"LEFT")
+    band(p,20,352,490,37,"091c33",.9)
+    local pickLabel=label(p,"",38,354,208,32,17,gold,"LEFT")
+    local pickValue=label(p,"",255,354,236,32,17,paper,"RIGHT")
+    local mean=label(p,"",24,394,231,22,16,dim,"LEFT")
     local trend=label(p,"",258,394,251,22,16,dim,"RIGHT")
     local points,lines={},{}
     p.points=points
@@ -467,9 +543,10 @@ local function recent(p)
             end
             describe(index)
         end,false)
-        b.cursor=solid(b,17,0,1,128,gold,.55)
+        b.cursor=solid(b,17,5,1,123,gold,.55)
         b.dot=glyph(b,8,9,0,18)
-        b.halo=glyph(b,11,6,0,24,24,blue,"OVERLAY")
+        b.halo=glyph(b,11,6,0,24,24,gold,"OVERLAY")
+        b.reading=sized(b,-17,0,69,19,15,paper)
         b.outcome=label(b,"",0,127,35,24,16,mint)
         b:HookScript("OnEnter",function() describe(index) b.halo:SetShown(b.known) end)
         b:HookScript("OnLeave",function()
@@ -520,11 +597,40 @@ local function recent(p)
         end
     end
     return function(l)
-        local s=l.data:Stats(l.filter,true)
-        value(scope,L("SESSION").."   /   "..(l.filter or L("ALL BGs")))
-        local games=P.locale=="ruRU" and phrase("%s matches",number(s.n)) or number(s.n).." "..L(s.n==1 and "MATCH" or "MATCHES")
-        value(summary,games.."   "..wl(s))
-        value(kills,number(s.k)) value(deaths,number(s.d)) value(kd,ratio(s))
+        -- Compare independent sources. Never put current-session zeros
+        -- ahead of persisted history when opening after a relog.
+        local s,scopeLabel,partial=characterSummary(l)
+        local source="Forever"
+        if not s or not (s.n and s.n>0 or s.k or s.d) then
+            scopeLabel,partial=l.filter or L("ALL BGs"),false
+            source,s="SESSION",l.data:Stats(l.filter,true)
+            if s.n==0 then source,s="iPeel",l.data:Stats(l.filter) end
+        end
+        P.tile(symbol,statsArt..(source=="SESSION" and "Session" or source=="Forever" and "History" or "Source"))
+        value(scope,L(source).."   /   "..scopeLabel,partial and gold or dim)
+        local games=s.n==1 and "1 "..L("MATCH") or phrase("%s matches",number(s.n))
+        local function metric(f,title,v,color)
+            value(f.caption,title)
+            value(f,v,color or paper)
+        end
+        p.compare.source=source
+        p.compare.tip=L(source=="Forever" and "Character totals" or source=="SESSION" and "CURRENT SESSION" or "TRACKED HISTORY")
+        if source=="iPeel" then
+            value(summary,"History")
+            metric(first,"Most KO",number(s.max))
+            metric(second,"Win streak",number(s.best))
+            metric(third,"TIME IN BG",duration(s.seconds),gold)
+        elseif s.w and not s.k and not s.d then
+            value(summary,games)
+            metric(first,"WINS",number(s.w),mint)
+            metric(second,"LOSSES",number(s.l),pink)
+            metric(third,"WIN RATE",pct(s),gold)
+        else
+            value(summary,s.w and games.."   "..wl(s) or s.n and games or "Incomplete counters")
+            metric(first,"KO",number(s.k))
+            metric(second,"DEATHS",number(s.d))
+            metric(third,"K/D",ratio(s),gold)
+        end
         local field=fields[l.metric]
         local key=field[1]
         for i,b in ipairs(p.metrics) do b:Select(l.metric==i) end
@@ -540,7 +646,10 @@ local function recent(p)
             end
         end
         value(info,n==0 and "Last 12 matches" or phrase("Last %d   /   %d measured",n,count))
-        local step=high<20 and 4 or 40
+        -- Even intervals keep the middle label integral. Never squash a
+        -- two-digit reading against an arbitrary 40-point ceiling.
+        local step=2
+        while high>step*5 do step=step*10 end
         local peak=math.ceil(high/step)*step
         for i,v in ipairs({peak,peak/2,0}) do value(axes[i],count>0 and number(v) or "") end
         value(empty,n==0 and "Finish a battleground to start tracking." or count==0 and "No readings for this metric yet." or "")
@@ -552,7 +661,8 @@ local function recent(p)
             if r then
                 local v=r[key]
                 b.known=v~=nil
-                b.x,b.y=79+(i-1)*404/max(n-1,1),310-(v or 0)*106/peak
+                b.x=n==1 and 281 or 79+(i-1)*404/max(n-1,1)
+                b.y=310-(v or 0)*106/peak
                 at(b,b.x-17.5,190,35,160)
                 at(b.dot,8.5,b.y-199,18,18)
                 at(b.halo,5.5,b.y-202,24,24)
@@ -561,6 +671,11 @@ local function recent(p)
                 b.dot:SetShown(b.known)
                 b.halo:SetShown(b.known and l.pick==i)
                 b.cursor:SetShown(l.pick==i)
+                -- Sparse histories benefit from exact labels. Keep missing
+                -- slots selectable without drawing a dot at the baseline.
+                b.reading:SetShown(n<=6 and count>0)
+                at(b.reading,-17,b.y-219,69,19)
+                value(b.reading,number(v),b.known and paper or dim)
                 value(b.outcome,({[0]="L","W","D"})[r.result],colors[r.result])
             end
             if i>1 then lines[i](points[i-1],r and b or nil) end
@@ -592,24 +707,24 @@ local objectiveKeys={
 }
 P.objectiveLabels=objectiveKeys
 local function objectives(p)
-    art(p,aurora,15,12,501,85)
-    glyph(p,3,25,26,52,52,gold)
+    art(p,ribbon,14,12,502,85,"BORDER")
+    mark(p,"Rank",24,24,58)
     label(p,"PvP RANK",85,22,180,22,18,paper,"LEFT")
     p.rankValue=sized(p,85,44,268,31,21,paper,"LEFT")
     p.openRank=choice(p,359,34,134,36,"Next rank","PvP RANK",function()
         P.lobby.page="rank"
         P:DrawReport(true)
     end)
-    heading(p,18,102,291,"OBJECTIVES")
+    heading(p,18,102,291,"OBJECTIVES","Maps")
     p.coverage=sized(p,307,105,200,28,15,dim,"RIGHT")
     p.rows={}
     for i,code in ipairs(order) do
         local r=group(p,20,145+(i-1)*62,490,58)
-        solid(r,0,0,490,58,"254768",.58)
+        r.plate=band(r,0,0,490,58,"1b3050",1,"BACKGROUND")
         local id=code
         local photo=landscape(r,id,0,0,76,58)
         photo:SetTexCoord(.15,.85,0,1)
-        photo:SetAlpha(.32)
+        photo:SetAlpha(.43)
         r.mark=solid(r,0,0,4,58,gold,1,"ARTWORK")
         label(r,code,6,1,64,55,19,gold)
         r.filter=button(r,0,0,490,58,"",phrase("Filter by %s",L(maps[code])),function()
@@ -619,6 +734,8 @@ local function objectives(p)
             l.filter,l.rep,l.pick,l.scroll,l.goal=filter,filter or l.selected,nil,0,nil
             P:DrawReport()
         end,false)
+        r.filter:HookScript("OnEnter",function() r.plate:SetVertexColor(rgb("2e4f78")) end)
+        r.filter:HookScript("OnLeave",function() r.plate:SetVertexColor(rgb("1b3050")) end)
         local width=410/#objectiveKeys[code]
         for j,key in ipairs(objectiveKeys[code]) do
             r[j]=stat(r,70+(j-1)*width,3,width-4,49,key,paper,24)
@@ -637,7 +754,9 @@ local function objectives(p)
             for i,f in ipairs(r) do value(f,number(a and a.objectives[i])) end
         end
         local s=l.native and l.native[l.filter or "all"]
-        value(p.note,s and L("HONORABLE KILLS").."   "..number(s.hk).."   /   "..L("Forever").."   ·   "..(l.filter or L("ALL BGs")) or "No character data. Try iPeel.")
+        local tracked=l.data:Stats(l.filter)
+        local note=L("HONORABLE KILLS").."   "..number(s and s.hk).."   /   "..(l.filter or L("ALL BGs"))
+        value(p.note,s and note.."     ·     iPeel   "..wl(tracked) or "No character data. Try iPeel.")
     end
 end
 
@@ -649,7 +768,15 @@ local function overview(p)
     p.left,p.right,p.foot,p.native=left,right,foot,nativePane
     local a,b,c,d=comparison(left),recent(right),reputationStrip(foot),objectives(nativePane)
     return function(l)
-        local native=not l.fake and (l.useLocal==false or l.useLocal==nil and l.native~=nil)
+        -- Respect a deliberate selection, including the one carried from
+        -- the phone. On automatic entry a sparse native catalogue should
+        -- never hide a richer local history.
+        local native=not l.fake and l.useLocal==false
+        if not l.fake and l.useLocal==nil and l.native then
+            local s=l.native[l.filter or "all"]
+            local tracked=l.data:Stats(l.filter)
+            native=tracked.n==0 or s.w~=nil and s.n>=tracked.n
+        end
         right:SetShown(not native)
         nativePane:SetShown(native)
         a(l,native)
@@ -683,7 +810,8 @@ end
 
 local function session(p)
     local f=pane(p,21,199,1052,530)
-    local title=heading(f,18,12,292,"CURRENT SESSION")
+    local title,symbol=heading(f,18,12,300,"CURRENT SESSION","Session")
+    p.symbol=symbol
     local function setHistory(history)
         local l=P.lobby
         l.history,l.scroll,l.change=history,0,nil
@@ -694,11 +822,14 @@ local function session(p)
     local filter=filters(f,657,12)
     p.filters=f.filters
     local top,extra={},{}
+    -- Two reading groups share one strip. Keep match outcomes on the left
+    -- and player score on the right, even when the latter is unavailable.
+    art(f,ribbon,16,53,1020,87,"BORDER")
+    solid(f,603,72,1,50,"b3dcff",.35,"ARTWORK")
     local labels={"MATCHES","WINS","LOSSES","WIN RATE","KO","DEATHS","K/D"}
     for i,title in ipairs(labels) do
-        local x=20+(i-1)*146
-        art(f,tab,x,56,140,83):SetVertexColor(rgb("203f60"))
-        top[i]=stat(f,x+7,67,126,60,title,({[2]=mint,[3]=pink,[7]=gold})[i])
+        local x=i<=4 and 16+(i-1)*146 or 610+(i-5)*140
+        top[i]=stat(f,x+6,63,130,65,title,({[2]=mint,[3]=pink,[7]=gold})[i],i==4 and 39 or 34)
     end
     for i,title in ipairs({"HONORABLE KILLS","HONOR","HONOR / BG HOUR","REPUTATION","TIME IN BG","WIN STREAK"}) do
         extra[i]=stat(f,21+(i-1)*169,146,165,50,title,paper,24)
@@ -708,7 +839,7 @@ local function session(p)
     local tableArea=group(f,20,242,1012,223)
     local widths={203,95,68,81,96,70,105,96,111,87}
     local titles={"BATTLEGROUND","RESULT","KO","DEATHS","K/D","HK","HONOR","REP","DURATION","RP"}
-    solid(tableArea,0,0,1012,31,"243f60")
+    solid(tableArea,0,0,1012,31,"0d203c")
     local rows={}
     p.rows=rows
     p.sortButtons={}
@@ -724,10 +855,13 @@ local function session(p)
     for col,w in ipairs(widths) do
         local index=col
         if fieldKeys[col] then
-            local b=button(tableArea,left,0,w,31,"","Sort highest, lowest, then newest",function() sort(index) end,false)
+            local tip=L(titles[col]).."   /   "..term(3).."   /   "..term(2).."   /   "..L("History")
+            local b=button(tableArea,left,0,w,31,"",tip,function() sort(index) end,false)
             p.sortButtons[col]=b
             b.x,b.w=left+8,w-16
             b.cue=solid(b,8,28,w-16,2,blue,.5)
+            b:HookScript("OnEnter",function() b.cue:SetAlpha(.65) end)
+            b:HookScript("OnLeave",function() b.cue:SetAlpha(1) end)
         end
         left=left+w
     end
@@ -735,9 +869,10 @@ local function session(p)
         local row=group(tableArea,0,i*32,1012,32)
         rows[i]=row
         if i>0 then
-            if i%2==0 then solid(row,0,0,1012,32,"9bd3ff",.06) end
+            if i%2==0 then solid(row,0,0,1012,32,"9bd3ff",.05) end
             row.face=art(row,nil,9,2,29,29)
             row.mark=solid(row,0,29,1,2,blue,.85)
+            row.result=band(row,210,4,82,24,ink,.82)
         end
         local x=0
         for col,w in ipairs(widths) do
@@ -780,6 +915,7 @@ local function session(p)
         p.now:Select(not l.history)
         p.reset:SetShown(not l.history)
         value(title,l.history and "TRACKED HISTORY" or "CURRENT SESSION")
+        symbol:SetTexture(P.media..statsArt..(l.history and "Source" or "Session")..".tga")
         local a=l.data:Stats(l.filter,not l.history)
         for i,v in ipairs({number(a.n),number(a.w),number(a.l),pct(a),number(a.k),number(a.d),ratio(a)}) do value(top[i],v) end
         for i,v in ipairs({number(a.hk),number(a.honor),number(a.hour),number(a.rep),duration(a.seconds),number(a.streak)}) do value(extra[i],v) end
@@ -798,6 +934,10 @@ local function session(p)
             or #gaps==0 and (a.n==1 and "One match measured" or phrase("All %d matches measured",a.n))
             or phrase("Partial samples out of %d    ",a.n)..table.concat(gaps,"   /   ")
         local coverageText=phrase("Newest first   /   Draws in losses  %d   /   %s",a.draws or 0,detail)
+        if P.uiLocale~="enUS" and P.uiLocale~="enGB" then
+            coverageText=phrase("Newest first    /    Losses incl. %d draws    /    Readable matches out of %d     KO + deaths  %d     HK  %d     Honor  %d     Rep  %d     Time  %d     Honor + time  %d",
+                a.draws or 0,a.n,a.rated,a.hkN,a.honorN,a.repN,a.timeN,a.paired)
+        end
         local col=l.sortColumn
         local list=l.data:Rows(l.filter,not l.history)
         local peak=orderRows(list,fieldKeys[col],l.lowFirst)
@@ -807,7 +947,7 @@ local function session(p)
         end
         local measure=p.sortButtons[col or 7]
         if col then
-            local first=L(titles[col]).." "..(l.lowFirst and "low first" or "high first")
+            local first=L(titles[col]).." "..term(l.lowFirst and 2 or 3)
             local tail=coverageText:match("/.*$")
             coverageText=first.."   "..(tail or coverageText)
         end
@@ -823,6 +963,7 @@ local function session(p)
             row:SetShown(not not r)
             if r then
                 hero(row.face,r.code)
+                row.result:SetVertexColor(rgb(r.result==1 and "103e46" or r.result==0 and "4d2943" or "304459"))
                 local points=r[fieldKeys[col] or "honor"]
                 row.mark:SetShown(points and points>0 or false)
                 if points and points>0 then
@@ -843,7 +984,7 @@ local function session(p)
 end
 local function records(p)
     local f=pane(p,21,199,1052,530)
-    heading(f,18,14,405,"PERSONAL RECORDS")
+    heading(f,18,14,405,"PERSONAL RECORDS","Best")
     label(f,"SINCE TRACKING BEGAN",722,15,308,31,16,dim,"RIGHT")
     local cards={}
     for i,code in ipairs(order) do
@@ -856,18 +997,19 @@ local function records(p)
             P:DrawReport(true)
         end,false)
         cards[code]=b
-        solid(b,0,0,244,420,"416181")
-        solid(b,1,1,242,418,"102139")
+        b.plate=band(b,1,1,242,418,"0d1d36",1,"BACKGROUND")
+        b.open:HookScript("OnEnter",function() b.plate:SetVertexColor(rgb("193659")) end)
+        b.open:HookScript("OnLeave",function() b.plate:SetVertexColor(rgb("0d1d36")) end)
         solid(b,1,1,242,112,({"164461","675132","21676d","363a77"})[i])
         local t=landscape(b,code,1,1,242,112)
         t:SetAlpha(.76)
         b.face=art(b,nil,2,1,148,112)
-        glyph(b,2,188,12,41,41,gold)
-        solid(b,151,62,85,25,"091b30",.93,"ARTWORK")
+        mark(b,"Trophy",183,8,49)
+        band(b,151,62,85,25,"091b30",.93,"ARTWORK")
         b.matches=sized(b,154,62,79,25,15,paper)
-        solid(b,0,113,244,3,gold)
+        solid(b,1,113,242,3,({mint,gold,blue,pink})[i])
         solid(b,1,116,242,35,"091b30")
-        label(b,maps[code]:upper(),1,116,242,35,20)
+        label(b,maps[code]:upper(),6,116,232,35,20)
         label(b,"BEST K/D",2,157,240,20,15,dim)
         b.kd=sized(b,10,176,224,49,44,gold)
         b.pair=label(b,"",3,223,238,21,16,dim)
@@ -894,7 +1036,7 @@ end
 local function reputation(p)
     local sidebar=pane(p,21,199,378,530)
     local f=pane(p,412,199,661,530)
-    heading(sidebar,18,14,230,"REPUTATIONS")
+    heading(sidebar,18,14,222,"REPUTATIONS","Factions")
     local team=label(sidebar,"",244,14,114,33,17,gold,"RIGHT")
     p.maps={}
     for i,id in ipairs(order) do
@@ -909,26 +1051,27 @@ local function reputation(p)
         b.rankText=label(b,"",99,41,233,21,16,dim,"LEFT")
         b.gauge=strip(b,100,71,222,10)
     end
-    heading(f,19,14,460,"ROAD TO EXALTED")
+    heading(f,19,14,460,"ROAD TO EXALTED","Trophy")
     local map=label(f,"",509,14,129,31,19,gold,"RIGHT")
     local bar=progress(f,24,65,613,23)
     local part=label(f,"",23,126,400,24,17,dim,"LEFT")
     local left=label(f,"",424,126,213,24,17,paper,"RIGHT")
     local forecast=group(f,0,160,657,271)
     local complete=group(f,0,160,657,271)
-    glyph(complete,2,281,21,95,95,gold)
+    mark(complete,"Trophy",281,21,95)
     label(complete,"EXALTED!",20,120,620,70,53,gold)
     label(complete,P.uiLocale=="enUS" and "Goal reached. Now tell them about your alt."
         or "Goal reached. No matches left.",20,191,620,32,20,paper)
     local outcomes={}
+    art(forecast,ribbon,17,0,625,126,"BORDER")
+    solid(forecast,225,23,1,78,"b3dcff",.35,"ARTWORK")
+    solid(forecast,435,23,1,78,"b3dcff",.35,"ARTWORK")
     for i,title in ipairs({"WINS ONLY","OBSERVED PACE","LOSSES ONLY"}) do
         local box=group(forecast,19+(i-1)*209,2,204,121)
-        art(box,tab,0,0,204,121):SetVertexColor(rgb("203f60"))
         label(box,title,8,11,188,19,16,dim)
-        outcomes[i]={sized(box,13,30,178,53,39,({mint,gold,pink})[i]),label(box,"",8,84,188,24,16,dim)}
+        outcomes[i]={sized(box,13,30,178,53,i==2 and 45 or 37,({mint,gold,pink})[i]),label(box,"",8,84,188,24,16,dim)}
     end
-    solid(forecast,22,144,616,126,"354f73")
-    solid(forecast,23,145,614,124,"101f36")
+    band(forecast,22,144,616,126,"101f36",1,"BACKGROUND")
     local target=label(forecast,"",40,153,310,30,18,paper,"LEFT")
     local estimate=sized(forecast,351,151,267,36,23,gold,"RIGHT")
     local mix=label(forecast,"",376,190,242,37,18,dim,"RIGHT")
@@ -1050,7 +1193,7 @@ local function seed()
 end
 local function log(p)
     local f=pane(p,21,199,1052,530)
-    heading(f,25,21,610,"ADD A PRACTICE RESULT")
+    heading(f,25,21,610,"ADD A PRACTICE RESULT","Session")
     label(f,"DEMO ONLY",777,24,246,30,19,gold,"RIGHT")
     label(f,"Test the effect on records, session totals and forecasts. Close the demo to discard the example.",28,67,983,33,19,dim,"LEFT")
     local map,result
@@ -1068,8 +1211,8 @@ local function log(p)
         local x=30+((i-1)%3)*332
         local y=i<=3 and 255 or 357
         label(f,L(c[1]).."   /   "..L("MAX").." "..c[3],x,y-32,290,24,15,dim,"LEFT")
-        solid(f,x,y,305,51,"405571")
-        solid(f,x+1,y+1,303,49,"0c1b2f")
+        band(f,x,y,305,51,"405571",1,"BACKGROUND")
+        band(f,x+1,y+1,303,49,"0c1b2f")
         local box=at(CreateFrame("EditBox",nil,f),x+13,y+2,277,47)
         box:SetFont(P.font,24,"")
         box:SetAutoFocus(false) box:SetNumeric(true) box:SetMaxLetters(#tostring(c[3]))
@@ -1128,18 +1271,19 @@ end
 -- session observations. Table scenarios keep their distinct history source.
 local function sessionPreview(s)
     if s.matches then
-        return "~"..number(s.matches).." BGs   /   "..number(s.wins).." W   "..number(s.losses).." L"..
-            (s.playTime and "   /   ~"..duration(s.playTime).." in play" or "")
+        return "~"..phrase("%s BGs",number(s.matches)).."   /   "..phrase("%s W",number(s.wins)).."   "..phrase("%s L",number(s.losses))..
+            (s.playTime and "   /   "..phrase("%s played","~"..duration(s.playTime)) or "")
     end
-    local status={empty="No matching session games",pending="Waiting for progress",unknown="Rank unavailable",
-        flat="No gain at this pace",missing="Missing rank gains",max="Max rank",capped="Cap reached"}
+    local status={empty="Finish a full match for session pace",pending="Waiting for rank progress",unknown="Rank unavailable",
+        flat="No measured gain",missing="Missing rank gains for this mix",max="Max rank",capped="Cap reached"}
     return L(status[s.state] or "N/A")
 end
 local function ranking(p)
     local banner=pane(p,21,199,1052,158)
-    art(banner,aurora,14,12,198,132)
-    label(banner,"PvP RANK",22,22,167,26,21,paper)
-    p.rankNumber=sized(banner,24,42,158,85,62,gold)
+    art(banner,ribbon,14,13,198,132,"BORDER")
+    label(banner,"PvP RANK",29,23,167,26,19,paper)
+    mark(banner,"Rank",24,57,72)
+    p.rankNumber=sized(banner,95,52,104,79,62,gold)
     label(banner,"Next rank",230,16,219,28,20,paper,"LEFT")
     p.target=sized(banner,439,14,309,32,21,gold,"RIGHT")
     local fill=strip(banner,231,57,515,18)
@@ -1149,7 +1293,7 @@ local function ranking(p)
     p.left=sized(banner,770,91,258,24,16,paper)
     p.notice=sized(banner,231,119,797,24,16,dim,"LEFT")
     local f=pane(p,21,368,1052,360)
-    heading(f,18,11,545,"MATCHES TO NEXT RANK")
+    heading(f,18,11,527,"MATCHES TO NEXT RANK","Report")
     p.rate=sized(f,554,13,472,29,16,dim,"RIGHT")
     for i,col in ipairs({{20,207,"BATTLEGROUND"},{237,96,"WIN RATE"},{341,128,"WINS ONLY"},{474,140,"AT THIS RATE"},{621,136,"LOSSES ONLY"},{770,258,"SOURCE"}}) do
         label(f,col[3],col[1],52,col[2],24,15,dim,i==1 and "LEFT" or "CENTER")
@@ -1157,18 +1301,23 @@ local function ranking(p)
     p.rows={}
     for i,code in ipairs(order) do
         local r=group(f,19,81+(i-1)*55,1013,51)
-        solid(r,0,0,1013,51,i%2==0 and "1a304f" or "1e3a5c")
+        band(r,0,0,1013,51,i%2==0 and "162b47" or "1b3456",1,"BACKGROUND")
+        solid(r,455,0,140,51,gold,.06,"BORDER")
         r.face=art(r,nil,1,0,51,51)
         label(r,maps[code],54,4,151,43,17,paper,"LEFT")
         local id=code
         r.mark=solid(r,0,0,4,51,gold,1,"ARTWORK")
-        r.inspect=button(r,0,0,1013,51,"","Show session pace for "..L(maps[id]),function()
+        r.selection=band(r,0,0,1013,51,"38698d",.35)
+        r.inspect=button(r,0,0,1013,51,"",L("SESSION").."   /   "..L(maps[id]),function()
             local l=P.lobby
             if l.rankField==id then l.rankField=nil else l.rankField=id end
             P:DrawReport()
         end,false)
-        r.inspect:HookScript("OnEnter",function() r.mark:Show() end)
-        r.inspect:HookScript("OnLeave",function() r.mark:SetShown(P.lobby.rankField==id) end)
+        r.inspect:HookScript("OnEnter",function() r.mark:Show() r.selection:Show() end)
+        r.inspect:HookScript("OnLeave",function()
+            r.mark:SetShown(P.lobby.rankField==id)
+            r.selection:SetShown(P.lobby.rankField==id)
+        end)
         r.rate=sized(r,216,1,96,25,19,paper)
         r.gauge=solid(r,228,46,72,3,pink)
         r.share=solid(r,228,46,72,3,mint,1,"ARTWORK")
@@ -1202,7 +1351,7 @@ local function ranking(p)
         value(p.limit,number(rank and rank.cap))
         value(p.left,rank and rank.weekLeft and phrase("%s pts left",number(rank.weekLeft)) or "")
         value(p.notice,status or "Rank points are separate from honor and reputation.",dim)
-        value(p.rate,"Rates use 50% when unknown. Tap a row for session pace.")
+        value(p.rate,term(4))
         for _,code in ipairs(order) do
             local r=p.rows[code]
             hero(r.face,code)
@@ -1212,6 +1361,7 @@ local function ranking(p)
             local function plan(rate,context) return P:RankPlan(rank,code,rate,l.data,context) end
             local mixed=plan(percent)
             r.mark:SetShown(l.rankField==code)
+            r.selection:SetShown(l.rankField==code)
             if l.rankField==code then
                 local pace=l.data:SessionPlan(rank,code,{[code]=mixed.bonus})
                 local detail=code.."   /   "..L("SESSION").."   /   "..sessionPreview(pace)
@@ -1251,9 +1401,11 @@ local function openPage(l,key)
     for k,b in pairs(l.tabs) do
         local active=k==key or key=="log" and k=="session"
         P.tile(b.skin,active and focus or tab)
-        b:Tone(active and "ffffff" or "203851")
-        b.title:SetTextColor(rgb(active and ink or dim))
-        b.glyph:SetVertexColor(rgb(active and ink or dim))
+        b.restAlpha=active and 1 or .14
+        b:Tone(active and "ffffff" or "2f4d76")
+        b.title:SetTextColor(rgb(active and ink or paper))
+        b.well:SetShown(active)
+        b.tick:SetShown(active)
     end
     return l.views[key]
 end
@@ -1292,7 +1444,7 @@ function P:SyncReportMode()
     if phone then l.add:Hide() l.picker:Hide() end
     at(l.note,63,748,562,37)
     l.phone:SetShown(phone)
-    l.home.tip=phone and "Return to phone" or "Minimize report"
+    l.home.tip=phone and term(1) or "Minimize report"
     l.home.index=phone and "phone" or "compact"
 end
 local function selectQueue(l)
@@ -1402,11 +1554,14 @@ local function mast(l)
     local screen=l.screen
     l.handle=group(screen,25,19,423,105)
     P:Grip(l,l.handle)
-    l.hero=art(screen,"Phone\\Peel256",37,30,84,84)
-    l.hero:SetVertexColor(rgb(gold))
-    label(screen,"TEL'ABIM  /  MOBILE",134,24,311,22,14,gold,"LEFT")
-    label(screen,L("PvP REPORT")=="PvP REPORT" and "PvP Report" or L("PvP REPORT"),131,45,318,46,36,paper,"LEFT")
-    l.tag=label(screen,"",134,92,310,23,15,dim,"LEFT")
+    -- Crop to the horizon rather than stretching the panorama into the mast.
+    l.hero=art(screen,statsArt.."Arena",24,22,423,98,"BACKGROUND")
+    l.hero:SetTexCoord(0,1,.135,.598)
+    local peel=art(screen,"Phone\\Peel64",40,30,19,19)
+    peel:SetVertexColor(rgb(gold))
+    label(screen,"TEL'ABIM  /  MOBILE",65,29,166,20,13,gold,"LEFT")
+    label(screen,L("PvP REPORT")=="PvP REPORT" and "PvP Report" or L("PvP REPORT"),40,47,224,42,35,paper,"LEFT")
+    l.tag=label(screen,"",42,89,248,22,15,dim,"LEFT")
     l.lock=choice(screen,983,76,38,36,"",nil,function() P:SetReportLocked(not P.db.reportLocked) end):Glyph(icons,13,22)
     l.minimize=choice(screen,983,31,38,36,"","Minimize report",function() compact(l) end):Glyph(icons,4,22)
     l.close=choice(screen,1027,31,38,36,"","Close report. Your queues stay active.",function() l:Hide() end):Glyph(icons,5,22)
@@ -1425,7 +1580,8 @@ local function mast(l)
         end,false)
         b.border=art(b,tab,0,0,1,1,"BACKGROUND")
         b.base=art(b,tab,1,1,1,1,"BORDER")
-        b.single=art(b,aurora,0,0,1,1,"BORDER")
+        b.single=art(b,ribbon,0,0,1,1,"BORDER")
+        b.symbol=mark(b,"History",17,25,43)
         b[1]=sized(b,0,0,1,1,18,paper,"LEFT")
         b[2]=sized(b,0,0,1,1,20,mint)
         b.avg=sized(b,0,0,1,1,20,paper)
@@ -1453,17 +1609,21 @@ local function mast(l)
     end
     picker:Hide()
     l.tabs={}
-    for i,item in ipairs({{"board","OVERVIEW","Overview"},{"session","SESSION","Session"},{"best","RECORDS","Records"},
-        {"rep","REPUTATIONS","Reputations"},{"rank","PvP RANK","PvP Rank"}}) do
+    band(screen,22,128,1050,61,"0c192f",.92,"BACKGROUND")
+    for i,item in ipairs({{"board","OVERVIEW","Overview","Results"},{"session","SESSION","Session","Session"},
+        {"best","RECORDS","Records","Best"},{"rep","REPUTATIONS","Reputations","Factions"},
+        {"rank","PvP RANK","PvP Rank","Rank"}}) do
         local key=item[1]
         local title=P.uiLocale=="enUS" and item[3] or item[2]
-        local b=button(screen,24+211*(i-1),133,201,48,title,nil,function()
+        local b=button(screen,26+210*(i-1),132,202,53,title,nil,function()
             l.page=key
             P:DrawReport(true)
-        end,tab,18)
-        at(b.title,46,0,149,47)
+        end,tab,19)
+        b.well=band(b,9,5,43,43,ink)
+        b.tick=solid(b,74,46,103,2,ink,.7,"ARTWORK")
+        at(b.title,56,0,139,52)
         value(b.title,title)
-        b:Glyph(icons,key=="rank" and 12 or i-1,26,15)
+        b:Glyph(statsArt..item[4],nil,35,13)
         l.tabs[key]=b
     end
     glyph(screen,15,34,756,21,21,blue)
@@ -1475,7 +1635,10 @@ local function mast(l)
             P.Phone:Open(target)
         end
     end
-    l.phone=choice(screen,643,747,183,38,"Return to phone","Return to phone",returnToPhone)
+    l.phone=choice(screen,643,747,183,38,term(1),term(1),returnToPhone)
+    l.phone:Glyph("Phone\\stats",nil,26,8)
+    at(l.phone.title,37,0,141,37)
+    value(l.phone.title,term(1))
     l.phone:Hide()
     -- Reuse the guarded return path. In compact view Home parks the report
     -- without discarding its ticket clocks or a draft practice result.
@@ -1507,6 +1670,19 @@ local function mast(l)
     l.mini:Glyph(icons,0,22,14)
     at(l.mini.title,39,0,167,44)
     l.mini:Hide()
+end
+local function tag(l)
+    local text=l.fake and L("DEMO") or "iPeel"
+    if not l.fake and l.lifetime and P.LifetimeKillsLabel then
+        text=number(l.lifetime).." "..P:LifetimeKillsLabel()
+    end
+    value(l.tag,L(P.horde and "HORDE" or P.teamKnown and "ALLIANCE" or "UNKNOWN").."   /   "..text)
+end
+local function readCharacter(l)
+    l.native=P:ReadCharacterStats()
+    -- Lifetime HKs include assists and are independent of map filters,
+    -- personal killing blows and the player's local match history.
+    l.lifetime=P.ReadLifetimeKills and P:ReadLifetimeKills() or nil
 end
 local function tickets(l)
     local list=displayTickets(l)
@@ -1551,13 +1727,15 @@ local function tickets(l)
                     l.summary,l.summaryOwner,l.summaryRev=l.data:Stats(),l.data,l.data.revision
                 end
                 summary=l.summary
+                if summary.n==0 and l.native and l.native.all.w then summary=l.native.all end
             end
             local name=q and q.name or "Match history"
             local title=L(name)
             b.info=q and phrase("%s   /   Waited %s   /   Average %s",title,q.suspended and L("PAUSED") or clock(q.seconds),clock(q.average)) or title
             if summary then
-                b.info=L("Tracked here").."   /   "..number(summary.n).." "..L("MATCHES")
-                title=title.."  ·  "..number(summary.n)
+                local logged=summary==l.summary
+                b.info=L(logged and "Tracked here" or "Character totals").."   /   "..number(summary.n).." "..L("MATCHES")
+                title=L(logged and "iPeel" or "Forever").."  ·  "..phrase("%s matches",number(summary.n))
             end
             b.index,b.remove.index=name,name
             at(b,x,y,w,h)
@@ -1566,12 +1744,14 @@ local function tickets(l)
             b.base:SetVertexColor(rgb(on and "244c6e" or "1a3050"))
             b.border:SetVertexColor(rgb(on and blue or "385371"))
             b.single:SetShown(one)
+            b.symbol:SetShown(one)
             if one then at(b.single,0,0,w,h) end
             b.remove:SetShown(demo and many)
             b.remove.glyph:SetVertexColor(rgb(key))
             if one then
-                at(b[1],25,34,a-38,39)
-                at(b.state,25,12,233,24)
+                P.tile(b.symbol,statsArt..(q and "Session" or "History"))
+                at(b[1],71,35,a-80,39)
+                at(b.state,71,14,a-80,22)
                 b.state.baseSize=16
                 value(b.state,q and (q.suspended and "PAUSED" or demo and "DEMO QUEUE" or "IN QUEUE") or "NO ACTIVE QUEUE",gold)
             elseif #title>14 and title:find(" ") then
@@ -1593,7 +1773,7 @@ local function tickets(l)
                 at(item,left,one and 31 or 16,width,one and 40 or 30)
                 item.baseSize=wide
                 value(caption,summary and (i==1 and "WINS" or "LOSSES") or
-                    i==1 and (one and "WAITED" or "WAIT") or (one and "AVERAGE" or "AVG"),key)
+                    i==1 and (one and "WAITED" or "WAIT") or (one and "AVERAGE" or "AVG"),dim)
                 value(item,reading,i==1 and clockColor or summary and pink or key)
             end
         end
@@ -1604,7 +1784,7 @@ local function tickets(l)
     end
     if not l:IsShown() or static then return end
     l.close.tip=demo and "Close demo. Discard example matches." or "Close report. Your queues stay active."
-    value(l.tag,L(P.horde and "HORDE" or P.teamKnown and "ALLIANCE" or "UNKNOWN").."   /   "..(demo and L("DEMO") or "iPeel"))
+    tag(l)
     l.count:SetText(#list.."/4")
     l.count:SetShown(not demo or #list==4)
     l.add:SetShown(demo and #list<4)
@@ -1643,7 +1823,7 @@ function P:DrawReport(animate)
         local elapsed=0
         local endAt=#work>0 and 1.1 or .25
         local function step(v,dt)
-            elapsed=elapsed+dt
+            elapsed=self.db.reduce and endAt or elapsed+dt
             v:SetAlpha(1-.6*(1-min(1,elapsed/.25))^3)
             local part=1-(1-min(1,elapsed/.55))^3
             local sweep=min(1,max(0,(elapsed-.55)/.55))
@@ -1665,19 +1845,58 @@ function P:RefreshLobby()
         self:DrawReport(not l.drawn)
     end
 end
+local function stopStartup(l)
+    if not l.startup then return end
+    for _,timer in pairs(l.startup) do timer:Cancel() end
+    l.startup=nil
+end
+local function refreshCharacter(l)
+    readCharacter(l)
+    if l.native and l.native.all.w then stopStartup(l) end
+    if not l.rank then l.rank=P:ReadRank() end
+    tag(l)
+    if #P.queues==0 then tickets(l) end
+    if l.page=="board" or l.page=="rank" then P:DrawReport() end
+end
+local function cold(l)
+    return not l.fake and not (l.native and l.native.all.w)
+        and l.data:Stats().n==0 and l.data:Stats(nil,true).n==0
+end
+-- Even the API itself or a single counter can arrive after first paint.
+-- Only retry an incomplete opening summary on a visible report.
+-- A complete W/L pair, minimization or closing retires both callbacks.
+local function retryStartup(l)
+    if not C_Timer.NewTimer or not cold(l) then return end
+    local timers={}
+    l.startup=timers
+    for index,delay in ipairs({2,10}) do
+        local slot=index
+        timers[slot]=C_Timer.NewTimer(delay,function()
+            if l.startup~=timers then return end
+            timers[slot]=nil
+            if not l:IsVisible() or l.mini:IsShown() or not cold(l) then stopStartup(l) return end
+            if not l.queuedRead then refreshCharacter(l) end
+            if not next(timers) then l.startup=nil end
+        end)
+    end
+end
 function P:RestoreReport()
     local l=self.lobby
+    stopStartup(l)
     self:SyncReportMode()
     local minimized=l.mini:IsShown()
     l.signature=nil
     l.mini:Hide()
     l.returnMini=nil
     l.data=l.demoData or self:Dashboard()
+    if l.phoneMode then P.tile(l.phone.glyph,l.returnApp=="reputation" and "Phone\\reputation" or "Phone\\stats") end
     if l.fake then
         l.rank={demo=true,level=5,current=825,threshold=1500,remaining=675,total=6075,
             cap=8400,weekLeft=2325,maxLevel=14,bonus={AB=true,WSG=false,DS=false}}
     else
-        l.native,l.rank=self:ReadCharacterStats(),self:ReadRank()
+        readCharacter(l)
+        l.rank=self:ReadRank()
+        retryStartup(l)
         if not minimized and l.page=="session" and not l.history and l.data:Stats(l.filter,true).n==0 then
             l.page="board"
         end
@@ -1746,6 +1965,8 @@ function P:InitLobby()
         l.resize:GetScript("OnMouseUp")(l.resize)
         if l.activeView then l.activeView:SetScript("OnUpdate",nil) l.activeView:SetAlpha(1) end
         l.picker:Hide()
+        stopStartup(l)
+        l.queuedRead=nil
         l.resetUntil=nil
         if not l.mini:IsShown() then
             l.returnApp=nil
@@ -1753,19 +1974,19 @@ function P:InitLobby()
         end
     end)
     l:RegisterEvent("UPDATE_FACTION")
+    l:RegisterEvent("PLAYER_ENTERING_WORLD")
     pcall(l.RegisterEvent,l,"CRITERIA_UPDATE")
     pcall(l.RegisterEvent,l,"MAJOR_FACTION_RENOWN_LEVEL_CHANGED")
     l:SetScript("OnEvent",function(_,event)
         if not l:IsShown() or l.fake then return end
-        if event=="CRITERIA_UPDATE" then
+        if event=="CRITERIA_UPDATE" or event=="PLAYER_ENTERING_WORLD" then
             if l.queuedRead then return end
-            l.queuedRead=true
+            local token={}
+            l.queuedRead=token
             C_Timer.After(.25,function()
+                if l.queuedRead~=token then return end
                 l.queuedRead=nil
-                if l:IsShown() and not l.fake then
-                    l.native=self:ReadCharacterStats()
-                    if l.page=="board" or l.page=="rank" then self:DrawReport() end
-                end
+                if l:IsVisible() and not l.fake then refreshCharacter(l) end
             end)
         else
             l.rank=self:ReadRank()

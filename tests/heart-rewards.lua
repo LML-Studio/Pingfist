@@ -340,37 +340,53 @@ check("field roster, stale slots, partner exclusion and a fresh line deck",funct
     g.private()
 end)
 
-check("all 16 roster types, stable fan names and distinct alternatives",function()
+check("all 16 fan appearances, distinct names and selected milestone partners",function()
     local g=login()
     local F=g.F
     local titles={}
     for id=1,16 do
-        F.letters.choose(id==6 and 1 or 6)
+        local partner=id%16+1
+        F.letters.choose(partner)
         g.roster={{friend=true,race=races[math.ceil(id/2)],sex=3-id%2}}
         g.enter()
-        g.score(5,0)
+        g.score(4,0)
         g.advance(1.1)
         local note=last(F:Previews())
-        assert(note.row.avatar==id and note.row.id==id and note.row.total==5)
+        assert(note.row.avatar==id and not note.row.total and not note.row.photo)
         assert(note.title~=names[id] and not titles[note.title])
         titles[note.title]=id
         publicOnly(F:Previews())
         F:Follow(note)
         assert(F.thread=="cheer" and F.bar.title:GetText()==note.title)
         F:Home()
+        g.score(5,0)
+        g.advance(1.1)
+        local milestone=last(F:Previews())
+        assert(milestone.kind=="partner"..partner and milestone.title==names[partner])
+        assert(milestone.row.id==partner and milestone.row.total==5 and not milestone.row.avatar)
+        assert(milestone.row.photo>=12 and milestone.row.photo<=16)
+        publicOnly(F:Previews())
+        F:Follow(milestone)
+        assert(F.thread=="partner" and F.bar.title:GetText()==milestone.title)
+        F:Home()
         g.exit()
     end
     g.math.random=function() return 1 end
+    F.letters.choose(6)
     g.roster={{friend=true,race="Dwarf",sex=2},{friend=true,race="Dwarf",sex=2},
         {friend=true,race="Human",sex=2}}
     g.enter()
     local previous
-    for i=1,5 do
+    for i=1,9 do
         g.hit(i)
         local note=last(F:Previews())
-        local id=note.row.avatar
-        assert((id==1 or id==3) and id~=previous and titles[note.title]==id,"Wrong fan or repeated portrait")
-        previous=id
+        if i==5 then
+            assert(note.kind=="partner6" and note.title==names[6])
+        else
+            local id=note.row.avatar
+            assert((id==1 or id==3) and id~=previous and titles[note.title]==id,"Wrong fan or repeated portrait")
+            previous=id
+        end
     end
     g.private()
 end)

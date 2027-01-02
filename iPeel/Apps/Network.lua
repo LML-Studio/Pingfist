@@ -116,7 +116,19 @@ local function channelNumber(name)
     if not name then return nil end
     return integer(call(GetChannelName,name),1,1000)
 end
+local function leaveWindow(l,now)
+    if l~=lanes[OTHER] or not l.number then return end
+    -- The long interval only applies while listening to that faction lane.
+    -- A recent direct reply stays valid independently of the channel.
+    for _,d in pairs(N.drivers) do
+        if d.lane==l.name then
+            d.lane=nil
+            d.channelUntil=first(d.channelUntil,now+150)
+        end
+    end
+end
 local function release(l)
+    leaveWindow(l,S.Now())
     if l.own and l.name and channelNumber(l.name) then call(LeaveChannelByName,l.name) end
     l.name,l.number,l.own,l.attempt,l.pause = nil,nil,nil,nil,nil
     l.echo,l.sent,l.heard,l.channelAt=nil,nil,nil,nil
@@ -137,7 +149,9 @@ local function look(source,now)
     if l.name ~= name then release(l) l.name=name end
     if l.restricted or l.leftUntil and now<l.leftUntil then return end
     local was = l.number
-    l.number=channelNumber(name)
+    local number=channelNumber(name)
+    if not number then leaveWindow(l,now) end
+    l.number=number
     if was and was~=l.number and offer then
         if offer.sentBy then offer.sentBy[source]=nil end
         S.Refresh()
@@ -246,7 +260,10 @@ local function trySend(m,now)
         retryAt=now+2^m.tries
         return "later"
     end
-    if ok and res==(e.InvalidChannel or 7) then lanes[m.source].number=nil end
+    if ok and res==(e.InvalidChannel or 7) then
+        leaveWindow(lanes[m.source],now)
+        lanes[m.source].number=nil
+    end
     return "failed"
 end
 local flushing=false
@@ -293,7 +310,7 @@ local function send(source,kind,target,route,prio,...)
     local item={source=source,kind=kind,addr=target,route=route,text=text,priority=prio,tries=0,
         listing=kind=="D" and route=="CHANNEL" and offer or nil,
         scan=(kind=="Q" or searchReply) and scan or nil,
-        generation=relay.generation(),directory=kind=="Q" and (select("#",...)>7 or select(5,...)=="l"),
+        generation=relay.generation(),directory=kind=="Q" and (source==HOME and select("#",...)>7 or select(5,...)=="l"),
         untilAt=now+(route=="CHANNEL" and 18 or 12)}
     for i=#queue,1,-1 do
         local old=queue[i]
@@ -348,6 +365,13 @@ local function ownWorld(theirs)
     if not theirs or theirs=="" then return true end
     local here=realmCode()
     return here=="" or here==theirs
+end
+function N.BridgeMatch(name,key,faction,world)
+    if address(name)~=key then return false end
+    if faction and faction~="" and side()~="" and faction~=side() then return false end
+    if not world or world=="" then return true end
+    local code=type(world)=="string" and (world:match("^[A-J]$") or realmCode(world))
+    return code and code~="" and ownWorld(code)
 end
 local function marker()
     local n=last(stamp()-1793491200,1)
@@ -488,7 +512,7 @@ local function remove(key,source)
 end
 function N.OfferExpiry(d)
     if type(d)~="table" or type(d.seen)~="number" then return end
-    return d.seen+(d.via=="WHISPER" and 660 or 150)
+    return last(d.seen+(d.via=="WHISPER" and 660 or 150),d.channelUntil or 0,d.whisperUntil or 0)
 end
 local function current(d)
     local expiry=N.OfferExpiry(d)
@@ -497,39 +521,52 @@ end
 local function recordDriver(source,name,key,fields,route,closed)
     local currentRow=N.drivers[key]
     local seq=integer(fields[26],1,999999999)
-    local identity=source..":"..key
+    if fields[26] and fields[26]~="" and not seq then return end
+    local now=S.Now()
+    -- Separate implausible clocks from ordinary order numbers. A fast
+    -- clock must neither erase a normal withdrawal nor block fresh updates.
+    local clock=stamp()-1793491200
+    local ahead=seq and clock>0 and seq>clock+120
+    local suffix=(ahead and ":fast:" or ":")..key
+    local identity=source..suffix
     local old=versions[identity]
     -- A Taxi seller numbers both channels together. A standalone Wuber
     -- seller owns a different sequence. Older X frames carry no app tag.
     local shared=source==HOME or fields[11]==HOME or closed and old and old.shared
-    local other=versions[(source==HOME and OTHER or HOME)..":"..key]
+    local other=versions[(source==HOME and OTHER or HOME)..suffix]
     local withdrawn=closed or fields[7]=="paused" or fields[7]=="closed"
     if seq then
         local function stale(v)
-            return v and S.Now()-v.at<300 and (seq<v.n or seq==v.n and (v.closed or not withdrawn))
+            return v and now-v.at<(v.ahead and 6 or v.closed and 300 or 960)
+                and (seq<v.n or seq==v.n and (v.closed or not withdrawn))
         end
         if stale(old) or shared and other and other.shared and stale(other) then return end
     end
+    -- Two different realm types can have a character with the same name.
+    -- A foreign advertisement is not a withdrawal of a local one.
+    local faction=side()
+    if faction~="" and (fields[10]=="A" or fields[10]=="H") and fields[10]~=faction then return end
+    local world=fields[29]
+    if not world or world=="" then world=realmCode(fields[15] or "")
+    elseif not world:match("^[A-J]$") then
+        world=realmCode(world)
+        if world=="" then return end
+    end
+    if not ownWorld(world) then return end
     if withdrawn then
         relay.closed(key,source)
-        if seq then versions[identity]={n=seq,at=S.Now(),closed=true,shared=shared} cap(versions,600) end
+        if seq then versions[identity]={n=seq,at=now,closed=true,shared=shared,ahead=ahead} cap(versions,600) end
         if shared and seq and other and other.shared then remove(key)
         else remove(key,source) end
         return
     end
     if source==OTHER and currentRow and currentRow.source==HOME and current(currentRow) and (not shared or not seq) then return end
-    local faction=side()
-    if faction~="" and (fields[10]=="A" or fields[10]=="H") and fields[10]~=faction then remove(key,source) return end
-    local world=fields[29]
-    if (not world or world=="") and fields[15] then world=realmCode(fields[15]) end
-    if not ownWorld(world) then remove(key,source) return end
     local raw=fields[7]
     if raw~="open" and raw~="busy" then return end
     local price=integer(fields[5],source==OTHER and 5000 or 0,99999999)
     local dest=clean(fields[1],60)
     if not price or dest=="" or dest~=fields[1] then return end
-    local now=S.Now()
-    if seq then versions[identity]={n=seq,at=now,shared=shared} cap(versions,600) end
+    if seq then versions[identity]={n=seq,at=now,shared=shared,ahead=ahead} cap(versions,600) end
     local risk,elapsed=(fields[18] or ""):match("^([12]):(%d+)$")
     local d={name=name,dest=dest,price=price,source=source,seen=now,via=route,key=key,
         map=integer(fields[2],1,999999),x=readPoint(fields[3]),y=readPoint(fields[4]),
@@ -540,6 +577,16 @@ local function recordDriver(source,name,key,fields,route,closed)
         avgSummon=integer(fields[21],20,900),onCall=fields[24]=="1",guildHouse=fields[31]=="1",
         share=fields[16]=="1",world=world,ahead=integer(fields[28],1,2),hour=fields[33]=="1"}
     if d.x==nil or d.y==nil then d.x,d.y=nil,nil end
+    if source==OTHER then
+        if currentRow and currentRow.source==source then
+            d.whisperUntil=currentRow.whisperUntil
+        end
+        if route=="WHISPER" then
+            d.whisperUntil=now+660
+        elseif cfg.channel~=0 then
+            d.lane,d.channelUntil=lanes[OTHER].name,now+660
+        end
+    end
     -- A newer compatible advertisement refreshes the route and expiry even
     -- when the fare is unchanged. Only the rider notification is deduplicated.
     if currentRow and (not d.share or d.state~="open" or d.source~=currentRow.source
@@ -562,8 +609,8 @@ end
 
 -- Discovery traffic is bounded independently from ride control. No public chat messages.
 local findAt,followUntil,questions,windowStart,rotation = -1000,0,0,-1000,0
-local function fresh(d)
-    return validOffer(d) and d.state~="paused" and d.seats~=0 and type(d.seen)=="number"
+local function fresh(d,showFull)
+    return validOffer(d) and d.state~="paused" and (showFull or d.seats~=0) and type(d.seen)=="number"
         and d.seen<=S.Now() and current(d)
 end
 function N.ActiveOffer(d)
@@ -571,25 +618,28 @@ function N.ActiveOffer(d)
     if d.bridge then return d.source==OTHER and S.prefs.bridge~=false and not not S.Legacy() end
     return transport(d.source)==true
 end
-function N.ActiveOffers()
+function N.Listings(showFull)
     -- Direct rows have already passed address, self, world and wire checks
     -- at ingress. Reuse their canonical keys for this read-only snapshot.
     local out={}
     local home,other,me=transport(HOME),transport(OTHER),S.Key(S.Name())
     for key,d in pairs(N.drivers) do
         if key~=me and (d.source==HOME and home or d.source==OTHER and other) and d.key==key
-            and fresh(d) and not (S.IsBlocked and S.IsBlocked(d.name,key)) then out[key]=d end
+            and fresh(d,showFull) and not (S.IsBlocked and S.IsBlocked(d.name,key)) then out[key]=d end
     end
     if S.ready and S.Legacy() and S.prefs.bridge~=false then
         S.ImportListings(out)
         for key,d in pairs(out) do
-            -- Rider keeps the primary row until removal. A bridge must
-            -- never substitute for a full or expiring quote under that key.
-            if d.bridge and (N.drivers[key] or not N.ActiveOffer(d)) then out[key]=nil end
+            -- A live native quote has priority even when its last seat
+            -- just filled. Ignore stale rows from a previous channel owner.
+            local primary=N.drivers[key]
+            if d.bridge and (primary and transport(primary.source) and current(primary)
+                or not fresh(d,showFull) or not address(d.name)) then out[key]=nil end
         end
     end
     return out
 end
+function N.ActiveOffers() return N.Listings(false) end
 local function finish(reason)
     if not scan or scan.done then return end
     scan.done=true
@@ -658,6 +708,14 @@ local function ask(source,target,route,round)
             if p then p.listAt=now end
             return send(OTHER,"Q",target,nil,4,heard,"","","","l","","Soulber")
         end
+    end
+    -- Wuber 2.9.28 recognizes a four-character request token on the
+    -- faction channel. Its first reply can then be a private listing.
+    -- This is not a directory request and creates no background retries.
+    if source==OTHER and not target and not route and cfg.channel~=0 then
+        local id=""
+        for i=1,4 do id=id..string.char(math.random(65,90)) end
+        return send(source,"Q",nil,nil,4,"","","","","","","Soulber",id)
     end
     return send(source,"Q",target,route,4,heard,"","","","","","Soulber")
 end
@@ -1009,10 +1067,10 @@ function N.Rate(stars)
     S.Refresh()
     return true
 end
-local reasons={price=true,full=true,busy=true,closed=true,blocked=true,group=true,away=true,declined=true,
+local reasons={price=true,full=true,busy=true,closed=true,paused=true,blocked=true,group=true,away=true,declined=true,
     crew=true,helper=true,hold=true,invite=true,cancelled=true}
 local stages={invited=1,summoning=2,portal=3,arrived=4,paid=5,done=6}
-local function acceptFrame(r,key,f)
+local function acceptFrame(r,f)
     local fare=integer(f[2],0,r.fare)
     if not fare then
         if r.state=="requesting" then
@@ -1027,12 +1085,13 @@ local function acceptFrame(r,key,f)
     end
     r.price=first(fare,r.price)
     if r.state=="requesting" then r.state,r.stage="accepted","accepted" end
-    if r.state=="accepted" then
+    if r.state=="accepted" and r.stage=="accepted" then
         r.eta=integer(f[3],0,3600)
         r.etaAt=r.eta and S.Now()+r.eta or nil
     end
     r.expires,r.remaining=nil,nil
     update(r)
+    return true
 end
 local function stageFrame(r,f)
     local v=f[2]
@@ -1041,15 +1100,15 @@ local function stageFrame(r,f)
         r.price=0
         r.gift=true
         update(r)
-        return
+        return true
     end
-    if v=="failed" and r.state=="summoning" then
+    if v=="failed" and r.state=="summoning" and not r.confirmed and not r.driverClosed then
         r.stage,r.state,r.message="invited","accepted","Ritual interrupted"
         update(r)
-        return
+        return true
     end
     if not stages[v] or stages[v]<(stages[r.stage] or 0) then return end
-    if (v=="paid" or v=="done") and r.state=="requesting" then return end
+    if (v=="arrived" or v=="paid" or v=="done") and r.state=="requesting" then return end
     r.stage,r.message=v,nil
     if address(f[3]) and not (S.IsBlocked and S.IsBlocked(f[3])) then r.payee=f[3] end
     if f[4]~=nil then
@@ -1061,13 +1120,12 @@ local function stageFrame(r,f)
         end
     end
     if v=="invited" then
-        if r.state=="requesting" then r.state="accepted" end
+        r.state,r.position,r.eta,r.etaAt="accepted",nil,nil,nil
     elseif v=="summoning" or v=="portal" then
         r.state,r.position="summoning",nil
     elseif v=="arrived" then
         -- The driver cannot confirm on the rider's behalf or spend a credit.
         if not r.marked then
-            if r.state=="requesting" then r.stage="requesting" return end
             r.message="Driver reports arrival. Check the destination and confirm."
         end
     else
@@ -1076,12 +1134,13 @@ local function stageFrame(r,f)
         if not r.marked then
             r.message="Driver closed the ride. Confirm arrival or cancel."
             update(r)
-            return
+            return true
         end
         ended(r,"done","Driver closed the ride")
         return
     end
     update(r)
+    return true
 end
 local function response(source,name,key,kind,f)
     if not validID(f[1]) then return end
@@ -1096,27 +1155,32 @@ local function response(source,name,key,kind,f)
         return
     end
     if kind=="N" then
+        -- Wuber may answer the original request again after the rider was
+        -- invited. Closing the queue does not recall an existing ritual.
+        if source==OTHER and (r.state=="summoning" or r.confirmed or r.driverClosed
+            or (f[2]=="closed" or f[2]=="paused") and (r.stage=="invited" or groupRoute() and sameGroup(r.name))) then return end
         if r.state~="arrived" then
             local text=reasons[f[2]] and f[2] or "declined"
             ended(r,"declined",text,r.state=="requesting")
         end
     elseif kind=="A" then
-        acceptFrame(r,key,f)
+        if not acceptFrame(r,f) then return end
     elseif kind=="P" then
         local place=integer(f[2],1,40)
-        if not place or r.state=="arrived" or r.state=="summoning" then return end
+        if not place or stages[r.stage] or r.state=="arrived" or r.state=="summoning" or r.confirmed then return end
         if r.position~=place then
             r.eta=integer(f[3],0,3600)
             r.etaAt=r.eta and S.Now()+r.eta or nil
         end
-        r.position,r.state=place,"queued"
+        r.position,r.state,r.stage=place,"queued","queued"
         update(r)
     elseif kind=="S" then
-        stageFrame(r,f)
+        if not stageFrame(r,f) then return end
     end
     if N.ride==r and r.state~="requesting" then
         later,cancelNext,r.remaining=nil,nil,nil
-        r.lastReply=S.Now()
+        if r.quiet and r.message=="No recent reply. Check with the driver." then r.message=nil end
+        r.quiet,r.lastReply=nil,S.Now()
         discard(r)
     end
 end
@@ -1272,6 +1336,13 @@ local function onPacket(prefix,text,route,name,_,__,channelID,channelName)
     if route=="CHANNEL" then
         local n=integer(S.Plain(channelID),1,1000)
         local tagName=S.Plain(channelName)
+        if source==OTHER then
+            local named=type(tagName)=="string" and tagName~=""
+            if not lane.name or lane.restricted or not (n or named) then return end
+            if named then tagName=tagName:gsub("^%d+%.%s*","") end
+            if named and tagName:lower()~=lane.name:lower() then return end
+            if not n and not channelNumber(lane.name) then return end
+        end
         if n and n~=channelNumber(lane.name) then return end
         if not n and type(tagName)=="string" and tagName~="" and lane.name and tagName:lower()~=lane.name:lower() then return end
         if S.Key(name)==S.Key(S.Name()) then lane.echo=S.Now() return end
@@ -1333,6 +1404,7 @@ S.On("CHAT_MSG_CHANNEL_NOTICE",function(kind,_,__,fullName,_,__,___,id,baseName)
     if channel=="" then channel=clean(fullName,64):gsub("^%d+%.?%s*","") end
     for source,l in pairs(lanes) do
         if l.name and channel:lower()==l.name:lower() and allowed(source) then
+            leaveWindow(l,S.Now())
             l.number,l.own=nil,nil
             if kind~="YOU_LEFT" then l.restricted=true else l.leftUntil=S.Now()+300 end
             if offer then offer.sentBy[source]=nil end
@@ -1348,9 +1420,12 @@ local function cleanSaved()
     local t=S.Time()
     if cfg.remember then
         for key,e in pairs(cached) do
-            if type(e)=="table" and type(key)=="string" and address(e.name)==key and prefixes[e.source]
+            local canonical=type(e)=="table" and address(e.name)
+            if canonical and type(key)=="string" and canonical==S.Key(key) and prefixes[e.source]
                 and integer(e.at,0,t) and t-tonumber(e.at)<1209600 and (e.world==nil or type(e.world)=="string") then
-                cfg.contacts[key]={name=e.name,source=e.source,at=tonumber(e.at),world=e.world}
+                if not cfg.contacts[canonical] or tonumber(e.at)>cfg.contacts[canonical].at then
+                    cfg.contacts[canonical]={name=e.name,source=e.source,at=tonumber(e.at),world=e.world}
+                end
                 cap(cfg.contacts,60)
             end
         end
@@ -1425,7 +1500,7 @@ local function prune(now)
         end
     end
     for k,p in pairs(peers) do if now-p.at>900 then peers[k]=nil end end
-    for k,v in pairs(versions) do if now-v.at>900 then versions[k]=nil end end
+    for k,v in pairs(versions) do if now-v.at>(v.ahead and 6 or v.closed and 300 or 960) then versions[k]=nil end end
     for k,r in pairs(tickets) do
         if now-r.at>(r.final and 900 or 1800) then tickets[k]=nil end
     end

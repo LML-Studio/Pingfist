@@ -32,7 +32,8 @@ function phoneImage(file,width=128,height=128){
 }
 // Keep this list explicit. Neither a personal media folder nor a local paper
 // edition should ever be enumerated or published by the web build.
-function cityImages(dist,web){
+const critArt='gate forge harbor fish chest sheep press chili haste daggers bounty moose venom orb comet lock tier'.split(' ');
+function cityImages(dist,web,edition){
  const art={},folder=path.join(dist,'art');
  if(web)fs.mkdirSync(folder,{recursive:true});
  function add(group,names,width=128,height=width){
@@ -46,12 +47,17 @@ function cityImages(dist,web){
   }
  }
  add('Phone','stats');
+ add('Stats','Arena',512,256);
+ add('Stats','Ribbon',512,128);
+ add('Tablet','Aurora',512,128);
+ add('Stats','Best Factions Filter History Honor Maps Rank Report Results Session Settings Source Trends Trophy',64);
+ add('Atlas','WSG6 AB3 DS1 AV10',512,256);
  add('Craft','BonkBay Enchant Smith Find Stall');
  add('Craft','Clink Deal Nap',256);
  add('Craft','Backdrop',512,256);
  add('News','Icon');
  add('News','Mast',512,128);
- add('News','gate forge harbor fish chest sheep press',512,256);
+ add('News',critArt.filter(name=>edition.stories.some(story=>story.art===name)).join(' '),512,256);
  add('Bank','Icon');
  add('Bank','Reef',512,256);
  add('Bank','Activity Crew Wallet Sale Vendor Quest Mob Trade Coin',64);
@@ -60,16 +66,39 @@ function cityImages(dist,web){
  return art;
 }
 function cityEdition(){
- return ['news','satire'].flatMap(kind=>{
-  const file=path.join(__dirname,'../tools/news/edition',kind+'.json');
-  if(!fs.lstatSync(file).isFile())throw Error('Missing official edition '+kind);
-  return JSON.parse(fs.readFileSync(file,'utf8')).map(({id,date,kind:desk,art,title,body,source})=>{
-   if(desk!==kind||!['gate','forge','harbor','fish','chest','sheep','press'].includes(art)||
-    typeof title!=='string'||!Array.isArray(body)||!body.every(line=>typeof line==='string'))throw Error('Invalid edition '+kind);
-   const credit=source?.startsWith('https://news.blizzard.com/')?'Blizzard':source?.startsWith('https://www.wowhead.com/')?'Wowhead':'';
-   return {id,date,kind,art,title,body,credit};
+ const input=name=>{
+  const file=path.join(__dirname,'../tools/news',name);
+  if(!fs.lstatSync(file).isFile())throw Error('Missing official edition '+name);
+  return fs.readFileSync(file,'utf8').replace(/^\uFEFF/,'');
+ };
+ const updated=input('updated.txt').trim();
+ const day=value=>typeof value==='string'&&/^\d{4}-\d\d-\d\d$/.test(value)&&
+  Number.isFinite(Date.parse(value))&&new Date(value).toISOString().slice(0,10)===value;
+ if(!day(updated))throw Error('Invalid edition date');
+ const ids=new Set();
+ const plain=text=>typeof text==='string'&&text.trim()&&!/(?:\/\/|www\.|(?:https?|ftp|file|mailto|javascript|data):)/i.test(text);
+ const stories=['news','satire'].flatMap(kind=>{
+  const items=JSON.parse(input('edition/'+kind+'.json'));
+  if(!Array.isArray(items)||!items.length)throw Error('Empty desk '+kind);
+  return items.map(({id,date,published,kind:desk,art,title,body,source})=>{
+   if(desk!==kind||!critArt.includes(art)||typeof id!=='string'||!/^([a-z0-9]+-)*[a-z0-9]+$/.test(id)||
+    ids.has(id)||!day(date)||date>updated||!plain(title)||!Array.isArray(body)||body.length<2||!body.every(plain))
+    throw Error('Invalid edition '+kind);
+   ids.add(id);
+   const credit=/^https:\/\/www\.wowhead\.com\/forever\/news\/[a-z0-9-]+-\d{5,10}\/?$/.test(source)?'Wowhead':
+    /^https:\/\/(?:worldofwarcraft\.blizzard\.com\/[a-z]{2}-[a-z]{2}\/news|news\.blizzard\.com\/[a-z]{2}-[a-z]{2}\/(?:article|world-of-warcraft))\/\d{5,10}(?:\/[a-z0-9-]+)?\/?$/.test(source)?'Blizzard':'';
+   const timed=published!==undefined;
+   if(kind==='news'){
+    if(typeof source!=='string'||!credit)throw Error('Missing news credit '+id);
+    if(timed&&(typeof published!=='string'||!/^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(published)))
+     throw Error('Invalid publication time '+id);
+   }else if(source!==undefined||timed)throw Error('Unexpected story attribution '+id);
+   return {id,date,published:published||'',kind,art,title,body,credit};
   });
  });
+ // ISO dates and newsroom times share one offset. Preserve the native reader's tie break.
+ stories.sort((a,b)=>b.date.localeCompare(a.date)||b.published.localeCompare(a.published)||(a.id<b.id?-1:a.id>b.id?1:0));
+ return {updated,stories};
 }
 // Bundled demos only. Never scan the library or read a player's LocalMusic.lua.
 function musicPreviews(dir,web){
@@ -156,6 +185,7 @@ module.exports=function(dist,web,include){
  const musicIcon=svgURI(require('../tools/music-icon.cjs').svg);
  const {icons}=require('../tools/apps-art.cjs');
  const appArt={
+  heroes:phoneImage('Media/DashHeroes',1024,512),
   moves:phoneImage('Media/Moves',256,256),
   media:svgURI(icons.folder),taxi:svgURI(icons.taxi),doughdash:svgURI(icons.doughdash),
   routes:phoneImage('Apps/Art/routes',512,128),kitchen:phoneImage('Apps/Art/kitchen',512,128),
@@ -165,16 +195,17 @@ module.exports=function(dist,web,include){
   wanted:phoneImage('Media/EQuestFax/Wanted'),note:phoneImage('Media/EQuestFax/Note',512,256),
   files:phoneImage('Media/EQuestFax/Files',512,1024)
  };
- const css=['screen','dial','atlas','social','launchers','identity','partner-art','feedback','timepiece','cheers','romance','album','device','migration','review','standing','tablet','wartalk','dispatch','music','pocket','city','streets','shops'].map(name=>file(name+'.css')).join('\n');
+ const css=['screen','dial','atlas','social','launchers','identity','partner-art','feedback','timepiece','cheers','romance','album','device','migration','review','standing','tablet','stats','wartalk','dispatch','music','pocket','city','streets','shops'].map(name=>file(name+'.css')).join('\n');
  const manifest=fs.readFileSync(path.join(__dirname,'../iPeel/iPeel.toc'),'utf8');
  const version=manifest.match(/^## Version:[ \t]*([a-zA-Z0-9.+-]+)[ \t]*\r?$/m);
  if(!version)throw Error('Missing or invalid iPeel manifest version');
+ const edition=cityEdition();
  const js='const nativeVersion='+JSON.stringify(version[1])+';\n'+
   'const peelPaths='+JSON.stringify(peelPaths)+';\nconst matchArt='+JSON.stringify(profiles)+';\nconst partnerAssets='+JSON.stringify(album)+';\n'+
   'const musicIcon='+JSON.stringify(musicIcon)+';\nconst musicAssets='+JSON.stringify(musicPreviews(dir,web))+';\n'+
   'const appArt='+JSON.stringify(appArt)+';\n'+
-  'const cityImages='+JSON.stringify(cityImages(dist,web))+';\nconst cityNews='+JSON.stringify(cityEdition()).replaceAll('<','\\u003c')+';\n'+
-  ['icons','wall','dial','scenic','atlas','social','proposals','world','identity','cheers','album','romance','model','launchers','desktop','feedback','timepiece','wartalk-art','kektok-scenes','wartalk','dispatch','music-player','music','city','streets','shops','apps','migration','review','standing','tablet','pocket','shell'].map(name=>name==='pocket'?file('pocket.js').replace('/* voice bank */{}',()=>JSON.stringify(partnerVoices()).replaceAll('<','\\u003c')):file(name+'.js')).join('\n;\n');
+  'const cityImages='+JSON.stringify(cityImages(dist,web,edition))+';\nconst cityNews='+JSON.stringify(edition).replaceAll('<','\\u003c')+';\n'+
+  ['icons','wall','dial','scenic','atlas','social','proposals','world','identity','cheers','album','romance','model','launchers','desktop','feedback','timepiece','wartalk-art','kektok-scenes','wartalk','dispatch','music-player','music','city','streets','shops','apps','migration','review','standing','tablet','stats','pocket','shell'].map(name=>name==='pocket'?file('pocket.js').replace('/* voice bank */{}',()=>JSON.stringify(partnerVoices()).replaceAll('<','\\u003c')):file(name+'.js')).join('\n;\n');
  const html=file('index.html').replace('/* style */',()=>art(css)).replace('/* run */',()=>js);
  fs.writeFileSync(path.join(dir,'index.html'),html);
 };

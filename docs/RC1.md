@@ -78,7 +78,9 @@ The table measures one local test ZIP per beta. Byte counts exclude your own aud
 
 **First Apps follow-up** · The [apps.1 test build](https://github.com/LML-Studio/iPeel/tree/0ac2fcb3c39fe065a261da23d22913827b12f379) had 751 public files including 56 Lua modules. It adds Taxi and DoughDash, EQuestFax artwork including `Media/EQuestFax/Files.tga`, SpotiFight transport icons and a silent loop for Stop. Compare the approved inventory and commit before installing.
 
-**[Apps 2](CITY.md)** · The 1.0.0-apps.2 target is 804 public files, including 69 Lua modules. The additional 13 modules cover pickups, the atlas, BonkBay, ClamCents and The Daily Crit. The kit adds 40 textures across the four new media directories. The PvP Stats icon replaces its earlier file. Use the measured size report from the reviewed commit for the current byte counts.
+**First Apps 2 revision** · [`ac8c565`](https://github.com/LML-Studio/iPeel/commit/ac8c5650cc078361db24bab2967072303222304f) had 804 public files, including 69 Lua modules. The additional 13 modules cover pickups, the atlas, BonkBay, ClamCents and The Daily Crit. The kit adds 40 textures across the four new media directories. The PvP Stats icon replaces its earlier file. Use the measured size report from the reviewed commit for the current byte counts.
+
+**[Apps 2 follow-up](CITY.md#the-big-screen)** · The test target is 830 public files under the same version label. The 26 additions are sixteen textures in `Media/Stats/` and ten in `Media/News/`. The Lua count stays at 69.
 
 For a reproducible record, build the reviewed commit using [the installation steps](INSTALL.md#before-you-extract). Keep the printed version, commit, file count and SHA-256. The matching `.sizes.json` lists the archive and installed sizes. To test the archive, replace `KIT.zip` with its path.
 

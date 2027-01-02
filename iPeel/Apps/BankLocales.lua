@@ -8,6 +8,8 @@ local coins={
 }
 -- English keys, then frFR, esES, ruRU, deDE, zhCN, koKR, itIT, ptBR and zhTW.
 local rows={
+    ["Partial total"]={"Total partiel","Total parcial","Частичный итог","Teilsumme","部分合计","부분 합계","Totale parziale","Total parcial","部分合計"},
+    ["Log in to confirm"]={"Connecte-toi avec le personnage à vérifier.","Entra con el personaje para confirmar.","Войди за персонажа для проверки.","Zum Prüfen mit der Figur einloggen.","登录该角色以确认余额。","해당 캐릭터로 접속해 확인하세요.","Accedi con il personaggio per confermare.","Entre com o personagem para confirmar.","登入該角色以確認餘額。"},
     ["My offshore office is a rock."]={"Mon siège social ? En pleine mer.","Mi sede es una roca.","Мой офис на море. На камне.","Mein Firmensitz ist ein Fels.","我的离岸总部是块礁石。","해외 지점은 바위 위에 있어요.","La mia sede è uno scoglio.","Minha sede é um rochedo.","我的離岸總部是塊礁石。"},
     ["I charge one grain of sand per joke."]={"Une blague, un grain de sable.","Cobro un grano de arena por chiste.","За шутку беру песчинку.","Pro Witz ein Sandkorn, bitte.","讲个笑话，收一粒沙。","농담 한 번에 모래 한 알!","Una battuta, un granello di sabbia.","Uma piada por um grão de areia.","講個笑話，收一粒沙。"},
     ["Fine. That one was free."]={"Bon. Celle-là, je te l’offre.","Vale. Ese iba de regalo.","Ладно. Эта за мой счёт.","Na gut. Der ging aufs Haus.","好吧，刚才那条免费。","좋아요. 방금 건 공짜예요.","Va bene. Questa la offro io.","Tá bom. Essa foi de graça.","好吧，剛才那則免費。"},

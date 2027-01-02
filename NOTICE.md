@@ -4,6 +4,8 @@ iPeel is an independent LML Studio design project. World of Warcraft, its battle
 
 ## Materials
 
+- The Daily Crit pairs [original vector artwork](tools/news/art.cjs) with [ten new editorial illustrations](tools/news/forever.png) generated for iPeel using OpenAI ImageGen. [Wowhead articles](tools/news/README.md) informed the original summaries. The illustrations use no article imagery.
+
 - The [iPeel concept](docs/media/phone/ipeel.png) and [earlier device studies](docs/media/phone/identity-board.png) were created with OpenAI ImageGen. The [vector mark](design/ipeel/mark.svg), gesture and screen layouts are project designs. Tel'Abim Mobile is a fictional maker. All naming exercises are independent and imply no endorsement.
 
 - The illustrated combat scene, portrait and symbol sheets and interface studies are project artwork created with generative tools and iterated through design reviews. The terrain diagrams and browser controls were built for this storyboard. The banner composes the project portraits with new lettering and graphic elements.

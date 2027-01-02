@@ -17,7 +17,19 @@ The [street map](Street-Map.md) lets you start with a place. A driver can have a
 
 **Already grouped?** Choose a driver in your group. Solo riders may see an option to try up to three eligible drivers, cheapest first, one at a time. Review the maximum fare before you confirm. A changed offer needs another look.
 
-**Already booked?** The rider tile leads back to your trip or search. Try `/ipeel taxi track` after an interruption. A recent accepted trip can return after login. Check with your driver before you request or pay again. If Wuber owns the trip, use **Manage trip in Wuber**.
+**Already booked?** The rider tile leads back to your trip or search. Try `/ipeel taxi track` after an interruption. A recent accepted trip can return after login. Check with your driver before you request or pay again.
+
+### Compatible drivers
+
+One warlock can show up on two networks. You still see one fare under **Need a ride?**. Look for the seller's name, destination and queue. A helper can cast the summon. Verify the caster in WoW before you accept. A busy driver can have a queue, while a full or paused service cannot take your request.
+
+- **Taxi on its own.** With compatibility enabled, Taxi listens for Wuber offers on the selected channel and can receive a private add-on reply. Your phone never needs to post a travel request in public chat. A search cannot see every driver on every channel. A cached fare can outlive a driver's price guarantee. Check the reply before travelling.
+- **Both add-ons running.** Taxi reads the direct listings Wuber shares locally. It leaves that network and its bookings to Wuber. You can follow the ticket here, cancel before arrival or end the trip afterwards. **Open trip controls** opens the other add-on. Its own settings and messaging rules apply.
+- **No reply?** For an individual booking handled by Taxi, the same request can go out once more after eight seconds. The request times out at 40 seconds. Before trying again, check for a late invitation. Cancelling ends local tracking. A ritual already in progress can still produce a prompt. Decline it in WoW if you no longer want to go.
+
+[Compare two simulated listings](../media/dispatch2/mixed-offers.png) and [open the Stormwind quote](../media/dispatch2/mixed-quote.png). One driver announced the same trip through several paths. Look for a single **1g 80s** fare and **one ahead**. The phone shows the trip without a separate network badge. The rider has yet to press Request.
+
+Compatibility targets Wuber 2.9.28. The offline tests use simulated traffic. A real driver and rider still need to verify delivery in Forever.
 
 [![Taxi gives you two choices, Need a ride? and Offer a ride.](../media/dispatch/taxi.png)](../media/dispatch/taxi.png)
 

@@ -1,8 +1,8 @@
 # The Daily Crit
 
-The phone carries a dated edition of WoW Forever news and an illustrated satire desk. The paper works offline. Opening a story never reads a character, checks a website, sends chat or publishes a submission.
+The paper works offline. **WoW Forever** carries ten reports with individual publication dates and Wowhead credit. **Troll News** is the humor page. It keeps three original jokes in their own section. Opening a story never reads a character, checks a website, sends chat or publishes a submission.
 
-Open **Apps > Daily Crit** or use `/ipeel dailycrit` in phone mode. Choose **WoW Forever** or **Satire**, then a headline. Every joke says **Fiction** on the front page and inside. **Larger text** trades the illustration for space. **With art** brings it back. **Next** cycles through that desk. **Headlines** or Back returns to the page with the current story. Back again returns to Apps. Use the phone's existing Previous, Next, Use and Back bindings for keyboard navigation. The print size choice lasts for the current session.
+Open **Apps > Daily Crit** or use `/ipeel dailycrit` in phone mode. The date beside **Offline edition** shows when the editor checked the issue. Select a headline to mark it **Read**. **Larger text** trades the illustration for space. **With art** brings it back. **Next** cycles through that section. **Headlines** or Back returns to the page with the current story. Switch sections to revisit the last page of each. Back from the index returns to Apps and resets page positions. Read marks and the print size choice last until a UI reload. The phone's Previous, Next, Use and Back bindings also work.
 
 ## Add a personal story
 
@@ -36,29 +36,41 @@ It rebuilds [NewsEdition.lua](../../iPeel/Apps/NewsEdition.lua) and prints its S
 
 ## Refresh the public edition
 
-An editor can request a new edition by specifying a cutoff date and supplying source articles or asking for fresh research on Wowhead Forever and Blizzard. Confirm the game, region, date, scope, details and any later correction on each original page. Keep first-hand observations separate from reported changes. Write a brief original summary in English, then review its translations. Only include verified reports in [news.json](edition/news.json). Put clearly invented jokes in [satire.json](edition/satire.json). Rebuild with the same command. No background updater, scraper, dynamic Lua import or remote feed is used.
+1. Choose a cutoff and compare the [Wowhead Forever index](https://www.wowhead.com/forever/news) with its [public RSS feed](https://www.wowhead.com/news/rss/forever). Filter on **Forever**. Even this feed includes general WoW stories. Follow each original article and check the scope, timing and any corrections. Separate a player's observation from a confirmed change. Mark temporary events with their original dates.
+2. Write short original summaries in English and review translations. Update [news.json](edition/news.json) with the canonical articles and feed times, and [updated.txt](updated.txt) with the date you checked the issue. Keep the three jokes in [satire.json](edition/satire.json) under the internal key `satire`. Only the publisher name and story date travel to the reader. The source links and timestamps stay here.
+3. Run `python -B tools/news/build.py --public` from the repository root. Review the generated text and art. Update the reviewed digest in [kit.py](../kit.py), the snapshot expectations in [news_build.py](../../tests/news_build.py) and [news.lua](../../tests/news.lua), and the source table below. Update matching browser tests and player screenshots. Run the checks below. The builder has no network access.
 
-Dates on the reporting desk identify **the change**, in ISO calendar format. A rolling hotfix article can list several days. Satire uses editorial issue dates. The December edition includes three reports and three original jokes.
+### Edition checked on 2027-01-01
 
-| Change date | Story | Evidence |
+The public feed snapshot at 22:16:33 UTC-06:00 and the index agreed on the following ten **Forever** stories in order. The December 23 item 384336 was filed under general WoW. The dates below are publication dates, not a promise that a weekly quest or balance change is still current.
+
+| Published (UTC-06:00) | Summary and primary article | Art |
 | --- | --- | --- |
-| 2026-12-18 | Camp buffs get a second wind | [Blizzard, December 18, Camping](https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-18-2026) explains the temporary suppression of Mana Well. |
-| 2026-12-18 | Winter helpers return to port | [Blizzard, December 18, Holidays](https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-18-2026) records the Powderfuse Port fix. |
-| 2026-12-17 | A shortcut for fallen raiders | [Wowhead Forever, December 17, The Barrow Deeps](https://www.wowhead.com/forever/news/more-mana-potions-and-herbalism-changes-wow-forever-hotfixes-for-december-17th-384290) and [Blizzard, December 17, Dungeons and Raids](https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-18-2026) describe the ghost route. |
+| 2026-12-22 14:31:02 | [Chili loses its spell power kick](https://www.wowhead.com/forever/news/nerfs-to-dragonbreath-chili-and-oil-consumables-in-wow-forever-384329) | `chili` |
+| 2026-12-22 13:20:00 | [A faster cast from your helm](https://www.wowhead.com/forever/news/arcanum-of-rapidity-enchant-buffed-for-casters-in-wow-forever-hotfix-384328) | `haste` |
+| 2026-12-22 12:40:03 | [A hitch in the tribute run](https://www.wowhead.com/forever/news/another-solo-farm-bites-the-dust-rogue-dmt-nerfed-384327) | `daggers` |
+| 2026-12-22 10:27:09 | [Three names on the bounty](https://www.wowhead.com/forever/news/complete-stratholme-and-scholomance-for-this-weeks-gold-quest-in-wow-forever-384325) | `bounty` |
+| 2026-12-22 09:00:00 | [New name, same elusive moose](https://www.wowhead.com/forever/news/rare-mount-drop-from-hyjal-summit-renamed-in-wow-forever-384296) | `moose` |
+| 2026-12-21 20:58:16 | [The terrace bites back](https://www.wowhead.com/forever/news/another-mage-gold-farm-removed-shapers-terrace-hotfixed-in-wow-forever-384321) | `venom` |
+| 2026-12-21 16:40:30 | [Less bite from the shadows](https://www.wowhead.com/forever/news/eighth-boss-of-barrow-deeps-nerfed-in-wow-forever-384318) | `orb` |
+| 2026-12-21 12:59:46 | [Fire and Arcane get a lift](https://www.wowhead.com/forever/news/mage-buffs-coming-tomorrow-with-weekly-reset-384317) | `comet` |
+| 2026-12-21 12:18:59 | [Token rumors meet a locked door](https://www.wowhead.com/forever/news/blizzard-once-again-confirms-no-plans-for-wow-token-or-boost-in-forever-384316) | `lock` |
+| 2026-12-21 09:00:00 | [Your first tier token is a quest](https://www.wowhead.com/forever/news/everything-about-tier-1-tokens-in-wow-forever-boss-drops-and-required-dungeons-384297) | `tier` |
 
-The [Wowhead Forever index](https://www.wowhead.com/forever/news) required JavaScript during this review. The direct story and Blizzard's dated notes were readable. This is a selection of reports, with no claim of complete or live coverage. Source URLs stay outside the game. Only the publication name is compiled.
+Blizzard also specified [base damage for the mage adjustments](https://us.forums.blizzard.com/en/wow/t/mage-tuning-incoming-december-22/2457893/1). The jokes use their original editorial dates.
 
 ### Format
 
-Each JSON file is a nonempty array. Files can sit directly under `edition/` or one directory below it. The compiler accepts up to 48 articles total, 256 KiB per file and 2 MiB across all inputs. Stories sort by descending date, then ascending id. Each desk displays three headlines per page. Turn pages with the buttons, swipe across a story or use the mouse wheel over a headline.
+Each JSON file is a nonempty array. Files can sit directly under `edition/` or one directory below it. The compiler accepts up to 48 articles total, 256 KiB per file and 2 MiB across all inputs. Stories sort by descending date and publication time, then ascending id. Each desk displays three headlines per page. Turn pages with the buttons, swipe across a story or use the mouse wheel over a headline.
 
 | Field | Rule |
 | --- | --- |
 | `id` | Unique lowercase ASCII words or digits separated by single hyphens, up to 64 characters. |
-| `date` | Valid `YYYY-MM-DD`. |
+| `date` | Valid `YYYY-MM-DD`. A report cannot postdate the issue. |
+| `published` | Optional on news only. Use `HH:MM:SS` in the feed time zone. Undated times sort after timed stories on the same day. |
 | `kind` | `news` and `satire` outside the local folder. Only `local` inside it. |
-| `source` | Only for news, required. A canonical HTTPS article on Wowhead Forever or Blizzard. Exclude tracking, fragments and redirects. The compiler checks syntax and domain. Editors verify the facts. |
-| `art` | `forge` (campfire), `gate`, `harbor`, `sheep`, `fish`, `chest` or `press`. |
+| `source` | Only for news, required. A canonical HTTPS article on Wowhead Forever or Blizzard. Exclude tracking, fragments and redirects. Duplicate source URLs and repeated Wowhead IDs are rejected. The compiler checks syntax and domain. Editors verify the facts. |
+| `art` | Use a key from the table above or `forge` (campfire), `gate`, `harbor`, `sheep`, `fish`, `chest` or `press`. |
 | `title`, `body` | A title up to 42 characters and an array of two or three paragraphs, up to 106 characters each. Keep them short for small screens. Use plain text without hyperlinks, control characters, WoW escape codes, backslashes or em dashes. |
 | `translations` | Optional object keyed by `deDE`, `esES`, `frFR`, `itIT`, `koKR`, `ptBR`, `ruRU`, `zhCN`, `zhTW`. Each entry has its own title and body. English covers both English locales. Mexican Spanish uses the Spanish entry. Missing entries fall back to the master. |
 
@@ -72,6 +84,8 @@ python -B tests/news_build.py
 lua5.1 tests/news.lua
 ```
 
-The reader fixture runs the phone and manifest with synthetic player data. It expects the public edition with at least three stories on each public desk. It also simulates personal pages and a missing issue. Check the final kit in Forever, especially the font fallback, keyboard selection, large print, swipes, Back, combat interruption and both themes.
+The reader fixture runs the phone and manifest with synthetic player data. It expects the public edition with ten reports and three jokes. It also simulates personal pages and a missing issue. Check the final kit in Forever, especially the font fallback, keyboard selection, large print, swipes, Back, combat interruption and both themes.
 
-[art.cjs](art.cjs) contains the original vector illustrations, hand lettering and launcher. Rebuild art separately with `node tools/news/art.cjs` or verify it with `node tools/news/art.cjs --check`. Use Sharp 0.35.5 on the Node module path. The ten existing 32-bit TGA files are sufficient for editorial updates. No game art is extracted.
+[art.cjs](art.cjs) contains the original vector illustrations, hand lettering and launcher. Rebuild art separately with `node tools/news/art.cjs` or verify it with `node tools/news/art.cjs --check`. Use Sharp 0.35.5 on the Node module path.
+
+[forever.png](forever.png) is an original editorial illustration sheet made with OpenAI image generation. [forever.cjs](forever.cjs) cuts its ten panels into 512 by 256 BGRA textures with the same Sharp version. Run `node tools/news/forever.cjs --check` to compare all ten, or omit `--check` to rebuild those textures from the sheet. Only the TGA files ship in the add-on. No game art or publisher images are used.

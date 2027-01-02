@@ -2,6 +2,7 @@
 
 // Only the packaged phone, fictional samples and bundled audio in a fresh profile.
 const assert=require('node:assert/strict');
+const {readFileSync}=require('node:fs');
 const {resolve}=require('node:path');
 const {pathToFileURL}=require('node:url');
 const {chromium}=require('playwright-core');
@@ -329,31 +330,140 @@ async function shops(page,go){
  assert.match(await at('.clamList').innerText(),/No reading/);
  await tap('characters');
  assert.equal(await at('.clamReef strong').innerText(),'169g 24s 67c');
+ assert.match(await at('.clamReef').innerText(),/Partial total · 4\/5/);
+ assert.deepEqual(await at('.clamPerson b').allTextContents(),['106g 61s 22c','31g 21s 16c','0c','No data']);
+ await checkTargets(page,'.cityShop button');
  await tap('person-1');
  assert.match(await at('.clamReef').innerText(),/Last seen/);
  assert.equal(await at(shop('session')).count(),0);
+ await back();
+ for(const [id,value,caption,detail] of [
+  ['person-2','0c',/Last seen/,/Seen on 12-29 · 0c/],
+  ['person-3','No data',/Log in to confirm/,/No reading/]
+ ]){
+  await tap(id);
+  assert.equal(await at('.clamReef strong').innerText(),value);
+  assert.match(await at('.clamReef').innerText(),caption);
+  assert.match(await at(shop('trends')).innerText(),detail);
+  for(const side of ['in','out'])assert.equal(await at(shop(side)+' b').innerText(),value);
+  await checkTargets(page,'.cityShop button');
+  await tap('trends');
+  assert.equal(await at('.clamList strong').nth(1).innerText(),value==='0c'?'0c':'No reading');
+  await back();await tap('activity');
+  assert.equal(await at('.clamItem').count(),0);
+  await back();await back();
+  assert.equal(await at('.clamReef strong').innerText(),'169g 24s 67c');
+ }
+ await tap('crewOlder');
+ assert.equal(await at('.clamPerson b').innerText(),'31g 42s 29c');
+ await tap('person-4');
+ assert.match(await at('.clamReef').innerText(),/Hazel/);
+ await back();
+ assert.ok(await at(shop('person-4')).evaluate(b=>b===document.activeElement));
+ await tap('crewNewer');await tap('person-0');
+ assert.equal(await at('.clamReef strong').innerText(),'106g 61s 22c');
+ assert.equal(await at(shop('out')+' b').innerText(),'-58s 40c');
+ await at('#done').tap();
+ await at('#apps [data-app=media]').tap();
+ await at(launch('bank')).tap();await tap('characters');
+ assert.equal(await at(shop('person-1')+' b').innerText(),'31g 21s 16c');
  await at('#done').tap();
  await go('news','.cityShop[data-shop=news]');
- for(const desk of ['news','satire']){
-  await tap(desk);
-  assert.equal(await at('.critStory').count(),3);
-  const title=await at('.critStory strong').first().innerText();
-  await at('.critStory').first().press('Enter');
-  assert.equal(await at('.cityShop article h2').innerText(),title);
-  assert.match(await at('.cityShop article time').innerText(),/^\d{4}-\d\d-\d\d$/);
-  assert.equal((await at('.cityShop article small').innerText()).includes('Fiction'),desk==='satire');
-  assert.equal(await at('.cityShop a').count(),0);
-  await tap('print');
-  assert.ok(await at('.critLarge').isVisible());
-  await tap('print');
-  await tap('another');
-  assert.notEqual(await at('.cityShop article h2').innerText(),title);
-  await back();
-  assert.equal(await at(shop(desk)).getAttribute('aria-pressed'),'true');
- }
+ await dailyCrit(page);
  await back();
  await at(launch('news')).waitFor();
  await back();
+}
+
+async function dailyCrit(page){
+ const at=s=>page.locator(s),tap=id=>at(shop(id)).tap();
+ const paper=name=>readFileSync(resolve(__dirname,'../tools/news',name),'utf8').replace(/^\uFEFF/,'').trim();
+ const desks={news:'WoW Forever',satire:'Troll News'};
+ const art=new Set();
+ const picture=async(locator,item)=>{
+  const result=await locator.locator('img.critPhoto').evaluate(async(img,id)=>{
+   await img.decode();
+   return [img.src===new URL(cityArt('News/'+id),document.baseURI).href,img.naturalWidth,img.naturalHeight];
+  },item.art);
+  assert.deepEqual(result,[true,512,256],item.title);
+ };
+ const stamp=paper('updated.txt');
+ assert.deepEqual(await at('.cityShop nav button').allTextContents(),Object.values(desks));
+ assert.equal(await at(shop('news')).getAttribute('aria-pressed'),'true');
+ assert.doesNotMatch(await page.evaluate(()=>JSON.stringify(cityNews)),/https?:|www\.|"source"/i);
+ for(const [desk,name] of Object.entries(desks)){
+  const items=JSON.parse(paper('edition/'+desk+'.json')).sort((a,b)=>
+   (b.date+(b.published||'')).localeCompare(a.date+(a.published||''))||a.id.localeCompare(b.id));
+  const news=desk==='news';
+  assert.ok(news?items.length>=10:items.length===3);
+  await tap(desk);
+  for(let i=0;i<items.length;i++){
+   const item=items[i],index=i%3,card=at('.critStory').nth(index);
+   const credit=news?(item.source.startsWith('https://www.wowhead.com/forever/news/')?'Wowhead':'Blizzard')+' · ':'';
+   if(!index){
+    if(i)await tap('next');
+    assert.equal(await at('#title time').innerText(),stamp);
+    assert.equal(await at('.critStory').count(),Math.min(3,items.length-i));
+    assert.doesNotMatch(await at('.cityShop').innerText(),/satire|fiction|https?:|www\./i);
+    assert.equal(await at('.cityShop a').count(),0);
+    if(news){
+     assert.equal(await at(shop('previous')).isDisabled(),!i);
+     assert.equal(await at(shop('next')).isDisabled(),i+3>=items.length);
+    }
+    await checkTargets(page,'.cityShop button');
+   }
+   assert.ok(!art.has(item.art),item.art);
+   art.add(item.art);
+   assert.equal(await card.locator('strong').innerText(),item.title);
+   assert.equal(await card.locator('span small').innerText(),credit+item.date);
+   assert.equal(await card.locator('.critStatus').innerText(),'Unread');
+   await picture(card,item);
+   await card.press('Enter');
+   const article=at('.cityShop article');
+   assert.equal(await article.locator('h2').innerText(),item.title);
+   assert.equal(await article.locator('small').innerText(),name+' · '+credit+item.date);
+   assert.deepEqual(await article.locator('p').allTextContents(),item.body);
+   assert.equal(await article.locator('a').count(),0);
+   assert.doesNotMatch(await article.innerText(),/satire|fiction|https?:|www\./i);
+   await picture(article,item);
+   if(!i){
+    await tap('print');
+    assert.ok(await at('.critLarge').isVisible());
+    assert.equal(await article.locator('img').count(),0);
+    assert.deepEqual(await article.locator('p').allTextContents(),item.body);
+    await tap('print');
+   }
+   await page.keyboard.press('Escape');
+   assert.ok(await card.evaluate(b=>b===document.activeElement));
+   assert.equal(await card.locator('.critStatus').innerText(),'Read');
+  }
+  await at('.critStory').last().tap();
+  await tap('another');
+  assert.equal(await at('.cityShop article h2').innerText(),items[0].title);
+  await tap('return');
+  assert.equal(await at(shop(desk)).getAttribute('aria-pressed'),'true');
+ }
+ await tap('news');await tap('next');
+ const secondPage=await at('.critStory strong').allTextContents();
+ await tap('satire');await tap('news');
+ assert.deepEqual(await at('.critStory strong').allTextContents(),secondPage);
+ await tap('previous');await at('.critStory').last().tap();await tap('another');await tap('return');
+ assert.deepEqual(await at('.critStory strong').allTextContents(),secondPage);
+ await page.keyboard.press('Escape');
+ await at(launch('news')).press('Enter');
+ assert.deepEqual(await at('.critStatus').allTextContents(),['Read','Read','Read']);
+ const firstPage=await at('.critStory strong').allTextContents();
+ const lead=at('.critPhoto').first();
+ await lead.hover();
+ await page.mouse.wheel(0,120);
+ await at('.critStory strong').first().filter({hasText:secondPage[0]}).waitFor();
+ assert.deepEqual(await at('.critStory strong').allTextContents(),secondPage);
+ const {x,y,width,height}=await lead.boundingBox();
+ await page.mouse.move(x+width*.25,y+height/2);
+ await page.mouse.down();
+ await page.mouse.move(x+width*.75,y+height/2,{steps:5});
+ await page.mouse.up();
+ assert.deepEqual(await at('.critStory strong').allTextContents(),firstPage);
 }
 
 async function maps(page,go){
@@ -412,6 +522,20 @@ async function maps(page,go){
  await page.clock.fastForward(16000);
  await scan('stopped');
  assert.ok(await at('[data-street=search]').isEnabled());
+ assert.match(await at('.streetInfo').innerText(),/5 offers/);
+ await at('[data-stop="1"]').tap();
+ await at('[data-dx=offer0]').tap();await at('[data-dx=withdraw]').tap();
+ await at('[data-dx=cancel]').tap();
+ await page.keyboard.press('Escape');
+ assert.ok(await at('[data-stop="1"]').isHidden());
+ assert.match(await at('.streetInfo').innerText(),/4 offers/);
+ await at('[data-stop="0"]').tap();
+ await at('[data-dx=offer0]').tap();await at('[data-dx=change]').tap();
+ await at('[data-dx=cancel]').tap();
+ await page.keyboard.press('Escape');
+ const label=await at('[data-stop="0"]').getAttribute('aria-label');
+ assert.equal(label.match(/Theron/g)?.length,1);
+ assert.match(label,/Theron · 2g 50s/);
  await at('[data-stop="0"]').tap();
  await at('[data-dx=offer0]').tap();
  assert.match(await at('.dispatch').innerText(),/Demo only/);

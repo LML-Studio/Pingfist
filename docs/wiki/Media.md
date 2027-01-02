@@ -12,7 +12,7 @@ Open [Apps](../media/city/apps.png) on Home or use `/ipeel apps`. Your wallpaper
 | Bright K | [KekTok](Media.md#kektok). Watch a cat dispute a portal toll. |
 | Hammer | [BonkBay](BonkBay.md). Compare offers or offer your services to your group or the optional market. |
 | Clam | [ClamCents](ClamCents.md). Check your wallet and last recorded character balances. |
-| Newspaper | [Daily Crit](Daily-Crit.md). Read the bundled edition or turn to Satire. |
+| Newspaper | [Daily Crit](Daily-Crit.md). Read the bundled edition or turn to Troll News. |
 
 Taxi and DoughDash can use real add-on channels. The outdoor [street map](Street-Map.md) can also search for drivers. Disable standalone Soulber before using them. Check [what you share](Taxi-and-DoughDash.md#what-you-share) and verify all trades in WoW. For a private rehearsal use the [browser demo](Storyboard.md).
 

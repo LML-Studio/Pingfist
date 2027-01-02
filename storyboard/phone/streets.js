@@ -3,7 +3,8 @@
 // Labels are a selection of the mainland projections from tools/worldmap_data.py,
 // rounded to the nearest unit on the 1024 x 1024 artwork. No player coordinates.
 function streetView(team,restore){
- const {origin,stops}=taxiDemo.catalogue(team,emptyTaxi);
+ const catalogue=restore?.catalogue||taxiDemo.catalogue(team,emptyTaxi);
+ const {origin,stops}=catalogue;
  const capitals={
   'Stormwind City':[659,634],Ironforge:[737,484],Undercity:[677,229],
   Orgrimmar:[361,431],Darnassus:[90,108],'Thunder Bluff':[186,551]
@@ -65,11 +66,11 @@ function streetView(team,restore){
  }
  function taxi(destination){
   if(!root.isConnected||document.hidden)return;
-  openApp('taxi',{...read(),destination,scan:root.dataset.scan,count});
+  openApp('taxi',{...read(),destination,scan:root.dataset.scan,count,catalogue});
  }
  const pins=stops.map(({name,offers},i)=>{
   const pin=document.createElement('button');
-  const quote=offers.map(([driver,fare])=>driver+' · '+taxiDemo.coins(fare));
+  const quote=offers.map(({driver,fare})=>driver+' · '+taxiDemo.coins(fare));
   pin.dataset.stop=i;
   pin.setAttribute('aria-label',name+' · '+quote.join(', ')+'. Compare sample fares.');
   pin.innerHTML='<img alt="" draggable="false" src="'+cityArt('WorldMap/Cab')+'">'+
@@ -93,7 +94,8 @@ function streetView(team,restore){
  // apart at overview scale and return to their own coordinates on zoom.
  function layoutPins(){
   const fit=n=>Math.min(372,Math.max(28,n));
-  const positions=pins.map(({point})=>{
+  const positions=pins.map(({point,offers})=>{
+   if(!offers.length)return;
    const [u,v]=project(point);
    if(u>=0&&u<=400&&v>=0&&v<=400)return [fit(u),fit(v-20)];
   });
@@ -176,7 +178,10 @@ function streetView(team,restore){
   for(const item of labels)item.node.hidden=false;
   for(const item of labels)item.width=item.node.offsetWidth;
   draw();
-  if(restore)(pins[restore.destination]?.pin||key(restore.destination==='roles'?'taxi':'offers')).focus({preventScroll:true});
+  if(restore){
+   const pin=pins[restore.destination]?.pin;
+   (pin&&!pin.hidden?pin:key(restore.destination==='roles'?'taxi':'offers')).focus({preventScroll:true});
+  }
  });
  return root;
 }

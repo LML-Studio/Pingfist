@@ -31,7 +31,7 @@ async function run(browser,build){
  const feed=()=>find('#feed>div>span').allTextContents();
  const teamLines=()=>page.evaluate(()=>chat.map(m=>m.text));
  const thread=find('#partnerThread');
- const items=find('#partnerThread article');
+ const items=find('#partnerThread article:not([data-milestone])');
  const history=[],examples=[];
  const current=()=>history.filter(row=>row.sender===history.at(-1).sender);
  const historyKey='pingfist.phone.partner.history.v1';
@@ -232,7 +232,9 @@ async function run(browser,build){
     assert.equal(await find('.meter').getAttribute('aria-valuenow'),'0');
    }
    await score(ko);
-   assert.equal(await find('#partnerAlert').isVisible(),false,'Only ending a match triggers a text');
+   const milestone=ko===5||ko===10;
+   assert.equal(await find('#partnerAlert').isVisible(),milestone,'Only a chosen milestone can precede a result');
+   if(milestone)await portrait(find('#partnerAlert'),...partner);
    if(ko===4)await click('#pageTwo');
    if(ko===11){
     await messages();
@@ -265,6 +267,7 @@ async function run(browser,build){
    assert.doesNotMatch(await find('#page').innerText(),/simulated|fiction/i);
    assert.equal(await find('#reply').count(),0,'The private thread cannot send to the team');
    const line=await checkResult(ko,tier,partner);
+   if(milestone)assert.equal(await thread.locator('[data-milestone]').last().getAttribute('data-milestone'),String(ko));
    assert.ok(preview.includes(line),'The preview must match the saved message');
    await portrait(items.first(),...partner);
    await fits('#partnerThread');
@@ -280,11 +283,17 @@ async function run(browser,build){
    await click('#back');
    if(ko){
     await click('#openCheers');
-    assert.equal(await find('#koThread article').last().getAttribute('data-ko'),String(ko),'Latest fan opens separately');
+    assert.equal(await find('#koThread article').last().getAttribute('data-ko'),String(milestone?ko-1:ko),'Latest fan opens separately');
    }else assert.equal(await find('#inbox .fan').count(),0);
    await click('#done');
   }
 
+  // Remove the separate cheers archive. The result archive must remain intact
+  // and can still fill all twenty places in the current conversation.
+  await settings();
+  await click('#clearCheers');await click('#cheerConfirm');
+  await find('#partnerCheers').uncheck();
+  await click('#done');
   // Results and choices survive a reload. The team draft and live tally reset.
   const saved=await stored();
   assert.ok(!JSON.stringify(saved).includes('Unsent team draft'));

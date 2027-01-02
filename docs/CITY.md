@@ -2,11 +2,11 @@
 
 **1.0.0-apps.2 · WoW Forever test build** · [Install or upgrade](INSTALL.md) · [Full field guide](wiki/Home.md) · [Test card](PLAYTEST.md#city-checks) · [Earlier builds](HISTORY.md)
 
-[![Three iPeel handsets under the lanterns of Tel'Abim Mobile.](media/city/hero.png)](media/city/hero.png)
+[![A Tel’Abim evening with the five-section PvP tablet and a phone showing the new chart.](media/scoreboard.png)](#the-big-screen)
 
 Your invitation says “meet outside.” Your tank is in Ironforge. Your healer is in Stranglethorn. The raid starts in five minutes. Let's spend five seconds agreeing on what “outside” means.
 
-[Clock](#five-seconds) · [Privacy](#who-can-hear-me) · [Home](#home) · [Apps](#seven-apps) · [Map](#three-offers-two-pins) · [Crafting](#bring-the-dust) · [Wallet](#follow-the-copper) · [Paper](#the-evening-edition) · [PvP](#back-to-the-field)
+[Clock](#five-seconds) · [Privacy](#who-can-hear-me) · [Home](#home) · [Apps](#seven-apps) · [Map](#three-offers-two-pins) · [Crafting](#bring-the-dust) · [Wallet](#follow-the-copper) · [Paper](#the-evening-edition) · [PvP](#back-to-the-field) · [The tablet](#the-big-screen)
 
 *Every screen in this tour comes from the add-on's Lua layouts with synthetic events. Tap to enlarge. Names, group activity, balances, offers and scores are examples. Phone fonts and native masks can look different in Forever. The pickup icons show the packaged fallback. A still image cannot establish sound, delivery or smooth playback.*
 
@@ -88,6 +88,13 @@ Start from **Call** in town to open the same service. In the separate rider exam
   <a href="media/city/quote.png"><img src="media/city/quote.png" width="246" alt="Review a summon quote before requesting a ride."></a>
 </p>
 
+**Same driver, same trip.** A second example starts with a mixed list. Coal offers Stranglethorn Vale. Poppy-Seed's Stormwind offer arrives by two paths. You still see two drivers. Select Stormwind to check **1g 80s** with one rider ahead. This is the last look before making a request. [How compatible bookings work](wiki/Taxi-and-DoughDash.md#compatible-drivers)
+
+<p align="center">
+  <a href="media/dispatch2/mixed-offers.png"><img src="media/dispatch2/mixed-offers.png" width="268" alt="Two drivers in the same list with one listing each."></a>
+  <a href="media/dispatch2/mixed-quote.png"><img src="media/dispatch2/mixed-quote.png" width="268" alt="Stormwind City, one ahead and a quoted fare of 1g 80s before requesting."></a>
+</p>
+
 The [Taxi entrance](media/city/taxi.png) also leads to **Offer a ride**. For food, open [DoughDash](media/city/doughdash.png), choose [ranks and quantities](media/city/order.png) and check [the cart](media/city/cart.png). Mages can [open a kitchen](media/city/kitchen.png). [How service fees and manual trades work](wiki/Taxi-and-DoughDash.md)
 
 ## Bring the dust
@@ -116,14 +123,21 @@ A price quote does not touch the wallet. This separate session shows three quest
 
 [Light wallet](media/city/bank-light.png) · The clam knows when a wallet was last seen. It cannot tell what an offline alt has been doing since then.
 
+**Why did the total change while I was gone?** Here's a separate three-character example. Flint is broke. Ember is a mystery. Only two balances count at first. After Ember logs in, the last confirmed balance joins the total. No one mailed Mira a single copper. [Repeat this across characters](wiki/ClamCents.md#after-switching-characters).
+
+<p align="center">
+  <a href="media/dispatch2/crew-partial.png"><img src="media/dispatch2/crew-partial.png" width="268" alt="Two confirmed balances. Flint has zero copper and Ember has no data."></a>
+  <a href="media/dispatch2/crew-confirmed.png"><img src="media/dispatch2/crew-confirmed.png" width="268" alt="Three balances after reading Ember. Crew totals 259g 54s 52c."></a>
+</p>
+
 ## The evening edition
 
-The campfire story has a publisher and date. The sheep story has a **Fiction** label. If you're unsure which advice to follow, remember which one eats the lawn.
+Check the date above **WoW Forever** for the edition and the date beside Wowhead for the story. Ten reports fill four pages. **Troll News** keeps all three jokes together. If you're unsure which advice to follow, remember which editor eats the lawn.
 
 <p align="center">
   <a href="media/city/news.png"><img src="media/city/news.png" width="246" alt="The Daily Crit front page with the WoW Forever desk selected."></a>
-  <a href="media/city/news-large.png"><img src="media/city/news-large.png" width="246" alt="The same campfire story in larger type without artwork."></a>
-  <a href="media/city/satire.png"><img src="media/city/satire.png" width="246" alt="The Satire desk with the sheep story first."></a>
+  <a href="media/city/news-large.png"><img src="media/city/news-large.png" width="246" alt="The chili story in larger type without artwork."></a>
+  <a href="media/city/satire.png"><img src="media/city/satire.png" width="246" alt="Troll News with the sheep story first."></a>
 </p>
 
 [Day edition](media/city/news-light.png) · [With illustrations](media/city/news-story.png) · [The sheep's side](media/city/satire-story.png) · [Prepare a local edition](wiki/Daily-Crit.md#for-editors)
@@ -138,7 +152,51 @@ The campfire story has a publisher and date. The sheep story has a **Fiction** l
   <a href="media/city/pickups-thread.png"><img src="media/city/pickups-thread.png" width="246" alt="Two private reminders in the fictional partner thread."></a>
 </p>
 
-The second reminder can buzz once. These time-sensitive hints can disappear when the match changes. [Check the timing](PLAYTEST.md#in-a-supported-battleground). The crossed blades beside EQuestFax open [PvP Stats](media/city/pvp.png). Compare [Trends](media/city/trends.png) and [Maps](media/city/pvp-maps.png) with the [actual scoreboard](wiki/Queue.md).
+The second reminder can buzz once. These time-sensitive hints can disappear when the match changes. [Check the timing](PLAYTEST.md#in-a-supported-battleground). The crossed blades beside EQuestFax open [PvP Stats](wiki/Queue.md).
+
+**The streak broke. The camera didn't.** A player called Pearl picked Mira as a fictional partner. These characters are separate from the wallet example. Leave texts and cheers enabled. Compare the portrait on [Home after five](media/dispatch2/mira-5.png) with [the attachment after ten](media/dispatch2/mira-thread-10.png). At fifteen and twenty, check that [the same partner](wiki/Messages.md#did-dying-at-four-ruin-my-photo) still gets photo duty.
+
+## The big screen
+
+**Last night counts, even when this morning's session is empty.** Open **PvP Stats → Results** as soon as you log in. These three examples show separate starting points. A character may have local history, readable Forever counters or neither. Don't add the two records together.
+
+<p align="center">
+  <a href="media/scoreboard/results.png"><img src="media/scoreboard/results.png" width="246" alt="Four locally recorded matches and the smaller comparison for Warsong Gulch."></a>
+  <a href="media/scoreboard/forever.png"><img src="media/scoreboard/forever.png" width="246" alt="A clean local log with 38 matches reported by Forever."></a>
+  <a href="media/scoreboard/empty.png"><img src="media/scoreboard/empty.png" width="246" alt="No readable counters and no saved local history."></a>
+</p>
+
+Change the source using the [top picker](media/scoreboard/sources.png). **Session** covers the current run. On **Rank**, check the [progress and map filter](media/scoreboard/rank.png). On **Maps**, [compare the four fields](media/scoreboard/maps.png). A lifetime honorable kill can include an assist. The K.O. chart tracks personal killing blows in measured games.
+
+**The fifth bar is missing. Or is it?** In **Trends → All → iPeel → K.O.**, the fifth score is exactly zero. The sixth reading is the missing one. Tap a column to read that match. Compare the same last four matches under **Session**.
+
+<p align="center">
+  <a href="media/scoreboard/history-gaps.png"><img src="media/scoreboard/history-gaps.png" width="246" alt="Eight games from the iPeel log, with zero in Alterac and a question mark in Arathi."></a>
+  <a href="media/scoreboard/gaps.png"><img src="media/scoreboard/gaps.png" width="246" alt="Session with the missing Arathi value selected."></a>
+  <a href="media/scoreboard/gaps-light.png"><img src="media/scoreboard/gaps-light.png" width="246" alt="Light theme. The session also has an observed zero and two positive readings."></a>
+</p>
+
+Outside an active field or invitation, choose **Results → Open full PvP report**. Here's another queue. The tablet has its own dark frame. **Overview** says nine wins in twelve local matches. The Forever comparison says 41 games. The queue clock is still on Arathi Basin.
+
+[![PvP Report. The win ring reads 75 percent after nine wins. The active Arathi Basin wait reads one minute and thirteen seconds.](media/scoreboard/tablet-overview.png)](media/scoreboard/tablet-overview.png)
+
+| Choose | Look for |
+| --- | --- |
+| [Session](media/scoreboard/tablet-session.png) | Eight wins and three losses in the current run. Open History to see earlier saved games. |
+| [Records](media/scoreboard/tablet-records.png) | Best performances by field. A deathless match has its own place. |
+| [Reputations](media/scoreboard/tablet-reputations.png) | The League of Arathor needs 6,059 more points. At this example's measured pace that's about 57 matches. |
+| [PvP Rank](media/scoreboard/tablet-rank.png) | The next target is 900 rank points. The player has 335. |
+
+[Compare the tablet with saved history](media/scoreboard/tablet-history.png) · [Start with Forever counters](media/scoreboard/tablet-forever.png) · [Look for a real gap in the line](media/scoreboard/tablet-gap.png)
+
+Use the fingerprint or **Return to phone**. [How to check a queue, filter a field and read a scorecard](wiki/Queue.md)
+
+<details>
+<summary>Earlier screens from the first Apps 2 build</summary>
+
+[Original city cover](media/city/hero.png) · [Results](media/city/pvp.png) · [Trends](media/city/trends.png) · [Maps](media/city/pvp-maps.png)
+
+</details>
 
 **Still in the queue?** Try [the pancake](media/city/kektok.png), [the inquiry](media/city/comments.png) and [the cat on clip eight](media/city/kektok-eight.png). Watch several full loops with your hands off the controls. [Report a flash](wiki/Media.md#kektok) with the build, clip number and what you did just before it.
 

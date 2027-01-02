@@ -99,9 +99,9 @@ async function run(browser,build){
  for(let field=0;field<4;field++){
   await page.reload();
   if(field===3){
-   // Free the original portrait for the crowd and exclude the new partner.
+   // Keep both portrait controls automatic for the full fan-deck test.
    await click('#apps [data-app=settings]');
-   await page.selectOption('#partnerRace','Human');
+   await page.selectOption('#playerRace','Human');
    await click('#done');
   }
   await page.selectOption('#field',String(field));
@@ -186,7 +186,155 @@ async function run(browser,build){
  console.log('PASS '+build+' · per-fan threads, four fields, fifth K.O. photos across deaths, targeted badges, bursts and session privacy');
  await page.close();
 }
+async function chosenPortrait(browser,build){
+ const page=await browser.newPage({hasTouch:true,reducedMotion:'reduce',
+  viewport:build==='web'?{width:1440,height:940}:{width:320,height:680}});
+ page.setDefaultTimeout(10000);
+ const errors=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ page.on('requestfailed',request=>errors.push(request.resourceType()));
+ await page.route(/^https?:/,route=>{errors.push('Unexpected network request');return route.abort()});
+ const at=s=>page.locator(s),tap=s=>at(s).tap();
+ const capture=async name=>{
+  if(process.env.IPEEL_CHEERS_PROOF)await at('#fit').screenshot({path:resolve(process.env.IPEEL_CHEERS_PROOF,build+'-'+name+'.png')});
+ };
+ const milestones=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ipeel.phone.milestones.v1')||'[]'));
+ const results=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('pingfist.phone.partner.history.v1')||'[]'));
+ const boost=async n=>{
+  await page.clock.runFor(50);
+  await at('#kill').evaluate((button,n)=>{while(n--)button.click()},n);
+ };
+ const settings=()=>tap('#apps [data-app=settings]');
+ const album=async()=>{
+  await tap('#apps [data-app=photos]');await tap('#openPartnerAlbum');
+  await at('#partnerRoll').waitFor();
+  assert.ok(await at('#page').evaluate(node=>node.scrollWidth<=node.clientWidth&&node.scrollHeight<=node.clientHeight));
+ };
+ const portrait=async node=>{
+  assert.equal(await node.locator('.partnerPortrait').getAttribute('data-race'),'Human');
+  assert.equal(await node.locator('.partnerPortrait').getAttribute('data-gender'),'Female');
+ };
+ const inspect=async ko=>{
+  const row=(await milestones()).at(-1);
+  assert.equal(row.ko,ko);
+  assert.equal(row.cell,1);
+  assert.ok(row.photo>=12&&row.photo<=16);
+  const message=at('#partnerThread [data-milestone="'+ko+'"]');
+  await portrait(message);
+  assert.ok((await message.innerText()).includes(ko+' K.O.s!'));
+  const photo=message.locator('.partnerSelfie');
+  assert.equal(await photo.locator('img').getAttribute('data-shot'),'mira-'+row.photo);
+  await photo.tap();
+  assert.equal(await at('#partnerViewer header strong').textContent(),'Mira ♥');
+  assert.equal(await at('#partnerViewer .albumFrame img').getAttribute('data-shot'),'mira-'+row.photo);
+  await at('#partnerViewer .albumFrame img').evaluate(img=>img.decode());
+  assert.equal(await at('#partnerViewer footer small').innerText(),'Milestone · '+ko+' K.O.s');
+  if(ko===20)await capture('attachment');
+  await page.keyboard.press('Escape');
+ };
+ try{
+  const now=new Date('2027-01-15T12:00:00');
+  await page.clock.install({time:now});
+  await page.clock.pauseAt(new Date(+now+60000));
+  const file=resolve('storyboard/dist',build,'phone/index.html');
+  await page.goto((build==='offline'?await portablePhone(page,file):pathToFileURL(file).href)+'#home');
+  await page.clock.runFor(1500);
+  await tap('#readTip');await tap('#choosePortrait');await tap('#portraitPicker [data-cell="1"]');
+  await tap('#choosePartner');await tap('#done');
+  await settings();
+  if(build==='offline')await tap('button[data-theme=Dusk]');
+  assert.equal(await page.inputValue('#playerRace'),'Gnome');
+  assert.match(await at('#milestoneHint').innerText(),/Mira/);
+  await tap('#done');await tap('#reset');
+  await boost(4);await tap('#death');await boost(1);
+  const preview=at('#partnerAlert');
+  assert.match(await preview.innerText(),/Mira/);await portrait(preview);
+  await capture('home');
+  await preview.tap();
+  assert.equal(await at('#pickContact b').innerText(),'Mira ♥');
+  await inspect(5);
+  const draft=at('#loveInput');
+  await draft.fill('Still typing');
+  await draft.evaluate(input=>input.setSelectionRange(5,5));
+  await boost(5);
+  assert.deepEqual(await draft.evaluate(input=>[input===document.activeElement,input.selectionStart,input.value]),[true,5,'Still typing']);
+  await inspect(10);
+  await tap('#done');
+  for(const ko of [15,20,25]){
+   await boost(5);await preview.tap();await inspect(ko);
+   if(ko===20)await capture('thread');
+   await tap('#done');
+  }
+  const five=await milestones();
+  assert.equal(five.length,5);
+  assert.equal(new Set(five.map(r=>r.photo)).size,5);
+  assert.deepEqual(await results(),[]);
+  await tap('#endMatch');
+  assert.equal((await results()).length,1);
+  await page.reload();
+  assert.deepEqual(await milestones(),five);
+  assert.ok(await preview.isHidden(),'A reload never replays an earned photo');
+  await album();
+  const photos=at('#partnerRoll img');
+  assert.equal(await photos.count(),6);
+  assert.ok(await photos.evaluateAll(imgs=>imgs.every(i=>i.dataset.shot.startsWith('mira-'))));
+  await capture('album');
+  await photos.nth(1).tap();
+  assert.equal(await at('#partnerViewer header strong').innerText(),'Mira ♥');
+  await page.keyboard.press('Escape');await page.keyboard.press('Escape');
+  assert.ok(await at('#openPartnerAlbum').isVisible());
+  await tap('#done');await settings();
+  await at('#partnerRace').selectOption('Orc');await at('#partnerGender').selectOption('Auto');
+  await tap('#done');await tap('#reset');await boost(5);
+  assert.match(await preview.innerText(),/Drog/);
+  const six=await milestones();
+  assert.deepEqual(six.slice(0,5),five);
+  assert.notEqual(six.at(-1).photo,five.at(-1).photo);
+  await preview.tap();await tap('#returnTeam');await tap('#partner-1');
+  assert.equal(await at('#partnerThread [data-milestone]').count(),5);
+  await tap('#done');await settings();await at('#partnerEnabled').uncheck();
+  await tap('#done');await tap('#reset');await boost(5);
+  assert.deepEqual(await milestones(),six);
+  await tap('#alerts [data-kind=cheer]:visible [data-message]');
+  assert.equal(await at('#koThread .squarePhoto').count(),1);
+  await tap('#done');await settings();await at('#partnerEnabled').check();
+  await at('#partnerCheers').uncheck();await tap('#done');
+  await tap('#reset');await boost(5);
+  assert.deepEqual(await milestones(),six);
+  assert.equal(await at('#alerts [data-kind=cheer]').count(),0);
+  await settings();await at('#partnerCheers').check();await tap('#done');
+  await tap('#reset');await boost(110);
+  assert.equal((await milestones()).length,20);
+  assert.equal((await milestones()).at(-1).ko,110);
+  await album();
+  assert.equal(await photos.count(),12);await tap('#turnAlbum');
+  assert.equal(await photos.count(),8);await tap('#turnAlbum');
+  await tap('#done');await settings();await tap('#clearCheers');await tap('#cheerCancel');
+  assert.equal((await milestones()).length,20);
+  await tap('#clearCheers');await tap('#cheerConfirm');
+  assert.deepEqual(await milestones(),[]);assert.equal((await results()).length,1);
+  await tap('#done');await tap('#reset');await boost(5);
+  await settings();await tap('#partnerClear');await tap('#partnerConfirm');
+  assert.deepEqual(await milestones(),[]);assert.deepEqual(await results(),[]);
+  await tap('#done');await tap('#dock [data-app=messages]');
+  assert.equal(await at('#inbox .fan').count(),4,'Deleting partner history keeps fan messages');
+  assert.equal(await page.evaluate(()=>JSON.stringify(localStorage).includes('Still typing')),false);
+  assert.equal(await page.evaluate(()=>chat.some(m=>m.from==='You')),false);
+  // Discard damaged rows. Never use a stored sender name, line or image URL.
+  await page.evaluate(row=>{
+   const bad=[{ko:4},{cell:99},{time:'never'},{photo:17},{voice:''}].map(patch=>({...row,...patch}));
+   localStorage.setItem('ipeel.phone.milestones.v1',JSON.stringify([null,...bad,
+    {...row,name:'Invalid',text:'Invalid',src:'https://invalid.test/dont-fetch'}]));
+  },five[0]);
+  await page.reload();await album();
+  assert.equal(await photos.count(),1);
+  assert.equal(await photos.first().getAttribute('data-shot'),'mira-'+five[0].photo);
+  assert.equal(await at('#partnerRoll button span').first().innerText(),'Mira');
+  assert.deepEqual(errors,[]);
+  console.log('PASS '+build+' · partner milestones, sender and album, drafts, reload, automatic fallback, muting and separate retention');
+ }finally{await page.close()}
+}
 (async()=>{
  const b=await chromium.launch({channel:process.env.PF_BROWSER||(process.platform==='win32'?'msedge':'chrome'),headless:true});
- try{for(const build of ['offline','web'])await run(b,build)}finally{await b.close()}
+ try{for(const build of ['offline','web']){await run(b,build);await chosenPortrait(b,build)}}finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

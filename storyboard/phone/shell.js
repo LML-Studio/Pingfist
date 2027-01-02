@@ -1,9 +1,13 @@
 const phone=el('handset'),glass=el('glass');
 // Keep the original media key, bookmarks and slash aliases for the Apps folder.
 const appRoutes={media:'#apps',wartalk:'#kektok',music:'#spotifight',taxi:'#taxi',doughdash:'#doughdash',reputation:'#equestfax',
- craft:'#craft',bank:'#bank',news:'#news',map:'#map'};
+ craft:'#craft',bank:'#bank',news:'#news',map:'#map',stats:'#stats'};
 function linkedApp(hash){
  const route=hash.toLowerCase();
+ if(route==='#trends'||route==='#tablet')return 'stats';
+ if(route==='#bonkbay')return 'craft';
+ if(route==='#clamcents')return 'bank';
+ if(route==='#dailycrit')return 'news';
  return route==='#world'?'map':route==='#media'?'media':Object.keys(appRoutes).find(key=>appRoutes[key]===route);
 }
 const button=(id,icon,label)=>'<button id="'+id+'">'+symbol(icon,19)+label+'</button>';
@@ -235,7 +239,8 @@ function setup(){
   e.preventDefault();const input=e.target.querySelector('input');
   const match=input.value.trim().toLowerCase().match(/^\/(?:ipeel|pingfist)(?:ui)?(?:\s+(\w+))?$/);
   const command=match?.[1];
-  const shortcut=Object.hasOwn(appRoutes,command)?command:linkedApp('#'+command);
+  // Trends and the full tablet are bookmarks, not game slash commands.
+  const shortcut=Object.hasOwn(appRoutes,command)?command:!['trends','tablet'].includes(command)&&linkedApp('#'+command);
   if(!match||(command&&command!=='phone'&&!shortcut)){input.select();return}
   input.value='';
   if(shortcut){change('open');openApp(shortcut)}
@@ -340,7 +345,9 @@ function panel(){
  duo(button('regen','regen','Regen'),button('berserk','bolt','Berserking'))+
  button('endMatch','flag','End match')+
  '<div class="mediaLinks"><a href="#kektok">'+symbol('wartalk',20)+'KekTok</a><a href="#spotifight">'+symbol('music',24)+'SpotiFight</a>'+
- '<a href="#world">'+symbol('map',20)+'Town map</a><a href="#pickups">'+symbol('regen',20)+'Buff alerts</a></div>'+
+ '<a href="#world">'+symbol('map',20)+'Town map</a><a href="#pickups">'+symbol('regen',20)+'Buff alerts</a>'+
+ '<a href="#trends">'+symbol('stats',20)+'PvP trends</a><a href="#tablet">'+symbol('regalia',20)+'Full report</a></div>'+
+ choice('statsSample','PvP Stats sample',['Playing · 6 this session','Login · no games today','Login · shorter Forever record'],['active','login','short'],['active','login','short'].indexOf(statsSample))+
  heading('03','Match region')+duo(choice('region','Region',['NA','EU'],['NA','EU'],region==='NA'?0:1),choice('realm','Realm type',['PvP','PvE','RP-PvP'],['PvP','PvE','RP-PvP'],['PvP','PvE','RP-PvP'].indexOf(realm)))+
  choice('sampleApps','Sample add-ons',['12','24','27'],[12,24,27],[12,24,27].indexOf(sampleApps))+
  '<p>Swipe a message right to swap previews or left to dismiss. Swipe the wallpaper left for add-ons. Unlock at the top to move or resize the phone.</p>'+duo(button('sleep','moon','Dock phone'),button('reset','restart','New game'))+'<p>Hold power for 3 seconds to close.</p>';
@@ -348,11 +355,18 @@ function panel(){
  syncPower();syncMatch();
  const refresh=()=>{if(mode==='open')openApp('',null,false);updateHome();panel()};
  el('sampleApps').onchange=e=>{sampleApps=+e.target.value;refreshPages()};
+ el('statsSample').onchange=e=>{
+  setStatsSample(e.target.value);
+  if(mode!=='open')change('open');
+  openApp('stats');
+ };
  el('field').onchange=e=>{selectField(e.target.value);refresh()};
  if(el('emptyTaxi'))el('emptyTaxi').onchange=e=>{emptyTaxi=e.target.checked;refresh()};
- el('lab').querySelector('[href="#pickups"]').onclick=e=>{
-  if(location.hash==='#pickups'&&!e.button&&!e.ctrlKey&&!e.shiftKey&&!e.altKey&&!e.metaKey){
-   e.preventDefault();route();
+ for(const link of el('lab').querySelectorAll('.mediaLinks a'))link.onclick=e=>{
+  if(location.hash.toLowerCase()===link.hash&&!e.button&&!e.ctrlKey&&!e.shiftKey&&!e.altKey&&!e.metaKey){
+   e.preventDefault();
+   if(link.hash==='#tablet'&&el('ptMini'))el('ptMini').click();
+   else route();
   }
  };
  el('noSignal').onchange=e=>{
@@ -437,6 +451,7 @@ function route(){
   }else if(shortcut){
    if(mode!=='open')change('open');
    openApp(shortcut);
+   if(location.hash.toLowerCase()==='#tablet')el('openTablet')?.click();
    if(matchMedia('(max-width:700px)').matches)el('stage').scrollIntoView({block:'center',behavior:'instant'});
   }else if(location.hash==='#home'&&app){
    change('open');

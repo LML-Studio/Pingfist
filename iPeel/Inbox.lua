@@ -14,10 +14,15 @@ end
 local function band(k) return k==0 and 1 or k<5 and 2 or k<=10 and 3 or 4 end
 local function album(k) return k==0 and 0 or k<5 and 3 or k<10 and 6 or 9 end
 local function who()
-    local _,race=F:Read(UnitRace,"player")
-    local gender=F:Read(UnitSex,"player")
-    local r=partner.race or raceIndex[race]
-    local g=partner.gender or gender==2 and 2 or gender==3 and 1
+    local r,g=partner.race,partner.gender
+    if not r then
+        local _,race=F:Read(UnitRace,"player")
+        r=raceIndex[race]
+    end
+    if not g then
+        local gender=F:Read(UnitSex,"player")
+        g=gender==2 and 2 or gender==3 and 1
+    end
     return r and g and (r-1)*2+g
 end
 local C,H=F.letters,F.heart
@@ -69,6 +74,7 @@ local function scene(row,x,y,w,h)
 end
 local function phrase(row)
     if row.key then return H.message(row) end
+    if row.total then return H.reward(row) end
     if row.d==0 then return H.perfect(row) end
     if row.tip then return C.text(row,senders[row.id]) end
     local lines=row.voice and C.voices[row.voice].results or P.postcards
@@ -220,6 +226,7 @@ local function capArchive()
         for _,r in ipairs(cheers) do count("fan"..r.avatar,r.at) end
         for id,rows in pairs(fanArchive) do if #rows>0 then count("fan"..id,rows[#rows].at) end end
         for id,rows in pairs(turns) do if #rows>0 then count(id,rows[#rows].ended) end end
+        for _,r in ipairs(partner.milestones) do count(r.id,r.ended) end
         for _,r in ipairs(history) do count(r.id,r.ended) end
         for _,r in ipairs(partner.guide.rows) do count(r.id,r.ended) end
         if #battles<=math.max(1,slots) then break end
@@ -297,11 +304,30 @@ local function remember()
     if not field.start then field.start=matchStart(clock()) end
     if battles[#battles]~=field then push(battles,field) capArchive() end
 end
+-- A milestone can arrive while a reply is being typed. Preserve its draft
+-- and caret through the same pooled-control refresh as a local chat answer.
+local function refreshPartner(self)
+    local edit=self.partnerEdit
+    local focus=edit and edit:HasFocus()
+    local cursor=focus and self:Read(edit.GetCursorPosition,edit)
+    self:Refresh()
+    local box=self.partnerEdit
+    if focus and box and box:IsVisible() then
+        local onFocus=box:GetScript("OnEditFocusGained")
+        box:SetScript("OnEditFocusGained",nil)
+        box:SetFocus()
+        box:SetScript("OnEditFocusGained",onFocus)
+        local value=self:Read(box.GetText,box)
+        local tail=type(value)=="string" and #value or 0
+        box:SetCursorPosition(integer(cursor,0,tail) and cursor or tail)
+    end
+end
 local function refreshInbox(kind)
     if F.app~="messages" then return end
     if not F.thread then F:Refresh()
     elseif F.thread==kind then
-        if kind=="team" and F.teamEdit and F.teamEdit:HasFocus() then F.teamPending=true
+        if kind=="partner" then refreshPartner(F)
+        elseif kind=="team" and F.teamEdit and F.teamEdit:HasFocus() then F.teamPending=true
         else F:Refresh() end
     end
 end
@@ -329,12 +355,13 @@ local function partnerItems(filter)
     local function add(row)
         if not filter or row.id==filter then
             -- Stable insertion keeps arrival order on equal timestamps.
-            -- A single contact has at most 20 turns, 20 results and 4 tips.
+            -- Milestones precede a final score received in the same second.
             local i=#rows+1
             while i>1 and rows[i-1].ended>row.ended do rows[i]=rows[i-1] i=i-1 end
             rows[i]=row
         end
     end
+    for _,row in ipairs(partner.milestones) do add(row) end
     for _,row in ipairs(history) do add(row) end
     for _,row in ipairs(partner.guide.rows) do add(row) end
     for _,row in ipairs(C.pickupRows or {}) do add(row) end
@@ -349,7 +376,7 @@ end
 local function notifyPartner(row,restore)
     local kind="partner"..row.id
     -- A separate guide and album share the same twenty places in a chat.
-    if #history+#partner.guide.rows+#(C.pickupRows or {})+#(turns[row.id] or {})>20 then
+    if #history+#partner.milestones+#partner.guide.rows+#(C.pickupRows or {})+#(turns[row.id] or {})>20 then
         local visible={}
         for _,item in ipairs(partnerItems(row.id)) do visible[item]=true end
         F:RemoveNotes(function(n) return n.kind==kind and not visible[n.row] end)
@@ -365,25 +392,37 @@ function F:Credit(n,cold,finalTotal)
         sampleCrowd()
         local identity=who()
         local voice=partner.enabled and C.voice(identity) or nil
+        -- A selected partner owns the whole milestone, including its thread.
+        -- Keep ordinary cheers and unconfigured or muted profiles with fans.
+        local chosen=partner.enabled and (partner.race or partner.gender) and identity
         local pool=fanPool(identity)
         local stamp=clock()
+        local delivered
         for i=1,n do
             self.collectNotes=i~=n
-            if #bag==0 then for j=1,#P.cheers do bag[j]=j end end
-            local index=math.random(#bag)
-            if #bag>1 and bag[index]==self.lastLine then index=index%#bag+1 end
-            self.lastLine=table.remove(bag,index)
-            local id=fan(pool)
-            local row={line=self.lastLine,at=stamp,voice=voice,avatar=id}
             local total=(finalTotal or P.matchKills or 0)-n+i
-            if total>0 and total%5==0 then
-                row.id,row.total,row.photo=id,total,pickFrame(cheers,12)
+            local milestone=total>0 and total%5==0
+            if milestone and chosen then
+                if stamp then
+                    local row={id=chosen,voice=voice,ended=stamp,total=total,photo=pickFrame(partner.milestones,12)}
+                    push(partner.milestones,row)
+                    notifyPartner(row)
+                    delivered=true
+                end
+            else
+                if #bag==0 then for j=1,#P.cheers do bag[j]=j end end
+                local index=math.random(#bag)
+                if #bag>1 and bag[index]==self.lastLine then index=index%#bag+1 end
+                self.lastLine=table.remove(bag,index)
+                local id=fan(pool)
+                local row={line=self.lastLine,at=stamp,voice=voice,avatar=id}
+                if milestone then row.id,row.total,row.photo=id,total,pickFrame(cheers,12) end
+                fanPost(row)
+                self:Notify("cheer",fans[id],cheerText(row),"messages",i~=n,row)
             end
-            fanPost(row)
-            self:Notify("cheer",fans[id],cheerText(row),"messages",i~=n,row)
         end
         capArchive()
-        refreshInbox("cheer")
+        refreshInbox(delivered and self.thread=="partner" and selectedId==chosen and "partner" or "cheer")
     end
     self:UpdateHome()
 end
@@ -478,9 +517,18 @@ F:Init(function(self)
     local old=type(self.db.partner)=="table" and self.db.partner or {}
     history={}
     resetTalk()
-    partner={enabled=old.enabled~=false,history=history}
+    partner={enabled=old.enabled~=false,history=history,milestones={}}
     if integer(old.race,1,8) then partner.race=old.race end
     if integer(old.gender,1,2) then partner.gender=old.gender end
+    -- Keep previous senders and the result archive independent of new choices.
+    local milestones=type(old.milestones)=="table" and old.milestones or {}
+    for i=math.max(1,#milestones-19),#milestones do
+        local v=milestones[i]
+        if type(v)=="table" and integer(v.id,1,16) and integer(v.voice,1,2) and integer(v.ended,1,4294967295)
+            and integer(v.total,5,9999) and v.total%5==0 and integer(v.photo,12,16) then
+            table.insert(partner.milestones,{id=v.id,voice=v.voice,ended=v.ended,total=v.total,photo=v.photo})
+        end
+    end
     local rows=type(old.history)=="table" and old.history or {}
     for i=math.max(1,#rows-19),#rows do
         local v=rows[i]
@@ -531,7 +579,7 @@ local function clearAsk(self)
     self:Button(18,235,340,50,"Delete partner texts",function()
         history={} partner.history=history partner.pending=nil photo=nil albumPage=1
         resetTalk()
-        partner.turns={}
+        partner.turns,partner.milestones={},{}
         C.clear()
         self:RemoveNotes(function(n) return forPartner(n.kind) end)
         self:Open("partner")
@@ -680,7 +728,7 @@ function F:Thread(k,ref,target)
     local archive,person
     if k=="archive" and ref then archive=ref
     elseif k=="partner" then
-        person=ref or history[#history] and history[#history].id or who()
+        person=ref or who() or history[#history] and history[#history].id
         -- A conversation can contain multiple cards from the same sender.
         -- Resolve the actual row, never just a sender or a timestamp.
         if target then
@@ -774,7 +822,8 @@ F:Register("eraseCheers",function()
     clearAction("Delete cheers","Clear all local K.O. cheers? This keeps your scores and settings.",function()
         cheers,fanArchive={},{}
         F.db.inbox.cheers,F.db.inbox.fanArchive=cheers,fanArchive
-        removeNotes("cheer")
+        partner.milestones={}
+        F:RemoveNotes(function(n) return n.kind=="cheer" or forPartner(n.kind) and n.row and n.row.total end)
         historySettings()
     end)
 end)
@@ -1055,22 +1104,7 @@ F:Tick(function(self,now)
         self:Notify("partner"..t.id,senders[t.id],phrase(row),"messages",true,row,true)
         self:Sound("recv")
     else notifyPartner(row) end
-    if self.app=="messages" and (not self.thread or self.thread=="partner" and selectedId==t.id) then
-        local edit=self.partnerEdit
-        local focus=edit and edit:HasFocus()
-        local cursor=focus and self:Read(edit.GetCursorPosition,edit)
-        self:Refresh()
-        local box=self.partnerEdit
-        if focus and box and box:IsVisible() then
-            local onFocus=box:GetScript("OnEditFocusGained")
-            box:SetScript("OnEditFocusGained",nil)
-            box:SetFocus()
-            box:SetScript("OnEditFocusGained",onFocus)
-            local value=self:Read(box.GetText,box)
-            local tail=type(value)=="string" and #value or 0
-            box:SetCursorPosition(integer(cursor,0,tail) and cursor or tail)
-        end
-    end
+    if not self.thread or selectedId==t.id then refreshInbox("partner") end
 end)
 local function shuffled(id)
     if suggestions and suggestions.id==id then return suggestions end

@@ -1,231 +1,780 @@
 [
   {
-    "id": "banked-embers",
-    "date": "2026-12-18",
+    "id": "wowhead-384329",
+    "date": "2026-12-22",
+    "published": "14:31:02",
     "kind": "news",
-    "art": "forge",
-    "title": "Camp buffs get a second wind",
+    "art": "chili",
+    "title": "Chili loses its spell power kick",
     "body": [
-      "A similar buff now puts a camping bonus on hold. When the other buff ends, the camp bonus kicks back in.",
-      "Even a weaker Blessing of Wisdom pauses Mana Well. Watch for the return of your mana trickle."
+      "Dragonbreath Chili, Shadow Oil and Frost Oil no longer gain extra damage from spell power.",
+      "Save the spell power elixir if you only wanted hotter chili. The change targets item effects."
     ],
-    "source": "https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-18-2026",
+    "source": "https://www.wowhead.com/forever/news/nerfs-to-dragonbreath-chili-and-oil-consumables-in-wow-forever-384329",
     "translations": {
       "frFR": {
-        "title": "Second souffle au camp",
+        "title": "Le chili perd du piquant",
         "body": [
-          "Un effet similaire suspend désormais le bonus de camp. Ce dernier reprend dès que l’effet cesse.",
-          "Même une Bénédiction de sagesse plus faible suspend Mana Well. Guettez le retour du gain de mana."
-        ]
-      },
-      "esES": {
-        "title": "Los beneficios del campamento vuelven",
-        "body": [
-          "Un beneficio similar pausa el del campamento. En cuanto termina, el del campamento vuelve a funcionar.",
-          "Hasta una Bendición de sabiduría más débil pausa Mana Well. Fíjate en cuándo vuelves a recuperar maná."
+          "La puissance des sorts n’augmente plus les dégâts de Dragonbreath Chili, Shadow Oil et Frost Oil.",
+          "Gardez l’élixir si vous vouliez juste relever le chili. Seuls les effets des objets changent."
         ]
       },
       "deDE": {
-        "title": "Lagerboni kehren zurück",
+        "title": "Chili verliert an Schärfe",
         "body": [
-          "Ein ähnlicher Stärkungseffekt pausiert jetzt den Lagerbonus. Sobald er endet, wirkt der Bonus wieder.",
-          "Auch ein schwächerer Segen der Weisheit pausiert Mana Well. Achte darauf, wann wieder Mana fließt."
-        ]
-      },
-      "ptBR": {
-        "title": "Bônus de acampamento voltam à ativa",
-        "body": [
-          "Um efeito semelhante agora pausa o bônus de acampamento. Quando o efeito acaba, o bônus volta a valer.",
-          "Até uma Bênção de Sabedoria mais fraca pausa Mana Well. Fique de olho na volta da regeneração de mana."
-        ]
-      },
-      "itIT": {
-        "title": "I bonus del campo tornano in azione",
-        "body": [
-          "Un effetto simile ora sospende il bonus del campo. Appena termina, il bonus torna attivo.",
-          "Anche una Benedizione della Saggezza più debole sospende Mana Well. Nota quando il mana torna a salire."
+          "Zaubermacht erhöht den Schaden von Drachenodemchili, Schattenöl und Frostöl nicht mehr.",
+          "Spart das Elixier, wenn ihr nur schärferes Chili wolltet. Die Änderung betrifft Itemeffekte."
         ]
       },
       "ruRU": {
-        "title": "Второе дыхание лагерных бонусов",
+        "title": "Чили стал помягче",
         "body": [
-          "Похожий эффект теперь приостанавливает бонус лагеря. Как только эффект спадает, бонус возвращается.",
-          "Даже более слабое Благословение мудрости прерывает Mana Well. Следите, когда мана вновь начнёт поступать."
+          "Сила заклинаний больше не повышает урон от Dragonbreath Chili, Shadow Oil и Frost Oil.",
+          "Если эликсир нужен был только для чили, приберегите его. Правка касается эффектов предметов."
+        ]
+      },
+      "esES": {
+        "title": "El chili pierde su toque mágico",
+        "body": [
+          "El poder con hechizos ya no aumenta el daño de Dragonbreath Chili, Shadow Oil ni Frost Oil.",
+          "Si solo querías más picante, guarda el elixir. El cambio afecta a los efectos de los objetos."
+        ]
+      },
+      "ptBR": {
+        "title": "Menos magia na pimenta",
+        "body": [
+          "O poder mágico não aumenta mais o dano de Dragonbreath Chili, Shadow Oil ou Frost Oil.",
+          "Se era só para apimentar o chili, guarde o elixir. A mudança afeta os efeitos dos itens."
+        ]
+      },
+      "itIT": {
+        "title": "Meno magia nel chili",
+        "body": [
+          "La potenza magica non aumenta più i danni di Dragonbreath Chili, Shadow Oil e Frost Oil.",
+          "Per un chili più piccante, risparmia l'elisir. Cambiano gli effetti degli oggetti."
         ]
       },
       "zhCN": {
-        "title": "露营增益重焕生机",
+        "title": "龙息红椒不再吃法强",
         "body": [
-          "现在，类似的增益会使露营加成暂时失效。等该增益结束，露营加成就会恢复。",
-          "即使智慧祝福的效果更弱，也会暂停 Mana Well。留意法力值何时重新开始缓慢恢复。"
+          "龙息红椒、暗影之油和冰霜之油的触发伤害不再受法术强度加成。",
+          "这次调整针对物品效果。要是只想让红椒更辣，法强药剂就省下来吧。"
         ]
       },
       "zhTW": {
-        "title": "露營增益再度生效",
+        "title": "龍息紅椒少了一味法能",
         "body": [
-          "現在，類似的增益效果會暫停露營加成。等該效果結束，露營加成就會恢復。",
-          "即使智慧祝福的效果較弱，也會暫停 Mana Well。留意法力何時再次緩慢恢復。"
+          "龍息紅椒、暗影之油和冰霜之油的觸發傷害不再受法術能量加成。",
+          "這次調整針對物品效果。若只是想讓紅椒更辣，法能藥劑就省下來吧。"
         ]
       },
       "koKR": {
-        "title": "다시 힘을 내는 야영 효과",
+        "title": "칠리의 매운맛에 주문력은 그만",
         "body": [
-          "이제 비슷한 강화 효과가 적용되면 야영 효과가 잠시 멈췄다가, 그 효과가 끝나면 되살아납니다.",
-          "더 약한 지혜의 축복도 Mana Well을 멈춥니다. 마나가 다시 조금씩 차는지 살펴보세요."
+          "용숨결 칠리와 암흑 오일, 냉기 오일의 발동 피해에 주문력 보너스가 사라졌습니다.",
+          "이번 조정은 아이템 효과에 적용됩니다. 칠리 때문이라면 주문력 비약은 아껴 두세요."
         ]
       }
     }
   },
   {
-    "id": "ghost-pass",
-    "date": "2026-12-17",
+    "id": "wowhead-384328",
+    "date": "2026-12-22",
+    "published": "13:20:00",
     "kind": "news",
-    "art": "gate",
-    "title": "A shortcut for fallen raiders",
+    "art": "haste",
+    "title": "A faster cast from your helm",
     "body": [
-      "Died inside Barrow Deeps? Look for the Fallen Warden by the Winterspring entrance while in ghost form.",
-      "Talk to the warden to teleport your ghost to the Mount Hyjal entrance."
+      "Arcanum of Rapidity now gives casters 1% spell haste alongside the attack speed bonus.",
+      "Look for a Libram of Rapidity. The enchant from its quest goes on a helm or a pair of leggings."
     ],
-    "source": "https://www.wowhead.com/forever/news/more-mana-potions-and-herbalism-changes-wow-forever-hotfixes-for-december-17th-384290",
+    "source": "https://www.wowhead.com/forever/news/arcanum-of-rapidity-enchant-buffed-for-casters-in-wow-forever-hotfix-384328",
     "translations": {
       "frFR": {
-        "title": "Un raccourci pour les raideurs défunts",
+        "title": "Un casque pour incanter plus vite",
         "body": [
-          "Mort dans Barrow Deeps ? En fantôme, cherchez le Fallen Warden à l’entrée côté Berceau-de-l’Hiver.",
-          "Parlez-lui pour téléporter votre fantôme à l’entrée du mont Hyjal."
-        ]
-      },
-      "esES": {
-        "title": "Un atajo para los caídos en banda",
-        "body": [
-          "¿Moriste en Barrow Deeps? Como fantasma, busca al Fallen Warden junto a la entrada de Cuna del Invierno.",
-          "Habla con él para teletransportar a tu fantasma a la entrada del Monte Hyjal."
+          "L’Arcanum de rapidité ajoute désormais 1 % de hâte des sorts au bonus de vitesse d’attaque.",
+          "Cherchez un Libram de rapidité. Sa quête permet d’enchanter un casque ou des jambières."
         ]
       },
       "deDE": {
-        "title": "Abkürzung für gefallene Schlachtzügler",
+        "title": "Mit Helm schneller zaubern",
         "body": [
-          "In Barrow Deeps gestorben? Suche als Geist den Fallen Warden beim Eingang in Winterquell.",
-          "Sprich mit ihm, um deinen Geist zum Eingang am Hyjal zu teleportieren."
-        ]
-      },
-      "ptBR": {
-        "title": "Um atalho para quem caiu na raide",
-        "body": [
-          "Morreu em Barrow Deeps? Como fantasma, procure o Fallen Warden junto à entrada em Hibérnia.",
-          "Fale com ele para teleportar seu fantasma até a entrada no Monte Hyjal."
-        ]
-      },
-      "itIT": {
-        "title": "Scorciatoia per i caduti in incursione",
-        "body": [
-          "Sei morto a Barrow Deeps? In forma di fantasma, cerca il Fallen Warden all’ingresso di Fontefredda.",
-          "Parlagli per teletrasportare il tuo fantasma all’ingresso sul Monte Hyjal."
+          "Das Arkanum der Schnelligkeit gewährt neben Angriffstempo jetzt auch 1 % Zaubertempo.",
+          "Sucht den Buchband der Schnelligkeit. Die Quest liefert eine Verzauberung für Helm oder Hose."
         ]
       },
       "ruRU": {
-        "title": "Короткий путь для павших в рейде",
+        "title": "Шлем ускоряет заклинания",
         "body": [
-          "Погибли в Barrow Deeps? В облике призрака найдите Fallen Warden у входа со стороны Зимних Ключей.",
-          "Поговорите с ним, чтобы перенести своего призрака ко входу на горе Хиджал."
+          "Теперь Arcanum of Rapidity помимо скорости атаки даёт 1% к скорости произнесения заклинаний.",
+          "Ищите Libram of Rapidity. За задание вы получите чары для шлема или поножей."
+        ]
+      },
+      "esES": {
+        "title": "Hechizos más rápidos con el casco",
+        "body": [
+          "Arcanum of Rapidity suma un 1% de celeridad con hechizos al bonus de velocidad de ataque.",
+          "Busca un Libram of Rapidity. El encantamiento de su misión se aplica al casco o a las piernas."
+        ]
+      },
+      "ptBR": {
+        "title": "Um elmo para lançar feitiços mais rápido",
+        "body": [
+          "Arcanum of Rapidity dá 1% de aceleração de feitiços além do bônus de velocidade de ataque.",
+          "Procure um Libram of Rapidity. O encantamento da missão serve para elmo ou calças."
+        ]
+      },
+      "itIT": {
+        "title": "Un elmo per magie più rapide",
+        "body": [
+          "Arcanum of Rapidity ora dà l'1% di celerità magica oltre al bonus alla velocità d'attacco.",
+          "Cerca un Libram of Rapidity. Puoi usare l'incantamento della missione su elmo o gambali."
         ]
       },
       "zhCN": {
-        "title": "阵亡的团员有了近路",
+        "title": "头盔也能加快施法",
         "body": [
-          "在 Barrow Deeps 阵亡了？以灵魂形态前往冬泉谷的入口附近，寻找 Fallen Warden。",
-          "与其交谈，即可把你的灵魂传送到海加尔山的入口。"
+          "Arcanum of Rapidity 现在除了提高攻击速度，还提供1%法术急速。",
+          "找一本 Libram of Rapidity，任务奖励的附魔可用于头盔或护腿。"
         ]
       },
       "zhTW": {
-        "title": "陣亡的團員有了捷徑",
+        "title": "頭盔也能加快施法",
         "body": [
-          "在 Barrow Deeps 陣亡了嗎？以鬼魂形態前往冬泉谷入口附近，尋找 Fallen Warden。",
-          "與他交談，就能將你的鬼魂傳送到海加爾山的入口。"
+          "Arcanum of Rapidity 現在除了提高攻擊速度，還提供1%法術加速。",
+          "找一本 Libram of Rapidity，任務獎勵的附魔可用於頭盔或護腿。"
         ]
       },
       "koKR": {
-        "title": "쓰러진 공격대원을 위한 지름길",
+        "title": "투구로 시전을 더 빠르게",
         "body": [
-          "Barrow Deeps에서 사망? 유령으로 여명의 설원 입구의 Fallen Warden을 찾으세요.",
-          "말을 걸면 유령 상태로 하이잘 산 입구까지 순간이동할 수 있습니다."
+          "Arcanum of Rapidity가 공격 속도와 함께 주문 가속을 1% 높여 줍니다.",
+          "Libram of Rapidity 퀘스트 보상으로 투구나 다리에 마법을 부여하세요."
         ]
       }
     }
   },
   {
-    "id": "winter-port",
-    "date": "2026-12-18",
+    "id": "wowhead-384327",
+    "date": "2026-12-22",
+    "published": "12:40:03",
     "kind": "news",
-    "art": "harbor",
-    "title": "Winter helpers return to port",
+    "art": "daggers",
+    "title": "A hitch in the tribute run",
     "body": [
-      "The goblins at Powderfuse Port fixed their Winter Wonderform in the December 18 hotfixes.",
-      "Visitors can turn into winter helpers again. Look for the machine on your next trip to the port."
+      "Rogues report that Cho'Rush the Observer is now immune to Sap on Dire Maul Tribute runs.",
+      "Going solo? Keep an interrupt ready for his casts while you fight King Gordok."
     ],
-    "source": "https://news.blizzard.com/en-us/article/24315281/wow-forever-hotfixes-december-18-2026",
+    "source": "https://www.wowhead.com/forever/news/another-solo-farm-bites-the-dust-rogue-dmt-nerfed-384327",
     "translations": {
       "frFR": {
-        "title": "Les petits assistants reviennent au port",
+        "title": "Un accroc au tribut de Hache-tripes",
         "body": [
-          "Avec les correctifs du 18 décembre, les gobelins de Powderfuse Port ont réparé leur Winter Wonderform.",
-          "On peut à nouveau se changer en petit assistant de l’hiver. Repérez la machine à votre prochaine escale."
-        ]
-      },
-      "esES": {
-        "title": "Ayudantes de invierno de nuevo en puerto",
-        "body": [
-          "Con las correcciones del 18 de diciembre, los goblins de Powderfuse Port repararon su Winter Wonderform.",
-          "Ya puedes volver a ser ayudante de invierno. Busca la máquina en tu próxima visita al puerto."
+          "D’après les voleurs, Cho’Rush est immunisé contre Assommer lors du tribut de Hache-tripes.",
+          "En solo face au roi Gordok ? Gardez une interruption pour les sorts de Cho’Rush."
         ]
       },
       "deDE": {
-        "title": "Winterhelfer wieder im Hafen",
+        "title": "Tribut mit Hindernissen",
         "body": [
-          "Mit den Hotfixes vom 18. Dezember haben die Goblins von Powderfuse Port ihre Winter Wonderform repariert.",
-          "Du kannst dich wieder in einen Winterhelfer verwandeln. Suche beim nächsten Hafenbesuch die Maschine."
-        ]
-      },
-      "ptBR": {
-        "title": "Ajudantes de inverno de volta ao porto",
-        "body": [
-          "Com as correções de 18 de dezembro, os goblins de Powderfuse Port consertaram sua Winter Wonderform.",
-          "Já dá para virar ajudante de inverno de novo. Procure a máquina na próxima visita ao porto."
-        ]
-      },
-      "itIT": {
-        "title": "Gli aiutanti invernali tornano al porto",
-        "body": [
-          "Con le correzioni del 18 dicembre, i goblin di Powderfuse Port hanno riparato la Winter Wonderform.",
-          "Puoi tornare a trasformarti in un aiutante invernale. Cerca la macchina quando torni al porto."
+          "Schurken melden, dass Kopfnuss beim Tributlauf in Düsterbruch nicht mehr auf Cho’Rush wirkt.",
+          "Solo unterwegs? Haltet gegen König Gordok eine Unterbrechung für Cho’Rushs Zauber bereit."
         ]
       },
       "ruRU": {
-        "title": "Зимние помощники вернулись в порт",
+        "title": "Дань собрать стало сложнее",
         "body": [
-          "С выходом исправлений 18 декабря гоблины из Powderfuse Port починили свою Winter Wonderform.",
-          "Снова можно превратиться в зимнего помощника. В следующий раз в порту поищите эту машину."
+          "Разбойники сообщают, что в походе за данью в Забытом городе Ошеломление не действует на Чо’Раша.",
+          "Идёте в одиночку? В бою с королём Гордоком будьте готовы прерывать заклинания Чо’Раша."
+        ]
+      },
+      "esES": {
+        "title": "Un tropiezo en el tributo",
+        "body": [
+          "Según los pícaros, Cho'Rush el Observador ya es inmune a Porrazo en el tributo de La Masacre.",
+          "¿Vas solo? Reserva una interrupción para sus hechizos mientras luchas contra el rey Gordok."
+        ]
+      },
+      "ptBR": {
+        "title": "Um obstáculo no tributo",
+        "body": [
+          "Segundo ladinos, Cho'Rush the Observer agora é imune a Sap no tributo de Dire Maul.",
+          "Vai solo? Guarde uma interrupção para os feitiços dele enquanto enfrenta o rei Gordok."
+        ]
+      },
+      "itIT": {
+        "title": "Un intoppo nella corsa al tributo",
+        "body": [
+          "Secondo i ladri, Cho'Rush the Observer ora è immune a Sap nel percorso tributo di Dire Maul.",
+          "Giochi in solitaria? Tieniti pronto a interrompere le sue magie mentre affronti re Gordok."
         ]
       },
       "zhCN": {
-        "title": "冬季小助手重返港口",
+        "title": "厄运贡品之路遇阻",
         "body": [
-          "12月18日在线修正后，Powderfuse Port 的地精修好了 Winter Wonderform。",
-          "访客又能变身为冬季小助手了。下次到港时，记得找找这台机器。"
+          "有潜行者反映，刷厄运之槌贡品时，观察者克鲁什现在免疫闷棍。",
+          "打算单刷？对战戈多克大王时，记得留个打断技能对付观察者。"
         ]
       },
       "zhTW": {
-        "title": "冬季小幫手重返港口",
+        "title": "厄運貢品之路遇阻",
         "body": [
-          "12月18日即時修正後，Powderfuse Port 的哥布林修好了 Winter Wonderform。",
-          "訪客又能變身為冬季小幫手了。下次到港時，別忘了找找這台機器。"
+          "有盜賊回報，跑厄運之槌貢品團時，觀察者克魯什現在會免疫悶棍。",
+          "想單刷？對上戈多克大王時，記得留個斷法技能對付觀察者。"
         ]
       },
       "koKR": {
-        "title": "항구로 돌아온 겨울 도우미",
+        "title": "공물런에 변수 등장",
         "body": [
-          "12월 18일, Powderfuse Port 고블린이 Winter Wonderform을 고쳤습니다.",
-          "긴급 수정으로 다시 겨울 도우미로 변신할 수 있습니다. 다음에 항구에 들를 때 기계를 찾아보세요."
+          "도적들에 따르면 혈투의 전장 공물런에서 Cho'Rush가 이제 혼절시키기에 면역입니다.",
+          "혼자 도전한다면 왕 고르독과 싸울 때 Cho'Rush의 주문을 차단할 준비를 하세요."
+        ]
+      }
+    }
+  },
+  {
+    "id": "wowhead-384325",
+    "date": "2026-12-22",
+    "published": "10:27:09",
+    "kind": "news",
+    "art": "bounty",
+    "title": "Three names on the bounty",
+    "body": [
+      "The gold quest for the week of Dec 22 sent players after Balnazzar and Baron Rivendare in Stratholme.",
+      "Darkmaster Gandling in Scholomance completed the list. Check the current weekly before setting out."
+    ],
+    "source": "https://www.wowhead.com/forever/news/complete-stratholme-and-scholomance-for-this-weeks-gold-quest-in-wow-forever-384325",
+    "translations": {
+      "frFR": {
+        "title": "Trois têtes mises à prix",
+        "body": [
+          "La semaine du 22 décembre, la prime visait Balnazzar et le baron Vaillefendre à Stratholme.",
+          "Gandling, à Scholomance, complétait la liste. Vérifiez la quête de la semaine avant de partir."
+        ]
+      },
+      "deDE": {
+        "title": "Drei Namen auf dem Steckbrief",
+        "body": [
+          "Die Goldquest ab 22. Dezember führte zu Balnazzar und Baron Totenschwur in Stratholme.",
+          "Auch Gandling in Scholomance war dabei. Prüft vor dem Aufbruch die aktuelle Wochenquest."
+        ]
+      },
+      "ruRU": {
+        "title": "Награда за троих",
+        "body": [
+          "С 22 декабря за Балназзара и барона Ривендера в Стратхольме давали золото по заданию недели.",
+          "В списке был и Гандлинг из Некроситета. Перед походом сверьтесь с заданием этой недели."
+        ]
+      },
+      "esES": {
+        "title": "Tres nombres y una recompensa",
+        "body": [
+          "La semanal de oro del 22 de diciembre pedía matar a Balnazzar y al barón Rivendare en Stratholme.",
+          "Faltaba Darkmaster Gandling en Scholomance. Revisa la misión de esta semana antes de ir."
+        ]
+      },
+      "ptBR": {
+        "title": "Três alvos valendo ouro",
+        "body": [
+          "Na semana de 22 de dezembro, a missão de ouro pedia Balnazzar e Barão Rivendare em Stratholme.",
+          "Darkmaster Gandling em Scholomance fechava a lista. Confira a semanal atual antes de sair."
+        ]
+      },
+      "itIT": {
+        "title": "Tre bersagli per una taglia",
+        "body": [
+          "La settimanale per l'oro del 22 dicembre richiedeva Balnazzar e Baron Rivendare a Stratholme.",
+          "Chiudeva la lista Darkmaster Gandling a Scholomance. Controlla la settimanale prima di partire."
+        ]
+      },
+      "zhCN": {
+        "title": "悬赏单上的三个名字",
+        "body": [
+          "12月22日那周的金币任务要求击败斯坦索姆的巴纳扎尔和瑞文戴尔男爵。",
+          "名单上还有通灵学院的黑暗院长加丁。出发前，先核对本周的任务目标。"
+        ]
+      },
+      "zhTW": {
+        "title": "懸賞單上的三個名字",
+        "body": [
+          "12月22日那週的金幣任務要求擊敗斯坦索姆的巴納札爾和瑞文戴爾男爵。",
+          "名單上還有通靈學院的黑暗院長加丁。出發前先確認本週的任務目標。"
+        ]
+      },
+      "koKR": {
+        "title": "현상 수배 명단에 오른 세 명",
+        "body": [
+          "12월 22일 주간 골드 퀘스트로 스트라솔름의 발나자르와 남작 리븐데어를 잡아야 했습니다.",
+          "스칼로맨스의 암흑스승 간들링도 대상이었습니다. 출발 전에 이번 주 목표를 확인하세요."
+        ]
+      }
+    }
+  },
+  {
+    "id": "wowhead-384296",
+    "date": "2026-12-22",
+    "published": "09:00:00",
+    "kind": "news",
+    "art": "moose",
+    "title": "New name, same elusive moose",
+    "body": [
+      "Mossmane Groverunner is the new name of the mount once listed as Gray Druid Moose Mount.",
+      "Keep an eye on the loot from the Wild King, the last boss of Hyjal Summit. The mount is a rare drop."
+    ],
+    "source": "https://www.wowhead.com/forever/news/rare-mount-drop-from-hyjal-summit-renamed-in-wow-forever-384296",
+    "translations": {
+      "frFR": {
+        "title": "Nouveau nom pour un élan toujours rare",
+        "body": [
+          "La monture Gray Druid Moose Mount porte désormais le nom de Mossmane Groverunner.",
+          "Surveillez le butin du Wild King, dernier boss du sommet d’Hyjal. Cet élan y figure rarement."
+        ]
+      },
+      "deDE": {
+        "title": "Neuer Name, seltener Elch",
+        "body": [
+          "Das Reittier Gray Druid Moose Mount heißt jetzt Mossmane Groverunner.",
+          "Der Elch ist selten in der Beute des Wild King, des letzten Bosses am Hyjalgipfel."
+        ]
+      },
+      "ruRU": {
+        "title": "Новое имя редкого лося",
+        "body": [
+          "Ездовой лось, известный как Gray Druid Moose Mount, теперь называется Mossmane Groverunner.",
+          "Изредка он попадается в добыче с Wild King, последнего босса на Вершине Хиджала."
+        ]
+      },
+      "esES": {
+        "title": "Nombre nuevo para un alce esquivo",
+        "body": [
+          "La montura Gray Druid Moose Mount ha cambiado de nombre. Ahora se llama Mossmane Groverunner.",
+          "Revisa el botín del Wild King, jefe final de la Cima Hyjal. Hay pocas opciones de que caiga."
+        ]
+      },
+      "ptBR": {
+        "title": "O alce mudou de nome e continua raro",
+        "body": [
+          "A montaria antes chamada Gray Druid Moose Mount agora aparece como Mossmane Groverunner.",
+          "Fique de olho no saque do Wild King, último chefe de Hyjal Summit. A montaria é rara."
+        ]
+      },
+      "itIT": {
+        "title": "Nuovo nome per un alce sfuggente",
+        "body": [
+          "La cavalcatura Gray Druid Moose Mount ora si chiama Mossmane Groverunner.",
+          "Controlla il bottino del Wild King, ultimo boss di Hyjal Summit. La cavalcatura è rara."
+        ]
+      },
+      "zhCN": {
+        "title": "驼鹿换了名，依旧难寻",
+        "body": [
+          "Gray Druid Moose Mount 已改名为 Mossmane Groverunner。",
+          "留意海加尔峰尾王 The Wild King 的战利品。这头驼鹿是他的稀有掉落。"
+        ]
+      },
+      "zhTW": {
+        "title": "駝鹿換了名，依舊難尋",
+        "body": [
+          "Gray Druid Moose Mount 已改名為 Mossmane Groverunner。",
+          "留意海加爾山之巔尾王 The Wild King 的戰利品。這頭駝鹿是他的稀有掉落。"
+        ]
+      },
+      "koKR": {
+        "title": "이름이 바뀐 희귀 탈것",
+        "body": [
+          "Gray Druid Moose Mount의 새 이름은 Mossmane Groverunner입니다.",
+          "하이잘 정상의 마지막 우두머리 The Wild King이 드물게 주는 탈것입니다."
+        ]
+      }
+    }
+  },
+  {
+    "id": "wowhead-384321",
+    "date": "2026-12-21",
+    "published": "20:58:16",
+    "kind": "news",
+    "art": "venom",
+    "title": "The terrace bites back",
+    "body": [
+      "Lashers in Shaper’s Terrace can now fire Poison Bolt at a distance.",
+      "A leap over the green crystals buys space, but it won’t stop the bolts. Solo mages may want smaller pulls."
+    ],
+    "source": "https://www.wowhead.com/forever/news/another-mage-gold-farm-removed-shapers-terrace-hotfixed-in-wow-forever-384321",
+    "translations": {
+      "frFR": {
+        "title": "La terrasse sort ses épines",
+        "body": [
+          "À Shaper’s Terrace, les flagellants peuvent désormais lancer des traits de poison à distance.",
+          "Sauter les cristaux verts ne bloque pas les tirs. Mages en solo, attirez de petits groupes."
+        ]
+      },
+      "deDE": {
+        "title": "Die Terrasse schlägt zurück",
+        "body": [
+          "Die Peitscher auf Shaper’s Terrace verschießen jetzt Giftblitze aus der Ferne.",
+          "Der Sprung über grüne Kristalle stoppt die Blitze nicht. Zieht als Solomagier kleinere Gruppen."
+        ]
+      },
+      "ruRU": {
+        "title": "Терраса огрызается",
+        "body": [
+          "Хлестуны на Shaper’s Terrace теперь бьют издалека ядовитыми стрелами.",
+          "Прыжок через зелёные кристаллы от стрел не спасёт. Магу без группы лучше брать меньше врагов."
+        ]
+      },
+      "esES": {
+        "title": "La terraza devuelve el golpe",
+        "body": [
+          "Los azotadores de Shaper’s Terrace ya pueden lanzar Poison Bolt a distancia.",
+          "Saltar los cristales verdes da margen, pero los dardos pasan. Magos sin grupo, atraed a pocos."
+        ]
+      },
+      "ptBR": {
+        "title": "Perigo à distância no terraço",
+        "body": [
+          "Os lashers de Shaper’s Terrace agora lançam Poison Bolt de longe.",
+          "Pular os cristais verdes dá espaço, mas os tiros passam. Magos solo podem puxar grupos menores."
+        ]
+      },
+      "itIT": {
+        "title": "La terrazza passa al contrattacco",
+        "body": [
+          "I lasher di Shaper’s Terrace ora lanciano Poison Bolt anche a distanza.",
+          "Saltare i cristalli verdi dà spazio, ma i dardi passano. Maghi in solo, attirate pochi nemici."
+        ]
+      },
+      "zhCN": {
+        "title": "水晶挡不住毒箭",
+        "body": [
+          "Shaper’s Terrace 的鞭笞者现在能从远处发射毒箭。",
+          "跳过绿色水晶能拉开距离，却躲不开毒箭。单刷的法师不妨每次少拉几只怪。"
+        ]
+      },
+      "zhTW": {
+        "title": "水晶擋不住毒箭",
+        "body": [
+          "Shaper’s Terrace 的鞭笞者現在能從遠處發射毒箭。",
+          "跳過綠色水晶能拉開距離，卻躲不開毒箭。單刷的法師不妨一次少拉幾隻怪。"
+        ]
+      },
+      "koKR": {
+        "title": "수정 너머로 날아오는 독화살",
+        "body": [
+          "Shaper’s Terrace의 덩굴손이 이제 멀리서도 독화살을 쏩니다.",
+          "녹색 수정을 뛰어넘어도 독화살은 날아옵니다. 혼자 도는 마법사라면 조금씩 몰아 보세요."
+        ]
+      }
+    }
+  },
+  {
+    "id": "wowhead-384318",
+    "date": "2026-12-21",
+    "published": "16:40:30",
+    "kind": "news",
+    "art": "orb",
+    "title": "Less bite from the shadows",
+    "body": [
+      "In Barrow Deeps, a foe that calls up copies joins the fight after Sonya Darkhallow’s 25% Darkness phase.",
+      "Their Shadow Sphere deals 25% less damage. Focus the summoner early to limit the number of copies."
+    ],
+    "source": "https://www.wowhead.com/forever/news/eighth-boss-of-barrow-deeps-nerfed-in-wow-forever-384318",
+    "translations": {
+      "frFR": {
+        "title": "Des ombres moins mordantes",
+        "body": [
+          "À Barrow Deeps, après les ténèbres à 25 % de vie de Sonya Darkhallow, un ennemi invoque des doubles.",
+          "Leur sphère d’ombre inflige 25 % de dégâts en moins. Visez l’invocateur dès son arrivée."
+        ]
+      },
+      "deDE": {
+        "title": "Die Schatten verlieren an Kraft",
+        "body": [
+          "Nach Sonya Darkhallows Dunkelheit bei 25 % in Barrow Deeps beschwört ein weiterer Gegner Kopien.",
+          "Ihre Schattenkugel macht 25 % weniger Schaden. Besiegt den Beschwörer früh für weniger Kopien."
+        ]
+      },
+      "ruRU": {
+        "title": "Тени стали слабее",
+        "body": [
+          "В Barrow Deeps после фазы тьмы у Sonya Darkhallow на 25% здоровья новый враг призывает копии.",
+          "Их сфера Тьмы наносит на 25% меньше урона. Быстрее убейте призывателя, чтобы копий было меньше."
+        ]
+      },
+      "esES": {
+        "title": "Las sombras pierden fuerza",
+        "body": [
+          "En Barrow Deeps, tras la fase de oscuridad de Sonya Darkhallow al 25%, otro enemigo invoca copias.",
+          "Su Shadow Sphere causa un 25% menos de daño. Ataca pronto al invocador para limitar las copias."
+        ]
+      },
+      "ptBR": {
+        "title": "Sombras mais fracas",
+        "body": [
+          "Em Barrow Deeps, após a fase de escuridão de Sonya Darkhallow aos 25%, outro inimigo invoca cópias.",
+          "A Shadow Sphere delas causa 25% menos dano. Foque logo no invocador para limitar as cópias."
+        ]
+      },
+      "itIT": {
+        "title": "Ombre meno pericolose",
+        "body": [
+          "A Barrow Deeps, dopo la fase di oscurità di Sonya Darkhallow al 25%, un altro nemico evoca copie.",
+          "La loro Shadow Sphere fa il 25% di danni in meno. Colpisci subito chi evoca per limitare le copie."
+        ]
+      },
+      "zhCN": {
+        "title": "暗影球的威力减弱",
+        "body": [
+          "在 Barrow Deeps，Sonya Darkhallow 血量降至25%触发的黑暗阶段结束后，会出现召唤分身的小怪。",
+          "分身的暗影球伤害降低了25%。尽快集火召唤者，减少场上的分身数量。"
+        ]
+      },
+      "zhTW": {
+        "title": "暗影球的威力減弱",
+        "body": [
+          "在 Barrow Deeps，Sonya Darkhallow 血量降至25%觸發的黑暗階段結束後，會出現召喚分身的小怪。",
+          "分身的暗影球傷害降低了25%。盡早集火召喚者，減少場上的分身數量。"
+        ]
+      },
+      "koKR": {
+        "title": "약해진 어둠의 구체",
+        "body": [
+          "Barrow Deeps에서 Sonya Darkhallow의 생명력 25%에 시작되는 어둠 단계가 끝나면 분신을 부르는 적이 나타납니다.",
+          "분신의 구체 피해가 25% 줄었습니다. 소환하는 적을 일찍 처치해 분신 수를 줄이세요."
+        ]
+      }
+    }
+  },
+  {
+    "id": "wowhead-384317",
+    "date": "2026-12-21",
+    "published": "12:59:46",
+    "kind": "news",
+    "art": "comet",
+    "title": "Fire and Arcane get a lift",
+    "body": [
+      "Blizzard announced higher base damage for regional maintenance. Fireball’s direct hit gains 13%.",
+      "Arcane Blast gains 14% and Arcane Wrath 19%. Fireball’s burn stays the same."
+    ],
+    "source": "https://www.wowhead.com/forever/news/mage-buffs-coming-tomorrow-with-weekly-reset-384317",
+    "translations": {
+      "frFR": {
+        "title": "Coup de pouce au Feu et aux Arcanes",
+        "body": [
+          "Blizzard a annoncé une hausse des dégâts de base à la maintenance de chaque région.",
+          "Boule de feu gagne 13 % à l’impact seul, Déflagration des arcanes 14 % et Arcane Wrath 19 %."
+        ]
+      },
+      "deDE": {
+        "title": "Mehr Kraft für Feuer und Arkan",
+        "body": [
+          "Blizzard kündigte für die regionale Wartung höheren Grundschaden an.",
+          "Feuerball gewinnt 13 % nur beim Einschlag, Arkanschlag 14 % und Arcane Wrath 19 %."
+        ]
+      },
+      "ruRU": {
+        "title": "Усиление огня и тайной магии",
+        "body": [
+          "К региональным техработам Blizzard анонсировала повышение базового урона магов.",
+          "Огненный шар усилят на 13% лишь при ударе, Чародейскую вспышку на 14%, Arcane Wrath на 19%."
+        ]
+      },
+      "esES": {
+        "title": "Más potencia para Fuego y Arcano",
+        "body": [
+          "Blizzard anunció más daño base con el mantenimiento regional. Bola de Fuego gana un 13%.",
+          "Arcane Blast gana un 14% y Arcane Wrath un 19%. En Bola de Fuego solo mejora el daño directo."
+        ]
+      },
+      "ptBR": {
+        "title": "Mais força para Fogo e Arcano",
+        "body": [
+          "A Blizzard anunciou mais dano base na manutenção regional. Bola de Fogo ganha 13% no impacto.",
+          "Arcane Blast ganha 14% e Arcane Wrath, 19%. Na Bola de Fogo, só o dano direto aumenta."
+        ]
+      },
+      "itIT": {
+        "title": "Più danni per Fuoco e Arcano",
+        "body": [
+          "Blizzard annuncia più danni base con la manutenzione regionale. Palla di Fuoco guadagna il 13%.",
+          "Arcane Blast sale del 14% e Arcane Wrath del 19%. Per Palla di Fuoco migliora solo il colpo diretto."
+        ]
+      },
+      "zhCN": {
+        "title": "火焰与奥术法术增强",
+        "body": [
+          "暴雪宣布将在各地区维护时上调基础伤害。火球术的直接伤害提高13%。",
+          "奥术冲击提高14%，Arcane Wrath 提高19%。火球术的持续伤害不变。"
+        ]
+      },
+      "zhTW": {
+        "title": "火焰與秘法法術增強",
+        "body": [
+          "暴雪宣布將於各區維護時調高基礎傷害。火球術的直接傷害提高13%。",
+          "秘法衝擊提高14%，Arcane Wrath 提高19%。火球術的持續傷害不變。"
+        ]
+      },
+      "koKR": {
+        "title": "화염과 비전 마법 강화",
+        "body": [
+          "블리자드가 지역별 점검 시 기본 피해 상향을 예고했습니다. 화염구 직격 피해는 13% 오릅니다.",
+          "비전 작렬은 14%, Arcane Wrath는 19% 오릅니다. 화염구 지속 피해는 그대로입니다."
+        ]
+      }
+    }
+  },
+  {
+    "id": "wowhead-384316",
+    "date": "2026-12-21",
+    "published": "12:18:59",
+    "kind": "news",
+    "art": "lock",
+    "title": "Token rumors meet a locked door",
+    "body": [
+      "Blizzard reiterated on Dec 21 that it had no plans for a WoW Token or a character boost in Forever.",
+      "Different versions share game files. Finding a token in the data alone doesn’t mean one is coming."
+    ],
+    "source": "https://www.wowhead.com/forever/news/blizzard-once-again-confirms-no-plans-for-wow-token-or-boost-in-forever-384316",
+    "translations": {
+      "frFR": {
+        "title": "Le point sur le Jeton WoW",
+        "body": [
+          "Le 21 décembre, Blizzard a réaffirmé ne prévoir ni Jeton WoW ni Sésame pour Forever.",
+          "Plusieurs versions partagent des fichiers. Y trouver un jeton ne prouve pas son arrivée."
+        ]
+      },
+      "deDE": {
+        "title": "Blizzard zum Gerücht um die WoW-Marke",
+        "body": [
+          "Am 21. Dezember bekräftigte Blizzard, für Forever weder WoW-Marke noch Charakteraufwertung zu planen.",
+          "Versionen teilen sich Dateien. Eine Marke in den Daten allein belegt keine Einführung."
+        ]
+      },
+      "ruRU": {
+        "title": "Что известно о жетоне WoW",
+        "body": [
+          "21 декабря Blizzard повторила, что не планирует жетон WoW и услугу повышения уровня в Forever.",
+          "У версий игры есть общие файлы. Найденный там жетон ещё не означает, что его введут."
+        ]
+      },
+      "esES": {
+        "title": "Blizzard aclara los rumores de la ficha",
+        "body": [
+          "El 21/12 Blizzard reiteró que no preveía Ficha de WoW ni subidas de nivel de personaje en Forever.",
+          "Las versiones comparten archivos. Ver una ficha en los datos no confirma su llegada."
+        ]
+      },
+      "ptBR": {
+        "title": "Blizzard responde aos rumores da ficha",
+        "body": [
+          "Em 21/12, a Blizzard reiterou que não previa Ficha de WoW nem upgrade de personagem em Forever.",
+          "As versões compartilham arquivos. Uma ficha nos dados, por si só, não confirma que ela virá."
+        ]
+      },
+      "itIT": {
+        "title": "Blizzard risponde alle voci sul gettone",
+        "body": [
+          "Il 21/12 Blizzard ha ribadito che in Forever non prevedeva Gettone WoW né boost dei personaggi.",
+          "Le versioni condividono file di gioco. Trovare un gettone nei dati non ne conferma l'arrivo."
+        ]
+      },
+      "zhCN": {
+        "title": "暴雪回应时光徽章传闻",
+        "body": [
+          "暴雪于12月21日重申，当时没有在 Forever 推出魔兽世界时光徽章或角色直升服务的计划。",
+          "不同版本共用部分游戏文件。光凭数据里出现了徽章，还不能断定它会上线。"
+        ]
+      },
+      "zhTW": {
+        "title": "暴雪回應代幣傳聞",
+        "body": [
+          "暴雪於12月21日重申，當時沒有在 Forever 推出魔獸代幣或角色直升服務的計畫。",
+          "不同版本共用部分遊戲檔案。光憑資料中出現代幣，還不能斷定它會上線。"
+        ]
+      },
+      "koKR": {
+        "title": "토큰 소문에 답한 블리자드",
+        "body": [
+          "12월 21일 블리자드는 Forever에 WoW 토큰과 캐릭터 업그레이드 계획이 없다고 거듭 밝혔습니다.",
+          "여러 버전이 파일을 공유합니다. 데이터에 토큰이 있다고 해서 출시가 확정된 건 아닙니다."
+        ]
+      }
+    }
+  },
+  {
+    "id": "wowhead-384297",
+    "date": "2026-12-21",
+    "published": "09:00:00",
+    "kind": "news",
+    "art": "tier",
+    "title": "Your first tier token is a quest",
+    "body": [
+      "Take your Tier 1 token to Loren Ravenlock. Each slot has a dungeon quest before you get the armor.",
+      "An Onyxia helm token takes you to Upper Blackrock Spire. For boots, plan a trip to Scholomance."
+    ],
+    "source": "https://www.wowhead.com/forever/news/everything-about-tier-1-tokens-in-wow-forever-boss-drops-and-required-dungeons-384297",
+    "translations": {
+      "frFR": {
+        "title": "Un jeton de palier, une quête",
+        "body": [
+          "Apportez votre jeton de palier 1 à Loren Ravenlock. Chaque pièce exige une quête en donjon.",
+          "Le jeton de casque d’Onyxia mène au pic Rochenoire supérieur. Les bottes mènent à Scholomance."
+        ]
+      },
+      "deDE": {
+        "title": "Die erste Setmarke bringt eine Quest",
+        "body": [
+          "Bringt eure T1-Marke zu Loren Ravenlock. Für jedes Rüstungsteil wartet eine Dungeonquest.",
+          "Mit Onyxias Helmmarke geht es in die Obere Schwarzfelsspitze. Für die Stiefel nach Scholomance."
+        ]
+      },
+      "ruRU": {
+        "title": "За первым комплектом в подземелье",
+        "body": [
+          "Отнесите жетон Т1 к Loren Ravenlock. Для каждой части комплекта есть задание в подземелье.",
+          "Жетон на шлем с Ониксии ведёт в верхнюю часть пика Чёрной горы. За сапогами идите в Некроситет."
+        ]
+      },
+      "esES": {
+        "title": "Una misión por cada ficha de conjunto",
+        "body": [
+          "Lleva tu ficha de Tier 1 a Loren Ravenlock. Cada pieza exige una misión de mazmorra.",
+          "La ficha de casco de Onyxia te lleva a Upper Blackrock Spire. Para las botas, ve a Scholomance."
+        ]
+      },
+      "ptBR": {
+        "title": "Uma missão por peça de conjunto",
+        "body": [
+          "Leve sua ficha de Tier 1 a Loren Ravenlock. Cada peça exige uma missão de masmorra.",
+          "A ficha do elmo de Onyxia leva a Upper Blackrock Spire. Para as botas, vá a Scholomance."
+        ]
+      },
+      "itIT": {
+        "title": "Una missione per ogni pezzo del set",
+        "body": [
+          "Porta il gettone del Tier 1 a Loren Ravenlock. Per ogni pezzo c’è una missione in spedizione.",
+          "Il gettone dell'elmo di Onyxia porta a Upper Blackrock Spire. Gli stivali a Scholomance."
+        ]
+      },
+      "zhCN": {
+        "title": "拿到T1兑换物，还差一步",
+        "body": [
+          "带上T1兑换物去找 Loren Ravenlock。完成对应部位的地下城任务后，才能领取装备。",
+          "拿到奥妮克希亚的头盔兑换物就去黑石塔上层。要换靴子，得跑一趟通灵学院。"
+        ]
+      },
+      "zhTW": {
+        "title": "拿到T1兌換物，還差一步",
+        "body": [
+          "帶著T1兌換物去找 Loren Ravenlock。完成對應部位的地城任務後，才能領取裝備。",
+          "拿到奧妮克希亞的頭盔兌換物就去黑石塔上層。想換靴子，得跑一趟通靈學院。"
+        ]
+      },
+      "koKR": {
+        "title": "1단계 토큰을 얻었다면",
+        "body": [
+          "Loren Ravenlock에게 T1 토큰을 가져가세요. 부위별 던전 퀘스트를 마쳐야 장비를 받습니다.",
+          "오닉시아의 투구 토큰을 얻었다면 검은바위 첨탑 상층으로, 장화라면 스칼로맨스로 가세요."
         ]
       }
     }

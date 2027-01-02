@@ -8,32 +8,33 @@ local sheets={
 }
 -- In the same order for every desk. Keep this vocabulary local to the paper.
 local language={
-    enUS={"Offline edition","Satire","My page","Fiction","Unverified","Headlines","Previous","Next","Larger text","With art","No stories in this edition.",
-          "News updates with the add-on.","Fiction. Printed under Polymorph.","Your local copy. Unverified."},
-    frFR={"Édition hors ligne","Satire","Ma page","Fiction","Non vérifié","À la une","Précédent","Suivant","Agrandir","Illustré","Aucun article dans cette édition.",
-          "Les infos évoluent avec l’addon.","Fiction. Imprimée sous Métamorphose.","Copie locale sans vérification."},
-    esES={"Edición sin conexión","Sátira","Mi página","Ficción","Sin verificar","Portada","Anterior","Siguiente","Ampliar","Con arte","Esta edición no tiene artículos.",
-          "Las noticias se actualizan con el addon.","Ficción. Impresa bajo Polimorfia.","Tu copia local sin verificar."},
-    deDE={"Offline-Ausgabe","Satire","Meine Seite","Fiktion","Ungeprüft","Titelseite","Zurück","Weiter","Großdruck","Mit Bild","Diese Ausgabe ist leer.",
-          "Neue Meldungen mit dem Addon-Update.","Fiktion. Im Schafspelz gedruckt.","Lokale Ausgabe ohne Prüfung."},
-    itIT={"Edizione offline","Satira","Mia pagina","Finzione","Non verificato","Prima pagina","Indietro","Avanti","Ingrandisci","Con figure","Nessun articolo in questa edizione.",
-          "Le notizie si aggiornano con l'addon.","Finzione. Stampata sotto Metamorfosi.","Copia locale non verificata."},
-    ptBR={"Edição offline","Sátira","Minha página","Ficção","Sem revisão","Capa","Anterior","Próxima","Letra maior","Com arte","Esta edição não tem matérias.",
-          "As notícias são atualizadas com o addon.","Ficção. Impressa sob Polimorfia.","Cópia local sem verificação."},
-    ruRU={"Офлайн-выпуск","Сатира","Мой лист","Вымысел","Без проверки","К заголовкам","Назад","Далее","Крупный текст","С рисунком","В этом выпуске нет статей.",
-          "Новости обновляются вместе с аддоном.","Вымысел. Набрано овцами.","Местная копия без проверки."},
-    zhCN={"离线版","讽刺","我的版面","虚构","未经核实","返回头版","上一篇","下一篇","大字版","插图版","本期暂无文章。",
-          "新闻随插件更新。","纯属虚构。变羊术期间印刷。","本地稿件，未经核实。"},
-    zhTW={"離線版","諷刺","我的版面","虛構","未經查證","返回頭版","上一篇","下一篇","大字版","插圖版","本期暫無文章。",
-          "新聞隨插件更新。","純屬虛構。變羊期間印製。","本機稿件，未經查證。"},
-    koKR={"오프라인판","풍자","내 지면","창작","미확인","첫 화면","이전","다음","큰 글씨","삽화 보기","이 호에는 기사가 없습니다.",
-          "소식은 애드온과 함께 갱신됩니다.","허구입니다. 변이 상태로 인쇄했습니다.","직접 추가한 미확인 글입니다."},
+    enUS={"Offline edition","Unread","My page","Read","Unverified","Headlines","Previous","Next","Larger text","With art","No stories in this edition.",
+          "News updates with the add-on.","Our editor ate the sports page.","Your local copy. Unverified."},
+    frFR={"Édition hors ligne","Non lu","Ma page","Lu","Non vérifié","À la une","Précédent","Suivant","Agrandir","Illustré","Aucun article dans cette édition.",
+          "Les infos évoluent avec l’addon.","Notre rédactrice a brouté la page des sports.","Copie locale sans vérification."},
+    esES={"Edición sin conexión","Sin leer","Mi página","Leído","Sin verificar","Portada","Anterior","Siguiente","Ampliar","Con arte","Esta edición no tiene artículos.",
+          "Las noticias se actualizan con el addon.","La redactora se comió la sección de deportes.","Tu copia local sin verificar."},
+    deDE={"Offline-Ausgabe","Ungelesen","Meine Seite","Gelesen","Ungeprüft","Titelseite","Zurück","Weiter","Großdruck","Mit Bild","Diese Ausgabe ist leer.",
+          "Neue Meldungen mit dem Addon-Update.","Der Sportteil fiel der Schafredaktion zum Opfer.","Lokale Ausgabe ohne Prüfung."},
+    itIT={"Edizione offline","Da leggere","Mia pagina","Letto","Non verificato","Prima pagina","Indietro","Avanti","Ingrandisci","Con figure","Nessun articolo in questa edizione.",
+          "Le notizie si aggiornano con l'addon.","La direttrice ha mangiato la pagina sportiva.","Copia locale non verificata."},
+    ptBR={"Edição offline","Não lida","Minha página","Lida","Sem revisão","Capa","Anterior","Próxima","Letra maior","Com arte","Esta edição não tem matérias.",
+          "As notícias são atualizadas com o addon.","A editora comeu a página de esportes.","Cópia local sem verificação."},
+    ruRU={"Офлайн-выпуск","Не прочитано","Мой лист","Прочитано","Без проверки","К заголовкам","Назад","Далее","Крупный текст","С рисунком","В этом выпуске нет статей.",
+          "Новости обновляются вместе с аддоном.","Наша овечка съела спортивную колонку.","Местная копия без проверки."},
+    zhCN={"离线版","未读","我的版面","已读","未经核实","返回头版","上一篇","下一篇","大字版","插图版","本期暂无文章。",
+          "新闻随插件更新。","主编把体育版吃了。","本地稿件，未经核实。"},
+    zhTW={"離線版","未讀","我的版面","已讀","未經查證","返回頭版","上一篇","下一篇","大字版","插圖版","本期暫無文章。",
+          "新聞隨插件更新。","總編把體育版吃了。","本機稿件，未經查證。"},
+    koKR={"오프라인판","읽지 않음","내 지면","읽음","미확인","첫 화면","이전","다음","큰 글씨","삽화 보기","이 호에는 기사가 없습니다.",
+          "소식은 애드온과 함께 갱신됩니다.","편집장이 스포츠면을 먹어 버렸습니다.","직접 추가한 미확인 글입니다."},
 }
 language.enGB,language.esMX=language.enUS,language.esES
 
 -- The compiler has already checked the schema. Ignore incomplete rows if a
 -- partial installation supplied an older edition. No user input selects a path.
-local art={gate=true,forge=true,harbor=true,fish=true,sheep=true,chest=true,press=true}
+local art={gate=true,forge=true,harbor=true,fish=true,sheep=true,chest=true,press=true,
+    chili=true,haste=true,daggers=true,bounty=true,moose=true,venom=true,orb=true,comet=true,lock=true,tier=true}
 local byKind={news={},satire={},["local"]={}}
 local function readable(copy)
     return type(copy)=="table" and type(copy.title)=="string" and type(copy.body)=="table"
@@ -59,16 +60,19 @@ local function translated(row)
 end
 
 local section,page,story,large=sections[1],1,nil,false
+local seen,bookmark={},{}
 local function index()
     story=nil
     F:Refresh()
 end
 local function exit()
     section,page,story=sections[1],1,nil
+    bookmark={}
     F:Open("media")
 end
 local function read(n)
     story,page=n,math.ceil(n/3)
+    seen[byKind[section][n]]=true
     F:Refresh()
 end
 local function text(x,y,w,h,value,size,color,align)
@@ -102,7 +106,9 @@ local function control(x,y,w,h,label,fn,bg,fg,size)
     return F:Button(x,y,w,h,label,fn,bg,fg,size or 16,true)
 end
 local function mast(c,L)
-    local heading=story and (L[1].."   "..story.."/"..#byKind[section]) or L[1]
+    local heading=L[1]
+    if story then heading=heading.."   "..story.."/"..#byKind[section]
+    elseif type(P.NewsUpdated)=="string" then heading=heading.."   "..P.NewsUpdated end
     F:Title(heading,story and index or exit,true)
     local paper=F:Image(0,0,376,636,path.."Paper.tga","BACKGROUND",-1)
     paper:SetVertexColor(P.rgb(c.paper))
@@ -110,26 +116,30 @@ local function mast(c,L)
     F:Image(78,11,274,39,path.."Mast.tga"):SetVertexColor(P.rgb(c.ink))
     rule(59,c.ink,2)
 end
+local function deskName(kind,L)
+    if kind=="news" then return "WoW Forever" end
+    return kind=="satire" and "Troll News" or L[3]
+end
 local function desk(c,L)
     if not section then return end
-    local titles={news="WoW Forever",satire=L[2],["local"]=L[3]}
     local w=math.floor(352/#sections)
     for i,kind in ipairs(sections) do
         local x=12+(i-1)*w
         if kind==section then
-            text(x,62,w,44,titles[kind],19,c.red,"CENTER")
+            text(x,62,w,44,deskName(kind,L),19,c.red,"CENTER")
             rule(103,c.red,4,x+5,w-10)
         else
-            control(x,62,w,44,titles[kind],function()
-                section,page=kind,1
+            control(x,62,w,44,deskName(kind,L),function()
+                bookmark[section]=page
+                section,page=kind,bookmark[kind] or 1
                 index()
             end,false,c.ink,17)
         end
     end
 end
 local function credit(row,L)
-    if section=="news" then return row.credit end
-    return section=="satire" and L[4] or L[5]
+    if row.kind=="news" then return row.credit end
+    if row.kind=="local" then return L[5] end
 end
 local function arrow(x,y,c)
     local icon=F:Icon("Chevron",x,y,19)
@@ -147,24 +157,34 @@ local function front(c,L,list)
         local n=(page-1)*3+i
         local row=list[n]
         if not row then break end
-        local title=translated(row).title
+        local copy=translated(row)
         local y=i==1 and 116 or 376+(i-2)*98
-        local label=credit(row,L).."   /   "..row.date
+        local source=credit(row,L)
+        local label=source and (source.."   /   "..row.date) or row.date
+        local status=seen[row] and L[4] or L[2]
+        local color=seen[row] and c.muted or c.red
+        local solo=i==1 and n==#list
         if i==1 then
             illo(row,12,y,352,164)
-            text(15,284,345,24,label,16,c.teal)
-            headline(15,307,321,62,title,26,c.ink)
+            text(15,284,224,24,label,17,c.teal)
+            text(241,284,119,24,status,17,color,"RIGHT")
+            headline(15,307,321,62,copy.title,26,c.ink)
             arrow(343,328,c)
+            if solo then
+                rule(378,c.rule)
+                local excerpt=text(16,399,344,152,copy.body[1],20,c.ink)
+                if excerpt.SetJustifyV then excerpt:SetJustifyV("TOP") end
+            end
         else
             rule(y-2,c.rule)
-            -- Keep the purple bait in frame beside the angler's eye.
-            if row.art=="fish" then illo(row,12,y+15,106,59)
-            else illo(row,12,y+10,106,74) end
-            text(130,y+6,225,23,label,15,c.teal)
-            text(130,y+29,208,58,title,19,c.ink)
+            -- Full-width cuts keep the angler's bait and the moose's antlers.
+            illo(row,12,y+9,106,53)
+            text(12,y+64,106,24,status,17,color,"CENTER")
+            text(130,y+6,225,23,label,17,c.teal)
+            text(130,y+29,208,58,copy.title,19,c.ink)
             arrow(343,y+46,c)
         end
-        local b=control(12,y,352,i==1 and 255 or 94,"",function() read(n) end,false)
+        local b=control(12,y,352,solo and 453 or i==1 and 255 or 94,"",function() read(n) end,false)
         F:Swipe(b,function(dx,dy)
             if math.abs(dx)>24 and math.abs(dx)>math.abs(dy) then flip(dx<0 and 1 or -1) end
         end)
@@ -186,19 +206,20 @@ end
 local function article(c,L,list)
     local row=list[story]
     local copy=translated(row)
-    local label=section=="news" and "WoW Forever" or section=="satire" and L[2] or L[3]
-    text(14,63,232,42,label.."   /   "..credit(row,L),16,c.teal)
+    local label=deskName(section,L)
+    local source=credit(row,L)
+    text(14,63,232,42,source and (label.."   /   "..source) or label,16,c.teal)
     text(249,63,112,42,row.date,16,c.muted,"RIGHT")
     local y=105
     if not large then
-        illo(row,12,y,352,164)
-        y=y+170
+        illo(row,12,y,352,176)
+        y=y+180
     end
     headline(15,y,346,large and 82 or 66,copy.title,large and 30 or 26,c.ink)
-    y=y+(large and 90 or 74)
+    y=y+(large and 90 or 70)
     local body=copy.body[1].."\n\n"..copy.body[2]
     if copy.body[3] then body=body.."\n\n"..copy.body[3] end
-    local content=text(16,y,344,215+(large and 148 or 0),body,large and 24 or 18,c.ink)
+    local content=text(16,y,344,564-y,body,large and 24 or 18,c.ink)
     if content.SetJustifyV then content:SetJustifyV("TOP") end
     rule(570,c.rule)
     control(12,580,112,46,L[6],index,c.wash,c.ink)

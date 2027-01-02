@@ -60,7 +60,7 @@ The practice branch belongs to compact mode. Match uses a separate peer protocol
 | [Music](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Music.lua) | Login playback, track validation, session queue, soundtrack control, silence after Stop, combat transitions and confirmed shared Music changes |
 | [MusicUI](https://github.com/LML-Studio/iPeel/blob/main/iPeel/MusicUI.lua) | SpotiFight Home widget, library, browsing history, Now playing, artist and album links, queue controls, mini player, settings and help |
 | [Factions](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Factions.lua) | EQuestFax standings, private score, faction details and measured PvP estimates |
-| [Insights](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Insights.lua) | Four linked views covering results, rank scenarios, trends and maps |
+| [Insights](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Insights.lua) | Four illustrated tabs, history selection at login, rank scenarios, scaled charts with distinct zero and unavailable states, and map filters |
 | [Inbox](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Inbox.lua) | Team conversations, fan threads, partner composer, albums and full-screen viewer |
 | [Dial](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Dial.lua) | Town shortcut, protected field keys, counts and map pins, eligibility and cancellation |
 | [Atlas](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Atlas.lua) | Map pins, Places, Explore, zoom and pan |
@@ -91,14 +91,14 @@ The practice branch belongs to compact mode. Match uses a separate peer protocol
 | [Apps/WorldMapLocales](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/WorldMapLocales.lua) | Street atlas names and search status in the selected language |
 | [Apps/WorldMap](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/WorldMap.lua) | Street atlas viewport, cab pins, offer selection and search status |
 | [Apps/Native](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/Native.lua) | Taxi and DoughDash screens, navigation, confirmation dialogs and protected spell buttons |
-| [Apps/BankLedger](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/BankLedger.lua) | Observed wallet changes, evidence matching and last recorded balances across characters |
+| [Apps/BankLedger](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/BankLedger.lua) | Observed wallet changes, evidence matching, confirmed zeroes, uncertain historical debits and last in-world balances across characters |
 | [Apps/BankLocales](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/BankLocales.lua) | ClamCents labels and units |
 | [Apps/Bank](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/Bank.lua) | Wallet, activity, periods and crew views |
 | [Apps/CraftLocales](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/CraftLocales.lua) | BonkBay labels and order copy |
 | [Apps/CraftScan](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/CraftScan.lua) | Learned services, supported items and available materials |
 | [Apps/CraftWire](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/CraftWire.lua) | Group and opt-in channel queries, stall offers, requests, expiry and replies |
 | [Apps/Craft](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/Craft.lua) | Customer search, provider prices, stall controls and order review |
-| [Apps/NewsEdition](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/NewsEdition.lua) | Generated offline issue with dated stories, translations and satire labels |
+| [Apps/NewsEdition](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/NewsEdition.lua) | Generated offline issue with dated stories, translations and a separate humor section |
 | [Apps/News](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Apps/News.lua) | Section and story navigation for The Daily Crit |
 | [Main](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Main.lua) | Initialization and synchronization between surfaces |
 
@@ -106,7 +106,7 @@ The practice branch belongs to compact mode. Match uses a separate peer protocol
 
 **Persistent scope** · `PingfistWelcomeDB` stores account-wide guide state. `PingfistDB` stores character preferences, anchors, aggregate results and the last 64 detailed results for each supported map. Session checkpoints retain up to 256 rows for a confirmed UI reload. A new login starts a fresh session. Forever counters are read separately and never imported into the ledger. [Data coverage](Queue.md). The nested phone preferences include display and clock settings and up to 20 partner results plus four separate guide cards. Each explicitly remembered mutual match stores only character name, realm ID and region. Saved team history includes iPeel call text and submitted team lines without sender labels. The Messages list is capped at 20 conversations with 20 entries each. Real direct conversations stay in memory. BattleTags, peer bios and pending invitations are excluded. Optional field diagnostics store up to 180 samples on one character. Imported photo textures are local to the installation. Temporary queues, cooldowns and recent-victim deduplication stay in memory. Inputs from restricted APIs can be absent. Use the [pressure interpretation guide](Nearby-Pressure.md).
 
-**On-device threads** · [Messages](Messages.md) shows preset exchanges by partner and recent cheers by local character. A saved preset records the prompt, identity, personality and optional picture as identifiers. Typed partner messages and their replies last for the session. Each group of five personal match K.O.s can earn a fan picture. The special partner picture needs a verified final total above ten and zero deaths. [Media](Media.md) keeps KekTok likes, follows and saves in memory.
+**On-device threads** · [Messages](Messages.md) shows preset exchanges by partner and recent cheers by local character. A saved preset records the prompt, identity, personality and optional picture as identifiers. Typed partner messages and their replies last for the session. With texts and cheers on, each fifth personal match K.O. earns a picture from the selected partner. The character keeps the latest 20 milestones separately from the final results. The special partner picture needs a verified final total above ten and zero deaths. [Media](Media.md) keeps KekTok likes, follows and saves in memory.
 
 ## Native travel and food apps
 
@@ -144,7 +144,7 @@ The top Home preview uses the two most recent cards. A right swipe switches card
 
 `dispatch.js` simulates a booking, an offer and a kitchen menu without a channel or trade. `standing.js` uses a sample roster for EQuestFax. The browser music player uses bundled tracks, simulated combat and a local volume setting. It cannot read the player's music index or change the WoW Music channel.
 
-The phone build compiles the local guide and personality banks from Courtship. Interactive phone modules include `pocket.js` for conversations, `standing.js` for reputation, `tablet.js` for the full report and `social.js` for profiles. Sample players, clock shortcuts and sample results belong only to the storyboard.
+The phone build compiles the local guide and personality banks from Courtship. Interactive phone modules include `pocket.js` for conversations, `standing.js` for reputation, `stats.js` for the shared sample record, `tablet.js` for the full report and `social.js` for profiles. Sample players, clock shortcuts and sample results belong only to the storyboard.
 
 [The phone](https://github.com/LML-Studio/iPeel/tree/main/storyboard/phone) uses a dedicated shell. The atlas returns a location to the same call flow used by the action list. The social module owns both Match and Contacts. Theme, name and template storage are separate from the archived studies. [Build details](https://github.com/LML-Studio/iPeel/blob/main/storyboard/README.md).
 

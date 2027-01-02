@@ -29,7 +29,7 @@ function buildReview(context,guide,lab){
    id:'heat',title:'K.O.s & pickups',icon:'bolt',
    tryIt:'On the Phone tab, start a new game. Use Next tier to reach five and ten. Try Death, then Regen and Berserking. Buff alerts runs a short example with reminders at ten seconds and zero.',
    actions:[['home','Home'],['messages','Messages']],
-   gap:'Heat resets on death. Every five personal K.O.s in the same match earn a fan photo, even across deaths. Pickup clocks estimate respawns from your own pickups.',
+   gap:'Heat resets on death. With partner texts and K.O. cheers on, every five personal K.O.s in one match earn a photo from your chosen partner, even across deaths. Pickup clocks estimate respawns from your own pickups.',
    checks:['Join late and compare delayed combat events with the scoreboard. Do not replay earlier kills or double-count one credit.',
     'Fill heat at five and peak at ten. Death clears the streak only. Start a second match at zero.',
     'Time personal pickups against actual respawns. For every new K.O., show one private simulation and exclude self and opponents.']
@@ -43,7 +43,7 @@ function buildReview(context,guide,lab){
     'After 21 results keep the last 20 per character. Test mute and confirmed clearing. Never whisper or invite.']
   },{
    id:'stats',title:'Stats & EQuestFax',icon:'stats',
-   tryIt:'In PvP Stats, tap the result ring to see losses. Open EQuestFax to explore the sample reputation charts. Try Exalted, Debt collectors and Battlegrounds for PvP estimates.',
+   tryIt:'In PvP Stats, tap the ring to see losses. In Trends, compare a zero with a missing K.O. count. Open the full report from Results. Try EQuestFax for reputation charts and forecasts.',
    actions:[['stats','PvP Stats'],['reputation','EQuestFax']],
    gap:'Open the tablet explicitly. Queuing can bring a private tip. Compare the phone with the report and the game, separating character totals, local games, session results and reputation.',
    checks:['Compare all four native counts before and after a game. Losses equal played minus wins, including draws.',

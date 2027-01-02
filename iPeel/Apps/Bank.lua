@@ -140,7 +140,7 @@ local function chart(points,total)
     text(20,216,142,26,L(span==0 and "Last 12 readings" or "Daily balance"),15)
     local net=not total.overflow and not total.missing and total.plus-total.minus or nil
     local color=net and net>0 and colors.up or net and net<0 and colors.down or colors.soft
-    text(165,216,164,26,L("Net").."  "..cash(net,true),16,color,"RIGHT",true)
+    text(165,216,164,26,L("Net")..(total.uncertainDebit and " (?)  " or "  ")..cash(net,true),16,color,"RIGHT",true)
     icon("Next",335,218,20,colors.mark)
     local low,high,n=nil,nil,0
     for _,point in ipairs(points) do
@@ -191,7 +191,7 @@ local function flows(total)
         local value=not total.overflow and not total.missing and (incoming and total.plus or -total.minus) or nil
         F:Box(x,354,177,66,colors.panel)
         icon(incoming and "In" or "Out",x+10,360,22,color)
-        text(x+39,358,111,24,L(key),15,colors.soft)
+        text(x+39,358,111,24,L(key)..(not incoming and total.uncertainDebit and " (?)" or ""),15,colors.soft)
         icon("Next",x+150,361,17,colors.soft)
         text(x+12,383,153,29,cash(value,true),22,color,"LEFT",true)
         button(x,354,177,66,nil,function()
@@ -203,7 +203,7 @@ end
 local function item(y,entry,part)
     local amount=entry.delta
     local color=amount>0 and colors.up or colors.down
-    local label=L(entry.kind)
+    local label=L(entry.kind)..(entry.uncertainDebit and " (?)" or "")
     icon("Dot",13,y+7,36,colors.well)
     icon(symbols[entry.kind] or "Coin",20,y+14,22,color)
     text(58,y+1,132,24,label,16)
@@ -225,6 +225,7 @@ local function wallet(w)
     local recent=B.Entries(w,span)
     local stale=selected or B.waiting
     local caption=stale and L("Last seen").."  "..stamp(w.seen).." UTC" or L(quips[quip] or joke(total,recent))
+    if w.money==nil then caption=L(selected and "Log in to confirm" or "Waiting for your balance") end
     banner(name(w),w.money,caption,total.minus>total.plus)
     if not stale then
         -- The teller has a short, entirely local routine. No popups or sounds.
@@ -308,7 +309,9 @@ local function activity(w)
     if breakdown then
         local summary=B.Summary(w,span)
         if not summary.overflow then
-            for id,delta in pairs(summary.sources) do rows[#rows+1]={kind=id:sub(2),delta=delta} end
+            for id,delta in pairs(summary.sources) do
+                rows[#rows+1]={kind=id:sub(2),delta=delta,uncertainDebit=id=="-Other" and summary.uncertainDebit}
+            end
         end
         table.sort(rows,function(a,b)
             if math.abs(a.delta)==math.abs(b.delta) then
@@ -327,8 +330,12 @@ local function activity(w)
     text(10,487,356,30,breakdown and L("Cash flow").."  /  "..L(spans[span]) or L("Latest 160 changes"),14,colors.soft,"CENTER")
 end
 local function crew()
-    local list,sum=B.Wallets()
-    banner(L("Observed wallets").."  /  "..#list,sum,L("The clam is sworn to secrecy."))
+    local list,sum,known=B.Wallets()
+    if known<#list then
+        banner(L("Partial total").."  "..known.."/"..#list,sum,L("Log in to confirm"))
+    else
+        banner(L("Observed wallets").."  /  "..#list,sum,L("The clam is sworn to secrecy."))
+    end
     text(14,158,215,32,L("Last seen").."  /  UTC",16,colors.soft)
     text(243,158,118,32,L("Balance"),16,colors.soft,"RIGHT")
     local first,last=pager(#list,4,true)

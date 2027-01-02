@@ -17,7 +17,7 @@ SOUNDS_DIGEST = "0afa1b51411ca803e199c929aebe13c3d5d4056250270ab3561a19104b4a898
 FONT_DIGEST = "e476562ec9c1e16cf16475895b511f08c804f438cc9a9f80a44ea50a0eeb5b65"
 MUSIC_ICON_DIGEST = "47ec189355cf6ef1c72f26cbb631e941dff5efaf6389b442f6934232de4f90d5"
 # Only the approved public edition may ship. Player editions stay local.
-NEWS_DIGEST = "f5280cb3ee93e19ef2aa2a5d08ff94c58ca7c7876b2b77043f47bda2ba6fb7a5"
+NEWS_DIGEST = "717e04911ef5b56621ab6b15f666677f2f3946415b61868585a7f9ff27a0d1dd"
 # Reviewed public art. A matching filename and geometry alone cannot establish provenance.
 CITY_ART = {
     "Bank/Activity.tga": (64, 64, "8749c487ebfaa411a09b597188a9df2a299f806b36bf908ebf50d28969213a3d"),
@@ -57,7 +57,33 @@ CITY_ART = {
     "News/harbor.tga": (512, 256, "84f24b3a37ecc528ba166824ed262af5cc60de3a6521b0aaec6578bcc92c13db"),
     "News/press.tga": (512, 256, "66cb8b2c0c2865edcfe6d856e47e458377caf9b5692622febaadbaa318a77ba0"),
     "News/sheep.tga": (512, 256, "f3f3664bed96fdebd39d48ab4f273b32d4d3e599a8c72ed5f17c11d489c1f9fd"),
+    "News/bounty.tga": (512, 256, "eeed14078fda56761cdd3d2ee246f3bfe86d28b878d2e06201ecf955d22a0956"),
+    "News/chili.tga": (512, 256, "52fe0b7d7ec877595306d8cad781244e16a71aaa74597c195cf3fb8d274bfe77"),
+    "News/comet.tga": (512, 256, "338b09410fb97863ddc36ea781605fcbef624bedb76333cbe34627c6560c8622"),
+    "News/daggers.tga": (512, 256, "7ce507b013603935a7bf6bf8baef7d05ecd5d813b72a424966e8849851fecfde"),
+    "News/haste.tga": (512, 256, "a3a0b6ca357c491a93fde1ee2fd804e1618947e54da410d801d310e8cee72df5"),
+    "News/lock.tga": (512, 256, "7b87f6b332a62c7c028fc230fd52e1f668e4c9608d7b678b53bd9da44c768f33"),
+    "News/moose.tga": (512, 256, "800cad02996efe91b99da0d7672e469a80d1ebbd66a7e12d739bfd9bce93047a"),
+    "News/orb.tga": (512, 256, "202729d927bc965da504054311f33672c3d38934e41e37b5fc5a73cb8c8bb9ca"),
+    "News/tier.tga": (512, 256, "1db3e4149340ca8815b68d518602a9da65bc39e3fdaa5dbf92090aebfe4e9713"),
+    "News/venom.tga": (512, 256, "7d4640eff6a5f8c4d1a38fac0dc3ffd338552de927cee8f360c6e2cad3c4da1f"),
     "Phone/stats.tga": (128, 128, "70eacf0f842161bfd19cdea8e1e032c69acc6922bc81e9e75174e8d96dd1926f"),
+    "Stats/Arena.tga": (512, 256, "258e49bf5ada0e551b5c0be60415e772ec194d6821bbe41cb97b158f7751a8de"),
+    "Stats/Best.tga": (64, 64, "39b60f72d192536c1a2d31a370063188274a6dede32aef64e99f5a16cf02d23e"),
+    "Stats/Factions.tga": (64, 64, "b78567fcdc6eaf88d622941c86c663a9ecd1cce3db9a23d33f3bf1d32e7c78d0"),
+    "Stats/Filter.tga": (64, 64, "c047900ed2299899858967bea344a32479aa2b6064cd9caa850d8e3ee994c789"),
+    "Stats/History.tga": (64, 64, "72cdbf5b6e95a781c316784db566db6af5fd28d460f2a061b85a3990c89c04d3"),
+    "Stats/Honor.tga": (64, 64, "815805d0f9a4062554902d92f1cdfd1d0d84e84977e0c5fde200bf98f1dc6d81"),
+    "Stats/Maps.tga": (64, 64, "ec9a870a8d792fc293a53d44d9ad5f3b5f4710448bb0cd3cff05ccb55745d0f3"),
+    "Stats/Rank.tga": (64, 64, "df96c7461b2192db0a44640d512b3f03a842f4d206279f546a20e6e07adba975"),
+    "Stats/Report.tga": (64, 64, "6095d5453e800b86225fce1acc25a6a95e62e81c9387e4e464f0708047c12915"),
+    "Stats/Results.tga": (64, 64, "0539ff0db4b839c01aa18701663701c79ee8aafd4afa9b5b966a6d60f040a620"),
+    "Stats/Ribbon.tga": (512, 128, "8a66bab1fd4c1538754837031d102e9ec1d787f28532705648877d32d1cbe7e9"),
+    "Stats/Session.tga": (64, 64, "7844fdf3c845bd2fd020f0ee52d6b9892cd1c1b9b1afb57777a1b7a3ce62c40c"),
+    "Stats/Settings.tga": (64, 64, "00d6879376206819219f53d361ddbba34c5a04d91af4e7903f98705e079bffe5"),
+    "Stats/Source.tga": (64, 64, "7a92b58568dbafc8b3d88d0905b2d384be30184fa24307cfe0589f2b378f9a5c"),
+    "Stats/Trends.tga": (64, 64, "1f03e5748e51b0802fa16e258d7b851752c743f0a63575f3df147556347d4f30"),
+    "Stats/Trophy.tga": (64, 64, "4cb9bdd2eb0d97b880de5069d26617120b07d60d6c4b236e50dc07984a95cfe1"),
     "WorldMap/Cab.tga": (128, 128, "191c6fea74e186434fa7735ba9c3aa65ee0a1453af63c725cc7b3f18fef29f20"),
     "WorldMap/Day.tga": (2048, 2048, "c759456dbbe210e2d6afe60927253379e4334291e9cf796989ede29585ac16d4"),
     "WorldMap/Night.tga": (2048, 2048, "a6ccd378c15aadb4d3ec0c3b5b106c9ddeaf9386fea4d69e66036ef37d18d90d"),
@@ -171,7 +197,7 @@ def inventory():
     files.update(MEDIA + name for name in [*TGA, *ALBUM, *SOUNDS, *MUSIC, "BarlowCondensed-Bold.ttf", "BarlowCondensed-OFL.txt"])
     files.update(PREFIX + "Apps/Art/" + name for name in APP_ART)
     files.update(PREFIX + "Apps/" + name for name in ("LICENSE", "NOTICE.txt"))
-    require(len(files) == len({name.casefold() for name in files}) == 791, "Review file inventory")
+    require(len(files) == len({name.casefold() for name in files}) == 817, "Review file inventory")
     return files
 
 
@@ -298,7 +324,7 @@ def public_kit(sources):
     for slot, original in REPLACEMENTS.items():
         for suffix in (".ogg", "Soft.ogg"):
             contents[MEDIA + slot + suffix] = sources[MEDIA + original + suffix]
-    require(len(contents) == len({name.casefold() for name in contents}) == 804, "Review public kit")
+    require(len(contents) == len({name.casefold() for name in contents}) == 830, "Review public kit")
     require(sum(map(len,contents.values())) < 1_000_000_000, "Runtime exceeds the 1 GB budget")
     return version, contents
 

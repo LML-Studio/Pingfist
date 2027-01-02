@@ -1,4 +1,4 @@
-[![iPeel by Tel'Abim Mobile. Wrong continent? We know a guy. Three gold handsets under the harbor lights.](docs/media/city/hero.png)](docs/CITY.md)
+[![iPeel by Tel’Abim Mobile. “We never lose.” About that... The tablet shows nine wins and three losses.](docs/media/scoreboard.png)](docs/wiki/Queue.md)
 
 # iPeel for WoW Forever
 
@@ -6,15 +6,37 @@ Somewhere on Tel'Abim, a gnome taught a banana to ring. We gave it to the only p
 
 Open **Call** in a battleground to warn your team in one click. Open it back in town to hail a warlock. While you wait, find an enchanter, check your gold or read how a sheep passed the raid's ready check.
 
-**[Take the illustrated tour](docs/CITY.md)** · **[Install or upgrade](docs/INSTALL.md)** · [Try the browser phone](https://lml-studio.github.io/iPeel/phone/#home) · [Player guide](docs/wiki/Home.md) · [GitHub wiki](https://github.com/LML-Studio/iPeel/wiki)
+**[Read your PvP report](#pvp-stats)** · **[Take the illustrated tour](docs/CITY.md)** · **[Install or upgrade](docs/INSTALL.md)** · [Try the browser phone](https://lml-studio.github.io/iPeel/phone/#home) · [Player guide](docs/wiki/Home.md) · [GitHub wiki](https://github.com/LML-Studio/iPeel/wiki)
 
-**1.0.0-apps.2 · Forever test build.** In game, field calls can send immediately. Opening **Map** outdoors or **Taxi** can start a real driver search. Check [what leaves your phone](docs/wiki/Controls.md#who-hears-a-call) before trying a service. [Native verification is still open](docs/PLAYTEST.md#city-checks).
+**1.0.0-apps.2 · Forever test build · 830 files.** An earlier [804-file build](https://github.com/LML-Studio/iPeel/commit/ac8c5650cc078361db24bab2967072303222304f) has the same version. Check the commit and kit checksum. In game, field calls can send immediately. Opening **Map** outdoors or **Taxi** can start a real driver search. Check [what leaves your phone](docs/wiki/Controls.md#who-hears-a-call) before trying a service. [Native verification is still open](docs/PLAYTEST.md#city-checks).
 
-*The phone pictures show Lua layouts rendered offline with fictional examples. Tap a gallery screen to enlarge it. Earlier tours and clips can show older controls. The [browser demo](docs/wiki/Storyboard.md) simulates play and may show an earlier build.*
+*Phone and tablet screens are offline Lua renders. Characters, scores, fares and balances are fictional. Separate examples use different match histories. Tap a gallery screen to enlarge it. Earlier tours and clips can show older controls. The [browser demo](docs/wiki/Storyboard.md) simulates play and may show an earlier build.*
 
-[Street map](#street-map) · [BonkBay](#bonkbay) · [ClamCents](#clamcents) · [Daily Crit](#the-daily-crit) · [Taxi and food](#taxi-and-doughdash) · [SpotiFight](#spotifight) · [KekTok](#kektok) · [Call and Map](#call-and-map) · [Messages](#messages) · [EQuestFax](#equestfax) · [Setup](#get-connected)
+[PvP Stats](#pvp-stats) · [Partner photos](#your-fifth-ko-has-a-fan-club) · [Street map](#street-map) · [BonkBay](#bonkbay) · [ClamCents](#clamcents) · [Daily Crit](#the-daily-crit) · [Taxi and food](#taxi-and-doughdash) · [SpotiFight](#spotifight) · [KekTok](#kektok) · [Call and Map](#call-and-map) · [Messages](#messages) · [EQuestFax](#equestfax) · [Setup](#get-connected)
 
 **Five seconds to spare?** Type `/ipeel phone`. If **Clock → Timer** is idle, enter `00:05` and tap **Start**. Leave any running or paused timer alone and try this later. Dock with the right button and look for [one alert you can dismiss](docs/media/city/alert.png). No driver, guildmate or sheep will hear it. [See the steps](docs/CITY.md#five-seconds)
+
+## PvP Stats
+
+**The trouble with “we never lose” is that somebody kept score.** Tap the crossed blades on Home or type `/ipeel stats`. Your first stop is **Results**. Even before today's first queue, you can see your character's saved record or the counters Forever makes available.
+
+<p align="center">
+  <a href="docs/media/scoreboard/results.png"><img src="docs/media/scoreboard/results.png" width="252" alt="Results. Three wins and one loss in four saved matches, with 31 personal K.O.s."></a>
+  <a href="docs/media/scoreboard/rank.png"><img src="docs/media/scoreboard/rank.png" width="252" alt="Rank. The next target shows 335 of 900 rank points."></a>
+  <a href="docs/media/scoreboard/maps.png"><img src="docs/media/scoreboard/maps.png" width="252" alt="Maps. Darkspear Islands is selected above the four battlegrounds in the light theme."></a>
+</p>
+
+Use the source at the top to compare **iPeel** with **Forever**. They can describe the same fights. Adding them would be an excellent way to win an argument and a terrible way to keep score. Choose **Session** to count just the current run. Check **Rank** for progress and **Maps** for the field breakdown.
+
+**Find the game where you scored zero.** Open **Trends → All → iPeel → K.O.** On the eight-match chart, look at the fifth and sixth games. You won Alterac Valley with zero killing blows. Arathi Basin has a question mark because the phone missed the reading. The last bar is a win in Warsong Gulch. In game, tap that bar to see the total of 13 killing blows.
+
+<p align="center">
+  <a href="docs/media/scoreboard/trends.png"><img src="docs/media/scoreboard/trends.png" width="252" alt="Four recorded matches. Darkspear Islands is selected with 13 killing blows."></a>
+  <a href="docs/media/scoreboard/history-gaps.png"><img src="docs/media/scoreboard/history-gaps.png" width="252" alt="Eight matches in the iPeel log. The fifth reads 0, the sixth is unknown and the eighth reads 13."></a>
+  <a href="docs/media/scoreboard/gaps.png"><img src="docs/media/scoreboard/gaps.png" width="252" alt="Session filter with the missing Arathi Basin reading selected."></a>
+</p>
+
+[Try the matching browser charts](docs/wiki/Storyboard.md#replay-the-scoreboard) · [Check the sources at login](docs/wiki/Queue.md#at-login) · [Read the full tablet](docs/CITY.md#the-big-screen) · [See the earlier city cover](docs/media/city/hero.png)
 
 ## Street map
 
@@ -66,7 +88,9 @@ Open **Apps → ClamCents**. In this example Mira brought in **9g 94s 50c** and 
   <a href="docs/media/city/bank-crew.png"><img src="docs/media/city/bank-crew.png" width="252" alt="Crew lists four fictional characters and the time of each last observation."></a>
 </p>
 
-Check **Activity** for the changes behind that number. Switch between this session, seven days and thirty days. **Crew** adds the last balances seen on your characters. The phone can't count an alt it has never met.
+Check **Activity** for the changes behind that number. Switch between this session, seven days and thirty days. **Crew** adds the last balances seen on your characters. A confirmed empty wallet counts as zero. **No data** leaves that character out of the sum. A last reading from another character should survive the trip back to yours.
+
+**Try it without spending a copper.** Check [two known wallets and a gap](docs/media/dispatch2/crew-partial.png), log in on the missing character, let the balance settle, then come back and [compare all three](docs/media/dispatch2/crew-confirmed.png). If you see a question mark on an older debit, [check what the phone could verify](docs/wiki/ClamCents.md#after-switching-characters).
 
 The opening balance stays out of income. An auction listing alone earns nothing here. The phone needs a matching change when you collect the proceeds. Where the source is uncertain, check the wallet first. [How ClamCents counts](docs/wiki/ClamCents.md)
 
@@ -74,12 +98,12 @@ The opening balance stays out of income. An auction listing alone earns nothing 
 
 **“Sheep passes ready check.”** The raid leader would like to hear from the other thirty-nine.
 
-Open **Apps → Daily Crit**. Choose **WoW Forever** for dated stories with a source, or **Satire** for fiction. Open a headline and try **Larger text**. The campfire gives up its seat so the words can stretch out.
+Open **Apps → Daily Crit**. **WoW Forever** has ten illustrated, dated reports from Wowhead. **Troll News** has three jokes and a surprisingly competent sheep. Open the chili story and try **Larger text**. The pot gets out of the way so the words can stretch out.
 
 <p align="center">
   <a href="docs/media/city/news.png"><img src="docs/media/city/news.png" width="252" alt="The Daily Crit shows three dated headlines and the source of each story."></a>
-  <a href="docs/media/city/news-story.png"><img src="docs/media/city/news-story.png" width="252" alt="A campfire story with an illustrated header and a Larger text control."></a>
-  <a href="docs/media/city/satire.png"><img src="docs/media/city/satire.png" width="252" alt="Satire desk with a fictional sheep, a fishing reversal and a very needy chest."></a>
+  <a href="docs/media/city/news-story.png"><img src="docs/media/city/news-story.png" width="252" alt="Dragonbreath Chili with an illustrated header and a Larger text control."></a>
+  <a href="docs/media/city/satire.png"><img src="docs/media/city/satire.png" width="252" alt="Troll News with a sheep, a fishing reversal and a very needy chest."></a>
 </p>
 
 The edition travels with the add-on. Your phone can read it underground, underwater and during an unusually long explanation of loot rules. It never fetches a live feed. [Read the paper or prepare a local edition](docs/wiki/Daily-Crit.md)
@@ -99,6 +123,7 @@ In town or in the open world, choose **Call → Call a taxi**. The yellow cab al
 </p>
 
 - **Need a ride?** Pick a destination, compare the driver, queue and fare, then [check the quote](docs/media/city/quote.png) before confirming. A gryphon may cost less. It also makes you look at every tree along the way.
+- **One driver, one listing.** Taxi can pick up compatible Wuber 2.9.28 offers in the same list and on the [street map](docs/wiki/Street-Map.md). A second announcement from the same driver should leave you with [one fare](docs/media/dispatch2/mixed-offers.png). Review the [Stormwind quote](docs/media/dispatch2/mixed-quote.png) before asking. Real bookings still need a two-player check. Check [how the two add-ons work together](docs/wiki/Taxi-and-DoughDash.md#compatible-drivers) before booking.
 - **Offer a ride** from the spot where you want riders to arrive. Check the detected location, set a fare and tap **Go live**. Confirm to share the listing, including your location. Bring a warlock, a Soul Shard and two friends who know what “click the portal” means.
 - **More** keeps [the flight planner, trip log and network settings](docs/wiki/Taxi-and-DoughDash.md#more-than-a-meter) out of the way until you want them.
 
@@ -233,7 +258,7 @@ Prefer [Drog](docs/media/native/welcome.png)? He can lift a kodo. He would like 
 
 <p align="center">
   <a href="docs/media/one/hidden.png"><img src="docs/media/one/hidden.png" width="252" alt="On the first visit, Match shows what sharing means and leaves the profile hidden."></a>
-  <a href="docs/media/heart/browse.png"><img src="docs/media/heart/browse.png" width="252" alt="Astra is browsing Arathi Basin. Swipe the portrait to browse or the bio to vote."></a>
+  <a href="docs/media/heart/browse.png"><img src="docs/media/heart/browse.png" width="252" alt="Astra’s Arathi Basin profile. Swipe the portrait to browse photos or the bio to vote."></a>
   <a href="docs/media/heart/album.png"><img src="docs/media/heart/album.png" width="252" alt="Astra offers three pictures, a healing arrangement involving baked goods and a moving company sponsor."></a>
 </p>
 
@@ -250,16 +275,16 @@ Prefer [Drog](docs/media/native/welcome.png)? He can lift a kodo. He would like 
 ## Your fifth K.O. has a fan club
 
 <p align="center">
-  <a href="docs/media/city/stack-previous.png"><img src="docs/media/city/stack-previous.png" width="252" alt="Fourteen personal K.O.s, ten this life and a blazing meter."></a>
-  <a href="docs/media/city/pvp.png"><img src="docs/media/city/pvp.png" width="252" alt="PvP Stats shows eight wins, three losses and unavailable rank data."></a>
-  <a href="docs/media/city/trends.png"><img src="docs/media/city/trends.png" width="252" alt="The Trends chart compares personal K.O.s across recent games."></a>
+  <a href="docs/media/dispatch2/mira-choice.png"><img src="docs/media/dispatch2/mira-choice.png" width="252" alt="Pearl chooses Mira in the portrait picker."></a>
+  <a href="docs/media/dispatch2/mira-5.png"><img src="docs/media/dispatch2/mira-5.png" width="252" alt="At five personal K.O.s Mira appears on Home with a message about pancakes."></a>
+  <a href="docs/media/dispatch2/mira-thread-10.png"><img src="docs/media/dispatch2/mira-thread-10.png" width="252" alt="At ten K.O.s the same portrait and name appear with a new photo."></a>
 </p>
 
-Look for the new **PvP Stats** icon beside the red EQ. Try a bit of arithmetic.
+Choose a portrait and keep partner texts and cheers on. In this example, Mira has pancakes on her mind at five. At ten, she raises a toast. [Try the same test at fifteen and twenty](docs/wiki/Messages.md#did-dying-at-four-ruin-my-photo).
 
 Four personal K.O.s. One death. One more K.O. **The meter says one. Your fans counted five.** Both are right.
 
-Heat follows your current life. Five fills the bar, ten gets the warranty department involved. Your match total survives death. With cheers enabled, each fifth personal K.O. earns a picture. Finish with **11 or more and a verified zero deaths** for a special partner photo when partner texts are on.
+Heat follows your current life. Five fills the bar, ten gets the warranty department involved. Your match total survives death. With partner texts and cheers on, **the partner you chose sends the selfie at 5, 10, 15, 20 and every five after that**. The Fan club handles the running commentary. Finish with **11 or more and a verified zero deaths** for a special partner photo when partner texts are on.
 
 The album includes **160 square pictures**. The sender's portrait stays with each message, even if your taste in people changes. [How the Fan club keeps score](docs/wiki/Messages.md#did-dying-at-four-ruin-my-photo)
 
@@ -281,26 +306,26 @@ Look for the red **EQ** on Home or type `/ipeel equestfax`. Your **Faction Credi
 
 ## “We always win here.” Open the tablet.
 
-[![The PvP report tablet compares field records, objectives, win rate and reputation.](docs/media/native/tablet-overview.png)](docs/media/native/tablet-overview.png)
+[![Overview. Nine wins in twelve matches, and a queue for Arathi Basin.](docs/media/scoreboard/tablet-overview.png)](docs/media/scoreboard/tablet-overview.png)
 
-Select Warsong Gulch. Give your friend a moment.
+Nine wins from twelve logged games. **75%**. Give your friend a moment. The **41** beside Forever is a separate counter, and **01:13** is how long you've waited for Arathi Basin. Your history filter can stay on all four fields while you queue for just one.
 
-Track up to four queues, inspect a particular game, compare sessions and see how close you are to your next rank. Outside an active battleground or invitation, choose **PvP Stats → Results → Open full PvP report**. Tap the fingerprint to return to the phone. Invitations still go through WoW.
+Track up to four queues, inspect a particular game, compare sessions and see how close you are to your next rank. Outside an active battleground or invitation, choose **PvP Stats → Results → Open full PvP report**. **Overview**, **Session**, **Records**, **Reputations** and **PvP Rank** share one tablet. Tap the fingerprint to return to the phone. Invitations still go through WoW.
 
 <details>
 <summary><strong>Open the rest of the report</strong> · Session, records, reputation and rank</summary>
 
 <p align="center">
-  <a href="docs/media/native/tablet-session.png"><img src="docs/media/native/tablet-session.png" width="374" alt="Session report with game-by-game totals."></a>
-  <a href="docs/media/native/tablet-best.png"><img src="docs/media/native/tablet-best.png" width="374" alt="Personal records and highlighted performances."></a>
+  <a href="docs/media/scoreboard/tablet-session.png"><img src="docs/media/scoreboard/tablet-session.png" width="397" alt="Session. Eight wins and three losses in the current run."></a>
+  <a href="docs/media/scoreboard/tablet-records.png"><img src="docs/media/scoreboard/tablet-records.png" width="397" alt="Records. Compare personal bests across all four maps."></a>
 </p>
 
 <p align="center">
-  <a href="docs/media/native/tablet-rep.png"><img src="docs/media/native/tablet-rep.png" width="374" alt="Reputation progress across the four battlegrounds."></a>
-  <a href="docs/media/native/tablet-rank.png"><img src="docs/media/native/tablet-rank.png" width="374" alt="The rank report compares estimates and current progress."></a>
+  <a href="docs/media/scoreboard/tablet-reputations.png"><img src="docs/media/scoreboard/tablet-reputations.png" width="397" alt="Reputations. Arathi Basin has 6,059 points to go."></a>
+  <a href="docs/media/scoreboard/tablet-rank.png"><img src="docs/media/scoreboard/tablet-rank.png" width="397" alt="PvP Rank. Compare the current progress and rank estimates."></a>
 </p>
 
-[Phone rank preview](docs/media/native/rank.png) · [Compare rank scenarios](docs/media/native/scenarios.png) · [See where the numbers come from](docs/wiki/Queue.md)
+[Phone rank preview](docs/media/scoreboard/rank.png) · [Check source coverage](docs/wiki/Queue.md) · [Earlier rank scenarios](docs/media/native/scenarios.png)
 
 </details>
 
@@ -346,6 +371,6 @@ We're still building apps. [Try the interactive storyboard](https://lml-studio.g
 
 **Thank you for choosing Tel'Abim Mobile. Please remember to pick up a vase.**
 
-[What's new](CHANGELOG.md) · [Every pull request through Apps 1](docs/HISTORY.md) · [Known limits](docs/roadmap.md) · [Contributing](CONTRIBUTING.md) · [Source and tests](docs/PARITY.md) · [Release criteria](docs/wiki/Release-and-Credits.md) · [Credits](NOTICE.md) · [Private reports](SECURITY.md)
+[What's new](CHANGELOG.md) · [All 32 pull requests through the first Apps 2 build](docs/HISTORY.md) · [Known limits](docs/roadmap.md) · [Contributing](CONTRIBUTING.md) · [Source and tests](docs/PARITY.md) · [Release criteria](docs/wiki/Release-and-Credits.md) · [Credits](NOTICE.md) · [Private reports](SECURITY.md)
 
 Made by **LML Studio** for the WoW Forever community.

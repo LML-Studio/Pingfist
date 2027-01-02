@@ -8,11 +8,11 @@ Open **Apps → Daily Crit** or type `/ipeel dailycrit` in phone mode. The title
 
 ## Read a story between pulls
 
-1. Pick **WoW Forever**. Check the publisher and date beside the headline. In the [light theme](../media/city/news-light.png), find the same campfire as in the dark edition above.
-2. Open [Camp buffs get a second wind](../media/city/news-story.png). The byline credits Blizzard and the date reads **2026-12-18**. A later game update could change the advice. The date belongs to the story.
+1. Pick **WoW Forever**. The date beside **Offline edition** shows when the paper was checked. In the [light theme](../media/city/news-light.png), find the same pot of chili as in the dark edition above.
+2. Open [Chili loses its spell power kick](../media/city/news-story.png). Wowhead published the source on **2026-12-22**. This is the story date. Later changes may affect the advice.
 3. Tap [Larger text](../media/city/news-large.png). The picture makes room for larger print. Choose **With art** to bring it back. This choice lasts through other articles in the same session.
-4. Use **Next** to read the next article in that section. **1/3** means you're reading the first of three. After the last one, Next circles back to the first. A one-story section has no Next button. **Headlines** or the phone's back arrow returns to the page containing the current story.
-5. Tap **Satire** to [check the other desk](../media/city/satire.png). Open [Sheep passes ready check](../media/city/satire-story.png) and look for **Fiction** above the headline. The sheep has no authority over your loot. From the article, go back twice to reach Apps.
+4. Use **Next** to read the next article in that section. **1/10** means you're reading the first of ten. After the last one, Next circles back to the first. **Headlines** or the phone's back arrow returns to the page containing the current story. Opened stories stay **Read** until a UI reload.
+5. Tap **Troll News** to [check the humor page](../media/city/satire.png). Open [Sheep passes ready check](../media/city/satire-story.png). The sheep has no authority over your loot. Return to the headlines and switch back to **WoW Forever** to pick up on the same page. Going back from the index returns to Apps and resets page positions.
 
 Each page holds up to three headlines. When a section has more, use **Previous** and **Next** on the front page, swipe sideways across a headline or turn the mouse wheel over it. A three-story section fits on one page.
 
@@ -21,7 +21,7 @@ Each page holds up to three headlines. When a section has more, use **Previous**
 | Section | How to read it |
 | --- | --- |
 | **WoW Forever** | Dated summaries with Blizzard or Wowhead credit. The [edition file](https://github.com/LML-Studio/iPeel/blob/main/tools/news/edition/news.json) keeps the original source links for readers outside the game. |
-| **Satire** | [Original jokes](https://github.com/LML-Studio/iPeel/blob/main/tools/news/edition/satire.json) carry a **Fiction** label on both the front page and the article. |
+| **Troll News** | [Three original jokes](https://github.com/LML-Studio/iPeel/blob/main/tools/news/edition/satire.json) with their own illustrations and no news byline. |
 | **My page** | Appears only in an edition built with local contributions. Those articles carry **Unverified**. There is no posting button or message to other players. |
 
 The app uses the phone language when a translation exists. Missing translations fall back to the original text. For a different phone language, follow [Controls](Controls.md). If the paper opens with no stories, check that you installed the complete build. Waiting for a better signal won't bring the press back.

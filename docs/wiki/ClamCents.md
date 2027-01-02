@@ -49,4 +49,21 @@ Tap another character for that wallet's **7 days** or **30 days**. Its chart als
 
 ClamCents records changes while the app is closed too. Account data in `iPeelBankDB` includes character identifiers, names, realms, dated balances, categories and amounts. It keeps up to 90 observed days per wallet. It sends no reports to other players. Keep these saves private and cover names and balances in any screenshots you share.
 
+### After switching characters
+
+**An empty pocket and a missing wallet tell different stories.** This separate illustration uses three characters. Flint's confirmed **0c** counts toward **2/3**. Ember has **No data**. Mira's wallet holds **192g 3s 54c**.
+
+[![Crew shows two usable balances, including a real zero. Ember is missing.](../media/dispatch2/crew-partial.png)](../media/dispatch2/crew-partial.png)
+
+1. On one account, open **Apps → ClamCents → Crew**. Note the current character's balance privately.
+2. Log out normally and sign in on a different character with iPeel enabled. Wait in the world for the balance to settle. If it reads zero, allow another reading. A purchase or transfer is unnecessary.
+3. Switch back. Check the name, amount and last observation for both. In the [completed example](../media/dispatch2/crew-confirmed.png), Ember's **67g 50s 98c** brings the total to **259g 54s 52c**. Flint still has **0c**. Returning to Mira did not turn Ember's wallet into income.
+4. Repeat after a UI reload. If a balance is still missing, check the character, account, enabled add-on and timestamp before drawing conclusions. Keep saves, names and exact amounts out of public reports.
+
+**Crew** uses the most recent balance observed in the world for each character ID in the same WoW account save. Matching names and other account saves stay separate. Leaving the world, logging out or reloading finishes pending records without sampling a closing balance. A zero needs a second in-world reading. If you leave before it can be confirmed, the previous balance stays on file until the next reading.
+
+An older build could save zero and an **Other** debit when leaving the game. A real last purchase can look the same. **No data** and **Partial total** mean a wallet still needs confirmation. The fraction counts the wallets included in the total. Log in once on each affected character with iPeel enabled, let the wallet settle, then check Crew again. No transfer or purchase is needed.
+
+The first confirmed reading starts a session without booking a credit. Existing activity stays in place. **(?)** marks an uncertain older debit and any recorded spending or net totals that include it. The chart leaves a gap for an unconfirmed closing balance. A new observation cannot prove which older purchases were real.
+
 [Controls](Controls.md) · [Installation](Installation.md) · [Field checks](Validation.md) · [Home](Home.md)

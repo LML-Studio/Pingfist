@@ -115,7 +115,9 @@ assert(S.DiscoveryOpen("soulber"))
 wait(2)
 assert(queries()==4)
 for i,m in ipairs(sent) do
-    assert(m.route==(i%2==1 and "CHANNEL" or "GUILD") and m.msg:match("~Soulber$"))
+    assert(m.route==(i%2==1 and "CHANNEL" or "GUILD"))
+    local tail=m.prefix=="WUBER" and m.route=="CHANNEL" and "~Soulber~%a%a%a%a$" or "~Soulber$"
+    assert(m.msg:match(tail),"only a faction-channel ask carries a private reply token")
 end
 S.DiscoveryClose()
 F.app="map"

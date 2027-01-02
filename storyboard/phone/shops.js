@@ -34,40 +34,78 @@ function shopsView(key){
  return root;
 }
 
+// Like the phone, remember reading choices across visits, only until reload.
+const critSeen=new Set();
+let critLarge=false;
 function critEdition({root,art,control,tab,draw}){
- const desks={news:'WoW Forever',satire:'Satire'};
- const edition=cityNews.filter(item=>Object.hasOwn(desks,item.kind)).sort((a,b)=>
-  b.date.localeCompare(a.date)||a.id.localeCompare(b.id));
- let desk='news',page=0,current=null,large=false;
- const stories=()=>edition.filter(item=>item.kind===desk);
+ const desks={news:'WoW Forever',satire:'Troll News'};
+ const bookmark={news:0,satire:0};
+ let desk='news',page=0,current=null;
+ const stories=()=>cityNews.stories.filter(item=>item.kind===desk);
  const rows=()=>stories().slice(page*3,page*3+3);
- const press=item=>'<small><time datetime="'+esc(item.date)+'">'+esc(item.date)+'</time> · '+
-  (item.kind==='satire'?'Fiction':esc(item.credit||'Forever'))+'</small>';
+ const date=value=>'<time datetime="'+esc(value)+'">'+esc(value)+'</time>';
+ const press=item=>'<small>'+(current===null?'':desks[desk]+' · ')+
+  (item.kind==='news'?esc(item.credit)+' · ':'')+date(item.date)+'</small>';
  const picture=item=>art('News/'+item.art,'critPhoto');
  function front(focus){
   current=null;
+  el('title').innerHTML='Offline edition · '+date(cityNews.updated);
   const pages=Math.ceil(stories().length/3);
-  const cards=rows().map((item,i)=>control('article-'+i,
-   picture(item)+'<span>'+press(item)+'<strong>'+esc(item.title)+'</strong></span>'+symbol('next',20),
-   'critStory')).join('');
+  const entries=rows();
+  const cards=entries.map((item,i)=>{
+   const status=critSeen.has(item.id)?'Read':'Unread';
+   return control('article-'+i,picture(item)+'<small class="critStatus">'+status+'</small>'+
+    '<span>'+press(item)+'<strong>'+esc(item.title)+'</strong></span>'+symbol('next',20)+
+    (entries.length===1?'<span class="critExcerpt">'+esc(item.body[0])+'</span>':''),
+    'critStory'+(status==='Read'?' critRead':''));
+  }).join('');
   const turns=pages>1?'<footer>'+control('previous','Previous','',page?'':'disabled')+
-   (page+1)+' / '+pages+control('next','Next','',page+1<pages?'':'disabled')+'</footer>':'';
+   '<span aria-live="polite">'+(page+1)+' / '+pages+'</span>'+control('next','Next','',page+1<pages?'':'disabled')+'</footer>':'';
   draw('front','<header>'+art('News/Icon')+'<h2><img alt="The Daily Crit" src="'+esc(cityArt('News/Mast'))+'"></h2></header>'+
    '<nav aria-label="News desk">'+Object.keys(desks).map(id=>tab(id,desks[id],desk)).join('')+'</nav>'+
    (cards||'<p>No stories in this edition.</p>')+
-   (turns||'<p class="critNote">'+(desk==='news'?'Offline edition · Updated with the add-on.':'Fiction · Printed under Polymorph.')+'</p>'),'Apps',focus);
+   (turns||'<p class="critNote">'+(desk==='news'?'News updates with the add-on.':'Our editor ate the sports page.')+'</p>'),'Apps',focus);
  }
  function read(index,focus){
   current=index;
   const item=rows()[index];
+  critSeen.add(item.id);
   const position=page*3+index+1;
-  const next=stories().length>1?control('another','Next '+position+'/'+stories().length):'';
-  draw('article','<article tabindex="-1" class="'+(large?'critLarge':'')+'">'+press(item)+
-   (large?'':picture(item))+'<h2>'+esc(item.title)+'</h2>'+
+  el('title').textContent='Daily Crit · '+position+'/'+stories().length;
+  const next=stories().length>1?control('another','Next'):'';
+  draw('article','<article tabindex="-1" class="'+(critLarge?'critLarge':'')+'">'+press(item)+
+   (critLarge?'':picture(item))+'<h2>'+esc(item.title)+'</h2>'+
    item.body.map(text=>'<p>'+esc(text)+'</p>').join('')+
-   '<footer>'+control('return','Headlines')+control('print',large?'Illustrated':'Large print')+next+
+   '<footer>'+control('return','Headlines')+control('print',critLarge?'With art':'Larger text')+next+
    '</footer></article>','',focus);
  }
+ function turn(delta){
+  const last=Math.ceil(stories().length/3)-1;
+  page=Math.min(last,Math.max(0,page+delta));
+  front('article-0');
+ }
+ // Preserve normal page scrolling when enlarged text needs vertical space.
+ let start,lastWheel=-Infinity;
+ root.onpointerdown=e=>{
+  const card=e.target.closest('.critStory');
+  if(!card||!e.isPrimary||e.button)return;
+  start=e;
+  card.setPointerCapture(e.pointerId);
+ };
+ root.onpointercancel=root.onlostpointercapture=()=>{start=null};
+ root.onpointerup=e=>{
+  if(start?.pointerId!==e.pointerId)return;
+  const dx=e.clientX-start.clientX,dy=e.clientY-start.clientY;
+  start=null;
+  if(Math.abs(dx)>Math.max(32,Math.abs(dy)))turn(dx<0?1:-1);
+ };
+ root.onwheel=e=>{
+  if(!e.target.closest('.critStory')||e.ctrlKey||!e.deltaY||stories().length<=3||
+   el('page').scrollHeight>el('page').clientHeight)return;
+  e.preventDefault();
+  if(e.timeStamp-lastWheel>180)turn(Math.sign(e.deltaY));
+  lastWheel=e.timeStamp;
+ };
  root.goBack=()=>{
   if(current===null)return false;
   front('article-'+current);
@@ -75,15 +113,15 @@ function critEdition({root,art,control,tab,draw}){
  };
  front();
  return action=>{
-  if(Object.hasOwn(desks,action)){desk=action;page=0;front(desk)}
+  if(Object.hasOwn(desks,action)){bookmark[desk]=page;desk=action;page=bookmark[desk];front(desk)}
   else if(action.startsWith('article-'))read(Number(action.slice(8)));
   else if(action==='return')root.goBack();
-  else if(action==='print'){large=!large;read(current,'print')}
+  else if(action==='print'){critLarge=!critLarge;read(current,'print')}
   else if(action==='another'){
    const n=(page*3+current+1)%stories().length;
    page=Math.floor(n/3);read(n%3);
   }
-  else if(action==='previous'||action==='next'){page+=action==='previous'?-1:1;front('article-0')}
+  else if(action==='previous'||action==='next')turn(action==='previous'?-1:1);
  };
 }
 
@@ -403,19 +441,25 @@ function clamLedger({root,art,control,tab,draw,coins}){
    [30,'20:47','Other',-820],[30,'21:05','Auction mail',183010]
   ]},
   {name:'Pip',opening:291006,events:[[7,'16:00','Trade',12500],[26,'16:22','Mob loot',107],[29,'15:01','Quest',8503]]},
+  // A confirmed empty purse and a missing opening reading are different states.
+  // Neither character generates a transaction on arrival or departure.
+  {name:'Nori',opening:0,seen:[29,'19:34'],events:[]},
+  {name:'Coral',opening:null,seen:[27,'13:45'],events:[]},
   {name:'Hazel',opening:176520,events:[[21,'11:52','Trade',150000],[24,'17:09','At vendor',-12300],[25,'20:03','Mob loot',9]]}
  ].map(w=>{
   let balance=w.opening;
   const changes=w.events.map(([day,time,kind,delta])=>({day,time,kind,delta,balance:balance+=delta}));
-  return {name:w.name,changes,balance};
+  const seen=changes.at(-1)||{day:w.seen[0],time:w.seen[1],balance};
+  return {name:w.name,changes,balance,seen};
  });
- let owner=0,span='session',view='wallet',filter='',source='',page=0,help=false;
+ let owner=0,span='session',view='wallet',filter='',source='',page=0,crewPage=0,help=false;
  const wallet=()=>wallets[owner];
  const changes=()=>wallet().changes.filter(r=>r.day>30-periods[span]);
- const total=rows=>rows.reduce((sum,r)=>sum+r.delta,0);
+ const total=rows=>wallet().balance===null?null:rows.reduce((sum,r)=>sum+r.delta,0);
  const positive=r=>r.delta>0;
  const negative=r=>r.delta<0;
- const signed=value=>'<b class="'+(value<0?'clamOut':'clamIn')+'">'+(value<0?'-':value>0?'+':'')+coins(value)+'</b>';
+ const amount=value=>value==null?'No data':coins(value);
+ const signed=value=>'<b class="'+(value<0?'clamOut':value>0?'clamIn':'')+'">'+(value<0?'-':value>0?'+':'')+amount(value)+'</b>';
  const date=day=>'12-'+String(day).padStart(2,'0');
  const stamp=r=>date(r.day)+' '+r.time;
  const icon=name=>art('Bank/'+name,'clamIcon');
@@ -424,8 +468,8 @@ function clamLedger({root,art,control,tab,draw,coins}){
   .map(id=>tab(id,ranges[id],span)).join('')+'</nav>';
  const tabs=()=>'<nav aria-label="ClamCents" class="clamTabs">'+Object.keys(badges)
   .map(id=>tab(id,icon(badges[id])+badges[id],view==='balances'?'wallet':view)).join('')+'</nav>';
- const banner=(caption,amount,line)=>'<header class="clamReef">'+art('Bank/Reef')+'<span>'+caption+
-  '<strong>'+coins(amount)+'</strong>'+line+'</span>'+helpButton()+'</header>';
+ const banner=(caption,value,line)=>'<header class="clamReef">'+art('Bank/Reef')+'<span>'+caption+
+  '<strong>'+amount(value)+'</strong>'+line+'</span>'+helpButton()+'</header>';
  const top=title=>'<header>'+art('Bank/Icon')+'<div><h2>'+title+'</h2><small>'+wallet().name+
   ' · Sample wallet · UTC</small></div>'+helpButton()+'</header>'+rangesBar();
  function points(){
@@ -433,16 +477,23 @@ function clamLedger({root,art,control,tab,draw,coins}){
   if(span==='session')return rows.map(r=>({label:r.time,balance:r.balance}));
   return Array.from({length:periods[span]},(_,i)=>{
    const day=31-periods[span]+i;
-   return {label:date(day),balance:rows.findLast(r=>r.day===day)?.balance};
+   const value=rows.findLast(r=>r.day===day)?.balance;
+   return {label:date(day),balance:day===wallet().seen.day?wallet().balance??undefined:value};
   });
  }
  function chart(){
   const readings=points(),amounts=readings.map(p=>p.balance).filter(Number.isFinite);
+  const head='<span>'+(span==='session'?'Balance':'Daily balance')+
+   '<span>Net '+signed(total(changes()))+'</span>'+symbol('next',17)+'</span>';
+  if(amounts.length<2){
+   const entry=readings.find(p=>Number.isFinite(p.balance));
+   const detail=entry?'Seen on '+entry.label+' · '+amount(entry.balance):'No reading';
+   return control('trends',head+'<span class="clamEmpty">'+icon('Coin')+detail+'</span>','clamChart');
+  }
   const min=Math.min(...amounts),max=Math.max(...amounts);
   const bars=readings.map(({balance})=>balance===undefined?'<i class="clamGap"></i>':
     '<i style="height:'+Math.round(10+90*(balance-min)/(max-min||1))+'%"></i>').join('');
-  return control('trends','<span>'+(span==='session'?'Balance':'Daily balance')+
-   '<span>Net '+signed(total(changes()))+'</span>'+symbol('next',17)+'</span>'+
+  return control('trends',head+
    '<span class="clamGraph" aria-hidden="true"><small>'+coins(max)+'<br>'+coins(min)+'</small><span>'+bars+'</span></span>'+
    '<small>UTC<span>'+readings[0].label+'</span>'+readings.at(-1).label+'</small>','clamChart');
  }
@@ -452,9 +503,11 @@ function clamLedger({root,art,control,tab,draw,coins}){
  function overview(){
   const w=wallet(),rows=changes();
   const flow=(id,label,take)=>control(id,'<small>'+label+symbol('next',17)+'</small>'+signed(total(rows.filter(take))));
-  return banner(w.name+' · Sample wallet',w.balance,owner?'Last seen '+stamp(w.changes.at(-1))+' UTC':'Shell yeah. Auction cleared.')+
+  const caption=w.balance===null?'Log in to confirm':owner?'Last seen '+stamp(w.seen)+' UTC':'Shell yeah. Auction cleared.';
+  return banner(w.name+' · Sample wallet',w.balance,caption)+
    rangesBar()+chart()+'<div class="clamFlow">'+flow('in','Money in',positive)+flow('out','Money out',negative)+'</div>'+
-   control('recent','Recent'+symbol('next',18),'clamRecent')+rows.slice(-2).reverse().map(item).join('');
+   control('recent','Recent'+symbol('next',18),'clamRecent')+(rows.length?rows.slice(-2).reverse().map(item).join(''):
+   '<p class="clamEmpty">No activity yet. No fees. Just a little sand.</p>');
  }
  function paginate(rows,render){
   if(!rows.length)return '<p>No changes here.</p>';
@@ -494,19 +547,23 @@ function clamLedger({root,art,control,tab,draw,coins}){
    '<header><b>'+(source?source+' · ':'')+side+'</b>'+control('all','All')+'</header>':tabs)+body;
  }
  function crew(){
-  const sum=wallets.reduce((n,w)=>n+w.balance,0);
-  return banner('Sample crew · '+wallets.length,sum,'The clam is sworn to secrecy.')+
-   '<h3>Last seen · UTC</h3>'+wallets.map((w,i)=>control('person-'+i,
-    '<span>'+w.name+'<small>'+(i?stamp(w.changes.at(-1)):'This character')+'</small></span><b>'+coins(w.balance)+'</b>'+
-    symbol('next',18),'clamPerson')).join('')+
-   '<small>Last observed wallets only. Excludes mail, bank storage and unseen characters.</small>';
+  const known=wallets.filter(w=>w.balance!==null),partial=known.length<wallets.length;
+  const sum=known.length?known.reduce((n,w)=>n+w.balance,0):null;
+  const first=crewPage*4,pages=Math.ceil(wallets.length/4);
+  const turns=pages>1?'<footer>'+control('crewNewer','Previous','',crewPage?'':'disabled')+
+   (crewPage+1)+' / '+pages+control('crewOlder','Next','',crewPage+1<pages?'':'disabled')+'</footer>':'';
+  return banner((partial?'Partial total · '+known.length+'/':'Observed wallets · ')+wallets.length,sum,
+   partial?'Log in to confirm':'The clam is sworn to secrecy.')+
+   '<h3>Last seen · UTC</h3>'+wallets.slice(first,first+4).map((w,i)=>control('person-'+(first+i),
+    '<span>'+w.name+'<small>'+(first+i?stamp(w.seen):'This character')+'</small></span><b>'+amount(w.balance)+'</b>'+
+    symbol('next',18),'clamPerson',first+i===owner?'aria-current="true"':'')).join('')+turns;
  }
  function explain(){
   return '<h2>How it works</h2>'+[
    ['Coin','These sample balances are read-only. Opening gold does not count as income.'],
    ['Activity','In Forever, login or reload starts a new session. Gaps mean no reading. Dates use UTC.'],
    ['Trade','Flows include transfers. Auction mail counts after collection. Unclear changes stay under Other.'],
-   ['Crew','Crew adds last-seen wallets. No mail, bank storage or unseen characters. Nothing is shared.']
+   ['Crew','Crew adds last-seen wallets. No data means unconfirmed. A confirmed 0c counts. Nothing is shared.']
   ].map(([name,line])=>'<p>'+icon(name)+line+'</p>').join('')+control('return','Back');
  }
  const pages={wallet:overview,balances,characters:crew,activity};
@@ -531,7 +588,14 @@ function clamLedger({root,art,control,tab,draw,coins}){
  return action=>{
   if(action==='help'){help=true;paint()}
   else if(action==='return')root.goBack();
-  else if(Object.hasOwn(badges,action))show(action,action);
+  else if(Object.hasOwn(badges,action)){
+   if(action==='characters')crewPage=Math.floor(owner/4);
+   show(action,action);
+  }
+  else if(action==='crewOlder'||action==='crewNewer'){
+   crewPage+=action==='crewOlder'?1:-1;
+   paint('person-'+crewPage*4);
+  }
   else if(action==='recent')show('activity');
   else if(action==='trends')show('balances');
   else if(Object.hasOwn(ranges,action)){span=action;show(view,action)}

@@ -1,211 +1,201 @@
-/* The same glass header and chart colours at both sizes. Keep foreground
-   contrast on dark glass even when the phone shell uses a light theme. */
-#peelTablet,.insights{
- --win:#55eed1;--loss:#ff92a9;--peel:#ffdc75;--ice:#85ceff;--ptInk:#091a32;
- --ptSky:radial-gradient(ellipse at 115% -30%,#62eacd54,transparent 62%),
-   linear-gradient(150deg,#192e7700 62%,#8aeaff36 62.4%,#7cf5f600 68%),
-   linear-gradient(120deg,#414caa,#173e77 60%,#15677b);
-}
-#page .insights{padding:10px 15px 16px}
-.insights nav{margin:7px 0}
-.insights nav:first-of-type{border-radius:0;background:none}
-.insights nav:first-of-type button[aria-pressed=true]{background:none;border-radius:0;box-shadow:inset 0 -3px var(--accent);color:var(--accent)}
-.insights nav:nth-of-type(2){background:none;padding-inline:0}
-.insights nav:nth-of-type(2) button{background:var(--panel)}
-.insights nav:nth-of-type(2) button[aria-pressed=true],.insights nav:nth-of-type(4) button[aria-pressed=true]{background:var(--peel);color:var(--ptInk)}
-.insights nav:nth-of-type(3) [aria-pressed=true]{background:#1767a7;color:white}
-#page .insights article,.insights .trends{color:white;background:var(--ptSky);margin:6px 0;border-radius:18px}
-#page .insights article p{font-size:26px;font-weight:690;margin:0;color:white}
-.insights article div>small{display:block;color:#d6e4fc;font-size:14px;margin-top:8px}
-#page .insights article strong{font-size:16px;color:#daeeff}
-#page .insights article b{color:var(--win)}
-#page #ring{background:conic-gradient(var(--win) var(--rate),var(--loss) var(--rate));padding:14px}
-#page #ring b{color:#fff;background:#182f59;font-size:23px;line-height:1.25}
-#page #ring small{color:var(--win)}
-#page #ring[aria-pressed=true] small{color:var(--loss)}
-#page #ring[aria-pressed=true]{background:conic-gradient(var(--loss) calc(100% - var(--rate)),var(--win) 0)}
-.pvRibbon{display:flex;gap:3px;margin-top:6px}
-.pvRibbon button{border-radius:6px;color:var(--ptInk);background:var(--win);font-size:13px;width:21px;height:26px;font-weight:700}
-.pvRibbon button.lost{background:var(--loss)}
-.pvKpi,.ptKpi{display:flex;align-items:center;font-variant-numeric:tabular-nums}
-.pvKpi{background:var(--panel);border-radius:15px;width:100%;min-height:64px;margin:8px 0}
-.pvKpi span,.ptKpi span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.24}
-.pvKpi span+span{border-left:1px solid #7b93b740}
-.pvKpi b{font-size:20px}
-.pvKpi small{font-size:14px}
-.insights .rankTile{margin-top:4px;background:var(--panel);color:var(--ink);padding:12px 16px;font-size:14px;gap:2px}
-.insights .rankTile b{color:inherit;font-size:20px}
-.insights .rankTile span:first-child{color:var(--accent);font-size:16px}
-.insights .rankTile span i{float:right}
-.pvSplit,.pvGauge{display:block;height:6px;background:#8194af54;border-radius:5px;overflow:hidden;margin:4px 0}
-.pvGauge i{display:block;width:36%;height:100%;background:var(--accent)}
-.pvSplit{background:linear-gradient(to right,#158479 var(--rate),#d53963 var(--rate))}
-#openTablet,.insights button[data-compare]{background:var(--peel);color:var(--ptInk);border-radius:14px;display:flex;width:100%;padding:12px 18px;align-items:center;justify-content:space-between;font-size:17px;font-weight:650}
-.insights button[data-compare]{justify-content:center}
-#page .insights .trends button{color:white}
-#page .insights .trends button:is(:hover,[aria-pressed=true]){background:#ddecff27;box-shadow:inset 0 -3px var(--peel)}
-#page .insights .pvScenarios{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;text-align:center;padding:6px 0}
-#page .insights .pvMaps button{grid-template-columns:58px 1fr auto;column-gap:12px}
-.pvPhoto{overflow:hidden;display:block;position:relative;isolation:isolate}
-.pvPhoto>svg{display:block;position:absolute;top:50%;left:50%;min-width:100%;min-height:100%;transform:translate(-50%,-50%);width:135%;height:auto}
-.insights .pvMaps .pvPhoto{grid-area:1/1/4/2;border-radius:9px}
-#page .insights .pvMaps button :is(small,i){grid-column:2/-1}
-#page .insights .pvMaps button small{grid-row:2}
+/* The wired shell and fingerprint stay outside the scrollable glass. */
 #peelTablet{
- --surface:#142742;--raised:#213f60;--dim:#bccee5;--edge:#6e92bf4a;
- color:#f7f9ff;width:min(1256px,100vw);height:min(928px,100dvh);max-width:100vw;max-height:100dvh;
- padding:0;border:none;overflow:hidden;background:none;font:500 15px/1.35 'Segoe UI',system-ui,sans-serif;font-variant-numeric:tabular-nums
+ --win:#59e8cf;--loss:#ff8881;--peel:#ffcf69;--ice:#89ccff;--ptInk:#0b1b35;
+ --surface:#142742;--raised:#1a3151;--dim:#c2d4ed;--edge:#6e92bf70;
+ color:#f7faff;width:min(1256px,100vw);height:min(928px,100dvh);max-width:100vw;max-height:100dvh;
+ padding:0;border:none;overflow:hidden;background:none;font:600 15px/1.3 'Segoe UI',system-ui,sans-serif;font-variant-numeric:tabular-nums
 }
-/* Desktop proportions match the Lua textures. Only the glass scrolls. */
+#peelTablet::backdrop{background:#020816cb;backdrop-filter:blur(12px)}
+#ptMini{
+ position:fixed;inset:12px auto auto 50%;translate:-50% 0;z-index:100;
+ background:#112b48;color:#ffde80;box-shadow:0 4px 20px #02081690;border:1px solid #b6dfff;
+ border-radius:14px;min-height:44px;padding:4px 18px;font-weight:700
+}
 .ptLead,.ptCase,.ptBuds,.ptScreen{position:absolute}
 .ptLead,.ptBuds{pointer-events:none}
 .ptLead{inset:auto auto 0 0;width:40.76%;height:70.47%;background:url(../art/tablet-lead.svg) center/100% 100%}
 .ptCase{left:6.85%;top:3.45%;width:91.88%;height:93.97%;background:url(../art/tablet-shell.svg) center/100% 100%}
 .ptBuds{left:65.29%;top:0;width:23.09%;height:7.65%;background:url(../art/tablet-buds.svg) center/100% 100%}
 .ptScreen{
- inset:4.36% 3.38% 6.19%;overflow:auto;border-radius:2.2% / 2.9%;padding:12px 16px 8px;
- background:radial-gradient(ellipse at left top,#234475 0%,transparent 43%),
-   radial-gradient(ellipse at right bottom,#15567a8c 0%,transparent 38%),#0a172e;
+ inset:4.36% 3.38% 6.19%;overflow:auto;border-radius:2.2% / 2.9%;padding:12px 14px 6px;
+ background:radial-gradient(ellipse at left top,#234475 0%,transparent 49%),linear-gradient(155deg,#132b4f,#0b182e 74%,#0c2c40);
  scrollbar-width:thin;overscroll-behavior:contain;scrollbar-color:#456189 transparent
 }
-#peelTablet::backdrop{background:#020816cb;backdrop-filter:blur(12px)}
 #peelTablet header,#peelTablet footer,#peelTablet nav,.ptHead,.ptHead>div,.ptSegments,.ptHero,.ptBottom,.ptReadout{
  display:flex;align-items:center;justify-content:space-between;gap:10px
 }
-#peelTablet header{padding:0 8px 11px}
-#peelTablet header>svg{width:78px;height:78px;color:var(--peel)}
-#peelTablet header h2{font-size:34px;letter-spacing:-1px;line-height:1;margin:7px 0}
-#peelTablet header>div:first-of-type{margin-right:auto}
-#peelTablet header small,.ptHead>b,.ptReadout>b,.ptRank p,.ptWin{color:var(--peel)}
-#peelTablet small{display:block;font-size:14px}
-#peelTablet p,#peelTablet small,.ptHead>span,#peelTablet header>div>span{color:var(--dim)}
-#peelTablet small{font-weight:600}
-#peelTablet p{margin:10px 0 0;font-size:14px}
+#peelTablet small{display:block;font-size:14px;line-height:1.3}
+#peelTablet p,#peelTablet small,.ptHead>span,.ptTitle>span{color:var(--dim)}
+#peelTablet p{margin:9px 0 0;font-size:14px}
 #peelTablet button{
  background:var(--raised);box-shadow:inset 0 0 0 1px #55799e9c;
- border-radius:10px;min-height:34px;min-width:34px;padding:5px 15px;font-weight:650
+ border-radius:7px;min-height:34px;min-width:34px;padding:5px 15px;font-weight:700
 }
-#peelTablet button:hover{filter:brightness(1.18)}
-#peelTablet button:active{filter:brightness(.86)}
-#peelTablet button[data-pt=home]{
+#peelTablet button:focus-visible,.ptTitle:focus-visible{outline:3px solid #b9ecff;outline-offset:1px}
+#peelTablet button:hover:enabled{filter:brightness(1.18)}
+#peelTablet button:active:enabled{filter:brightness(.86)}
+#peelTablet button:disabled{color:var(--dim);opacity:.7}
+#peelTablet [data-pt=home]{
  position:absolute;top:96.32%;left:50%;transform:translate(-50%,-50%);width:46px;height:5%;
  min-height:0;border-radius:50%;padding:3px;background:url(../art/tablet-home.svg) center/contain no-repeat content-box;box-shadow:none
 }
-#peelTablet button[data-pt=home]:hover{filter:brightness(1.24) drop-shadow(0 0 3px #ffdb7988)}
-#peelTablet button[data-pt=home]:active{filter:brightness(.8)}
-#peelTablet button[aria-pressed=true]:not(.ptRankRow,.ptObjective,[data-pt=rep],[data-pt=point],.ptList button),
-#peelTablet footer button,#peelTablet .ptBottom button{color:var(--ptInk);background:linear-gradient(130deg,#ffe689,#ffcf61);box-shadow:none}
-#peelTablet nav{margin:0 0 10px}
-#peelTablet nav button{display:flex;align-items:center;justify-content:center;flex:1;gap:13px;min-height:48px;color:var(--dim);font-size:17px;box-shadow:none}
-#peelTablet footer{margin:6px 22px 0;border-top:1px solid var(--edge);padding-top:6px}
-#peelTablet header .ptHero{width:47%;margin-right:6px}
-#peelTablet header button{width:45px;height:45px;padding:3px}
-.ptHero{padding:13px 24px;border-radius:19px;background:var(--ptSky);min-height:86px}
-.ptHero>b,.ptHero>span>b{font-size:19px}
-.ptHero>span>small{font-size:15px;margin-bottom:3px}
+#peelTablet [data-pt=home]:hover,#peelTablet[data-locked=false] [data-pt=home]{filter:brightness(1.24) drop-shadow(0 0 3px #ffdb7988)}
+#peelTablet [data-pt=resize]{
+ position:absolute;bottom:7%;right:4%;background:linear-gradient(-45deg,transparent 23%,var(--peel) 24% 28%,transparent 29% 39%,#fff 40% 44%,transparent 45%);
+ cursor:nwse-resize;touch-action:none;box-shadow:none
+}
+#peelTablet[data-locked=false] .ptTitle{cursor:move;touch-action:none;user-select:none}
+#peelTablet header{padding:0 6px 9px 0;gap:14px}
+.ptTitle{
+ background:linear-gradient(90deg,#0a1a39d9,#0a1a39bf 53%,transparent 89%),var(--arena) right 48% / cover;
+ padding:8px 16px;min-height:98px;flex:1 1 40%;display:grid;align-content:center;gap:3px
+}
+.ptTitle h2{font-size:34px;letter-spacing:-.6px;line-height:1.08;margin:0}
+.ptTitle svg{width:19px;height:19px;vertical-align:middle}
+#peelTablet .ptTitle small,.ptHead>b,.ptReadout>b,.ptRank p,.ptWin{color:var(--peel)}
+#peelTablet header .ptHero{flex:1 1 47%}
+.ptTools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#peelTablet .ptTools button{width:38px;height:36px;padding:3px;border-radius:4px;font-size:22px;line-height:1}
+.ptTools b{place-self:center;color:var(--win)}
+#peelTablet nav{margin:0 0 11px;gap:8px}
+#peelTablet nav button{display:flex;align-items:center;gap:7px;min-height:53px;color:var(--dim);font-size:18px;box-shadow:none;background:#101f3a;flex:1;padding:5px 10px;border-radius:13px}
+#peelTablet nav button span{flex:1}
+#peelTablet nav button img{background:var(--ptInk);border-radius:6px;padding:2px}
+#peelTablet [aria-pressed=true]:is([data-pt=metric],[data-pt=scope],[data-pt=history],[data-pt=lock],.ptHead button){
+ background:#9af4e3;color:var(--ptInk);text-decoration:underline;text-underline-offset:4px;box-shadow:none
+}
+#peelTablet nav button[aria-pressed=true],#peelTablet footer [data-pt=minimize],#peelTablet .ptBottom button{
+ color:var(--ptInk);background:linear-gradient(130deg,#ffe689,#ffcf61);box-shadow:none
+}
+#peelTablet nav button[aria-pressed=true] span{text-decoration:underline;text-underline-offset:9px}
+#peelTablet footer{margin:9px 22px 0;border-top:1px solid var(--edge);padding-top:8px}
+#peelTablet footer small{margin-right:auto}
+#peelTablet footer button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:38px;padding:5px 20px}
+.ptHero,#peelTablet button.ptHero,.ptEstimates,.ptStats{
+ padding:12px 18px;border-radius:22px;background:#1a3456 var(--ribbon) center/100% 100%;min-height:84px;box-shadow:inset 0 0 0 1px #80b6fb47
+}
+#peelTablet button.ptHero{width:100%;text-align:left}
+.ptHero>span+span:not(.ptKpi){flex:1}
+.ptHero>img+span{flex:1}
+.ptHero>span>b{font-size:20px}
 #peelTablet .ptHero small{color:#ddecff}
-#peelTablet header .ptHero>span>b{font-size:23px}
-.ptHero .ptKpi{flex:1;max-width:205px;gap:12px}
-.ptOverview{display:grid;grid-template-columns:1fr 1.065fr;gap:14px}
-#peelTablet section{background:linear-gradient(145deg,#183153,#11243f 67%);border-radius:26px;border:1px solid var(--edge);padding:13px 17px;min-width:0}
-#peelTablet section+section:not(.ptOverview section,.ptRep section),#peelTablet section.ptBottom{margin-top:13px}
-.ptHead{min-height:34px}
-.ptHead h3{font-size:18px;font-weight:700;text-transform:uppercase;border-left:4px solid var(--peel);line-height:1.05;padding-left:10px;margin:0}
-.ptHero+.ptHead,.ptHead+.ptHead{margin:14px 0}
+#peelTablet .ptOverview .ptHero>span>b{font-size:17px}
+#peelTablet header .ptHero>span>b{font-size:22px}
+.ptHero .ptKpi{width:43%;gap:6px;text-align:center}
+#peelTablet header .ptKpi b{font-size:28px}
+#peelTablet header .ptKpi span:first-child b{color:var(--win)}
+#peelTablet header .ptKpi span:last-child b{color:var(--loss)}
+.ptOverview{display:grid;grid-template-columns:1fr 1.04fr;gap:12px}
+#peelTablet section{background:#132641;border-radius:25px;border:1px solid var(--edge);padding:10px 17px;min-width:0}
+#peelTablet .ptPage>section+section,#peelTablet section.ptBottom{margin-top:12px}
+.ptHead{min-height:35px}
+.ptHead h3{display:flex;align-items:center;gap:9px;font-size:18px;font-weight:700;text-transform:uppercase;line-height:1.1;margin:0}
+.ptHero+.ptHead{margin:6px 0}
+.ptHead+.ptHead{margin:14px 0}
 #peelTablet .ptHead button{padding:4px 11px}
 .ptHead>div,.ptSegments{gap:5px}
-.ptSummary{display:flex;align-items:center;gap:18px;margin:15px 0 20px}
+.ptSummary{display:flex;align-items:center;gap:22px;margin:10px 0 12px;min-height:138px}
 .ptSummary>div+div{flex:1}
-.ptRing{width:141px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--win) var(--fill),var(--loss) 0)}
-.ptRing b{border-radius:50%;width:76%;aspect-ratio:1;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:25px}
-.ptRates{margin:8px 0}
-.ptRates b{font-size:33px}
-.ptRates>span:first-child,.ptWin,#peelTablet .ptRankRow>b:nth-child(3){color:var(--win)}
-.ptRates>span:nth-child(2),.ptLoss,#peelTablet .ptRankRow>b:last-child{color:var(--loss)}
-.ptList{display:grid;gap:6px}
-#peelTablet .ptList button,.ptRep section:first-child button,.ptObjective{display:flex;align-items:center;gap:12px;width:100%;text-align:left}
-#peelTablet .ptList button{padding:0 11px 0 0;overflow:hidden;box-shadow:none;height:44px}
-#peelTablet :is(.ptList button,button.ptObjective,.ptRankRow,[data-pt=rep])[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ice);background:#1b416b}
-.ptScene,.ptScene .pvPhoto{display:block;width:54px;height:100%}
-.ptList .ptScene+span,.ptBottom>div:nth-child(3),.ptRank .ptHero>div{flex:1}
-.ptList button b,.ptList button small{display:inline-block}
-#peelTablet .ptList button small{float:right}
-.ptList button strong{min-width:68px;font-size:19px;text-align:right}
-.ptTrack{display:block;position:relative;height:8px;border-radius:4px;background:#8da8c34d;margin-top:4px;overflow:hidden}
-.ptTrack:before{content:"";display:block;width:var(--fill);height:100%;background:var(--win)}
-.ptSplit{background:var(--loss)}
-#peelTablet button.ptObjective{min-height:56px;margin:6px 0;padding:0;overflow:hidden;box-shadow:none}
-.ptObjective strong{color:var(--peel);position:absolute;width:54px;text-align:center;text-shadow:0 1px 3px #000}
-.ptObjective .ptScene{position:relative;align-self:stretch;height:auto;flex-shrink:0}
-.ptObjective .pvPhoto{position:absolute;inset:0;filter:brightness(.42)}
-.ptObjective .ptKpi{flex:1;min-width:0;padding:4px 3px 4px 0;text-align:center}
-.ptObjective .ptKpi span{min-width:0}
-.ptObjective .ptKpi small{overflow-wrap:anywhere}
+.ptSummary>div+div>span{color:var(--dim)}
+#peelTablet .ptSummary small{margin-top:4px}
+.ptRing{width:132px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--win) var(--fill),var(--loss) 0)}
+.ptRing b{border-radius:50%;width:76%;aspect-ratio:1;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:27px}
+.ptKpi{display:flex;align-items:center}
+.ptKpi span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
 .ptKpi b{font-size:23px}
 .ptKpi small,.ptHero>span>small,.ptBottom>div:first-of-type{text-transform:uppercase}
 .ptObjective .ptKpi small,.ptRecords small{text-transform:none}
+.ptRates{margin:3px 0 10px}
+.ptRates b{font-size:37px}
+.ptRates>span:first-child,.ptWin,#peelTablet .ptRankRow>b:nth-child(3),.ptStats span:nth-child(2){color:var(--win)}
+.ptRates>span:nth-child(2),.ptLoss,#peelTablet .ptRankRow>b:nth-child(5),.ptStats span:nth-child(3){color:var(--loss)}
+.ptFace{display:inline-block;flex:none;width:44px;height:44px;background-image:var(--faces);background-size:400% 200%;vertical-align:middle}
+.ptList{display:grid;gap:5px}
+#peelTablet .ptList button,.ptRep section:first-child button,.ptObjective{display:flex;align-items:center;gap:12px;width:100%;text-align:left}
+#peelTablet .ptList button{padding:0 11px 0 0;overflow:hidden;box-shadow:none;height:44px;border-radius:18px}
+#peelTablet :is(.ptList button,button.ptObjective,.ptRankRow,[data-pt=rep])[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--win);background:#1b416b}
+.ptList .ptFace+span,.ptBottom>div:nth-child(3),.ptRank .ptHero>div{flex:1}
+.ptList button b,.ptList button small{display:inline-block}
+#peelTablet .ptList button small{float:right}
+.ptList button strong{min-width:69px;font-size:20px;text-align:right}
+.ptTrack{display:block;position:relative;height:8px;border-radius:4px;background:#8da8c34d;margin-top:4px;overflow:hidden}
+.ptTrack:before{content:"";display:block;width:var(--fill);height:100%;background:var(--win)}
+.ptSplit{background:var(--loss)}
+#peelTablet button.ptObjective{min-height:56px;margin:5px 0;padding:0;overflow:hidden;box-shadow:none;position:relative}
+.ptObjective strong{color:var(--peel);position:absolute;width:72px;text-align:center;text-shadow:0 1px 3px #000}
+.ptObjective .ptScene{position:absolute;inset:0 auto 0 0;width:72px;height:100%;object-fit:cover;filter:brightness(.56)}
+.ptObjective .ptKpi{flex:1;min-width:0;padding:4px 3px 4px 76px;text-align:center}
+.ptObjective .ptKpi span{min-width:0}
+.ptObjective .ptKpi small{overflow-wrap:anywhere}
 .ptSegments{flex-wrap:wrap}
-.ptSegments button{flex:1 0 max-content;min-width:max-content}
-.ptGraph{height:126px;display:flex;margin:16px 0 35px;gap:10px}
-.ptGraph>div:first-child{display:flex;flex-direction:column;justify-content:space-between;width:36px;text-align:right;font-size:13px;color:var(--dim);margin-block:-8px}
+#peelTablet .ptSegments button{flex:1 0 max-content;min-width:max-content;padding-inline:6px}
+.ptGraph{height:106px;display:flex;margin:29px 0 35px;gap:10px}
+.ptGraph>div:first-child{display:flex;flex-direction:column;justify-content:space-between;width:32px;text-align:right;font-size:13px;color:var(--dim);margin-block:-8px}
 .ptGraph>div+div{position:relative;flex:1;display:flex;background:repeating-linear-gradient(#608bb647 0 1px,transparent 1px 50%)}
 .ptGraph svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #peelTablet .ptGraph button{position:relative;flex:1;display:block;padding:0;min-width:0;box-shadow:none;background:transparent;height:calc(100% + 28px)}
 .ptGraph button>span{position:absolute;inset:0 0 28px}
 .ptGraph button:before{content:"";position:absolute;top:0;bottom:28px;left:50%;background:var(--peel);width:1px;opacity:0}
 .ptGraph button:hover:before,.ptGraph button[aria-pressed=true]:before{opacity:.55}
-.ptGraph button i,.ptGraph button b{position:absolute;top:var(--y);left:50%;transform:translate(-50%,-50%)}
+.ptGraph button i,.ptGraph button b,.ptGraph button small{position:absolute;top:var(--y);left:50%;transform:translate(-50%,-50%)}
 .ptGraph button i{width:9px;height:9px;border-radius:50%;background:currentColor}
-.ptGraph button b{top:111%}
-.ptGraph button[aria-pressed=true] i{outline:1px solid #fff;outline-offset:4px}
+.ptGraph button b{top:115%}
+#peelTablet .ptGraph button small{top:calc(var(--y) - 16px);color:white}
+.ptGraph button[aria-pressed=true] i{outline:1px solid var(--peel);outline-offset:4px}
 .ptReadout{background:#0e1c35;border-left:3px solid var(--peel);padding:6px 13px}
-.ptBottom,.ptBottom>div{gap:15px}
-.ptBottom>svg,.ptBottom>div:first-of-type b,.ptRecords strong,.ptRep .ptEstimates div:nth-child(2) b{color:var(--peel)}
+.ptBottom,.ptBottom>div{gap:14px}
+.ptBottom>div:first-of-type b,.ptRecords strong,.ptRep .ptEstimates div:nth-child(2) b{color:var(--peel)}
 .ptBottom>div:first-of-type b{display:block;font-size:21px}
 .ptBottom>div:nth-child(3) span{float:right}
 .ptBottom .ptKpi{width:245px}
-.ptStats{gap:7px;margin:18px 0}
-.ptStats span,.ptEstimates>div{background:var(--raised);border-radius:13px;padding-block:12px}
-.ptStats b,.ptBottom b:not(.ptBottom>div:nth-child(3) b){font-size:27px}
-.ptScroll{overflow:auto;scrollbar-width:thin;margin-block:12px}
-#peelTablet table{width:100%;font-size:16px;border-collapse:collapse;white-space:nowrap}
-#peelTablet th,#peelTablet td{text-align:right;padding:5px 10px;font-weight:600}
+.ptStats{gap:7px;margin:7px 0 12px}
+.ptStats b,.ptBottom b:not(.ptBottom>div:nth-child(3) b){font-size:28px}
+.ptScroll{overflow:auto;scrollbar-width:thin;margin-block:9px}
+#peelTablet table{width:100%;font-size:15px;border-collapse:collapse;white-space:nowrap}
+#peelTablet th,#peelTablet td{text-align:right;padding:2px 10px;font-weight:650}
 #peelTablet th:first-child,#peelTablet td:first-child{text-align:left}
-#peelTablet th{color:var(--peel);background:var(--raised)}
-#peelTablet th button{color:var(--ice);text-decoration:underline;padding:0;box-shadow:none}
+#peelTablet th{color:var(--peel);background:#0c1e37}
+#peelTablet th button{color:var(--ice);text-decoration:underline;padding:0;box-shadow:none;background:none}
 #peelTablet td{position:relative}
+#peelTablet td .ptFace{width:28px;height:28px;margin-right:8px}
 #peelTablet td .ptTrack{height:2px;position:absolute;inset:auto 8px 0;border-radius:0;background:none}
 #peelTablet td .ptTrack:before{background:var(--ice);margin-left:auto}
 #peelTablet tbody tr:nth-child(even){background:#aaceec10}
-.ptRecords{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-block:12px}
-#peelTablet .ptRecords button{padding:0 0 10px;display:flex;flex-direction:column;overflow:hidden;align-items:center}
-.ptRecords .pvPhoto{height:113px;width:100%;border-bottom:3px solid var(--peel)}
-.ptRecords button>b{width:100%;background:#0b1c30;padding:6px 0;font-size:17px;margin-bottom:7px}
+.ptRecords{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-block:9px}
+#peelTablet .ptRecords button{padding:0 0 8px;display:flex;flex-direction:column;overflow:hidden;align-items:center;background:#0f2038}
+.ptRecords .ptPoster{height:110px;width:100%;border-bottom:3px solid var(--win);position:relative;overflow:hidden}
+.ptPoster .ptScene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ptPoster .ptFace{position:absolute;top:0;left:0;width:140px;height:140px}
+.ptPoster img:last-of-type{position:absolute;right:13px;top:7px}
+.ptPoster b{position:absolute;right:8px;top:63px;background:#0b1c30;border-radius:6px;padding:3px 13px;font-size:14px}
+.ptRecords button>b{width:100%;background:#0b1c30;padding:6px 0;font-size:17px;margin-bottom:7px;text-transform:uppercase}
 .ptRecords strong{font-size:39px}
-.ptRecords span:not(.pvPhoto){width:90%;display:flex;justify-content:space-between;border-top:1px solid #92b6d939;padding:7px 0;color:var(--dim)}
+.ptRecords span:not(.ptPoster){width:90%;display:flex;justify-content:space-between;border-top:1px solid #92b6d939;padding:6px 0;color:var(--dim)}
 .ptRecords small+span{margin-top:10px}
 .ptRep{display:grid;grid-template-columns:36% 1fr;gap:14px}
-#peelTablet .ptRep section:first-child button{margin-top:13px;height:93px;padding:6px 12px 6px 6px}
-.ptRep button .pvPhoto{width:81px;height:100%;border-radius:8px}
-.ptRep button span+span{flex:1}
-.ptRep button b{font-size:18px}
-.ptRep button i{margin-top:12px}
+#peelTablet .ptRep section:first-child button{margin-top:11px;height:98px;padding:6px 12px 6px 6px}
+.ptRep button .ptFace{width:81px;height:81px;border-radius:8px}
+.ptRep button .ptFace+span{flex:1}
+.ptRep button b{font-size:17px}
+.ptRep button .ptTrack{margin-top:12px}
 .ptRep section+section>.ptTrack,.ptRank .ptTrack{height:18px;margin-block:10px}
-.ptEstimates{display:flex;gap:8px;text-align:center;margin-top:20px}
+.ptEstimates{display:flex;gap:8px;text-align:center;margin-top:18px}
 .ptEstimates>div{flex:1}
 .ptEstimates b{font-size:34px;display:block}
 .ptEstimates div:first-child b{color:var(--win)}
 .ptEstimates div:last-child b{color:var(--loss)}
-.ptSlider{background:#0e1d35;padding:21px;margin-top:22px;border:1px solid var(--edge);border-radius:14px}
+.ptSlider{background:#0e1d35;padding:15px 19px;margin-top:19px;border:1px solid var(--edge);border-radius:14px}
 .ptSlider output{font-size:17px;color:var(--peel);font-weight:650}
-.ptSlider input{display:block;width:100%;accent-color:var(--peel);margin:12px 0 0;cursor:pointer}
+.ptSlider div{display:flex;gap:8px;align-items:center;margin-top:10px}
+.ptSlider input{flex:1;min-width:0;accent-color:var(--peel);cursor:pointer}
+#peelTablet .ptSlider button{padding:3px}
 .ptRank .ptHero{gap:38px}
 .ptRank .ptHero>span{text-align:center}
-.ptRank .ptHero>span:first-child b{font-size:46px;color:var(--peel)}
+.ptRank .ptHero>span:first-child b{font-size:46px;color:var(--peel);display:flex;align-items:center;gap:10px}
 #peelTablet .ptRank p,.ptRankRow>b:nth-child(4){color:var(--peel)}
-#peelTablet .ptRankRow{display:grid;grid-template-columns:1.5fr repeat(4,1fr);gap:5px;width:100%;text-align:center;align-items:center;padding:13px;margin-block:5px;min-height:55px}
-.ptRankRow>span:first-child{text-align:left;font-weight:700}
-.ptRankRow b i{width:65%;margin:6px auto 0;height:4px}
+#peelTablet .ptRankRow{display:grid;grid-template-columns:1.8fr .8fr repeat(3,1fr) 1.4fr;gap:5px;width:100%;text-align:center;align-items:center;padding:3px 8px;margin-block:5px;min-height:42px}
+.ptRankRow>span:first-child{text-align:left;font-weight:700;display:flex;align-items:center;gap:5px}
+.ptRankRow b i{width:65%;margin:3px auto 0;height:4px}
 @media(min-width:971px) and (prefers-reduced-motion:no-preference){
  #peelTablet[open]{animation:ptWake .18s ease-out}
  .ptGraph svg,.ptTrack:before{animation:ptDraw .33s ease-out;transform-origin:left}
@@ -215,22 +205,20 @@
 @media(min-width:1080px) and (min-height:690px){
  #peelTablet{width:min(1256px,100vw,135.35dvh);height:min(928px,100dvh,73.89vw)}
  .ptScreen{zoom:clamp(.73,min(calc(100dvh / 940px),calc(100vw / 1272px)),1)}
- #peelTablet .ptRankRow{padding-block:8px;min-height:49px}
 }
-/* On handhelds, reclaim space from the cable and use an unstretched key. */
+/* Narrow glass scrolls without shrinking the physical return button. */
 @media(max-width:1079px),(max-height:689px){
  .ptLead,.ptBuds{display:none}
  .ptCase{inset:7px;width:auto;height:auto;border-radius:34px;background:linear-gradient(125deg,#fff1c5,#bf8145,#ffe9ae,#a87944);padding:3px}
  .ptCase:before{content:"";position:absolute;inset:3px;background:#080d17;border-radius:31px}
  .ptScreen{inset:11px 9px 47px;border-radius:24px}
- #peelTablet button[data-pt=home]{top:auto;bottom:2px;width:44px;height:44px;transform:translateX(-50%)}
+ #peelTablet [data-pt=home]{top:auto;bottom:2px;width:44px;height:44px;transform:translateX(-50%)}
+ #peelTablet [data-pt=resize]{top:auto;bottom:6px;right:20px}
 }
-@media(max-width:970px){
+@media(max-width:1079px){
  .ptScreen{padding:13px 12px}
- #peelTablet header .ptHero{width:auto;flex:1}
- #peelTablet header>svg{width:54px}
- #peelTablet header h2{font-size:26px}
- #peelTablet nav button{padding-inline:8px;gap:7px;font-size:14px}
+ .ptTitle h2{font-size:27px}
+ #peelTablet nav button{padding-inline:8px;gap:7px;font-size:15px}
  .ptOverview,.ptRep{grid-template-columns:1fr}
  .ptOverview>section{width:100%}
  .ptHead,.ptHead>div,.ptBottom{flex-wrap:wrap}
@@ -238,19 +226,23 @@
  .ptStats,.ptStats+.ptKpi{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
  .ptBottom>div:nth-child(3){flex-basis:50%}
  #peelTablet .ptRep section:first-child button{height:72px;margin-top:8px}
+ .ptRep button .ptFace{width:56px;height:56px}
 }
-@media(max-width:735px){
+@media(max-width:840px){
  #peelTablet{font-size:14px}
- #peelTablet header .ptHero,#peelTablet nav button svg{display:none}
- #peelTablet header{padding-bottom:4px}
+ #peelTablet header{display:grid;grid-template-columns:1fr 85px;gap:6px;padding:0 0 8px}
+ #peelTablet header .ptHero{grid-area:2/1/3/3;min-height:60px}
  #peelTablet nav{flex-wrap:wrap;gap:4px;margin-bottom:8px}
- #peelTablet nav button{flex:1 1 auto;min-height:34px;padding-inline:7px;border-radius:9px}
+ #peelTablet nav button{flex:1 1 auto;min-height:40px;padding-inline:7px;border-radius:9px}
+ #peelTablet nav button img{width:28px;height:28px}
+ #peelTablet nav button[aria-pressed=true] span{text-underline-offset:4px}
  #peelTablet section{border-radius:18px;padding:10px}
  #peelTablet small{font-size:12px}
- .ptSummary{gap:7px}
+ .ptSummary{gap:7px;min-height:100px}
  .ptSummary span{font-size:13px}
- .ptHero{gap:7px;padding:10px}
- .ptHero>span>b{font-size:15px}
+ .ptHero,#peelTablet button.ptHero{gap:7px;padding:10px}
+ .ptHero>span>b,#peelTablet header .ptHero>span>b{font-size:15px}
+ #peelTablet header .ptHero>.ptKpi b{font-size:18px}
  .ptHero .ptKpi{gap:6px}
  .ptKpi b{font-size:19px}
  .ptRing{width:92px}
@@ -258,37 +250,50 @@
  .ptList button strong{font-size:16px;min-width:52px}
  #peelTablet .ptList button{height:57px;gap:8px}
  #peelTablet .ptList button small{display:block;float:none}
- .ptScene,.ptScene .pvPhoto,.ptObjective strong{width:40px}
  #peelTablet .ptObjective{gap:5px}
  .ptSegments{gap:4px}
  #peelTablet .ptSegments button{padding:2px 3px;font-size:13px}
  .ptBottom>div:nth-child(3){flex-basis:100%}
- .ptBottom .ptKpi{width:100%}
- .ptBottom button{width:100%}
- .ptRecords{grid-template-columns:1fr}
- #peelTablet footer{margin-inline:4px}
+ .ptBottom .ptKpi,.ptBottom button{width:100%}
+ #peelTablet footer{margin-inline:4px;flex-wrap:wrap}
+ #peelTablet footer button{padding-inline:7px}
  .ptRank .ptHero{flex-wrap:wrap;gap:8px}
- #peelTablet .ptRankRow{font-size:12px;padding:5px;grid-template-columns:1.5fr repeat(4,1fr)}
- .ptRep button .pvPhoto{width:60px}
+ #peelTablet .ptRankRow{font-size:12px;padding:5px;overflow-wrap:anywhere}
+ .ptRankRow .ptFace{display:none}
  #peelTablet .ptRep button b{font-size:15px}
  #peelTablet .ptRep section:first-child button{height:80px}
  .ptEstimates b{font-size:24px}
 }
-@media(max-width:460px){
+@media(max-width:540px){
+ .ptTitle{padding:6px;min-height:82px}
+ .ptTitle h2{font-size:23px}
+ .ptTitle small{font-size:11px}
+ .ptTitle>span{font-size:12px}
+ #peelTablet .ptRates small{font-size:10px}
  .ptSummary>div+div{flex:1 0 53%}
  .ptKpi b{font-size:16px}
+ .ptStats,.ptEstimates{padding:10px 4px}
+ .ptStats span,.ptEstimates>div{min-width:0;overflow-wrap:anywhere}
  .ptGraph{margin-bottom:35px}
- .ptRecords .pvPhoto{height:95px}
+ .ptRecords{grid-template-columns:1fr}
  .ptHead h3{font-size:16px}
  .ptHead>div{row-gap:4px}
  #peelTablet .ptHead button{padding-inline:8px}
  #peelTablet .ptList button{min-height:69px}
  #peelTablet .ptList button span b{font-size:13px}
  #peelTablet .ptObjective{min-height:70px}
+ .ptObjective .ptScene,.ptObjective strong{width:43px}
+ .ptObjective .ptKpi{padding-left:47px}
  .ptRank .ptHero>div{flex-basis:62%}
- #peelTablet .ptRankRow{font-size:11px;padding:5px 2px;grid-template-columns:1.2fr repeat(4,minmax(0,1fr));overflow-wrap:anywhere}
- #peelTablet .ptHero{flex-wrap:wrap}
- #peelTablet .ptHero>span+div{flex:1 1 90%;max-width:none}
+ #peelTablet .ptRankRow{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 4px;padding:8px 4px}
+ .ptRankRow>span:first-child{grid-area:1/1/2/3}
+ .ptRankRow>span:last-child{grid-area:1/3/2/5;text-align:right}
+ #peelTablet .ptOverview button.ptHero{flex-wrap:wrap}
+ #peelTablet .ptHero>span+span.ptKpi{width:46%}
+ #peelTablet .ptOverview button.ptHero .ptKpi{flex:1 1 90%}
+ #peelTablet .ptHero>img{width:33px;height:33px}
+ #peelTablet .ptHero>button{padding-inline:6px}
  .ptStats,.ptStats+.ptKpi{gap:3px}
  .ptRep .ptHead span{max-width:100%;white-space:normal}
+ .ptSlider{padding:10px}
 }

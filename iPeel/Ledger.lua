@@ -42,10 +42,47 @@ local function repairStreak(t)
     if not count(t.streak) then t.streak=nil end
     if not count(t.best) then t.best=nil end
 end
-local function scorecard(t)
-    -- Keep the original per-character field names and values. Earlier builds
-    -- did not save individual matches, streaks, or the pair behind bestKD.
+local observations={kills="kN",deaths="dN",honor="honorN",hk="hkN",rep="repN",seconds="timeN"}
+-- A partial profile can contain a sum with no sample count, or a count
+-- with no sum. Keep the original numbers separately on the affected map.
+-- They must never become the numerator of the next measured match.
+local function isolate(t,key)
+    if count(t[key]) and t[key]>0 then
+        local prior=type(t.unverified)=="table" and t.unverified or {}
+        if prior[key]==nil then prior[key]=t[key] end
+        t.unverified=prior
+    end
+    t[key]=nil
+end
+local function scorecard(t,legacy)
+    -- Earlier builds counted paired K/D without storing individual counts.
+    -- restoreTotals migrates those intact pairs after reading the rows.
     t = type(t)=="table" and t or {}
+    local oldPair=legacy and count(t.rated) and t.rated>0
+    if oldPair and (not count(t.kills) or not count(t.deaths)) then
+        if count(t.kills) then t.kN=t.rated end
+        if count(t.deaths) then t.dN=t.rated end
+        isolate(t,"rated")
+        oldPair=false
+    end
+    for value,n in pairs(observations) do
+        local paired=oldPair and (value=="kills" or value=="deaths")
+        if not count(t[value]) or not paired and (not count(t[n]) or t[n]==0) then
+            isolate(t,value)
+            isolate(t,n)
+        end
+    end
+    if not oldPair and (not count(t.rated) or t.rated==0 or not count(t.pairedK) or not count(t.pairedD)) then
+        isolate(t,"rated")
+        isolate(t,"pairedK")
+        isolate(t,"pairedD")
+    end
+    if not count(t.paired) or t.paired==0 or not count(t.pairedHonor)
+        or not count(t.pairedSeconds) or t.pairedSeconds==0 then
+        isolate(t,"paired")
+        isolate(t,"pairedHonor")
+        isolate(t,"pairedSeconds")
+    end
     for _,k in ipairs(totals) do if not count(t[k]) then t[k]=0 end end
     for _,k in ipairs({"bestK","bestD","bestHonor"}) do if not count(t[k]) then t[k]=nil end end
     if type(t.bestKD)~="number" or not (t.bestKD>=0 and t.bestKD<1e10) then t.bestKD=nil end
@@ -53,17 +90,20 @@ local function scorecard(t)
     repairStreak(t)
     return t
 end
-local function newTotals(t)
+local function newTotals(t,legacy)
     t = type(t)=="table" and t or {}
-    for _,code in ipairs(codes) do t[code]=scorecard(t[code]) end
+    for _,code in ipairs(codes) do t[code]=scorecard(t[code],legacy) end
     return t
 end
 local function history(data,limit)
     limit=limit or historyLimit
     local rows,counts = {},{}
     if type(data) == "table" then
-        for i=#data,math.max(1,#data-sessionLimit+1),-1 do
-            local r = rowOf(data[i])
+        -- Lua 5.1 may report any border for a table with holes. Check every
+        -- slot in the bounded window, including entries after an empty slot.
+        local last=math.max(sessionLimit,#data)
+        for offset=0,sessionLimit-1 do
+            local r = rowOf(data[last-offset])
             if r and (counts[r.code] or 0) < limit then
                 counts[r.code] = (counts[r.code] or 0)+1
                 table.insert(rows,1,r)
@@ -139,8 +179,8 @@ local function restoreTotals(saved,stats)
     end
 end
 local function new(db,player)
-    db.stats = newTotals(db.stats)
     local saved = type(db.ledger)=="table" and db.ledger or {}
+    db.stats = newTotals(db.stats,not count(saved.schema) or saved.schema<2)
     saved.rows = history(saved.rows)
     repairStreak(saved)
     restoreTotals(saved,db.stats)
@@ -316,7 +356,7 @@ function Ledger:Stats(code,session)
             s.w,s.l,s.draws = s.w+t.wins,s.l+t.losses+t.draws,s.draws+t.draws
             if t.kN>0 then
                 s.k,s.kN=(s.k or 0)+t.kills,s.kN+t.kN
-                s.max = math.max(s.max or 0,t.bestKills)
+                if t.bestKills>0 or t.kills==0 then s.max=math.max(s.max or 0,t.bestKills) end
             end
             if t.dN>0 then s.d,s.dN=(s.d or 0)+t.deaths,s.dN+t.dN end
             if t.rated>0 then
@@ -331,10 +371,13 @@ function Ledger:Stats(code,session)
             if t.honorN>0 then s.honor,s.honorN=(s.honor or 0)+t.honor,s.honorN+t.honorN end
             if t.bestHonor then s.bestHonor=math.max(s.bestHonor or 0,t.bestHonor) end
             s.paired = s.paired+t.paired
-            pairedHonor,pairedSeconds=pairedHonor+t.pairedHonor,pairedSeconds+t.pairedSeconds
+            if t.paired>0 then
+                pairedHonor,pairedSeconds=pairedHonor+t.pairedHonor,pairedSeconds+t.pairedSeconds
+            end
         end
     end
     s.n=s.w+s.l
+    if s.max==0 and s.k and s.k>0 then s.max=nil end
     s.wr=ratio(s.w,s.n)
     if s.rated>0 then s.kd=ratio(s.pairedK,s.pairedD) end
     if pairedSeconds>0 then s.hour=math.floor(pairedHonor*3600/pairedSeconds+.5) end

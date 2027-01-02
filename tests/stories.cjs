@@ -162,6 +162,10 @@ async function run(browser,build){
   assert.deepEqual(await team(),initial);
   assert.equal(await page.inputValue('#reply input'),'');
   await tap('#done');
+  // Isolate final scores from the separate five-K.O. milestones tested in cheers.
+  await tap('#apps [data-app=settings]');
+  await at('#partnerCheers').uncheck();
+  await tap('#done');
   // Unknown deaths on the opening nine are not zero. New game starts a clean counter.
   const finish=async(n,death=false,restart=true)=>{
    if(restart)await tap('#reset');

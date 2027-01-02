@@ -12,6 +12,10 @@ Type `/ipeel phone`. Open **Clock → Timer**. If a timer is running or paused, 
 
 *Offline Lua example. The browser simulates play. The in-game phone can connect to real people.*
 
+**Just logged in?** Tap the crossed blades on Home. [PvP Stats](Queue.md#at-login) can show your saved career and readable Forever totals before you play today. Choose **Session** for the new run. [Find the missing bar](Queue.md#read-the-bars) or [open the tablet](Queue.md#open-the-large-report).
+
+[![The five-section report displays queue time and local history alongside separate Forever counters.](../media/scoreboard/tablet-overview.png)](../media/scoreboard/tablet-overview.png)
+
 ## What do you want to do?
 
 | Task | Guide |
@@ -19,7 +23,7 @@ Type `/ipeel phone`. Open **Clock → Timer**. If a timer is running or paused, 
 | Explore Kalimdor, Teldrassil and the Eastern Kingdoms, then check a fare | [Street map](Street-Map.md) |
 | Find an enchant or offer to fit spurs | [BonkBay](BonkBay.md) |
 | Check where your last gold piece went | [ClamCents](ClamCents.md) |
-| Read a dated story or catch the satire desk | [The Daily Crit](Daily-Crit.md) |
+| Read a dated story or catch Troll News | [The Daily Crit](Daily-Crit.md) |
 | Rehearse a grouped warning at Blacksmith without contacting a player | [First call](First-Call.md) |
 | Check the next action, channel or count limit | [Controls and channels](Controls.md) · [48 locations](Battlegrounds.md) |
 | Reply to a fictional partner, revisit a cheer or find a bonus photo | [Messages and the Fan club](Messages.md) |

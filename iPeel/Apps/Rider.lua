@@ -68,12 +68,7 @@ local function match(q,text)
     return b:find(a,1,true)~=nil or full and normalize(full)==b or similar(a,b)
 end
 local function collect()
-    local all={}
-    for _,d in pairs(N.drivers) do
-        if not S.IsBlocked(d.name) then all[key(d.name)]=d end
-    end
-    S.ImportListings(all)
-    return all
+    return N.Listings(true)
 end
 local function availability(d)
     if d.seats==0 then return 3,"Full" end
@@ -588,7 +583,11 @@ local function endTrip(r)
     S.Confirm(complete and "End the trip? This does not confirm a payment." or "Cancel this request and stop looking?",function()
         local active=current(r.id,r.name)
         if not active then return S.Note("Trip already ended.") end
-        if active.bridge then warn(S.OldCancel(r.id))
+        if active.source~=r.source or active.bridge~=r.bridge or (active.state=="arrived" or active.state=="paying")~=complete then
+            S.Refresh()
+            return S.Note("Trip changed. Review the updated ticket.")
+        end
+        if active.bridge then warn(S.OldCancel(r.id,complete))
         elseif complete then warn(N.Finish())
         elseif active.state~="arrived" then warn(N.Cancel()) end
         S.Refresh()
@@ -701,6 +700,7 @@ S.Page("track",function(ui)
     local r=currentRide()
     if not r then
         local last=N.lastRide
+        local linked=S.OldResult()
         if N.Searching() then
             ui:Banner("Finding a driver",last and last.dest or "Trying the next offer","routes")
             if last then ui:Row(nick(last.name),last.reason or last.state,nil,"Ended","clock") end
@@ -708,6 +708,12 @@ S.Page("track",function(ui)
                 if not N.ride and N.Searching() and N.lastRide==last then N.Cancel() end
                 S.Refresh()
             end,"danger")
+        elseif linked then
+            S.TripTicket(ui,linked)
+            local labels={done="Trip complete",declined="Driver declined",cancelled="Ride cancelled",
+                timeout="No reply",failed="Request failed"}
+            ui:Row(labels[linked.state],nick(linked.name),nil,nil,"ticket")
+            ui:Action("Find a ride",go("stops"),"primary")
         elseif last then lastTicket(ui,last)
         else
             ui:Text("No trip in progress.")
@@ -719,7 +725,8 @@ S.Page("track",function(ui)
     S.TripStatus(ui,r)
     if r.message then ui:Text(r.message) end
     if r.bridge then
-        ui:Action("Manage trip in Wuber",function() S.OldShow("Ride") end,"primary")
+        ui:Text("Use the game's prompts for invites and summons. Pay only in the trade window.")
+        ui:Action("Open trip controls",function() if current(r.id,r.name) then S.OldShow("Ride") end end,"primary")
     elseif r.state=="requesting" then
         if (r.remaining or 0)>0 then
             ui:Text(r.remaining..(r.remaining==1 and " more driver" or " more drivers").." to try if needed.")
@@ -789,8 +796,20 @@ S.On("READY",function()
     S.db.rider=book
     for _,k in ipairs({"fav","hidden","notes","watch"}) do
         if type(book[k])~="table" then book[k]={} end
+        local nodeKeys={}
         for id,value in pairs(book[k]) do
             if type(id)~="string" or (k=="watch" and value~=true) or (k~="watch" and type(value)~="string") then book[k][id]=nil end
+            if k~="watch" and type(id)=="string" and id:find("-camwow",1,true) and key(id)~=id then
+                nodeKeys[#nodeKeys+1]=id
+            end
+        end
+        -- Keep a driver's saved preferences when Forever drops a node
+        -- suffix between sessions. Never merge or overwrite distinct notes.
+        for _,old in ipairs(nodeKeys) do
+            local canonical=key(old)
+            if not book[k][canonical] then
+                book[k][canonical],book[k][old]=book[k][old],nil
+            end
         end
     end
     search,query,sort="","",orders[1]

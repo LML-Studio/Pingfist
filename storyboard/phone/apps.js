@@ -220,6 +220,7 @@ function photos(i=0){
   page.innerHTML='<div class="pane empty">'+symbol('photos',86)+'<h2>No practice photos</h2>'+
    '<p>Keep six illustrations until you reload.<br>Even the paparazzi are in queue.</p>'+
    '<button class="solid" data-app="camera">Open Camera</button></div>';
+  partnerAlbum.install(page);
   return;
  }
  page.innerHTML='<section class="roll" aria-label="Practice photos">'+
@@ -239,6 +240,7 @@ function photos(i=0){
   photos(+b.dataset.shot);
   page.querySelector('[data-shot][aria-pressed=true]').focus({preventScroll:true});
  });
+ partnerAlbum.install(page);
 }
 const folderApps=['wartalk','music','taxi','doughdash','craft','bank','news'];
 function appBack(label){
@@ -305,7 +307,7 @@ function openApp(key,spot=null,moveFocus=true){
  if(key==='clock')page.append(timepieceView());
  if(moveFocus&&key){
   const tile=key==='media'&&page.querySelector('[data-app="'+(folderApps.includes(previous)?previous:'wartalk')+'"]');
-  const first=page.querySelector('[data-action],.dcOffline .dcTaxi,.atlasViewport,.streetViewport,.cityShop button,.social [data-social=enable],.wtStage,[data-sf=home],.dispatch button,.standing button,#openTeam,#reply input');
+  const first=page.querySelector('[data-action],.dcOffline .dcTaxi,.atlasViewport,.streetViewport,.cityShop button,.social [data-social=enable],.wtStage,[data-sf=home],.dispatch button,.standing button,.insights button,#openTeam,#reply input');
   (tile||first||el('done')).focus({preventScroll:true});
  }
  if(!key&&moveFocus)(previous==='media'?el('apps').querySelector('[data-app=media]'):el('gesture')).focus({preventScroll:true});
@@ -313,9 +315,10 @@ function openApp(key,spot=null,moveFocus=true){
 function back(event){
  if(app==='music'&&event?.key==='Escape'&&el('page').querySelector('.sfMusic')?.back())return;
  if(app==='wartalk'&&el('page').querySelector('.wtComments:not([hidden])')){el('page').querySelector('[data-wt=close]').click();return}
- if(el('page').querySelector('.dispatch,.cityShop,.streets')?.goBack?.())return;
+ if(el('page').querySelector('.dispatch,.cityShop,.streets,.insights')?.goBack?.())return;
  if(folderApps.includes(app)){openApp('media');return}
  if(partnerAlbum.close())return;
+ if(app==='photos'&&el('partnerRoll'))return el('partnerRoll').back();
  if(el('cancelPartner')){el('cancelPartner').click();return}
  if(el('enlargeShot')?.classList.contains('expanded')){el('enlargeShot').click();return}
  const dial=el('page').querySelector('.dialApp');

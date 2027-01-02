@@ -1,6 +1,6 @@
 # Review checklist
 
-**Forever 1.0.0-apps.2 test build** · Start with [the private exercise](First-Call.md). Record the actual Forever build, full iPeel commit, language and UI scale. Try light and dark themes, a small and a large phone, silent mode and reduced motion. Keep names, balances, private media, saves and logs out of reports.
+**iPeel 1.0.0-apps.2 test build for WoW Forever** · Start with [the private exercise](First-Call.md). Record the actual Forever build, full iPeel commit, clean kit digest, language and UI scale. This update has 830 files, including 69 Lua modules. The earlier 804-file kit has the same version label. Try light and dark themes, a small and a large phone, silent mode and reduced motion. Keep names, balances, private media, saves and logs out of reports.
 
 **Looking for a quiet test?** Keep Match hidden. Leave the BonkBay stall closed and skip **Ask group** and **Join market**. Opening Map in town or entering Taxi can start a real search. DoughDash can join add-on channels. For a completely fictional trip, use the [browser rehearsal](Storyboard.md).
 
@@ -9,14 +9,17 @@
 Start with [the offline exercises](https://github.com/LML-Studio/iPeel/blob/main/docs/PLAYTEST.md#offline-checks). Compare a new character with a returning one. For real interactions, agree on roles and stopping points first. No purchase is required.
 
 1. **On your own**, compare Home wallpapers and open [Apps](Media.md#apps). Find all seven icons. Check keyboard focus and Back from each new app. Tap outside the folder. Open **Call** in town and look for **Call a taxi**. Full bars alone cannot prove a connection or enable a battleground call.
-2. **ClamCents.** Compare the wallet with WoW before and after an ordinary coin pickup. The opening amount adds no income. Reopen, reload and compare another character's last observation. Distinguish an auction sale notice from collected proceeds. If the cause is uncertain, check for an unattributed change. Keep exact figures private.
-3. **Daily Crit.** Compare a dated Forever story with a clearly identified satire piece. Page through the issue, read an article and go Back. Check the section and page, then return to Apps. Record which edition you read.
+2. **ClamCents.** Compare the wallet with WoW before and after an ordinary coin pickup. The opening amount adds no income. [Switch from A to B and back](ClamCents.md#after-switching-characters) within one account save, then reload and restart. Check both balances, their histories and the Crew total. A real zero needs a second in-world reading. Check that an unknown wallet stays out of the total until confirmed. No purchase is needed. Distinguish an auction sale notice from collected proceeds. If the cause is uncertain, check for an unattributed change. Keep exact figures private.
+3. **Daily Crit.** Count ten illustrated WoW Forever reports with dates and Wowhead credit. Check three illustrated jokes in Troll News without publisher credit or extra fiction badges. Page through the issue, read an article and go Back. Check the section, page and read marks, then return to Apps. Record which edition you read.
 4. **BonkBay.** In a consenting same-realm group, compare a learned service with an unavailable one. Set a tip or fixed fee, check who supplies materials and open the stall. Have a buyer ask the group, search, select the quote and request it. Compare refusal, expiry, changed stock, acceptance and leaving the group. A request must never craft, trade, invite or pay by itself.
 
    **Market without a group.** Stop the group session. Select **Join market** and cancel first. If you opt in, members of the temporary `iPeelBonkBay` channel can see your character and discovery requests. Compare **Ask market** with a local text search. Check the ten-minute permission, renewal after an explicit request for offers or opening a stall, and **Leave market**. Confirm earlier channel membership survives. A restricted channel should never switch you to group discovery automatically.
 
 5. **Map in town.** Review [service privacy](Taxi-and-DoughDash.md#what-you-share) and disable standalone Soulber first. Compare the two continents and Teldrassil. Pan and zoom. Check search time, offer count and a completed empty search separately from an unavailable search. Close mid-search. A redraw or wake alone should not start another search. With a willing driver, compare one located offer and its fare in Map and Taxi.
 6. **Taxi.** Compare Call and Apps entrances. Change the price or location during confirmation. Test missing helpers, a cancelled listing, an expired quote and a published offer as seen by a second player. Verify the invitation, summon and trade separately. Include a combat interruption, a loading screen and a changed payee.
+
+   **[Compatible drivers](Taxi-and-DoughDash.md#compatible-drivers).** With a willing Wuber 2.9.28 driver, check one listing without a network tag. Compare the fare and queue through a renewal. Test iPeel alone on the rider, then both add-ons. Verify a single booking owner and one ticket even after a retry. Check timeout, cancellation and late invitations separately.
+
 7. **DoughDash.** With a mage, compare a local kitchen and one offering travel. Check food and water ranks, one fee for the whole order, stock, position sharing and the actual trade before rating. Test collisions with old commands and clients separately.
 8. **On each faction**, compare [EQuestFax](EQuestFax.md) with WoW. Inspect a partial list, medals, debt collectors, the score and a change of standing. Check **Battlegrounds**, the tablet and return to the phone. Identify the separate PvP Stats icon at the smallest scale and compare its destination with `/ipeel stats`.
 
@@ -28,7 +31,11 @@ Keep earlier [regression checks](https://github.com/LML-Studio/iPeel/blob/main/d
 
 ## Native phone checks
 
-Start with the [candidate checks](https://github.com/LML-Studio/iPeel/blob/main/docs/PLAYTEST.md#candidate-checks). Compare old and custom scales, muted and motionless startup, idle calls, all 20 shorts, partner replies and Fan club photos after a death. Test 10 with zero deaths, 11 with zero, 11 with a death and 11 with missing deaths separately. Check a cancelled photo, a saved file and an imported thumbnail as three distinct events.
+Start with the [candidate checks](https://github.com/LML-Studio/iPeel/blob/main/docs/PLAYTEST.md#candidate-checks). Compare old and custom scales, muted and motionless startup, idle calls, all 20 shorts, partner replies and milestone photos after a death. Check the chosen sender and the Fan club fallback separately. Test 10 with zero deaths, 11 with zero, 11 with a death and 11 with missing deaths separately. Check a cancelled photo, a saved file and an imported thumbnail as three distinct events.
+
+**[PvP Stats](Queue.md).** Before queuing, check all four illustrated tabs. Compare Forever totals, saved iPeel history and a fresh Session separately. Under **Trends → All → iPeel → K.O.**, compare the scale and bars with individual scorecards. Check zero at the baseline and **?** for a missing reading. Open the full report from Results outside a field or invitation. Verify Overview, Session, Records, Reputations and PvP Rank. Compare the same field across both screens, then return by fingerprint.
+
+**[Partner pictures](Messages.md).** Choose a different race for the fictional partner. At 5, 10, 15 and 20 personal K.O.s, compare the chosen name and portrait with the notification, thread and album. With both portrait choices automatic or partner texts off, check the Fan club fallback. Disabling K.O. cheers stops milestones.
 
 **SpotiFight.** Check **Apps → SpotiFight** with playback off, then with a queue and the phone docked. Compare a login with **Automatic music** On and a second with it Off. Listen after the loading screen. Check Home and the full player agree. Try Previous, Play, Pause and Next, then open the player. After Pause, Play should start a mix without promising the old position. Check long titles, mute, distinct off and stopped states and another music source.
 
@@ -42,7 +49,7 @@ Check [interface and call languages](Controls.md#language-and-call-wording) afte
 
 **Pickups.** Hover or tap Restoration and Berserking for their explanations. With an active fictional partner, observe one personal pickup through the ten-second reminder and estimated return. Check a single buzz at expiry with cues enabled. Repeat with partner texts off, muted cues, reduced motion, another player's pickup, death, field exit and re-entry. No reminder may turn into real chat. Check the actual spot, especially in Arathi where the next buff can be different.
 
-Use the [pocket studio tour](https://github.com/LML-Studio/iPeel/blob/main/docs/BETA3.md) with a new character and an existing one. Compare the portrait picker and voice override, queue message, five tablet views, unavailable reputation and a measured zero. Swipe the picture on a consenting profile and confirm that browsing sends nothing. Compare the click in **Full** and **Soft**. Check that **Off** is silent.
+For the earlier tablet design, use the [pocket studio tour](https://github.com/LML-Studio/iPeel/blob/main/docs/BETA3.md) with a new character and an existing one. Compare the portrait picker and voice override, queue message, five tablet views, unavailable reputation and a measured zero. Swipe the picture on a consenting profile and confirm that browsing sends nothing. Compare the click in **Full** and **Soft**. Check that **Off** is silent.
 
 [Example of the live counter with synthetic data](../media/native/check.png) · [Browsing contacts while Match checks the realm](../media/native/contacts.png)
 

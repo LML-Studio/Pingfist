@@ -22,11 +22,11 @@ git rev-parse HEAD
 python tools/kit.py
 ```
 
-The [builder](../tools/kit.py) reads committed HEAD. Look in `dist/` for `iPeel-1.0.0-apps.2-<short-commit>-test.zip`. Read the matching `.sizes.json` for this build. This update needs **804 public files**, including **69 Lua modules** and the five EQuestFax textures. Check the new `Media/WorldMap`, `Media/Craft`, `Media/Bank` and `Media/News` groups and the new `Media/Phone/stats.tga` tile. Keep the bundled news edition separate from any private source additions. If the build rejects a file or the count differs, stop and check the revision. Verify one `iPeel` directory, both empty local indexes, the three built-in SpotiFight tracks and 13 studio sound replacements. Keep the separate SpotiFight Studio tool outside AddOns. Record the printed SHA-256 and compare it with the one supplied for that exact kit. Use the commit and digest to tell apart kits with the same version. [Package history](RC1.md#package-history)
+The [builder](../tools/kit.py) reads committed HEAD. Look in `dist/` for `iPeel-1.0.0-apps.2-<short-commit>-test.zip`. Read the matching `.sizes.json` for this build. This update needs **830 public files**, including **69 Lua modules** and the five EQuestFax textures. The initial Apps 2 kit at [`ac8c565`](https://github.com/LML-Studio/iPeel/commit/ac8c5650cc078361db24bab2967072303222304f) has 804 files under the same label. Check the 16 new textures in `Media/Stats/` and ten additional story illustrations in `Media/News/`. Preserve the new kit’s existing `Media/WorldMap`, `Media/Craft`, `Media/Bank` and `Media/Phone/stats.tga` too. Keep the bundled news edition separate from any private source additions. If the build rejects a file or the count differs, stop and check the revision. Verify one `iPeel` directory, both empty local indexes, the three built-in SpotiFight tracks and 13 studio sound replacements. Keep the separate SpotiFight Studio tool outside AddOns. Record the printed SHA-256 and compare it with the one supplied for that exact kit. Use the commit and digest to tell apart kits with the same version. [Package history](RC1.md#package-history)
 
 ## Keep your local files
 
-Close **all WoW clients** before copying. Keep the old folder and saves together somewhere private outside WoW. Existing iPeel players can skip the Pingfist helper.
+Close **all WoW clients** before copying. With two clients, check which installation each one uses. Back up each distinct folder separately. Clients using the same folder share the files. Their account and character saves can still differ. Keep the old folder and saves together somewhere private outside WoW. Existing iPeel players can skip the Pingfist helper.
 
 | Keep | How to carry it forward |
 | --- | --- |
@@ -34,6 +34,8 @@ Close **all WoW clients** before copying. Keep the old folder and saves together
 | Imported pictures | Save `iPeel/LocalPhotos.lua` and `iPeel/Media/Local/` together. The kit starts with an empty index. Restore your own matching index and textures as a pair in the fresh folder, or [import from the originals](#private-camera-roll). |
 | Music library | Save `iPeel/LocalMusic.lua` and `iPeel/Media/LocalMusic/` together. Preserve the original tracks and Studio backups separately. [Restore the same library](#private-music-library) or start fresh. |
 | Personal effects | If you previously supplied sounds, keep only your own replacement files. Under `iPeel/Media/` the slots are `KO.ogg` plus the regular and `Soft` versions of `Warhorn`, `Charge`, `touch`, `incmsg`, `sentmsg` and `camerashutter`. For example, `touch.ogg` and `touchSoft.ogg`. Leave the new `KOSoft.ogg`, `Buzz.ogg` and `BuzzSoft.ogg` in place. |
+
+If your private index points to your own files elsewhere, keep those files at their working paths. An index alone contains no music or photographs. Restore only your own trusted indexes. Keep the new code, bundled graphics and public music from this kit. Compare the unmodified kit digest **before** restoring private files.
 
 ## Install or upgrade
 
@@ -66,8 +68,8 @@ WoW saves the original under `_forever_/Screenshots`. Photos can show a confirma
 The [command-line importer](../tools/import-photos.py) uses FFmpeg and ffprobe without the picker. Back up the index yourself. Supply your own client path and exact filenames, oldest first. The first command previews the selection. The second writes with WoW closed.
 
 ```powershell
-python tools/import-photos.py "D:\Games\World of Warcraft\_forever_" WoWScrnShot_123026_183501.jpg
-python tools/import-photos.py "D:\Games\World of Warcraft\_forever_" WoWScrnShot_123026_183501.jpg --apply
+python tools/import-photos.py "YOUR_FOREVER_FOLDER" WoWScrnShot_123026_183501.jpg
+python tools/import-photos.py "YOUR_FOREVER_FOLDER" WoWScrnShot_123026_183501.jpg --apply
 ```
 
 ## Carry over a Pingfist profile
@@ -75,7 +77,7 @@ python tools/import-photos.py "D:\Games\World of Warcraft\_forever_" WoWScrnShot
 The [migration helper](../tools/migrate-profile.py) needs Python 3.10 or later. Run it from a source checkout on Windows. Substitute your own Forever directory. The first command is a read-only preview.
 
 ```powershell
-python tools/migrate-profile.py "D:\Games\World of Warcraft\_forever_"
+python tools/migrate-profile.py "YOUR_FOREVER_FOLDER"
 ```
 
 Review the counts. The preview covers all accounts and characters under this Forever directory. It checks the two supported locations only.
@@ -88,7 +90,7 @@ Review the counts. The preview covers all accounts and characters under this For
 If there are missing copies and no conflicts, keep WoW closed and run the copy command.
 
 ```powershell
-python tools/migrate-profile.py "D:\Games\World of Warcraft\_forever_" --apply
+python tools/migrate-profile.py "YOUR_FOREVER_FOLDER" --apply
 ```
 
 The helper checks running processes, creates missing sibling `iPeel.lua` files and verifies their bytes against the original saves. It leaves the Pingfist files, other add-ons, bindings and backup files intact. It never runs Lua, merges profiles or overwrites an existing save. An identical copy is skipped. A different iPeel save stops the migration during preview and before any copy. Keep both versions if a conflict appears. Review them privately before deciding which version to use.
@@ -100,12 +102,14 @@ Keep the **recovery code** from a copy run. The helper writes a private receipt 
 To undo one migration before playing, replace the example code with the code from that run.
 
 ```powershell
-python tools/migrate-profile.py "D:\Games\World of Warcraft\_forever_" --recover 0123456789abcdef
+python tools/migrate-profile.py "YOUR_FOREVER_FOLDER" --recover 0123456789abcdef
 ```
 
 Recovery removes only unchanged copies or staged files recorded by that run when the original is still identical. It refuses changed profiles. If a copy was interrupted before recording its identity, leave any unrecognized temporary file in place for private review. To return to the previous add-on after playing, close WoW and preserve the newer folder and saves separately. Restore the previous folder and its matching saves from your private copy. Keep only one version in AddOns. New progress stays with the newer saves.
 
 If you previously enabled Automatic music, it can resume on login. [Check the saved switch and volume first](wiki/SpotiFight.md#on-home).
+
+On a returning account, check [Crew before and after switching characters](wiki/ClamCents.md#after-switching-characters). Keep the original account save. An unavailable balance does not establish that the wallet is empty.
 
 For a short check outside combat, enter `/ipeel phone` and open Clock. If a timer is running or paused, keep it and try this later. Otherwise, start a five-second custom timer with `00:05`. Dock the phone. Expect one visible alert that stays until dismissed. Try `/ipeel compact` and `/ipeel phone` to switch views. If a slash command is taken, use the Settings page. With SMBHUD active, its drawer or the Settings page can replace the minimap launcher. Confirm your preferred layout and history after a logout and login.
 

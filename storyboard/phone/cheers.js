@@ -87,6 +87,12 @@ const kudos=(()=>{
   hide();
   names=[];lines=[];previous=lastLine=null;
  }
+ function clear(){
+  start();
+  chats.clear();latest=lastReward=null;rewards.length=0;
+  notices=notices.filter(n=>n.kind!=='cheer');
+  romance.clearMilestones();
+ }
  function display(){
   const card=el('koText');
   if(!pending.length||!card||mode==='off'){hide();return}
@@ -100,7 +106,10 @@ const kudos=(()=>{
   timer=setTimeout(display,pending.length?1250:3200);
  }
  function gain(ko,quiet=false){
-  if(!romance.prefs.cheers||!Number.isSafeInteger(ko)||ko<1)return;
+  if(!romance.prefs.cheers||!Number.isSafeInteger(ko)||ko<1||ko>9999)return;
+  // A chosen portrait owns the entire milestone, including the conversation.
+  // Keep the fan deck untouched for other K.O.s and automatic profiles.
+  if(ko%5===0&&romance.milestone(ko,quiet))return;
   const partner=romance.sender().cell;
   if(excluded!==partner){names=[];excluded=partner}
   const cell=draw(names,romance.profiles.map(p=>p.cell).filter(id=>id!==partner),previous);
@@ -129,6 +138,7 @@ const kudos=(()=>{
   if(el('inbox'))thread();
   if(mode==='off'||quiet)return;
   if((!app&&!isLibrary())||here){phoneSounds.notify();return}
+  romance.hidePeek();
   pending.push(m);
   if(!timer)display();
   else if(pending.length===1){clearTimeout(timer);timer=setTimeout(display,680)}
@@ -144,5 +154,5 @@ const kudos=(()=>{
   card.id='koText';card.hidden=true;card.setAttribute('aria-live','polite');
   el('glass').append(card);
  }
- return {init,start,gain,hide,open,latest:()=>latest,recent:()=>[...chats.values()].reverse().map(rows=>rows.at(-1))};
+ return {init,start,clear,gain,hide,open,latest:()=>latest,recent:()=>[...chats.values()].reverse().map(rows=>rows.at(-1))};
 })();
