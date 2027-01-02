@@ -24,7 +24,7 @@ const handsetLayout=(()=>{
   // Fit the top card and the optional right-hand timer rail at the same
   // scale as the case. Drag travel is limited by their outer edges.
   const stage=el('stage'),h=mode==='dock'?410:820,p=value[mode];
-  const rail=el('picks').hidden?0:78,headroom=84;
+  const rail=el('picks').hidden?0:78,headroom=90;
   const ratio=Math.max(.1,Math.min(1.14,(stage.clientWidth-40)/(430+rail),(stage.clientHeight-8)/(h+headroom)))*scaleFor(p);
   const width=(430+rail)*ratio,height=(h+headroom)*ratio;
   const dx=Math.max(0,(stage.clientWidth-width-40)/2),dy=Math.max(0,(stage.clientHeight-height-8)/2);

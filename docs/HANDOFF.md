@@ -29,7 +29,7 @@ Read the [street map](wiki/Street-Map.md) before opening Map outside a field. Ta
 
 ## Candidate changes
 
-The [decision log](decisions.md#the-phone-in-forever) tracks the phone from beta 4 through the second Apps test build. [Messages](wiki/Messages.md) separates saved local exchanges, ephemeral typed replies, fictional fan threads, real whispers and team calls. [Media and Camera](wiki/Media.md) covers the 20 local loops and camera imports. [SpotiFight](wiki/SpotiFight.md) covers the music queue and shared volume. [Language](wiki/Controls.md#language-and-call-wording) explains why a translated screen can still send an English call. [Controls](wiki/Controls.md#match-and-contacts) describes disclosure, direct renewals and invitations. To replay the [closed browser regression](https://github.com/LML-Studio/iPeel/issues/84), exercise the welcome before measuring the latest result in both builds.
+The [decision log](decisions.md#the-phone-in-forever) tracks the phone from beta 4 through Apps 3. [Messages](wiki/Messages.md) separates saved local exchanges, ephemeral typed replies, older fan threads, real whispers and team calls. [Media and Camera](wiki/Media.md) covers the 23 local loops and camera imports. [SpotiFight](wiki/SpotiFight.md) covers the music queue and shared volume. [Language](wiki/Controls.md#language-and-call-wording) explains why a translated screen can still send an English call. [Controls](wiki/Controls.md#match-and-contacts) describes disclosure, direct renewals and invitations. To replay the [closed browser regression](https://github.com/LML-Studio/iPeel/issues/84), exercise the welcome before measuring the latest result in both builds.
 
 ## Keep these boundaries
 

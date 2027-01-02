@@ -1,6 +1,6 @@
 # Interactive storyboard
 
-**[Phone studio](https://lml-studio.github.io/iPeel/phone/)** · [Media](https://lml-studio.github.io/iPeel/phone/#media) · [Build plan](https://lml-studio.github.io/iPeel/phone/#build) · [Forever candidate](../docs/HANDOFF.md)
+**[Phone studio](https://lml-studio.github.io/iPeel/phone/)** · [Apps](https://lml-studio.github.io/iPeel/phone/#apps) · [Build plan](https://lml-studio.github.io/iPeel/phone/#build) · [Forever candidate](../docs/HANDOFF.md)
 
 Run `npm run build` and open `storyboard/dist/offline/phone/index.html`. Keep the output tree together to follow Archive links. The phone itself works as one file. The hosted build lives in `storyboard/dist/web/phone` after `node storyboard/build.cjs --web`. Both builds use sample players, results and events. Calls, whispers and invites stay on the page.
 
@@ -18,8 +18,8 @@ Run `node tests/phone-parity.cjs` after building both variants. This check uses 
 
 ## Other journeys
 
-- Open **[KekTok](https://lml-studio.github.io/iPeel/phone/#kektok)** in Media. Swipe, scroll or use the arrow keys to browse 23 shorts. CaptainVolley, GearFever and NightGrind open the feed. The [sheet builder](../tools/kektok-web.py) derives their silent frames from the public game assets. Double-tap to like, follow a creator or save a clip. Try opening comments and returning to the same frame. With reduced motion, use Play to start a short.
-- Open **[SpotiFight](https://lml-studio.github.io/iPeel/phone/#spotifight)**. Pick a track or use + to queue it. Open the mini player to seek, then tap the artist or album name to browse. Back returns to the player. In SpotiFight settings, enable Automatic music, then switch Simulate combat on and off. With all mixes on, Boss interrupts Open World or Dungeon. Fanfare plays once before the zone mix resumes. The Media arrow exits the app. Escape steps back through its views. Stop music in the studio header works even with the phone closed.
+- Open **[KekTok](https://lml-studio.github.io/iPeel/phone/#kektok)** in Apps. Swipe, scroll or use the arrow keys to browse 23 shorts. CaptainVolley, GearFever and NightGrind open the feed. The [sheet builder](../tools/kektok-web.py) derives their silent frames from the public game assets. Double-tap to like, follow a creator or save a clip. Try opening comments and returning to the same frame. With reduced motion, use Play to start a short.
+- Open **[SpotiFight](https://lml-studio.github.io/iPeel/phone/#spotifight)**. Pick a track or use + to queue it. Open the mini player to seek, then tap the artist or album name to browse. Back returns to the player. In SpotiFight settings, enable Automatic music, then switch Simulate combat on and off. With all mixes on, Boss interrupts Open World or Dungeon. Fanfare plays once before the zone mix resumes. The Apps arrow exits the app. Escape steps back through its views. Stop music in the studio header works even with the phone closed.
 - Music starts silent. The first play or mix selection can start audio in this tab. The demo volume is separate from phone effects. The demo and Forever have independent settings. Only the three bundled tracks from The Innkeepers are included in the preview. The [builder](handset.cjs) embeds them offline and serves them on demand online. It never reads the private import manifest.
 - In **Settings**, try Show startup and Peel lock. Reload the plain phone URL without a fragment. Reduced motion skips automatic startup. Replay startup and View back are available on demand. Phone and dock sizes can differ. Unlock and drag the status bar or scroll over it to resize.
 - Hold the power button for three seconds. Use the launcher to wake the phone, or enter `/ipeel spotifight` or `/ipeel kektok` to open a media app directly.

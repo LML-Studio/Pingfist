@@ -75,10 +75,12 @@ async function exercise(browser,root){
   await page.mouse.move(status.x+48,status.y+36,{steps:5});await page.mouse.up();
   assert.ok((await phoneBox()).x>scaled.x+2);
   await click('#power');
-  assert.ok((await phoneBox()).width>scaled.width);
+  const dockDefault=await phoneBox();
+  assert.ok(dockDefault.width>scaled.width);
   await find('#layoutLock').press('-');await find('#layoutLock').press('-');
   const docked=await phoneBox();
-  assert.ok(docked.width<scaled.width);
+  // The dock has a different height constraint. Measure it against its own default.
+  assert.ok(docked.width<dockDefault.width && Math.abs(docked.width-scaled.width)>1);
   await click('#layoutLock');await click('#power');
   assert.ok(Math.abs((await phoneBox()).width-scaled.width)<1);
   await page.reload();await find('#clock').waitFor();

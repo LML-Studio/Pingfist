@@ -19,8 +19,8 @@ These links describe the matching browser build. The hosted copy may still show 
 
 ## Try the Apps update
 
-1. Open [Apps](https://lml-studio.github.io/iPeel/phone/#apps) or the older `#media` bookmark. For the shortcut, turn on **Preview no signal** and choose **Call → Call a taxi**. Turn the preview off again to practice team calls.
-2. In [Taxi](https://lml-studio.github.io/iPeel/phone/#taxi), pick a destination and review the fare. **Request summon** opens a quote. **Confirm** books a practice ride. Cancel it, then offer a ride and review the sample listing before you confirm. [DoughDash](https://lml-studio.github.io/iPeel/phone/#doughdash) lets you pick a kitchen, review the cart and try a price change, withdrawal or cancellation without sending an order. [In-game listings](Taxi-and-DoughDash.md) can reach other players.
+1. Open [Apps](https://lml-studio.github.io/iPeel/phone/#apps) or the older `#media` bookmark. Choose **Location → Town · Azeroth**, set **Party size** to 2 or more and open **Call**. Hover or focus a shortcut to preview its phrase and route. Try **Call a taxi**. Pick a battleground and open **Team** for 12 support keys.
+2. In [Taxi](https://lml-studio.github.io/iPeel/phone/#taxi), pick a destination and a driver to review the quote. **Request summon** opens **Confirm mock ride**. **Confirm** starts a practice request. Cancel it, then offer a ride and review the sample listing before you confirm. [DoughDash](https://lml-studio.github.io/iPeel/phone/#doughdash) lets you pick a kitchen, review the cart and try a price change, withdrawal or cancellation without sending an order. [In-game listings](Taxi-and-DoughDash.md) can reach other players.
 3. In [EQuestFax](https://lml-studio.github.io/iPeel/phone/#equestfax), open a faction file, read the score explanation and compare **Battlegrounds** with the [in-game guide](EQuestFax.md).
 4. Open [SpotiFight](https://lml-studio.github.io/iPeel/phone/#spotifight). Compare the square with the top switch. The browser has no WoW zone soundtrack or shared Music controls.
 
@@ -60,14 +60,14 @@ Choose **Map → Explore** for an illustrated view from a landmark. Follow a nei
 
 ## Test the phone
 
-- Check the stacked preview and music row above the counter. Dismiss the front card. Its message stays in the thread. The left side buttons request a heal or dispel.
+- Check the stacked preview and music row above the counter. Dismiss the front card. Its message stays in the thread. The left **+** and **-** keys change this tab’s music volume in five-point steps.
 - Use **K.O. +1** to fill the bar at five this life. The flames grow until ten. Try **Death**. The match total stays while heat starts over. Trigger Regen and Berserking to see personal estimates. Tap power to dock. Hold it for three seconds to close.
 - Turn on **Match** and like Vesper. Choose a short opener or type your own. Only **Invite** requests a group. Open **Contacts** to return to a conversation or browse the four sample lists. Change the party size and realm to test eligibility.
 - Try a theme in Settings. Take a practice selfie from bundled art. Photos last until reload. Wuber is simulated. Open **Apps** for **KekTok** and **SpotiFight**. Start playback yourself. It uses only the included tracks, simulated events and browser volume. Try an instance, enter combat, then exit combat to hear the transition from Boss through Fanfare to Dungeon. Shared Music volume and local imports belong to [the Forever player](SpotiFight.md).
 
 ## Partner texts
 
-These examples describe the earlier browser albums. The [Forever photo rules](Messages.md) also cover Fan club milestones and confirmed flawless results.
+These examples describe the browser albums. Check the [Forever photo rules](Messages.md) for partner milestones and confirmed flawless results.
 
 Tap **New game**, add five K.O.s, try **Death** and choose **End match**. The simulated partner reacts to five, even when the streak reads zero. Compare zero with 1 to 4, 5 to 10 and 11 or more. Read the private history in **Messages → your fictional sender**. The thread opens at the newest match. Scroll up for earlier results. The last 20 texts survive reloading in the same browser when storage is available. The next text replaces the oldest. **Clear history** asks for confirmation.
 
@@ -87,7 +87,7 @@ Open Clock on the first screen. Pick 5, 10, 15 or 20 minutes or enter a duration
 
 ![Clock tools](../media/phone/clock.jpg)
 
-Tap **K.O. +1**. Open the simulated banner or choose **Messages → Announcer** to read the private thread. The phone shuffles 60 lines and a sample roster of teammates. Death keeps the texts, while **New game** clears them. Nothing is published to team chat.
+Tap **K.O. +1** in a sample battleground and open **Apps → Guard Radio**. **Older** holds your place. **Latest** returns to the newest dispatch. Up to 32 reports stay in this tab, separate from Messages. Nothing goes to team chat.
 
 ## Swipe to Minimap
 

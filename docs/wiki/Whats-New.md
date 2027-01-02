@@ -21,6 +21,6 @@ An open app, a queue or an invitation can delay the tablet. It retries for about
 
 ## Updating the edition
 
-Edit the four entries in `edition` near the end of [Dashboard.lua](../../iPeel/Dashboard.lua). Each entry supplies a short tab label, an accent, existing artwork, two headline lines and three lines of body text. Keep [Core.lua](../../iPeel/Core.lua) and the [manifest](../../iPeel/iPeel.toc) on the same version when releasing. Reusing a version will preserve dismissals for that edition. The [startup test](../../tests/wake.lua) covers the phone cue.
+Edit the four entries in `edition` near the end of [Dashboard.lua](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Dashboard.lua). Each entry supplies a short tab label, an accent, existing artwork, two headline lines and three lines of body text. Keep [Core.lua](https://github.com/LML-Studio/iPeel/blob/main/iPeel/Core.lua) and the [manifest](https://github.com/LML-Studio/iPeel/blob/main/iPeel/iPeel.toc) on the same version when releasing. Reusing a version will preserve dismissals for that edition. The [startup test](https://github.com/LML-Studio/iPeel/blob/main/tests/wake.lua) covers the phone cue.
 
-The [edition test](../../tests/edition.lua) covers eight startup and dismissal cases, including an account that hid the previous edition.
+The [edition test](https://github.com/LML-Studio/iPeel/blob/main/tests/edition.lua) covers eight startup and dismissal cases, including an account that hid the previous edition.

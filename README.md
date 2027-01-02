@@ -186,13 +186,13 @@ Tap the title for [Now playing](docs/media/dispatch/now-playing.png), the artist
 
 <p align="center">
   <a href="docs/media/showcase/roadster.png"><img src="docs/media/showcase/roadster.png" width="252" alt="TorqueTink takes a red goblin roadster along the coast at Copper Reef."></a>
-  <a href="docs/media/city/kektok-eight.png"><img src="docs/media/city/kektok-eight.png" width="252" alt="PortalPaws in the Mage Quarter on the eighth KekTok clip."></a>
+  <a href="docs/media/city/kektok-eight.png"><img src="docs/media/city/kektok-eight.png" width="252" alt="Earlier gallery view of PortalPaws in the Mage Quarter, now clip 11."></a>
   <a href="docs/media/showcase/chase.png"><img src="docs/media/showcase/chase.png" width="252" alt="The city watch chases a chicken and a cart full of stolen melons through Bellgate."></a>
 </p>
 
 Open **Apps → KekTok** or type `/ipeel kektok`. Swipe up, turn the wheel or tap the arrows. Double-tap to like a clip. Tap the creator to follow them, the ribbon to save it or the speech bubble to [read the pancake inquiry](docs/media/city/comments.png).
 
-The updated player holds the last picture while the next one loads. [See the first clip](docs/media/city/kektok.png), then [test a full loop in Forever](docs/PLAYTEST.md#targeted-retests) and look for any flash between frames. Find **PortalPaws** at number eight. The mage charges by the portal. The cat has discovered a billing error.
+The updated player holds the last picture while the next one loads. [See the former opening clip](docs/media/city/kektok.png), then [test a full loop in Forever](docs/PLAYTEST.md#targeted-retests) and look for any flash between frames. Find **PortalPaws** at number 11. The mage charges by the portal. The cat has discovered a billing error.
 
 [Watch the feed](https://lml-studio.github.io/iPeel/phone/#kektok) · [Watch the cat jump (looping GIF)](docs/media/showcase/portal-paws.gif) · [Pause, reduced motion and session favorites](docs/wiki/Media.md#kektok)
 
@@ -216,7 +216,7 @@ The bridge is full of riders. Your healer is trying to work out whether “bs in
 
 **[The battlefield keys](docs/wiki/Controls.md#who-hears-a-call)** live inside Call. They work independently of the layout lock. All five Darkspear locations are available even without an ownership reading.
 
-**Practice in the browser.** [Open the browser phone](https://lml-studio.github.io/iPeel/phone/#home), choose **Phone → Battlefield → Arathi Basin** and turn off **Preview no signal**. The demo still uses **INC** for the numbered route. It cannot send to WoW.
+**Practice in the browser.** [Open the browser phone](https://lml-studio.github.io/iPeel/phone/#home), choose **Phone → Location → Arathi Basin** and turn off **Preview no signal**. The demo still uses **INC** for the numbered route. It cannot send to WoW.
 
 **48 locations across four battlegrounds.** Protect a carrier in Warsong Gulch, call a base in Arathi Basin, time a capture on Darkspear Islands or explain which of the two Dun Baldar bunkers you meant in Alterac Valley. Pan, zoom or use **Places** when the pins get crowded. Back in town, [Call a taxi](docs/media/city/call.png) shares the screen with 24 [Team calls](docs/wiki/Battlegrounds.md). Hover to read a phrase. Check the group before you click.
 
@@ -252,7 +252,7 @@ To recreate [our dinner invitation](docs/media/dispatch/hero.png), choose **Sele
 
 Prefer [Drog](docs/media/native/welcome.png)? He can lift a kodo. He would like you to know that before the first date.
 
-**Sweetheart and Fan club are private fiction.** Your lines stay on the phone. Switch partner texts off if you'd rather concentrate on the flag. [Find old photos, change personalities or ask for a selfie](docs/wiki/Messages.md).
+**Sweetheart texts are private fiction.** New K.O. reports go to Guard Radio. Your lines stay on the phone. Switch partner texts off if you'd rather concentrate on the flag. [Find old photos, change personalities or ask for a selfie](docs/wiki/Messages.md).
 
 ## Match · Someone who will actually defend Farm
 
